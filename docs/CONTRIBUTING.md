@@ -28,6 +28,7 @@ The repository is a pnpm workspace: the package at the root, and the documentati
 | `pnpm docs:agents` | Regenerates `docs/generated/`: the component manifest, `llms.txt` and the per-component Markdown references. Commit the result. |
 | `pnpm skills:sync` | Links the `ui-sdk` agent skill shipped inside the installed `@ui-sdk/core` into `.agents/skills/` and `.claude/skills/`, and records its version in `skills-lock.json`. See *Agent skills*. |
 | `pnpm verify` | Everything above in CI order: format, lint, test, build, docs site, package test. |
+| `pnpm verify:full` | `verify`, then `test:browser` and `test:visual` (Docker). What CI and the release workflow run, as one local command. |
 
 ## Adding or changing a component
 
@@ -217,11 +218,34 @@ demo if the demo is what breaks the rule. When that is not possible in the same 
 entry to `EXCEPTIONS`, matching one rule and specific elements (never a whole rule), with the
 issue that will remove it. A false positive gets its evidence instead, ideally a test that keeps
 the evidence true. A new demo is audited automatically.
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request and every push to `main`, as four parallel
+jobs, each failing on its own:
+
+| Job | Runs |
+| --- | --- |
+| `checks` | `format:check`, `lint` (ESLint and typecheck), `test` (behaviour, ARIA-pattern and docs tests), `build`, `docs:check` (API tables, generated docs current, `astro check`, site build) |
+| `package` | `test:package`: pack, install into a fresh consumer, real Tailwind, Node import, bundle |
+| `browser (1/4)` … `(4/4)` | `test:browser` in Chromium, in four shards: focus, overlays, layout, reduced motion, and the axe audit of every demo in both themes. A failure uploads that shard's Playwright report and traces (`browser-report-<n>`) |
+| `visual` | The screenshot comparisons, inside `mcr.microsoft.com/playwright:v1.65.2-noble`, the image the baselines come from. A failure uploads `expected`/`actual`/`diff` images (`visual-diff`) |
+
+Recommended branch protection for `main` (a maintainer sets it in the repository settings):
+require the `checks`, `package`, `browser (1/4)` to `browser (4/4)` and `visual` checks to pass, and require branches to be
+up to date before merging.
+
+The browser suite runs in Chromium only. Firefox and WebKit are not part of the gate yet. Add them
+as further Playwright projects when a cross-engine bug makes them worth the time.
+
 ## Releasing
 
 Bump `version` in `package.json`, run `pnpm docs:agents` (the generated docs record the version
-and ship in the package), run `pnpm verify`, commit, tag `vX.Y.Z` and push the tag. The release
-workflow runs `pnpm verify` again (which fails on stale generated docs), refuses a tag that does
-not match `package.json`, and publishes to npm through trusted publishing (OIDC) with provenance.
-No tokens. A change that removes or renames a public export gets a `docs/MIGRATION-<version>.md`
+and ship in the package), run `pnpm verify`, commit, tag `vX.Y.Z` and push the tag.
+`.github/workflows/release.yml` runs the four CI jobs above on the tagged commit. Only when all
+pass does it build, refuse a tag that does not match `package.json`, and publish to npm through
+trusted publishing (OIDC) with provenance. The publish job alone holds `id-token: write`. No
+tokens. Running the release workflow by hand (*Run workflow* in the Actions tab) is a rehearsal:
+it runs every check and `npm publish --dry-run`, and never publishes.
+
+A change that removes or renames a public export gets a `docs/MIGRATION-<version>.md`
 naming every consumer site found and the edit each one needs.

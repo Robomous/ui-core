@@ -99,9 +99,12 @@ docs/             DESIGN.md, CONTRIBUTING.md, components/, MIGRATION-*.md
 
 ## Verification
 
-`pnpm verify` runs format, lint and typecheck, the behaviour tests, the build, the docs site, and a
-packed-consumer test that installs the tarball into a throwaway project and compiles it with a real
-Tailwind. The release workflow runs the same before it publishes.
+`pnpm verify` runs format, lint and typecheck, the behaviour, ARIA-pattern and docs tests, the
+build, the docs site, and a packed-consumer test that installs the tarball into a throwaway project
+and compiles it with a real Tailwind. `pnpm verify:full` adds the real-browser suite (focus,
+overlays, layout, and an axe audit of every demo in both themes) and the visual regression
+screenshots, which run in Docker. CI runs all of it on every pull request, in four parallel jobs,
+and the release workflow runs the same jobs before it publishes.
 
 ## Release
 

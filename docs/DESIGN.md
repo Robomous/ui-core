@@ -392,6 +392,8 @@ justification written into this file.
 | In a real browser: Dialog, Sheet and Drawer move focus in, trap it, close on Escape and outside click, and return focus; menus, Select, Combobox, Popover, Tooltip and HoverCard open by keyboard and pointer, stay inside the viewport and hand focus back; Table and ScrollArea scroll inside themselves at a phone width; the Sidebar becomes a Sheet below 768px; reduced motion collapses animations | `tests/browser/*.spec.ts` (`pnpm test:browser`) |
 | The harness itself | `tests/harness.test.tsx` |
 
-`pnpm verify` runs format, lint, typecheck, the behaviour tests, the build, the docs site, and the
-packed-consumer test, in that order; the release workflow refuses to publish anything that has not
-passed it.
+`pnpm verify` runs format, lint, typecheck, the behaviour, pattern and docs tests, the build, the
+docs site, and the packed-consumer test, in that order. `pnpm verify:full` adds the browser suite
+and the visual regression. CI runs all of them on every pull request, and the release workflow
+refuses to publish anything that has not passed them (`docs/CONTRIBUTING.md`, *Continuous
+integration*).

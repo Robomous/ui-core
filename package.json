@@ -35,6 +35,7 @@
   "scripts": {
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json --resolve-full-paths",
     "verify": "pnpm format:check && pnpm lint && pnpm test && pnpm build && pnpm docs:check && pnpm test:package",
+    "verify:full": "pnpm verify && pnpm test:browser && pnpm test:visual --no-build",
     "docs:dev": "pnpm --filter @robomous/ui-core-docs fresh && pnpm build && pnpm --filter @robomous/ui-core-docs dev",
     "skills:sync": "pnpm dlx skills@1.10.1 sync -a claude-code -a codex -y --include @ui-sdk/core",
     "docs:agents": "pnpm --filter @robomous/ui-core-docs manifest && pnpm --filter @robomous/ui-core-docs agents",
