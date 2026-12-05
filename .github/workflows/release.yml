@@ -2,12 +2,25 @@ name: release
 on:
   push:
     tags: ["v*"]
+  # A rehearsal: runs every check, builds, and packs with `npm publish --dry-run`.
+  # It never publishes; only a pushed tag does.
+  workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
+  # Nothing publishes that has only been compiled: the release runs the whole CI
+  # (format, lint, typecheck, unit/pattern/docs tests, build, docs site, packed
+  # consumer, real-browser suite with the accessibility audit, visual
+  # regression), the same jobs a pull request runs.
+  verify:
+    uses: ./.github/workflows/ci.yml
+
   publish:
+    needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -17,11 +30,14 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile
-      # Nothing publishes that has only been compiled: format, lint, typecheck,
-      # behaviour tests, build, the docs site, and the packed-consumer smoke test all
-      # have to pass first.
-      - run: pnpm verify
+      - run: pnpm build
       - name: tag matches package.json
+        if: github.event_name == 'push'
         run: |
           test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: npm publish --access public --provenance
+      - name: publish
+        if: github.event_name == 'push'
+        run: npm publish --access public --provenance
+      - name: rehearse
+        if: github.event_name == 'workflow_dispatch'
+        run: npm publish --access public --dry-run

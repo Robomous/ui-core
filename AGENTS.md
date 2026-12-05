@@ -52,7 +52,8 @@ Node 24 (`.nvmrc`), pnpm from `package.json#packageManager`. What each one does:
 | `pnpm test:package` | After touching exports, dependencies or `styles.css`. Slow; uses the registry |
 | `pnpm test:browser` | After touching focus, overlays, menus, positioning, overflow, layout, motion, colour or a demo. Real Chromium, including the axe audit of every demo |
 | `pnpm test:visual` | After any visual change. Docker; compares 62 screenshots. A changed baseline needs `pnpm test:visual:update` and a reviewed image diff |
-| `pnpm verify` | Everything above, in CI order. Must pass before a PR is ready |
+| `pnpm verify` | The fast gate: format, lint, tests, build, docs site, packed consumer. Must pass before a PR is ready |
+| `pnpm verify:full` | `verify` plus the browser suite and the visual regression (Docker): everything CI runs |
 | `pnpm skills:sync` | After upgrading `@ui-sdk/core`: re-links the version-matched `ui-sdk` skill |
 
 ## Building or changing a component
