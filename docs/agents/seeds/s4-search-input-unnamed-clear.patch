@@ -1,0 +1,24 @@
+From 7bd142970c11919b3a12ebf8e1ef8a2ee5babf46 Mon Sep 17 00:00:00 2001
+Date: Fri, 4 Dec 2026 23:55:44 -0800
+Subject: [PATCH] eval seed S4: SearchInput clear button loses its name
+
+---
+ src/components/search-input.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/components/search-input.tsx b/src/components/search-input.tsx
+index aaf3dda..4da548d 100644
+--- a/src/components/search-input.tsx
++++ b/src/components/search-input.tsx
+@@ -99,7 +99,7 @@ function SearchInput({
+       />
+       {value && !disabled ? (
+         <InputGroupAddon align="inline-end">
+-          <InputGroupButton size="icon-xs" aria-label="Clear search" onClick={clear}>
++          <InputGroupButton size="icon-xs" onClick={clear}>
+             <XIcon />
+           </InputGroupButton>
+         </InputGroupAddon>
+-- 
+2.55.0
+

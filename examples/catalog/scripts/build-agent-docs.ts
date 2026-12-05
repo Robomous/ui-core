@@ -112,6 +112,14 @@ function renderLlms(repo: string, manifest: Manifest): string {
 
 function renderReference(repo: string, manifest: Manifest, entry: ManifestEntry): string {
   const { extracted, authored } = entry;
+  // A component file without its page is a component nobody has documented yet:
+  // say which file is missing rather than failing on a read deep inside.
+  if (!fs.existsSync(path.join(repo, entry.docsPage))) {
+    throw new Error(
+      `${entry.source} has no docs page. Add ${entry.docsPage} with its demos ` +
+        "(the robomous-component-development skill, step 11), then run `pnpm docs:agents`.",
+    );
+  }
   const types = new Set(extracted.types);
   const values = extracted.exports.filter((name) => !types.has(name));
   const bySlug = new Map(manifest.components.map((other) => [other.slug, other]));

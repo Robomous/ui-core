@@ -128,6 +128,14 @@ describe("agent docs: content", () => {
     }
   });
 
+  it("names the missing page when a component file has none", () => {
+    const orphan = structuredClone(manifest);
+    orphan.components[0]!.docsPage = "examples/catalog/src/content/components/no-such-page.mdx";
+    expect(() => buildAgentDocs(REPO, orphan)).toThrow(
+      /has no docs page\. Add .*no-such-page\.mdx/,
+    );
+  });
+
   it("refuses JSX it does not know how to render", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mdx-"));
     try {

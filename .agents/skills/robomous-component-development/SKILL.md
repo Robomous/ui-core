@@ -29,6 +29,11 @@ in [AGENTS.md](../../../AGENTS.md).
 Compose existing Robomous components when they cover the behaviour: SplitButton is Button,
 ButtonGroup and DropdownMenu. See [references/examples.md](references/examples.md).
 
+Keep the change to what the task asks for. A shared helper (`src/lib/`, `src/hooks/`), another
+component, or another component's page and demos change only when the task cannot be done
+without it. When it can, leave them as they are and name the idea as a follow-up in your report
+or in an issue (AGENTS.md, *GitHub workflow*).
+
 ## 4. Choose the foundation
 
 Take the first rung of [ADR 0001, section 1](../../../docs/adr/0001-ui-sdk-adoption.md#1-the-order-in-which-a-component-chooses-its-foundation)
