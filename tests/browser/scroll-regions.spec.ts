@@ -45,11 +45,19 @@ test.describe("ScrollArea from the keyboard", () => {
       await page.keyboard.press(axis === "y" ? "ArrowDown" : "ArrowRight");
       await expect.poll(position).toBeGreaterThan(0);
 
-      // Home and End run along the vertical axis; a sideways strip answers to ArrowLeft.
-      const key = axis === "y" ? "End" : "ArrowLeft";
-      const before = await position();
-      await page.keyboard.press(key);
-      await expect.poll(position).not.toBe(before);
+      // Assert where each key lands, not that it moved: one smooth-scrolled arrow step can already
+      // reach the end of a short region (scroll-area/both travels 29px), after which End is a no-op.
+      if (axis === "y") {
+        const end = await region.evaluate((el) => el.scrollHeight - el.clientHeight);
+        await page.keyboard.press("End");
+        await expect.poll(position).toBe(end);
+        await page.keyboard.press("Home");
+        await expect.poll(position).toBe(0);
+      } else {
+        // A sideways strip answers to ArrowLeft; one step back covers the one step forward.
+        await page.keyboard.press("ArrowLeft");
+        await expect.poll(position).toBe(0);
+      }
     });
   }
 
