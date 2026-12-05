@@ -1,6 +1,6 @@
 # Components
 
-Fifty-four components, one file each in `src/components/`, exported by name from `src/index.ts`.
+Fifty-five components, one file each in `src/components/`, exported by name from `src/index.ts`.
 The package is built on top of shadcn/ui: a component enters from the shadcn registry through
 `components.json` (`pnpm dlx shadcn@latest add <name>`), is adapted to the rules in
 [DESIGN.md](../DESIGN.md), and is owned here from then on.
@@ -66,6 +66,7 @@ fade.
 | Skeleton | `Skeleton` | none | |
 | Slider | `Slider` | Radix Slider | The value is an array; one thumb per value, `[min]` when none is given. `aria-label` / `aria-labelledby` land on each thumb, the element with `role="slider"`. `orientation`. |
 | Snippet | `Snippet`, `snippetVariants` | none | A command with a drawn `$` (`prompt`) that is never copied. `variant`: `default`, `inverted`, `info`, `success`, `warning`, `error`. `text` string or array; `copyText`, controlled `copied`, `onCopy`. |
+| SortableList | `SortableList`, `SortableListItem`, `SortableListHandle` | UI SDK `createReorder` (`src/behaviors/sortable-list.ts`) | The value is the order, an array of item keys; `onValueChange` once per drop, with `reason`. A `listbox` of `option`s, or with `handle` a `list` whose grips take the drag and the keys. The order is reconciled with the children. A dragged item's copy floats above the page and auto-scrolls its scroller. `announce`, `instructions` and `roleDescription` translate what a screen reader hears. |
 | Spinner | `Spinner` | none (`role="status"`) | A lucide glyph that announces itself as `Loading`. Compose it into a Button with `data-icon` and `disabled`; there is no `isPending` prop. |
 | SplitButton | `SplitButton` | Radix Dropdown Menu over ButtonGroup | `label` + `onClick` for the primary; children are the menu. `menuLabel` names the trigger. `variant`: `default`, `secondary`, `outline` only — no destructive. `menuAlign`: `start`, `end`. |
 | Switch | `Switch` | Radix Switch | `role="switch"` with `aria-checked`, for a setting that applies at once; not a Toggle (`aria-pressed`). `size`: `sm`, `default`. |

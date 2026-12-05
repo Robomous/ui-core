@@ -25,6 +25,7 @@ export const GROUPS: Record<string, string[]> = {
     "combobox",
     "command",
     "filter-params",
+    "sortable-list",
   ],
   Navigation: ["tabs", "breadcrumb", "pagination"],
   Feedback: [

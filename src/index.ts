@@ -1,8 +1,8 @@
 /**
  * `@robomous/ui-core` — the Robomous design system, built on top of shadcn/ui.
  *
- * Fifty-four React components this package owns outright, over Radix, Base UI, cmdk
- * and vaul behaviour, and the one stylesheet they resolve through. A consumer
+ * Fifty-five React components this package owns outright, over Radix, Base UI, cmdk,
+ * vaul and UI SDK behaviour, and the one stylesheet they resolve through. A consumer
  * imports exactly:
  *
  * ```ts
@@ -17,7 +17,7 @@
 
 export { cn } from "cn";
 
-// The components — Radix, Base UI, cmdk and vaul behaviour, iconed with lucide.
+// The components — Radix, Base UI, cmdk, vaul and UI SDK behaviour, iconed with lucide.
 export { Button, buttonVariants } from "./components/button.js";
 export {
   ButtonGroup,
@@ -132,6 +132,14 @@ export {
   type FilterOption,
   type FilterValues,
 } from "./components/filter-params.js";
+export {
+  SortableList,
+  SortableListHandle,
+  SortableListItem,
+  type SortableListAnnouncement,
+  type SortableListChangeDetails,
+  type SortableListChangeReason,
+} from "./components/sortable-list.js";
 export { Badge, badgeVariants } from "./components/badge.js";
 export {
   Avatar,
