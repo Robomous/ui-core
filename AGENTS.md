@@ -1,0 +1,149 @@
+# Agent instructions: `@robomous/ui-core`
+
+The Robomous design system: React 19 components owned here, built on shadcn/ui over Radix UI,
+Base UI, cmdk, vaul and sonner, plus one stylesheet that is the visual contract. This file is the
+entry point for coding agents. It states each rule once, in a line, and links to the document that
+owns it. Read the linked section before acting on a rule you have not met before.
+
+## Sources of truth
+
+| Topic | Owner |
+| --- | --- |
+| What the package is, install, usage, the icons subpath | [README.md](README.md) |
+| Design rules: tokens, palette, status, action hierarchy, focus, motion, a11y, state attributes | [docs/DESIGN.md](docs/DESIGN.md) |
+| Scripts, adding a component or token, the docs site, the shadcn layer, tests, releasing | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) |
+| How a component chooses its foundation; when UI SDK is allowed | [ADR 0001](docs/adr/0001-ui-sdk-adoption.md) |
+| What each component is for and what it is built on | [docs/components/README.md](docs/components/README.md) |
+| The public surface | [src/index.ts](src/index.ts), named exports only, read top to bottom |
+| The visual contract | [src/theme/styles.css](src/theme/styles.css) |
+| The 0.6 baseline and public API snapshot | [docs/architecture/](docs/architecture/baseline-0.6.md) |
+| Work in progress: the 0.7.0 milestone | [Epic #44](https://github.com/Robomous/ui-core/issues/44) |
+
+If two of these disagree, the code and its tests win; fix the document in the same change.
+
+## Repository map
+
+```text
+src/components/   one file per component, exported by name from src/index.ts
+src/hooks/        hooks the components use
+src/theme/        styles.css (the contract) and shadcn.css (vendored, never edited)
+tests/            components/ (jsdom behaviour), theme/ (token contracts), docs/, package/
+examples/catalog  the Astro docs site: a page, live demos and generated API tables per component
+scripts/          repository scripts (public API snapshot)
+docs/             DESIGN, CONTRIBUTING, components/, adr/, architecture/, MIGRATION-*.md
+```
+
+## Commands
+
+Node 24 (`.nvmrc`), pnpm from `package.json#packageManager`. What each one does:
+[CONTRIBUTING, *Scripts*](docs/CONTRIBUTING.md#scripts).
+
+| Command | When |
+| --- | --- |
+| `pnpm test` | After any change to `src/` or `tests/`. Fast, jsdom |
+| `pnpm lint` | ESLint (including the colour-literal rule) and `tsc --noEmit` |
+| `pnpm format:check` | Prettier. Markdown and MDX are hand-formatted at 100 columns and excluded |
+| `pnpm build` | Before the docs site or the package test: both consume `dist/` |
+| `pnpm docs:check` | After touching a component's API, a docs page or a demo |
+| `pnpm test:package` | After touching exports, dependencies or `styles.css`. Slow; uses the registry |
+| `pnpm verify` | Everything above, in CI order. Must pass before a PR is ready |
+
+## Building or changing a component
+
+1. Choose the foundation in the order of
+   [ADR 0001, section 1](docs/adr/0001-ui-sdk-adoption.md#1-the-order-in-which-a-component-chooses-its-foundation):
+   reuse, compose, native HTML, existing primitive, UI SDK, custom. Stop at the first that fits.
+2. A new component starts from the shadcn registry:
+   `yes n | pnpm dlx shadcn@latest add <name> --yes`
+   ([why the `yes n`](docs/CONTRIBUTING.md#adding-or-changing-a-component)). Never reinstall an
+   existing component; answer every overwrite prompt no.
+3. Adapt it with the checklist in [DESIGN, *Adding a component*](docs/DESIGN.md#adding-a-component).
+   It ends in an export from `src/index.ts`, a behaviour test, a docs page with demos and a README
+   row.
+4. A caller who needs something new gets a prop or variant in the component, never a class string
+   spread onto it from outside.
+
+## Design constraints
+
+- Colour only through roles (`bg-primary`, `text-warning`). A literal colour in a class fails lint.
+  To add a role, follow [CONTRIBUTING, *Adding a token*](docs/CONTRIBUTING.md#adding-a-token).
+- Write states in shadcn's variants (`data-open:`, `data-disabled:`, `data-horizontal:`), never in
+  the attribute a library emits (`data-[state=open]:`). See
+  [DESIGN, *State attributes*](docs/DESIGN.md#state-attributes).
+- Never edit `src/theme/shadcn.css`. Anything of ours goes in `styles.css` after the import.
+- Every part gets a `data-slot`, and a `className` merged last through `cn`.
+- A `<button>` renders `type="button"` unless asked. A menu surface has no exit animation. Status
+  is never a stroke on a container. See [DESIGN](docs/DESIGN.md): *Action hierarchy*, *Motion* and
+  *Status vocabulary*.
+- Icons come from `lucide-react`, sized by the component. Consumers use `@robomous/ui-core/icons`.
+- Light and dark both work through roles alone; `.dark` repoints roles and adds no colours.
+- The package depends on no router, data-fetching or state library and no LLM provider. Routing
+  integrations are consumer examples.
+
+## Accessibility
+
+Native semantics first, then the primitive's. Keyboard parity with the pointer, visible focus, no
+colour-only state, and every component announces its own state. `Field` is anatomy: the call site
+writes `aria-describedby` and `aria-invalid`. See
+[DESIGN, *Accessibility*](docs/DESIGN.md#accessibility), and follow the WAI-ARIA APG pattern for
+any composite widget. Automated checks do not replace a keyboard and screen-reader pass.
+
+## Tests
+
+- Assert what a screen would lose: roles, names, focus, `aria-*`, the outcome of a key or click.
+  Don't pin class strings unless the class *is* the documented contract
+  ([CONTRIBUTING, *Tests*](docs/CONTRIBUTING.md#tests)).
+- Behaviour tests go in `tests/components/`. Query by role and accessible name.
+- A confirmed bug fix ships with a regression test.
+- Never delete, skip or weaken a valid test to make a change pass.
+- `tests/setup.ts` holds only the harness pieces a current test needs; name the test that needs a
+  new one.
+
+## Documentation
+
+- A component page is `examples/catalog/src/content/components/<name>.mdx`.
+- Demos go in `examples/catalog/src/demos/<name>/`, one story per file; the file is the code
+  sample the page shows.
+- API tables are generated from the source by `examples/catalog/scripts/extract-api.ts`. Document
+  props with JSDoc in the component, not by hand.
+- See [CONTRIBUTING, *The docs site*](docs/CONTRIBUTING.md#the-docs-site).
+
+## Dependencies
+
+- A new runtime dependency needs a reason in the PR. It becomes a dependency of every consumer.
+- Prefer what is already installed.
+- `shadcn` is a dev-only CLI.
+- UI SDK follows [ADR 0001](docs/adr/0001-ui-sdk-adoption.md): exact pins, core and react upgraded
+  together, never `web.css`.
+
+## Public API compatibility
+
+- Removing or renaming an export, or narrowing a prop type, is a breaking change.
+- A breaking change needs maintainer approval and a `docs/MIGRATION-<version>.md` naming every
+  consumer site found and the edit each one needs.
+- `tests/docs/public-api.test.ts` fails if a 0.6 export disappears.
+
+## GitHub workflow
+
+- Work from an issue. Read it and its dependencies first; if new work appears, open or update an
+  issue before widening the change.
+- Branch from `main` as `<type>/<issue>-<slug>`, e.g. `feat/31-sortable-list-behavior` or
+  `docs/17-agent-instructions`.
+- Use Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`), and put
+  `Closes #N` in the commit or PR body.
+- One concern per PR. The description covers: summary, motivation, decisions, API and dependency
+  changes, testing evidence, and limitations.
+- Never push to `main`, force-push a shared branch, merge a PR, tag or publish unless the
+  maintainer asks. Releasing: [CONTRIBUTING, *Releasing*](docs/CONTRIBUTING.md#releasing).
+
+## Definition of done
+
+- [ ] The foundation was chosen per ADR 0001.
+- [ ] The public API matches its siblings' conventions.
+- [ ] Roles only; light and dark both checked.
+- [ ] Semantics, keyboard, pointer and focus behaviour are tested.
+- [ ] Controlled and uncontrolled state are tested where both exist.
+- [ ] The docs page, demos, JSDoc and README row are updated.
+- [ ] Exports are updated, with no unapproved breaking change.
+- [ ] `pnpm verify` passes.
+- [ ] The issue is linked and its acceptance criteria are met.
