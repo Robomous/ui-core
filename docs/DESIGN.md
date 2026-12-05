@@ -335,7 +335,9 @@ prompt is answered no.
 Then the component is adapted, whichever road it came by:
 
 1. **Behaviour comes from Radix or Base UI**, wrapped. Hand-rolling a floating surface from a
-   `<div>` will be wrong in ways that only show up on a keyboard or a screen reader.
+   `<div>` will be wrong in ways that only show up on a keyboard or a screen reader. The full
+   order to choose a foundation in (reuse, compose, native, primitive, UI SDK, custom) and when
+   UI SDK is allowed are in [ADR 0001](adr/0001-ui-sdk-adoption.md).
 2. **Spell colour only through the roles.** A component never names a palette step; a closed
    scale produces nothing, and a literal in a class fails lint. A registry item that names a Tailwind palette colour
    is rewritten to a role.
