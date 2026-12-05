@@ -63,8 +63,8 @@ Node 24 (`.nvmrc`), pnpm from `package.json#packageManager`. What each one does:
    ([why the `yes n`](docs/CONTRIBUTING.md#adding-or-changing-a-component)). Never reinstall an
    existing component; answer every overwrite prompt no.
 3. Adapt it with the checklist in [DESIGN, *Adding a component*](docs/DESIGN.md#adding-a-component).
-   It ends in an export from `src/index.ts`, a behaviour test, a docs page with demos and a README
-   row.
+   It ends in an export from `src/index.ts`, a behaviour test, a docs page with demos and a row in
+   `docs/components/README.md`. The `robomous-component-development` skill walks the whole road.
 4. A caller who needs something new gets a prop or variant in the component, never a class string
    spread onto it from outside.
 
@@ -121,6 +121,9 @@ any composite widget. Automated checks do not replace a keyboard and screen-read
 Project skills live in `.agents/skills/` (read by Codex). `.claude/skills/` links to the same
 directories for Claude Code.
 
+- `robomous-component-development` walks an agent from a requirement to a verified, documented
+  component: reuse, foundation, anatomy, API, tokens, accessibility, tests, docs and verification.
+  Use it for any task that adds or changes a component.
 - `ui-sdk` is UI SDK's official skill, linked to the copy inside the installed `@ui-sdk/core`, so
   it always matches the pinned version. `pnpm skills:sync` re-links it after an upgrade, and
   `tests/docs/skills.test.ts` fails until you do. See
