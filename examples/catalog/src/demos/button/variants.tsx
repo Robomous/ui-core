@@ -1,7 +1,7 @@
 import { Button } from "@robomous/ui-core";
 
 const rows = [
-  { variant: "default", label: "Deploy model", note: "The page's one primary action" },
+  { variant: "default", label: "Deploy models now", note: "The page's one primary action" },
   { variant: "outline", label: "Compare runs", note: "Sits beside the primary" },
   { variant: "secondary", label: "Duplicate run", note: "A quieter alternative" },
   { variant: "ghost", label: "Rename", note: "Toolbars and dense rows" },
