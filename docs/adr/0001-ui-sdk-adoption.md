@@ -176,9 +176,11 @@ is reproducible with a stated command.
   `devDependency` while only tests and tooling use it. `@ui-sdk/core` arrived as an exact
   `devDependency` with the version-matched agent skill
   ([#22](https://github.com/Robomous/ui-core/issues/22)). The pattern tests
-  ([#27](https://github.com/Robomous/ui-core/issues/27)) use it as it is. SortableList
-  ([#31](https://github.com/Robomous/ui-core/issues/31)) then moves it to `dependencies` and adds
-  `@ui-sdk/react` beside it.
+  ([#27](https://github.com/Robomous/ui-core/issues/27)) use it as it is. The SortableList
+  behaviour ([#31](https://github.com/Robomous/ui-core/issues/31)) moved it to `dependencies`, since
+  `dist/behaviors/` imports it, and added `@ui-sdk/react` as a `devDependency` for its tests. The
+  SortableList component ([#32](https://github.com/Robomous/ui-core/issues/32)) moves the adapter
+  to `dependencies` when a shipped file first renders through it.
 
 ### 8. Product independence
 
