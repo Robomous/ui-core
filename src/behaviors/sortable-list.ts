@@ -55,8 +55,13 @@ export interface SortableListOptions {
   handle?: boolean;
   /** The name a screen reader hears for an item; its text when left out. */
   label?: (key: string) => string | undefined;
-  /** Rewords an announcement; `reorderMessage(message)` is the English default. */
-  message?: (message: ReorderMessage) => string;
+  /**
+   * Rewords an announcement; `reorderMessage(message)` is the English default,
+   * used when this returns `undefined`. An empty string announces nothing.
+   */
+  message?: (message: ReorderMessage) => string | undefined;
+  /** What a screen reader calls the list and its items; "sortable list" and "sortable item". */
+  roleDescription?: { list?: string; item?: string };
 }
 
 /**
@@ -81,6 +86,7 @@ const sortableList = definePrimitive({
     handle: "boolean",
     label: "value",
     message: "value",
+    roleDescription: "value",
   },
   controlled: ["value"],
   state: (options: SortableListOptions) => ({
@@ -117,6 +123,9 @@ const sortableList = definePrimitive({
       /** Whether a handle part, not the item, takes the keys and the press. */
       handle: () => Boolean(context.options().handle),
       orientation,
+      roleDescription: (part: "list" | "item") =>
+        context.options().roleDescription?.[part] ??
+        (part === "list" ? "sortable list" : "sortable item"),
       /** An item's keys when it takes them itself: reorder, then focus, then typeahead. */
       keydown(event: KeyboardEvent, el: HTMLElement, key: string) {
         if (reorder.keydown(event, key) || roving.keydown(event, el)) return;
@@ -139,7 +148,7 @@ const sortableList = definePrimitive({
         const orientation = part.api.orientation();
         return {
           role: handle ? "list" : "listbox",
-          "aria-roledescription": handle ? undefined : "sortable list",
+          "aria-roledescription": handle ? undefined : part.api.roleDescription("list"),
           "aria-orientation": !handle && orientation === "horizontal" ? "horizontal" : undefined,
           "data-orientation": orientation,
         };
@@ -160,7 +169,7 @@ const sortableList = definePrimitive({
         if (part.api.handle()) return { role: "listitem", ...common };
         return {
           role: "option",
-          "aria-roledescription": "sortable item",
+          "aria-roledescription": part.api.roleDescription("item"),
           "aria-selected": String(moving),
           "aria-disabled": disabled ? "true" : undefined,
           tabindex: part.api.roving.tabIndex(state, part),
