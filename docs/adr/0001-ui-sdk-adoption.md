@@ -1,8 +1,10 @@
 # ADR 0001: Adopting UI SDK, and the order in which a component chooses its foundation
 
-- **Status:** Accepted, provisional. [#16](https://github.com/Robomous/ui-core/issues/16) appended
-  *Measurements*; [#34](https://github.com/Robomous/ui-core/issues/34) appends the proof-of-concept
-  evaluation and either confirms this decision, narrows it, or supersedes it.
+- **Status:** Accepted, as a **limited go**.
+  - [#16](https://github.com/Robomous/ui-core/issues/16) appended *Measurements*.
+  - [#34](https://github.com/Robomous/ui-core/issues/34) appended the *Proof-of-concept
+    evaluation*, which narrows section 2: UI SDK enters a component only for a behaviour that no
+    Robomous component or existing primitive provides, and for testing.
 - **Date:** 2026-12-05
 - **Issue:** [#15](https://github.com/Robomous/ui-core/issues/15), milestone v0.7.0
   ([#44](https://github.com/Robomous/ui-core/issues/44))
@@ -83,15 +85,19 @@ than repeating it.
 
 ### 2. When UI SDK is used
 
-UI SDK enters a component only in one of these cases:
+UI SDK enters a component only in one of these cases (narrowed by #34, see *Proof-of-concept
+evaluation*):
 
-- **No primitive in step 4 provides the behaviour.** Reordering (`createReorder`), tree reordering
-  and transfer between lists, grid focus and cell-range selection, and virtualization are the
-  current examples.
-- **It replaces interaction logic we wrote by hand**, and the result is smaller or better tested.
-  CodeBlock's tablist is the candidate, but reusing `Tabs` (step 1) is checked first.
+- **No Robomous component and no primitive in step 4 provides the behaviour.** Reordering
+  (`createReorder`), tree reordering and transfer between lists, grid focus and cell-range
+  selection, and virtualization are the current examples.
 - **Testing.** `checkPattern` and `settle` from `@ui-sdk/core/testing` may check any component,
   whatever its foundation, because they read the DOM and add nothing to the runtime.
+
+Interaction logic we wrote by hand is replaced by the first fitting step of section 1, which for
+every case found so far is a Robomous component or a primitive: CodeBlock's tablist reuses `Tabs`
+or keeps its own code, and does not move to UI SDK. The proof of concept left this case with no
+example where UI SDK would be the first fit.
 
 A working component is **not migrated** to UI SDK because UI SDK is available. Migration needs the
 evidence in section 6 to show a gain. "Keep the current implementation" is a valid outcome of any
@@ -284,6 +290,195 @@ spike's own behaviour and component together are 1,613 B.
 - **Cost.** Expect roughly 53 KB minified, 21.6 KB gzip, for the first UI SDK component a consumer
   imports. Most of that is shared code a second behaviour would reuse; #34 measures how much.
 
+## Proof-of-concept evaluation
+
+Added by [#34](https://github.com/Robomous/ui-core/issues/34) on 2026-12-05, after SortableList
+shipped as the proof of concept: the behaviour
+([#31](https://github.com/Robomous/ui-core/issues/31), `src/behaviors/sortable-list.ts`), the
+component ([#32](https://github.com/Robomous/ui-core/issues/32),
+`src/components/sortable-list.tsx`), and its page, demos, browser, axe and visual coverage and
+export ([#33](https://github.com/Robomous/ui-core/issues/33)). Every number below has its command.
+They were taken on `main` at `11a70eb`, on an Apple M5 Pro, with `@ui-sdk/*` at
+`0.1.0-beta.24`.
+
+### Implementation complexity
+
+| | Lines of code (no comments, no blank lines) |
+| --- | --- |
+| Behaviour, `src/behaviors/sortable-list.ts` | 167 |
+| Component, `src/components/sortable-list.tsx` | 197 |
+| UI SDK modules it delegates to: `reorder`, `pointer`, `draft-move`, `auto-scroll`, `drag-preview`, `roving-focus`, `roving-scope`, `typeahead`, `announce`, `change` | 1,706 (built JavaScript) |
+
+Reproduce: `grep -vE '^\s*(//|\*|/\*\*|\*/)' <file> | grep -v '^\s*$' | wc -l` for ours, and
+`wc -l` over those files in `node_modules/@ui-sdk/core/dist/foundation/` for UI SDK's.
+
+- **Written here.**
+  - The ARIA of each part: the two shapes, `listbox`/`option` or `list`/`listitem` plus a handle button.
+  - Composing the keys: reorder first, then roving focus, then type-ahead.
+  - The Robomous API mapping: `reason`, `announce`, `roleDescription`.
+  - Reconciling the order with the children.
+  - The styling.
+- **Delegated to UI SDK.**
+  - The pointer session and its 3px threshold.
+  - Hit-testing in a list or a grid.
+  - The draft order and the commit on drop.
+  - Escape and Tab cancel.
+  - Focus kept on the moved item across re-renders.
+  - The floating copy and auto-scroll.
+  - Roving focus and type-ahead.
+  - The live-region announcements.
+- **What we had to learn that the recipe did not show.** Each was found by an independent review or
+  a browser test, not by the skill:
+  - **The drag mode.** Without `preview`, a dragged item is clipped by a scroller and nothing
+    auto-scrolls. `preview` is documented only in the type declarations.
+  - **Wrapped rows.** `orientation: "horizontal"` hit-tests on x only, so a wrapped row needs
+    `"grid"`.
+  - **No fallback in `message`.** It returns `string`, with no "use the default" value; the
+    behaviour adds one.
+
+### Accessibility
+
+- **`checkPattern(root, "listbox")`** passes with one documented deviation
+  (`tests/components/sortable-list-behavior.test.tsx`). Space picks the item up, so the letter
+  typed next belongs to the move, not to type-ahead. Type-ahead outside a move is tested. The test
+  fails if a second problem appears or if this one disappears.
+- **axe** reports no violations and needs no exceptions: all 8 demos in light and dark, plus the
+  picked-up state (keyboard) and the mid-drag state (pointer). Run `pnpm test:browser
+  tests/browser/a11y.spec.ts -g sortable-list`.
+- **Deviations from the APG listbox pattern:**
+  - the type-ahead one above;
+  - `aria-selected` marks the picked-up item, not a selection;
+  - `aria-roledescription` names the list "sortable list" (translatable through
+    `roleDescription`).
+  - In `handle` mode the list is a plain `list`, and each handle is its own tab stop.
+- **Not verified:** screen-reader output by ear, Firefox, and real touch devices (see *Limits*).
+
+### Testability
+
+| Where | What | Count |
+| --- | --- | --- |
+| jsdom (Vitest) | Keys, focus, announcements, controlled and uncontrolled order, refusal, disabled, type-ahead, handle mode, `checkPattern`, reconciliation of added or removed items, Fragments, the `drag` reason (with stubbed rects), names required at type level | 15 behaviour tests + 17 component tests |
+| Chromium (Playwright) | Pointer drag with the floating copy, Escape during a drag, auto-scroll of a ScrollArea, wrapped horizontal drop, handle drag next to the item's own button, focus after a drop, reduced motion | 9 tests in `tests/browser/sortable-list.spec.ts` |
+| axe, visual | 8 demos and 2 moving states; 12 screenshots, light and dark | `a11y.spec.ts`, `components.spec.ts` |
+
+Everything about keys, focus and ARIA could be tested in jsdom, which is where most of the contract
+lives. Layout-dependent behaviour (hit-testing, auto-scroll, the copy) needs the browser.
+
+### API quality
+
+- **No UI SDK type reaches a public type.** `dist/components/sortable-list.d.ts` mentions
+  `ui-sdk` 0 times: `grep -c ui-sdk dist/components/sortable-list.d.ts` after `pnpm build`.
+  `ChangeDetails` became `SortableListChangeDetails` (`reason: "drag" | "keyboard"`), and
+  `ReorderMessage` became `SortableListAnnouncement`.
+- **The controlled model fit directly:** `value` / `defaultValue` / `onValueChange`, as in
+  `ToggleGroup` and `Tabs`.
+- **One place where UI SDK's model did not match ours.** The behaviour seeds an uncontrolled order
+  once, and ignores items added later. The component always passes it a controlled order,
+  reconciled with its children.
+
+### Maintainability
+
+- **Releases.** `npm view @ui-sdk/core time --json` lists 21 versions between 2026-11-12 and
+  2026-12-03 (`0.1.0-beta.24`, still `latest`), and none while #31–#33 were built
+  (2026-12-04 to 2026-12-05).
+- **Breaking changes met:** none. We stayed on the exact pin, so the churn before the PoC is the
+  risk, not something we paid.
+- **Exit cost if UI SDK has to go.** The behaviour is one file that no public type depends on.
+  Replacing it keeps the component's API, as section 3 requires. The tests stay as they are,
+  because they query roles and names.
+
+### Agent implementation quality
+
+- **Agent scenarios ([#30](https://github.com/Robomous/ui-core/issues/30),
+  [`docs/agents/evaluation.md`](../agents/evaluation.md)).** Both agents produced acceptable
+  results in all 5 scenarios, and both reviews found 5 of 5 seeded defects. None of those
+  scenarios touched UI SDK.
+- **The PoC itself.** An agent (Claude Code) built it with the `ui-sdk` and Robomous skills. The
+  skill led straight to the `createReorder` recipe, and the first build passed its jsdom tests.
+- **Independent reviews before merge.** These were `robomous-component-review` passes by a
+  separate agent:
+  - [#32](https://github.com/Robomous/ui-core/issues/32): 1 medium and 4 low findings;
+  - [#33](https://github.com/Robomous/ui-core/issues/33): 2 medium and 6 low findings.
+  - All were fixed before merge.
+  - Two of the mediums were about using UI SDK well: wrapped-row hit-testing, and touch scrolling
+    over items that take the drag. They were not bugs in UI SDK.
+- **Conclusion.** The skills make the first version fast. The review pass and the browser suite
+  are what make it right. That is the same conclusion #30 reached without UI SDK.
+
+### Bundle impact
+
+esbuild 0.28.2, the command in [`baseline-0.6.md`](../architecture/baseline-0.6.md), on `dist/`
+after `pnpm build`:
+
+| Import | Minified | gzip -9 |
+| --- | --- | --- |
+| `Button` | 53,831 B | 17,607 B |
+| `SortableList` + parts | 112,263 B | 40,968 B |
+| `Button` + `SortableList` | 115,695 B | 42,160 B |
+| **SortableList over Button** | **+61,864 B** | **+24,553 B** |
+| everything (`export *`) | 617,973 B, against 558,293 B in 0.6 | 192,707 B, against 168,659 B |
+
+- Inside the SortableList bundle (esbuild metafile), `@ui-sdk/core` is 42,654 B and
+  `@ui-sdk/react` is 10,664 B. Our behaviour and component are 5,717 B.
+- A consumer who doesn't import SortableList pays nothing. `tests/package/consumer.test.ts` asserts
+  that a Button-only bundle carries no `@ui-sdk` module.
+- The 53 KB of UI SDK is mostly shared foundation, which a second behaviour would reuse. How much
+  it reuses is measured when one exists, under section 6.
+
+### Runtime performance
+
+`pnpm build && node scripts/bench-sortable-list.ts [items]` bundles a production page from `dist/`
+and opens it in Playwright's Chromium (159). It then measures:
+- mount time;
+- frames over 50 ms (long animation frames);
+- the time from a key press to the next frame, while the first item travels the whole list, by
+  pointer and by keyboard.
+
+| Items | Mount | Frames over 50 ms (mount / drag / keyboard) | Key press to next frame, p50 / p95 / max |
+| --- | --- | --- | --- |
+| 200 (3 runs) | 14.6–17.6 ms | 0 / 0 / 0 | 8.0 / 16.0 / 19.2 ms |
+| 2,000 (1 run) | 48.2 ms | 0 / 2 (max 73.6 ms) / 0 | 9.4 / 18.6 / 26.4 ms |
+
+At 200 items every interaction lands in the next frame. At 2,000, a drag shows its first slow
+frames: each move re-renders the list and measures every item. That is the size where
+virtualization (UI SDK's `createVirtualizer`) would become the question. No current use needs
+it.
+
+### Limits
+
+- **Firefox: not verified.** Playwright's Firefox does not launch on the machine used. Under amd64
+  emulation in the Docker image, its page crashed in 5 of 8 tests. Native amd64 CI or a manual
+  check is still owed.
+- **WebKit** passes the drag, keyboard and auto-scroll tests. Safari does not focus a `<button>`
+  on click, so a handle is not focused after a pointer drop.
+- **Not tested:** real touch devices and a screen reader by ear.
+
+### Decision: limited go
+
+UI SDK stays as a runtime dependency, **only for behaviours that no Robomous component and no
+primitive in section 1, step 4, provides**, and as a dev-only testing tool (`checkPattern`). The
+reasons:
+
+- **Benefit, measured.** About 1,700 lines of interaction code we did not write or have to
+  maintain. A component that passes axe and the listbox pattern check with one inherent deviation.
+  Responsive at 200 items. A public API with no UI SDK type in it.
+- **Cost, bounded.** About 53 KB minified (21 KB gzip) of shared foundation, paid only by
+  consumers who import SortableList. A beta dependency behind exact pins, with a one-file exit.
+- **Not a reason to migrate.** Nothing in the PoC shows a gain from moving a working Radix, Base
+  UI, cmdk or vaul component onto UI SDK. Section 2 therefore drops "replaces interaction logic we
+  wrote by hand" as a case of its own: that logic goes to the first fitting step of section 1.
+  The ready components in `@ui-sdk/react` stay unadopted.
+
+What this means for the issues it blocked:
+
+| Issue | Effect |
+| --- | --- |
+| [#35](https://github.com/Robomous/ui-core/issues/35) CodeBlock | The language switcher's foundation is `Tabs` (step 1) or its own code. UI SDK is not an option for it, because Radix Tabs provides the behaviour. `checkPattern(root, "tabs")` still applies |
+| [#36](https://github.com/Robomous/ui-core/issues/36) FilterParamsBar | No effect. Its work adds no UI SDK |
+| [#37](https://github.com/Robomous/ui-core/issues/37) SearchInput | No effect. Its work adds no UI SDK |
+| [#38](https://github.com/Robomous/ui-core/issues/38) Combobox, Command | Evaluate them as they are. UI SDK may be proposed only for a gap no primitive closes, such as virtualizing a very large collection, with the section 6 measurements; not to replace Base UI or cmdk |
+| [#40](https://github.com/Robomous/ui-core/issues/40) advanced components | A candidate may use UI SDK when no Robomous component or primitive provides its behaviour (a tree, a transfer list, a data grid's cell focus), with the section 6 measurements in its own PR |
+
 ## Alternatives considered
 
 - **Migrate the components to UI SDK.** Rejected. It would change working, tested behaviour, add a
@@ -308,4 +503,5 @@ spike's own behaviour and component together are 1,613 B.
   because of this record.
 - Consumers see no change until a shipped component imports UI SDK. When one does, the README
   states any requirement it brings (CSP nonce, a stylesheet import).
-- This record will be amended twice: by #16 (measurements) and by #34 (go/no-go).
+- This record was amended twice: by #16 (measurements) and by #34 (limited go). A later change to
+  section 2 needs a new record or a recorded amendment with the same kind of evidence.
