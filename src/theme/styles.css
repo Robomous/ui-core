@@ -74,7 +74,10 @@
   --secondary: var(--color-neutral-100);
   --secondary-foreground: var(--color-neutral-800);
   --muted: var(--color-neutral-100);
-  --muted-foreground: var(--color-neutral-500);
+  /* neutral-600, not 500: 500 is 4.34:1 on `muted` and 4.26:1 on a tinted card
+     option, under the 4.5:1 of WCAG 1.4.3. 600 reads 7:1 on every light surface
+     a component paints muted text over. */
+  --muted-foreground: var(--color-neutral-600);
   --accent: var(--color-neutral-100);
   --accent-foreground: var(--color-neutral-900);
 
@@ -83,7 +86,8 @@
    * is a pair: the ink (`--success`, a 700 step here, a 300 step in .dark) and
    * the soft surface it sits on (`--success-surface`, 50 here, 950 in .dark),
    * both from Tailwind's palette. Ink on its surface clears 4.5:1 in both
-   * themes; green in light is the tightest at 4.72:1.
+   * themes; green in light is the tightest at 4.72:1. `destructive` has no
+   * surface role: it sits on `/10` of itself, and clears 4.5:1 there too.
    */
   --success: var(--color-green-700);
   --success-surface: var(--color-green-50);
@@ -91,7 +95,9 @@
   --warning-surface: var(--color-amber-50);
   --info: var(--color-blue-700);
   --info-surface: var(--color-blue-50);
-  --destructive: oklch(0.5772 0.2486 39.1608);
+  /* red-700 (it was #e60000, which is 4.0:1 on its own `/10` tint): the ink and the
+     tint a destructive Button, Badge or message wears now read 5.3:1. */
+  --destructive: var(--color-red-700);
   --destructive-foreground: oklch(0.97 0.01 17);
 
   --border: var(--color-neutral-200);

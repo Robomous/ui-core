@@ -108,11 +108,11 @@ block in `styles.css` keeps eighteen and closes the rest with `--color-<family>-
 | `neutral` · `red` · `orange` · `amber` · `yellow` · `lime` · `green` · `emerald` · `teal` · `cyan` · `sky` · `blue` · `indigo` · `violet` · `purple` · `fuchsia` · `pink` · `rose` | `slate` · `gray` · `zinc` · `stone` · `mauve` · `olive` · `mist` · `taupe` · `black` · `white` |
 
 **`neutral` is the base every grey role is spelled from.** `--muted-foreground` is
-`var(--color-neutral-500)` in light and `var(--color-neutral-400)` in dark, so the themes repoint
+`var(--color-neutral-600)` in light and `var(--color-neutral-400)` in dark, so the themes repoint
 roles to different steps instead of carrying two sets of literals. A role that needs a grey takes
-the nearest step; it does not add a loose `oklch(L 0 0)` beside the scale, and
-`tests/theme/tokens.test.ts` fails if one appears. Three values stay literal because they are
-not steps: pure white (`background`, `card`, `popover` in light), the translucent white strokes
+the nearest step that clears its contrast; it does not add a loose `oklch(L 0 0)` beside the
+scale, and `tests/theme/tokens.test.ts` fails if one appears. Three values stay literal because
+they are not steps: pure white (`background`, `card`, `popover` in light), the translucent white strokes
 of the dark theme (`border`, `input`, `sidebar-border`), and the black scrim `overlay`.
 
 **The seventeen hues are for data, not for controls** — a chart series, the colour a user picks
@@ -123,6 +123,31 @@ one: it paints with the role, so a status is `text-destructive`, never `text-red
 Tailwind emits a scale's variable only when something uses it, so `--color-neutral-*` reaches
 every consumer's `:root` through the roles, and `--color-rose-500` appears once a class or a
 `var()` names it.
+
+### Text contrast
+
+**Every ink role reaches 4.5:1 (WCAG 1.4.3) on every surface a component paints it over, in both
+themes**, and `tests/theme/tokens.test.ts` resolves the stylesheet and fails if one drops under.
+The pairs it holds are each `-foreground` on its surface, status ink on its `-surface`,
+`muted-foreground` on `background`, `card`, `popover`, `secondary`, `accent`, `sidebar`, the
+`muted/40` and `muted/50` tints and a checked option's `primary/5`, and `destructive` on itself at
+`/10` (`/20` in dark) over each page surface.
+
+Two light-theme values were under the line and moved (#60). Dark was already over it and is
+untouched.
+
+| Role (light) | Was | Is | Worst pair, was → is |
+| --- | --- | --- | --- |
+| `muted-foreground` | `neutral-500`, `#737373` | `neutral-600`, `#525252` | `#f3f3f3`: 4.26 → 7.03; `muted` 4.34 → 7.15 |
+| `destructive` | `oklch(0.5772 0.2486 39.1608)`, `#e60000` | `red-700`, `#c10007` | its `/10` tint: 4.03 → 5.33 |
+
+A step of the scale, not a mix of two: a `color-mix` between 500 and 600 would clear 4.5:1 too, but
+Tailwind's compile adds an `@supports` fallback for it to every consumer's `:root`, for a grey.
+`destructive` takes `red-700` as
+the status table below always said it did; it is the ink, the ring and the border, so one darker
+role fixes the Badge, the Button, the error text and the destructive menu item together. The
+destructive hover (`/20`) reads 4.38:1 on the page in light: a transient state, held under 4.5
+only there.
 
 ### Where the brand is
 
@@ -149,7 +174,7 @@ Tailwind's palette: the **ink** and the **surface** it sits on.
 | `success` | `green-700` / `green-300` | `green-50` / `green-950` |
 | `warning` | `amber-700` / `amber-300` | `amber-50` / `amber-950` |
 | `info` | `blue-700` / `blue-300` | `blue-50` / `blue-950` |
-| `destructive` | `red-700` / `red-300` | `red-50` / `red-950` |
+| `destructive` | `red-700` / `red-400` | none: `/10` of itself, `/20` in dark |
 
 Ink on its surface clears 4.5:1 in both themes (green in light is the tightest, 4.72:1). One way
 to use each:

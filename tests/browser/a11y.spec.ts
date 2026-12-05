@@ -67,23 +67,7 @@ interface Exception {
 
 const issue = (n: number) => `https://github.com/Robomous/ui-core/issues/${n}`;
 
-/** Light-theme role pairs under 4.5:1, measured by axe; #60 fixes the roles. */
-const LOW_CONTRAST_ROLE_PAIRS = new Set([
-  "#737373 on #f5f5f5", // muted-foreground on muted
-  "#737373 on #f3f3f3", // muted-foreground on a checked card option's tint
-  "#737373 on #f8f8f8", // muted-foreground on Table's muted/40 header
-  "#737373 on #fef2f2", // muted-foreground on the destructive surface
-  "#e60000 on #fde6e5", // destructive on bg-destructive/10
-  "#e60000 on #fde6e6", // the same tint over a sidebar background
-]);
-
 const EXCEPTIONS: Exception[] = [
-  {
-    rule: "color-contrast",
-    matches: (f) =>
-      f.theme === "light" && LOW_CONTRAST_ROLE_PAIRS.has(`${f.data.fgColor} on ${f.data.bgColor}`),
-    because: issue(60),
-  },
   {
     rule: "color-contrast",
     matches: (f) =>
