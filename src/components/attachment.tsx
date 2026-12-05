@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { Slot } from "radix-ui";
 
 import { Button } from "@/components/button";
+import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
 
 const attachmentVariants = cva(
   "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-lg border bg-card text-card-foreground transition-colors focus-within:ring-1 focus-within:ring-ring/30 has-[>a,>button]:hover:bg-muted/50 data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed",
@@ -166,12 +167,39 @@ function AttachmentTrigger({
   );
 }
 
-function AttachmentGroup({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * A batch of attachments as one scrolling, snapping row. While the row overflows and holds nothing
+ * Tab already reaches (an `AttachmentTrigger` or an action), it takes a tab stop of its own, and
+ * the arrow keys scroll it. Name it with `aria-label` or `aria-labelledby`, which make it a
+ * `region`. The focus ring replaces the edge fade while the row is focused, because the fade's
+ * mask would erase a ring drawn on it.
+ */
+function AttachmentGroup({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** Names the scrolling row for assistive technology, and makes it a `region`. */
+  "aria-label"?: string;
+  /** The id of the element that names the scrolling row. Use it instead of `aria-label`. */
+  "aria-labelledby"?: string;
+}) {
+  const scrollerRef = React.useRef<HTMLDivElement | null>(null);
+  const needsStop = useKeyboardScrollStop(scrollerRef);
+  const named = Boolean(props["aria-label"] || props["aria-labelledby"]);
+
   return (
     <div
+      ref={(node) => {
+        scrollerRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      }}
       data-slot="attachment-group"
+      role={named ? "region" : undefined}
+      tabIndex={needsStop ? 0 : undefined}
       className={cn(
-        "flex min-w-0 supports-[animation-timeline:scroll()]:scroll-fade-x snap-x snap-mandatory scroll-px-1 no-scrollbar gap-3 overflow-x-auto overscroll-x-contain py-1 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start",
+        "flex min-w-0 supports-[animation-timeline:scroll()]:scroll-fade-x snap-x snap-mandatory scroll-px-1 no-scrollbar gap-3 overflow-x-auto overscroll-x-contain rounded-lg py-1 outline-none focus-visible:mask-none focus-visible:ring-3 focus-visible:ring-ring/50 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start",
         className,
       )}
       {...props}

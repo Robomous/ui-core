@@ -32,7 +32,7 @@ export default function Overview() {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <ScrollArea className="h-60 rounded-lg border">
+        <ScrollArea aria-label="Frames to review" className="h-60 rounded-lg border">
           <ul className="flex flex-col p-1">
             {frames.map(([still, name, camera, boxes]) => (
               <li key={name} className="flex items-center gap-3 rounded-md p-1.5">

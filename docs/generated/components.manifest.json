@@ -375,11 +375,25 @@
           },
           {
             "name": "AttachmentGroup",
-            "description": "",
+            "description": "A batch of attachments as one scrolling, snapping row. While the row overflows and holds nothing Tab already reaches (an `AttachmentTrigger` or an action), it takes a tab stop of its own, and the arrow keys scroll it. Name it with `aria-label` or `aria-labelledby`, which make it a `region`. The focus ring replaces the edge fade while the row is focused, because the fade's mask would erase a ring drawn on it.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
             "props": [
+              {
+                "name": "\"aria-label\"",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Names the scrolling row for assistive technology, and makes it a `region`."
+              },
+              {
+                "name": "\"aria-labelledby\"",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The id of the element that names the scrolling row. Use it instead of `aria-label`."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -6533,7 +6547,7 @@
         "parts": [
           {
             "name": "ScrollArea",
-            "description": "A scroll region with a styled scrollbar. The viewport fades the edge that still has content behind it (`fade`, vertical by default; `\"x\"` for a horizontal strip, `\"none\"` to keep hard edges), and only once the content overflows. The focus ring sits on the root, because the fade's mask would erase one drawn on the viewport.",
+            "description": "A scroll region with a styled scrollbar. The viewport fades the edge that still has content behind it (`fade`, vertical by default; `\"x\"` for a horizontal strip, `\"none\"` to keep hard edges), and only once the content overflows. The focus ring sits on the root, because the fade's mask would erase one drawn on the viewport. A keyboard can scroll it: while the content overflows and holds nothing Tab already reaches, the viewport takes a tab stop of its own, and the arrow, Page and Home/End keys scroll it. Name it with `aria-label` or `aria-labelledby`, which land on the viewport and make it a `region`.",
             "extends": [
               "React.ComponentProps<typeof ScrollAreaPrimitive.Root>"
             ],
@@ -6544,6 +6558,20 @@
                 "default": "\"y\"",
                 "required": false,
                 "description": "Which axis fades at the edge that can still scroll."
+              },
+              {
+                "name": "\"aria-label\"",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Names the scrolling region for assistive technology, and turns it into a `region`. Pass it here rather than on a wrapper: the viewport is the element that takes focus. Name every region whose content can overflow; without a name the viewport is focusable but announces nothing about what it holds."
+              },
+              {
+                "name": "\"aria-labelledby\"",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The id of the element that names the scrolling region. Use it instead of `aria-label`."
               },
               {
                 "name": "className",

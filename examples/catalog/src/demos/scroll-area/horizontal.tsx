@@ -25,7 +25,7 @@ export default function Horizontal() {
         <CardTitle>Camera feeds</CardTitle>
         <CardDescription>{cameras.length} cameras on Monterrey DC-2</CardDescription>
       </CardHeader>
-      <ScrollArea fade="x" className="mx-4 whitespace-nowrap">
+      <ScrollArea aria-label="Camera feeds" fade="x" className="mx-4 whitespace-nowrap">
         <div className="flex gap-3 pb-3">
           {cameras.map(([still, name, place, online]) => (
             <figure key={name} className="flex w-40 shrink-0 flex-col gap-1.5">
