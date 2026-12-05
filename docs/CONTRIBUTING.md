@@ -108,11 +108,12 @@ demos and islands.
 Project skills for coding agents live in `.agents/skills/<name>/`, where Codex reads them.
 `.claude/skills/<name>` is a link to the same directory, for Claude Code.
 
-**Skills of this repository** (`robomous-component-development`) are directories under
-`.agents/skills/`, written and reviewed like any other file. Each gets a relative link for Claude
-Code, `ln -s ../../.agents/skills/<name> .claude/skills/<name>`. `tests/docs/skills.test.ts` checks
-that every skill has its link, a `name` matching its directory, a description, and links that
-resolve. `pnpm skills:sync` leaves them alone; it only manages skills that come from packages.
+**Skills of this repository** (`robomous-component-development`, `robomous-component-review`) are
+directories under `.agents/skills/`, written and reviewed like any other file. Each gets a relative
+link for Claude Code, `ln -s ../../.agents/skills/<name> .claude/skills/<name>`.
+`tests/docs/skills.test.ts` checks that every skill has its link, a `name` matching its directory,
+a description, and links that resolve. `pnpm skills:sync` leaves them alone; it only manages
+skills that come from packages.
 
 **UI SDK's `ui-sdk` skill** is not copied into this repository. `@ui-sdk/core` ships a copy that
 matches its version, and the [`skills`](https://www.npmjs.com/package/skills) CLI links agents to

@@ -124,6 +124,9 @@ directories for Claude Code.
 - `robomous-component-development` walks an agent from a requirement to a verified, documented
   component: reuse, foundation, anatomy, API, tokens, accessibility, tests, docs and verification.
   Use it for any task that adds or changes a component.
+- `robomous-component-review` is the independent review: every dimension from API to regression
+  risk, findings verified before they are reported, ordered by severity with `file:line`. Run it
+  on your own component change before the PR is ready, and for any audit.
 - `ui-sdk` is UI SDK's official skill, linked to the copy inside the installed `@ui-sdk/core`, so
   it always matches the pinned version. `pnpm skills:sync` re-links it after an upgrade, and
   `tests/docs/skills.test.ts` fails until you do. See
@@ -180,4 +183,5 @@ When you follow the `ui-sdk` skill here, these rules of this repository win over
 - [ ] The docs page, demos, JSDoc and README row are updated.
 - [ ] Exports are updated, with no unapproved breaking change.
 - [ ] `pnpm verify` passes.
+- [ ] A `robomous-component-review` pass found no unresolved critical or high finding.
 - [ ] The issue is linked and its acceptance criteria are met.
