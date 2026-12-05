@@ -39,6 +39,22 @@ spelled from, and seventeen hues for data such as chart series — while `slate`
 `@source` for its own sources after the import, and declares any extension of its own in its own
 stylesheet.
 
+## For coding agents
+
+The package ships its own agent-readable docs, generated for the version installed:
+`docs/generated/llms.txt` indexes one Markdown reference per component (anatomy, props, variants,
+state, composition, the guide and its demos), and `docs/generated/components.manifest.json` holds
+every component's contract as JSON. Point your agent at them from your own `AGENTS.md` or
+`CLAUDE.md`:
+
+```md
+UI components come from @robomous/ui-core. Before using one, read
+node_modules/@robomous/ui-core/docs/generated/llms.txt and the component's reference it links to.
+```
+
+They also resolve through the exports map as `@robomous/ui-core/llms.txt` and
+`@robomous/ui-core/components.manifest.json`.
+
 ## Built on shadcn/ui
 
 A component enters this package from the shadcn registry and is owned here from then on. It is

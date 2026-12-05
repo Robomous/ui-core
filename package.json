@@ -20,11 +20,14 @@
       "types": "./dist/icons.d.ts",
       "import": "./dist/icons.js"
     },
-    "./styles.css": "./src/theme/styles.css"
+    "./styles.css": "./src/theme/styles.css",
+    "./llms.txt": "./docs/generated/llms.txt",
+    "./components.manifest.json": "./docs/generated/components.manifest.json"
   },
   "files": [
     "dist",
-    "src"
+    "src",
+    "docs/generated"
   ],
   "sideEffects": [
     "**/*.css"
