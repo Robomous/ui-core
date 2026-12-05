@@ -354,7 +354,8 @@ describe("a real Tailwind compile of the consumer's stylesheet", () => {
     // The grey roles resolve through Tailwind's neutral scale, which is emitted
     // because they reference it.
     expect(css).toMatch(/--color-neutral-500:\s*oklch\(55\.6% 0/);
-    expect(css).toMatch(/--muted-foreground:\s*var\(--color-neutral-500\)/);
+    expect(css).toMatch(/--color-neutral-600:\s*oklch\(43\.9% 0/);
+    expect(css).toMatch(/--muted-foreground:\s*var\(--color-neutral-600\)/);
     expect(css).not.toMatch(/--neutral-500:/);
   });
 

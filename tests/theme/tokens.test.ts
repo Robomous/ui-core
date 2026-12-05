@@ -15,6 +15,8 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { contrast, over, resolve, type Rgb } from "./contrast";
+
 const STYLESHEET = readFileSync(
   fileURLToPath(new URL("../../src/theme/styles.css", import.meta.url)),
   "utf8",
@@ -206,7 +208,9 @@ describe("@theme", () => {
 
   it("spells the grey roles through --color-neutral-<step>", () => {
     const root = declarations(blockBody(STYLESHEET, ":root {"));
-    expect(root.get("muted-foreground")).toBe("var(--color-neutral-500)");
+    const dark = declarations(blockBody(STYLESHEET, ".dark {"));
+    expect(root.get("muted-foreground")).toBe("var(--color-neutral-600)");
+    expect(dark.get("muted-foreground")).toBe("var(--color-neutral-400)");
     expect(root.get("border")).toBe("var(--color-neutral-200)");
   });
 
@@ -259,5 +263,94 @@ describe("base layer", () => {
 
   it("applies the heading font at the semantic-HTML level", () => {
     expect(/h1,\s*h2,\s*h3,\s*h4\s*\{\s*@apply font-heading;\s*\}/.test(STYLESHEET)).toBe(true);
+  });
+});
+
+/**
+ * WCAG 1.4.3: 4.5:1 for normal-size text. The pairs are the ones components
+ * paint, written as the classes they wear: `text-muted-foreground` on
+ * `bg-muted`, `bg-muted/40` over the page, a checked option's `bg-primary/5`,
+ * `text-destructive` on `bg-destructive/10`. Values are resolved from the
+ * stylesheet, so darkening a role back under the line fails here before the
+ * browser audit sees it.
+ */
+describe("contrast", () => {
+  const MINIMUM = 4.5;
+
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    describe(theme, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const colour = (name: string): Rgb => resolve(role.get(name) ?? "");
+
+      const pairs: [label: string, ink: Rgb, surface: Rgb][] = [];
+      const add = (label: string, ink: Rgb, surface: Rgb) => pairs.push([label, ink, surface]);
+
+      // A surface and the ink written for it.
+      for (const [surface, ink] of [
+        ["background", "foreground"],
+        ["card", "card-foreground"],
+        ["popover", "popover-foreground"],
+        ["primary", "primary-foreground"],
+        ["secondary", "secondary-foreground"],
+        ["muted", "muted-foreground"],
+        ["accent", "accent-foreground"],
+        ["sidebar", "sidebar-foreground"],
+        ["sidebar-primary", "sidebar-primary-foreground"],
+        ["sidebar-accent", "sidebar-accent-foreground"],
+      ]) {
+        add(`${ink} on ${surface}`, colour(ink), colour(surface));
+      }
+
+      // Status ink on its soft surface.
+      for (const status of ["success", "warning", "info"]) {
+        add(`${status} on ${status}-surface`, colour(status), colour(`${status}-surface`));
+      }
+
+      // Muted text on every surface it lands on, tinted ones included.
+      const muted = colour("muted-foreground");
+      for (const surface of ["background", "card", "popover", "secondary", "accent", "sidebar"]) {
+        add(`muted-foreground on ${surface}`, muted, colour(surface));
+      }
+      const page = colour("background");
+      const card = colour("card");
+      add(
+        "muted-foreground on bg-muted/40 over background",
+        muted,
+        over(colour("muted"), 0.4, page),
+      );
+      add("muted-foreground on bg-muted/50 over card", muted, over(colour("muted"), 0.5, card));
+      add("muted-foreground on bg-primary/5 over card", muted, over(colour("primary"), 0.05, card));
+
+      // Destructive ink on the surface it wears: a share of itself over the page.
+      const destructive = colour("destructive");
+      const share = theme === "light" ? 0.1 : 0.2;
+      for (const surface of ["background", "card", "popover", "sidebar"]) {
+        add(
+          `destructive on bg-destructive/${share * 100} over ${surface}`,
+          destructive,
+          over(destructive, share, colour(surface)),
+        );
+        add(`destructive on ${surface}`, destructive, colour(surface));
+      }
+      add(
+        "muted-foreground on bg-destructive tint over background",
+        muted,
+        over(destructive, share, page),
+      );
+
+      it.each(pairs)("%s is at least 4.5:1", (label, ink, surface) => {
+        expect(contrast(ink, surface), label).toBeGreaterThanOrEqual(MINIMUM);
+      });
+    });
+  }
+
+  it("measures what axe measures", () => {
+    // The pair axe-core reported for the old values, #737373 on #f5f5f5: 4.34:1.
+    expect(
+      contrast(resolve("var(--color-neutral-500)"), resolve("var(--color-neutral-100)")),
+    ).toBeCloseTo(4.34, 1);
   });
 });
