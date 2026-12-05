@@ -31,8 +31,8 @@ is a library of behaviours:
 
 - `@ui-sdk/core` is framework-agnostic. It exports `definePrimitive` and composable behaviours:
   focus (`createRovingFocus`, `createGridFocus`, `createTypeahead`, `createFocusRecovery`,
-  `keepFocus`, `spatialMove`), selection (`createSelection`, `createCellRange`, `createLasso`), drag and
-  reorder (`bindDrag`, `createReorder`, `createTreeReorder`, `createTransfer`), collections
+  `keepFocus`, `spatialMove`), selection (`createSelection`, `createCellRange`, `createLasso`),
+  drag and reorder (`bindDrag`, `createReorder`, `createTreeReorder`, `createTransfer`), collections
   (`createListbox`, `createTreeCollection`, `createVirtualizer`, `createInlineEdit`), popups
   (`createPopup`, `position`, `bindLayer`), `createResize`, `createChange` and `announce`.
 - `@ui-sdk/core/testing` exports `checkPattern(root, pattern)` and `settle()`, which check a DOM
