@@ -13,7 +13,7 @@ export default function VerticalList() {
         <CardTitle>Checkpoints</CardTitle>
         <CardDescription>detector-v3.2 · run-0412 · saved every epoch</CardDescription>
       </CardHeader>
-      <ScrollArea className="mx-4 h-48 rounded-lg border">
+      <ScrollArea aria-label="Checkpoints" className="mx-4 h-48 rounded-lg border">
         <div className="flex flex-col gap-1 p-2">
           {checkpoints.map(({ epoch, map }) => (
             <div

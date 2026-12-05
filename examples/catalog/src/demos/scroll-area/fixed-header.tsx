@@ -37,7 +37,7 @@ export default function FixedHeader() {
         <span className="text-muted-foreground tabular-nums">{members.length} members</span>
       </div>
       <Separator />
-      <ScrollArea className="h-48">
+      <ScrollArea aria-label="Team members" className="h-48">
         <ul className="flex flex-col p-1">
           {members.map(([name, role]) => (
             <li key={name} className="flex items-center justify-between rounded-md px-2 py-1.5">

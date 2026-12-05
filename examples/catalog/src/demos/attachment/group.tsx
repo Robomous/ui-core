@@ -20,7 +20,7 @@ const files = [
 /** `AttachmentGroup` lays a batch out as one scrolling, snapping row instead of wrapping it, with a fade at the edge that still has more. */
 export default function Group() {
   return (
-    <AttachmentGroup className="w-full max-w-md">
+    <AttachmentGroup aria-label="Files to upload" className="w-full max-w-md">
       {files.map((file) => (
         <Attachment key={file.name} state={file.state}>
           <AttachmentMedia>

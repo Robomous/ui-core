@@ -67,7 +67,7 @@ export default function Both() {
         <Badge variant="secondary">6 detections</Badge>
       </div>
       <Separator />
-      <ScrollArea className="h-48">
+      <ScrollArea aria-label="Detections in frame-0417.json" className="h-48">
         <pre className="p-3 font-mono text-[0.6875rem] leading-relaxed">{payload}</pre>
         <ScrollBar orientation="horizontal" />
       </ScrollArea>

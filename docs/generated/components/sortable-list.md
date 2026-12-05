@@ -463,7 +463,7 @@ export default function LongList() {
       <p id="frame-order" className="font-medium">
         Annotation order · 24 frames
       </p>
-      <ScrollArea className="h-64 rounded-lg border">
+      <ScrollArea aria-label="Frames" className="h-64 rounded-lg border">
         <SortableList aria-labelledby="frame-order" handle className="p-2">
           {FRAMES.map(({ id, name }) => (
             <SortableListItem key={id} value={id} className="font-mono text-xs">

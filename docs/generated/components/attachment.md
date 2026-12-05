@@ -34,7 +34,7 @@ For a row in a list that is not a file, use Item. For a bare surface with a head
 | Part | `data-slot` | Description |
 | --- | --- | --- |
 | `Attachment` | `attachment` | — |
-| `AttachmentGroup` | `attachment-group` | — |
+| `AttachmentGroup` | `attachment-group` | A batch of attachments as one scrolling, snapping row. While the row overflows and holds nothing Tab already reaches (an `AttachmentTrigger` or an action), it takes a tab stop of its own, and the arrow keys scroll it. Name it with `aria-label` or `aria-labelledby`, which make it a `region`. The focus ring replaces the edge fade while the row is focused, because the fade's mask would erase a ring drawn on it. |
 | `AttachmentMedia` | `attachment-media` | — |
 | `AttachmentContent` | `attachment-content` | — |
 | `AttachmentTitle` | `attachment-title` | — |
@@ -62,6 +62,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `"aria-label"` | `string` | — | Names the scrolling row for assistive technology, and makes it a `region`. |
+| `"aria-labelledby"` | `string` | — | The id of the element that names the scrolling row. Use it instead of `aria-label`. |
 | `className` | `string` | — | — |
 
 ### AttachmentMedia
@@ -666,7 +668,8 @@ export default function Trigger() {
 
 `AttachmentGroup` lays a batch out as one horizontally scrolling, snapping row instead of wrapping
 it, with the edge fading where more files wait. Use it where height is scarce, like above a
-composer.
+composer. Name the row with `aria-label` (or `aria-labelledby`), as the demo does: it becomes a
+`region` that a keyboard user can find and scroll.
 
 Demo `examples/catalog/src/demos/attachment/group.tsx`:
 
@@ -693,7 +696,7 @@ const files = [
 /** `AttachmentGroup` lays a batch out as one scrolling, snapping row instead of wrapping it, with a fade at the edge that still has more. */
 export default function Group() {
   return (
-    <AttachmentGroup className="w-full max-w-md">
+    <AttachmentGroup aria-label="Files to upload" className="w-full max-w-md">
       {files.map((file) => (
         <Attachment key={file.name} state={file.state}>
           <AttachmentMedia>
@@ -732,10 +735,18 @@ export default function Group() {
 ("Upload failed") for everyone. `AttachmentTrigger` and `AttachmentAction` are real buttons with a
 focus ring on `:focus-visible`, and the card shows a ring while one of them has focus.
 
+`AttachmentGroup` scrolls sideways, so a keyboard needs to reach it. While the row overflows and
+holds nothing Tab already reaches, it takes a tab stop of its own and shows a focus ring, which
+replaces the edge fade for as long as it has focus. A row of attachments with an
+`AttachmentTrigger` or an action needs no extra stop: Tab brings each card into view. Name the row
+with `aria-label` or `aria-labelledby`; the name makes it a `region`, so a screen reader says what
+the row holds. Without a name the row is still focusable but announces nothing about its content.
+
 | Key | Action |
 | --- | --- |
-| Tab | Moves between the trigger and each action in the card. |
+| Tab | Moves between the trigger and each action in the card, and onto a scrolling group. |
 | Enter / Space | Activates the focused trigger or action. |
+| Arrow Left / Arrow Right | Scrolls a focused, overflowing `AttachmentGroup`. |
 
 ## Related
 

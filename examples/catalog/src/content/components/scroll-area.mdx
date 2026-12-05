@@ -27,7 +27,7 @@ import { ScrollArea } from "@robomous/ui-core";
 
 export function Checkpoints({ files }: { files: string[] }) {
   return (
-    <ScrollArea className="h-48 w-64 rounded-lg border">
+    <ScrollArea aria-label="Checkpoints" className="h-48 w-64 rounded-lg border">
       <ul className="flex flex-col gap-1 p-2">
         {files.map((file) => (
           <li key={file}>{file}</li>
@@ -37,6 +37,13 @@ export function Checkpoints({ files }: { files: string[] }) {
   );
 }
 ```
+
+<Callout title="Name the region" tone="note">
+  Pass `aria-label` (or `aria-labelledby`) to the `ScrollArea`. It lands on the viewport, the
+  element that takes focus, and makes it a `region`, so a screen reader announces what scrolls
+  ("Checkpoints, region"). Name it for its content, not for the control ("Frames to review", not
+  "Scrollable area"). Don't put the name on a wrapper: the wrapper never takes focus.
+</Callout>
 
 <Callout title="Give the root a height, not a max-height" tone="warning">
   The viewport is `size-full`, so it needs a definite box to fill. With `max-h-*` on the root the
@@ -114,11 +121,22 @@ and the border and radius stay on the outer wrapper.
 ## Accessibility
 
 The scroll container is a native overflow element, so wheel, touch, and keyboard scrolling work as
-the browser does them, with no ARIA layered on top. The viewport shows a focus ring when it takes
-focus.
+the browser does them. A keyboard has to reach it first, so the viewport takes `tabindex="0"` while
+the content overflows and holds nothing Tab already reaches. A region that fits, or one whose
+content is focusable (a list of buttons, a `SortableList` with handles), gets no extra tab stop:
+Tab scrolls each item into view, and once focus is inside the region the arrow keys scroll it. The
+trade-off is a region with only a few focusable items among long stretches of text: it counts as
+reachable, so a keyboard user scrolls the text from the first focusable item rather than from a
+stop of its own.
+
+`aria-label` or `aria-labelledby` names the viewport and gives it `role="region"`. Without a name the
+viewport is still focusable, but a screen reader says nothing about what it holds. The viewport
+shows a focus ring when it takes focus; the ring is drawn on the root, because the fade's mask
+would erase one drawn on the viewport.
 
 <Keyboard
   keys={[
+    ["Tab", "Moves focus onto a scrolling region that has no focusable content."],
     ["Arrow Up / Arrow Down", "Scrolls the focused region a step."],
     ["Page Up / Page Down", "Scrolls it a page."],
     ["Home / End", "Jumps to the start or end."],

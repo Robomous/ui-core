@@ -136,7 +136,8 @@ so the card is one hit target and the actions still sit above it. Give it a name
 
 `AttachmentGroup` lays a batch out as one horizontally scrolling, snapping row instead of wrapping
 it, with the edge fading where more files wait. Use it where height is scarce, like above a
-composer.
+composer. Name the row with `aria-label` (or `aria-labelledby`), as the demo does: it becomes a
+`region` that a keyboard user can find and scroll.
 
 <Preview demo="attachment/group">
   <Group client:load />
@@ -165,9 +166,17 @@ composer.
 ("Upload failed") for everyone. `AttachmentTrigger` and `AttachmentAction` are real buttons with a
 focus ring on `:focus-visible`, and the card shows a ring while one of them has focus.
 
+`AttachmentGroup` scrolls sideways, so a keyboard needs to reach it. While the row overflows and
+holds nothing Tab already reaches, it takes a tab stop of its own and shows a focus ring, which
+replaces the edge fade for as long as it has focus. A row of attachments with an
+`AttachmentTrigger` or an action needs no extra stop: Tab brings each card into view. Name the row
+with `aria-label` or `aria-labelledby`; the name makes it a `region`, so a screen reader says what
+the row holds. Without a name the row is still focusable but announces nothing about its content.
+
 <Keyboard
   keys={[
-    ["Tab", "Moves between the trigger and each action in the card."],
+    ["Tab", "Moves between the trigger and each action in the card, and onto a scrolling group."],
     ["Enter / Space", "Activates the focused trigger or action."],
+    ["Arrow Left / Arrow Right", "Scrolls a focused, overflowing `AttachmentGroup`."],
   ]}
 />

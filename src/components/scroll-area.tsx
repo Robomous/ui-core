@@ -2,21 +2,42 @@ import * as React from "react";
 import { cn } from "cn";
 import { ScrollArea as ScrollAreaPrimitive } from "radix-ui";
 
+import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
+
 /**
  * A scroll region with a styled scrollbar. The viewport fades the edge that still has content
  * behind it (`fade`, vertical by default; `"x"` for a horizontal strip, `"none"` to keep hard
  * edges), and only once the content overflows. The focus ring sits on the root, because the fade's
  * mask would erase one drawn on the viewport.
+ *
+ * A keyboard can scroll it: while the content overflows and holds nothing Tab already reaches, the
+ * viewport takes a tab stop of its own, and the arrow, Page and Home/End keys scroll it. Name it
+ * with `aria-label` or `aria-labelledby`, which land on the viewport and make it a `region`.
  */
 function ScrollArea({
   className,
   children,
   fade = "y",
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
   ...props
 }: React.ComponentProps<typeof ScrollAreaPrimitive.Root> & {
   /** Which axis fades at the edge that can still scroll. */
   fade?: "y" | "x" | "none";
+  /**
+   * Names the scrolling region for assistive technology, and turns it into a `region`. Pass it
+   * here rather than on a wrapper: the viewport is the element that takes focus. Name every
+   * region whose content can overflow; without a name the viewport is focusable but announces
+   * nothing about what it holds.
+   */
+  "aria-label"?: string;
+  /** The id of the element that names the scrolling region. Use it instead of `aria-label`. */
+  "aria-labelledby"?: string;
 }) {
+  const viewportRef = React.useRef<HTMLDivElement>(null);
+  const needsStop = useKeyboardScrollStop(viewportRef);
+  const named = Boolean(ariaLabel || ariaLabelledby);
+
   return (
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
@@ -27,7 +48,12 @@ function ScrollArea({
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
+        ref={viewportRef}
         data-slot="scroll-area-viewport"
+        role={named ? "region" : undefined}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
+        tabIndex={needsStop ? 0 : undefined}
         className={cn(
           "size-full rounded-[inherit] outline-none",
           fade === "y" && "supports-[animation-timeline:scroll()]:scroll-fade-y",

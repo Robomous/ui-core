@@ -23,7 +23,7 @@ For the whole page, leave the browser's own scrollbar. To reveal the rest of a r
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `ScrollArea` | `scroll-area`, `scroll-area-viewport` | A scroll region with a styled scrollbar. The viewport fades the edge that still has content behind it (`fade`, vertical by default; `"x"` for a horizontal strip, `"none"` to keep hard edges), and only once the content overflows. The focus ring sits on the root, because the fade's mask would erase one drawn on the viewport. |
+| `ScrollArea` | `scroll-area`, `scroll-area-viewport` | A scroll region with a styled scrollbar. The viewport fades the edge that still has content behind it (`fade`, vertical by default; `"x"` for a horizontal strip, `"none"` to keep hard edges), and only once the content overflows. The focus ring sits on the root, because the fade's mask would erase one drawn on the viewport. A keyboard can scroll it: while the content overflows and holds nothing Tab already reaches, the viewport takes a tab stop of its own, and the arrow, Page and Home/End keys scroll it. Name it with `aria-label` or `aria-labelledby`, which land on the viewport and make it a `region`. |
 | `ScrollBar` | `scroll-area-scrollbar`, `scroll-area-thumb` | — |
 
 ## API
@@ -35,6 +35,8 @@ Accepts everything `React.ComponentProps<typeof ScrollAreaPrimitive.Root>` does,
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `fade` | `"y" \| "x" \| "none"` | `"y"` | Which axis fades at the edge that can still scroll. |
+| `"aria-label"` | `string` | — | Names the scrolling region for assistive technology, and turns it into a `region`. Pass it here rather than on a wrapper: the viewport is the element that takes focus. Name every region whose content can overflow; without a name the viewport is focusable but announces nothing about what it holds. |
+| `"aria-labelledby"` | `string` | — | The id of the element that names the scrolling region. Use it instead of `aria-label`. |
 | `className` | `string` | — | — |
 
 ### ScrollBar
@@ -98,7 +100,7 @@ export default function Overview() {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <ScrollArea className="h-60 rounded-lg border">
+        <ScrollArea aria-label="Frames to review" className="h-60 rounded-lg border">
           <ul className="flex flex-col p-1">
             {frames.map(([still, name, camera, boxes]) => (
               <li key={name} className="flex items-center gap-3 rounded-md p-1.5">
@@ -131,7 +133,7 @@ import { ScrollArea } from "@robomous/ui-core";
 
 export function Checkpoints({ files }: { files: string[] }) {
   return (
-    <ScrollArea className="h-48 w-64 rounded-lg border">
+    <ScrollArea aria-label="Checkpoints" className="h-48 w-64 rounded-lg border">
       <ul className="flex flex-col gap-1 p-2">
         {files.map((file) => (
           <li key={file}>{file}</li>
@@ -141,6 +143,13 @@ export function Checkpoints({ files }: { files: string[] }) {
   );
 }
 ```
+
+> **Note: Name the region**
+>
+> Pass `aria-label` (or `aria-labelledby`) to the `ScrollArea`. It lands on the viewport, the
+> element that takes focus, and makes it a `region`, so a screen reader announces what scrolls
+> ("Checkpoints, region"). Name it for its content, not for the control ("Frames to review", not
+> "Scrollable area"). Don't put the name on a wrapper: the wrapper never takes focus.
 
 > **Warning: Give the root a height, not a max-height**
 >
@@ -182,7 +191,7 @@ export default function VerticalList() {
         <CardTitle>Checkpoints</CardTitle>
         <CardDescription>detector-v3.2 · run-0412 · saved every epoch</CardDescription>
       </CardHeader>
-      <ScrollArea className="mx-4 h-48 rounded-lg border">
+      <ScrollArea aria-label="Checkpoints" className="mx-4 h-48 rounded-lg border">
         <div className="flex flex-col gap-1 p-2">
           {checkpoints.map(({ epoch, map }) => (
             <div
@@ -239,7 +248,7 @@ export default function Horizontal() {
         <CardTitle>Camera feeds</CardTitle>
         <CardDescription>{cameras.length} cameras on Monterrey DC-2</CardDescription>
       </CardHeader>
-      <ScrollArea fade="x" className="mx-4 whitespace-nowrap">
+      <ScrollArea aria-label="Camera feeds" fade="x" className="mx-4 whitespace-nowrap">
         <div className="flex gap-3 pb-3">
           {cameras.map(([still, name, place, online]) => (
             <figure key={name} className="flex w-40 shrink-0 flex-col gap-1.5">
@@ -348,7 +357,7 @@ export default function Both() {
         <Badge variant="secondary">6 detections</Badge>
       </div>
       <Separator />
-      <ScrollArea className="h-48">
+      <ScrollArea aria-label="Detections in frame-0417.json" className="h-48">
         <pre className="p-3 font-mono text-[0.6875rem] leading-relaxed">{payload}</pre>
         <ScrollBar orientation="horizontal" />
       </ScrollArea>
@@ -405,7 +414,7 @@ export default function FixedHeader() {
         <span className="text-muted-foreground tabular-nums">{members.length} members</span>
       </div>
       <Separator />
-      <ScrollArea className="h-48">
+      <ScrollArea aria-label="Team members" className="h-48">
         <ul className="flex flex-col p-1">
           {members.map(([name, role]) => (
             <li key={name} className="flex items-center justify-between rounded-md px-2 py-1.5">
@@ -445,11 +454,22 @@ export default function FixedHeader() {
 ### Accessibility
 
 The scroll container is a native overflow element, so wheel, touch, and keyboard scrolling work as
-the browser does them, with no ARIA layered on top. The viewport shows a focus ring when it takes
-focus.
+the browser does them. A keyboard has to reach it first, so the viewport takes `tabindex="0"` while
+the content overflows and holds nothing Tab already reaches. A region that fits, or one whose
+content is focusable (a list of buttons, a `SortableList` with handles), gets no extra tab stop:
+Tab scrolls each item into view, and once focus is inside the region the arrow keys scroll it. The
+trade-off is a region with only a few focusable items among long stretches of text: it counts as
+reachable, so a keyboard user scrolls the text from the first focusable item rather than from a
+stop of its own.
+
+`aria-label` or `aria-labelledby` names the viewport and gives it `role="region"`. Without a name the
+viewport is still focusable, but a screen reader says nothing about what it holds. The viewport
+shows a focus ring when it takes focus; the ring is drawn on the root, because the fade's mask
+would erase one drawn on the viewport.
 
 | Key | Action |
 | --- | --- |
+| Tab | Moves focus onto a scrolling region that has no focusable content. |
 | Arrow Up / Arrow Down | Scrolls the focused region a step. |
 | Page Up / Page Down | Scrolls it a page. |
 | Home / End | Jumps to the start or end. |

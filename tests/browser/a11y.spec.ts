@@ -104,11 +104,6 @@ const EXCEPTIONS: Exception[] = [
     because: issue(62), // Switch sm and Checkbox in dense lists
   },
   {
-    rule: "scrollable-region-focusable",
-    matches: (f) => f.demo === "attachment/group" || f.demo.startsWith("scroll-area/"),
-    because: issue(61),
-  },
-  {
     rule: "aria-required-children",
     matches: (f) => f.demo.startsWith("command/"),
     because: issue(38), // CommandSeparator's role="separator" inside cmdk's listbox
