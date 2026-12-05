@@ -5,7 +5,7 @@
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { openDemo } from "./fixture";
+import { focusIsWithin, openDemo } from "./fixture";
 
 async function expectInViewport(page: Page, surface: Locator) {
   const box = await surface.boundingBox();
@@ -42,11 +42,39 @@ test("DropdownMenu: a click outside closes it, and the trigger opens it again at
   const trigger = page.getByRole("button", { name: "María López" });
   await trigger.click();
   await expect(page.getByRole("menu")).toBeVisible();
+  // Radix moves focus into the menu once its dismissable layer is listening;
+  // a click outside before then would land on nothing.
+  await expect.poll(() => focusIsWithin(page, '[role="menu"]')).toBe(true);
   await page.mouse.click(5, 5);
   await expect(page.getByRole("menu")).toBeHidden();
   // No exit animation (DESIGN, Motion): the next press lands.
   await trigger.click();
   await expect(page.getByRole("menu")).toBeVisible();
+});
+
+test("DropdownMenu and Select keep Tab inside while open", async ({ page }) => {
+  // The page behind them is aria-hidden while they are open; this is what
+  // makes that safe (and the matching exception in a11y.spec.ts true).
+  for (const [demo, open, surface] of [
+    [
+      "dropdown-menu/basic",
+      () => page.getByRole("button", { name: "María López" }).click(),
+      "menu",
+    ],
+    [
+      "select/overview",
+      () => page.getByRole("combobox", { name: "Base model" }).click(),
+      "listbox",
+    ],
+  ] as const) {
+    await openDemo(page, demo);
+    await open();
+    await expect(page.getByRole(surface)).toBeVisible();
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press("Tab");
+      expect(await focusIsWithin(page, `[role="${surface}"]`), `${demo}, Tab ${i + 1}`).toBe(true);
+    }
+  }
 });
 
 test("ContextMenu opens on right-click, inside the viewport, and closes on Escape", async ({

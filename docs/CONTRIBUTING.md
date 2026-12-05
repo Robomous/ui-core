@@ -183,6 +183,14 @@ use `data-slot` only where there is no role, and wait for a state (`toBeFocused`
 never for time. A test for a confirmed bug that is not fixed yet stays in the suite, marked
 `test.fail()` with the issue's URL, so it turns red the day the bug is fixed and the marker has to
 go. The first browser run needs `pnpm exec playwright install chromium`.
+
+**The accessibility audit** (`tests/browser/a11y.spec.ts`) runs axe-core over every demo, in the
+light and the dark theme, and over each overlay open, once its animations have settled. A
+violation fails with its rule, impact, element and help link. Fix it in the component, or in the
+demo if the demo is what breaks the rule. When that is not possible in the same change, add one
+entry to `EXCEPTIONS`, matching one rule and specific elements (never a whole rule), with the
+issue that will remove it. A false positive gets its evidence instead, ideally a test that keeps
+the evidence true. A new demo is audited automatically.
 ## Releasing
 
 Bump `version` in `package.json`, run `pnpm docs:agents` (the generated docs record the version

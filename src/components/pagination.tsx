@@ -55,7 +55,9 @@ function PaginationPrevious({
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
     <PaginationLink
-      aria-label="Go to previous page"
+      // The name must contain the visible label (WCAG 2.5.3): the default
+      // label is in "Go to previous page", a custom one is the name itself.
+      aria-label={text === "Previous" ? "Go to previous page" : text}
       size="default"
       className={cn("pl-2!", className)}
       {...props}
@@ -73,7 +75,9 @@ function PaginationNext({
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
     <PaginationLink
-      aria-label="Go to next page"
+      // The name must contain the visible label (WCAG 2.5.3): the default
+      // label is in "Go to next page", a custom one is the name itself.
+      aria-label={text === "Next" ? "Go to next page" : text}
       size="default"
       className={cn("pr-2!", className)}
       {...props}

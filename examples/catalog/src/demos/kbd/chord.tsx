@@ -6,7 +6,6 @@ import {
   CardTitle,
   Kbd,
   KbdGroup,
-  Separator,
 } from "@robomous/ui-core";
 
 const shortcuts: [string, string[]][] = [
@@ -27,19 +26,21 @@ export default function Chord() {
       </CardHeader>
       <CardContent>
         <dl className="flex flex-col gap-3 text-xs">
+          {/* A dl allows one div around each term and its description, no deeper,
+              so the rule between rows is the div's border, not a Separator. */}
           {shortcuts.map(([action, keys], index) => (
-            <div key={action} className="flex flex-col gap-3">
-              {index > 0 ? <Separator /> : null}
-              <div className="flex items-center justify-between gap-4">
-                <dt>{action}</dt>
-                <dd>
-                  <KbdGroup>
-                    {keys.map((key) => (
-                      <Kbd key={key}>{key}</Kbd>
-                    ))}
-                  </KbdGroup>
-                </dd>
-              </div>
+            <div
+              key={action}
+              className={`flex items-center justify-between gap-4 ${index > 0 ? "border-t pt-3" : ""}`}
+            >
+              <dt>{action}</dt>
+              <dd>
+                <KbdGroup>
+                  {keys.map((key) => (
+                    <Kbd key={key}>{key}</Kbd>
+                  ))}
+                </KbdGroup>
+              </dd>
             </div>
           ))}
         </dl>

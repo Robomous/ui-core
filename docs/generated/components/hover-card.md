@@ -428,12 +428,14 @@ export default function Timing() {
             <HoverCardTrigger asChild>
               <button
                 type="button"
-                aria-label={reviewer.name}
                 className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <Avatar>
+                {/* The initials are a picture of the name; the name itself is the
+                    button's text, for a screen reader, so label and content agree. */}
+                <Avatar aria-hidden>
                   <AvatarFallback>{reviewer.initials}</AvatarFallback>
                 </Avatar>
+                <span className="sr-only">{reviewer.name}</span>
               </button>
             </HoverCardTrigger>
             <HoverCardContent className="w-56">

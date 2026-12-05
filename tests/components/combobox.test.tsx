@@ -3,11 +3,15 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import {
   Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxValue,
 } from "../../src/components/combobox";
 
 const FRUIT = ["apple", "banana", "cherry"];
@@ -47,5 +51,28 @@ describe("combobox", () => {
     await screen.findByRole("option", { name: "apple" });
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("option", { name: "apple" })).toBeNull();
+  });
+  it("names its icon-only buttons: the trigger, clear, and each chip's remove", () => {
+    render(
+      <>
+        <Combobox items={FRUIT} defaultValue="apple">
+          <ComboboxInput aria-label="Fruit" showClear />
+        </Combobox>
+        <Combobox items={FRUIT} multiple defaultValue={["apple", "cherry"]}>
+          <ComboboxChips>
+            <ComboboxValue>
+              {(values: string[]) =>
+                values.map((value) => <ComboboxChip key={value}>{value}</ComboboxChip>)
+              }
+            </ComboboxValue>
+            <ComboboxChipsInput aria-label="Fruits" />
+          </ComboboxChips>
+        </Combobox>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Show options" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Clear" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove apple" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove cherry" })).toBeTruthy();
   });
 });

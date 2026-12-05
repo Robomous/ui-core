@@ -317,6 +317,14 @@ transition to a single frame under that query, so no component opts in.
   integration that does is a higher-level pattern for a product to write, and to promote here only
   when two products share it.
 
+**What the automated checks cannot see.** `tests/browser/a11y.spec.ts` runs axe-core's WCAG 2.2
+A/AA rules over every demo in both themes and over each overlay open. It catches missing names,
+broken ARIA relationships, unlabelled fields, contrast that layout and CSS determine, and small
+targets. It cannot judge whether a name is meaningful, whether the focus order makes sense, what a
+screen reader actually announces and when, whether motion or timing is comfortable, or anything a
+demo does not render. A passing audit is a floor, not a certification. A new interactive
+component still gets a keyboard pass and a screen-reader pass by a person.
+
 ## Adding a component
 
 **From the registry**, which is the usual road:
@@ -378,6 +386,7 @@ justification written into this file.
 | The vendored shadcn layer is identical to the installed package, committed, imported, and a dev dependency only | `tests/theme/shadcn.test.ts` |
 | Button type, Dialog/Sheet/Drawer focus and dismissal, Field's explicit contract, menu and popover dismissal, Tabs, Select, Progress, Combobox, Command, RadioGroup and ToggleGroup selection, Checkbox and Switch state, Slider thumbs and their names, Accordion and Collapsible disclosure, Breadcrumb and Pagination landmarks, Toaster theme, Sidebar toggling and its mobile Sheet | `tests/components/*.test.tsx` |
 | The packed tarball installs, its stylesheet compiles under a real Tailwind with the components' utilities, shadcn's layer and no physical palette, its entry imports and renders (Sidebar included, through the rewritten alias), `dist/` carries no `@/` import, `shadcn` is not a runtime dependency, a Button-only bundle stays small, `./icons` re-exports lucide and one icon bundles as one | `tests/package/consumer.test.ts` |
+| axe-core WCAG 2.2 A/AA over every demo in light and dark, and each overlay open; exceptions only per rule and element, each with its issue or its evidence of a false positive | `tests/browser/a11y.spec.ts` (`pnpm test:browser`) |
 | In a real browser: Dialog, Sheet and Drawer move focus in, trap it, close on Escape and outside click, and return focus; menus, Select, Combobox, Popover, Tooltip and HoverCard open by keyboard and pointer, stay inside the viewport and hand focus back; Table and ScrollArea scroll inside themselves at a phone width; the Sidebar becomes a Sheet below 768px; reduced motion collapses animations | `tests/browser/*.spec.ts` (`pnpm test:browser`) |
 | The harness itself | `tests/harness.test.tsx` |
 
