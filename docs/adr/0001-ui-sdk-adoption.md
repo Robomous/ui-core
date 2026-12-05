@@ -1,7 +1,7 @@
 # ADR 0001: Adopting UI SDK, and the order in which a component chooses its foundation
 
-- **Status:** Accepted, provisional. [#16](https://github.com/Robomous/ui-core/issues/16) appends
-  measurements; [#34](https://github.com/Robomous/ui-core/issues/34) appends the proof-of-concept
+- **Status:** Accepted, provisional. [#16](https://github.com/Robomous/ui-core/issues/16) appended
+  *Measurements*; [#34](https://github.com/Robomous/ui-core/issues/34) appends the proof-of-concept
   evaluation and either confirms this decision, narrows it, or supersedes it.
 - **Date:** 2026-12-05
 - **Issue:** [#15](https://github.com/Robomous/ui-core/issues/15), milestone v0.7.0
@@ -124,13 +124,14 @@ anatomy, props, tokens and composition. A simple component stays one file.
 
 - **`@ui-sdk/core/web.css` is never imported.** It would be a second visual theme.
   `src/theme/styles.css` remains the only visual contract.
-- **`@ui-sdk/core/layer.css` is not imported yet.**
-  [#16](https://github.com/Robomous/ui-core/issues/16) must show, in a real browser and in the
-  packed-consumer test, that its global `[data-slot][hidden] … !important` rule does not break
-  any Robomous component that sets `hidden`.
-  It must also measure what UI SDK injects at runtime, and decide whether the CSP requirement is
-  acceptable for consumers. If `layer.css` is adopted, it is imported from `styles.css`, and its
-  consumer requirements (CSP nonce, `style-src-attr`) are documented in the README.
+- **`@ui-sdk/core/layer.css` is not imported**, because no adopted behaviour needs it (see
+  *Measurements*). It was measured to be compatible: its global `[data-slot][hidden] … !important`
+  rule changes nothing on any catalog page, and it compiles into the right place under Tailwind 4.
+  It is imported once a behaviour that relies on it is adopted (a popup kept in the page while
+  closed, a slider thumb, a mirrored icon). It goes on the first line of `styles.css`, above
+  `@import "tailwindcss"`. Its consumer requirements (a CSP nonce for the CSS UI SDK injects,
+  `style-src-attr` for server-rendered style attributes) are written into the README in the same
+  change.
 - **`src/theme/shadcn.css` is never edited** to fit UI SDK. State attributes UI SDK emits map onto
   the existing variant layer (DESIGN.md, *State attributes*) like this:
 
@@ -165,12 +166,17 @@ is reproducible with a stated command.
 
 - **Exact pins** (`"0.1.0-beta.24"`, no caret) while UI SDK is pre-1.0.
 - **`@ui-sdk/core` and `@ui-sdk/react` move together**, in one PR, because the adapter peers an
-  exact core range. If only `@ui-sdk/core` is needed, the adapter is not installed. #16 decides.
+  exact core range. A React component needs both: `createParts`, the documented way to render a
+  primitive in React, lives in `@ui-sdk/react/primitive`. Only a test-only use, such as
+  `checkPattern`, gets by with `@ui-sdk/core` alone.
 - **An upgrade is a change of its own.** It reads the release notes for every version in between,
   runs the full verification including `checkPattern`, and updates the version-matched agent skill
   ([#22](https://github.com/Robomous/ui-core/issues/22)) in the same PR.
 - **Placement.** The package is a runtime `dependency` when a shipped component imports it. It is a
-  `devDependency` while only tests use it.
+  `devDependency` while only tests use it. In this milestone's order, `@ui-sdk/core` arrives as a
+  `devDependency` with the pattern tests ([#27](https://github.com/Robomous/ui-core/issues/27)).
+  SortableList ([#31](https://github.com/Robomous/ui-core/issues/31)) then moves it to
+  `dependencies` and adds `@ui-sdk/react` beside it.
 
 ### 8. Product independence
 
@@ -187,6 +193,92 @@ If [#34](https://github.com/Robomous/ui-core/issues/34) finds no measurable bene
 - `checkPattern` may stay as a dev-only test utility if it proved useful.
 - SortableList is either kept unexported or removed, as #34 decides.
 - This record's status becomes *Superseded* or *Rejected*, with the reason.
+
+## Measurements
+
+Added by [#16](https://github.com/Robomous/ui-core/issues/16) on 2026-12-05. A throwaway branch
+(never merged, then deleted) installed `@ui-sdk/core` and `@ui-sdk/react` at exactly
+`0.1.0-beta.24` and built a minimal sortable list from the bundled `createReorder` recipe.
+The recipe was a primitive with `createChange`, `createRovingFocus` and `createReorder`, rendered
+with `createParts` as a `ul`/`li`, controlled through `value`/`onValueChange`, and exported from
+`src/index.ts`.
+
+### Compatibility
+
+| Check | Result |
+| --- | --- |
+| Licence | Apache-2.0, both packages; the same as this repository |
+| Runtime dependencies they bring | None |
+| React | Peers `react >=19`, `react-dom >=19`; works with React 19.2.8 |
+| TypeScript | Compiles under this repository's strict `tsconfig.json` (TypeScript 6.0.3, `moduleResolution: bundler`); `pnpm build` (tsc + tsc-alias) keeps the `@ui-sdk/react/primitive` subpath import in `dist/` |
+| ESM | Both are ESM-only. The packed tarball, installed into a fresh consumer, imports and server-renders under Node: `pnpm test:package`, 12 of 12 passing with the spike exported |
+| Tree shaking | A Button-only bundle stays 53,831 B minified with the spike exported (esbuild), and the Vite tree-shaking check in `tests/package/consumer.test.ts` still passes |
+| Install footprint | Unpacked on disk: about 6.9 MB (`@ui-sdk/core`) and 3.6 MB (`@ui-sdk/react`), mostly bundled docs and type declarations. This is not bundle size |
+
+### Consumer bundle cost
+
+esbuild 0.28.2, `--bundle --minify --format=esm`, React external. The command is the one in
+[`baseline-0.6.md`](../architecture/baseline-0.6.md), with the entry changed.
+
+| Import | Minified | gzip -9 |
+| --- | --- | --- |
+| `Button` (baseline) | 53,831 B | 17,605 B |
+| `SpikeSortable` | 100,288 B | 36,827 B |
+| `Button` + `SpikeSortable` | 107,091 B | 39,186 B |
+| **Delta of the sortable list over Button** | **+53,260 B** | **+21,581 B** |
+| everything (`export *`) | 611,394 B, against 558,293 B without the spike | 190,124 B, against 168,659 B |
+| `@ui-sdk/core` alone: `createReorder`, `createRovingFocus`, `createChange`, `definePrimitive` | 32,115 B | 13,268 B |
+| `@ui-sdk/react/primitive` alone: `createParts` | 20,855 B | 8,567 B |
+| `@ui-sdk/core/testing`: `checkPattern` (dev only, not shipped) | 35,190 B | 10,946 B |
+
+Inside the sortable list's bundle, `@ui-sdk/core` is 40,723 B and `@ui-sdk/react` 10,664 B. The
+spike's own behaviour and component together are 1,613 B.
+
+### Stylesheet
+
+- **Tailwind 4.** With `@import "@ui-sdk/core/layer.css";` above `@import "tailwindcss";` in
+  `styles.css`, the packed consumer's real Tailwind compile succeeds. The layers come out in the
+  order UI SDK asks for: `properties, ui-sdk, theme, base, components, utilities`.
+- **The `[data-slot][hidden]` rule.** It was tested in Chromium (Playwright's headless shell,
+  build 1255) on all 62 pages of the built catalog, with and without `layer.css`:
+  - 159 Robomous elements match the selector: CollapsibleContent 131, TabsContent 17,
+    AccordionContent 11.
+  - None of them is visible in either build, so the rule changes nothing on first render.
+  - Sampled every 25 ms through a close and an open, Radix sets `hidden` on Accordion and
+    Collapsible content only after the exit animation ends, in both builds. The rule does not cut
+    an animation short.
+  - The remaining risk is a consumer's own markup: an element that carries `data-slot` and
+    `hidden` and is shown by a class would be hidden once `layer.css` is in.
+- **CSS injected at runtime.** After the sortable list mounted, the page had no adopted style sheet
+  and no added `<style>`: `createReorder` injects nothing. Other behaviours may; the change that
+  adopts one measures it.
+- **Inline style attributes.** The documented recipe sets
+  `style="touch-action:none;user-select:none"` on each item, and server rendering writes it into
+  the HTML. Under a CSP that restricts `style-src-attr`, that is blocked. SortableList should
+  express the same thing with Tailwind's `touch-none select-none`.
+
+### Behaviour
+
+- **jsdom (Vitest).**
+  - Pick up with Space, move with ArrowDown, drop with Space: `onValueChange` is called once, on
+    drop, with the new order, and focus stays on the moved item.
+  - Escape cancels the move without calling `onValueChange`.
+  - `checkPattern` runs in jsdom with no stubs for a listbox. The docs say popups may need
+    `showPopover`, `hidePopover` and `getAnimations` stubs;
+    [#27](https://github.com/Robomous/ui-core/issues/27) finds out.
+- **`checkPattern(root, "listbox")` fails on the recipe as documented**, with one problem: typing
+  a letter should move focus to the option whose name starts with it (APG listbox: type-ahead).
+  SortableList must add `createTypeahead`, or record the deviation.
+- **Chromium.** Keyboard reordering works, and so does a pointer drag: the dragged item carries
+  `data-dragging` and is translated by `--drag-y` while it moves. The order commits on release.
+
+### What this changes in the decision
+
+- A React component built on UI SDK needs **both packages** at runtime (section 7).
+- **`layer.css` stays out** until a behaviour needs it. It was found compatible, so adopting it
+  later is a small change (section 5).
+- **Cost.** Expect roughly 53 KB minified, 21.6 KB gzip, for the first UI SDK component a consumer
+  imports. Most of that is shared code a second behaviour would reuse; #34 measures how much.
 
 ## Alternatives considered
 
