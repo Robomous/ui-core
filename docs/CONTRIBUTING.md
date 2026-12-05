@@ -17,6 +17,8 @@ The repository is a pnpm workspace: the package at the root, and the documentati
 | --- | --- |
 | `pnpm test` | The behaviour tests and the token contract, under jsdom (vitest project `unit`). |
 | `pnpm test:package` | Builds, packs, installs the tarball into a temporary consumer, compiles it with a real Tailwind, imports it under Node and bundles it. Slow; touches the registry. |
+| `pnpm test:visual` | Screenshot comparisons of representative components and states, light and dark, inside the pinned Playwright container (Docker required). Builds the site on the host first; `--no-build` skips that. |
+| `pnpm test:visual:update` | Rewrites the visual baselines from the current build, in the same container. Review the image diff before committing. |
 | `pnpm test:browser` | Playwright in Chromium against the docs site's fixture pages: focus, portals, positioning, overflow, responsive layout and reduced motion. Builds the package and the site first, and reuses a server already on port 4329. |
 | `pnpm lint` | ESLint (including the colour-literal rule) and `tsc --noEmit` over `src` and `tests`. |
 | `pnpm format` / `pnpm format:check` | Prettier. Markdown is hand-formatted at 100 columns and excluded. |
@@ -191,6 +193,22 @@ use `data-slot` only where there is no role, and wait for a state (`toBeFocused`
 never for time. A test for a confirmed bug that is not fixed yet stays in the suite, marked
 `test.fail()` with the issue's URL, so it turns red the day the bug is fixed and the marker has to
 go. The first browser run needs `pnpm exec playwright install chromium`.
+
+**Visual regression** (`tests/visual/components.spec.ts`, `pnpm test:visual`) screenshots 31
+representative states (variants, sizes, disabled, invalid, checked, open overlays, the Sidebar
+and Table at a phone width) in both themes, 62 images in `tests/visual/__screenshots__/`.
+Rendering depends on platform, fonts and browser build, so shots are only taken and compared in
+`mcr.microsoft.com/playwright:v1.65.2-noble` as `linux/amd64`. `scripts/visual.ts` builds the site
+on the host and runs the tests in that image through Docker, and `playwright.visual.config.ts`
+refuses to run anywhere else. On Apple Silicon the image runs under emulation, which is slower but
+gives the same pixels CI gets. Animations are disabled, motion is reduced, fonts are awaited and
+the caret is hidden, and a test runs only after the page has stopped animating.
+
+A failing shot leaves `-expected`, `-actual` and `-diff` images in `test-results/`. If the change
+is intended, run `pnpm test:visual:update`, look at every changed PNG in the PR diff, and say in
+the PR which design change each one shows. Nothing updates baselines automatically: the config
+sets `updateSnapshots: "none"`, so a missing baseline fails too. The images total about 1.3 MB.
+If that grows past a few tens of MB, move them to Git LFS.
 
 **The accessibility audit** (`tests/browser/a11y.spec.ts`) runs axe-core over every demo, in the
 light and the dark theme, and over each overlay open, once its animations have settled. A

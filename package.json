@@ -42,6 +42,8 @@
     "test": "vitest run --project unit",
     "test:package": "vitest run --project package",
     "test:browser": "playwright test",
+    "test:visual": "node scripts/visual.ts",
+    "test:visual:update": "node scripts/visual.ts --update-snapshots",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . && pnpm run typecheck",
     "format": "prettier --write .",
