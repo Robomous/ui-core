@@ -5,15 +5,22 @@
  * extraction produces against the declaration styles the components use, and
  * they are the guard for a component exported without a docs page: every
  * PascalCase export of `src/index.ts` must land in exactly one component's API,
- * and every component page must have an API to render.
+ * and every component page must have an API to render. They also hold the
+ * metadata agents read beside the tables, and that the same source always
+ * gives the same bytes.
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { extractAll, type ComponentApi } from "../../examples/catalog/scripts/extract-api";
+import {
+  extractAll,
+  writeAll,
+  type ComponentApi,
+} from "../../examples/catalog/scripts/extract-api";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 const apis: ComponentApi[] = extractAll(REPO);
@@ -107,6 +114,109 @@ describe("extract-api: declaration styles", () => {
         );
         expect(names).not.toContain("children");
       }
+    }
+  });
+});
+
+describe("extract-api: metadata for agents", () => {
+  it("lists cva variants with their values and default (Button)", () => {
+    expect(part("button", "Button").variants).toContainEqual({
+      name: "variant",
+      values: ["default", "outline", "secondary", "ghost", "destructive", "link"],
+      default: "default",
+    });
+    expect(part("button", "Button").variants.map((v) => v.name)).toEqual(["variant", "size"]);
+  });
+
+  it("records the data-slot a part renders (Button, Checkbox)", () => {
+    expect(part("button", "Button").dataSlots).toEqual(["button"]);
+    expect(part("checkbox", "Checkbox").dataSlots).toEqual(["checkbox", "checkbox-indicator"]);
+  });
+
+  it("names the behaviour libraries a file builds on", () => {
+    expect(api("tabs").foundation).toEqual(["radix-ui/Tabs"]);
+    expect(api("combobox").foundation).toContain("@base-ui/react");
+    expect(api("command").foundation).toContain("cmdk");
+    expect(api("drawer").foundation).toContain("vaul");
+    expect(api("toast").foundation).toContain("sonner");
+    expect(api("button").foundation).toEqual(["radix-ui/Slot"]);
+    expect(api("card").foundation).toEqual([]);
+  });
+
+  it("names the Robomous components a file composes, by their primary part", () => {
+    expect(api("filter-params").composes).toEqual(
+      expect.arrayContaining(["Button", "Command", "HoverCard", "Popover", "Select"]),
+    );
+    expect(api("split-button").composes).toEqual(
+      expect.arrayContaining(["Button", "ButtonGroup", "DropdownMenu"]),
+    );
+    expect(api("button").composes).toEqual([]);
+  });
+
+  it("lists exported types, which the docs also show among the helpers (CodeBlock)", () => {
+    expect(api("code-block").types).toEqual(["CodeBlockVariant"]);
+    expect(api("code-block").helpers).toContain("CodeBlockVariant");
+    expect(api("filter-params").types).toEqual([
+      "FilterDefinition",
+      "FilterOption",
+      "FilterValues",
+    ]);
+  });
+
+  it("finds controlled/uncontrolled props, declared or inherited", () => {
+    expect(part("checkbox", "Checkbox").state).toContainEqual({
+      prop: "checked",
+      defaultProp: "defaultChecked",
+      onChange: "onCheckedChange",
+    });
+    expect(part("filter-params", "FilterParamsBar").state).toEqual([
+      { prop: "values", defaultProp: "defaultValues", onChange: "onValuesChange" },
+    ]);
+    expect(part("search-input", "SearchInput").state).toEqual([
+      { prop: "value", defaultProp: "defaultValue", onChange: "onValueChange" },
+    ]);
+    expect(part("button", "Button").state).toEqual([]);
+  });
+
+  it("knows which parts take asChild", () => {
+    expect(part("button", "Button").asChild).toBe(true);
+    expect(part("card", "Card").asChild).toBe(false);
+  });
+
+  it("keeps a part's JSDoc, on a function or on an arrow (SearchInput)", () => {
+    expect(part("search-input", "SearchInput").description).toMatch(/^A search field/);
+    expect(part("button", "Button").description).toBe("");
+  });
+
+  it("states nothing a source does not: no component file has a file-level comment yet", () => {
+    for (const component of apis) expect(component.description, component.slug).toBe("");
+  });
+});
+
+describe("extract-api: determinism", () => {
+  it("gives the same API for the same source", () => {
+    expect(JSON.stringify(extractAll(REPO))).toBe(JSON.stringify(apis));
+  });
+
+  it("writes byte-identical files, with no timestamp in the index", () => {
+    const read = (dir: string) =>
+      Object.fromEntries(
+        fs
+          .readdirSync(dir)
+          .sort()
+          .map((file) => [file, fs.readFileSync(path.join(dir, file), "utf8")]),
+      );
+    const first = fs.mkdtempSync(path.join(os.tmpdir(), "api-a-"));
+    const second = fs.mkdtempSync(path.join(os.tmpdir(), "api-b-"));
+    try {
+      writeAll(apis, first);
+      writeAll(extractAll(REPO), second);
+      const a = read(first);
+      expect(read(second)).toEqual(a);
+      expect(Object.keys(JSON.parse(a["index.json"]!))).toEqual(["components", "exportsCovered"]);
+    } finally {
+      fs.rmSync(first, { recursive: true, force: true });
+      fs.rmSync(second, { recursive: true, force: true });
     }
   });
 });

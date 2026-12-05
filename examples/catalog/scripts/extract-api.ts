@@ -7,8 +7,17 @@
  * members of an inline `{ … }` type, and any inherited prop the component
  * gives a default to. Everything else it accepts is named in `extends`.
  *
+ * Beside the tables, each component and part records facts an agent needs and a
+ * reader would otherwise dig out of the source: its JSDoc, its `cva` variants as
+ * lists, the `data-slot` values it renders, the behaviour libraries and the
+ * Robomous components the file builds on, its exported types, the
+ * controlled/uncontrolled props it accepts, and whether it takes `asChild`.
+ * Every one is read from the source; a field the source does not state is left
+ * empty rather than guessed.
+ *
  * Output: `src/generated/api/<slug>.json`, gitignored, written before `astro dev`
- * and by `docs:check`. `tests/docs/api-extractor.test.ts` holds the shape.
+ * and by `docs:check`. The same source gives byte-identical output, so nothing
+ * here records when it ran. `tests/docs/api-extractor.test.ts` holds the shape.
  *
  * Runs under Node's type stripping (`node scripts/extract-api.ts`), so only
  * erasable syntax is used here: no enums, no parameter properties.
@@ -27,17 +36,52 @@ export interface ApiProp {
   description: string;
 }
 
+/** A `cva` variant axis: its values in declaration order, and the default if one is set. */
+export interface ApiVariant {
+  name: string;
+  values: string[];
+  default: string;
+}
+
+/**
+ * A prop the part accepts both ways: `prop` controlled, `defaultProp`
+ * uncontrolled (empty when the part has none), `onChange` its callback.
+ */
+export interface ApiStateProp {
+  prop: string;
+  defaultProp: string;
+  onChange: string;
+}
+
 export interface ApiPart {
   name: string;
+  /** The JSDoc on the part's declaration. */
+  description: string;
   extends: string[];
   props: ApiProp[];
+  variants: ApiVariant[];
+  /** Every literal `data-slot` the part renders, in source order. */
+  dataSlots: string[];
+  state: ApiStateProp[];
+  asChild: boolean;
 }
 
 export interface ComponentApi {
   slug: string;
   source: string;
+  /** A `/** … *\/` comment ahead of the file's imports. No component file has one yet. */
+  description: string;
   parts: ApiPart[];
   helpers: string[];
+  /** Exported types and interfaces. They are also listed in `helpers`, which the docs render. */
+  types: string[];
+  /**
+   * The behaviour libraries the file imports at runtime: `radix-ui/<Primitive>`,
+   * `@base-ui/react/<entry>`, `cmdk`, `vaul`, `sonner`, `@ui-sdk/…`.
+   */
+  foundation: string[];
+  /** The Robomous components the file imports, by their primary part's name. */
+  composes: string[];
 }
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -66,11 +110,16 @@ export function extractAll(repo: string = REPO): ComponentApi[] {
     .map((file) => path.join(dir, file));
   const program = ts.createProgram(files, { ...parsed.options, noEmit: true });
   const checker = program.getTypeChecker();
-  return files.map((file) => {
+  const apis = files.map((file) => {
     const sourceFile = program.getSourceFile(file);
     if (!sourceFile) throw new Error(`Program lost ${file}`);
     return extractFile(sourceFile, checker);
   });
+  // `composes` names a component by its primary part, which is only known once
+  // every file has been read.
+  const primary = new Map(apis.map((api) => [api.slug, api.parts[0]?.name ?? api.slug]));
+  for (const api of apis) api.composes = api.composes.map((slug) => primary.get(slug) ?? slug);
+  return apis;
 }
 
 /** Writes one JSON per component plus an index, replacing what was there. */
@@ -81,7 +130,6 @@ export function writeAll(apis: ComponentApi[], out: string = OUT): void {
     fs.writeFileSync(path.join(out, `${api.slug}.json`), JSON.stringify(api, null, 2) + "\n");
   }
   const index = {
-    generatedAt: new Date().toISOString(),
     components: apis.map((api) => api.slug),
     exportsCovered: apis.flatMap((api) => [...api.parts.map((part) => part.name), ...api.helpers]),
   };
@@ -92,12 +140,100 @@ function extractFile(sourceFile: ts.SourceFile, checker: ts.TypeChecker): Compon
   const slug = path.basename(sourceFile.fileName, ".tsx");
   const parts: ApiPart[] = [];
   const helpers: string[] = [];
+  const types = exportedTypeNames(sourceFile);
   for (const name of exportedNames(sourceFile)) {
     const fn = functionDeclaration(sourceFile, name);
     if (fn && /^[A-Z]/.test(name)) parts.push(extractPart(name, fn, sourceFile, checker));
     else helpers.push(name);
   }
-  return { slug, source: `src/components/${slug}.tsx`, parts, helpers };
+  const { foundation, composes } = imports(sourceFile);
+  return {
+    slug,
+    source: `src/components/${slug}.tsx`,
+    description: fileDescription(sourceFile),
+    parts,
+    helpers,
+    types,
+    foundation,
+    composes,
+  };
+}
+
+/** `export type { … }`, `export interface`, `export type X =` — names only a type carries. */
+function exportedTypeNames(sourceFile: ts.SourceFile): string[] {
+  const names: string[] = [];
+  for (const statement of sourceFile.statements) {
+    if (ts.isExportDeclaration(statement) && statement.exportClause) {
+      if (!ts.isNamedExports(statement.exportClause)) continue;
+      for (const element of statement.exportClause.elements) {
+        if (statement.isTypeOnly || element.isTypeOnly) names.push(element.name.text);
+      }
+    } else if (
+      (ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement)) &&
+      hasExportModifier(statement)
+    ) {
+      names.push(statement.name.text);
+    }
+  }
+  return names;
+}
+
+/** A JSDoc block ahead of the file's first import or directive, as opposed to one on a part. */
+function fileDescription(sourceFile: ts.SourceFile): string {
+  const first = sourceFile.statements[0];
+  if (!first || !(ts.isImportDeclaration(first) || ts.isExpressionStatement(first))) return "";
+  const text = sourceFile.getFullText();
+  const ranges = ts.getLeadingCommentRanges(text, first.getFullStart()) ?? [];
+  const doc = ranges.find((range) => text.slice(range.pos, range.pos + 3) === "/**");
+  if (!doc) return "";
+  return text
+    .slice(doc.pos + 3, doc.end - 2)
+    .split("\n")
+    .map((line) => line.replace(/^\s*\*\s?/, ""))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const BEHAVIOUR_PACKAGES = [
+  "@base-ui/react",
+  "cmdk",
+  "vaul",
+  "sonner",
+  "@ui-sdk/core",
+  "@ui-sdk/react",
+];
+
+/** The behaviour libraries and the sibling components a file imports at runtime. */
+function imports(sourceFile: ts.SourceFile): { foundation: string[]; composes: string[] } {
+  const foundation: string[] = [];
+  const composes: string[] = [];
+  const add = (list: string[], value: string) => {
+    if (!list.includes(value)) list.push(value);
+  };
+  for (const statement of sourceFile.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier))
+      continue;
+    const clause = statement.importClause;
+    if (!clause || clause.isTypeOnly) continue;
+    const from = statement.moduleSpecifier.text;
+    if (from === "radix-ui") {
+      const bindings = clause.namedBindings;
+      if (bindings && ts.isNamedImports(bindings)) {
+        for (const element of bindings.elements) {
+          if (!element.isTypeOnly)
+            add(foundation, `radix-ui/${(element.propertyName ?? element.name).text}`);
+        }
+      }
+    } else if (BEHAVIOUR_PACKAGES.some((pkg) => from === pkg || from.startsWith(`${pkg}/`))) {
+      add(foundation, from);
+    } else if (/^\.\/[a-z-]+\.js$/.test(from)) {
+      add(composes, from.slice(2, -3));
+    } else if (from.startsWith("@/components/")) {
+      add(composes, from.slice("@/components/".length).replace(/\.js$/, ""));
+    }
+  }
+  return { foundation, composes };
 }
 
 /** Names in `export { … }` lists and on `export function` / `export const`, in order. */
@@ -150,11 +286,25 @@ function extractPart(
   sourceFile: ts.SourceFile,
   checker: ts.TypeChecker,
 ): ApiPart {
+  const description = docComment(ts.isFunctionDeclaration(fn) ? fn : fn.parent.parent.parent);
+  const dataSlots = slotsRendered(fn, sourceFile);
   const param = fn.parameters[0];
-  if (!param) return { name, extends: [], props: [] };
+  if (!param) {
+    return {
+      name,
+      description,
+      extends: [],
+      props: [],
+      variants: [],
+      dataSlots,
+      state: [],
+      asChild: false,
+    };
+  }
 
   const defaults = bindingDefaults(param, sourceFile);
   const props: ApiProp[] = [];
+  const variants: ApiVariant[] = [];
   const extended: string[] = [];
   const seen = new Set<string>(["children"]);
   const add = (prop: ApiProp) => {
@@ -165,7 +315,16 @@ function extractPart(
 
   for (const member of flattenType(param.type)) {
     if (ts.isTypeReferenceNode(member) && member.typeName.getText(sourceFile) === "VariantProps") {
-      for (const prop of variantProps(member, defaults, sourceFile, checker)) add(prop);
+      for (const prop of variantProps(member, defaults, sourceFile, checker)) {
+        add(prop);
+        variants.push({
+          name: prop.name,
+          values: prop.type
+            ? prop.type.split(" | ").map((value) => JSON.parse(value) as string)
+            : [],
+          default: prop.default.replace(/^"(.*)"$/, "$1"),
+        });
+      }
     } else if (ts.isTypeLiteralNode(member)) {
       for (const signature of member.members) {
         if (!ts.isPropertySignature(signature) || !signature.type) continue;
@@ -203,7 +362,59 @@ function extractPart(
   if (!seen.has("className") && paramType.getProperty("className")) {
     add({ name: "className", type: "string", default: "", required: false, description: "" });
   }
-  return { name, extends: extended, props };
+  return {
+    name,
+    description,
+    extends: extended,
+    props,
+    variants,
+    dataSlots,
+    state: stateProps(paramType, checker),
+    asChild: Boolean(paramType.getProperty("asChild")),
+  };
+}
+
+/** `value`/`defaultValue`/`onValueChange` and every other prop that comes with an `on<Prop>Change`. */
+function stateProps(type: ts.Type, checker: ts.TypeChecker): ApiStateProp[] {
+  const names = new Set(checker.getPropertiesOfType(type).map((symbol) => symbol.name));
+  const state: ApiStateProp[] = [];
+  for (const prop of [...names].sort()) {
+    const capital = prop[0]!.toUpperCase() + prop.slice(1);
+    const onChange = `on${capital}Change`;
+    if (!names.has(onChange)) continue;
+    const defaultProp = names.has(`default${capital}`) ? `default${capital}` : "";
+    state.push({ prop, defaultProp, onChange });
+  }
+  return state;
+}
+
+/** The literal `data-slot` values a part's JSX writes, including both arms of a conditional. */
+function slotsRendered(fn: FunctionLike, sourceFile: ts.SourceFile): string[] {
+  const slots: string[] = [];
+  const literals = (node: ts.Expression): string[] => {
+    if (ts.isStringLiteralLike(node)) return [node.text];
+    if (ts.isParenthesizedExpression(node)) return literals(node.expression);
+    if (ts.isConditionalExpression(node))
+      return [...literals(node.whenTrue), ...literals(node.whenFalse)];
+    return [];
+  };
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isJsxAttribute(node) &&
+      node.name.getText(sourceFile) === "data-slot" &&
+      node.initializer
+    ) {
+      const values = ts.isStringLiteral(node.initializer)
+        ? [node.initializer.text]
+        : ts.isJsxExpression(node.initializer) && node.initializer.expression
+          ? literals(node.initializer.expression)
+          : [];
+      for (const value of values) if (!slots.includes(value)) slots.push(value);
+    }
+    ts.forEachChild(node, visit);
+  };
+  if (fn.body) visit(fn.body);
+  return slots;
 }
 
 /** `{ side = "right", open: openProp, …rest }` → side → `"right"`. */
