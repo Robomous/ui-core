@@ -13,6 +13,8 @@
     "api": "node scripts/extract-api.ts",
     "manifest": "node scripts/build-manifest.ts",
     "manifest:check": "node scripts/build-manifest.ts --check",
+    "agents": "node scripts/build-agent-docs.ts",
+    "agents:check": "node scripts/build-agent-docs.ts --check",
     "assets": "node scripts/generate-assets.ts"
   },
   "dependencies": {
