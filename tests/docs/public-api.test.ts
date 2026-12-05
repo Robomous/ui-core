@@ -1,0 +1,71 @@
+// @vitest-environment node
+/**
+ * `scripts/public-api.ts` reads the package's public surface from its entry
+ * points; `docs/architecture/public-api-0.6.json` is the 0.6 baseline it wrote.
+ * These tests hold what the reader finds against names known to be exported,
+ * and hold the baseline to the current surface: a 0.6 export that disappears
+ * from `src/index.ts` fails here, so removing one is a decision, not an
+ * accident.
+ */
+import fs from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { readPublicApi, type PublicApi } from "../../scripts/public-api";
+
+const REPO = path.resolve(import.meta.dirname, "..", "..");
+const api = readPublicApi(REPO);
+const baseline = JSON.parse(
+  fs.readFileSync(path.join(REPO, "docs", "architecture", "public-api-0.6.json"), "utf8"),
+) as PublicApi;
+
+function entry(name: string) {
+  return api.entries["."].find((candidate) => candidate.name === name);
+}
+
+describe("public-api: reading the entry points", () => {
+  it("finds a component as a value, with the file it is declared in", () => {
+    expect(entry("Button")).toEqual({
+      name: "Button",
+      kind: "value",
+      from: "src/components/button.tsx",
+    });
+  });
+
+  it("finds a type-only export as a type", () => {
+    expect(entry("CodeBlockVariant")).toEqual({
+      name: "CodeBlockVariant",
+      kind: "type",
+      from: "src/components/code-block.tsx",
+    });
+  });
+
+  it("names the package a re-export comes from", () => {
+    expect(entry("cn")?.from).toBe("cn");
+  });
+
+  it("lists names in a stable order", () => {
+    const names = api.entries["."].map((candidate) => candidate.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en")));
+  });
+
+  it("records ./icons as the lucide re-export, not name by name", () => {
+    expect(api.entries["./icons"].reexports).toBe("lucide-react");
+    expect(api.entries["./icons"].exportCount).toBeGreaterThan(1000);
+  });
+});
+
+describe("public-api: the 0.6 baseline", () => {
+  it("still exports every name 0.6 exported, as the same kind", () => {
+    const missing = baseline.entries["."].filter((old) => {
+      const now = entry(old.name);
+      return !now || now.kind !== old.kind;
+    });
+    expect(missing).toEqual([]);
+  });
+
+  it("keeps the stylesheet export where 0.6 had it", () => {
+    expect(api.entries["./styles.css"]).toBe(baseline.entries["./styles.css"]);
+  });
+});
