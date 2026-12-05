@@ -53,8 +53,12 @@ describe("the ui-sdk agent skill", () => {
     const lock = json<{ skills: Record<string, { source: string; version: string }> }>(
       "skills-lock.json",
     );
-    const pinned = json<{ devDependencies: Record<string, string> }>("package.json")
-      .devDependencies["@ui-sdk/core"];
+    const pkg = json<{
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    }>("package.json");
+    // A runtime dependency since the SortableList behaviour (#31); a dev one before.
+    const pinned = pkg.dependencies["@ui-sdk/core"] ?? pkg.devDependencies["@ui-sdk/core"];
     const installed = json<{ version: string }>("node_modules/@ui-sdk/core/package.json").version;
     expect(pinned, "pin @ui-sdk/core exactly, per ADR 0001").toMatch(/^\d+\.\d+\.\d+(-[\w.]+)?$/);
     expect(installed).toBe(pinned);
