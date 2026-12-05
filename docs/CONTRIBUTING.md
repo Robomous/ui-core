@@ -21,7 +21,8 @@ The repository is a pnpm workspace: the package at the root, and the documentati
 | `pnpm format` / `pnpm format:check` | Prettier. Markdown is hand-formatted at 100 columns and excluded. |
 | `pnpm build` | Cleans `dist/`, compiles `src/` with declarations, and rewrites the `@/` alias to relative paths (`tsc-alias`). |
 | `pnpm docs:dev` | Stops any running dev server, drops Vite's dependency cache, builds the package and serves the docs site on <http://localhost:4321>. Named with the colon because plain `docs` is a pnpm built-in. |
-| `pnpm docs:check` | Generates the API tables, runs `astro check` and builds the docs site, as CI does. |
+| `pnpm docs:check` | Generates the API tables, checks the committed manifest and agent docs are current, runs `astro check` and builds the docs site, as CI does. |
+| `pnpm docs:agents` | Regenerates `docs/generated/`: the component manifest, `llms.txt` and the per-component Markdown references. Commit the result. |
 | `pnpm verify` | Everything above in CI order: format, lint, test, build, docs site, package test. |
 
 ## Adding or changing a component
@@ -80,6 +81,16 @@ the file is committed. After changing a component, its page's frontmatter or the
 `pnpm --filter @robomous/ui-core-docs manifest` and commit the result. `pnpm docs:check` and
 `tests/docs/manifest.test.ts` fail while it is stale. Its shape is
 `docs/generated/components.manifest.schema.json`.
+
+`docs/generated/llms.txt` and `docs/generated/components/<slug>.md` are the agent-readable docs
+(<https://llmstxt.org>), written by `scripts/build-agent-docs.ts` from the manifest and the pages.
+Each reference has the summary, import line, anatomy, props, variants, state props and
+composition, followed by the page's prose turned into Markdown. A live demo becomes its file's
+source, `Callout` a quote, `Guidelines` a do/don't list, and `Keyboard` a table. Any other JSX
+outside a code fence fails the build, so a new documentation component needs a rule there first.
+The site serves the same files at `/llms.txt`, `/components/<slug>.md` and
+`/components.manifest.json`. `pnpm docs:agents` regenerates the manifest and these files in one
+go; commit them. `pnpm docs:check` and `tests/docs/agent-docs.test.ts` fail while they are stale.
 `.astro` files are formatted by Prettier but not linted; the colour-literal rule covers the `.tsx`
 demos and islands.
 
@@ -114,7 +125,7 @@ the test that needs it named.
 
 ## Releasing
 
-Bump `version` in `package.json`, regenerate the component manifest (it records the version),
+Bump `version` in `package.json`, run `pnpm docs:agents` (the generated docs record the version),
 run `pnpm verify`, commit, tag `vX.Y.Z` and push the tag. The
 release workflow runs `pnpm verify` again, refuses a tag that does not match `package.json`, and
 publishes to npm through trusted publishing (OIDC) with provenance. No tokens. A change that

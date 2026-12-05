@@ -1,0 +1,96 @@
+# @robomous/ui-core
+
+> Robomous design system, built on top of shadcn/ui: owned React components over Radix, Base UI, cmdk and vaul, and the one stylesheet they resolve through.
+
+Version 0.6.0. Install with `pnpm add @robomous/ui-core`; peers: `react` >=19, `react-dom` >=19, `tailwindcss` >=4.
+Import the stylesheet once (`import "@robomous/ui-core/styles.css"`), components by name
+from `@robomous/ui-core`, and icons from `@robomous/ui-core/icons` (lucide-react).
+Components paint only with semantic colour roles (`bg-primary`, `text-warning`), never palette
+steps or literal colours. Each reference below lists a component's parts, props, variants,
+`data-slot`s and state props, read from its source, followed by its documentation and demos.
+
+## Actions
+
+- [Button](components/button.md): The action element. Six variants with one intent each, eight sizes from `xs` to `icon-lg`, and `type="button"` unless asked otherwise.
+- [ButtonGroup](components/button-group.md): Buttons, text, inputs and separators welded into one control. Every segment carries a `data-slot`, which is what rounds the first and the last of them.
+- [SplitButton](components/split-button.md): One clear default action welded to a menu of its close variants. Only `default`, `secondary` and `outline` are offered, so a destructive button never hides in a dropdown.
+- [Toggle](components/toggle.md): A single pressable button whose state lives in `aria-pressed`, not in a changing label. Two variants, three sizes.
+- [ToggleGroup](components/toggle-group.md): A set of Toggles that share one selection model. `type="single"` behaves like radios you can clear, `type="multiple"` like independent pressed buttons.
+
+## Forms
+
+- [Label](components/label.md): Names the control it pairs with through `htmlFor`/`id`, and dims when that control is disabled, through `peer-disabled` or a `group`.
+- [Input](components/input.md): A native text input, 28px tall, with a focus ring on keyboard focus only. `aria-invalid` reads as the invalid state, never a class of its own.
+- [SearchInput](components/search-input.md): A search field with the magnifier ahead, a clear button once there is text, Escape to clear, an optional ⌘K shortcut and a loading state.
+- [Textarea](components/textarea.md): A native multi-line text control that grows with what is typed through `field-sizing-content`, instead of scrolling inside a fixed height.
+- [InputGroup](components/input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in a single bordered box with one focus ring.
+- [Field](components/field.md): Gives a control its structure (label, description, error and layout) while the accessible wiring stays with the call site that knows the ids.
+- [RadioGroup](components/radio-group.md): One tab stop for the whole group. The arrow keys move the selection, not just focus, and `aria-invalid` styles the invalid state.
+- [Checkbox](components/checkbox.md): A box the reader ticks, with an indeterminate state for select-all. Its state is `aria-checked`, and inside a form it still posts its value.
+- [Switch](components/switch.md): A setting that applies the moment it is flipped. `role="switch"` with `aria-checked`, not a pressed button, which says something else.
+- [Slider](components/slider.md): A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries the name.
+- [Select](components/select.md): A listbox behind a button, with two trigger heights and a `multiline` mode for a value too long to clamp to one line.
+- [Combobox](components/combobox.md): A filterable list behind a text input. State lives in bare `data-open` / `data-highlighted` attributes; the visuals are ours.
+- [Command](components/command.md): A listbox driven from a search field the reader never leaves, inline or inside a dialog. `CommandDialog`'s title and description are `sr-only` inside the dialog, which is what names it without a visible heading.
+- [FilterParams](components/filter-params.md): A filter bar of pills over a searchable list of each filter's options, with suggestions, readonly context and URL-backed state through `useFilterParams`.
+
+## Navigation
+
+- [Tabs](components/tabs.md): Switches between panels that share one region, one visible at a time. Two `TabsList` looks and either orientation.
+- [Breadcrumb](components/breadcrumb.md): A trail of links ending in the page you're on. The last crumb is a `BreadcrumbPage`, not a link, and the separators between crumbs are decorative.
+- [Pagination](components/pagination.md): A page-by-page control built from real anchors, not buttons, so every step works without JavaScript. `isActive` marks the current page for the eye and for assistive tech together.
+
+## Feedback
+
+- [Alert](components/alert.md): An in-page notice with a plain `default` and four tonal variants, `info`, `success`, `warning` and `destructive`. A variant colours only the icon, with no fill and no tinted border.
+- [Badge](components/badge.md): A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.
+- [Error](components/error.md): An inline error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
+- [Progress](components/progress.md): A determinate progress bar. `value` fills it by its share of `max` (100 unless you say otherwise) and feeds `aria-valuenow`; completion is an amount, not a polarity, so there is no variant.
+- [Spinner](components/spinner.md): A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.
+- [LoadingDots](components/loading-dots.md): Three breathing dots for work running in the background, set inline after the words that name it.
+- [Skeleton](components/skeleton.md): A loading placeholder, an `animate-pulse` block shaped by the `className` you give it, standing in for content that has not arrived yet.
+- [Toast](components/toast.md): A short message about something the reader just did, shown for a moment. `Toaster` follows the `dark` class on `<html>`, and typed toasts carry their status in the icon alone.
+- [Empty](components/empty.md): The panel that says what is missing and what to do about it, in place of a blank list.
+
+## Overlays
+
+- [Dialog](components/dialog.md): A modal surface that blocks the page behind it until the reader answers. Radix wires the title and description as its accessible name, and the exit animation stays because nothing is waiting on the trigger.
+- [DestructiveActionModal](components/destructive-action-modal.md): Confirms an action that ends something behind a type-to-confirm gate, with an optional band naming what cannot be undone.
+- [Sheet](components/sheet.md): A panel that slides in from an edge of the viewport, sharing Dialog's overlay, focus trap and exit animation. `side` picks the edge, right by default, for work that needs more room than a dialog.
+- [Drawer](components/drawer.md): A panel that slides in and can be dragged shut, built on vaul rather than Radix. `direction` picks the edge it opens from, and only the bottom drawer gets a drag handle.
+- [Popover](components/popover.md): A small surface anchored to its trigger, for a short task like renaming something in place. It has no exit animation, because the trigger can be pressed again on the next frame.
+- [HoverCard](components/hover-card.md): A preview that appears when the pointer rests on its trigger. It is a pointer enhancement, so it must never be the only route to what it shows.
+- [Tooltip](components/tooltip.md): A short label that appears near its trigger on hover or focus. `TooltipProvider` owns the shared `delayDuration`, which defaults to `0` here, and the content inverts with the page.
+- [DropdownMenu](components/dropdown-menu.md): A menu of actions opened from a trigger, sized to its items rather than the trigger. Neither the menu nor a submenu plays an exit animation, so the trigger can open the next one on the very next frame.
+- [ContextMenu](components/context-menu.md): A menu that opens on right-click or long-press over an area, with the same items as DropdownMenu. Neither surface plays an exit animation, so the next right-click always lands.
+
+## Data display
+
+- [Card](components/card.md): A bounded surface for a header, a body and a footer, all sharing one spacing scale that a single `size` prop tightens at once.
+- [Item](components/item.md): A row with its own media, title, description and actions, for a list where each entry is more than one line of text.
+- [Table](components/table.md): A native table in a rounded card that is also its horizontal scroller, with hairlines between rows only. The header reads quieter than the data, and a TableFrame can seat it on a muted tray under a title.
+- [Avatar](components/avatar.md): A person or thing reduced to a circle, in three sizes carried as `data-size`. `AvatarFallback` stands in for a missing or still-loading image, so render it every time.
+- [Attachment](components/attachment.md): An uploaded file as a card. `state` drives every part's styling, from a dashed idle drop target through a shimmering upload to a settled `done`.
+- [CodeBlock](components/code-block.md): Multi-line source to scan or paste. A filename header with a copy button, line numbers, highlighted, added and removed lines, linkable lines and a language switcher.
+- [Snippet](components/snippet.md): A command for the reader to run, its `$` prompt drawn and never copied, with a copy button that confirms.
+
+## Layout & shell
+
+- [Sidebar](components/sidebar.md): The application shell's navigable panel. `side`, `variant` and `collapsible` shape it, `⌘/Ctrl+B` toggles it, and it becomes a Sheet below 768px.
+- [Separator](components/separator.md): A one-pixel rule between two blocks of content or two inline items, decorative by default so a screen reader skips straight over it.
+- [ScrollArea](components/scroll-area.md): A scroll region with its own thin, themeable scrollbar. The viewport inside it is the actual scroll container, not the root element you size.
+- [Accordion](components/accordion.md): A stack of headings that each disclose a region. The arrows, Home and End move between them; `type` decides whether one or many stay open.
+- [Collapsible](components/collapsible.md): One trigger, one region, no styling. The primitive the Accordion is built from, for a disclosure that is not a stack of headings.
+- [ShowMore](components/show-more.md): A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest.
+- [Kbd](components/kbd.md): A real `<kbd>` for a single keystroke, with `KbdGroup` holding several keys together as one chord.
+
+## Design and architecture
+
+- [Design rules](https://github.com/Robomous/ui-core/blob/v0.6.0/docs/DESIGN.md): tokens, palette, status, action hierarchy, focus, motion, accessibility, state attributes.
+- [Agent instructions](https://github.com/Robomous/ui-core/blob/v0.6.0/AGENTS.md): how to build or change a component in this repository.
+- [ADR 0001](https://github.com/Robomous/ui-core/blob/v0.6.0/docs/adr/0001-ui-sdk-adoption.md): the order in which a component chooses its foundation, and when UI SDK is used.
+- [Contributing](https://github.com/Robomous/ui-core/blob/v0.6.0/docs/CONTRIBUTING.md): scripts, the docs site, tests, releasing.
+
+## Optional
+
+- [Component manifest](components.manifest.json): every component's contract as JSON, with extracted and authored fields kept apart.

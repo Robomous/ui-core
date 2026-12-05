@@ -15,6 +15,7 @@ owns it. Read the linked section before acting on a rule you have not met before
 | How a component chooses its foundation; when UI SDK is allowed | [ADR 0001](docs/adr/0001-ui-sdk-adoption.md) |
 | What each component is for and what it is built on | [docs/components/README.md](docs/components/README.md) |
 | Every component's contract, machine-readable (parts, props, variants, slots, state, category) | [docs/generated/components.manifest.json](docs/generated/components.manifest.json) |
+| One Markdown reference per component, indexed for agents | [docs/generated/llms.txt](docs/generated/llms.txt) |
 | The public surface | [src/index.ts](src/index.ts), named exports only, read top to bottom |
 | The visual contract | [src/theme/styles.css](src/theme/styles.css) |
 | The 0.6 baseline and public API snapshot | [docs/architecture/](docs/architecture/baseline-0.6.md) |
@@ -45,6 +46,7 @@ Node 24 (`.nvmrc`), pnpm from `package.json#packageManager`. What each one does:
 | `pnpm lint` | ESLint (including the colour-literal rule) and `tsc --noEmit` |
 | `pnpm format:check` | Prettier. Markdown and MDX are hand-formatted at 100 columns and excluded |
 | `pnpm build` | Before the docs site or the package test: both consume `dist/` |
+| `pnpm docs:agents` | After touching a component, a docs page, a demo or the sidebar groups: regenerates `docs/generated/` |
 | `pnpm docs:check` | After touching a component's API, a docs page or a demo |
 | `pnpm test:package` | After touching exports, dependencies or `styles.css`. Slow; uses the registry |
 | `pnpm verify` | Everything above, in CI order. Must pass before a PR is ready |
@@ -107,8 +109,9 @@ any composite widget. Automated checks do not replace a keyboard and screen-read
   sample the page shows.
 - API tables are generated from the source by `examples/catalog/scripts/extract-api.ts`. Document
   props with JSDoc in the component, not by hand.
-- After changing a component, its page's frontmatter or the sidebar groups, regenerate the
-  manifest with `pnpm --filter @robomous/ui-core-docs manifest` and commit it.
+- After changing a component, a page, a demo or the sidebar groups, regenerate the manifest and
+  the agent references with `pnpm docs:agents` and commit `docs/generated/`.
+- Before choosing a component, read its reference in `docs/generated/components/<slug>.md`.
 - See [CONTRIBUTING, *The docs site*](docs/CONTRIBUTING.md#the-docs-site).
 
 ## Dependencies
