@@ -65,6 +65,42 @@ describe("Drawer", () => {
     );
   });
 
+  it("moves focus into the drawer when it opens", async () => {
+    const user = userEvent.setup();
+    render(sheet());
+
+    await user.click(screen.getByRole("button", { name: "Filters" }));
+    const dialog = await screen.findByRole("dialog");
+
+    // vaul leaves focus on the trigger, behind the modal overlay, unless asked.
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+  });
+
+  it("leaves focus on the trigger when autoFocus is false", async () => {
+    const user = userEvent.setup();
+    render(
+      <Drawer autoFocus={false}>
+        <DrawerTrigger asChild>
+          <Button>Filters</Button>
+        </DrawerTrigger>
+        <DrawerContent>
+          <DrawerTitle>Filters</DrawerTitle>
+          <DrawerDescription>Narrow the batches shown.</DrawerDescription>
+          <DrawerClose asChild>
+            <Button variant="outline">Cancel</Button>
+          </DrawerClose>
+        </DrawerContent>
+      </Drawer>,
+    );
+    const trigger = screen.getByRole("button", { name: "Filters" });
+
+    await user.click(trigger);
+    const dialog = await screen.findByRole("dialog");
+
+    expect(dialog.contains(document.activeElement)).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it("closes on Escape and hands focus back to the trigger", async () => {
     const user = userEvent.setup();
     render(sheet());

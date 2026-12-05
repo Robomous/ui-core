@@ -3541,11 +3541,19 @@
         "parts": [
           {
             "name": "Drawer",
-            "description": "",
+            "description": "A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on.",
             "extends": [
               "React.ComponentProps<typeof DrawerPrimitive.Root>"
             ],
-            "props": [],
+            "props": [
+              {
+                "name": "autoFocus",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Whether opening the drawer moves focus into it. Pass `false` for a drawer whose first field would raise an unwanted on-screen keyboard on a phone; focus then stays on the trigger."
+              }
+            ],
             "variants": [],
             "dataSlots": [
               "drawer"
