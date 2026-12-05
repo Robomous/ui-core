@@ -91,6 +91,14 @@ outside a code fence fails the build, so a new documentation component needs a r
 The site serves the same files at `/llms.txt`, `/components/<slug>.md` and
 `/components.manifest.json`. `pnpm docs:agents` regenerates the manifest and these files in one
 go; commit them. `pnpm docs:check` and `tests/docs/agent-docs.test.ts` fail while they are stale.
+
+`docs/generated/` also ships in the npm package (`package.json#files`), at the same path, so a
+consumer's agent reads the docs of the version it installed. The relative links in `llms.txt` work
+there unchanged, and `./llms.txt` and `./components.manifest.json` are in the exports map. The cost
+is measured: the tarball grows from about 125 KB to 369 KB (563 KB to 1.86 MB unpacked), mostly
+the demo sources inside the references and the manifest's prop tables. `pnpm test:package` checks
+that every reference ships, that every `llms.txt` link resolves inside the package, that the
+packed manifest's version matches, and that nothing else under `docs/` is packed.
 `.astro` files are formatted by Prettier but not linted; the colour-literal rule covers the `.tsx`
 demos and islands.
 
@@ -125,9 +133,9 @@ the test that needs it named.
 
 ## Releasing
 
-Bump `version` in `package.json`, run `pnpm docs:agents` (the generated docs record the version),
-run `pnpm verify`, commit, tag `vX.Y.Z` and push the tag. The
-release workflow runs `pnpm verify` again, refuses a tag that does not match `package.json`, and
-publishes to npm through trusted publishing (OIDC) with provenance. No tokens. A change that
-removes or renames a public export gets a `docs/MIGRATION-<version>.md` naming every consumer site
-found and the edit each one needs.
+Bump `version` in `package.json`, run `pnpm docs:agents` (the generated docs record the version
+and ship in the package), run `pnpm verify`, commit, tag `vX.Y.Z` and push the tag. The release
+workflow runs `pnpm verify` again (which fails on stale generated docs), refuses a tag that does
+not match `package.json`, and publishes to npm through trusted publishing (OIDC) with provenance.
+No tokens. A change that removes or renames a public export gets a `docs/MIGRATION-<version>.md`
+naming every consumer site found and the edit each one needs.

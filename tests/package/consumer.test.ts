@@ -189,7 +189,7 @@ afterAll(() => {
 });
 
 describe("the published files", () => {
-  it("ship the entry, the stylesheet and the component sources, and nothing repository-only", () => {
+  it("ship the entry, the stylesheet, the component sources and the agent docs, and nothing repository-only", () => {
     const files = filesUnder(installed);
     expect(files).toContain("dist/index.js");
     expect(files).toContain("dist/index.d.ts");
@@ -199,10 +199,58 @@ describe("the published files", () => {
     // The vendored shadcn layer travels with the stylesheet that imports it.
     expect(files).toContain("src/theme/shadcn.css");
     expect(files).toContain("src/components/button.tsx");
+    // Of docs/, only the generated agent docs ship; the rest is for contributors.
     const stray = files.filter((file) =>
-      /\.test\.|^tests\/|\/gates\/|^docs\/|^examples\//.test(file),
+      /\.test\.|^tests\/|\/gates\/|^docs\/(?!generated\/)|^examples\//.test(file),
     );
     expect(stray).toEqual([]);
+  });
+
+  it("ship version-matched agent docs: llms.txt, a reference per component, the manifest", () => {
+    const docs = path.join(installed, "docs", "generated");
+    const components = readdirSync(path.join(REPO, "src", "components"))
+      .filter((file) => file.endsWith(".tsx"))
+      .map((file) => file.replace(/\.tsx$/, ""));
+    const shipped = filesUnder(docs);
+    expect(shipped).toContain("llms.txt");
+    expect(shipped).toContain("components.manifest.json");
+    expect(shipped).toContain("components.manifest.schema.json");
+    for (const slug of components) expect(shipped).toContain(`components/${slug}.md`);
+
+    const packed = JSON.parse(readFileSync(path.join(docs, "components.manifest.json"), "utf8"));
+    const pkg = JSON.parse(readFileSync(path.join(installed, "package.json"), "utf8"));
+    expect(packed.package).toBe(pkg.name);
+    expect(packed.version, "regenerate with `pnpm docs:agents`").toBe(pkg.version);
+
+    // Every relative link in llms.txt lands on a file inside the installed package.
+    const llms = readFileSync(path.join(docs, "llms.txt"), "utf8");
+    const local = [...llms.matchAll(/\]\(([^)]+)\)/g)]
+      .map((match) => match[1]!)
+      .filter((target) => !/^https?:/.test(target));
+    expect(local.length).toBeGreaterThan(components.length);
+    for (const target of local) expect(shipped, target).toContain(target);
+  });
+
+  it("resolve the agent docs through the exports map", () => {
+    const resolved = run(
+      "node",
+      [
+        "--input-type=module",
+        "-e",
+        [
+          `console.log(import.meta.resolve("${manifest.name}/llms.txt"));`,
+          `console.log(import.meta.resolve("${manifest.name}/components.manifest.json"));`,
+        ].join(""),
+      ],
+      consumer,
+    )
+      .trim()
+      .split("\n")
+      .map((url) => realpathSync(fileURLToPath(url)));
+    expect(resolved).toEqual([
+      path.join(installed, "docs", "generated", "llms.txt"),
+      path.join(installed, "docs", "generated", "components.manifest.json"),
+    ]);
   });
 
   it("mark only CSS as a side effect, so a JavaScript import tree-shakes", () => {
