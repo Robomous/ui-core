@@ -20,11 +20,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+A person or a thing needs a small identity next to its name, such as the author of a comment or a row in a member list.
 
 ## When not to use
 
-Not documented yet.
+For a status or a count with no picture, use Badge. For a row with a title, a description and actions, use Item.
 
 ## Anatomy
 

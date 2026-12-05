@@ -108,6 +108,27 @@ describe("manifest: sources", () => {
     }
   });
 
+  it("gives every component when-to-use guidance that names alternatives which exist", () => {
+    // `Error` is exported as ErrorMessage, and that is the name a reader types.
+    const names = new Set([...manifest.components.map((c) => c.authored.title), "ErrorMessage"]);
+    for (const component of manifest.components) {
+      const { whenToUse, whenNotToUse } = component.authored;
+      expect(whenToUse, `${component.slug} whenToUse`).not.toBe("");
+      expect(whenNotToUse, `${component.slug} whenNotToUse`).not.toBe("");
+      // The names after "use" (`use Combobox`, `use a Select or RadioGroup`) must exist,
+      // and at least one known component must be named, however it is phrased.
+      const used = [...whenNotToUse.matchAll(/\buse (?:an? )?([A-Z]\w+)(?: or ([A-Z]\w+))?/g)]
+        .flatMap((match) => [match[1], match[2]])
+        .filter((name): name is string => Boolean(name));
+      for (const name of used) {
+        expect(names.has(name), `${component.slug} names unknown "${name}"`).toBe(true);
+      }
+      const named = [...names].filter((name) => new RegExp(`\\b${name}\\b`).test(whenNotToUse));
+      expect(named.length, `${component.slug} names no alternative`).toBeGreaterThan(0);
+      expect(whenNotToUse, component.slug).not.toContain(`use ${component.authored.title}`);
+    }
+  });
+
   it("records the package version it describes", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO, "package.json"), "utf8"));
     expect(manifest.version).toBe(pkg.version);

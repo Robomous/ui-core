@@ -22,11 +22,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+Work needs more room than a dialog, such as details about a row the reader can still see behind it, in a panel from the edge of the screen.
 
 ## When not to use
 
-Not documented yet.
+For a short yes or no question, use Dialog. For a touch-first panel from the bottom that is dragged shut, use Drawer.
 
 ## Anatomy
 

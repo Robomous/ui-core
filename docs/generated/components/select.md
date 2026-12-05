@@ -24,11 +24,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+The reader picks one value from four or more options in a form, or where space is tight.
 
 ## When not to use
 
-Not documented yet.
+For two or three options to compare, use RadioGroup. For a long list the reader searches by typing, use Combobox.
 
 ## Anatomy
 

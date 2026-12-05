@@ -13,11 +13,11 @@ import { SplitButton } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+One action is the clear default, and one to four close variants of it belong in a menu beside it.
 
 ## When not to use
 
-Not documented yet.
+For unrelated actions, use a DropdownMenu behind a single Button. For a set of equal buttons, use ButtonGroup.
 
 ## Anatomy
 

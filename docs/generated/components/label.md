@@ -13,11 +13,11 @@ import { Label } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+A form control needs a visible name, tied to it with `htmlFor` and `id`.
 
 ## When not to use
 
-Not documented yet.
+For a label with a description and an error, or a legend over a group of controls, use Field.
 
 ## Anatomy
 

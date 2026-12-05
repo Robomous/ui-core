@@ -13,11 +13,11 @@ import { ShowMore, ShowMoreContent, ShowMoreTrigger } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+A long region, such as notes, a description or activity, may be wanted but is not needed first, so part of it shows with a control for the rest.
 
 ## When not to use
 
-Not documented yet.
+For separate, titled sections, use Accordion. For a panel of fixed height that scrolls, use ScrollArea.
 
 ## Anatomy
 

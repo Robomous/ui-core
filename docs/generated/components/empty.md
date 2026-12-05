@@ -20,11 +20,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+A list, a table or a page has nothing to show yet, and the reader needs to know what is missing and what to do about it.
 
 ## When not to use
 
-Not documented yet.
+For a failure, use ErrorMessage or Alert. For content that is still loading, use Skeleton.
 
 ## Anatomy
 

@@ -13,11 +13,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@robom
 
 ## When to use
 
-Not documented yet.
+An icon-only control or an abbreviation needs a few words of label on hover or focus.
 
 ## When not to use
 
-Not documented yet.
+For links, buttons or other interactive content, use Popover. For a richer preview on hover, use HoverCard.
 
 ## Anatomy
 

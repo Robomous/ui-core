@@ -13,11 +13,11 @@ import { Kbd, KbdGroup } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+A key or a chord needs to be shown, such as the shortcut for a command or an instruction to press Esc.
 
 ## When not to use
 
-Not documented yet.
+For something the reader presses, use Button. For a command to run, use Snippet.
 
 ## Anatomy
 

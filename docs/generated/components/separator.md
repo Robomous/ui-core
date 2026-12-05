@@ -13,11 +13,11 @@ import { Separator } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+Two blocks of content, or two inline items such as controls in a toolbar, change topic and spacing alone is too weak a signal.
 
 ## When not to use
 
-Not documented yet.
+For a boxed grouping of content, use Card. Between the segments of a ButtonGroup, use its own `ButtonGroupSeparator`.
 
 ## Anatomy
 

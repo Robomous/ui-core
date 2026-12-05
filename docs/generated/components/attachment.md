@@ -23,11 +23,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+The reader adds a file and needs to see its name and where it stands: uploading, processing, failed or done.
 
 ## When not to use
 
-Not documented yet.
+For a row in a list that is not a file, use Item. For a bare surface with a header, a body and a footer, use Card.
 
 ## Anatomy
 

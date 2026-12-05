@@ -21,11 +21,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+Related content needs a bounded surface with a header, a body and a footer, such as a metric panel or a repeated summary.
 
 ## When not to use
 
-Not documented yet.
+For a list whose entries are rows with media, a title and actions, use Item. For rows and columns of data, use Table.
 
 ## Anatomy
 

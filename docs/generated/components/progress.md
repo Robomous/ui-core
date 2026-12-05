@@ -13,11 +13,11 @@ import { Progress } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+Work has a known amount, such as an upload or an export, and the reader can watch how far it has come.
 
 ## When not to use
 
-Not documented yet.
+For work you cannot measure, use Spinner or LoadingDots. For a value the reader sets, use Slider.
 
 ## Anatomy
 

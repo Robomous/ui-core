@@ -13,11 +13,11 @@ import { Switch } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+A setting takes effect the moment the reader flips it, such as live telemetry or a notification.
 
 ## When not to use
 
-Not documented yet.
+For a choice that is saved later with a Save button, use Checkbox. For a tool in a toolbar, use Toggle.
 
 ## Anatomy
 

@@ -13,11 +13,11 @@ import { Badge, badgeVariants } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+A short label states a status or a count, such as `finished` or `3 new`, next to the thing it describes.
 
 ## When not to use
 
-Not documented yet.
+For a message the reader has to read, use Alert. For something the reader presses, use Button.
 
 ## Anatomy
 

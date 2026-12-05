@@ -13,11 +13,11 @@ import { Spinner } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+Work of unknown length is running and the reader needs a sign of it, such as in a button that was just pressed.
 
 ## When not to use
 
-Not documented yet.
+For work you can measure, use Progress. For content with a known shape, use Skeleton.
 
 ## Anatomy
 

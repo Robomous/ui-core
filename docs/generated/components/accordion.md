@@ -13,11 +13,11 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@r
 
 ## When to use
 
-Not documented yet.
+A page has several sections the reader opens one at a time, such as an FAQ or a list of settings, and showing them all at once would run too long.
 
 ## When not to use
 
-Not documented yet.
+For one optional region, use Collapsible. For panels that share one area and show one at a time, use Tabs.
 
 ## Anatomy
 

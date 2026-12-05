@@ -21,11 +21,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+The reader does a small, optional task in place, such as renaming something or changing one setting, without leaving the page.
 
 ## When not to use
 
-Not documented yet.
+For a decision that blocks the page, use Dialog. For a list of actions, use DropdownMenu. For a label or a hint, use Tooltip.
 
 ## Anatomy
 

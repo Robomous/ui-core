@@ -14,11 +14,11 @@ import type { CodeBlockVariant } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+The reader needs to read or copy source longer than one command, such as a config file or a change to code.
 
 ## When not to use
 
-Not documented yet.
+For a single command to run, use Snippet. For a key the reader presses, use Kbd.
 
 ## Anatomy
 

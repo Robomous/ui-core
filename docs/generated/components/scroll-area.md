@@ -13,11 +13,11 @@ import { ScrollArea, ScrollBar } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+A box of fixed size holds more than fits, such as a log, a side panel or a list inside a card, and its scrollbar should match the theme.
 
 ## When not to use
 
-Not documented yet.
+For the whole page, leave the browser's own scrollbar. To reveal the rest of a region with a button, use ShowMore.
 
 ## Anatomy
 

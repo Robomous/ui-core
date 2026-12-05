@@ -13,11 +13,11 @@ import { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants } from "@rob
 
 ## When to use
 
-Not documented yet.
+Panels share one region and the reader looks at one at a time, such as the Metrics and Logs sections of a page.
 
 ## When not to use
 
-Not documented yet.
+For stacked sections that can be open together, use Accordion. For a set of options rather than panels, use ToggleGroup.
 
 ## Anatomy
 

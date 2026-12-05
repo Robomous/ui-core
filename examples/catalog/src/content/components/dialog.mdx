@@ -2,6 +2,8 @@
 title: Dialog
 description: A modal surface that blocks the page behind it until the reader answers. Radix wires the title and description as its accessible name, and the exit animation stays because nothing is waiting on the trigger.
 related: [destructive-action-modal, sheet, drawer, popover]
+whenToUse: The reader must answer or finish a short task before going on, such as confirming a choice or filling in a small form, and the page behind should wait.
+whenNotToUse: For a small task done in place, such as renaming one field, use Popover. For longer work that needs more room, use Sheet; for a permanent delete, use DestructiveActionModal.
 builtOn:
   - name: Radix Dialog
     docsUrl: https://www.radix-ui.com/primitives/docs/components/dialog

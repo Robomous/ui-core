@@ -13,11 +13,11 @@ import { SearchInput } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+The reader narrows a list or looks something up by typing, and the field needs a clear button, Escape to clear and perhaps a ⌘K shortcut.
 
 ## When not to use
 
-Not documented yet.
+For results that are actions to run, use Command. For choosing one value from a long list, use Combobox.
 
 ## Anatomy
 

@@ -13,11 +13,11 @@ import { Snippet, snippetVariants } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+The reader copies one command to run, such as an install line, and the `$` prompt should stay out of the copy.
 
 ## When not to use
 
-Not documented yet.
+For a script or anything longer than a command, use CodeBlock. For a keystroke, use Kbd.
 
 ## Anatomy
 

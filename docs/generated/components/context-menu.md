@@ -29,11 +29,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+The reader right-clicks or long-presses an object, such as a row, to reach actions on it as a shortcut, and the same actions are also on a visible control.
 
 ## When not to use
 
-Not documented yet.
+For a menu opened from a button, use DropdownMenu. For a form or long content, use Popover.
 
 ## Anatomy
 

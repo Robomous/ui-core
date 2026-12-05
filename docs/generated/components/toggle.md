@@ -13,11 +13,11 @@ import { Toggle, toggleVariants } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+One option stays on until the reader turns it off, such as bold in an editor or a view setting.
 
 ## When not to use
 
-Not documented yet.
+For a one-shot action, use Button. For a setting in a form, use Checkbox, or Switch when it applies at once.
 
 ## Anatomy
 

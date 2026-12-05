@@ -13,11 +13,11 @@ import { ToggleGroup, ToggleGroupItem } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+A handful of options belong to one set that the reader picks from or combines, such as an alignment or a set of text styles.
 
 ## When not to use
 
-Not documented yet.
+For switching between panels of content, use Tabs. For a form field where an empty value is invalid, use RadioGroup.
 
 ## Anatomy
 

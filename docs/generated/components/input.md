@@ -13,11 +13,11 @@ import { Input } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+The reader types one line of text, such as a name, an email, a URL or a number, with the native `type` that fits.
 
 ## When not to use
 
-Not documented yet.
+For text that runs past one line, use Textarea. For searching, use SearchInput.
 
 ## Anatomy
 

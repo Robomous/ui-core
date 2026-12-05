@@ -2,6 +2,8 @@
 title: Field
 description: Gives a control its structure (label, description, error and layout) while the accessible wiring stays with the call site that knows the ids.
 related: [label, input, radio-group, input-group]
+whenToUse: A form control needs its label, description and error laid out together, or related controls need one legend.
+whenNotToUse: For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup.
 builtOn:
   - name: native HTML
     docsUrl: https://developer.mozilla.org/docs/Web/HTML/Element/div
