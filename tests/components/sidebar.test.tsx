@@ -175,4 +175,51 @@ describe("Sidebar", () => {
     expect(sheet.getAttribute("data-mobile")).toBe("true");
     expect(screen.getByRole("button", { name: "Inbox" })).toBeTruthy();
   });
+  function WithTooltips() {
+    return (
+      <SidebarProvider>
+        <Sidebar collapsible="icon">
+          <SidebarContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Datasets">Datasets</SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarContent>
+        </Sidebar>
+        <SidebarTrigger />
+      </SidebarProvider>
+    );
+  }
+
+  it("closes the Sheet with one Escape, with no tooltip in the way", async () => {
+    const user = userEvent.setup();
+    window.innerWidth = PHONE;
+    render(<WithTooltips />);
+    await user.click(trigger());
+    const sheet = await screen.findByRole("dialog", { name: "Sidebar" });
+    // Focus lands on the first menu button; its tooltip would open and take the first Escape.
+    await user.hover(screen.getByRole("button", { name: "Datasets" }));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    await user.keyboard("{Escape}");
+    expect(sheet.isConnected).toBe(false);
+  });
+
+  it("shows no tooltip while the sidebar is expanded", async () => {
+    const user = userEvent.setup();
+    render(<WithTooltips />);
+    await user.hover(screen.getByRole("button", { name: "Datasets" }));
+    await user.tab();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("shows a collapsed button's tooltip on keyboard focus and hides it again", async () => {
+    const user = userEvent.setup();
+    render(<WithTooltips />);
+    await user.click(trigger());
+    screen.getByRole("button", { name: "Datasets" }).focus();
+    expect(await screen.findByRole("tooltip")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
 });
