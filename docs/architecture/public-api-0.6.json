@@ -1,0 +1,1399 @@
+{
+  "package": "@robomous/ui-core",
+  "version": "0.6.0",
+  "entries": {
+    ".": [
+      {
+        "name": "Accordion",
+        "kind": "value",
+        "from": "src/components/accordion.tsx"
+      },
+      {
+        "name": "AccordionContent",
+        "kind": "value",
+        "from": "src/components/accordion.tsx"
+      },
+      {
+        "name": "AccordionItem",
+        "kind": "value",
+        "from": "src/components/accordion.tsx"
+      },
+      {
+        "name": "AccordionTrigger",
+        "kind": "value",
+        "from": "src/components/accordion.tsx"
+      },
+      {
+        "name": "Alert",
+        "kind": "value",
+        "from": "src/components/alert.tsx"
+      },
+      {
+        "name": "AlertAction",
+        "kind": "value",
+        "from": "src/components/alert.tsx"
+      },
+      {
+        "name": "AlertDescription",
+        "kind": "value",
+        "from": "src/components/alert.tsx"
+      },
+      {
+        "name": "AlertTitle",
+        "kind": "value",
+        "from": "src/components/alert.tsx"
+      },
+      {
+        "name": "Attachment",
+        "kind": "value",
+        "from": "src/components/attachment.tsx"
+      },
+      {
+        "name": "AttachmentAction",
+        "kind": "value",
+        "from": "src/components/attachment.tsx"
+      },
+      {
+        "name": "AttachmentActions",
+        "kind": "value",
+        "from": "src/components/attachment.tsx"
+      },
+      {
+        "name": "AttachmentContent",
+        "kind": "value",
+        "from": "src/components/attachment.tsx"
+      },
+      {
+        "name": "AttachmentDescription",
+        "kind": "value",
+        "from": "src/components/attachment.tsx"
+      },
+      {
+        "name": "AttachmentGroup",
+        "kind": "value",
+        "from": "src/components/attachment.tsx"
+      },
+      {
+        "name": "AttachmentMedia",
+        "kind": "value",
+        "from": "src/components/attachment.tsx"
+      },
+      {
+        "name": "AttachmentTitle",
+        "kind": "value",
+        "from": "src/components/attachment.tsx"
+      },
+      {
+        "name": "AttachmentTrigger",
+        "kind": "value",
+        "from": "src/components/attachment.tsx"
+      },
+      {
+        "name": "Avatar",
+        "kind": "value",
+        "from": "src/components/avatar.tsx"
+      },
+      {
+        "name": "AvatarBadge",
+        "kind": "value",
+        "from": "src/components/avatar.tsx"
+      },
+      {
+        "name": "AvatarFallback",
+        "kind": "value",
+        "from": "src/components/avatar.tsx"
+      },
+      {
+        "name": "AvatarGroup",
+        "kind": "value",
+        "from": "src/components/avatar.tsx"
+      },
+      {
+        "name": "AvatarGroupCount",
+        "kind": "value",
+        "from": "src/components/avatar.tsx"
+      },
+      {
+        "name": "AvatarImage",
+        "kind": "value",
+        "from": "src/components/avatar.tsx"
+      },
+      {
+        "name": "Badge",
+        "kind": "value",
+        "from": "src/components/badge.tsx"
+      },
+      {
+        "name": "badgeVariants",
+        "kind": "value",
+        "from": "src/components/badge.tsx"
+      },
+      {
+        "name": "Breadcrumb",
+        "kind": "value",
+        "from": "src/components/breadcrumb.tsx"
+      },
+      {
+        "name": "BreadcrumbEllipsis",
+        "kind": "value",
+        "from": "src/components/breadcrumb.tsx"
+      },
+      {
+        "name": "BreadcrumbItem",
+        "kind": "value",
+        "from": "src/components/breadcrumb.tsx"
+      },
+      {
+        "name": "BreadcrumbLink",
+        "kind": "value",
+        "from": "src/components/breadcrumb.tsx"
+      },
+      {
+        "name": "BreadcrumbList",
+        "kind": "value",
+        "from": "src/components/breadcrumb.tsx"
+      },
+      {
+        "name": "BreadcrumbPage",
+        "kind": "value",
+        "from": "src/components/breadcrumb.tsx"
+      },
+      {
+        "name": "BreadcrumbSeparator",
+        "kind": "value",
+        "from": "src/components/breadcrumb.tsx"
+      },
+      {
+        "name": "Button",
+        "kind": "value",
+        "from": "src/components/button.tsx"
+      },
+      {
+        "name": "ButtonGroup",
+        "kind": "value",
+        "from": "src/components/button-group.tsx"
+      },
+      {
+        "name": "ButtonGroupSeparator",
+        "kind": "value",
+        "from": "src/components/button-group.tsx"
+      },
+      {
+        "name": "ButtonGroupText",
+        "kind": "value",
+        "from": "src/components/button-group.tsx"
+      },
+      {
+        "name": "buttonGroupVariants",
+        "kind": "value",
+        "from": "src/components/button-group.tsx"
+      },
+      {
+        "name": "buttonVariants",
+        "kind": "value",
+        "from": "src/components/button.tsx"
+      },
+      {
+        "name": "Card",
+        "kind": "value",
+        "from": "src/components/card.tsx"
+      },
+      {
+        "name": "CardAction",
+        "kind": "value",
+        "from": "src/components/card.tsx"
+      },
+      {
+        "name": "CardContent",
+        "kind": "value",
+        "from": "src/components/card.tsx"
+      },
+      {
+        "name": "CardDescription",
+        "kind": "value",
+        "from": "src/components/card.tsx"
+      },
+      {
+        "name": "CardFooter",
+        "kind": "value",
+        "from": "src/components/card.tsx"
+      },
+      {
+        "name": "CardHeader",
+        "kind": "value",
+        "from": "src/components/card.tsx"
+      },
+      {
+        "name": "CardTitle",
+        "kind": "value",
+        "from": "src/components/card.tsx"
+      },
+      {
+        "name": "Checkbox",
+        "kind": "value",
+        "from": "src/components/checkbox.tsx"
+      },
+      {
+        "name": "cn",
+        "kind": "value",
+        "from": "cn"
+      },
+      {
+        "name": "CodeBlock",
+        "kind": "value",
+        "from": "src/components/code-block.tsx"
+      },
+      {
+        "name": "CodeBlockVariant",
+        "kind": "type",
+        "from": "src/components/code-block.tsx"
+      },
+      {
+        "name": "Collapsible",
+        "kind": "value",
+        "from": "src/components/collapsible.tsx"
+      },
+      {
+        "name": "CollapsibleContent",
+        "kind": "value",
+        "from": "src/components/collapsible.tsx"
+      },
+      {
+        "name": "CollapsibleTrigger",
+        "kind": "value",
+        "from": "src/components/collapsible.tsx"
+      },
+      {
+        "name": "Combobox",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxChip",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxChips",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxChipsInput",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxCollection",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxContent",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxEmpty",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxGroup",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxInput",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxItem",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxLabel",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxList",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxSeparator",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxTrigger",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "ComboboxValue",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "Command",
+        "kind": "value",
+        "from": "src/components/command.tsx"
+      },
+      {
+        "name": "CommandDialog",
+        "kind": "value",
+        "from": "src/components/command.tsx"
+      },
+      {
+        "name": "CommandEmpty",
+        "kind": "value",
+        "from": "src/components/command.tsx"
+      },
+      {
+        "name": "CommandGroup",
+        "kind": "value",
+        "from": "src/components/command.tsx"
+      },
+      {
+        "name": "CommandInput",
+        "kind": "value",
+        "from": "src/components/command.tsx"
+      },
+      {
+        "name": "CommandItem",
+        "kind": "value",
+        "from": "src/components/command.tsx"
+      },
+      {
+        "name": "CommandList",
+        "kind": "value",
+        "from": "src/components/command.tsx"
+      },
+      {
+        "name": "CommandSeparator",
+        "kind": "value",
+        "from": "src/components/command.tsx"
+      },
+      {
+        "name": "CommandShortcut",
+        "kind": "value",
+        "from": "src/components/command.tsx"
+      },
+      {
+        "name": "ContextMenu",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuCheckboxItem",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuContent",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuGroup",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuItem",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuLabel",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuPortal",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuRadioGroup",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuRadioItem",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuSeparator",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuShortcut",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuSub",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuSubContent",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuSubTrigger",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "ContextMenuTrigger",
+        "kind": "value",
+        "from": "src/components/context-menu.tsx"
+      },
+      {
+        "name": "DestructiveActionModal",
+        "kind": "value",
+        "from": "src/components/destructive-action-modal.tsx"
+      },
+      {
+        "name": "Dialog",
+        "kind": "value",
+        "from": "src/components/dialog.tsx"
+      },
+      {
+        "name": "DialogClose",
+        "kind": "value",
+        "from": "src/components/dialog.tsx"
+      },
+      {
+        "name": "DialogContent",
+        "kind": "value",
+        "from": "src/components/dialog.tsx"
+      },
+      {
+        "name": "DialogDescription",
+        "kind": "value",
+        "from": "src/components/dialog.tsx"
+      },
+      {
+        "name": "DialogFooter",
+        "kind": "value",
+        "from": "src/components/dialog.tsx"
+      },
+      {
+        "name": "DialogHeader",
+        "kind": "value",
+        "from": "src/components/dialog.tsx"
+      },
+      {
+        "name": "DialogOverlay",
+        "kind": "value",
+        "from": "src/components/dialog.tsx"
+      },
+      {
+        "name": "DialogPortal",
+        "kind": "value",
+        "from": "src/components/dialog.tsx"
+      },
+      {
+        "name": "DialogTitle",
+        "kind": "value",
+        "from": "src/components/dialog.tsx"
+      },
+      {
+        "name": "DialogTrigger",
+        "kind": "value",
+        "from": "src/components/dialog.tsx"
+      },
+      {
+        "name": "Drawer",
+        "kind": "value",
+        "from": "src/components/drawer.tsx"
+      },
+      {
+        "name": "DrawerClose",
+        "kind": "value",
+        "from": "src/components/drawer.tsx"
+      },
+      {
+        "name": "DrawerContent",
+        "kind": "value",
+        "from": "src/components/drawer.tsx"
+      },
+      {
+        "name": "DrawerDescription",
+        "kind": "value",
+        "from": "src/components/drawer.tsx"
+      },
+      {
+        "name": "DrawerFooter",
+        "kind": "value",
+        "from": "src/components/drawer.tsx"
+      },
+      {
+        "name": "DrawerHeader",
+        "kind": "value",
+        "from": "src/components/drawer.tsx"
+      },
+      {
+        "name": "DrawerOverlay",
+        "kind": "value",
+        "from": "src/components/drawer.tsx"
+      },
+      {
+        "name": "DrawerPortal",
+        "kind": "value",
+        "from": "src/components/drawer.tsx"
+      },
+      {
+        "name": "DrawerTitle",
+        "kind": "value",
+        "from": "src/components/drawer.tsx"
+      },
+      {
+        "name": "DrawerTrigger",
+        "kind": "value",
+        "from": "src/components/drawer.tsx"
+      },
+      {
+        "name": "DropdownMenu",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuCheckboxItem",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuContent",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuGroup",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuItem",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuLabel",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuPortal",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuRadioGroup",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuRadioItem",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuSeparator",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuShortcut",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuSub",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuSubContent",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuSubTrigger",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "DropdownMenuTrigger",
+        "kind": "value",
+        "from": "src/components/dropdown-menu.tsx"
+      },
+      {
+        "name": "Empty",
+        "kind": "value",
+        "from": "src/components/empty.tsx"
+      },
+      {
+        "name": "EmptyContent",
+        "kind": "value",
+        "from": "src/components/empty.tsx"
+      },
+      {
+        "name": "EmptyDescription",
+        "kind": "value",
+        "from": "src/components/empty.tsx"
+      },
+      {
+        "name": "EmptyHeader",
+        "kind": "value",
+        "from": "src/components/empty.tsx"
+      },
+      {
+        "name": "EmptyMedia",
+        "kind": "value",
+        "from": "src/components/empty.tsx"
+      },
+      {
+        "name": "EmptyTitle",
+        "kind": "value",
+        "from": "src/components/empty.tsx"
+      },
+      {
+        "name": "ErrorMessage",
+        "kind": "value",
+        "from": "src/components/error.tsx"
+      },
+      {
+        "name": "errorMessageVariants",
+        "kind": "value",
+        "from": "src/components/error.tsx"
+      },
+      {
+        "name": "Field",
+        "kind": "value",
+        "from": "src/components/field.tsx"
+      },
+      {
+        "name": "FieldContent",
+        "kind": "value",
+        "from": "src/components/field.tsx"
+      },
+      {
+        "name": "FieldDescription",
+        "kind": "value",
+        "from": "src/components/field.tsx"
+      },
+      {
+        "name": "FieldError",
+        "kind": "value",
+        "from": "src/components/field.tsx"
+      },
+      {
+        "name": "FieldGroup",
+        "kind": "value",
+        "from": "src/components/field.tsx"
+      },
+      {
+        "name": "FieldLabel",
+        "kind": "value",
+        "from": "src/components/field.tsx"
+      },
+      {
+        "name": "FieldLegend",
+        "kind": "value",
+        "from": "src/components/field.tsx"
+      },
+      {
+        "name": "FieldSeparator",
+        "kind": "value",
+        "from": "src/components/field.tsx"
+      },
+      {
+        "name": "FieldSet",
+        "kind": "value",
+        "from": "src/components/field.tsx"
+      },
+      {
+        "name": "FieldTitle",
+        "kind": "value",
+        "from": "src/components/field.tsx"
+      },
+      {
+        "name": "FilterDefinition",
+        "kind": "type",
+        "from": "src/components/filter-params.tsx"
+      },
+      {
+        "name": "FilterOption",
+        "kind": "type",
+        "from": "src/components/filter-params.tsx"
+      },
+      {
+        "name": "FilterParamsBar",
+        "kind": "value",
+        "from": "src/components/filter-params.tsx"
+      },
+      {
+        "name": "FilterValues",
+        "kind": "type",
+        "from": "src/components/filter-params.tsx"
+      },
+      {
+        "name": "HoverCard",
+        "kind": "value",
+        "from": "src/components/hover-card.tsx"
+      },
+      {
+        "name": "HoverCardContent",
+        "kind": "value",
+        "from": "src/components/hover-card.tsx"
+      },
+      {
+        "name": "HoverCardTrigger",
+        "kind": "value",
+        "from": "src/components/hover-card.tsx"
+      },
+      {
+        "name": "Input",
+        "kind": "value",
+        "from": "src/components/input.tsx"
+      },
+      {
+        "name": "InputGroup",
+        "kind": "value",
+        "from": "src/components/input-group.tsx"
+      },
+      {
+        "name": "InputGroupAddon",
+        "kind": "value",
+        "from": "src/components/input-group.tsx"
+      },
+      {
+        "name": "InputGroupButton",
+        "kind": "value",
+        "from": "src/components/input-group.tsx"
+      },
+      {
+        "name": "InputGroupInput",
+        "kind": "value",
+        "from": "src/components/input-group.tsx"
+      },
+      {
+        "name": "InputGroupText",
+        "kind": "value",
+        "from": "src/components/input-group.tsx"
+      },
+      {
+        "name": "InputGroupTextarea",
+        "kind": "value",
+        "from": "src/components/input-group.tsx"
+      },
+      {
+        "name": "Item",
+        "kind": "value",
+        "from": "src/components/item.tsx"
+      },
+      {
+        "name": "ItemActions",
+        "kind": "value",
+        "from": "src/components/item.tsx"
+      },
+      {
+        "name": "ItemContent",
+        "kind": "value",
+        "from": "src/components/item.tsx"
+      },
+      {
+        "name": "ItemDescription",
+        "kind": "value",
+        "from": "src/components/item.tsx"
+      },
+      {
+        "name": "ItemFooter",
+        "kind": "value",
+        "from": "src/components/item.tsx"
+      },
+      {
+        "name": "ItemGroup",
+        "kind": "value",
+        "from": "src/components/item.tsx"
+      },
+      {
+        "name": "ItemHeader",
+        "kind": "value",
+        "from": "src/components/item.tsx"
+      },
+      {
+        "name": "ItemMedia",
+        "kind": "value",
+        "from": "src/components/item.tsx"
+      },
+      {
+        "name": "ItemSeparator",
+        "kind": "value",
+        "from": "src/components/item.tsx"
+      },
+      {
+        "name": "ItemTitle",
+        "kind": "value",
+        "from": "src/components/item.tsx"
+      },
+      {
+        "name": "Kbd",
+        "kind": "value",
+        "from": "src/components/kbd.tsx"
+      },
+      {
+        "name": "KbdGroup",
+        "kind": "value",
+        "from": "src/components/kbd.tsx"
+      },
+      {
+        "name": "Label",
+        "kind": "value",
+        "from": "src/components/label.tsx"
+      },
+      {
+        "name": "LoadingDots",
+        "kind": "value",
+        "from": "src/components/loading-dots.tsx"
+      },
+      {
+        "name": "Pagination",
+        "kind": "value",
+        "from": "src/components/pagination.tsx"
+      },
+      {
+        "name": "PaginationContent",
+        "kind": "value",
+        "from": "src/components/pagination.tsx"
+      },
+      {
+        "name": "PaginationEllipsis",
+        "kind": "value",
+        "from": "src/components/pagination.tsx"
+      },
+      {
+        "name": "PaginationItem",
+        "kind": "value",
+        "from": "src/components/pagination.tsx"
+      },
+      {
+        "name": "PaginationLink",
+        "kind": "value",
+        "from": "src/components/pagination.tsx"
+      },
+      {
+        "name": "PaginationNext",
+        "kind": "value",
+        "from": "src/components/pagination.tsx"
+      },
+      {
+        "name": "PaginationPrevious",
+        "kind": "value",
+        "from": "src/components/pagination.tsx"
+      },
+      {
+        "name": "Popover",
+        "kind": "value",
+        "from": "src/components/popover.tsx"
+      },
+      {
+        "name": "PopoverAnchor",
+        "kind": "value",
+        "from": "src/components/popover.tsx"
+      },
+      {
+        "name": "PopoverContent",
+        "kind": "value",
+        "from": "src/components/popover.tsx"
+      },
+      {
+        "name": "PopoverDescription",
+        "kind": "value",
+        "from": "src/components/popover.tsx"
+      },
+      {
+        "name": "PopoverHeader",
+        "kind": "value",
+        "from": "src/components/popover.tsx"
+      },
+      {
+        "name": "PopoverTitle",
+        "kind": "value",
+        "from": "src/components/popover.tsx"
+      },
+      {
+        "name": "PopoverTrigger",
+        "kind": "value",
+        "from": "src/components/popover.tsx"
+      },
+      {
+        "name": "Progress",
+        "kind": "value",
+        "from": "src/components/progress.tsx"
+      },
+      {
+        "name": "RadioGroup",
+        "kind": "value",
+        "from": "src/components/radio-group.tsx"
+      },
+      {
+        "name": "RadioGroupItem",
+        "kind": "value",
+        "from": "src/components/radio-group.tsx"
+      },
+      {
+        "name": "ScrollArea",
+        "kind": "value",
+        "from": "src/components/scroll-area.tsx"
+      },
+      {
+        "name": "ScrollBar",
+        "kind": "value",
+        "from": "src/components/scroll-area.tsx"
+      },
+      {
+        "name": "SearchInput",
+        "kind": "value",
+        "from": "src/components/search-input.tsx"
+      },
+      {
+        "name": "Select",
+        "kind": "value",
+        "from": "src/components/select.tsx"
+      },
+      {
+        "name": "SelectContent",
+        "kind": "value",
+        "from": "src/components/select.tsx"
+      },
+      {
+        "name": "SelectGroup",
+        "kind": "value",
+        "from": "src/components/select.tsx"
+      },
+      {
+        "name": "SelectItem",
+        "kind": "value",
+        "from": "src/components/select.tsx"
+      },
+      {
+        "name": "SelectLabel",
+        "kind": "value",
+        "from": "src/components/select.tsx"
+      },
+      {
+        "name": "SelectScrollDownButton",
+        "kind": "value",
+        "from": "src/components/select.tsx"
+      },
+      {
+        "name": "SelectScrollUpButton",
+        "kind": "value",
+        "from": "src/components/select.tsx"
+      },
+      {
+        "name": "SelectSeparator",
+        "kind": "value",
+        "from": "src/components/select.tsx"
+      },
+      {
+        "name": "SelectTrigger",
+        "kind": "value",
+        "from": "src/components/select.tsx"
+      },
+      {
+        "name": "SelectValue",
+        "kind": "value",
+        "from": "src/components/select.tsx"
+      },
+      {
+        "name": "Separator",
+        "kind": "value",
+        "from": "src/components/separator.tsx"
+      },
+      {
+        "name": "Sheet",
+        "kind": "value",
+        "from": "src/components/sheet.tsx"
+      },
+      {
+        "name": "SheetClose",
+        "kind": "value",
+        "from": "src/components/sheet.tsx"
+      },
+      {
+        "name": "SheetContent",
+        "kind": "value",
+        "from": "src/components/sheet.tsx"
+      },
+      {
+        "name": "SheetDescription",
+        "kind": "value",
+        "from": "src/components/sheet.tsx"
+      },
+      {
+        "name": "SheetFooter",
+        "kind": "value",
+        "from": "src/components/sheet.tsx"
+      },
+      {
+        "name": "SheetHeader",
+        "kind": "value",
+        "from": "src/components/sheet.tsx"
+      },
+      {
+        "name": "SheetTitle",
+        "kind": "value",
+        "from": "src/components/sheet.tsx"
+      },
+      {
+        "name": "SheetTrigger",
+        "kind": "value",
+        "from": "src/components/sheet.tsx"
+      },
+      {
+        "name": "ShowMore",
+        "kind": "value",
+        "from": "src/components/show-more.tsx"
+      },
+      {
+        "name": "ShowMoreContent",
+        "kind": "value",
+        "from": "src/components/show-more.tsx"
+      },
+      {
+        "name": "ShowMoreTrigger",
+        "kind": "value",
+        "from": "src/components/show-more.tsx"
+      },
+      {
+        "name": "Sidebar",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarContent",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarFooter",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarGroup",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarGroupAction",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarGroupContent",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarGroupLabel",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarHeader",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarInput",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarInset",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarMenu",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarMenuAction",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarMenuBadge",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarMenuButton",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarMenuItem",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarMenuSkeleton",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarMenuSub",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarMenuSubButton",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarMenuSubItem",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarProvider",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarRail",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarSeparator",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "SidebarTrigger",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      },
+      {
+        "name": "Skeleton",
+        "kind": "value",
+        "from": "src/components/skeleton.tsx"
+      },
+      {
+        "name": "Slider",
+        "kind": "value",
+        "from": "src/components/slider.tsx"
+      },
+      {
+        "name": "Snippet",
+        "kind": "value",
+        "from": "src/components/snippet.tsx"
+      },
+      {
+        "name": "snippetVariants",
+        "kind": "value",
+        "from": "src/components/snippet.tsx"
+      },
+      {
+        "name": "Spinner",
+        "kind": "value",
+        "from": "src/components/spinner.tsx"
+      },
+      {
+        "name": "SplitButton",
+        "kind": "value",
+        "from": "src/components/split-button.tsx"
+      },
+      {
+        "name": "Switch",
+        "kind": "value",
+        "from": "src/components/switch.tsx"
+      },
+      {
+        "name": "Table",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "TableBody",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "TableCaption",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "TableCell",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "TableFooter",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "TableFrame",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "TableFrameHeader",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "TableFrameTitle",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "TableHead",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "TableHeader",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "TablePagination",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "TableRow",
+        "kind": "value",
+        "from": "src/components/table.tsx"
+      },
+      {
+        "name": "Tabs",
+        "kind": "value",
+        "from": "src/components/tabs.tsx"
+      },
+      {
+        "name": "TabsContent",
+        "kind": "value",
+        "from": "src/components/tabs.tsx"
+      },
+      {
+        "name": "TabsList",
+        "kind": "value",
+        "from": "src/components/tabs.tsx"
+      },
+      {
+        "name": "tabsListVariants",
+        "kind": "value",
+        "from": "src/components/tabs.tsx"
+      },
+      {
+        "name": "TabsTrigger",
+        "kind": "value",
+        "from": "src/components/tabs.tsx"
+      },
+      {
+        "name": "Textarea",
+        "kind": "value",
+        "from": "src/components/textarea.tsx"
+      },
+      {
+        "name": "toast",
+        "kind": "value",
+        "from": "sonner"
+      },
+      {
+        "name": "Toaster",
+        "kind": "value",
+        "from": "src/components/toast.tsx"
+      },
+      {
+        "name": "Toggle",
+        "kind": "value",
+        "from": "src/components/toggle.tsx"
+      },
+      {
+        "name": "ToggleGroup",
+        "kind": "value",
+        "from": "src/components/toggle-group.tsx"
+      },
+      {
+        "name": "ToggleGroupItem",
+        "kind": "value",
+        "from": "src/components/toggle-group.tsx"
+      },
+      {
+        "name": "toggleVariants",
+        "kind": "value",
+        "from": "src/components/toggle.tsx"
+      },
+      {
+        "name": "Tooltip",
+        "kind": "value",
+        "from": "src/components/tooltip.tsx"
+      },
+      {
+        "name": "TooltipContent",
+        "kind": "value",
+        "from": "src/components/tooltip.tsx"
+      },
+      {
+        "name": "TooltipProvider",
+        "kind": "value",
+        "from": "src/components/tooltip.tsx"
+      },
+      {
+        "name": "TooltipTrigger",
+        "kind": "value",
+        "from": "src/components/tooltip.tsx"
+      },
+      {
+        "name": "useComboboxAnchor",
+        "kind": "value",
+        "from": "src/components/combobox.tsx"
+      },
+      {
+        "name": "useFilterParams",
+        "kind": "value",
+        "from": "src/components/filter-params.tsx"
+      },
+      {
+        "name": "useIsMobile",
+        "kind": "value",
+        "from": "src/hooks/use-mobile.tsx"
+      },
+      {
+        "name": "useSidebar",
+        "kind": "value",
+        "from": "src/components/sidebar.tsx"
+      }
+    ],
+    "./icons": {
+      "reexports": "lucide-react",
+      "version": "1.37.0",
+      "exportCount": 6141
+    },
+    "./styles.css": "./src/theme/styles.css"
+  }
+}
