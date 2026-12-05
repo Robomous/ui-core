@@ -70,6 +70,16 @@ as lists, the `data-slot` values it renders, its controlled/uncontrolled props a
 `asChild`, plus the file's behaviour libraries (`foundation`), the Robomous components it composes
 and its exported types. All of it comes from the source, so write a part's purpose as JSDoc on the
 part. The output is deterministic: the same source gives the same bytes.
+
+`docs/generated/components.manifest.json` is the same information for every component in one file,
+for agents. Each entry has an `extracted` half, from the extractor and the demo files, and an
+`authored` half: the page's frontmatter (`title`, `description` as the summary, `related`,
+`builtOn`, and `whenToUse` / `whenNotToUse` once someone writes them) plus the sidebar group in
+`examples/catalog/src/lib/groups.ts` as the category. `scripts/build-manifest.ts` writes it, and
+the file is committed. After changing a component, its page's frontmatter or the groups, run
+`pnpm --filter @robomous/ui-core-docs manifest` and commit the result. `pnpm docs:check` and
+`tests/docs/manifest.test.ts` fail while it is stale. Its shape is
+`docs/generated/components.manifest.schema.json`.
 `.astro` files are formatted by Prettier but not linted; the colour-literal rule covers the `.tsx`
 demos and islands.
 
@@ -104,7 +114,8 @@ the test that needs it named.
 
 ## Releasing
 
-Bump `version` in `package.json`, run `pnpm verify`, commit, tag `vX.Y.Z` and push the tag. The
+Bump `version` in `package.json`, regenerate the component manifest (it records the version),
+run `pnpm verify`, commit, tag `vX.Y.Z` and push the tag. The
 release workflow runs `pnpm verify` again, refuses a tag that does not match `package.json`, and
 publishes to npm through trusted publishing (OIDC) with provenance. No tokens. A change that
 removes or renames a public export gets a `docs/MIGRATION-<version>.md` naming every consumer site

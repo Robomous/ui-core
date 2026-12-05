@@ -14,6 +14,7 @@ owns it. Read the linked section before acting on a rule you have not met before
 | Scripts, adding a component or token, the docs site, the shadcn layer, tests, releasing | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) |
 | How a component chooses its foundation; when UI SDK is allowed | [ADR 0001](docs/adr/0001-ui-sdk-adoption.md) |
 | What each component is for and what it is built on | [docs/components/README.md](docs/components/README.md) |
+| Every component's contract, machine-readable (parts, props, variants, slots, state, category) | [docs/generated/components.manifest.json](docs/generated/components.manifest.json) |
 | The public surface | [src/index.ts](src/index.ts), named exports only, read top to bottom |
 | The visual contract | [src/theme/styles.css](src/theme/styles.css) |
 | The 0.6 baseline and public API snapshot | [docs/architecture/](docs/architecture/baseline-0.6.md) |
@@ -106,6 +107,8 @@ any composite widget. Automated checks do not replace a keyboard and screen-read
   sample the page shows.
 - API tables are generated from the source by `examples/catalog/scripts/extract-api.ts`. Document
   props with JSDoc in the component, not by hand.
+- After changing a component, its page's frontmatter or the sidebar groups, regenerate the
+  manifest with `pnpm --filter @robomous/ui-core-docs manifest` and commit it.
 - See [CONTRIBUTING, *The docs site*](docs/CONTRIBUTING.md#the-docs-site).
 
 ## Dependencies

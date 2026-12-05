@@ -2,6 +2,7 @@
 dist/
 examples/catalog/.astro/
 examples/catalog/src/generated/
+docs/generated/
 pnpm-lock.yaml
 
 # Markdown is formatted by hand here, and Prettier's markdown printer fights

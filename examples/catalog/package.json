@@ -11,6 +11,8 @@
     "preview": "astro preview",
     "fresh": "astro dev stop && node -e \"fs.rmSync('node_modules/.vite',{recursive:true,force:true})\"",
     "api": "node scripts/extract-api.ts",
+    "manifest": "node scripts/build-manifest.ts",
+    "manifest:check": "node scripts/build-manifest.ts --check",
     "assets": "node scripts/generate-assets.ts"
   },
   "dependencies": {
@@ -27,6 +29,7 @@
     "@types/react-dom": "^19.2.4",
     "astro": "^7.3.3",
     "tailwindcss": "^4.3.3",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
   }
 }
