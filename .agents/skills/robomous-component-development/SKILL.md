@@ -118,6 +118,7 @@ pnpm format:check && pnpm lint
 pnpm build && pnpm docs:agents
 pnpm test && pnpm docs:check
 pnpm test:package          # when exports, dependencies or styles.css changed
+pnpm test:browser          # when focus, overlays, positioning, overflow, layout or motion changed
 ```
 
 Commit `docs/generated/`. Then walk [references/checklist.md](references/checklist.md) before you

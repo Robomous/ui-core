@@ -17,6 +17,7 @@ The repository is a pnpm workspace: the package at the root, and the documentati
 | --- | --- |
 | `pnpm test` | The behaviour tests and the token contract, under jsdom (vitest project `unit`). |
 | `pnpm test:package` | Builds, packs, installs the tarball into a temporary consumer, compiles it with a real Tailwind, imports it under Node and bundles it. Slow; touches the registry. |
+| `pnpm test:browser` | Playwright in Chromium against the docs site's fixture pages: focus, portals, positioning, overflow, responsive layout and reduced motion. Builds the package and the site first, and reuses a server already on port 4329. |
 | `pnpm lint` | ESLint (including the colour-literal rule) and `tsc --noEmit` over `src` and `tests`. |
 | `pnpm format` / `pnpm format:check` | Prettier. Markdown is hand-formatted at 100 columns and excluded. |
 | `pnpm build` | Cleans `dist/`, compiles `src/` with declarations, and rewrites the `@/` alias to relative paths (`tsc-alias`). |
@@ -171,6 +172,17 @@ pin class strings unless the class *is* the documented contract (a menu's `min-w
 a shade is not). `tests/setup.ts` holds exactly the harness pieces a current test needs, each with
 the test that needs it named.
 
+
+**Browser tests** (`tests/browser/*.spec.ts`, `pnpm test:browser`) cover what jsdom cannot:
+focus moving into a surface and back to its trigger, focus traps, portals and their position in
+the viewport, overflow and scrolling, the Sidebar's switch to a Sheet below 768px, and
+`prefers-reduced-motion`. Each test opens one demo alone on a fixture page,
+`/test/<component>/<story>/` (`examples/catalog/src/pages/test/`), and `openDemo` in
+`tests/browser/fixture.ts` waits until React has hydrated it. Query by role and accessible name,
+use `data-slot` only where there is no role, and wait for a state (`toBeFocused`, `toBeVisible`),
+never for time. A test for a confirmed bug that is not fixed yet stays in the suite, marked
+`test.fail()` with the issue's URL, so it turns red the day the bug is fixed and the marker has to
+go. The first browser run needs `pnpm exec playwright install chromium`.
 ## Releasing
 
 Bump `version` in `package.json`, run `pnpm docs:agents` (the generated docs record the version

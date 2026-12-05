@@ -28,5 +28,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "tests", "scripts"]
+  "include": ["src", "tests", "scripts", "playwright.config.ts"]
 }
