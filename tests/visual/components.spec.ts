@@ -1,0 +1,137 @@
+/**
+ * Screenshots of representative components and states, in the light and the
+ * dark theme, compared with the baselines in tests/visual/__screenshots__/.
+ * Run only through `pnpm test:visual` (see playwright.visual.config.ts).
+ *
+ * Each shot waits until the demo has rendered, its fonts have loaded and no
+ * animation is running. Reduced motion and `animations: "disabled"` stop the
+ * rest, and the caret is hidden. A changed baseline is a design change: update
+ * it with `pnpm test:visual:update` and review the image diff in the PR.
+ */
+import { expect, test, type Page } from "@playwright/test";
+
+import { openDemo } from "../browser/fixture";
+
+const THEMES = ["light", "dark"] as const;
+type Theme = (typeof THEMES)[number];
+
+async function show(page: Page, demo: string, theme: Theme) {
+  await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+  await openDemo(page, demo);
+  await settle(page);
+}
+
+async function settle(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== "running"),
+  );
+}
+
+const fixture = (page: Page) => page.getByTestId("fixture");
+const shot = (demo: string, theme: Theme, suffix = "") =>
+  `${demo.replace("/", "--")}${suffix}-${theme}.png`;
+
+/** Demos shown as they load: variants, sizes, and the disabled, invalid and checked states. */
+const AT_REST = [
+  "button/variants",
+  "button/sizes",
+  "button/disabled",
+  "badge/variants",
+  "input/default",
+  "input/invalid",
+  "input/disabled",
+  "field/errors",
+  "checkbox/overview",
+  "checkbox/indeterminate",
+  "checkbox/disabled",
+  "checkbox/invalid",
+  "switch/overview",
+  "switch/disabled",
+  "radio-group/default",
+  "radio-group/disabled",
+  "radio-group/invalid",
+  "tabs/variants",
+  "alert/variants",
+  "table/footer",
+  "table/pagination",
+  "code-block/language-tabs",
+  "code-block/added-removed",
+];
+
+for (const demo of AT_REST) {
+  for (const theme of THEMES) {
+    test(`${demo} (${theme})`, async ({ page }) => {
+      await show(page, demo, theme);
+      await expect(fixture(page)).toHaveScreenshot(shot(demo, theme));
+    });
+  }
+}
+
+/** Surfaces that only exist once opened or expanded. The whole viewport, since they portal out. */
+const OPENED: { demo: string; open: (page: Page) => Promise<void> }[] = [
+  {
+    demo: "accordion/default",
+    open: async (page) => {
+      const trigger = page.getByRole("button").first();
+      await trigger.click();
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    },
+  },
+  {
+    demo: "select/overview",
+    open: async (page) => {
+      await page.getByRole("combobox", { name: "Base model" }).click();
+      await expect(page.getByRole("listbox")).toBeVisible();
+    },
+  },
+  {
+    demo: "dropdown-menu/basic",
+    open: async (page) => {
+      await page.getByRole("button", { name: "María López" }).click();
+      await expect(page.getByRole("menu")).toBeVisible();
+    },
+  },
+  {
+    demo: "combobox/single-select",
+    open: async (page) => {
+      await page.getByRole("combobox", { name: "Base model" }).click();
+      await expect(page.getByRole("listbox")).toBeVisible();
+    },
+  },
+  {
+    demo: "dialog/default",
+    open: async (page) => {
+      await page.getByRole("button", { name: "New dataset" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+    },
+  },
+];
+
+for (const { demo, open } of OPENED) {
+  for (const theme of THEMES) {
+    test(`${demo} open (${theme})`, async ({ page }) => {
+      await show(page, demo, theme);
+      await open(page);
+      await settle(page);
+      await expect(page).toHaveScreenshot(shot(demo, theme, "-open"));
+    });
+  }
+}
+
+/** Layouts that change with the viewport. */
+const RESPONSIVE: { demo: string; width: number; suffix: string }[] = [
+  { demo: "sidebar/overview", width: 1280, suffix: "-desktop" },
+  { demo: "sidebar/overview", width: 375, suffix: "-phone" },
+  { demo: "table/overview", width: 375, suffix: "-phone" },
+];
+
+for (const { demo, width, suffix } of RESPONSIVE) {
+  for (const theme of THEMES) {
+    test(`${demo} at ${width}px (${theme})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await show(page, demo, theme);
+      await expect(page).toHaveScreenshot(shot(demo, theme, suffix));
+    });
+  }
+}
