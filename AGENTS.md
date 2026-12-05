@@ -32,6 +32,7 @@ src/theme/        styles.css (the contract) and shadcn.css (vendored, never edit
 tests/            components/ (jsdom behaviour), theme/ (token contracts), docs/, package/
 examples/catalog  the Astro docs site: a page, live demos and generated API tables per component
 scripts/          repository scripts (public API snapshot)
+.agents/skills/   agent skills (Codex); .claude/skills/ links to them (Claude Code)
 docs/             DESIGN, CONTRIBUTING, components/, adr/, architecture/, MIGRATION-*.md
 ```
 
@@ -50,6 +51,7 @@ Node 24 (`.nvmrc`), pnpm from `package.json#packageManager`. What each one does:
 | `pnpm docs:check` | After touching a component's API, a docs page or a demo |
 | `pnpm test:package` | After touching exports, dependencies or `styles.css`. Slow; uses the registry |
 | `pnpm verify` | Everything above, in CI order. Must pass before a PR is ready |
+| `pnpm skills:sync` | After upgrading `@ui-sdk/core`: re-links the version-matched `ui-sdk` skill |
 
 ## Building or changing a component
 
@@ -113,6 +115,29 @@ any composite widget. Automated checks do not replace a keyboard and screen-read
   the agent references with `pnpm docs:agents` and commit `docs/generated/`.
 - Before choosing a component, read its reference in `docs/generated/components/<slug>.md`.
 - See [CONTRIBUTING, *The docs site*](docs/CONTRIBUTING.md#the-docs-site).
+
+## Agent skills
+
+Project skills live in `.agents/skills/` (read by Codex). `.claude/skills/` links to the same
+directories for Claude Code.
+
+- `ui-sdk` is UI SDK's official skill, linked to the copy inside the installed `@ui-sdk/core`, so
+  it always matches the pinned version. `pnpm skills:sync` re-links it after an upgrade, and
+  `tests/docs/skills.test.ts` fails until you do. See
+  [CONTRIBUTING, *Agent skills*](docs/CONTRIBUTING.md#agent-skills).
+
+When you follow the `ui-sdk` skill here, these rules of this repository win over it:
+
+- [ADR 0001](docs/adr/0001-ui-sdk-adoption.md) decides whether UI SDK is used at all. Robomous
+  components and their Radix, Base UI, cmdk and vaul primitives come first. The skill's "don't
+  hand-roll what we ship" means: look for a Robomous component before anything else.
+- Never import `@ui-sdk/core/web.css`. Import `@ui-sdk/core/layer.css` only under the condition
+  in ADR 0001, section 5.
+- Don't install `@ui-sdk/react` or another adapter unless the issue you are working on says so.
+- Parts and props here are documented with JSDoc, which feeds the API tables and agent docs. The
+  skill's "no JSDoc" rule is for application code, not this library.
+- Style state through shadcn's variants as mapped in ADR 0001, section 5, with roles only.
+- If UI SDK looks broken, write the minimal repro and ask the maintainer before filing anything.
 
 ## Dependencies
 

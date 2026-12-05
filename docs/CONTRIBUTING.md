@@ -23,6 +23,7 @@ The repository is a pnpm workspace: the package at the root, and the documentati
 | `pnpm docs:dev` | Stops any running dev server, drops Vite's dependency cache, builds the package and serves the docs site on <http://localhost:4321>. Named with the colon because plain `docs` is a pnpm built-in. |
 | `pnpm docs:check` | Generates the API tables, checks the committed manifest and agent docs are current, runs `astro check` and builds the docs site, as CI does. |
 | `pnpm docs:agents` | Regenerates `docs/generated/`: the component manifest, `llms.txt` and the per-component Markdown references. Commit the result. |
+| `pnpm skills:sync` | Links the `ui-sdk` agent skill shipped inside the installed `@ui-sdk/core` into `.agents/skills/` and `.claude/skills/`, and records its version in `skills-lock.json`. See *Agent skills*. |
 | `pnpm verify` | Everything above in CI order: format, lint, test, build, docs site, package test. |
 
 ## Adding or changing a component
@@ -101,6 +102,38 @@ that every reference ships, that every `llms.txt` link resolves inside the packa
 packed manifest's version matches, and that nothing else under `docs/` is packed.
 `.astro` files are formatted by Prettier but not linted; the colour-literal rule covers the `.tsx`
 demos and islands.
+
+## Agent skills
+
+Project skills for coding agents live in `.agents/skills/<name>/`, where Codex reads them.
+`.claude/skills/<name>` is a link to the same directory, for Claude Code.
+
+**UI SDK's `ui-sdk` skill** is not copied into this repository. `@ui-sdk/core` ships a copy that
+matches its version, and the [`skills`](https://www.npmjs.com/package/skills) CLI links agents to
+it:
+
+```
+pnpm skills:sync     # pnpm dlx skills@1.10.1 sync -a claude-code -a codex -y --include @ui-sdk/core
+```
+
+That writes `.agents/skills/ui-sdk` → `node_modules/@ui-sdk/core/skills/ui-sdk`,
+`.claude/skills/ui-sdk` → `.agents/skills/ui-sdk`, and records the package version and content
+hash in `skills-lock.json`. All three are committed. The links resolve once `pnpm install` has run.
+On Windows, clone with `core.symlinks=true`. The CLI sends anonymous usage telemetry unless
+`DO_NOT_TRACK=1` or `DISABLE_TELEMETRY=1` is set.
+
+- **Update.** Upgrading `@ui-sdk/core` (an exact pin, per ADR 0001) is followed by
+  `pnpm skills:sync` in the same change. `tests/docs/skills.test.ts` fails while the lock names
+  another version, or while either link points anywhere but the installed package.
+- **Verify discovery.** Ask each agent, in this repository, which skills it has. Claude Code lists
+  `ui-sdk`, and Codex names `.agents/skills/ui-sdk/SKILL.md`.
+- **Read it with AGENTS.md.** The skill is written for applications. Where it disagrees with this
+  repository (`web.css`, `layer.css`, installing adapters, JSDoc), `AGENTS.md`, *Agent skills*,
+  lists which rule wins.
+
+The official install, `npx skills add vercel-labs/ui --skill ui-sdk`, copies the skill from
+GitHub's `main` branch and pins a commit, which can be ahead of the installed package. It is not
+used here.
 
 ## Updating the shadcn layer
 
