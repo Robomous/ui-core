@@ -30,9 +30,6 @@ test("ScrollArea's viewport is the element that scrolls", async ({ page }) => {
 });
 
 test("Sidebar is a panel on a desktop and a Sheet on a phone", async ({ page }) => {
-  // On a phone the first Escape closes an invisible tooltip, not the Sheet.
-  // Remove this marker when #58 is fixed: the test then has to pass.
-  test.fail(true, "https://github.com/Robomous/ui-core/issues/58");
   await openDemo(page, "sidebar/overview");
   await expect(page.getByRole("button", { name: "Datasets" })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);

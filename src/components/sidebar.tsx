@@ -472,6 +472,14 @@ function SidebarMenuButton({
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const Comp = asChild ? Slot.Root : "button";
   const { isMobile, state } = useSidebar();
+  // The tooltip names an icon-only button, so it only exists while the sidebar is collapsed on
+  // a desktop. It stays closed otherwise: open content that is merely hidden would still hold a
+  // dismissable layer, and the first Escape would close it instead of the Sheet.
+  const tooltipVisible = state === "collapsed" && !isMobile;
+  const [tooltipOpen, setTooltipOpen] = React.useState(false);
+  if (!tooltipVisible && tooltipOpen) {
+    setTooltipOpen(false);
+  }
   const button = (
     <Comp
       data-slot="sidebar-menu-button"
@@ -491,14 +499,12 @@ function SidebarMenuButton({
     };
   }
   return (
-    <Tooltip>
+    <Tooltip
+      open={tooltipVisible && tooltipOpen}
+      onOpenChange={(next) => setTooltipOpen(tooltipVisible && next)}
+    >
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent
-        side="right"
-        align="center"
-        hidden={state !== "collapsed" || isMobile}
-        {...tooltip}
-      />
+      <TooltipContent side="right" align="center" {...tooltip} />
     </Tooltip>
   );
 }
