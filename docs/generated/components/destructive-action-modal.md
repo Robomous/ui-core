@@ -13,11 +13,11 @@ import { DestructiveActionModal } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+An action ends or removes something, such as deleting a dataset or revoking a key, and the reader must type a phrase to confirm it.
 
 ## When not to use
 
-Not documented yet.
+For a routine confirmation, such as discarding a draft, use Dialog.
 
 ## Anatomy
 

@@ -13,11 +13,11 @@ import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@robomous/u
 
 ## When to use
 
-Not documented yet.
+One optional region, such as advanced settings or a long stack trace, can stay closed until the reader asks for it.
 
 ## When not to use
 
-Not documented yet.
+For a stack of headings that each open a region, use Accordion. For a long region shown in part and faded at its fold, use ShowMore.
 
 ## Anatomy
 

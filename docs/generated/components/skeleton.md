@@ -13,11 +13,11 @@ import { Skeleton } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+Content with a known shape, such as cards, rows or a table, is on its way, and a placeholder should hold its place.
 
 ## When not to use
 
-Not documented yet.
+For a wait with no shape, use Spinner. For a list that has loaded and has nothing in it, use Empty.
 
 ## Anatomy
 

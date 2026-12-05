@@ -29,11 +29,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+The reader opens a short list of actions on one object from a button, such as the menu at the end of a row.
 
 ## When not to use
 
-Not documented yet.
+For choosing a value in a form, use Select. For a form or long content, use Popover. For actions opened by right-click, use ContextMenu.
 
 ## Anatomy
 

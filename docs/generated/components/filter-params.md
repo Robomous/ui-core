@@ -14,11 +14,11 @@ import type { FilterDefinition, FilterOption, FilterValues } from "@robomous/ui-
 
 ## When to use
 
-Not documented yet.
+A list page needs its active filters shown as pills, shared as a link and kept when the page reloads.
 
 ## When not to use
 
-Not documented yet.
+For free-text search, use SearchInput beside it. For one value in a form, use Select or Combobox.
 
 ## Anatomy
 

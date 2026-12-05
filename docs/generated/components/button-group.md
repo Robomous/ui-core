@@ -18,11 +18,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+Several buttons are siblings, such as steps in one direction or one subject with its modifiers, and should read as one control.
 
 ## When not to use
 
-Not documented yet.
+For one default action with a menu of close variants, use SplitButton. For a set whose items stay pressed, use ToggleGroup.
 
 ## Anatomy
 

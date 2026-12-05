@@ -21,11 +21,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+A long list is split into pages, and each page should have its own link that can be opened, shared and reloaded.
 
 ## When not to use
 
-Not documented yet.
+For a list that fits on one screen, show it whole. To reveal the rest of one region in place, use ShowMore.
 
 ## Anatomy
 

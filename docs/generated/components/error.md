@@ -13,11 +13,11 @@ import { ErrorMessage, errorMessageVariants } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+A field, a row or a control failed, and the message belongs next to it, saying what happened and what to do.
 
 ## When not to use
 
-Not documented yet.
+For a page-level problem that needs a title, use Alert. For a transient failure of an action, use Toast.
 
 ## Anatomy
 

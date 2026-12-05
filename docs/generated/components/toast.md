@@ -13,11 +13,11 @@ import { Toaster } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+The reader just did something and needs a short confirmation, such as "Exported batch 0412", that goes away after a moment.
 
 ## When not to use
 
-Not documented yet.
+For a condition that stays on the page, use Alert. For an error the reader must fix, use ErrorMessage next to the field.
 
 ## Anatomy
 

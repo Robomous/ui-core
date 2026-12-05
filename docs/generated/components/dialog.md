@@ -24,11 +24,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+The reader must answer or finish a short task before going on, such as confirming a choice or filling in a small form, and the page behind should wait.
 
 ## When not to use
 
-Not documented yet.
+For a small task done in place, such as renaming one field, use Popover. For longer work that needs more room, use Sheet; for a permanent delete, use DestructiveActionModal.
 
 ## Anatomy
 

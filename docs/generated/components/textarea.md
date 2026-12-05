@@ -13,11 +13,11 @@ import { Textarea } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+The reader writes free text that can run past one line, such as notes, a reason or a description.
 
 ## When not to use
 
-Not documented yet.
+For a single-line value, use Input. For a text area with actions inside its border, use InputGroup.
 
 ## Anatomy
 

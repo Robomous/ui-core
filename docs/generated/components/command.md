@@ -23,11 +23,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+The reader finds and runs an action by typing, such as a command palette in a dialog or an inline list narrowed from a search field.
 
 ## When not to use
 
-Not documented yet.
+For choosing a value in a form, use Combobox or Select. For a short list of actions opened from a button, use DropdownMenu.
 
 ## Anatomy
 

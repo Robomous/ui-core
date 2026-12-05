@@ -24,11 +24,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+Each entry in a list is more than one line, with media, a title, a description and its own actions, such as a file, a member or an integration.
 
 ## When not to use
 
-Not documented yet.
+For a bounded surface with a header and a footer, use Card. For data the reader compares across shared columns, use Table.
 
 ## Anatomy
 

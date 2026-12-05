@@ -38,11 +38,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+An app has several destinations the reader moves between all day, and they need a panel that stays beside the page and becomes a Sheet on narrow screens.
 
 ## When not to use
 
-Not documented yet.
+For sections inside one page, use Tabs. For showing where the current page sits, use Breadcrumb.
 
 ## Anatomy
 

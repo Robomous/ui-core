@@ -13,11 +13,11 @@ import { Checkbox } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+The reader chooses any number of options, or answers yes or no, in a form that is submitted later.
 
 ## When not to use
 
-Not documented yet.
+For a setting that applies the moment it changes, use Switch. For exactly one of several options, use RadioGroup.
 
 ## Anatomy
 

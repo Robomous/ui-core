@@ -13,11 +13,11 @@ import { Alert, AlertTitle, AlertDescription, AlertAction } from "@robomous/ui-c
 
 ## When to use
 
-Not documented yet.
+The reader needs to know about a condition on the page, such as a failed sync or a plan about to expire, and the notice should sit next to the content it concerns.
 
 ## When not to use
 
-Not documented yet.
+For the result of something the reader just did, use Toast. For a problem with one field, use ErrorMessage.
 
 ## Anatomy
 

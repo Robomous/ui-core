@@ -139,8 +139,8 @@
         "builtOn": [
           "Radix Accordion"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A page has several sections the reader opens one at a time, such as an FAQ or a list of settings, and showing them all at once would run too long.",
+        "whenNotToUse": "For one optional region, use Collapsible. For panels that share one area and show one at a time, use Tabs."
       }
     },
     {
@@ -290,8 +290,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader needs to know about a condition on the page, such as a failed sync or a plan about to expire, and the notice should sit next to the content it concerns.",
+        "whenNotToUse": "For the result of something the reader just did, use Toast. For a problem with one field, use ErrorMessage."
       }
     },
     {
@@ -611,8 +611,8 @@
         "builtOn": [
           "Radix Slot"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader adds a file and needs to see its name and where it stands: uploading, processing, failed or done.",
+        "whenNotToUse": "For a row in a list that is not a file, use Item. For a bare surface with a header, a body and a footer, use Card."
       }
     },
     {
@@ -797,8 +797,8 @@
         "builtOn": [
           "Radix Avatar"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A person or a thing needs a small identity next to its name, such as the author of a comment or a row in a member list.",
+        "whenNotToUse": "For a status or a count with no picture, use Badge. For a row with a title, a description and actions, use Item."
       }
     },
     {
@@ -896,8 +896,8 @@
         "builtOn": [
           "Radix Slot"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A short label states a status or a count, such as `finished` or `3 new`, next to the thing it describes.",
+        "whenNotToUse": "For a message the reader has to read, use Alert. For something the reader presses, use Button."
       }
     },
     {
@@ -1106,8 +1106,8 @@
         "builtOn": [
           "Radix Slot"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The product has a hierarchy several levels deep, and the reader needs to see where the page sits in it and to jump back up.",
+        "whenNotToUse": "For the main navigation of the app, use Sidebar. For stepping through the pages of a long list, use Pagination."
       }
     },
     {
@@ -1252,8 +1252,8 @@
         "builtOn": [
           "Radix Slot"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "Several buttons are siblings, such as steps in one direction or one subject with its modifiers, and should read as one control.",
+        "whenNotToUse": "For one default action with a menu of close variants, use SplitButton. For a set whose items stay pressed, use ToggleGroup."
       }
     },
     {
@@ -1369,8 +1369,8 @@
         "builtOn": [
           "Radix Slot"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader starts an action, such as saving, deploying or removing something. When the action navigates, render the button as a link with `asChild`.",
+        "whenNotToUse": "For an option that stays on until the reader turns it off, use Toggle. For a default action with a menu of close variants, use SplitButton."
       }
     },
     {
@@ -1577,8 +1577,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "Related content needs a bounded surface with a header, a body and a footer, such as a metric panel or a repeated summary.",
+        "whenNotToUse": "For a list whose entries are rows with media, a title and actions, use Item. For rows and columns of data, use Table."
       }
     },
     {
@@ -1649,8 +1649,8 @@
         "builtOn": [
           "Radix Checkbox"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader chooses any number of options, or answers yes or no, in a form that is submitted later.",
+        "whenNotToUse": "For a setting that applies the moment it changes, use Switch. For exactly one of several options, use RadioGroup."
       }
     },
     {
@@ -1813,8 +1813,8 @@
           "native HTML",
           "Radix Select"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader needs to read or copy source longer than one command, such as a config file or a change to code.",
+        "whenNotToUse": "For a single command to run, use Snippet. For a key the reader presses, use Kbd."
       }
     },
     {
@@ -1929,8 +1929,8 @@
         "builtOn": [
           "Radix Collapsible"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "One optional region, such as advanced settings or a long stack trace, can stay closed until the reader asks for it.",
+        "whenNotToUse": "For a stack of headings that each open a region, use Accordion. For a long region shown in part and faded at its fold, use ShowMore."
       }
     },
     {
@@ -2345,8 +2345,8 @@
         "builtOn": [
           "Base UI Combobox"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader picks from a list long enough that typing beats scrolling, and can pick several values with chips.",
+        "whenNotToUse": "For five options or fewer, use Select. For running commands, use Command."
       }
     },
     {
@@ -2634,8 +2634,8 @@
           "cmdk",
           "Radix Dialog"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader finds and runs an action by typing, such as a command palette in a dialog or an inline list narrowed from a search field.",
+        "whenNotToUse": "For choosing a value in a form, use Combobox or Select. For a short list of actions opened from a button, use DropdownMenu."
       }
     },
     {
@@ -3068,8 +3068,8 @@
         "builtOn": [
           "Radix ContextMenu"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader right-clicks or long-presses an object, such as a row, to reach actions on it as a shortcut, and the same actions are also on a visible control.",
+        "whenNotToUse": "For a menu opened from a button, use DropdownMenu. For a form or long content, use Popover."
       }
     },
     {
@@ -3237,8 +3237,8 @@
         "builtOn": [
           "Radix Dialog"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "An action ends or removes something, such as deleting a dataset or revoking a key, and the reader must type a phrase to confirm it.",
+        "whenNotToUse": "For a routine confirmation, such as discarding a draft, use Dialog."
       }
     },
     {
@@ -3516,8 +3516,8 @@
         "builtOn": [
           "Radix Dialog"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader must answer or finish a short task before going on, such as confirming a choice or filling in a small form, and the page behind should wait.",
+        "whenNotToUse": "For a small task done in place, such as renaming one field, use Popover. For longer work that needs more room, use Sheet; for a permanent delete, use DestructiveActionModal."
       }
     },
     {
@@ -3777,8 +3777,8 @@
         "builtOn": [
           "vaul"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A touch-first flow needs a panel that slides in from an edge, usually the bottom where a thumb reaches, and can be dragged shut.",
+        "whenNotToUse": "For a desktop-first screen, use Sheet or Dialog. For a long scrolling form, use Sheet."
       }
     },
     {
@@ -4223,8 +4223,8 @@
         "builtOn": [
           "Radix DropdownMenu"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader opens a short list of actions on one object from a button, such as the menu at the end of a row.",
+        "whenNotToUse": "For choosing a value in a form, use Select. For a form or long content, use Popover. For actions opened by right-click, use ContextMenu."
       }
     },
     {
@@ -4417,8 +4417,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A list, a table or a page has nothing to show yet, and the reader needs to know what is missing and what to do about it.",
+        "whenNotToUse": "For a failure, use ErrorMessage or Alert. For content that is still loading, use Skeleton."
       }
     },
     {
@@ -4515,8 +4515,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A field, a row or a control failed, and the message belongs next to it, saying what happened and what to do.",
+        "whenNotToUse": "For a page-level problem that needs a title, use Alert. For a transient failure of an action, use Toast."
       }
     },
     {
@@ -4821,8 +4821,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A form control needs its label, description and error laid out together, or related controls need one legend.",
+        "whenNotToUse": "For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup."
       }
     },
     {
@@ -4948,8 +4948,8 @@
           "Radix Popover",
           "cmdk"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A list page needs its active filters shown as pills, shared as a link and kept when the page reloads.",
+        "whenNotToUse": "For free-text search, use SearchInput beside it. For one value in a form, use Select or Combobox."
       }
     },
     {
@@ -5070,8 +5070,8 @@
         "builtOn": [
           "Radix HoverCard"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A reader with a mouse hovers a link or a name and gets a glanceable preview, such as a person's name, role and two numbers, that is not needed to finish anything.",
+        "whenNotToUse": "For a short label that also opens on focus, use Tooltip. For content with controls, or anything touch readers need, use Popover."
       }
     },
     {
@@ -5299,8 +5299,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "One field needs an icon, a unit, a shortcut or a button inside its border, and the parts should read as one control.",
+        "whenNotToUse": "For a plain text field, use Input. For a search field, use SearchInput."
       }
     },
     {
@@ -5363,8 +5363,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader types one line of text, such as a name, an email, a URL or a number, with the native `type` that fits.",
+        "whenNotToUse": "For text that runs past one line, use Textarea. For searching, use SearchInput."
       }
     },
     {
@@ -5695,8 +5695,8 @@
         "builtOn": [
           "Radix Slot"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "Each entry in a list is more than one line, with media, a title, a description and its own actions, such as a file, a member or an integration.",
+        "whenNotToUse": "For a bounded surface with a header and a footer, use Card. For data the reader compares across shared columns, use Table."
       }
     },
     {
@@ -5781,8 +5781,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A key or a chord needs to be shown, such as the shortcut for a command or an instruction to press Esc.",
+        "whenNotToUse": "For something the reader presses, use Button. For a command to run, use Snippet."
       }
     },
     {
@@ -5846,8 +5846,8 @@
         "builtOn": [
           "Radix Label"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A form control needs a visible name, tied to it with `htmlFor` and `id`.",
+        "whenNotToUse": "For a label with a description and an error, or a legend over a group of controls, use Field."
       }
     },
     {
@@ -5916,8 +5916,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "Work of unknown length is running in the background, and the words that name it, such as \"Saving\", sit in a line of text.",
+        "whenNotToUse": "For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress."
       }
     },
     {
@@ -6135,8 +6135,8 @@
         "builtOn": [
           "Radix Slot"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A long list is split into pages, and each page should have its own link that can be opened, shared and reloaded.",
+        "whenNotToUse": "For a list that fits on one screen, show it whole. To reveal the rest of one region in place, use ShowMore."
       }
     },
     {
@@ -6349,8 +6349,8 @@
         "builtOn": [
           "Radix Popover"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader does a small, optional task in place, such as renaming something or changing one setting, without leaving the page.",
+        "whenNotToUse": "For a decision that blocks the page, use Dialog. For a list of actions, use DropdownMenu. For a label or a hint, use Tooltip."
       }
     },
     {
@@ -6421,8 +6421,8 @@
         "builtOn": [
           "Radix Progress"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "Work has a known amount, such as an upload or an export, and the reader can watch how far it has come.",
+        "whenNotToUse": "For work you cannot measure, use Spinner or LoadingDots. For a value the reader sets, use Slider."
       }
     },
     {
@@ -6516,8 +6516,8 @@
         "builtOn": [
           "Radix RadioGroup"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader picks exactly one of a few options and should see all of them at once.",
+        "whenNotToUse": "For more than about six options, use Select. For picking several, use Checkbox."
       }
     },
     {
@@ -6619,8 +6619,8 @@
         "builtOn": [
           "Radix ScrollArea"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A box of fixed size holds more than fits, such as a log, a side panel or a list inside a card, and its scrollbar should match the theme.",
+        "whenNotToUse": "For the whole page, leave the browser's own scrollbar. To reveal the rest of a region with a button, use ShowMore."
       }
     },
     {
@@ -6749,8 +6749,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader narrows a list or looks something up by typing, and the field needs a clear button, Escape to clear and perhaps a ⌘K shortcut.",
+        "whenNotToUse": "For results that are actions to run, use Command. For choosing one value from a long list, use Combobox."
       }
     },
     {
@@ -7054,8 +7054,8 @@
         "builtOn": [
           "Radix Select"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader picks one value from four or more options in a form, or where space is tight.",
+        "whenNotToUse": "For two or three options to compare, use RadioGroup. For a long list the reader searches by typing, use Combobox."
       }
     },
     {
@@ -7133,8 +7133,8 @@
         "builtOn": [
           "Radix Separator"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "Two blocks of content, or two inline items such as controls in a toolbar, change topic and spacing alone is too weak a signal.",
+        "whenNotToUse": "For a boxed grouping of content, use Card. Between the segments of a ButtonGroup, use its own `ButtonGroupSeparator`."
       }
     },
     {
@@ -7372,8 +7372,8 @@
         "builtOn": [
           "Radix Dialog"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "Work needs more room than a dialog, such as details about a row the reader can still see behind it, in a panel from the edge of the screen.",
+        "whenNotToUse": "For a short yes or no question, use Dialog. For a touch-first panel from the bottom that is dragged shut, use Drawer."
       }
     },
     {
@@ -7529,8 +7529,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A long region, such as notes, a description or activity, may be wanted but is not needed first, so part of it shows with a control for the rest.",
+        "whenNotToUse": "For separate, titled sections, use Accordion. For a panel of fixed height that scrolls, use ScrollArea."
       }
     },
     {
@@ -8287,8 +8287,8 @@
           "Radix Slot",
           "Radix Dialog"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "An app has several destinations the reader moves between all day, and they need a panel that stays beside the page and becomes a Sheet on narrow screens.",
+        "whenNotToUse": "For sections inside one page, use Tabs. For showing where the current page sits, use Breadcrumb."
       }
     },
     {
@@ -8349,8 +8349,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "Content with a known shape, such as cards, rows or a table, is on its way, and a placeholder should hold its place.",
+        "whenNotToUse": "For a wait with no shape, use Spinner. For a list that has loaded and has nothing in it, use Empty."
       }
     },
     {
@@ -8436,8 +8436,8 @@
         "builtOn": [
           "Radix Slider"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader sets a value or a range on a scale where an approximate position is fine.",
+        "whenNotToUse": "For an exact number the reader types, use Input. For a few named choices, use Select or RadioGroup."
       }
     },
     {
@@ -8559,8 +8559,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader copies one command to run, such as an install line, and the `$` prompt should stay out of the copy.",
+        "whenNotToUse": "For a script or anything longer than a command, use CodeBlock. For a keystroke, use Kbd."
       }
     },
     {
@@ -8844,8 +8844,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "Work of unknown length is running and the reader needs a sign of it, such as in a button that was just pressed.",
+        "whenNotToUse": "For work you can measure, use Progress. For content with a known shape, use Skeleton."
       }
     },
     {
@@ -8966,8 +8966,8 @@
         "builtOn": [
           "Radix Dropdown Menu"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "One action is the clear default, and one to four close variants of it belong in a menu beside it.",
+        "whenNotToUse": "For unrelated actions, use a DropdownMenu behind a single Button. For a set of equal buttons, use ButtonGroup."
       }
     },
     {
@@ -9044,8 +9044,8 @@
         "builtOn": [
           "Radix Switch"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A setting takes effect the moment the reader flips it, such as live telemetry or a notification.",
+        "whenNotToUse": "For a choice that is saved later with a Save button, use Checkbox. For a tool in a toolbar, use Toggle."
       }
     },
     {
@@ -9450,8 +9450,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "Rows of data share columns and the reader compares them, such as runs, models or members.",
+        "whenNotToUse": "For a list whose entries have no shared columns, use Item. For one record shown as a surface, use Card."
       }
     },
     {
@@ -9617,8 +9617,8 @@
         "builtOn": [
           "Radix Tabs"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "Panels share one region and the reader looks at one at a time, such as the Metrics and Logs sections of a page.",
+        "whenNotToUse": "For stacked sections that can be open together, use Accordion. For a set of options rather than panels, use ToggleGroup."
       }
     },
     {
@@ -9680,8 +9680,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader writes free text that can run past one line, such as notes, a reason or a description.",
+        "whenNotToUse": "For a single-line value, use Input. For a text area with actions inside its border, use InputGroup."
       }
     },
     {
@@ -9745,8 +9745,8 @@
         "builtOn": [
           "sonner"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "The reader just did something and needs a short confirmation, such as \"Exported batch 0412\", that goes away after a moment.",
+        "whenNotToUse": "For a condition that stays on the page, use Alert. For an error the reader must fix, use ErrorMessage next to the field."
       }
     },
     {
@@ -9919,8 +9919,8 @@
         "builtOn": [
           "Radix ToggleGroup"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "A handful of options belong to one set that the reader picks from or combines, such as an alignment or a set of text styles.",
+        "whenNotToUse": "For switching between panels of content, use Tabs. For a form field where an empty value is invalid, use RadioGroup."
       }
     },
     {
@@ -10025,8 +10025,8 @@
         "builtOn": [
           "Radix Toggle"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "One option stays on until the reader turns it off, such as bold in an editor or a view setting.",
+        "whenNotToUse": "For a one-shot action, use Button. For a setting in a form, use Checkbox, or Switch when it applies at once."
       }
     },
     {
@@ -10163,8 +10163,8 @@
         "builtOn": [
           "Radix Tooltip"
         ],
-        "whenToUse": "",
-        "whenNotToUse": ""
+        "whenToUse": "An icon-only control or an abbreviation needs a few words of label on hover or focus.",
+        "whenNotToUse": "For links, buttons or other interactive content, use Popover. For a richer preview on hover, use HoverCard."
       }
     }
   ]

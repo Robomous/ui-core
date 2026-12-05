@@ -13,11 +13,11 @@ import { HoverCard, HoverCardTrigger, HoverCardContent } from "@robomous/ui-core
 
 ## When to use
 
-Not documented yet.
+A reader with a mouse hovers a link or a name and gets a glanceable preview, such as a person's name, role and two numbers, that is not needed to finish anything.
 
 ## When not to use
 
-Not documented yet.
+For a short label that also opens on focus, use Tooltip. For content with controls, or anything touch readers need, use Popover.
 
 ## Anatomy
 

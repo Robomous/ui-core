@@ -13,11 +13,11 @@ import { Slider } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+The reader sets a value or a range on a scale where an approximate position is fine.
 
 ## When not to use
 
-Not documented yet.
+For an exact number the reader types, use Input. For a few named choices, use Select or RadioGroup.
 
 ## Anatomy
 

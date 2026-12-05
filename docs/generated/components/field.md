@@ -24,11 +24,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+A form control needs its label, description and error laid out together, or related controls need one legend.
 
 ## When not to use
 
-Not documented yet.
+For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup.
 
 ## Anatomy
 

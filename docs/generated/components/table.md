@@ -26,11 +26,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+Rows of data share columns and the reader compares them, such as runs, models or members.
 
 ## When not to use
 
-Not documented yet.
+For a list whose entries have no shared columns, use Item. For one record shown as a surface, use Card.
 
 ## Anatomy
 

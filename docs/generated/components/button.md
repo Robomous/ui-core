@@ -13,11 +13,11 @@ import { Button, buttonVariants } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+The reader starts an action, such as saving, deploying or removing something. When the action navigates, render the button as a link with `asChild`.
 
 ## When not to use
 
-Not documented yet.
+For an option that stays on until the reader turns it off, use Toggle. For a default action with a menu of close variants, use SplitButton.
 
 ## Anatomy
 

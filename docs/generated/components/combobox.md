@@ -30,11 +30,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+The reader picks from a list long enough that typing beats scrolling, and can pick several values with chips.
 
 ## When not to use
 
-Not documented yet.
+For five options or fewer, use Select. For running commands, use Command.
 
 ## Anatomy
 

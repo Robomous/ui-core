@@ -13,11 +13,11 @@ import { LoadingDots } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+Work of unknown length is running in the background, and the words that name it, such as "Saving", sit in a line of text.
 
 ## When not to use
 
-Not documented yet.
+For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress.
 
 ## Anatomy
 

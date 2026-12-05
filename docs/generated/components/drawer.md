@@ -24,11 +24,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+A touch-first flow needs a panel that slides in from an edge, usually the bottom where a thumb reaches, and can be dragged shut.
 
 ## When not to use
 
-Not documented yet.
+For a desktop-first screen, use Sheet or Dialog. For a long scrolling form, use Sheet.
 
 ## Anatomy
 

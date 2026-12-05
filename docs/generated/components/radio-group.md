@@ -13,11 +13,11 @@ import { RadioGroup, RadioGroupItem } from "@robomous/ui-core";
 
 ## When to use
 
-Not documented yet.
+The reader picks exactly one of a few options and should see all of them at once.
 
 ## When not to use
 
-Not documented yet.
+For more than about six options, use Select. For picking several, use Checkbox.
 
 ## Anatomy
 

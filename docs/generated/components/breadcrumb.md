@@ -21,11 +21,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+The product has a hierarchy several levels deep, and the reader needs to see where the page sits in it and to jump back up.
 
 ## When not to use
 
-Not documented yet.
+For the main navigation of the app, use Sidebar. For stepping through the pages of a long list, use Pagination.
 
 ## Anatomy
 

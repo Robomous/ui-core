@@ -20,11 +20,11 @@ import {
 
 ## When to use
 
-Not documented yet.
+One field needs an icon, a unit, a shortcut or a button inside its border, and the parts should read as one control.
 
 ## When not to use
 
-Not documented yet.
+For a plain text field, use Input. For a search field, use SearchInput.
 
 ## Anatomy
 
