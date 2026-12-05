@@ -515,6 +515,23 @@ describe("Breadcrumb and Pagination", () => {
     expect(current.getAttribute("data-active")).toBe("true");
     expect(screen.getByRole("link", { name: "1" }).getAttribute("data-active")).toBe("false");
   });
+
+  it("names a step by its custom label, so the visible words are in the name (WCAG 2.5.3)", () => {
+    render(
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious href="?before=201" text="Newer" />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext href="?after=300" text="Older" />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>,
+    );
+    expect(screen.getByRole("link", { name: "Newer" })).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Older" })).not.toBeNull();
+  });
 });
 
 describe("Avatar", () => {

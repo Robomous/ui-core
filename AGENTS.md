@@ -50,7 +50,7 @@ Node 24 (`.nvmrc`), pnpm from `package.json#packageManager`. What each one does:
 | `pnpm docs:agents` | After touching a component, a docs page, a demo or the sidebar groups: regenerates `docs/generated/` |
 | `pnpm docs:check` | After touching a component's API, a docs page or a demo |
 | `pnpm test:package` | After touching exports, dependencies or `styles.css`. Slow; uses the registry |
-| `pnpm test:browser` | After touching focus, overlays, menus, positioning, overflow, layout or motion. Real Chromium |
+| `pnpm test:browser` | After touching focus, overlays, menus, positioning, overflow, layout, motion, colour or a demo. Real Chromium, including the axe audit of every demo |
 | `pnpm verify` | Everything above, in CI order. Must pass before a PR is ready |
 | `pnpm skills:sync` | After upgrading `@ui-sdk/core`: re-links the version-matched `ui-sdk` skill |
 

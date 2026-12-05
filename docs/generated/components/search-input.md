@@ -346,14 +346,9 @@ export default function Loading() {
       </p>
       <ul className="flex flex-col gap-1 rounded-lg border p-1" aria-busy={loading}>
         {shown.map((site) => (
-          <li
-            key={site.name}
-            className={
-              loading
-                ? "flex items-center gap-3 rounded-md p-1.5 opacity-50"
-                : "flex items-center gap-3 rounded-md p-1.5"
-            }
-          >
+          // The stale rows stay at full contrast while the spinner and aria-busy say a
+          // new result is on its way; faded text would fall below 4.5:1.
+          <li key={site.name} className="flex items-center gap-3 rounded-md p-1.5">
             <img
               src={site.image}
               alt=""
