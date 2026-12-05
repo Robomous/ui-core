@@ -1,0 +1,72 @@
+/**
+ * Layout a browser computes and jsdom does not: overflow that becomes a
+ * scroller, the Sidebar's switch to a Sheet below 768px, and the collapse of
+ * every animation under `prefers-reduced-motion`.
+ */
+import { expect, test } from "@playwright/test";
+
+import { openDemo } from "./fixture";
+
+test("Table scrolls inside its card at a phone width, never the page", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await openDemo(page, "table/overview");
+  const scroller = page.locator('[data-slot="table-container"]').first();
+  const overflow = await scroller.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow, "the table is wider than its container").toBeGreaterThan(0);
+  await scroller.evaluate((el) => el.scrollBy({ left: 200 }));
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  const pageOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(pageOverflow, "the page itself does not scroll sideways").toBeLessThanOrEqual(0);
+});
+
+test("ScrollArea's viewport is the element that scrolls", async ({ page }) => {
+  await openDemo(page, "scroll-area/horizontal");
+  const viewport = page.locator('[data-slot="scroll-area-viewport"]').first();
+  expect(await viewport.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  await viewport.evaluate((el) => el.scrollBy({ left: 150 }));
+  expect(await viewport.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+});
+
+test("Sidebar is a panel on a desktop and a Sheet on a phone", async ({ page }) => {
+  // On a phone the first Escape closes an invisible tooltip, not the Sheet.
+  // Remove this marker when #58 is fixed: the test then has to pass.
+  test.fail(true, "https://github.com/Robomous/ui-core/issues/58");
+  await openDemo(page, "sidebar/overview");
+  await expect(page.getByRole("button", { name: "Datasets" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await openDemo(page, "sidebar/overview");
+  await expect(page.getByRole("button", { name: "Datasets" })).toBeHidden();
+  const toggle = page.getByRole("button", { name: "Toggle Sidebar" }).first();
+  await toggle.click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Datasets" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+});
+
+test.describe("reduced motion", () => {
+  async function dialogAnimation(page: import("@playwright/test").Page) {
+    await openDemo(page, "dialog/default");
+    await page.getByRole("button", { name: "New dataset" }).click();
+    const content = page.getByRole("dialog", { name: "New dataset" });
+    await expect(content).toBeVisible();
+    return content.evaluate((el) => parseFloat(getComputedStyle(el).animationDuration));
+  }
+
+  test("a dialog animates in when motion is allowed", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    expect(await dialogAnimation(page)).toBeGreaterThan(0.01);
+  });
+
+  test("under prefers-reduced-motion it appears and leaves in a frame", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await dialogAnimation(page)).toBeLessThan(0.001);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});

@@ -1,0 +1,28 @@
+---
+/**
+ * One demo alone on a page, for the browser tests in tests/browser/: no header,
+ * sidebar or preview frame around it, so a test meets only the component. The
+ * page still loads the site's stylesheet, theme script and Toaster (Base), so
+ * the demo renders as it does in the docs.
+ */
+import DemoHost from "@/components/DemoHost";
+import Base from "@/layouts/Base.astro";
+
+export function getStaticPaths() {
+  return Object.keys(import.meta.glob("/src/demos/*/*.tsx")).map((file) => {
+    const [component, story] = file
+      .replace("/src/demos/", "")
+      .replace(/\.tsx$/, "")
+      .split("/");
+    return { params: { component, story } };
+  });
+}
+
+const { component, story } = Astro.params;
+---
+
+<Base title={`Test: ${component}/${story}`}>
+  <main data-testid="fixture" class="p-8">
+    <DemoHost client:load demo={`${component}/${story}`} />
+  </main>
+</Base>

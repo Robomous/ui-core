@@ -41,6 +41,7 @@
     "docs:check": "pnpm --filter @robomous/ui-core-docs api && pnpm --filter @robomous/ui-core-docs manifest:check && pnpm --filter @robomous/ui-core-docs agents:check && pnpm --filter @robomous/ui-core-docs check && pnpm --filter @robomous/ui-core-docs build",
     "test": "vitest run --project unit",
     "test:package": "vitest run --project package",
+    "test:browser": "playwright test",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . && pnpm run typecheck",
     "format": "prettier --write .",
@@ -67,6 +68,7 @@
   "devDependencies": {
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.2",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.6",
