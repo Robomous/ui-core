@@ -74,6 +74,8 @@ docs/             DESIGN.md, CONTRIBUTING.md, components/, MIGRATION-*.md
 
 - [docs/DESIGN.md](docs/DESIGN.md) — the rules and how each one is held.
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — scripts, adding a component or a token, releasing.
+- [docs/adr/](docs/adr/README.md) — architecture decisions, starting with how a component chooses
+  its foundation.
 - [docs/components/README.md](docs/components/README.md) — what each component is for.
 - [docs/MIGRATION-0.3.md](docs/MIGRATION-0.3.md) — moving from 0.2 to 0.3.
 - [docs/MIGRATION-0.5.md](docs/MIGRATION-0.5.md) — moving from 0.3/0.4 to 0.5, the next release after 0.2.1.
