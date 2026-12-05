@@ -173,10 +173,12 @@ is reproducible with a stated command.
   runs the full verification including `checkPattern`, and updates the version-matched agent skill
   ([#22](https://github.com/Robomous/ui-core/issues/22)) in the same PR.
 - **Placement.** The package is a runtime `dependency` when a shipped component imports it. It is a
-  `devDependency` while only tests use it. In this milestone's order, `@ui-sdk/core` arrives as a
-  `devDependency` with the pattern tests ([#27](https://github.com/Robomous/ui-core/issues/27)).
-  SortableList ([#31](https://github.com/Robomous/ui-core/issues/31)) then moves it to
-  `dependencies` and adds `@ui-sdk/react` beside it.
+  `devDependency` while only tests and tooling use it. `@ui-sdk/core` arrived as an exact
+  `devDependency` with the version-matched agent skill
+  ([#22](https://github.com/Robomous/ui-core/issues/22)). The pattern tests
+  ([#27](https://github.com/Robomous/ui-core/issues/27)) use it as it is. SortableList
+  ([#31](https://github.com/Robomous/ui-core/issues/31)) then moves it to `dependencies` and adds
+  `@ui-sdk/react` beside it.
 
 ### 8. Product independence
 
