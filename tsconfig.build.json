@@ -3,6 +3,8 @@
   // so nothing here has to be excluded.
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
     "declaration": true,
     "outDir": "dist",
     "rootDir": "src"

@@ -1,5 +1,7 @@
 import { getCollection } from "astro:content";
 
+import { GROUPS } from "./groups";
+
 export interface NavLink {
   title: string;
   href: string;
@@ -22,65 +24,6 @@ export interface Nav {
   components: NavLink[];
   groups: NavGroup[];
 }
-
-/*
- * The groups are for finding things, the same ones the design file's inventory
- * uses; they change no name and imply no hierarchy. Every component page must
- * appear here exactly once — a new page without a group fails the build rather
- * than landing somewhere arbitrary.
- */
-const GROUPS: Record<string, string[]> = {
-  Actions: ["button", "button-group", "split-button", "toggle", "toggle-group"],
-  Forms: [
-    "label",
-    "input",
-    "search-input",
-    "textarea",
-    "input-group",
-    "field",
-    "radio-group",
-    "checkbox",
-    "switch",
-    "slider",
-    "select",
-    "combobox",
-    "command",
-    "filter-params",
-  ],
-  Navigation: ["tabs", "breadcrumb", "pagination"],
-  Feedback: [
-    "alert",
-    "badge",
-    "error",
-    "progress",
-    "spinner",
-    "loading-dots",
-    "skeleton",
-    "toast",
-    "empty",
-  ],
-  Overlays: [
-    "dialog",
-    "destructive-action-modal",
-    "sheet",
-    "drawer",
-    "popover",
-    "hover-card",
-    "tooltip",
-    "dropdown-menu",
-    "context-menu",
-  ],
-  "Data display": ["card", "item", "table", "avatar", "attachment", "code-block", "snippet"],
-  "Layout & shell": [
-    "sidebar",
-    "separator",
-    "scroll-area",
-    "accordion",
-    "collapsible",
-    "show-more",
-    "kbd",
-  ],
-};
 
 const groupOf = new Map(
   Object.entries(GROUPS).flatMap(([label, ids]) => ids.map((id) => [id, label] as const)),
@@ -113,7 +56,7 @@ export async function buildNav(): Promise<Nav> {
   const groups = Object.keys(GROUPS).map((label) => ({ label, links: [] as NavLink[] }));
   for (const entry of entries) {
     const label = groupOf.get(entry.id);
-    if (!label) throw new Error(`Component page "${entry.id}" has no group in src/lib/nav.ts.`);
+    if (!label) throw new Error(`Component page "${entry.id}" has no group in src/lib/groups.ts.`);
     groups
       .find((group) => group.label === label)!
       .links.push({

@@ -25,6 +25,10 @@ const sections = defineCollection({
 
 // One page per component. The id is the file name, which is the component's
 // file name in src/components/ and the key of its generated API JSON.
+// The frontmatter is also the authored half of the component manifest
+// (scripts/build-manifest.ts): `description` is its summary, `related` its
+// related components, and `whenToUse` / `whenNotToUse` the guidance an agent
+// reads before choosing it, left out until someone writes it.
 const components = defineCollection({
   loader: glob({ pattern: "*.mdx", base: "./src/content/components" }),
   schema: z.object({
@@ -32,6 +36,8 @@ const components = defineCollection({
     description: z.string(),
     builtOn: z.array(builtOn).min(1),
     related: z.array(z.string()).default([]),
+    whenToUse: z.string().optional(),
+    whenNotToUse: z.string().optional(),
   }),
 });
 

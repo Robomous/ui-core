@@ -11,6 +11,11 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "isolatedModules": true,
+    // This config only typechecks; tsconfig.build.json emits. The docs scripts
+    // run under Node's type stripping, which needs the `.ts` in a relative
+    // import, and the tests import those scripts.
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     // TypeScript 6 pulls in only the @types packages that are named. `node` is
     // for the tests that read files and spawn processes.
