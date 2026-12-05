@@ -37,7 +37,7 @@ Go through each one and write down what you checked, even when it is fine.
 | Focus | Visible ring; moves predictably; returns to the trigger when a surface closes; never lost to `body` |
 | Controlled and uncontrolled | `value` wins when given; `default*` only seeds; the callback fires once per change, with the new value, in both modes; no state duplicated between prop and state |
 | Event semantics | The caller's handlers are called, and `preventDefault` from them is respected; native events are not swallowed; keys handled only when they mean something here |
-| Dependency choice | The foundation is the first fitting rung of ADR 0001, section 1; no hand-rolled behaviour that a primitive or Robomous component already provides |
+| Dependency choice | The foundation is the first fitting rung of [ADR 0001, section 1](../../../docs/adr/0001-ui-sdk-adoption.md#1-the-order-in-which-a-component-chooses-its-foundation) (read it); no hand-rolled behaviour that a primitive or Robomous component already provides |
 | Composition | Reuses Robomous components instead of re-styling raw primitives; the composition is shown on the page |
 | Tokens and states | Roles only; states through shadcn's variants, brackets only where DESIGN allows; status never a stroke on a container; action hierarchy respected |
 | Responsive, light and dark | Layout at narrow widths; overflow handled; both themes through roles alone |

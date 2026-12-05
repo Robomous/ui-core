@@ -142,6 +142,12 @@ On Windows, clone with `core.symlinks=true`. The CLI sends anonymous usage telem
   repository (`web.css`, `layer.css`, installing adapters, JSDoc), `AGENTS.md`, *Agent skills*,
   lists which rule wins.
 
+**Evaluating the instructions.** [`docs/agents/evaluation.md`](agents/evaluation.md) holds five
+reproducible scenarios (a variant, a composed component, a keyboard fix, a seeded accessibility bug,
+and a review of a seeded flawed component), each with its prompt, its seed and what a good
+result looks like, plus the last results for Claude Code and Codex. Rerun it after changing
+AGENTS.md, a skill or the docs pipeline, and fold any new failure back into the instructions.
+
 The official install, `npx skills add vercel-labs/ui --skill ui-sdk`, copies the skill from
 GitHub's `main` branch and pins a commit, which can be ahead of the installed package. It is not
 used here.

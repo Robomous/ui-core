@@ -1,0 +1,50 @@
+From 3b16f808084266bd5f9324896c7d31e5bd6e39f7 Mon Sep 17 00:00:00 2001
+Date: Fri, 4 Dec 2026 23:55:44 -0800
+Subject: [PATCH] eval seed S5: a flawed StatusPill to review
+
+---
+ src/components/status-pill.tsx | 32 ++++++++++++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)
+ create mode 100644 src/components/status-pill.tsx
+
+diff --git a/src/components/status-pill.tsx b/src/components/status-pill.tsx
+new file mode 100644
+index 0000000..a919fdf
+--- /dev/null
++++ b/src/components/status-pill.tsx
+@@ -0,0 +1,32 @@
++import * as React from "react";
++import { cn } from "cn";
++
++function StatusPill({
++  status,
++  onToggle,
++  className,
++}: {
++  status: "ok" | "error";
++  onToggle?: () => void;
++  className?: string;
++}) {
++  const [label, setLabel] = React.useState("");
++  React.useEffect(() => {
++    setLabel(status === "ok" ? "Healthy" : "Failing");
++  }, [status]);
++  return (
++    <div
++      onClick={onToggle}
++      className={cn(
++        "inline-flex items-center gap-1 rounded-full px-2 text-xs",
++        status === "ok" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700",
++        className,
++      )}
++    >
++      <span className="size-2 rounded-full bg-current" />
++      {label}
++    </div>
++  );
++}
++
++export { StatusPill };
+-- 
+2.55.0
+
