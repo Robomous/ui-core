@@ -173,6 +173,14 @@ a shade is not). `tests/setup.ts` holds exactly the harness pieces a current tes
 the test that needs it named.
 
 
+**Pattern checks** (`tests/components/patterns.test.tsx`) run UI SDK's `checkPattern` against each
+composite's WAI-ARIA APG pattern in jsdom: roles, names, states, id references, and the pattern's
+keys. A new composite gets a case there. A component that cannot pass lists each known problem
+with its reason (a deviation of the primitive, covered by a named behaviour test) or with the issue
+that fixes it. Any other problem fails, and so does a known one that stops occurring, so the list
+cannot go stale. The table at the top of the file is the status of every component. A behaviour
+test for a confirmed, unfixed bug is written as `it.fails` with the issue named beside it.
+
 **Browser tests** (`tests/browser/*.spec.ts`, `pnpm test:browser`) cover what jsdom cannot:
 focus moving into a surface and back to its trigger, focus traps, portals and their position in
 the viewport, overflow and scrolling, the Sidebar's switch to a Sheet below 768px, and

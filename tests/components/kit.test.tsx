@@ -1,5 +1,6 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CodeBlock } from "../../src/components/code-block";
@@ -158,6 +159,37 @@ describe("DestructiveActionModal", () => {
       true,
     );
     expect(screen.getByRole("alert").textContent).toBe("Couldn't revoke the key. Try again.");
+  });
+
+  // Fails today: Radix returns focus only to a DialogTrigger, and this modal never has
+  // one, so focus stays on <body>. Turn this back into `it` when #64 is fixed.
+  it.fails("hands focus back to the control that opened it, after Escape", async () => {
+    const user = userEvent.setup();
+    function Caller() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Delete robot
+          </button>
+          <DestructiveActionModal
+            open={open}
+            onOpenChange={setOpen}
+            title="Delete Robot"
+            description="rb-07 will be removed from the fleet."
+            verificationPhrase="rb-07"
+            confirmLabel="Delete Robot"
+            onConfirm={() => setOpen(false)}
+          />
+        </>
+      );
+    }
+    render(<Caller />);
+    const opener = screen.getByRole("button", { name: "Delete robot" });
+    await user.click(opener);
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(document.activeElement).toBe(opener), { timeout: 500 });
   });
 });
 
