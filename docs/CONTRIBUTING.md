@@ -227,11 +227,11 @@ jobs, each failing on its own:
 | --- | --- |
 | `checks` | `format:check`, `lint` (ESLint and typecheck), `test` (behaviour, ARIA-pattern and docs tests), `build`, `docs:check` (API tables, generated docs current, `astro check`, site build) |
 | `package` | `test:package`: pack, install into a fresh consumer, real Tailwind, Node import, bundle |
-| `browser` | `test:browser` in Chromium: focus, overlays, layout, reduced motion, and the axe audit of every demo in both themes. A failure uploads the Playwright report and traces (`browser-report`) |
+| `browser (1/4)` … `(4/4)` | `test:browser` in Chromium, in four shards: focus, overlays, layout, reduced motion, and the axe audit of every demo in both themes. A failure uploads that shard's Playwright report and traces (`browser-report-<n>`) |
 | `visual` | The screenshot comparisons, inside `mcr.microsoft.com/playwright:v1.65.2-noble`, the image the baselines come from. A failure uploads `expected`/`actual`/`diff` images (`visual-diff`) |
 
 Recommended branch protection for `main` (a maintainer sets it in the repository settings):
-require the `checks`, `package`, `browser` and `visual` checks to pass, and require branches to be
+require the `checks`, `package`, `browser (1/4)` to `browser (4/4)` and `visual` checks to pass, and require branches to be
 up to date before merging.
 
 The browser suite runs in Chromium only. Firefox and WebKit are not part of the gate yet. Add them

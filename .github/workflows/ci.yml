@@ -51,8 +51,14 @@ jobs:
   # Real Chromium against the docs site's fixture pages: focus, portals,
   # positioning, overflow, responsive layout, reduced motion, and the axe audit
   # of every demo in both themes. playwright.config.ts builds and serves the site.
+  # Split into four shards, since the audit alone visits ~700 pages.
   browser:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: browser (${{ matrix.shard }}/4)
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -69,11 +75,11 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:browser
+      - run: pnpm test:browser --shard=${{ matrix.shard }}/4
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-report
+          name: browser-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
