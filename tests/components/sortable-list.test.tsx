@@ -1,5 +1,5 @@
 /**
- * SortableList, the styled component (src/experimental/sortable-list.tsx), over
+ * SortableList, the styled component (src/components/sortable-list.tsx), over
  * the behaviour the tests in sortable-list-behavior.test.tsx already hold: its
  * Robomous API (the change reason, the announcement words, the instructions,
  * required names), its anatomy and its two shapes. Pointer drag and the look
@@ -15,7 +15,7 @@ import {
   SortableList,
   SortableListHandle,
   SortableListItem,
-} from "../../src/experimental/sortable-list";
+} from "../../src/components/sortable-list";
 
 const STEPS: Record<string, string> = { flip: "Horizontal flip", mosaic: "Mosaic", blur: "Blur" };
 

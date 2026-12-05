@@ -14,8 +14,11 @@
  *   does Tab, which then moves on. Before an item is picked up, the arrows,
  *   Home and End move focus (one tab stop for the list) and typing a letter
  *   jumps to the item whose name starts with it, as a listbox does.
- * - **Pointer.** A press becomes a drag after 3px. The dragged item gets
- *   `data-dragging` and the `--drag-x` / `--drag-y` it should be translated by.
+ * - **Pointer.** A press becomes a drag after 3px. A copy of the item
+ *   (`data-drag-preview`, above the page and inert) follows the pointer, while
+ *   the item itself, marked `data-dragging`, shows where it would drop. Near
+ *   the edge of anything that scrolls, the drag scrolls it, so a long list in a
+ *   ScrollArea can be reordered end to end and nothing clips the copy.
  * - **Focus** stays on the moved item, even though React re-renders it.
  * - **Announcements** tell a screen reader each pickup, step, drop and cancel,
  *   in sentences that `message` can reword (and translate).
@@ -109,7 +112,10 @@ const sortableList = definePrimitive({
       slot: "item",
       key: "value",
       draft: "moving",
-      orientation,
+      // A horizontal list wraps into rows, so a drop is placed as in a grid:
+      // by row, then by column. Focus still moves along the row.
+      orientation: () => (orientation() === "horizontal" ? "grid" : "vertical"),
+      preview: true,
       set: (value, details) => change("value", value, details),
       disabled: (item) => isDisabled(item.props),
       label: (key) => context.options().label?.(key),

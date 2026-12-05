@@ -138,13 +138,18 @@ beforeAll(() => {
     [
       'import { createElement } from "react";',
       'import { renderToStaticMarkup } from "react-dom/server";',
-      `import { Badge, Button, Sidebar, SidebarProvider } from "${manifest.name}";`,
+      `import { Badge, Button, Sidebar, SidebarProvider, SortableList, SortableListItem } from "${manifest.name}";`,
       'console.log(renderToStaticMarkup(createElement(Button, null, "Go")));',
       'console.log(renderToStaticMarkup(createElement(Badge, { variant: "success" }, "ok")));',
       // The Sidebar is written with `@/` imports; if the build left one in dist
       // this import chain breaks under Node.
       "console.log(renderToStaticMarkup(createElement(SidebarProvider, null,",
       '  createElement(Sidebar, { collapsible: "none" }, "nav"))));',
+      // SortableList is the one component on UI SDK: its core and React adapter
+      // must resolve from the tarball's dependencies and render on the server.
+      'console.log(renderToStaticMarkup(createElement(SortableList, { "aria-label": "Steps" },',
+      '  createElement(SortableListItem, { value: "a" }, "Alpha"),',
+      '  createElement(SortableListItem, { value: "b" }, "Bravo"))));',
       `const { CheckIcon } = await import("${manifest.name}/icons");`,
       "console.log(renderToStaticMarkup(createElement(CheckIcon)));",
       "",
@@ -372,12 +377,19 @@ describe("the JavaScript entry", () => {
     expect(out).toContain('data-variant="success"');
   });
 
-  it("tree-shakes: a Button-only import pulls in neither sonner nor Base UI", () => {
+  it("renders SortableList on the server, with UI SDK installed as a dependency", () => {
+    const out = run("node", ["render.mjs"], consumer);
+    expect(out).toMatch(/<ul[^>]*role="listbox"[^>]*>/);
+    expect(out).toContain('aria-roledescription="sortable list"');
+    expect(out).toMatch(/Alpha<\/li><li[^>]*>Bravo/);
+  });
+
+  it("tree-shakes: a Button-only import pulls in neither sonner, Base UI nor UI SDK", () => {
     const ids = JSON.parse(
       run("node", ["bundle.mjs"], consumer).trim().split("\n").at(-1)!,
     ) as string[];
     expect(ids.length).toBeGreaterThan(0);
-    const heavy = ids.filter((id) => /[\\/](sonner|@base-ui|lucide-react)[\\/]/.test(id));
+    const heavy = ids.filter((id) => /[\\/](sonner|@base-ui|@ui-sdk|lucide-react)[\\/]/.test(id));
     expect(heavy, `a Button-only bundle carried:\n${heavy.join("\n")}`).toEqual([]);
   });
 

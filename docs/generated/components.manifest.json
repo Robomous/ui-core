@@ -8564,6 +8564,229 @@
       }
     },
     {
+      "slug": "sortable-list",
+      "import": "@robomous/ui-core",
+      "source": "src/components/sortable-list.tsx",
+      "docsPage": "examples/catalog/src/content/components/sortable-list.mdx",
+      "extracted": {
+        "exports": [
+          "SortableList",
+          "SortableListHandle",
+          "SortableListItem",
+          "SortableListAnnouncement",
+          "SortableListChangeDetails",
+          "SortableListChangeReason"
+        ],
+        "parts": [
+          {
+            "name": "SortableList",
+            "description": "A list whose order the reader changes: drag an item, or focus it, press Space, move it with the arrows and press Space again. Each item is a `SortableListItem` with a stable, unique `value`, written as a child of the list (directly or inside a Fragment): a child without a string `value` prop, such as a component that wraps an item, is not rendered. The list renders them in the order `value` (or `defaultValue`) gives, and asks for a new order through `onValueChange` once per move. An item the order leaves out goes at the end, and a key with no item is ignored, so adding or removing an item just works. Name it with `aria-label` or `aria-labelledby`. An item can hold no button or link of its own unless the list has `handle`: then each item is a plain list item and its `SortableListHandle` is what the reader drags and moves.",
+            "extends": [
+              "Omit<React.ComponentProps<\"ul\">, \"children\" | \"defaultValue\" | \"onChange\" | \"role\">",
+              "{ \"aria-label\": string } | { \"aria-labelledby\": string }"
+            ],
+            "props": [
+              {
+                "name": "value",
+                "type": "string[]",
+                "default": "",
+                "required": false,
+                "description": "The order, as the items' `value`s. Pass it with `onValueChange` to control the list."
+              },
+              {
+                "name": "defaultValue",
+                "type": "string[]",
+                "default": "",
+                "required": false,
+                "description": "The starting order of an uncontrolled list."
+              },
+              {
+                "name": "onValueChange",
+                "type": "(value: string[], details: SortableListChangeDetails) => void",
+                "default": "",
+                "required": false,
+                "description": "Called once per move, when the item is dropped, with the new order and why."
+              },
+              {
+                "name": "orientation",
+                "type": "\"vertical\" | \"horizontal\"",
+                "default": "\"vertical\"",
+                "required": false,
+                "description": "Which way the items run: `horizontal` moves them with Left and Right."
+              },
+              {
+                "name": "handle",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Drag and move items by their `SortableListHandle` instead of the whole item."
+              },
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Keeps every item in place, as `disabled` on each item does."
+              },
+              {
+                "name": "itemLabel",
+                "type": "(value: string) => string | undefined",
+                "default": "",
+                "required": false,
+                "description": "The name a screen reader hears for an item, when its text says more than its name."
+              },
+              {
+                "name": "announce",
+                "type": "(announcement: SortableListAnnouncement) => string | undefined",
+                "default": "",
+                "required": false,
+                "description": "Puts a step into words for a screen reader. Return `undefined` for the English default, or `\"\"` to say nothing. Use it to translate."
+              },
+              {
+                "name": "instructions",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "How to reorder from the keyboard, read with each item (or handle). An English sentence by default: \"To reorder, press Space to pick an item up…\"."
+              },
+              {
+                "name": "roleDescription",
+                "type": "{ list?: string; item?: string }",
+                "default": "",
+                "required": false,
+                "description": "What a screen reader calls the list and its items, in place of \"sortable list\" and \"sortable item\". Translate it with `instructions` and `announce`."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": ""
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "sortable-list"
+            ],
+            "state": [
+              {
+                "prop": "value",
+                "defaultProp": "defaultValue",
+                "onChange": "onValueChange"
+              }
+            ],
+            "asChild": false
+          },
+          {
+            "name": "SortableListHandle",
+            "description": "The grip a reader drags an item by, in a SortableList with `handle`. It is a button, so it needs a name that says which item it moves: `aria-label=\"Reorder Mosaic\"`. It is disabled with its item, never on its own, so it stays focusable and says why it does nothing.",
+            "extends": [
+              "Omit<React.ComponentProps<\"button\">, \"type\" | \"value\" | \"disabled\">"
+            ],
+            "props": [
+              {
+                "name": "\"aria-label\"",
+                "type": "string",
+                "default": "",
+                "required": true,
+                "description": "Names the item it moves: `Reorder Mosaic`."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": ""
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "sortable-list-handle"
+            ],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "SortableListItem",
+            "description": "One entry of a SortableList. `value` is its stable key, the string the order is made of; `disabled` keeps it in place (it can't be picked up, the others move past it). Without `handle` on the list, the whole item is what the reader drags and moves, so it holds text, icons or a Badge, never a control.",
+            "extends": [
+              "Omit<React.ComponentProps<\"li\">, \"value\" | \"role\">"
+            ],
+            "props": [
+              {
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "required": true,
+                "description": "The item's stable key: one of the list's `value`s."
+              },
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "default": "",
+                "required": false,
+                "description": "Keeps the item in place: it can't be picked up, and the others move past it."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": ""
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "sortable-list-item"
+            ],
+            "state": [],
+            "asChild": false
+          }
+        ],
+        "helpers": [
+          "SortableListAnnouncement",
+          "SortableListChangeDetails",
+          "SortableListChangeReason"
+        ],
+        "types": [
+          "SortableListAnnouncement",
+          "SortableListChangeDetails",
+          "SortableListChangeReason"
+        ],
+        "foundation": [
+          "@ui-sdk/react/primitive"
+        ],
+        "composes": [
+          "Button"
+        ],
+        "demos": [
+          "examples/catalog/src/demos/sortable-list/basic.tsx",
+          "examples/catalog/src/demos/sortable-list/controlled.tsx",
+          "examples/catalog/src/demos/sortable-list/custom-content.tsx",
+          "examples/catalog/src/demos/sortable-list/disabled.tsx",
+          "examples/catalog/src/demos/sortable-list/handle.tsx",
+          "examples/catalog/src/demos/sortable-list/horizontal.tsx",
+          "examples/catalog/src/demos/sortable-list/keyboard.tsx",
+          "examples/catalog/src/demos/sortable-list/long-list.tsx"
+        ]
+      },
+      "authored": {
+        "title": "SortableList",
+        "category": "Forms",
+        "summary": "A list the reader puts in order, by dragging an item or by moving it with the keyboard. Its value is the order, as an array of the items' keys.",
+        "related": [
+          "toggle-group",
+          "scroll-area",
+          "item"
+        ],
+        "builtOn": [
+          "UI SDK createReorder"
+        ],
+        "whenToUse": "The reader decides an order that matters, such as pipeline steps, priorities or precedence, and the list is short enough to see or scroll through.",
+        "whenNotToUse": "The order is a sort the data already has, such as by date or by score; sort a Table instead. Don't use it to pick items; that is a Checkbox list or a Combobox."
+      }
+    },
+    {
       "slug": "spinner",
       "import": "@robomous/ui-core",
       "source": "src/components/spinner.tsx",

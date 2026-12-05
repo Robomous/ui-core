@@ -57,6 +57,9 @@ const AT_REST = [
   "table/pagination",
   "code-block/language-tabs",
   "code-block/added-removed",
+  "sortable-list/basic",
+  "sortable-list/disabled",
+  "sortable-list/handle",
 ];
 
 for (const demo of AT_REST) {
@@ -115,6 +118,51 @@ for (const { demo, open } of OPENED) {
       await open(page);
       await settle(page);
       await expect(page).toHaveScreenshot(shot(demo, theme, "-open"));
+    });
+  }
+}
+
+/** SortableList mid-interaction: focused from the keyboard, picked up, and mid-drag. */
+const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void> }[] = [
+  {
+    demo: "sortable-list/basic",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("option").first()).toBeFocused();
+    },
+  },
+  {
+    demo: "sortable-list/basic",
+    suffix: "-picked-up",
+    act: async (page) => {
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Space");
+      await page.keyboard.press("ArrowDown");
+      await expect(page.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
+    },
+  },
+  {
+    demo: "sortable-list/basic",
+    suffix: "-dragging",
+    act: async (page) => {
+      const box = (await page.getByRole("option").first().boundingBox())!;
+      const x = box.x + box.width / 2;
+      await page.mouse.move(x, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(x, box.y + box.height * 1.9, { steps: 6 });
+      await expect(page.locator("[data-drag-preview]")).toHaveCount(1);
+    },
+  },
+];
+
+for (const { demo, suffix, act } of MOVING) {
+  for (const theme of THEMES) {
+    test(`${demo}${suffix} (${theme})`, async ({ page }) => {
+      await show(page, demo, theme);
+      await act(page);
+      await settle(page);
+      await expect(page).toHaveScreenshot(shot(demo, theme, suffix));
     });
   }
 }

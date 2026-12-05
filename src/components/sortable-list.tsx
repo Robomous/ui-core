@@ -5,10 +5,6 @@
  * moving it with the keyboard. The interaction is `src/behaviors/sortable-list.ts`
  * (UI SDK's createReorder); this file is the Robomous part: the API, the anatomy,
  * the roles and the look.
- *
- * Experimental and not exported yet: it lives here, outside the docs pipeline,
- * until #33 gives it a page, demos and browser tests, decides the export and
- * moves it to src/components/.
  */
 import * as React from "react";
 import type { ChangeDetails, ReorderMessage } from "@ui-sdk/core";
@@ -17,7 +13,7 @@ import { GripVerticalIcon } from "lucide-react";
 
 import { cn } from "cn";
 import { sortableList } from "../behaviors/sortable-list.js";
-import { buttonVariants } from "../components/button.js";
+import { buttonVariants } from "./button.js";
 
 const { Root, Item, Handle } = createParts(sortableList, {
   root: "ul",
@@ -25,8 +21,8 @@ const { Root, Item, Handle } = createParts(sortableList, {
   handle: "button",
 });
 
-/** Why the order changed. */
-type SortableListChangeReason = "drag" | "keyboard" | "programmatic";
+/** Why the order changed: a pointer drag, or a move with the keyboard. */
+type SortableListChangeReason = "drag" | "keyboard";
 
 /** What `onValueChange` receives beside the new order. */
 interface SortableListChangeDetails {
@@ -43,12 +39,6 @@ interface SortableListAnnouncement {
   /** How many items the list has. */
   total: number;
 }
-
-const REASONS: Record<string, SortableListChangeReason> = {
-  drag: "drag",
-  "move-key": "keyboard",
-  imperative: "programmatic",
-};
 
 const DEFAULT_INSTRUCTIONS =
   "To reorder, press Space to pick an item up, the arrow keys to move it, and Space again to " +
@@ -93,13 +83,12 @@ function useSortableList(part: string): SortableListContextValue {
   return context;
 }
 
-type Named = { "aria-label": string } | { "aria-labelledby": string };
-
 /**
  * A list whose order the reader changes: drag an item, or focus it, press
  * Space, move it with the arrows and press Space again. Each item is a
  * `SortableListItem` with a stable, unique `value`, written as a child of the
- * list (directly or inside a Fragment, not inside another component). The list
+ * list (directly or inside a Fragment): a child without a string `value` prop,
+ * such as a component that wraps an item, is not rendered. The list
  * renders them in the order `value` (or `defaultValue`) gives, and asks for a
  * new order through `onValueChange` once per move. An item the order leaves
  * out goes at the end, and a key with no item is ignored, so adding or
@@ -118,13 +107,13 @@ function SortableList({
   disabled = false,
   itemLabel,
   announce,
-  instructions = DEFAULT_INSTRUCTIONS,
+  instructions,
   roleDescription,
   className,
   children,
   ...props
 }: Omit<React.ComponentProps<"ul">, "children" | "defaultValue" | "onChange" | "role"> &
-  Named & {
+  ({ "aria-label": string } | { "aria-labelledby": string }) & {
     /** The order, as the items' `value`s. Pass it with `onValueChange` to control the list. */
     value?: string[];
     /** The starting order of an uncontrolled list. */
@@ -144,7 +133,10 @@ function SortableList({
      * English default, or `""` to say nothing. Use it to translate.
      */
     announce?: (announcement: SortableListAnnouncement) => string | undefined;
-    /** How to reorder from the keyboard, read with each item (or handle). */
+    /**
+     * How to reorder from the keyboard, read with each item (or handle). An
+     * English sentence by default: "To reorder, press Space to pick an item up…".
+     */
     instructions?: string;
     /**
      * What a screen reader calls the list and its items, in place of "sortable
@@ -178,7 +170,9 @@ function SortableList({
         value={order}
         onValueChange={(next: string[], details: ChangeDetails) => {
           if (value === undefined) setOwn(next);
-          onValueChange?.(next, { reason: REASONS[details.reason] ?? "programmatic" });
+          // UI SDK's reasons are "drag", "move-key" and "imperative"; nothing
+          // here moves an item from code, so a change is a drag or a key.
+          onValueChange?.(next, { reason: details.reason === "drag" ? "drag" : "keyboard" });
         }}
         orientation={orientation}
         handle={handle}
@@ -196,6 +190,8 @@ function SortableList({
         roleDescription={roleDescription}
         aria-disabled={disabled && !handle ? true : undefined}
         data-disabled={disabled ? "" : undefined}
+        // A drag that starts on an item must not also drag a Drawer around it.
+        data-vaul-no-drag=""
         className={cn(
           "flex flex-col gap-1.5 data-horizontal:flex-row data-horizontal:flex-wrap",
           className,
@@ -210,7 +206,7 @@ function SortableList({
         }
       </Root>
       <span id={instructionsId} className="sr-only">
-        {instructions}
+        {instructions ?? DEFAULT_INSTRUCTIONS}
       </span>
     </SortableListContext.Provider>
   );
@@ -244,11 +240,15 @@ function SortableListItem({
         "relative flex min-h-9 items-center gap-2 rounded-md border bg-background px-3 py-1.5 text-sm text-foreground outline-none",
         "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
         "data-moving:border-ring data-moving:bg-muted",
-        "data-dragging:z-10 data-dragging:translate-x-(--drag-x) data-dragging:translate-y-(--drag-y) data-dragging:shadow-md",
+        // While a pointer drags it, the item stays in the list as the slot it
+        // would drop into, and its copy (data-drag-preview) follows the pointer.
+        "data-dragging:border-dashed data-dragging:bg-muted data-dragging:text-muted-foreground",
+        // The copy takes the item's colours inline; the ring outlines it on a dark page.
+        "data-drag-preview:shadow-lg data-drag-preview:ring-1 data-drag-preview:ring-foreground/10",
         "data-disabled:opacity-50",
         handle
-          ? "pl-1.5"
-          : "cursor-grab touch-none select-none data-disabled:cursor-not-allowed data-dragging:cursor-grabbing",
+          ? "pl-1"
+          : "cursor-grab touch-none select-none data-disabled:cursor-not-allowed data-disabled:touch-auto data-dragging:cursor-grabbing",
         className,
       )}
       {...props}
@@ -276,8 +276,9 @@ function SortableListHandle({
       data-slot="sortable-list-handle"
       aria-describedby={instructionsId}
       className={cn(
-        buttonVariants({ variant: "ghost", size: "icon-xs" }),
-        "shrink-0 cursor-grab touch-none text-muted-foreground select-none data-moving:text-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+        buttonVariants({ variant: "ghost", size: "icon-sm" }),
+        // A disabled item already fades to half; the grip fades with it, not twice.
+        "shrink-0 cursor-grab touch-none text-muted-foreground select-none data-moving:text-foreground aria-disabled:cursor-not-allowed aria-disabled:touch-auto",
         className,
       )}
       {...props}

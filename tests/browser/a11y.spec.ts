@@ -182,7 +182,10 @@ test.describe("every demo", () => {
   }
 });
 
-/** Overlays render their content only while open: audit them open. */
+/**
+ * Overlays render their content only while open: audit them open. A
+ * SortableList shows its moving states only mid-move: audit it there too.
+ */
 const OPEN_STATES: { demo: string; open: (page: Page) => Promise<void> }[] = [
   {
     demo: "dialog/default",
@@ -245,6 +248,25 @@ const OPEN_STATES: { demo: string; open: (page: Page) => Promise<void> }[] = [
     open: async (page) => {
       await page.getByRole("button", { name: "Aisha Bello" }).hover();
       await expect(page.locator('[data-slot="hover-card-content"]')).toBeVisible();
+    },
+  },
+  {
+    demo: "sortable-list/basic",
+    open: async (page) => {
+      const item = page.getByRole("option", { name: "Horizontal flip" });
+      await item.focus();
+      await page.keyboard.press("Space");
+      await expect(item).toHaveAttribute("aria-selected", "true");
+    },
+  },
+  {
+    demo: "sortable-list/custom-content",
+    open: async (page) => {
+      const box = (await page.getByRole("option").first().boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height, { steps: 4 });
+      await expect(page.locator("[data-drag-preview]")).toHaveCount(1);
     },
   },
   {
