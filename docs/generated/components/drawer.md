@@ -34,7 +34,7 @@ Not documented yet.
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Drawer` | `drawer` | — |
+| `Drawer` | `drawer` | A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. |
 | `DrawerPortal` | `drawer-portal` | — |
 | `DrawerOverlay` | `drawer-overlay` | — |
 | `DrawerTrigger` | `drawer-trigger` | — |
@@ -51,7 +51,9 @@ Not documented yet.
 
 Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Root>` does, plus:
 
-No props of its own.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `autoFocus` | `boolean` | `true` | Whether opening the drawer moves focus into it. Pass `false` for a drawer whose first field would raise an unwanted on-screen keyboard on a phone; focus then stays on the trigger. |
 
 ### DrawerPortal
 
@@ -766,6 +768,11 @@ export default function Required() {
 vaul builds on the Radix Dialog, so the drawer has `role="dialog"`, is labelled by `DrawerTitle`
 and described by `DrawerDescription`, traps focus and restores it on close. Dragging is an
 enhancement; every drawer needs a button or Escape as well.
+
+Opening the drawer moves focus to its first focusable control, or to the content itself when it has
+none, as a Dialog and a Sheet do. vaul leaves this off by default; `Drawer` turns it on. Pass
+`autoFocus={false}` on `Drawer` for one whose first field would raise an unwanted on-screen
+keyboard on a phone: focus then stays on the trigger, and the reader reaches the drawer with Tab.
 
 | Key | Action |
 | --- | --- |

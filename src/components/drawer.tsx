@@ -2,8 +2,24 @@ import * as React from "react";
 import { cn } from "cn";
 import { Drawer as DrawerPrimitive } from "vaul";
 
-function Drawer({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
+/**
+ * A panel that slides in from an edge and can be dragged shut, on vaul.
+ *
+ * Opening it moves focus to the first focusable control inside the content, or to the content
+ * itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on.
+ */
+function Drawer({
+  autoFocus = true,
+  ...props
+}: React.ComponentProps<typeof DrawerPrimitive.Root> & {
+  /**
+   * Whether opening the drawer moves focus into it. Pass `false` for a drawer whose first field
+   * would raise an unwanted on-screen keyboard on a phone; focus then stays on the trigger.
+   * @default true
+   */
+  autoFocus?: boolean;
+}) {
+  return <DrawerPrimitive.Root data-slot="drawer" autoFocus={autoFocus} {...props} />;
 }
 
 function DrawerTrigger({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {

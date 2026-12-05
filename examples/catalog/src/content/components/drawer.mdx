@@ -139,6 +139,11 @@ vaul builds on the Radix Dialog, so the drawer has `role="dialog"`, is labelled 
 and described by `DrawerDescription`, traps focus and restores it on close. Dragging is an
 enhancement; every drawer needs a button or Escape as well.
 
+Opening the drawer moves focus to its first focusable control, or to the content itself when it has
+none, as a Dialog and a Sheet do. vaul leaves this off by default; `Drawer` turns it on. Pass
+`autoFocus={false}` on `Drawer` for one whose first field would raise an unwanted on-screen
+keyboard on a phone: focus then stays on the trigger, and the reader reaches the drawer with Tab.
+
 <Keyboard
   keys={[
     ["Enter / Space", "Opens the drawer from its trigger."],

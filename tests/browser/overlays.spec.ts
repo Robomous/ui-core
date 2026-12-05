@@ -48,9 +48,6 @@ test("Sheet does the same from each edge", async ({ page }) => {
 });
 
 test("Drawer traps focus, closes on Escape and returns focus to its trigger", async ({ page }) => {
-  // Opening a Drawer leaves focus on its trigger, behind the overlay. Remove
-  // this marker when #57 is fixed: the test then has to pass.
-  test.fail(true, "https://github.com/Robomous/ui-core/issues/57");
   await openDemo(page, "drawer/bottom");
   await expectModalContract(page, "Report", "Report a problem");
 });
