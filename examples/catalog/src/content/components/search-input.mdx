@@ -12,6 +12,7 @@ builtOn:
 import CustomIcon from "@/demos/search-input/custom-icon";
 import Default from "@/demos/search-input/default";
 import Disabled from "@/demos/search-input/disabled";
+import InDialog from "@/demos/search-input/in-dialog";
 import Loading from "@/demos/search-input/loading";
 import Overview from "@/demos/search-input/overview";
 import Shortcut from "@/demos/search-input/shortcut";
@@ -74,8 +75,27 @@ so there is only one.
 The hint gives way to the clear button as soon as there is text. Bind it on the page's main search
 only.
 
+Only one field owns the key at a time: the most recently mounted enabled field that is visible. A
+disabled field, a hidden one and one without `shortcut` never take it. Only the owner calls
+`preventDefault`, so when no field is visible the browser keeps its own ⌘K. The rule exists for a
+field that opens over the page: a search in a dialog takes ⌘K while the dialog is open and hands it
+back to the page's field when it closes. A read-only field still takes the shortcut, since it can
+be focused and read.
+
 <Preview demo="search-input/shortcut">
   <Shortcut client:load />
+</Preview>
+
+### Inside a dialog
+
+Escape clears the text first. On an empty field it is left alone: the field neither prevents the
+event nor stops it, so the dialog closes. A Radix dialog listens for Escape before the field does,
+so to make the first Escape clear typed text and only the next one close the dialog, cancel the
+dialog's own Escape while the field has text, as `onEscapeKeyDown` does here. The field clears
+either way.
+
+<Preview demo="search-input/in-dialog">
+  <InDialog client:load />
 </Preview>
 
 ### Filtering a list
@@ -118,17 +138,23 @@ line does here.
   <Disabled client:load />
 </Preview>
 
+### Read-only
+
+A `readOnly` field keeps its text and can be focused, selected and copied, but nothing can change
+it: there is no clear button, and Escape leaves the text alone and reaches whatever is around the
+field.
+
 ## Guidelines
 
 <Guidelines
   do={[
     "Say what is searched in the placeholder: \"Search robots…\", not \"Search…\".",
-    "Name the field with `aria-label` when there is no visible label.",
+    "Name the field with `aria-label`, `aria-labelledby` or a `<label>`: the placeholder is a hint, not a name.",
     "Bind `shortcut` on one field per page at most.",
     "Use `Command` when the results are actions to run rather than a list to narrow.",
   ]}
   dont={[
-    "Don't bind `shortcut` on several fields; they would all fight for ⌘K.",
+    "Don't bind `shortcut` on several fields of the same page; only the newest visible one answers.",
     "Don't fire a request on every keystroke without debouncing it.",
     "Don't leave an empty result blank; say that nothing matched.",
     "Don't add your own clear button; there is one already.",
@@ -140,10 +166,18 @@ line does here.
 An `<input type="search">` inside an `InputGroup`, so it is exposed as a search box. The icon
 addons are decorative, the clear button is labelled "Clear search", and `loading` sets `aria-busy`.
 
+The field adds no name of its own, and a placeholder is not one: pass `aria-label` or
+`aria-labelledby`, or point a `<label>` at it with `id`. `ref` is the `<input>`, so a consumer can
+focus it; the component keeps working with it. A read-only field has no clear button and a
+disabled one is out of the tab order.
+
 <Keyboard
   keys={[
     ["Cmd+K / Ctrl+K", "Focuses the field when `shortcut` is on."],
-    ["Escape", "Clears the text and keeps focus in the field; does nothing when it is empty."],
+    [
+      "Escape",
+      "Clears the text and keeps focus in the field. On an empty or read-only field it does nothing and is not prevented, so a containing dialog closes.",
+    ],
     ["Tab", "Moves from the field to the clear button when it is shown."],
   ]}
 />

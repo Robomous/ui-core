@@ -6671,7 +6671,7 @@
         "parts": [
           {
             "name": "SearchInput",
-            "description": "A search field: the magnifier ahead, a clear button once there is something to clear, Escape to clear from the keyboard. `shortcut` binds ⌘K / Ctrl+K to focus it and shows the keys while the field is empty; `loading` swaps the magnifier for a spinner while results are on their way.",
+            "description": "A search field: the magnifier ahead, a clear button once there is something to clear, Escape to clear from the keyboard. `shortcut` binds ⌘K / Ctrl+K to focus it and shows the keys while the field is empty; `loading` swaps the magnifier for a spinner while results are on their way. `ref` is the `<input>`. With several `shortcut` fields mounted, the newest visible, enabled one owns ⌘K. A `readOnly` field has no clear button and Escape leaves its text alone. Escape on an empty field is not handled, so it reaches a containing dialog.",
             "extends": [
               "Omit<React.ComponentProps<\"input\">, \"type\" | \"value\" | \"defaultValue\">"
             ],
@@ -6766,6 +6766,7 @@
           "examples/catalog/src/demos/search-input/custom-icon.tsx",
           "examples/catalog/src/demos/search-input/default.tsx",
           "examples/catalog/src/demos/search-input/disabled.tsx",
+          "examples/catalog/src/demos/search-input/in-dialog.tsx",
           "examples/catalog/src/demos/search-input/loading.tsx",
           "examples/catalog/src/demos/search-input/overview.tsx",
           "examples/catalog/src/demos/search-input/shortcut.tsx",
