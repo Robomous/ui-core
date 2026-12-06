@@ -1711,14 +1711,14 @@
                 "type": "CodeBlockVariant[]",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "One entry per language. An empty list renders the block with no switcher."
               },
               {
                 "name": "switcher",
                 "type": "\"select\" | \"tabs\"",
                 "default": "\"select\"",
                 "required": false,
-                "description": ""
+                "description": "`select` puts a picker in the header; `tabs` puts every variant in a row above the block."
               },
               {
                 "name": "showLineNumbers",

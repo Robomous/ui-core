@@ -69,18 +69,6 @@ const issue = (n: number) => `https://github.com/Robomous/ui-core/issues/${n}`;
 
 const EXCEPTIONS: Exception[] = [
   {
-    rule: "color-contrast",
-    matches: (f) =>
-      f.demo.startsWith("code-block/") && f.target.includes("text-muted-foreground\\/70"),
-    because: issue(35), // line numbers at muted-foreground/70
-  },
-  {
-    rule: "target-size",
-    matches: (f) =>
-      f.demo === "code-block/referenced-lines" && f.target.includes("#train-config-L"),
-    because: issue(35), // 32×20 line-number links
-  },
-  {
     rule: "target-size",
     matches: (f) =>
       (f.demo === "accordion/overview" && f.target === "#aug-flip") ||
