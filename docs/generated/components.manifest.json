@@ -3233,6 +3233,7 @@
           "Spinner"
         ],
         "demos": [
+          "examples/catalog/src/demos/destructive-action-modal/from-button.tsx",
           "examples/catalog/src/demos/destructive-action-modal/from-row.tsx",
           "examples/catalog/src/demos/destructive-action-modal/loading.tsx",
           "examples/catalog/src/demos/destructive-action-modal/overview.tsx",
@@ -3514,6 +3515,7 @@
           "examples/catalog/src/demos/dialog/default.tsx",
           "examples/catalog/src/demos/dialog/form.tsx",
           "examples/catalog/src/demos/dialog/from-menu.tsx",
+          "examples/catalog/src/demos/dialog/from-state.tsx",
           "examples/catalog/src/demos/dialog/no-close-button.tsx",
           "examples/catalog/src/demos/dialog/overview.tsx"
         ]

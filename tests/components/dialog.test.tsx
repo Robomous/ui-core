@@ -9,16 +9,25 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import { Button } from "../../src/components/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogTitle,
   DialogTrigger,
 } from "../../src/components/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../../src/components/dropdown-menu";
 import { Input } from "../../src/components/input";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -222,4 +231,131 @@ describe("focus returns to the opener without a trigger", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(document.activeElement).toBe(document.body);
   });
+});
+
+/**
+ * #64's fix was only tested on Escape. A reader can also leave through the
+ * corner X, a Cancel (`DialogClose` / `SheetClose`) or a confirm that sets
+ * `open` to `false` itself (#140). Each is a different route into Radix's
+ * `onOpenChange`, and each must end with focus on the opener.
+ */
+describe("focus returns to the opener through every close path", () => {
+  function FromState({ kind }: { kind: "dialog" | "sheet" }) {
+    const [open, setOpen] = React.useState(false);
+    const Root = kind === "dialog" ? Dialog : Sheet;
+    const Content = kind === "dialog" ? DialogContent : SheetContent;
+    const Title = kind === "dialog" ? DialogTitle : SheetTitle;
+    const Close = kind === "dialog" ? DialogClose : SheetClose;
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Open details
+        </button>
+        <Root open={open} onOpenChange={setOpen}>
+          <Content>
+            <Title>Details</Title>
+            <Input aria-label="Notes" autoFocus />
+            <Close asChild>
+              <button type="button">Cancel</button>
+            </Close>
+            <button type="button" onClick={() => setOpen(false)}>
+              Confirm
+            </button>
+          </Content>
+        </Root>
+      </>
+    );
+  }
+
+  type User = ReturnType<typeof userEvent.setup>;
+  const paths: Record<string, (user: User) => Promise<void>> = {
+    "the close button": (user) => user.click(screen.getByRole("button", { name: "Close" })),
+    Cancel: (user) => user.click(screen.getByRole("button", { name: "Cancel" })),
+    "a confirm that sets open to false": (user) =>
+      user.click(screen.getByRole("button", { name: "Confirm" })),
+  };
+
+  for (const kind of ["dialog", "sheet"] as const) {
+    for (const [name, close] of Object.entries(paths)) {
+      it(`${kind}: ${name} hands focus back to the button that set open`, async () => {
+        const user = userEvent.setup();
+        render(<FromState kind={kind} />);
+        const opener = screen.getByRole("button", { name: "Open details" });
+        await user.click(opener);
+        await screen.findByRole("dialog");
+        // The autoFocus field took focus first, and the opener is still found.
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Notes")));
+
+        await close(user);
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        await waitFor(() => expect(document.activeElement).toBe(opener));
+      });
+    }
+
+    it(`${kind}: it holds on every round, closing a different way each time`, async () => {
+      const user = userEvent.setup();
+      render(<FromState kind={kind} />);
+      const opener = screen.getByRole("button", { name: "Open details" });
+      for (const close of Object.values(paths)) {
+        await user.click(opener);
+        await screen.findByRole("dialog");
+        await close(user);
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        await waitFor(() => expect(document.activeElement).toBe(opener));
+      }
+    });
+  }
+});
+
+/**
+ * A menu item cannot hold a trigger: it unmounts the moment it is chosen. The
+ * dialog is rendered beside the menu and the item's `onSelect` sets `open`.
+ */
+describe("a dialog opened from a menu item", () => {
+  function FromMenu() {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button>Actions</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onSelect={() => setOpen(true)}>Rename</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent>
+            <DialogTitle>Rename</DialogTitle>
+            <Input aria-label="Name" autoFocus />
+            <DialogClose asChild>
+              <button type="button">Cancel</button>
+            </DialogClose>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
+
+  const closers = {
+    Escape: (user: ReturnType<typeof userEvent.setup>) => user.keyboard("{Escape}"),
+    "the close button": (user: ReturnType<typeof userEvent.setup>) =>
+      user.click(screen.getByRole("button", { name: "Close" })),
+    Cancel: (user: ReturnType<typeof userEvent.setup>) =>
+      user.click(screen.getByRole("button", { name: "Cancel" })),
+  };
+
+  for (const [name, close] of Object.entries(closers)) {
+    it(`${name} leaves focus on the menu's trigger, not on the body`, async () => {
+      const user = userEvent.setup();
+      render(<FromMenu />);
+      const trigger = screen.getByRole("button", { name: "Actions" });
+      await user.click(trigger);
+      await user.click(await screen.findByRole("menuitem", { name: "Rename" }));
+      await screen.findByRole("dialog");
+      await close(user);
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(trigger));
+    });
+  }
 });

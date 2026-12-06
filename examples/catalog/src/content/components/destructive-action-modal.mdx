@@ -10,6 +10,7 @@ builtOn:
     apiUrl: https://www.radix-ui.com/primitives/docs/components/dialog#api-reference
 ---
 
+import FromButton from "@/demos/destructive-action-modal/from-button";
 import FromRow from "@/demos/destructive-action-modal/from-row";
 import Loading from "@/demos/destructive-action-modal/loading";
 import Overview from "@/demos/destructive-action-modal/overview";
@@ -77,6 +78,16 @@ reader types the name of the key in front of them.
 
 <Preview demo="destructive-action-modal/from-row">
   <FromRow client:load />
+</Preview>
+
+### From a button
+
+A single button can drive the modal too. With no `trigger`, focus still goes back to that button
+when the modal closes, whether the reader pressed Escape, Cancel, clicked outside or confirmed and
+the caller set `open` to `false`.
+
+<Preview demo="destructive-action-modal/from-button">
+  <FromButton client:load />
 </Preview>
 
 ### Reversible
