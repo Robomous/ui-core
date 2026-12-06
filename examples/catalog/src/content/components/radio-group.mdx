@@ -134,6 +134,9 @@ Radix gives the group `role="radiogroup"` and each item `role="radio"` with `ari
 keeps a single tab stop: the checked item, or the first one if none is checked. Selection follows
 focus, so arrowing through the options changes the value.
 
+Each item is a 24×24 button with the 16px circle drawn inside it, which meets the 24px target size
+(WCAG 2.5.8) without changing how tall a row is.
+
 <Keyboard
   keys={[
     ["Tab / Shift+Tab", "Moves focus into and out of the group, to the checked item."],

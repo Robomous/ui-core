@@ -24,7 +24,7 @@ For more than about six options, use Select. For picking several, use Checkbox.
 | Part | `data-slot` | Description |
 | --- | --- | --- |
 | `RadioGroup` | `radio-group` | — |
-| `RadioGroupItem` | `radio-group-item`, `radio-group-indicator` | — |
+| `RadioGroupItem` | `radio-group-item`, `radio-group-circle`, `radio-group-indicator` | The control is a 24px button with the 16px circle drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the circle sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the circle is drawn from the button's state. |
 
 ## API
 
@@ -515,6 +515,9 @@ export default function Invalid() {
 Radix gives the group `role="radiogroup"` and each item `role="radio"` with `aria-checked`, and
 keeps a single tab stop: the checked item, or the first one if none is checked. Selection follows
 focus, so arrowing through the options changes the value.
+
+Each item is a 24×24 button with the 16px circle drawn inside it, which meets the 24px target size
+(WCAG 2.5.8) without changing how tall a row is.
 
 | Key | Action |
 | --- | --- |

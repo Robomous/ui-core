@@ -322,6 +322,20 @@ transition to a single frame under that query, so no component opts in.
   composite widgets. Radix and Base UI guarantee it; the tests exercise it.
 - **Focus is always visible**, per *Surfaces, borders and focus*.
 - **No colour-only communication.**
+- **A compact control is a 24px target (WCAG 2.5.8).** `Switch` (`sm` is 24×14, `default` 28×16.6),
+  `Checkbox` and `RadioGroupItem` (16×16) are drawn under 24px, so each is a button of at least
+  24px (24 tall for `Switch`, 24×24 for the others) with the visible track, box or circle
+  (`switch-track`, `checkbox-box`, `radio-group-circle`) drawn inside it. A negative margin gives
+  the extra space back to the layout, so a row is exactly as tall as the drawn part and nothing
+  moves. The target is the element's own box, never a pseudo-element: axe measures the element's
+  bounding box, so an `::after` with a negative inset changes where a pointer lands but not what
+  the audit counts, and a small target that passes only because nothing is near it fails the day a
+  neighbour is added. The rule for the next compact control is the same: the interactive element
+  carries a real 24px minimum and no radius of its own (a rounded hit box has dead corners), the
+  visual is drawn inside from the element's state with `group-*` variants, and `className` on the
+  part is for layout. The cost is that the margin the target borrows (4px each side of a
+  `Checkbox`) must be free: keep compact controls at least 24px apart centre to centre and
+  another target out of that margin. `tests/browser/target-size.spec.ts` measures it.
 - **A component announces its own state.** `Progress` forwards `value`; Dialog and Sheet are
   labelled by their title and described by their description through Radix's own ids.
 - **Field is anatomy, not wiring.** `Field`, `FieldLabel`, `FieldDescription`, `FieldError` and

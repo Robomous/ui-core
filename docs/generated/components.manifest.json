@@ -1607,7 +1607,7 @@
         "parts": [
           {
             "name": "Checkbox",
-            "description": "`checked=\"indeterminate\"` is `data-state=\"indeterminate\"`, which shadcn's `data-checked` variant does not match, so it is spelled as a bracket here: filled like checked, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen.",
+            "description": "`checked=\"indeterminate\"` is `data-state=\"indeterminate\"`, which shadcn's `data-checked` variant does not match, so it is spelled as a bracket here: filled like checked, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen. The control is a 24px button with the 16px box drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the box sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the box is drawn from the button's state.",
             "extends": [
               "React.ComponentProps<typeof CheckboxPrimitive.Root>"
             ],
@@ -1623,6 +1623,7 @@
             "variants": [],
             "dataSlots": [
               "checkbox",
+              "checkbox-box",
               "checkbox-indicator"
             ],
             "state": [
@@ -6488,7 +6489,7 @@
           },
           {
             "name": "RadioGroupItem",
-            "description": "",
+            "description": "The control is a 24px button with the 16px circle drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the circle sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the circle is drawn from the button's state.",
             "extends": [
               "React.ComponentProps<typeof RadioGroupPrimitive.Item>"
             ],
@@ -6504,6 +6505,7 @@
             "variants": [],
             "dataSlots": [
               "radio-group-item",
+              "radio-group-circle",
               "radio-group-indicator"
             ],
             "state": [],
@@ -9019,7 +9021,7 @@
         "parts": [
           {
             "name": "Switch",
-            "description": "",
+            "description": "The control is a 24px-tall button with the track drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 14px `sm` track and the 16.6px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the track sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the track is drawn from the button's state.",
             "extends": [
               "React.ComponentProps<typeof SwitchPrimitive.Root>"
             ],
@@ -9042,6 +9044,7 @@
             "variants": [],
             "dataSlots": [
               "switch",
+              "switch-track",
               "switch-thumb"
             ],
             "state": [

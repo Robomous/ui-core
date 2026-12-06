@@ -120,8 +120,9 @@ a locked switch gives the reader nothing to act on.
 ## Accessibility
 
 A `button` with `role="switch"` and `aria-checked`, so a screen reader announces "on" or "off" rather
-than "pressed". The hit area extends past the small track, and a `Label` with `htmlFor` makes the text
-a target too.
+than "pressed". The button itself is 24px tall, so it meets the 24px target size (WCAG 2.5.8) even
+though the track drawn inside it is 14px or 16.6px; the row is no taller than the track. A `Label`
+with `htmlFor` makes the text a target too.
 
 <Keyboard
   keys={[

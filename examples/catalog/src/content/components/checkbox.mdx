@@ -131,8 +131,9 @@ nearby, especially for a checked one the reader cannot change.
 ## Accessibility
 
 A `button` with `role="checkbox"` and `aria-checked` (`true`, `false` or `mixed`), so the state is
-announced without the visual tick. The hit area extends past the 16px box, and `type="button"`
-means it never submits a form on its own.
+announced without the visual tick. The button is 24×24, so it meets the 24px target size (WCAG
+2.5.8) around the 16px box drawn inside it, and `type="button"` means it never submits a form on
+its own.
 
 <Keyboard
   keys={[
