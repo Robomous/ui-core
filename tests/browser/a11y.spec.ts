@@ -267,6 +267,15 @@ const OPEN_STATES: { demo: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
+    demo: "toast/with-action",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Start run", exact: true }).click();
+      const toast = page.locator("[data-sonner-toast]");
+      await expect(toast.getByText("Training run-0419 started")).toBeVisible();
+      await expect(toast.getByRole("button", { name: "View run" })).toBeVisible();
+    },
+  },
+  {
     demo: "tooltip/overview",
     open: async (page) => {
       await page.getByRole("button", { name: "Previous frame" }).focus();

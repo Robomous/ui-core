@@ -548,7 +548,8 @@ export default function WithLink() {
 
 Sonner renders the toasts in a region with `aria-live="polite"`, so a new toast is announced without
 interrupting. Every toast can be closed by hand, and the buttons on it are ordinary buttons in the
-tab order.
+tab order. The toast and each of its buttons draw the same focus ring as the rest of the catalog,
+in place of the faint shadow Sonner paints on a focused button.
 
 | Key | Action |
 | --- | --- |
