@@ -1,0 +1,65 @@
+<!--
+Draft of the GitHub release notes for v0.7.0. Not published. It follows the body of the v0.6.0
+release: an opening paragraph, then Check these, New, Fixes and Changed. Create the release by
+hand after the tag, with the maintainer's approval, and paste everything below the line.
+-->
+
+---
+
+No export, prop or variant key is removed or renamed, and no prop type is narrowed, so 0.6 code still type-checks. What changes is how the kit is verified and documented, plus a few behaviours a screen reader, a test or a stylesheet can notice. [MIGRATION-0.7.md](https://github.com/Robomous/ui-core/blob/v0.7.0/docs/MIGRATION-0.7.md) lists each one and the edit it needs, if any.
+
+## Check these
+
+- **The package is for client components only.** React Server Components are not supported in 0.7.0. Import it from a module that begins with `"use client"`. `readFilterParams` and `writeFilterParams` are pure and may be imported on the server.
+- **`className` on `Switch`, `Checkbox` and `RadioGroupItem`** now lands on a 24px button, with the drawn control inside it. A `className` that styled the colour, border or size of what is drawn targets `*:data-[slot=switch-track]`, `*:data-[slot=checkbox-box]` or `*:data-[slot=radio-group-circle]` instead.
+- **Focus rings are one recipe**: a 2px opaque ring of `--ring`, the `focus-ring` utility. `--ring` is neutral-500 in light. The colour is `!important`, so a `className` cannot recolour it, and `Button` and `Badge` status variants no longer draw their own faint ring.
+- **Contrast.** In light, `--muted-foreground` is neutral-600 and `--destructive` is red-700; in dark, `--destructive` is red-300. Destructive hover on `Button` and `Badge` is `/15` in light and `/25` in dark. Muted text, destructive ink and destructive hover clear 4.5:1, and the dark invalid border clears 3:1. A screenshot test with a tight tolerance will notice. To keep the old dark value, declare `--destructive` after the import.
+- **`Tabs orientation="vertical"`** now uses ArrowUp and ArrowDown and announces `aria-orientation="vertical"`.
+- **`DestructiveActionModal`:**
+  - It is `role="alertdialog"`.
+  - While `loading`, the input is `readOnly` and the buttons are `aria-disabled` instead of `disabled`, so focus stays inside.
+  - An `error` moves focus to the input.
+  - It always reopens with an empty phrase.
+- **`Dialog` and `Sheet`** return focus to whatever opened them when there is no trigger, on every close path. One opened from a menu item returns focus to the button that opened the menu.
+- **`Drawer`** takes focus when it opens. Pass `autoFocus={false}` to opt out.
+- **`Snippet` and `CodeBlock` copy** announce "Copied" (or "Copy failed") in a polite live region. `Snippet` checks the button and calls `onCopy` only when the clipboard accepted the write; a rejected write calls the new `onCopyError`.
+- **`SearchInput`** clears on Escape even when a parent already called `preventDefault`, as Radix Dialog does.
+- **Scrollers are tab stops while they overflow:** `ScrollArea`, `AttachmentGroup`, `Snippet`, `Table` and the code in `CodeBlock`, when nothing inside them is already tabbable. Name them with `aria-label` or `aria-labelledby`. A `CodeBlock` that fits is no longer a tab stop.
+- **`CodeBlock` with `switcher="tabs"` and a header** puts the tab row inside the `figcaption`. A selector that assumed the `tablist` is a direct child of the `figure` needs `figure [role="tablist"]`.
+- **`useFilterParams`** returns no filters on the server and in the first render of a hydrating client, then the address's filters, so a server-rendered page no longer risks a hydration mismatch. A client-only render is unchanged.
+- **`SidebarMenuButton`** shows its tooltip only when the sidebar is collapsed on a desktop.
+
+## New
+
+- **`NumberStepper`**, **`NumberStepperInput`**, **`NumberStepperDecrement`**, **`NumberStepperIncrement`**: a number field with minus and plus buttons over Base UI's `NumberField`, with step, bounds, press-and-hold and a locale-aware parse.
+- **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**: a list reordered by dragging or with the keyboard, on UI SDK's `createReorder`. **Experimental:** it rests on a UI SDK beta, so a minor release may change it.
+- **`readFilterParams`** and **`writeFilterParams`**: keep `FilterParamsBar` state in a router's search params. The package still depends on no router.
+- **Agent docs in the package.** `llms.txt`, a Markdown reference for each of the 56 components and a machine-readable manifest, matched to the installed version. They also resolve as `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`. Every component page now says when to use it and when not to.
+- **Agent instructions and skills** in the repository: `AGENTS.md`, and skills for UI SDK, building a component and reviewing one.
+- **Verification.** Real-browser tests on the docs site in Chromium and WebKit, an axe audit of every demo in both themes, ARIA-pattern checks with UI SDK's `checkPattern`, visual regression, and CI that runs every suite before a release.
+- New props:
+  - `Drawer` `autoFocus`;
+  - `ScrollArea`, `AttachmentGroup` and `Snippet` `aria-label` and `aria-labelledby`;
+  - `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and `copyFailedLabel`;
+  - `CodeBlock` `copiedLabel` and `copyFailedLabel`.
+
+## Fixes
+
+- `Snippet`'s `onCopy` type compiles as documented.
+- `Toast` action, cancel and close buttons show a focus ring.
+- A focus ring of at least 3:1 on every focusable part, light and dark.
+- `Switch`, `Checkbox` and `RadioGroupItem` are 24px targets.
+- Keyboard users can scroll `ScrollArea`, `AttachmentGroup`, `Snippet` and `Table`.
+- The first Escape on the mobile `Sidebar` closes the Sheet, not an invisible tooltip.
+- `FilterParamsBar` focus, announcements and Enter handling; `CodeBlock` language tabs, copy announcement and `figcaption` order; `SearchInput` ref, shortcut and `readOnly` semantics.
+- A `Dialog` opened from a menu item no longer leaves focus on the page when it closes.
+- `useFilterParams` hydrates without a mismatch.
+
+## Changed
+
+- **Dependencies:** `@ui-sdk/core` and `@ui-sdk/react` are runtime dependencies, pinned to `0.1.0-beta.24`. Only `SortableList` imports them: a bundle that imports `Button` carries neither.
+- **Size:** the tarball grows from 125 KB to 448 KB because the agent docs ship in it. A `Button`-only bundle is 52,589 B minified, from 53,831 B.
+- **Docs:**
+  - A new ADR records how a component chooses its foundation and when UI SDK is allowed.
+  - The component audit and the advanced-component evaluation are under `docs/architecture/`.
+  - `CONTRIBUTING.md` gains a policy for experimental components.
