@@ -132,6 +132,7 @@ export {
   type FilterOption,
   type FilterValues,
 } from "./components/filter-params.js";
+export { readFilterParams, writeFilterParams } from "./lib/filter-params-url.js";
 export {
   SortableList,
   SortableListHandle,

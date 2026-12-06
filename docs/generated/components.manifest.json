@@ -4959,7 +4959,7 @@
       "authored": {
         "title": "FilterParams",
         "category": "Forms",
-        "summary": "A filter bar of pills over a searchable list of each filter's options, with suggestions, readonly context and URL-backed state through `useFilterParams`.",
+        "summary": "A filter bar of pills over a searchable list of each filter's options, with suggestions, readonly context and URL-backed state through `useFilterParams` or, with a router, `readFilterParams` and `writeFilterParams`.",
         "related": [
           "search-input",
           "select",

@@ -1,10 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { Command as CommandPrimitive } from "cmdk";
+import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import { InfoIcon, ListFilterIcon, XIcon } from "lucide-react";
 
 import { cn } from "cn";
+import {
+  readFilterParams,
+  writeFilterParams,
+  type FilterValues,
+} from "../lib/filter-params-url.js";
 import { Button } from "./button.js";
 import { CommandEmpty, CommandGroup, CommandItem, CommandList } from "./command.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card.js";
@@ -30,21 +35,22 @@ interface FilterDefinition {
   note?: React.ReactNode;
 }
 
-/** The applied filters, by id. A missing id is no constraint. */
-type FilterValues = Record<string, string | undefined>;
-
 /**
  * Filter state kept in the URL, so a filtered list survives a refresh and can
  * be linked. It reads and writes only the parameters named in `ids`, so
  * removing a filter never clears unrelated page state. History entries are
  * replaced, not pushed: the back button leaves the page, not the last click.
+ *
+ * It writes `window.history` itself, which a router does not observe. In an
+ * app with a router, keep the state in the router's search params instead,
+ * with `readFilterParams` and `writeFilterParams`, and pass the result to
+ * `FilterParamsBar` as `values` and `onValuesChange`.
  */
 function useFilterParams(ids: string[]): [FilterValues, (next: FilterValues) => void] {
   const key = ids.join("\u0000");
   const read = React.useCallback((): FilterValues => {
     if (typeof window === "undefined") return {};
-    const params = new URLSearchParams(window.location.search);
-    return Object.fromEntries(key.split("\u0000").map((id) => [id, params.get(id) ?? undefined]));
+    return readFilterParams(new URLSearchParams(window.location.search), key.split("\u0000"));
   }, [key]);
   const [values, setValues] = React.useState<FilterValues>(read);
 
@@ -57,11 +63,7 @@ function useFilterParams(ids: string[]): [FilterValues, (next: FilterValues) => 
   const update = React.useCallback(
     (next: FilterValues) => {
       const url = new URL(window.location.href);
-      for (const id of key.split("\u0000")) {
-        const value = next[id];
-        if (value) url.searchParams.set(id, value);
-        else url.searchParams.delete(id);
-      }
+      url.search = writeFilterParams(url.searchParams, next, key.split("\u0000")).toString();
       window.history.replaceState(window.history.state, "", url);
       setValues(next);
     },
@@ -73,6 +75,20 @@ function useFilterParams(ids: string[]): [FilterValues, (next: FilterValues) => 
 
 const pill =
   "inline-flex h-7 max-w-full items-center gap-1 rounded-full border px-2.5 text-xs/relaxed whitespace-nowrap";
+
+/**
+ * What a screen reader is not otherwise told: how many options match, or that
+ * none do. cmdk's own empty message is `role="presentation"`, and text that
+ * appears is not announced, so the count lives in a region that is always there.
+ */
+function MatchStatus() {
+  const count = useCommandState((state) => state.filtered.count);
+  return (
+    <div role="status" className="sr-only">
+      {count === 0 ? "No matches." : `${count} ${count === 1 ? "option" : "options"}`}
+    </div>
+  );
+}
 
 /**
  * A filter bar: an Add filter button and one pill per applied filter. The
@@ -102,16 +118,34 @@ function FilterParamsBar({
   const [open, setOpen] = React.useState(false);
   const [activeId, setActiveId] = React.useState(editable[0]?.id ?? "");
   const [search, setSearch] = React.useState("");
+  const [announcement, setAnnouncement] = React.useState("");
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const searchRef = React.useRef<HTMLInputElement>(null);
+  const pickedFilter = React.useRef(false);
+  const noteId = React.useId();
   const active = editable.find((filter) => filter.id === activeId) ?? editable[0];
-
-  const setValue = (id: string, value: string | undefined) => {
-    const next = { ...values, [id]: value };
-    if (valuesProp === undefined) setValuesState(next);
-    onValuesChange?.(next);
-  };
 
   const labelOf = (filter: FilterDefinition, value: string) =>
     filter.options.find((option) => option.value === value)?.label ?? value;
+
+  // A pill that appears or goes is a change a screen reader user, focused on a
+  // button, never sees, so the bar says what happened.
+  const setValue = (filter: FilterDefinition, value: string | undefined) => {
+    const next = { ...values, [filter.id]: value };
+    if (valuesProp === undefined) setValuesState(next);
+    onValuesChange?.(next);
+    setAnnouncement(
+      value
+        ? `${filter.label} filter set to ${labelOf(filter, value)}.`
+        : `${filter.label} filter removed.`,
+    );
+  };
+
+  // A pill's own button is gone once it is pressed, and focus on a removed
+  // element falls to the page. Keep it in the bar, on the button that adds.
+  const keepFocusInBar = (button: HTMLElement) => {
+    if (document.activeElement === button) triggerRef.current?.focus();
+  };
 
   return (
     <div
@@ -128,19 +162,33 @@ function FilterParamsBar({
           }}
         >
           <PopoverTrigger asChild>
-            <Button variant="outline" className="h-7 rounded-full pr-3 pl-2.5">
+            <Button ref={triggerRef} variant="outline" className="h-7 rounded-full pr-3 pl-2.5">
               <ListFilterIcon data-icon="inline-start" />
               {addLabel}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-80 gap-0 overflow-hidden p-0">
-            <CommandPrimitive className="flex flex-col" loop>
+          <PopoverContent
+            align="start"
+            className="w-80 gap-0 overflow-hidden p-0"
+            // The point of opening is to type: land in the search, not on the
+            // filter picker, where a letter would choose another filter.
+            onOpenAutoFocus={(event) => {
+              event.preventDefault();
+              searchRef.current?.focus();
+            }}
+          >
+            <CommandPrimitive
+              className="flex flex-col"
+              label={`Search ${active?.label ?? ""} options`}
+              loop
+            >
               <div className="flex h-9 items-center border-b">
                 <Select
                   value={active?.id}
                   onValueChange={(id) => {
                     setActiveId(id);
                     setSearch("");
+                    pickedFilter.current = true;
                   }}
                 >
                   <SelectTrigger
@@ -149,7 +197,21 @@ function FilterParamsBar({
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent position="popper" align="start">
+                  <SelectContent
+                    position="popper"
+                    align="start"
+                    // The list is a portal inside the cmdk root as far as React
+                    // is concerned, so an Enter that chooses a filter would
+                    // bubble up and apply the highlighted option as well.
+                    onKeyDown={(event) => event.stopPropagation()}
+                    // After choosing a filter the next move is its options.
+                    onCloseAutoFocus={(event) => {
+                      if (!pickedFilter.current) return;
+                      pickedFilter.current = false;
+                      event.preventDefault();
+                      searchRef.current?.focus();
+                    }}
+                  >
                     {editable.map((filter) => (
                       <SelectItem key={filter.id} value={filter.id}>
                         {filter.label}
@@ -158,15 +220,16 @@ function FilterParamsBar({
                   </SelectContent>
                 </Select>
                 <CommandPrimitive.Input
+                  ref={searchRef}
                   value={search}
                   onValueChange={setSearch}
                   placeholder="Filter to…"
-                  aria-label={`Search ${active?.label ?? ""} options`}
                   className="h-full min-w-0 flex-1 bg-transparent px-3 text-xs/relaxed outline-hidden placeholder:text-muted-foreground"
                 />
               </div>
-              <CommandList className="max-h-64 p-1">
-                <CommandEmpty>No matches.</CommandEmpty>
+              <MatchStatus />
+              <CommandList className="max-h-64 p-1" label={`${active?.label ?? ""} options`}>
+                <CommandEmpty aria-hidden>No matches.</CommandEmpty>
                 <CommandGroup className="p-0">
                   {active?.options.map((option) => {
                     const checked = values[active.id] === option.value;
@@ -175,8 +238,9 @@ function FilterParamsBar({
                         key={option.value}
                         value={option.label}
                         data-checked={checked}
+                        aria-checked={checked}
                         onSelect={() => {
-                          setValue(active.id, checked ? undefined : option.value);
+                          setValue(active, checked ? undefined : option.value);
                           setOpen(false);
                           setSearch("");
                         }}
@@ -205,6 +269,7 @@ function FilterParamsBar({
                       <button
                         type="button"
                         aria-label={`Why ${filter.label} is fixed`}
+                        aria-describedby={`${noteId}-${filter.id}`}
                         className="-mr-1 grid size-5 place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
                       >
                         <InfoIcon aria-hidden className="size-3.5" />
@@ -213,13 +278,23 @@ function FilterParamsBar({
                     <HoverCardContent align="start" className="w-64">
                       {filter.note}
                     </HoverCardContent>
+                    {/* The card is a portal that exists only while open, so the
+                        button is described by a copy that is always there.
+                        Hidden, not sr-only: aria-describedby still reads it,
+                        and a link inside the note takes no invisible tab stop. */}
+                    <span id={`${noteId}-${filter.id}`} hidden>
+                      {filter.note}
+                    </span>
                   </HoverCard>
                 )
               ) : (
                 <button
                   type="button"
                   aria-label={`Remove ${filter.label} filter`}
-                  onClick={() => setValue(filter.id, undefined)}
+                  onClick={(event) => {
+                    keepFocusInBar(event.currentTarget);
+                    setValue(filter, undefined);
+                  }}
                   className="-mr-1 grid size-5 place-items-center rounded-full text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
                 >
                   <XIcon aria-hidden className="size-3" />
@@ -234,7 +309,10 @@ function FilterParamsBar({
               key={filter.id}
               type="button"
               data-slot="filter-params-suggestion"
-              onClick={() => setValue(filter.id, filter.suggestion)}
+              onClick={(event) => {
+                keepFocusInBar(event.currentTarget);
+                setValue(filter, filter.suggestion);
+              }}
               className={cn(
                 pill,
                 "border-dashed text-muted-foreground transition-colors duration-150 ease-out outline-none hover:border-solid hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30",
@@ -247,6 +325,9 @@ function FilterParamsBar({
         }
         return null;
       })}
+      <span role="status" className="sr-only">
+        {announcement}
+      </span>
     </div>
   );
 }

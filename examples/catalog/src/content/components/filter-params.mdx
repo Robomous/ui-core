@@ -1,6 +1,6 @@
 ---
 title: FilterParams
-description: A filter bar of pills over a searchable list of each filter's options, with suggestions, readonly context and URL-backed state through `useFilterParams`.
+description: A filter bar of pills over a searchable list of each filter's options, with suggestions, readonly context and URL-backed state through `useFilterParams` or, with a router, `readFilterParams` and `writeFilterParams`.
 related: [search-input, select, combobox, table]
 whenToUse: A list page needs its active filters shown as pills, shared as a link and kept when the page reloads.
 whenNotToUse: For free-text search, use SearchInput beside it. For one value in a form, use Select or Combobox.
@@ -56,7 +56,8 @@ export function RunFilters() {
 FilterParamsBar
 ├─ Popover → Select (filter) + cmdk list (options)
 └─ pills: applied, suggested, readonly
-useFilterParams
+useFilterParams                      URL state without a router
+readFilterParams, writeFilterParams  URL state in a router's search params
 ```
 
 ## Examples
@@ -101,13 +102,75 @@ page and the filters stay. Try a filter here and look at the address bar.
   <Url client:load />
 </Preview>
 
+### With a router
+
+`useFilterParams` calls `history.replaceState` itself, and a router never hears about that: its
+`useSearchParams`, loaders and revalidation keep the old URL. In an app with a router, leave the
+URL to the router and use the two helpers it needs. They are pure functions on `URLSearchParams`:
+`readFilterParams(searchParams, ids)` returns the values of the ids you name, and
+`writeFilterParams(searchParams, values, ids)` returns a copy with those ids set, or removed when
+empty, and every other parameter left where it was. This is React Router in Data Mode; the package
+imports no router, so `react-router` is your dependency, not ours.
+
+```ts
+function readFilterParams(
+  searchParams: Pick<URLSearchParams, "get">,
+  ids: readonly string[],
+): FilterValues;
+
+function writeFilterParams(
+  searchParams: URLSearchParams | string,
+  values: FilterValues,
+  ids: readonly string[],
+): URLSearchParams;
+```
+
+```tsx
+import { useSearchParams } from "react-router";
+import { FilterParamsBar, readFilterParams, writeFilterParams } from "@robomous/ui-core";
+
+const IDS = ["status", "model"];
+
+export function RunFilters() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  return (
+    <FilterParamsBar
+      filters={filters}
+      values={readFilterParams(searchParams, IDS)}
+      onValuesChange={(next) =>
+        setSearchParams((prev) => writeFilterParams(prev, next, IDS), { replace: true })
+      }
+    />
+  );
+}
+```
+
+`replace: true` keeps what `useFilterParams` does: the back button leaves the page, not the last
+click. The same helpers read the filters in a route's `loader`, which is where the rows should be
+filtered, so the page and the data agree on one URL:
+
+```tsx
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { status, model } = readFilterParams(new URL(request.url).searchParams, IDS);
+  return { runs: await listRuns({ status, model }) };
+}
+```
+
+`readFilterParams` only needs a `get` method, so a read-only `URLSearchParams`, such as the one
+Next.js's `useSearchParams()` returns, is read as it is, and `writeFilterParams` takes a query
+string as well (`searchParams.toString()`), then hands back a `URLSearchParams` for that router's
+own navigation call. Never write the result with `history` directly.
+
+Without a router, nothing else is needed: `useFilterParams` is these two helpers, the address bar
+and a `popstate` listener.
+
 ## Guidelines
 
 <Guidelines
   do={[
     "Use it on list pages where the active constraints should be visible, linkable and kept on refresh.",
     "Keep filter labels to a word or two, and option labels specific enough to read without reopening.",
-    "Pair it with `useFilterParams` so a filtered view can be shared as a link.",
+    "Pair it with `useFilterParams`, or with `readFilterParams` and `writeFilterParams` under a router, so a filtered view can be shared as a link.",
     "Show an empty state in the list when no row matches the filters.",
   ]}
   dont={[
@@ -115,6 +178,7 @@ page and the filters stay. Try a filter here and look at the address bar.
     "Don't offer a filter with only one option unless it is `readonly` context.",
     "Don't give every filter a `suggestion`; the dashed pills become noise.",
     "Don't share one parameter id between two filters; each `id` owns its URL parameter.",
+    "Don't call `useFilterParams` in an app whose router owns the URL; the router won't see the change.",
   ]}
 />
 
@@ -122,8 +186,13 @@ page and the filters stay. Try a filter here and look at the address bar.
 
 Each applied pill has a remove button named for its filter, such as "Remove Status filter", and a
 suggestion announces as "Apply Status Diverged". A readonly pill with a `note` has an info button named
-"Why Workspace is fixed" that opens its hover card. The options open in a popover over a cmdk list
-whose field is labelled with the active filter.
+"Why Workspace is fixed" that opens its hover card on keyboard focus and is described by the note,
+so it is read without the card. Opening Add filter puts focus in the search, named for the active
+filter ("Search Status options"); choosing a filter in the picker moves focus back to it. The list
+reports which option is applied, and how many match or that none do. Choosing or removing a filter
+is announced ("Status filter set to Running."), and when a pill's own button goes away, focus
+moves to Add filter instead of falling to the page. Escape closes the popover without changing
+anything and returns focus to Add filter.
 
 <Keyboard
   keys={[
