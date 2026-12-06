@@ -60,6 +60,24 @@ describe("props-compat: reading a type", () => {
     expect(isWidened('"a" | "b"', '"a"')).toBe(false);
     expect(isWidened("string", "number")).toBe(false);
   });
+
+  it("calls an intersection that becomes one of its members wider, and nothing looser", () => {
+    const handler = "React.ClipboardEventHandler<HTMLDivElement>";
+    // Snippet's onCopy: whatever was assignable to `A & B` is assignable to `B`.
+    expect(isWidened("A & B", "B")).toBe(true);
+    expect(
+      isWidened(
+        `(${handler} & ((text: string) => void)) | undefined`,
+        "((text: string) => void) | undefined",
+      ),
+    ).toBe(true);
+    expect(isWidened("A & B & C", "A & C")).toBe(true);
+    expect(isWidened("A & B", "C")).toBe(false);
+    expect(isWidened("A & B", "B & C")).toBe(false);
+    // The reverse is a narrowing: `B` is not assignable to `A & B`.
+    expect(isWidened("B", "A & B")).toBe(false);
+    expect(isWidened("A | B", "A & B")).toBe(false);
+  });
 });
 
 describe("props-compat: classifying a change", () => {

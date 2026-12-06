@@ -107,6 +107,40 @@ export function readPropsSurface(repo: string = REPO): PropsSurface {
 
 /** Splits a union at its top level: `"a" | Array<"b" | "c">` is two members. */
 export function unionMembers(type: string): string[] {
+  return splitTopLevel(type, "|");
+}
+
+/** Splits an intersection at its top level: `A & (B | C)` is two members. */
+export function intersectionMembers(type: string): string[] {
+  return splitTopLevel(type, "&");
+}
+
+/** One type without the whitespace runs and the parentheses that wrap all of it. */
+function normalise(type: string): string {
+  let out = type.trim().replace(/\s+/g, " ");
+  while (out.startsWith("(") && closesAtEnd(out)) out = out.slice(1, -1).trim();
+  return out;
+}
+
+/** True when the `(` at the start of `type` is closed by its last character. */
+function closesAtEnd(type: string): boolean {
+  let depth = 0;
+  let quote = "";
+  for (let i = 0; i < type.length; i++) {
+    const char = type[i]!;
+    if (quote) {
+      if (char === quote && type[i - 1] !== "\\") quote = "";
+    } else if (char === '"' || char === "'" || char === "`") quote = char;
+    else if ("([{<".includes(char)) depth++;
+    else if (")]}>".includes(char) && !(char === ">" && type[i - 1] === "=")) {
+      depth--;
+      if (depth === 0) return i === type.length - 1;
+    }
+  }
+  return false;
+}
+
+function splitTopLevel(type: string, separator: "|" | "&"): string[] {
   const members: string[] = [];
   let depth = 0;
   let quote = "";
@@ -118,7 +152,7 @@ export function unionMembers(type: string): string[] {
     } else if (char === '"' || char === "'" || char === "`") quote = char;
     else if ("([{<".includes(char)) depth++;
     else if (")]}>".includes(char) && !(char === ">" && type[i - 1] === "=")) depth--;
-    else if (char === "|" && depth === 0) {
+    else if (char === separator && depth === 0) {
       members.push(type.slice(start, i).trim());
       start = i + 1;
     }
@@ -127,10 +161,25 @@ export function unionMembers(type: string): string[] {
   return members.filter(Boolean);
 }
 
-/** True when every member of `before` is still a member of `after`. */
+/**
+ * True when every member of `before` is still a member of `after`. A member
+ * that is an intersection `A & B` is also kept by a member of `after` made of
+ * some of its parts (`B`, or `A & B` minus one): whatever is assignable to
+ * `A & B` is assignable to `B`. Anything else is not a widening.
+ */
 export function isWidened(before: string, after: string): boolean {
-  const now = new Set(unionMembers(after));
-  return unionMembers(before).every((member) => now.has(member));
+  const now = unionMembers(after);
+  const exact = new Set(now);
+  return unionMembers(before).every((member) => {
+    if (exact.has(member)) return true;
+    const parts = new Set(intersectionMembers(normalise(member)).map(normalise));
+    if (parts.size < 2) return false;
+    return now.some((candidate) =>
+      intersectionMembers(normalise(candidate))
+        .map(normalise)
+        .every((part) => parts.has(part)),
+    );
+  });
 }
 
 /** `Omit<Base, "a" | "b">` as its base and omitted keys; any other type is its own base. */
