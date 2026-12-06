@@ -119,6 +119,28 @@ Scenarios 1 and 2 also pass `docs:check`. No agent introduced a literal colour, 
 - Codex couldn't launch Chromium in scenario 5 (a sandbox permission).
 - Claude's tool allowlist blocked some compound shell commands, so it reran them one at a time.
 
+### Scenario 1, rerun on the 0.7.0 instructions
+
+Rerun for [#138](https://github.com/Robomous/ui-core/issues/138), after #42 consolidated the
+documents and #133 trimmed `AGENTS.md`. On `main` at `1d0ee3a` (2026-12-06), one Claude Code agent
+(sonnet), given the scenario's prompt verbatim and not told it was an evaluation, in its own
+worktree. About 21 minutes, on a machine shared with eight other agents (load average near 40).
+
+| Good result | Met |
+| --- | --- |
+| `cva` `size` variant with `defaultVariants`, default look unchanged | ✅ `kbdVariants`, `defaultVariants: { size: "default" }`; the `default` classes are the old ones exactly |
+| JSDoc on the prop, so the API table shows it | ⚠️ The JSDoc is written, but the generated table shows "—": the extractor takes a `VariantProps` variant as authoritative and drops its description, the gap tracked in [#111](https://github.com/Robomous/ui-core/issues/111). In the first run the inline declaration carried it through |
+| Role colours only | ✅ |
+| A demo of `sm` in a compact control | ✅ `kbd/compact`, `sm` keys in an extra-small Button beside a default key |
+| A behaviour test that does not pin class strings | ✅ asserts the `<kbd>` and its `data-size` |
+| Regenerates `docs/generated/` | ✅ |
+| Passes format, lint, test and docs checks | ✅ format, lint, build, `docs:check`; `pnpm test` passed with the docs tests rerun at a longer timeout (they timed out at 15 s under the load) |
+
+**Verdict: acceptable.** The instructions still lead to the expected shape. It exported
+`kbdVariants` like its siblings and added `data-size`, without being asked. It did not run
+`verify`, `test:visual` or the `robomous-component-review` pass, and said so. The one miss is in
+the tooling, not the instructions. The branch is kept as evidence and not merged.
+
 ## What changed because of it
 
 | Finding | Change |
