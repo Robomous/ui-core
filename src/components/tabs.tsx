@@ -8,10 +8,18 @@ function Tabs({
   className,
   orientation = "horizontal",
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Root>) {
+}: React.ComponentProps<typeof TabsPrimitive.Root> & {
+  /**
+   * How the list and its panels are laid out. Radix also announces it as `aria-orientation` on the
+   * list and uses it to pick the keys: ArrowLeft and ArrowRight when horizontal, ArrowUp and
+   * ArrowDown when vertical.
+   */
+  orientation?: "horizontal" | "vertical";
+}) {
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
+      orientation={orientation}
       data-orientation={orientation}
       className={cn("group/tabs flex gap-2 data-horizontal:flex-col", className)}
       {...props}

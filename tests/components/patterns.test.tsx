@@ -28,6 +28,7 @@
  * | ContextMenu | menu | passes with a focusable trigger (see #39) |
  * | Combobox | combobox | passes |
  * | Tabs | tabs | Radix roving-focus container takes Tab; covered by a behaviour test |
+ * | Tabs (vertical) | tabs | as Tabs, with Up/Down in place of Left/Right |
  * | RadioGroup | radio-group | Radix roving focus and held-arrow check; covered by a behaviour test |
  * | ToggleGroup (single) | radio-group | as RadioGroup, and Up/Down ignored when horizontal |
  * | Select | combobox | Radix moves DOM focus into the listbox (deviation of the primitive) |
@@ -148,6 +149,24 @@ const CASES: Case[] = [
     pattern: "tabs",
     render: () => (
       <Tabs defaultValue="a">
+        <TabsList aria-label="Sections">
+          <TabsTrigger value="a">Alpha</TabsTrigger>
+          <TabsTrigger value="b">Bravo</TabsTrigger>
+          <TabsTrigger value="c">Charlie</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a">One</TabsContent>
+        <TabsContent value="b">Two</TabsContent>
+        <TabsContent value="c">Three</TabsContent>
+      </Tabs>
+    ),
+    root: () => screen.getByRole("tablist").parentElement!,
+    known: [RADIX_ROVING],
+  },
+  {
+    name: "Tabs (vertical)",
+    pattern: "tabs",
+    render: () => (
+      <Tabs defaultValue="a" orientation="vertical">
         <TabsList aria-label="Sections">
           <TabsTrigger value="a">Alpha</TabsTrigger>
           <TabsTrigger value="b">Bravo</TabsTrigger>

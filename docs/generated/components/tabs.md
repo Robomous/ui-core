@@ -38,7 +38,7 @@ Accepts everything `React.ComponentProps<typeof TabsPrimitive.Root>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | The orientation the tabs are layed out. Mainly so arrow navigation is done accordingly (left & right vs. up & down) |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | How the list and its panels are laid out. Radix also announces it as `aria-orientation` on the list and uses it to pick the keys: ArrowLeft and ArrowRight when horizontal, ArrowUp and ArrowDown when vertical. |
 | `className` | `string` | — | — |
 
 ### TabsList
@@ -343,8 +343,9 @@ export default function WithIcons() {
 #### Vertical
 
 `orientation="vertical"` places `TabsList` beside its panels. The triggers fill the list's width
-and left-align their labels, and the `line` underline moves to the trailing edge. It suits a settings
-page with a few sections and a lot of room.
+and left-align their labels, and the `line` underline moves to the trailing edge. The list is
+announced as vertical and answers to ArrowUp and ArrowDown instead of ArrowLeft and ArrowRight. It
+suits a settings page with a few sections and a lot of room.
 
 Demo `examples/catalog/src/demos/tabs/vertical.tsx`:
 
@@ -610,14 +611,15 @@ export default function Disabled() {
 ### Accessibility
 
 Radix Tabs gives the list `role="tablist"`, each trigger `role="tab"` with `aria-selected`, and each
-panel `role="tabpanel"` linked back to its trigger. The list is one tab stop with roving focus, and the
-active panel is the next stop after it.
+panel `role="tabpanel"` linked back to its trigger. `orientation` reaches the list as
+`aria-orientation`, so a vertical list is announced as one. The list is one tab stop with roving
+focus, and the active panel is the next stop after it.
 
 | Key | Action |
 | --- | --- |
 | Tab | Moves focus into the list on the active trigger, then on to its panel. |
 | ArrowLeft / ArrowRight | Moves focus between triggers in a horizontal list, and selects them unless activation is manual. |
-| ArrowUp / ArrowDown | Does the same in a vertical list. |
+| ArrowUp / ArrowDown | Does the same in a vertical list. Each pair is ignored in the other orientation. |
 | Home / End | Moves focus to the first or last trigger. |
 | Enter / Space | Selects the focused trigger when activation is manual. |
 
