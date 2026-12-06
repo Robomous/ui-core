@@ -94,6 +94,13 @@ const icons = {
 const press =
   "transition-[scale,background-color,color]! duration-150! ease-out! active:scale-[0.96]!";
 
+// The catalog's focus ring: two opaque pixels of `ring`. Sonner gives its
+// buttons a translucent black `box-shadow` on `:focus-visible`, in an
+// unlayered rule that no utility beats without `!`; that shadow is read over
+// the card and falls under 3:1 in both themes, so the ring replaces it
+// outright rather than adding to it.
+const focus = "focus-visible:shadow-none! focus-visible:ring-2! focus-visible:ring-ring!";
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
 
@@ -131,8 +138,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           // all hung from the title's line. Every override is `!`: sonner's
           // stylesheet is unlayered, so it beats any utility in Tailwind's
           // layers whatever the specificity.
-          toast:
-            "cn-toast items-start! gap-2.5! p-3! text-[13px]/5! shadow-[0_1px_2px_oklch(0_0_0/0.04),0_2px_6px_oklch(0_0_0/0.04)]! dark:shadow-[0_1px_2px_oklch(0_0_0/0.3),0_4px_12px_oklch(0_0_0/0.4)]! has-data-cancel:[&_[data-close-button]]:hidden!",
+          toast: `cn-toast items-start! gap-2.5! p-3! text-[13px]/5! shadow-[0_1px_2px_oklch(0_0_0/0.04),0_2px_6px_oklch(0_0_0/0.04)]! dark:shadow-[0_1px_2px_oklch(0_0_0/0.3),0_4px_12px_oklch(0_0_0/0.4)]! has-data-cancel:[&_[data-close-button]]:hidden! ${focus}`,
           content: "gap-0.5!",
           title: "font-semibold! text-pretty",
           // A step darker than `muted-foreground`: on the lifted card the
@@ -145,14 +151,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
           // difference, they centre on the title too. The action is a chip of
           // the popover's white on the lifted card (bare in dark, where the
           // popover sits below the card); the cancel stays bare.
-          actionButton: `-my-0.5! h-6! rounded-md! border! border-border! bg-popover! px-2! dark:bg-transparent! text-xs! font-medium! text-foreground! hover:bg-foreground/5! ${press}`,
-          cancelButton: `-my-0.5! h-6! rounded-md! bg-transparent! px-2! text-xs! font-medium! text-foreground/75! hover:bg-foreground/5! hover:text-foreground! ${press}`,
+          actionButton: `-my-0.5! h-6! rounded-md! border! border-border! bg-popover! px-2! dark:bg-transparent! text-xs! font-medium! text-foreground! hover:bg-foreground/5! ${focus} ${press}`,
+          cancelButton: `-my-0.5! h-6! rounded-md! bg-transparent! px-2! text-xs! font-medium! text-foreground/75! hover:bg-foreground/5! hover:text-foreground! ${focus} ${press}`,
           // The X is last in the row whatever sonner's DOM order: a disc one
           // title line tall that darkens on hover, its hit area grown past the
           // 20px it draws. The ink is mixed opaque rather than given an alpha:
           // the X's two strokes overlap, and a translucent stroke doubles up
           // into a dark knot where they cross.
-          closeButton: `relative! inset-auto! order-last size-5! shrink-0! rounded-full! border-0! bg-foreground/8! text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))]! after:absolute after:-inset-2 hover:bg-foreground/12! hover:text-foreground! ${press}`,
+          closeButton: `relative! inset-auto! order-last size-5! shrink-0! rounded-full! border-0! bg-foreground/8! text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))]! after:absolute after:-inset-2 hover:bg-foreground/12! hover:text-foreground! ${focus} ${press}`,
         },
       }}
       {...props}
