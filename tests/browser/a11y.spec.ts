@@ -88,7 +88,7 @@ const EXCEPTIONS: Exception[] = [
       f.demo.startsWith("command/") &&
       f.variant === "empty" &&
       f.failure.includes("Required ARIA children role not present: group, option"),
-    because: "TODO(#NEW): CommandEmpty leaves an empty listbox (needs its own issue before merge)",
+    because: issue(146), // CommandEmpty leaves an empty listbox
   },
   {
     rule: "aria-hidden-focus",
