@@ -9,34 +9,21 @@ import {
 } from "lucide-react";
 
 import { cn } from "cn";
+import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
 import { Button } from "@/components/button";
 import { ButtonGroup } from "@/components/button-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/select";
 import { Skeleton } from "@/components/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/tooltip";
 
-/** Whether an element's content is wider than its box, kept current as either resizes. */
-function useOverflowsX() {
-  const [node, setNode] = React.useState<HTMLDivElement | null>(null);
-  const [overflows, setOverflows] = React.useState(false);
-  React.useEffect(() => {
-    if (!node) return;
-    const measure = () => setOverflows(node.scrollWidth > node.clientWidth);
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    if (node.firstElementChild) observer.observe(node.firstElementChild);
-    return () => observer.disconnect();
-  }, [node]);
-  return { ref: setNode, overflows };
-}
-
 const TableFrameContext = React.createContext<{
   titleId: string;
   titled: boolean;
   setTitled: (titled: boolean) => void;
 } | null>(null);
+
+/** How a `TableCaption` tells its `Table` its id, so the table's scroll region can be named by it. */
+const TableCaptionContext = React.createContext<((id: string | null) => void) | null>(null);
 
 /**
  * The tray a table can sit in: a muted, rounded surface with an optional `TableFrameHeader` above
@@ -98,13 +85,23 @@ function TableFrameTitle({ className, id, ...props }: React.ComponentProps<"div"
  * table scrolls inside its own corners instead of taking the page with it. Rows are divided by
  * hairlines only, the header sits on a faintly muted band and reads quieter than the data (muted
  * ink at normal weight, an optional leading icon per column), and a badge in a cell reads at the
- * cell's own size.
+ * cell's own size. While the table is wider than its card and no cell holds a control Tab reaches,
+ * the card's scroller takes a tab stop of its own, so the arrow keys can scroll it. It is a
+ * `region` named like the table: by `aria-label`, `aria-labelledby`, the title of a `TableFrame` or
+ * its `TableCaption`. Name a table that can overflow; an unnamed one is focusable but announces
+ * nothing about what it holds.
  */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
-  const scrollable = useOverflowsX();
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const needsStop = useKeyboardScrollStop(containerRef);
   const frame = React.useContext(TableFrameContext);
   const labelledBy =
     props["aria-labelledby"] ?? (frame?.titled && !props["aria-label"] ? frame.titleId : undefined);
+  const [captionId, setCaptionId] = React.useState<string | null>(null);
+  // The table itself is named by its caption natively; the region around it points at the same one.
+  const regionLabelledBy =
+    labelledBy ?? (props["aria-label"] ? undefined : (captionId ?? undefined));
+  const named = Boolean(regionLabelledBy || props["aria-label"]);
   return (
     // The card draws the border and the focus ring; the container inside it
     // scrolls and fades the edge that has more to show. Split in two because
@@ -114,19 +111,26 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
       className="relative w-full overflow-hidden rounded-xl border bg-card has-[>[data-slot=table-container]:focus-visible]:ring-[3px] has-[>[data-slot=table-container]:focus-visible]:ring-ring/50"
     >
       <div
-        ref={scrollable.ref}
+        ref={containerRef}
         data-slot="table-container"
-        // A wide table is a scroll region a keyboard must be able to reach; one
-        // that fits adds no tab stop.
-        tabIndex={scrollable.overflows ? 0 : undefined}
-        className="w-full overflow-x-auto outline-none supports-[animation-timeline:scroll()]:scroll-fade-x"
+        // A wide table is a scroll region a keyboard must be able to reach, and it takes the
+        // table's own name. One that fits, or whose cells Tab already reaches, adds no tab stop.
+        role={named ? "region" : undefined}
+        aria-label={props["aria-label"]}
+        aria-labelledby={regionLabelledBy}
+        tabIndex={needsStop ? 0 : undefined}
+        // Stated inline so the overflow the hook reads does not depend on the stylesheet.
+        style={{ overflowX: "auto" }}
+        className="w-full outline-none supports-[animation-timeline:scroll()]:scroll-fade-x"
       >
-        <table
-          data-slot="table"
-          className={cn("w-full caption-bottom text-[13px]/5", className)}
-          {...props}
-          aria-labelledby={labelledBy}
-        />
+        <TableCaptionContext.Provider value={setCaptionId}>
+          <table
+            data-slot="table"
+            className={cn("w-full caption-bottom text-[13px]/5", className)}
+            {...props}
+            aria-labelledby={labelledBy}
+          />
+        </TableCaptionContext.Provider>
       </div>
     </div>
   );
@@ -212,10 +216,19 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   );
 }
 
-function TableCaption({ className, ...props }: React.ComponentProps<"caption">) {
+function TableCaption({ className, id, ...props }: React.ComponentProps<"caption">) {
+  const generatedId = React.useId();
+  const captionId = id ?? generatedId;
+  const setCaptionId = React.useContext(TableCaptionContext);
+  React.useEffect(() => {
+    if (!setCaptionId) return;
+    setCaptionId(captionId);
+    return () => setCaptionId(null);
+  }, [setCaptionId, captionId]);
   return (
     <caption
       data-slot="table-caption"
+      id={captionId}
       className={cn("border-t px-4 py-3 text-left text-xs text-muted-foreground", className)}
       {...props}
     />

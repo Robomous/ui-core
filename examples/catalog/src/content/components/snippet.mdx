@@ -125,9 +125,17 @@ The text is in a `<pre>`, so spacing is preserved and long lines scroll inside t
 `$` is `aria-hidden`, so it is never read out. The copy button is named "Copy to clipboard" and a
 polite live region announces "Copied" after it.
 
+A command wider than the snippet scrolls inside it. While it does, the text takes a tab stop of its
+own, so a keyboard can scroll it (WCAG 2.1.1), and becomes a `region` named "Command" ("Snippet"
+without the prompt). Pass `aria-label`, or `aria-labelledby`, to tell several snippets on a page
+apart; the name goes on the scrolling text, not on the container around it and the button. A
+command that fits is plain text with no stop and no role. The focus ring replaces the edge fade
+while the text is focused.
+
 <Keyboard
   keys={[
-    ["Tab", "Moves focus to the copy button."],
+    ["Tab", "Moves focus to the command while it overflows, then to the copy button."],
+    ["ArrowLeft / ArrowRight", "Scrolls a focused, overflowing command sideways."],
     ["Enter / Space", "Copies the command."],
   ]}
 />
