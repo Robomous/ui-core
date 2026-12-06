@@ -142,7 +142,7 @@ describe("DestructiveActionModal", () => {
     expect(screen.getByText("Deleting rb-07 cannot be undone.")).toBeTruthy();
   });
 
-  it("disables both buttons while loading and shows the error inline", () => {
+  it("blocks both buttons while loading, keeps them focusable, and shows the error inline", () => {
     render(
       <DestructiveActionModal
         open
@@ -155,8 +155,9 @@ describe("DestructiveActionModal", () => {
         error={new Error("Couldn't revoke the key. Try again.")}
       />,
     );
-    expect((screen.getByRole("button", { name: "Cancel" }) as HTMLButtonElement).disabled).toBe(
-      true,
+    // `aria-disabled`, not `disabled`: focus must not fall to <body> while loading.
+    expect(screen.getByRole("button", { name: "Cancel" }).getAttribute("aria-disabled")).toBe(
+      "true",
     );
     expect(screen.getByRole("alert").textContent).toBe("Couldn't revoke the key. Try again.");
   });
@@ -187,7 +188,7 @@ describe("DestructiveActionModal", () => {
     render(<Caller />);
     const opener = screen.getByRole("button", { name: "Delete robot" });
     await user.click(opener);
-    expect(await screen.findByRole("dialog")).toBeTruthy();
+    expect(await screen.findByRole("alertdialog")).toBeTruthy();
     await user.keyboard("{Escape}");
     await waitFor(() => expect(document.activeElement).toBe(opener), { timeout: 500 });
   });

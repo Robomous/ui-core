@@ -2,10 +2,23 @@ import { Avatar, AvatarFallback, Badge, Button, DestructiveActionModal } from "@
 import { BotIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-/** `error` surfaces the failure under the input and keeps the modal open for a retry. */
+/**
+ * `error` surfaces the failure under the input and keeps the modal open for a retry. Focus stays
+ * in the modal while the request runs, and returns to the input when the failure arrives.
+ */
 export default function WithError() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  function remove() {
+    setError(null);
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      setError("Couldn't remove rb-07 while it is on a mission. Try again.");
+    }, 1200);
+  }
 
   return (
     <div className="flex w-full max-w-md items-center gap-3 rounded-xl border bg-card py-2.5 pr-3 pl-3">
@@ -42,8 +55,9 @@ export default function WithError() {
         verificationPhrase="rb-07"
         verificationLabel="robot ID"
         confirmLabel="Remove Robot"
+        loading={loading}
         error={error}
-        onConfirm={() => setError("Couldn't remove rb-07 while it is on a mission. Try again.")}
+        onConfirm={remove}
       />
     </div>
   );
