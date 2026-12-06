@@ -31,7 +31,7 @@ Also exported: `snippetVariants`.
 
 ### Snippet
 
-Accepts everything `Omit<React.ComponentProps<"div">, "children">` does, plus:
+Accepts everything `Omit<React.ComponentProps<"div">, "children" | "onCopy">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -42,7 +42,11 @@ Accepts everything `Omit<React.ComponentProps<"div">, "children">` does, plus:
 | `prompt` | `boolean` | `true` | The `$` before each line. Turn it off for anything that is not a shell command. |
 | `copyText` | `string` | — | What lands on the clipboard, when it differs from what is shown. |
 | `copied` | `boolean` | — | Drive the checkmark from outside, for a parent that copies something else. |
-| `onCopy` | `(text: string) => void` | — | — |
+| `onCopy` | `(text: string) => void` | — | Runs with the copied text once the clipboard accepted it, never when the write failed. |
+| `onCopyError` | `(error: unknown) => void` | — | Runs when the copy did not happen: the write was rejected, or the browser has no async clipboard (an insecure origin). The button stays unchecked and "Copied" is not announced. |
+| `copyLabel` | `string` | `"Copy to clipboard"` | The copy button's accessible name. Name it by what it copies when a page has several. |
+| `copiedLabel` | `string` | `"Copied"` | What the polite live region announces after a successful copy. |
+| `copyFailedLabel` | `string` | `"Copy failed"` | What the polite live region announces when the copy failed. |
 | `className` | `string` | — | — |
 
 ## Variants
@@ -154,7 +158,12 @@ export default function Variants() {
       {rows.map(({ variant, text }) => (
         <div key={variant} className="contents">
           <span className="font-mono text-xs text-muted-foreground">{variant}</span>
-          <Snippet className="w-full" variant={variant} text={text} />
+          <Snippet
+            className="w-full"
+            variant={variant}
+            text={text}
+            copyLabel={`Copy the ${variant} command`}
+          />
         </div>
       ))}
     </div>
@@ -256,8 +265,9 @@ export default function CopyText() {
 
 #### Copy callback
 
-`onCopy` receives the copied text after the write, for analytics or a toast. The button already
-swaps to a check for two seconds, so add a toast only when the reader's eyes are elsewhere.
+`onCopy` receives the copied text once the clipboard accepted it, for analytics or a toast. It
+does not run when the copy failed. The button already swaps to a check for two seconds, so add a
+toast only when the reader's eyes are elsewhere.
 
 Demo `examples/catalog/src/demos/snippet/callback.tsx`:
 
@@ -273,6 +283,42 @@ export default function Callback() {
         className="w-full"
         text="robomous datasets pull pallet-detection --batch 0412"
         onCopy={() => toast.success("Copied pull command")}
+      />
+    </div>
+  );
+}
+```
+
+#### Name the button, handle a failed copy
+
+A page with several snippets has several copy buttons, and a screen reader lists them by name, so
+give each one a `copyLabel` that says what it copies. `copiedLabel` and `copyFailedLabel` set what
+the live region announces, for a page in another language.
+
+The copy can fail: the browser refuses the write, or it has no async clipboard, as on a page served
+over plain HTTP. Then the button does not check, the live region says "Copy failed" rather than
+"Copied", and `onCopyError` receives the error, so you can tell the reader to copy by hand.
+
+Demo `examples/catalog/src/demos/snippet/labels-and-errors.tsx`:
+
+```tsx
+import { Snippet, toast } from "@robomous/ui-core";
+
+/** `copyLabel` names each button by what it copies; `onCopyError` runs when the clipboard refused, so the reader is told. */
+export default function LabelsAndErrors() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <Snippet
+        className="w-full"
+        text="robomous login"
+        copyLabel="Copy the login command"
+        onCopyError={() => toast.error("Could not copy. Select the command and copy it by hand.")}
+      />
+      <Snippet
+        className="w-full"
+        text="robomous fleet status --site monterrey-dc-2"
+        copyLabel="Copy the status command"
+        onCopyError={() => toast.error("Could not copy. Select the command and copy it by hand.")}
       />
     </div>
   );
@@ -344,8 +390,9 @@ export default function Controlled() {
 ### Accessibility
 
 The text is in a `<pre>`, so spacing is preserved and long lines scroll inside the snippet. The
-`$` is `aria-hidden`, so it is never read out. The copy button is named "Copy to clipboard" and a
-polite live region announces "Copied" after it.
+`$` is `aria-hidden`, so it is never read out. The copy button is named "Copy to clipboard" unless
+`copyLabel` says otherwise, and a polite live region announces "Copied" after a copy that worked
+and "Copy failed" after one that did not.
 
 A command wider than the snippet scrolls inside it. While it does, the text takes a tab stop of its
 own, so a keyboard can scroll it (WCAG 2.1.1), and becomes a `region` named "Command" ("Snippet"

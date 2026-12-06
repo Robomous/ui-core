@@ -85,6 +85,15 @@ out with `autoFocus={false}`.
   list draws no switcher. Line numbers use `text-muted-foreground`, not `/70`. In a `referenceable`
   block with line numbers, rows are 24px tall instead of 20px, so a block with many lines grows by
   4px per line.
+- **`Snippet` and `CodeBlock` copy.** The copy button checks, and `Snippet` calls `onCopy` and
+  announces "Copied", only when the clipboard accepted the write. In 0.6 a rejected write, or a
+  browser with no `navigator.clipboard` (a page over plain HTTP), still checked the button, called
+  `onCopy` and announced "Copied". It now announces "Copy failed" and calls the new
+  `onCopyError(error)`. A site that used `onCopy` as a "the reader pressed copy" hook, or as a
+  fallback for a missing clipboard, moves that code to `onCopyError`. The `onCopy` type is now
+  `(text: string) => void` alone: the 0.6 type was intersected with the div's `ClipboardEventHandler`,
+  so the documented callback did not compile. New optional props: `onCopyError`, `copyLabel`
+  (default "Copy to clipboard"), `copiedLabel` and `copyFailedLabel`.
 - **`SidebarMenuButton` tooltip.** The tooltip is open only while the sidebar is collapsed on a
   desktop. On a phone the first Escape closes the Sheet instead of an invisible tooltip. A
   `tooltip` prop can no longer override `hidden` on the tooltip: `hidden` is gone. Nothing in this

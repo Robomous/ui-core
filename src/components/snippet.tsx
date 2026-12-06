@@ -40,8 +40,12 @@ function Snippet({
   copyText,
   copied,
   onCopy,
+  onCopyError,
+  copyLabel = "Copy to clipboard",
+  copiedLabel = "Copied",
+  copyFailedLabel = "Copy failed",
   ...props
-}: Omit<React.ComponentProps<"div">, "children"> &
+}: Omit<React.ComponentProps<"div">, "children" | "onCopy"> &
   VariantProps<typeof snippetVariants> & {
     text: string | string[];
     /**
@@ -58,10 +62,22 @@ function Snippet({
     copyText?: string;
     /** Drive the checkmark from outside, for a parent that copies something else. */
     copied?: boolean;
+    /** Runs with the copied text once the clipboard accepted it, never when the write failed. */
     onCopy?: (text: string) => void;
+    /**
+     * Runs when the copy did not happen: the write was rejected, or the browser has no async
+     * clipboard (an insecure origin). The button stays unchecked and "Copied" is not announced.
+     */
+    onCopyError?: (error: unknown) => void;
+    /** The copy button's accessible name. Name it by what it copies when a page has several. */
+    copyLabel?: string;
+    /** What the polite live region announces after a successful copy. */
+    copiedLabel?: string;
+    /** What the polite live region announces when the copy failed. */
+    copyFailedLabel?: string;
   }) {
   const lines = Array.isArray(text) ? text : [text];
-  const copy = useCopy({ copied, onCopy });
+  const copy = useCopy({ copied, onCopy, onCopyError });
   const preRef = React.useRef<HTMLPreElement>(null);
   const needsStop = useKeyboardScrollStop(preRef);
 
@@ -100,7 +116,7 @@ function Snippet({
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Copy to clipboard"
+        aria-label={copyLabel}
         data-copied={copy.copied || undefined}
         className="shrink-0 self-center text-inherit opacity-70 hover:bg-current/10 hover:text-inherit hover:opacity-100 data-copied:opacity-100"
         onClick={() => copy.copy(copyText ?? lines.join("\n"))}
@@ -108,7 +124,7 @@ function Snippet({
         <CopyIconSwap copied={copy.copied} />
       </Button>
       <span aria-live="polite" className="sr-only">
-        {copy.copied ? "Copied" : ""}
+        {copy.copied ? copiedLabel : copy.failed ? copyFailedLabel : ""}
       </span>
     </div>
   );

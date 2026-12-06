@@ -21,9 +21,96 @@ function stubClipboard() {
   return writeText;
 }
 
-afterEach(() => window.history.replaceState(null, "", "/"));
+/** A clipboard whose write is refused, as when permission is denied. */
+function stubRejectingClipboard() {
+  const writeText = vi.fn(async () => {
+    throw new DOMException("denied", "NotAllowedError");
+  });
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  return writeText;
+}
+
+/** No async clipboard at all, as on an insecure origin. */
+function stubMissingClipboard() {
+  Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+}
+
+afterEach(() => {
+  window.history.replaceState(null, "", "/");
+  Reflect.deleteProperty(navigator, "clipboard");
+});
 
 describe("Snippet", () => {
+  it("takes the documented onCopy(text) and a caller's own button name", () => {
+    // The type is the test: tsc fails this file if onCopy is intersected with
+    // the div's ClipboardEventHandler again.
+    render(<Snippet text="x" onCopy={(text: string) => void text} />);
+    // @ts-expect-error onCopy receives the copied text, not a ClipboardEvent
+    render(<Snippet text="x" onCopy={(event: React.ClipboardEvent) => void event} />);
+  });
+
+  it("names the copy button by copyLabel, so several snippets are told apart", async () => {
+    const writeText = stubClipboard();
+    render(
+      <>
+        <Snippet text="a" copyLabel="Copy install command" copiedLabel="Install command copied" />
+        <Snippet text="b" copyLabel="Copy run command" />
+      </>,
+    );
+    expect(
+      screen.getAllByRole("button").map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["Copy install command", "Copy run command"]);
+    await userEvent.click(screen.getByRole("button", { name: "Copy install command" }));
+    expect(writeText).toHaveBeenCalledWith("a");
+    expect(await screen.findByText("Install command copied")).toBeTruthy();
+  });
+
+  it("calls onCopy with the text only after the write succeeded", async () => {
+    stubClipboard();
+    const onCopy = vi.fn();
+    const onCopyError = vi.fn();
+    render(<Snippet text="make flash" onCopy={onCopy} onCopyError={onCopyError} />);
+    await userEvent.click(screen.getByRole("button", { name: "Copy to clipboard" }));
+    expect(onCopy).toHaveBeenCalledWith("make flash");
+    expect(onCopyError).not.toHaveBeenCalled();
+  });
+
+  it("does not say Copied when the write is rejected, and reports the error", async () => {
+    stubRejectingClipboard();
+    const onCopy = vi.fn();
+    const onCopyError = vi.fn();
+    render(<Snippet text="make flash" onCopy={onCopy} onCopyError={onCopyError} />);
+    const button = screen.getByRole("button", { name: "Copy to clipboard" });
+    await userEvent.click(button);
+    expect(await screen.findByText("Copy failed")).toBeTruthy();
+    expect(screen.queryByText("Copied")).toBeNull();
+    expect(button.hasAttribute("data-copied")).toBe(false);
+    expect(onCopy).not.toHaveBeenCalled();
+    expect(onCopyError).toHaveBeenCalledTimes(1);
+    expect(onCopyError.mock.calls[0]![0]).toBeInstanceOf(DOMException);
+  });
+
+  it("does not say Copied when there is no clipboard", async () => {
+    stubMissingClipboard();
+    const onCopy = vi.fn();
+    const onCopyError = vi.fn();
+    render(
+      <Snippet
+        text="make flash"
+        copyFailedLabel="Could not copy"
+        onCopy={onCopy}
+        onCopyError={onCopyError}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Copy to clipboard" });
+    await userEvent.click(button);
+    expect(await screen.findByText("Could not copy")).toBeTruthy();
+    expect(screen.queryByText("Copied")).toBeNull();
+    expect(button.hasAttribute("data-copied")).toBe(false);
+    expect(onCopy).not.toHaveBeenCalled();
+    expect(onCopyError).toHaveBeenCalledTimes(1);
+  });
+
   it("draws the prompt but copies the bare command", async () => {
     const writeText = stubClipboard();
     render(<Snippet text="pnpm add @robomous/ui-core" />);
@@ -46,6 +133,26 @@ describe("Snippet", () => {
 
 describe("CodeBlock", () => {
   const code = "const a = 1;\nconst b = 2;\nconst c = 3;";
+
+  it("checks the copy button only after the write succeeded", async () => {
+    stubClipboard();
+    render(<CodeBlock code={code} filename="a.ts" />);
+    const button = screen.getByRole("button", { name: "Copy code" });
+    await userEvent.click(button);
+    await waitFor(() => expect(button.hasAttribute("data-copied")).toBe(true));
+  });
+
+  it("does not check the copy button when the write is rejected or there is no clipboard", async () => {
+    stubRejectingClipboard();
+    render(<CodeBlock code={code} filename="a.ts" />);
+    const button = screen.getByRole("button", { name: "Copy code" });
+    await userEvent.click(button);
+    expect(button.hasAttribute("data-copied")).toBe(false);
+
+    stubMissingClipboard();
+    await userEvent.click(button);
+    expect(button.hasAttribute("data-copied")).toBe(false);
+  });
 
   it("numbers lines and marks highlighted, added and removed ones", () => {
     const { container } = render(
