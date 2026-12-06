@@ -35,6 +35,7 @@
  * | Command (inline) | combobox | no popup to close with Escape (always-open list) |
  * | CodeBlock (tabs switcher) | tabs | passes |
  * | DestructiveActionModal | alertdialog | focus not returned on close: #64 |
+ * | NumberStepper | spinbutton | no `checkPattern` pattern; keys asserted in number-stepper.test.tsx. Deviation of the primitive: a textbox with `aria-roledescription`, no `role="spinbutton"` or `aria-valuenow` |
  *
  * Not applicable: `menubar`, `toolbar`, `tree` (no such component), `listbox`
  * (no standalone listbox; Select and Command cover its use). DestructiveActionModal

@@ -1,6 +1,6 @@
 # Components
 
-Fifty-five components, one file each in `src/components/`, exported by name from `src/index.ts`.
+Fifty-six components, one file each in `src/components/`, exported by name from `src/index.ts`.
 The package is built on top of shadcn/ui: a component enters from the shadcn registry through
 `components.json` (`pnpm dlx shadcn@latest add <name>`), is adapted to the rules in
 [DESIGN.md](../DESIGN.md), and is owned here from then on.
@@ -54,6 +54,7 @@ fade.
 | Kbd | `Kbd`, `KbdGroup` | none | A real `<kbd>`. `KbdGroup` holds a chord. |
 | Label | `Label` | Radix Label | |
 | LoadingDots | `LoadingDots` | none | Three opacity-only dots after a label, in the text colour. Polite live region; dots `aria-hidden`. `size` is the dot diameter in px. Keyframes `loading-dot` live in `styles.css`. |
+| NumberStepper | `NumberStepper`, `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement` | Base UI NumberField over InputGroup | The value is `number \| null` (`null` is empty); `value`/`defaultValue`, `min`, `max`, `step`, `smallStep`, `largeStep`, `format`, `locale`. Buttons are `tabIndex=-1` (arrows step), named "Decrease"/"Increase" unless `aria-label` says otherwise. Enter commits; Escape does not revert. No `role="spinbutton"` (a primitive deviation). |
 | Pagination | `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis` | Button (Radix Slot) under each link | `nav[aria-label="pagination"]`; every step is a real anchor. `isActive` renders `aria-current="page"` and `data-active`, styled through shadcn's variant layer. |
 | Popover | `Popover`, `PopoverTrigger`, `PopoverAnchor`, `PopoverContent`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription` | Radix Popover | No exit animation: its trigger is a button the reader can press again on the next frame. |
 | Progress | `Progress` | Radix Progress | Fills by `value` over `max` (default 100); `aria-valuenow`/`aria-valuemax` announced. No variant. |

@@ -2,7 +2,7 @@
 
 ## Purpose and ownership
 
-`@robomous/ui-core` is fifty-five React components this repository owns outright, over behaviour from
+`@robomous/ui-core` is fifty-six React components this repository owns outright, over behaviour from
 Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster` and
 UI SDK under `SortableList` — and the one stylesheet they resolve through. The package is **built on
 top of shadcn/ui**: a component starts as an item of the shadcn registry, installed through

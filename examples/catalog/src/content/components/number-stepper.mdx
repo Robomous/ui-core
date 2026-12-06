@@ -1,0 +1,212 @@
+---
+title: NumberStepper
+description: A single-line number field with decrement and increment buttons, a step, bounds, and parsing that follows the locale. Base UI's NumberField drawn as an InputGroup.
+related: [input, input-group, slider, field, pagination]
+whenToUse: The reader nudges or types a bounded count or amount, such as items per page, a size or a percentage.
+whenNotToUse: For a continuous choice, use Slider. For paging through results, use Pagination. For free text, use Input.
+builtOn:
+  - name: Base UI NumberField
+    docsUrl: https://base-ui.com/react/components/number-field
+    apiUrl: https://base-ui.com/react/components/number-field#api-reference
+---
+
+import AtBound from "@/demos/number-stepper/at-bound";
+import Controlled from "@/demos/number-stepper/controlled";
+import Disabled from "@/demos/number-stepper/disabled";
+import Invalid from "@/demos/number-stepper/invalid";
+import Locale from "@/demos/number-stepper/locale";
+import Overview from "@/demos/number-stepper/overview";
+import Percentage from "@/demos/number-stepper/percentage";
+import ReadOnly from "@/demos/number-stepper/read-only";
+import WithUnit from "@/demos/number-stepper/with-unit";
+
+<Preview demo="number-stepper/overview" hero>
+  <Overview client:load />
+</Preview>
+
+## Usage
+
+```tsx
+import {
+  NumberStepper,
+  NumberStepperDecrement,
+  NumberStepperIncrement,
+  NumberStepperInput,
+} from "@robomous/ui-core";
+
+export function ImagesPerJob() {
+  return (
+    <NumberStepper defaultValue={25} min={1} max={500} step={5} largeStep={25}>
+      <NumberStepperDecrement aria-label="Fewer images per job" />
+      <NumberStepperInput aria-label="Images per job" />
+      <NumberStepperIncrement aria-label="More images per job" />
+    </NumberStepper>
+  );
+}
+```
+
+<Callout title="Name the input, and the buttons" tone="warning">
+  The input needs a name: `aria-label`, or a `<label htmlFor>` that matches the `id` on
+  `NumberStepper` (the id lands on the input). The buttons are named "Decrease" and "Increase" by
+  default; pass `aria-label` to translate them or to say what they change. An empty field is a
+  `null` value.
+</Callout>
+
+## Composition
+
+```text
+NumberStepper
+├── NumberStepperDecrement
+├── NumberStepperInput
+├── InputGroupAddon        optional: a unit, with InputGroupText
+└── NumberStepperIncrement
+```
+
+`NumberStepper` renders the Base UI root and its group, drawn as an `InputGroup`, so the height,
+border and focus ring are the ones `Input` has. Put the buttons on either side of the input, as
+above, or both after it. A unit or a prefix is a child composed with `InputGroupAddon` and
+`InputGroupText`. There is no `size` prop in v1.
+
+`NumberStepper` takes the primitive's props as they are, so the API is the one Base UI documents:
+
+- **Value:** `value` or `defaultValue`, `onValueChange(value, details)` and
+  `onValueCommitted(value, details)`.
+- **Range and steps:** `min`, `max`, `step`, `smallStep`, `largeStep`, `snapOnStep` and
+  `allowOutOfRange`.
+- **Display:** `format` (`Intl.NumberFormatOptions`) and `locale`.
+- **Form and state:** `disabled`, `readOnly`, `required`, `name` and `id`.
+
+## Examples
+
+### Unit
+
+`InputGroupAddon` with `InputGroupText` puts a unit beside the number. Write it before
+`NumberStepperIncrement` and it reads between the value and the plus button, which always sits
+last. The unit is copy, not part of what is typed.
+
+<Preview demo="number-stepper/with-unit">
+  <WithUnit client:load />
+</Preview>
+
+### Percentage
+
+`format={{ style: "percent" }}` shows the fraction 0.8 as 80%, and a typed 50 becomes 0.5. The value
+you store stays a fraction; there is no factor prop.
+
+<Preview demo="number-stepper/percentage">
+  <Percentage client:load />
+</Preview>
+
+### Locale
+
+`locale` decides how typed text is read and shown. With `de-DE` a decimal comma and a dot for
+thousands are understood, and the value is still the number.
+
+<Preview demo="number-stepper/locale">
+  <Locale client:load />
+</Preview>
+
+### Controlled
+
+`onValueChange` fires on every edit that parses and on every step; `onValueCommitted` fires once
+per step and when Enter or blur settles a typed value. Apply the result in `onValueCommitted` when
+the change is costly.
+
+<Preview demo="number-stepper/controlled">
+  <Controlled client:load />
+</Preview>
+
+### At a bound
+
+At `min` or `max` the matching button disables itself, and a press-and-hold that reaches the bound
+stops there. A value typed outside the range is clamped when it is committed, unless
+`allowOutOfRange` is set.
+
+<Preview demo="number-stepper/at-bound">
+  <AtBound client:load />
+</Preview>
+
+### Disabled
+
+Disabled dims the field and both buttons and takes the field out of the tab order. A unit beside it stays at full contrast, because it is text that still has to be read.
+
+<Preview demo="number-stepper/disabled">
+  <Disabled client:load />
+</Preview>
+
+### Read only
+
+A read-only field stays focusable and selectable, and neither keys nor buttons change the value.
+Use it to show a number the reader may copy but not edit.
+
+<Preview demo="number-stepper/read-only">
+  <ReadOnly client:load />
+</Preview>
+
+### Invalid
+
+`Field` is anatomy, so the call site writes `data-invalid`, `aria-invalid` and `aria-describedby`.
+The group draws the ring from `aria-invalid`, and the message carries the reason; colour is never
+the only signal.
+
+<Preview demo="number-stepper/invalid">
+  <Invalid client:load />
+</Preview>
+
+## Behaviour that differs from what you might expect
+
+- **Enter commits.** Base UI settles a typed value on blur only. `NumberStepperInput` also commits
+  on Enter, so `onValueCommitted` fires, a value out of range is clamped in the text, and a
+  surrounding form submits what the field shows.
+- **Escape does not revert a draft.** `onValueChange` has already reported every edit that parsed,
+  so there is no held-back draft to restore, and the key is left alone so a Dialog or Popover
+  around the field still closes on it. To undo, keep the committed value yourself and set it back.
+- **The buttons are not tab stops.** The primitive gives them `tabIndex={-1}`, because the
+  arrow keys in the input already step. They stay reachable by pointer and by a touch screen
+  reader, and are named, and a disabled one is `aria-disabled` rather than `disabled`.
+- **The wheel does nothing.** `allowWheelScrub` stays off, so scrolling a page over the field never
+  changes it.
+- **A form reset** puts an uncontrolled value back to `defaultValue`. With `value`, the parent owns
+  the reset. A reset that a script triggers while the focused field holds an uncommitted draft
+  leaves that text in place until blur; a Reset button commits the draft first, by blurring it.
+
+## Guidelines
+
+<Guidelines
+  do={[
+    "Set `min` and `max` when the number has a range, and say the range in the label or description.",
+    "Choose a `step` that matches how people think about the number, and a `largeStep` for the long way.",
+    "Name the buttons for what they change when the label is not on screen next to them.",
+    "Use `format` for a percentage or a unit that belongs to the number, and an addon for the rest.",
+  ]}
+  dont={[
+    "Don't use it for a continuous choice or a position on a scale; use a `Slider`.",
+    "Don't use it to move between pages; use `Pagination`.",
+    "Don't turn the wheel on: a page that scrolls past the field must not change it.",
+    "Don't leave the range unsaid: the screen reader does not announce `min` and `max` for this field.",
+  ]}
+/>
+
+## Accessibility
+
+The pattern is the WAI-ARIA Spin Button, with one deviation that comes from the primitive. The input
+is a text field with `inputmode` and `aria-roledescription="Number field"`; Base UI 1.7.0 does not
+give it `role="spinbutton"` or `aria-valuenow`, and `aria-valuemin` and `aria-valuemax` are not
+allowed on a text field. A screen reader therefore announces the field by its name, "Number field"
+and the text it holds, but not the range. When the range matters, say it in the label or in the
+description the input points at with `aria-describedby`, as the examples do.
+
+The group is a `group`. Each button names itself and has `aria-controls` pointing at the input.
+Focus is visible on the input and on each button. Disabled and invalid are conveyed by attributes
+and text, never by colour alone. In a right-to-left page the group mirrors; the arrow keys do not.
+
+<Keyboard
+  keys={[
+    ["Arrow Up / Arrow Down", "Increases or decreases the value by one step."],
+    ["Shift + Arrow Up / Arrow Down", "Steps by the large step."],
+    ["Alt + Arrow Up / Arrow Down", "Steps by the small step."],
+    ["Home / End", "Jumps to the minimum or the maximum, when set."],
+    ["Enter", "Commits what was typed."],
+    ["Tab", "Moves focus past the buttons to the next control, committing a typed value."],
+  ]}
+/>
