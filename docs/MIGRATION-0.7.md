@@ -244,7 +244,7 @@ elements keeps working and keeps its fainter ring; write `focus-visible:focus-ri
 - **Agent docs in the tarball.** `docs/generated/` ships: `llms.txt`, a Markdown reference per
   component and the component manifest, for the version installed. They also resolve as
   `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`; both are new
-  `exports` entries, and the tarball grows from 125,047 B to 444,065 B (179 files to 256).
+  `exports` entries, and the tarball grows from 125,047 B to 448,299 B (179 files to 256).
 - **Dependencies.** `@ui-sdk/core` and `@ui-sdk/react` are runtime dependencies, pinned to the same
   exact version (`0.1.0-beta.24`; a beta, so a bump is a deliberate change here). Both are ESM-only,
   like this package. Only `SortableList` imports them: a bundle that imports `Button` carries no
