@@ -253,10 +253,12 @@ pigment rather than a purpose — it does not belong here.
 
 ## Tests
 
-Assert what a screen would lose: roles, focus, `aria-*`, what a click or a keypress does. Do not
-pin class strings unless the class *is* the documented contract (a menu's `min-w-32` floor is one;
-a shade is not). `tests/setup.ts` holds exactly the harness pieces a current test needs, each with
-the test that needs it named.
+Assert what a screen would lose: roles, focus, `aria-*`, what a click or a keypress does. Query by
+role and accessible name. Do not pin class strings unless the class *is* the documented contract (a
+menu's `min-w-32` floor is one; a shade is not). A behaviour test goes in `tests/components/`, and a
+confirmed bug fix ships with a regression test. Never delete, skip or weaken a valid test to make a
+change pass. `tests/setup.ts` holds exactly the harness pieces a current test needs, each with the
+test that needs it named.
 
 **Pattern checks** (`tests/components/patterns.test.tsx`) run UI SDK's `checkPattern` against each
 composite's WAI-ARIA APG pattern in jsdom: roles, names, states, id references, and the pattern's
