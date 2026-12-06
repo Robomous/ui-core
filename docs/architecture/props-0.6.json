@@ -1,0 +1,4336 @@
+{
+  "package": "@robomous/ui-core",
+  "version": "0.6.0",
+  "parts": {
+    "Accordion": {
+      "component": "accordion",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof AccordionPrimitive.Root>"],
+      "dataSlots": ["accordion"]
+    },
+    "AccordionContent": {
+      "component": "accordion",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof AccordionPrimitive.Content>"],
+      "dataSlots": ["accordion-content"]
+    },
+    "AccordionItem": {
+      "component": "accordion",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof AccordionPrimitive.Item>"],
+      "dataSlots": ["accordion-item"]
+    },
+    "AccordionTrigger": {
+      "component": "accordion",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof AccordionPrimitive.Trigger>"],
+      "dataSlots": ["accordion-trigger", "accordion-trigger-icon"]
+    },
+    "Alert": {
+      "component": "alert",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "variant": {
+          "type": "\"default\" | \"info\" | \"success\" | \"warning\" | \"destructive\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "variant": {
+          "values": ["default", "info", "success", "warning", "destructive"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["alert"]
+    },
+    "AlertAction": {
+      "component": "alert",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["alert-action"]
+    },
+    "AlertDescription": {
+      "component": "alert",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["alert-description"]
+    },
+    "AlertTitle": {
+      "component": "alert",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["alert-title"]
+    },
+    "Attachment": {
+      "component": "attachment",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "orientation": {
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "default": "\"horizontal\""
+        },
+        "size": {
+          "type": "\"default\" | \"sm\" | \"xs\"",
+          "required": false,
+          "default": "\"default\""
+        },
+        "state": {
+          "type": "\"idle\" | \"uploading\" | \"processing\" | \"error\" | \"done\"",
+          "required": false,
+          "default": "\"done\""
+        }
+      },
+      "variants": {
+        "orientation": {
+          "values": ["horizontal", "vertical"],
+          "default": "horizontal"
+        },
+        "size": {
+          "values": ["default", "sm", "xs"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["attachment"]
+    },
+    "AttachmentAction": {
+      "component": "attachment",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"default\" | \"sm\" | \"xs\" | \"icon\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\"",
+          "required": false,
+          "default": "\"icon-sm\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof Button>"],
+      "dataSlots": ["attachment-action"]
+    },
+    "AttachmentActions": {
+      "component": "attachment",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["attachment-actions"]
+    },
+    "AttachmentContent": {
+      "component": "attachment",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["attachment-content"]
+    },
+    "AttachmentDescription": {
+      "component": "attachment",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": ["attachment-description"]
+    },
+    "AttachmentGroup": {
+      "component": "attachment",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["attachment-group"]
+    },
+    "AttachmentMedia": {
+      "component": "attachment",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "variant": {
+          "type": "\"icon\" | \"image\"",
+          "required": false,
+          "default": "\"icon\""
+        }
+      },
+      "variants": {
+        "variant": {
+          "values": ["icon", "image"],
+          "default": "icon"
+        }
+      },
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["attachment-media"]
+    },
+    "AttachmentTitle": {
+      "component": "attachment",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": ["attachment-title"]
+    },
+    "AttachmentTrigger": {
+      "component": "attachment",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"button\">"],
+      "dataSlots": ["attachment-trigger"]
+    },
+    "Avatar": {
+      "component": "avatar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"default\" | \"sm\" | \"lg\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof AvatarPrimitive.Root>"],
+      "dataSlots": ["avatar"]
+    },
+    "AvatarBadge": {
+      "component": "avatar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": ["avatar-badge"]
+    },
+    "AvatarFallback": {
+      "component": "avatar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof AvatarPrimitive.Fallback>"],
+      "dataSlots": ["avatar-fallback"]
+    },
+    "AvatarGroup": {
+      "component": "avatar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["avatar-group"]
+    },
+    "AvatarGroupCount": {
+      "component": "avatar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["avatar-group-count"]
+    },
+    "AvatarImage": {
+      "component": "avatar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof AvatarPrimitive.Image>"],
+      "dataSlots": ["avatar-image"]
+    },
+    "Badge": {
+      "component": "badge",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "variant": {
+          "type": "\"default\" | \"secondary\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"quiet\" | \"outline\" | \"ghost\" | \"link\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "variant": {
+          "values": [
+            "default",
+            "secondary",
+            "destructive",
+            "success",
+            "warning",
+            "info",
+            "quiet",
+            "outline",
+            "ghost",
+            "link"
+          ],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": ["badge"]
+    },
+    "Breadcrumb": {
+      "component": "breadcrumb",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"nav\">"],
+      "dataSlots": ["breadcrumb"]
+    },
+    "BreadcrumbEllipsis": {
+      "component": "breadcrumb",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": ["breadcrumb-ellipsis"]
+    },
+    "BreadcrumbItem": {
+      "component": "breadcrumb",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"li\">"],
+      "dataSlots": ["breadcrumb-item"]
+    },
+    "BreadcrumbLink": {
+      "component": "breadcrumb",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"a\">"],
+      "dataSlots": ["breadcrumb-link"]
+    },
+    "BreadcrumbList": {
+      "component": "breadcrumb",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"ol\">"],
+      "dataSlots": ["breadcrumb-list"]
+    },
+    "BreadcrumbPage": {
+      "component": "breadcrumb",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": ["breadcrumb-page"]
+    },
+    "BreadcrumbSeparator": {
+      "component": "breadcrumb",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"li\">"],
+      "dataSlots": ["breadcrumb-separator"]
+    },
+    "Button": {
+      "component": "button",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\"",
+          "required": false,
+          "default": "\"default\""
+        },
+        "variant": {
+          "type": "\"default\" | \"outline\" | \"secondary\" | \"ghost\" | \"destructive\" | \"link\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "size": {
+          "values": ["default", "xs", "sm", "lg", "icon", "icon-xs", "icon-sm", "icon-lg"],
+          "default": "default"
+        },
+        "variant": {
+          "values": ["default", "outline", "secondary", "ghost", "destructive", "link"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<\"button\">"],
+      "dataSlots": ["button"]
+    },
+    "ButtonGroup": {
+      "component": "button-group",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "orientation": {
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "default": "\"horizontal\""
+        }
+      },
+      "variants": {
+        "orientation": {
+          "values": ["horizontal", "vertical"],
+          "default": "horizontal"
+        }
+      },
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["button-group"]
+    },
+    "ButtonGroupSeparator": {
+      "component": "button-group",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "orientation": {
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "default": "\"vertical\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof Separator>"],
+      "dataSlots": ["button-group-separator"]
+    },
+    "ButtonGroupText": {
+      "component": "button-group",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["button-group-text"]
+    },
+    "Card": {
+      "component": "card",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"default\" | \"sm\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["card"]
+    },
+    "CardAction": {
+      "component": "card",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["card-action"]
+    },
+    "CardContent": {
+      "component": "card",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["card-content"]
+    },
+    "CardDescription": {
+      "component": "card",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["card-description"]
+    },
+    "CardFooter": {
+      "component": "card",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["card-footer"]
+    },
+    "CardHeader": {
+      "component": "card",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["card-header"]
+    },
+    "CardTitle": {
+      "component": "card",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["card-title"]
+    },
+    "Checkbox": {
+      "component": "checkbox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof CheckboxPrimitive.Root>"],
+      "dataSlots": ["checkbox", "checkbox-indicator"]
+    },
+    "CodeBlock": {
+      "component": "code-block",
+      "props": {
+        "actions": {
+          "type": "React.ReactNode",
+          "required": false,
+          "default": ""
+        },
+        "addedLines": {
+          "type": "number[]",
+          "required": false,
+          "default": "[]"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "code": {
+          "type": "string",
+          "required": false,
+          "default": "\"\""
+        },
+        "filename": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "highlight": {
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        },
+        "highlightLines": {
+          "type": "number[]",
+          "required": false,
+          "default": "[]"
+        },
+        "language": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "referenceable": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "removedLines": {
+          "type": "number[]",
+          "required": false,
+          "default": "[]"
+        },
+        "renderLine": {
+          "type": "(line: string, index: number) => React.ReactNode",
+          "required": false,
+          "default": ""
+        },
+        "showLineNumbers": {
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        },
+        "switcher": {
+          "type": "\"select\" | \"tabs\"",
+          "required": false,
+          "default": "\"select\""
+        },
+        "variants": {
+          "type": "CodeBlockVariant[]",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["Omit<React.ComponentProps<\"figure\">, \"children\">"],
+      "dataSlots": ["code-block"]
+    },
+    "Collapsible": {
+      "component": "collapsible",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof CollapsiblePrimitive.Root>"],
+      "dataSlots": ["collapsible"]
+    },
+    "CollapsibleContent": {
+      "component": "collapsible",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>"],
+      "dataSlots": ["collapsible-content"]
+    },
+    "CollapsibleTrigger": {
+      "component": "collapsible",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>"],
+      "dataSlots": ["collapsible-trigger"]
+    },
+    "ComboboxChip": {
+      "component": "combobox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "showRemove": {
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        }
+      },
+      "variants": {},
+      "extends": ["ComboboxPrimitive.Chip.Props"],
+      "dataSlots": ["combobox-chip", "combobox-chip-remove"]
+    },
+    "ComboboxChips": {
+      "component": "combobox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": [
+        "React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips>",
+        "ComboboxPrimitive.Chips.Props"
+      ],
+      "dataSlots": ["combobox-chips"]
+    },
+    "ComboboxChipsInput": {
+      "component": "combobox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["ComboboxPrimitive.Input.Props"],
+      "dataSlots": ["combobox-chip-input"]
+    },
+    "ComboboxCollection": {
+      "component": "combobox",
+      "props": {},
+      "variants": {},
+      "extends": ["ComboboxPrimitive.Collection.Props"],
+      "dataSlots": ["combobox-collection"]
+    },
+    "ComboboxContent": {
+      "component": "combobox",
+      "props": {
+        "align": {
+          "type": "import(\"@base-ui/react/internals/useAnchorPositioning\").Align",
+          "required": false,
+          "default": "\"start\""
+        },
+        "alignOffset": {
+          "type": "number | import(\"@base-ui/react/internals/useAnchorPositioning\").OffsetFunction",
+          "required": false,
+          "default": "0"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "side": {
+          "type": "import(\"@base-ui/react/internals/useAnchorPositioning\").Side",
+          "required": false,
+          "default": "\"bottom\""
+        },
+        "sideOffset": {
+          "type": "number | import(\"@base-ui/react/internals/useAnchorPositioning\").OffsetFunction",
+          "required": false,
+          "default": "6"
+        }
+      },
+      "variants": {},
+      "extends": [
+        "ComboboxPrimitive.Popup.Props",
+        "Pick< ComboboxPrimitive.Positioner.Props, \"side\" | \"align\" | \"sideOffset\" | \"alignOffset\" | \"anchor\" >"
+      ],
+      "dataSlots": ["combobox-content"]
+    },
+    "ComboboxEmpty": {
+      "component": "combobox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["ComboboxPrimitive.Empty.Props"],
+      "dataSlots": ["combobox-empty"]
+    },
+    "ComboboxGroup": {
+      "component": "combobox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["ComboboxPrimitive.Group.Props"],
+      "dataSlots": ["combobox-group"]
+    },
+    "ComboboxInput": {
+      "component": "combobox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "disabled": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "showClear": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "showTrigger": {
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        }
+      },
+      "variants": {},
+      "extends": ["ComboboxPrimitive.Input.Props"],
+      "dataSlots": ["input-group-button"]
+    },
+    "ComboboxItem": {
+      "component": "combobox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["ComboboxPrimitive.Item.Props"],
+      "dataSlots": ["combobox-item"]
+    },
+    "ComboboxLabel": {
+      "component": "combobox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["ComboboxPrimitive.GroupLabel.Props"],
+      "dataSlots": ["combobox-label"]
+    },
+    "ComboboxList": {
+      "component": "combobox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["ComboboxPrimitive.List.Props"],
+      "dataSlots": ["combobox-list"]
+    },
+    "ComboboxSeparator": {
+      "component": "combobox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["ComboboxPrimitive.Separator.Props"],
+      "dataSlots": ["combobox-separator"]
+    },
+    "ComboboxTrigger": {
+      "component": "combobox",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["ComboboxPrimitive.Trigger.Props"],
+      "dataSlots": ["combobox-trigger"]
+    },
+    "ComboboxValue": {
+      "component": "combobox",
+      "props": {},
+      "variants": {},
+      "extends": ["ComboboxPrimitive.Value.Props"],
+      "dataSlots": ["combobox-value"]
+    },
+    "Command": {
+      "component": "command",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof CommandPrimitive>"],
+      "dataSlots": ["command"]
+    },
+    "CommandDialog": {
+      "component": "command",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "description": {
+          "type": "string",
+          "required": false,
+          "default": "\"Search for a command to run...\""
+        },
+        "showCloseButton": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "title": {
+          "type": "string",
+          "required": false,
+          "default": "\"Command Palette\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof Dialog>"],
+      "dataSlots": []
+    },
+    "CommandEmpty": {
+      "component": "command",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof CommandPrimitive.Empty>"],
+      "dataSlots": ["command-empty"]
+    },
+    "CommandGroup": {
+      "component": "command",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof CommandPrimitive.Group>"],
+      "dataSlots": ["command-group"]
+    },
+    "CommandInput": {
+      "component": "command",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof CommandPrimitive.Input>"],
+      "dataSlots": ["command-input-wrapper", "command-input"]
+    },
+    "CommandItem": {
+      "component": "command",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof CommandPrimitive.Item>"],
+      "dataSlots": ["command-item"]
+    },
+    "CommandList": {
+      "component": "command",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof CommandPrimitive.List>"],
+      "dataSlots": ["command-list"]
+    },
+    "CommandSeparator": {
+      "component": "command",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof CommandPrimitive.Separator>"],
+      "dataSlots": ["command-separator"]
+    },
+    "CommandShortcut": {
+      "component": "command",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": ["command-shortcut"]
+    },
+    "ContextMenu": {
+      "component": "context-menu",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.Root>"],
+      "dataSlots": ["context-menu"]
+    },
+    "ContextMenuCheckboxItem": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "inset": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.CheckboxItem>"],
+      "dataSlots": ["context-menu-checkbox-item"]
+    },
+    "ContextMenuContent": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "side": {
+          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.Content>"],
+      "dataSlots": ["context-menu-content"]
+    },
+    "ContextMenuGroup": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.Group>"],
+      "dataSlots": ["context-menu-group"]
+    },
+    "ContextMenuItem": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "inset": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        },
+        "variant": {
+          "type": "\"default\" | \"destructive\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.Item>"],
+      "dataSlots": ["context-menu-item"]
+    },
+    "ContextMenuLabel": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "inset": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.Label>"],
+      "dataSlots": ["context-menu-label"]
+    },
+    "ContextMenuPortal": {
+      "component": "context-menu",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.Portal>"],
+      "dataSlots": ["context-menu-portal"]
+    },
+    "ContextMenuRadioGroup": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.RadioGroup>"],
+      "dataSlots": ["context-menu-radio-group"]
+    },
+    "ContextMenuRadioItem": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "inset": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.RadioItem>"],
+      "dataSlots": ["context-menu-radio-item"]
+    },
+    "ContextMenuSeparator": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.Separator>"],
+      "dataSlots": ["context-menu-separator"]
+    },
+    "ContextMenuShortcut": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": ["context-menu-shortcut"]
+    },
+    "ContextMenuSub": {
+      "component": "context-menu",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.Sub>"],
+      "dataSlots": ["context-menu-sub"]
+    },
+    "ContextMenuSubContent": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.SubContent>"],
+      "dataSlots": ["context-menu-sub-content"]
+    },
+    "ContextMenuSubTrigger": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "inset": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.SubTrigger>"],
+      "dataSlots": ["context-menu-sub-trigger"]
+    },
+    "ContextMenuTrigger": {
+      "component": "context-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ContextMenuPrimitive.Trigger>"],
+      "dataSlots": ["context-menu-trigger"]
+    },
+    "DestructiveActionModal": {
+      "component": "destructive-action-modal",
+      "props": {
+        "cancelLabel": {
+          "type": "React.ReactNode",
+          "required": false,
+          "default": "\"Cancel\""
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "confirmLabel": {
+          "type": "React.ReactNode",
+          "required": true,
+          "default": ""
+        },
+        "defaultOpen": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        },
+        "description": {
+          "type": "React.ReactNode",
+          "required": true,
+          "default": ""
+        },
+        "error": {
+          "type": "string | globalThis.Error | null",
+          "required": false,
+          "default": ""
+        },
+        "irreversibleDescription": {
+          "type": "React.ReactNode",
+          "required": false,
+          "default": ""
+        },
+        "loading": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "onConfirm": {
+          "type": "() => void",
+          "required": true,
+          "default": ""
+        },
+        "onOpenChange": {
+          "type": "(open: boolean) => void",
+          "required": false,
+          "default": ""
+        },
+        "open": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        },
+        "title": {
+          "type": "React.ReactNode",
+          "required": true,
+          "default": ""
+        },
+        "trigger": {
+          "type": "React.ReactNode",
+          "required": false,
+          "default": ""
+        },
+        "verificationLabel": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "verificationPhrase": {
+          "type": "string",
+          "required": true,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": [],
+      "dataSlots": ["destructive-action-modal", "destructive-action-modal-band"]
+    },
+    "Dialog": {
+      "component": "dialog",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DialogPrimitive.Root>"],
+      "dataSlots": ["dialog"]
+    },
+    "DialogClose": {
+      "component": "dialog",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DialogPrimitive.Close>"],
+      "dataSlots": ["dialog-close"]
+    },
+    "DialogContent": {
+      "component": "dialog",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "showCloseButton": {
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DialogPrimitive.Content>"],
+      "dataSlots": ["dialog-content", "dialog-close"]
+    },
+    "DialogDescription": {
+      "component": "dialog",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DialogPrimitive.Description>"],
+      "dataSlots": ["dialog-description"]
+    },
+    "DialogFooter": {
+      "component": "dialog",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "showCloseButton": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["dialog-footer"]
+    },
+    "DialogHeader": {
+      "component": "dialog",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["dialog-header"]
+    },
+    "DialogOverlay": {
+      "component": "dialog",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DialogPrimitive.Overlay>"],
+      "dataSlots": ["dialog-overlay"]
+    },
+    "DialogPortal": {
+      "component": "dialog",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DialogPrimitive.Portal>"],
+      "dataSlots": ["dialog-portal"]
+    },
+    "DialogTitle": {
+      "component": "dialog",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DialogPrimitive.Title>"],
+      "dataSlots": ["dialog-title"]
+    },
+    "DialogTrigger": {
+      "component": "dialog",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DialogPrimitive.Trigger>"],
+      "dataSlots": ["dialog-trigger"]
+    },
+    "Drawer": {
+      "component": "drawer",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DrawerPrimitive.Root>"],
+      "dataSlots": ["drawer"]
+    },
+    "DrawerClose": {
+      "component": "drawer",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DrawerPrimitive.Close>"],
+      "dataSlots": ["drawer-close"]
+    },
+    "DrawerContent": {
+      "component": "drawer",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DrawerPrimitive.Content>"],
+      "dataSlots": ["drawer-portal", "drawer-content"]
+    },
+    "DrawerDescription": {
+      "component": "drawer",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DrawerPrimitive.Description>"],
+      "dataSlots": ["drawer-description"]
+    },
+    "DrawerFooter": {
+      "component": "drawer",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["drawer-footer"]
+    },
+    "DrawerHeader": {
+      "component": "drawer",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["drawer-header"]
+    },
+    "DrawerOverlay": {
+      "component": "drawer",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DrawerPrimitive.Overlay>"],
+      "dataSlots": ["drawer-overlay"]
+    },
+    "DrawerPortal": {
+      "component": "drawer",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DrawerPrimitive.Portal>"],
+      "dataSlots": ["drawer-portal"]
+    },
+    "DrawerTitle": {
+      "component": "drawer",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DrawerPrimitive.Title>"],
+      "dataSlots": ["drawer-title"]
+    },
+    "DrawerTrigger": {
+      "component": "drawer",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DrawerPrimitive.Trigger>"],
+      "dataSlots": ["drawer-trigger"]
+    },
+    "DropdownMenu": {
+      "component": "dropdown-menu",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.Root>"],
+      "dataSlots": ["dropdown-menu"]
+    },
+    "DropdownMenuCheckboxItem": {
+      "component": "dropdown-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "inset": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>"],
+      "dataSlots": ["dropdown-menu-checkbox-item", "dropdown-menu-checkbox-item-indicator"]
+    },
+    "DropdownMenuContent": {
+      "component": "dropdown-menu",
+      "props": {
+        "align": {
+          "type": "\"center\" | \"start\" | \"end\"",
+          "required": false,
+          "default": "\"start\""
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "sideOffset": {
+          "type": "number",
+          "required": false,
+          "default": "4"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.Content>"],
+      "dataSlots": ["dropdown-menu-content"]
+    },
+    "DropdownMenuGroup": {
+      "component": "dropdown-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.Group>"],
+      "dataSlots": ["dropdown-menu-group"]
+    },
+    "DropdownMenuItem": {
+      "component": "dropdown-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "inset": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        },
+        "variant": {
+          "type": "\"default\" | \"destructive\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.Item>"],
+      "dataSlots": ["dropdown-menu-item"]
+    },
+    "DropdownMenuLabel": {
+      "component": "dropdown-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "inset": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.Label>"],
+      "dataSlots": ["dropdown-menu-label"]
+    },
+    "DropdownMenuPortal": {
+      "component": "dropdown-menu",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.Portal>"],
+      "dataSlots": ["dropdown-menu-portal"]
+    },
+    "DropdownMenuRadioGroup": {
+      "component": "dropdown-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>"],
+      "dataSlots": ["dropdown-menu-radio-group"]
+    },
+    "DropdownMenuRadioItem": {
+      "component": "dropdown-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "inset": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>"],
+      "dataSlots": ["dropdown-menu-radio-item", "dropdown-menu-radio-item-indicator"]
+    },
+    "DropdownMenuSeparator": {
+      "component": "dropdown-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.Separator>"],
+      "dataSlots": ["dropdown-menu-separator"]
+    },
+    "DropdownMenuShortcut": {
+      "component": "dropdown-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": ["dropdown-menu-shortcut"]
+    },
+    "DropdownMenuSub": {
+      "component": "dropdown-menu",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.Sub>"],
+      "dataSlots": ["dropdown-menu-sub"]
+    },
+    "DropdownMenuSubContent": {
+      "component": "dropdown-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>"],
+      "dataSlots": ["dropdown-menu-sub-content"]
+    },
+    "DropdownMenuSubTrigger": {
+      "component": "dropdown-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "inset": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger>"],
+      "dataSlots": ["dropdown-menu-sub-trigger"]
+    },
+    "DropdownMenuTrigger": {
+      "component": "dropdown-menu",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>"],
+      "dataSlots": ["dropdown-menu-trigger"]
+    },
+    "Empty": {
+      "component": "empty",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["empty"]
+    },
+    "EmptyContent": {
+      "component": "empty",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["empty-content"]
+    },
+    "EmptyDescription": {
+      "component": "empty",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["empty-description"]
+    },
+    "EmptyHeader": {
+      "component": "empty",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["empty-header"]
+    },
+    "EmptyMedia": {
+      "component": "empty",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "variant": {
+          "type": "\"default\" | \"icon\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "variant": {
+          "values": ["default", "icon"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["empty-icon"]
+    },
+    "EmptyTitle": {
+      "component": "empty",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["empty-title"]
+    },
+    "ErrorMessage": {
+      "component": "error",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "error": {
+          "type": "string | globalThis.Error | ErrorDetail",
+          "required": false,
+          "default": ""
+        },
+        "label": {
+          "type": "React.ReactNode",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"sm\" | \"default\" | \"lg\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "size": {
+          "values": ["sm", "default", "lg"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<\"p\">"],
+      "dataSlots": ["error-message"]
+    },
+    "Field": {
+      "component": "field",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "orientation": {
+          "type": "\"vertical\" | \"horizontal\" | \"responsive\"",
+          "required": false,
+          "default": "\"vertical\""
+        }
+      },
+      "variants": {
+        "orientation": {
+          "values": ["vertical", "horizontal", "responsive"],
+          "default": "vertical"
+        }
+      },
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["field"]
+    },
+    "FieldContent": {
+      "component": "field",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["field-content"]
+    },
+    "FieldDescription": {
+      "component": "field",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"p\">"],
+      "dataSlots": ["field-description"]
+    },
+    "FieldError": {
+      "component": "field",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "errors": {
+          "type": "Array<{ message?: string } | undefined>",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["field-error"]
+    },
+    "FieldGroup": {
+      "component": "field",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["field-group"]
+    },
+    "FieldLabel": {
+      "component": "field",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof Label>"],
+      "dataSlots": ["field-label"]
+    },
+    "FieldLegend": {
+      "component": "field",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "variant": {
+          "type": "\"legend\" | \"label\"",
+          "required": false,
+          "default": "\"legend\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"legend\">"],
+      "dataSlots": ["field-legend"]
+    },
+    "FieldSeparator": {
+      "component": "field",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["field-separator", "field-separator-content"]
+    },
+    "FieldSet": {
+      "component": "field",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"fieldset\">"],
+      "dataSlots": ["field-set"]
+    },
+    "FieldTitle": {
+      "component": "field",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["field-label"]
+    },
+    "FilterParamsBar": {
+      "component": "filter-params",
+      "props": {
+        "addLabel": {
+          "type": "string",
+          "required": false,
+          "default": "\"Add filter\""
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "defaultValues": {
+          "type": "FilterValues",
+          "required": false,
+          "default": ""
+        },
+        "filters": {
+          "type": "FilterDefinition[]",
+          "required": true,
+          "default": ""
+        },
+        "onValuesChange": {
+          "type": "(values: FilterValues) => void",
+          "required": false,
+          "default": ""
+        },
+        "values": {
+          "type": "FilterValues",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["Omit<React.ComponentProps<\"div\">, \"children\">"],
+      "dataSlots": ["filter-params-bar", "filter-params-pill", "filter-params-suggestion"]
+    },
+    "HoverCard": {
+      "component": "hover-card",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof HoverCardPrimitive.Root>"],
+      "dataSlots": ["hover-card"]
+    },
+    "HoverCardContent": {
+      "component": "hover-card",
+      "props": {
+        "align": {
+          "type": "\"center\" | \"start\" | \"end\"",
+          "required": false,
+          "default": "\"center\""
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "sideOffset": {
+          "type": "number",
+          "required": false,
+          "default": "4"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof HoverCardPrimitive.Content>"],
+      "dataSlots": ["hover-card-portal", "hover-card-content"]
+    },
+    "HoverCardTrigger": {
+      "component": "hover-card",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof HoverCardPrimitive.Trigger>"],
+      "dataSlots": ["hover-card-trigger"]
+    },
+    "Input": {
+      "component": "input",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"input\">"],
+      "dataSlots": ["input"]
+    },
+    "InputGroup": {
+      "component": "input-group",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["input-group"]
+    },
+    "InputGroupAddon": {
+      "component": "input-group",
+      "props": {
+        "align": {
+          "type": "\"inline-start\" | \"inline-end\" | \"block-start\" | \"block-end\"",
+          "required": false,
+          "default": "\"inline-start\""
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {
+        "align": {
+          "values": ["inline-start", "inline-end", "block-start", "block-end"],
+          "default": "inline-start"
+        }
+      },
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["input-group-addon"]
+    },
+    "InputGroupButton": {
+      "component": "input-group",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"xs\" | \"sm\" | \"icon-xs\" | \"icon-sm\"",
+          "required": false,
+          "default": "\"xs\""
+        },
+        "type": {
+          "type": "\"button\" | \"submit\" | \"reset\"",
+          "required": false,
+          "default": "\"button\""
+        },
+        "variant": {
+          "type": "\"link\" | \"default\" | \"destructive\" | \"outline\" | \"secondary\" | \"ghost\"",
+          "required": false,
+          "default": "\"ghost\""
+        }
+      },
+      "variants": {
+        "size": {
+          "values": ["xs", "sm", "icon-xs", "icon-sm"],
+          "default": "xs"
+        }
+      },
+      "extends": ["Omit<React.ComponentProps<typeof Button>, \"size\">"],
+      "dataSlots": []
+    },
+    "InputGroupInput": {
+      "component": "input-group",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"input\">"],
+      "dataSlots": ["input-group-control"]
+    },
+    "InputGroupText": {
+      "component": "input-group",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": []
+    },
+    "InputGroupTextarea": {
+      "component": "input-group",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"textarea\">"],
+      "dataSlots": ["input-group-control"]
+    },
+    "Item": {
+      "component": "item",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"default\" | \"sm\" | \"xs\"",
+          "required": false,
+          "default": "\"default\""
+        },
+        "variant": {
+          "type": "\"default\" | \"outline\" | \"muted\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "size": {
+          "values": ["default", "sm", "xs"],
+          "default": "default"
+        },
+        "variant": {
+          "values": ["default", "outline", "muted"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["item"]
+    },
+    "ItemActions": {
+      "component": "item",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["item-actions"]
+    },
+    "ItemContent": {
+      "component": "item",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["item-content"]
+    },
+    "ItemDescription": {
+      "component": "item",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"p\">"],
+      "dataSlots": ["item-description"]
+    },
+    "ItemFooter": {
+      "component": "item",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["item-footer"]
+    },
+    "ItemGroup": {
+      "component": "item",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["item-group"]
+    },
+    "ItemHeader": {
+      "component": "item",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["item-header"]
+    },
+    "ItemMedia": {
+      "component": "item",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "variant": {
+          "type": "\"default\" | \"icon\" | \"image\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "variant": {
+          "values": ["default", "icon", "image"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["item-media"]
+    },
+    "ItemSeparator": {
+      "component": "item",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof Separator>"],
+      "dataSlots": ["item-separator"]
+    },
+    "ItemTitle": {
+      "component": "item",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["item-title"]
+    },
+    "Kbd": {
+      "component": "kbd",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"kbd\">"],
+      "dataSlots": ["kbd"]
+    },
+    "KbdGroup": {
+      "component": "kbd",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"kbd\">"],
+      "dataSlots": ["kbd-group"]
+    },
+    "Label": {
+      "component": "label",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof LabelPrimitive.Root>"],
+      "dataSlots": ["label"]
+    },
+    "LoadingDots": {
+      "component": "loading-dots",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "number",
+          "required": false,
+          "default": "4"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": ["loading-dots"]
+    },
+    "Pagination": {
+      "component": "pagination",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"nav\">"],
+      "dataSlots": ["pagination"]
+    },
+    "PaginationContent": {
+      "component": "pagination",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"ul\">"],
+      "dataSlots": ["pagination-content"]
+    },
+    "PaginationEllipsis": {
+      "component": "pagination",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"span\">"],
+      "dataSlots": ["pagination-ellipsis"]
+    },
+    "PaginationItem": {
+      "component": "pagination",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"li\">"],
+      "dataSlots": ["pagination-item"]
+    },
+    "PaginationLink": {
+      "component": "pagination",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"default\" | \"sm\" | \"xs\" | \"icon\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\"",
+          "required": false,
+          "default": "\"icon\""
+        }
+      },
+      "variants": {},
+      "extends": ["PaginationLinkProps"],
+      "dataSlots": ["pagination-link"]
+    },
+    "PaginationNext": {
+      "component": "pagination",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "text": {
+          "type": "string",
+          "required": false,
+          "default": "\"Next\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof PaginationLink>"],
+      "dataSlots": []
+    },
+    "PaginationPrevious": {
+      "component": "pagination",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "text": {
+          "type": "string",
+          "required": false,
+          "default": "\"Previous\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof PaginationLink>"],
+      "dataSlots": []
+    },
+    "Popover": {
+      "component": "popover",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof PopoverPrimitive.Root>"],
+      "dataSlots": ["popover"]
+    },
+    "PopoverAnchor": {
+      "component": "popover",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof PopoverPrimitive.Anchor>"],
+      "dataSlots": ["popover-anchor"]
+    },
+    "PopoverContent": {
+      "component": "popover",
+      "props": {
+        "align": {
+          "type": "\"center\" | \"start\" | \"end\"",
+          "required": false,
+          "default": "\"center\""
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "sideOffset": {
+          "type": "number",
+          "required": false,
+          "default": "4"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof PopoverPrimitive.Content>"],
+      "dataSlots": ["popover-content"]
+    },
+    "PopoverDescription": {
+      "component": "popover",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"p\">"],
+      "dataSlots": ["popover-description"]
+    },
+    "PopoverHeader": {
+      "component": "popover",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["popover-header"]
+    },
+    "PopoverTitle": {
+      "component": "popover",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"h2\">"],
+      "dataSlots": ["popover-title"]
+    },
+    "PopoverTrigger": {
+      "component": "popover",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof PopoverPrimitive.Trigger>"],
+      "dataSlots": ["popover-trigger"]
+    },
+    "Progress": {
+      "component": "progress",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "max": {
+          "type": "number",
+          "required": false,
+          "default": "100"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ProgressPrimitive.Root>"],
+      "dataSlots": ["progress", "progress-indicator"]
+    },
+    "RadioGroup": {
+      "component": "radio-group",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof RadioGroupPrimitive.Root>"],
+      "dataSlots": ["radio-group"]
+    },
+    "RadioGroupItem": {
+      "component": "radio-group",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof RadioGroupPrimitive.Item>"],
+      "dataSlots": ["radio-group-item", "radio-group-indicator"]
+    },
+    "ScrollArea": {
+      "component": "scroll-area",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "fade": {
+          "type": "\"y\" | \"x\" | \"none\"",
+          "required": false,
+          "default": "\"y\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ScrollAreaPrimitive.Root>"],
+      "dataSlots": ["scroll-area", "scroll-area-viewport"]
+    },
+    "ScrollBar": {
+      "component": "scroll-area",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "orientation": {
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "default": "\"vertical\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>"],
+      "dataSlots": ["scroll-area-scrollbar", "scroll-area-thumb"]
+    },
+    "SearchInput": {
+      "component": "search-input",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "defaultValue": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "icon": {
+          "type": "React.ReactNode",
+          "required": false,
+          "default": ""
+        },
+        "loading": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "onClear": {
+          "type": "() => void",
+          "required": false,
+          "default": ""
+        },
+        "onValueChange": {
+          "type": "(value: string) => void",
+          "required": false,
+          "default": ""
+        },
+        "placeholder": {
+          "type": "string",
+          "required": false,
+          "default": "\"Search…\""
+        },
+        "shortcut": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "value": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["Omit<React.ComponentProps<\"input\">, \"type\" | \"value\" | \"defaultValue\">"],
+      "dataSlots": ["search-input"]
+    },
+    "Select": {
+      "component": "select",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SelectPrimitive.Root>"],
+      "dataSlots": ["select"]
+    },
+    "SelectContent": {
+      "component": "select",
+      "props": {
+        "align": {
+          "type": "\"center\" | \"start\" | \"end\"",
+          "required": false,
+          "default": "\"center\""
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "position": {
+          "type": "\"item-aligned\" | \"popper\"",
+          "required": false,
+          "default": "\"item-aligned\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SelectPrimitive.Content>"],
+      "dataSlots": ["select-content"]
+    },
+    "SelectGroup": {
+      "component": "select",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SelectPrimitive.Group>"],
+      "dataSlots": ["select-group"]
+    },
+    "SelectItem": {
+      "component": "select",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SelectPrimitive.Item>"],
+      "dataSlots": ["select-item"]
+    },
+    "SelectLabel": {
+      "component": "select",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SelectPrimitive.Label>"],
+      "dataSlots": ["select-label"]
+    },
+    "SelectScrollDownButton": {
+      "component": "select",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SelectPrimitive.ScrollDownButton>"],
+      "dataSlots": ["select-scroll-down-button"]
+    },
+    "SelectScrollUpButton": {
+      "component": "select",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SelectPrimitive.ScrollUpButton>"],
+      "dataSlots": ["select-scroll-up-button"]
+    },
+    "SelectSeparator": {
+      "component": "select",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SelectPrimitive.Separator>"],
+      "dataSlots": ["select-separator"]
+    },
+    "SelectTrigger": {
+      "component": "select",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "multiline": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "size": {
+          "type": "\"sm\" | \"default\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SelectPrimitive.Trigger>"],
+      "dataSlots": ["select-trigger"]
+    },
+    "SelectValue": {
+      "component": "select",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SelectPrimitive.Value>"],
+      "dataSlots": ["select-value"]
+    },
+    "Separator": {
+      "component": "separator",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "decorative": {
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        },
+        "orientation": {
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "default": "\"horizontal\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SeparatorPrimitive.Root>"],
+      "dataSlots": ["separator"]
+    },
+    "Sheet": {
+      "component": "sheet",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SheetPrimitive.Root>"],
+      "dataSlots": ["sheet"]
+    },
+    "SheetClose": {
+      "component": "sheet",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SheetPrimitive.Close>"],
+      "dataSlots": ["sheet-close"]
+    },
+    "SheetContent": {
+      "component": "sheet",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "showCloseButton": {
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        },
+        "side": {
+          "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+          "required": false,
+          "default": "\"right\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SheetPrimitive.Content>"],
+      "dataSlots": ["sheet-content", "sheet-close"]
+    },
+    "SheetDescription": {
+      "component": "sheet",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SheetPrimitive.Description>"],
+      "dataSlots": ["sheet-description"]
+    },
+    "SheetFooter": {
+      "component": "sheet",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sheet-footer"]
+    },
+    "SheetHeader": {
+      "component": "sheet",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sheet-header"]
+    },
+    "SheetTitle": {
+      "component": "sheet",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SheetPrimitive.Title>"],
+      "dataSlots": ["sheet-title"]
+    },
+    "SheetTrigger": {
+      "component": "sheet",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SheetPrimitive.Trigger>"],
+      "dataSlots": ["sheet-trigger"]
+    },
+    "ShowMore": {
+      "component": "show-more",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "defaultOpen": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "onOpenChange": {
+          "type": "(open: boolean) => void",
+          "required": false,
+          "default": ""
+        },
+        "open": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["show-more"]
+    },
+    "ShowMoreContent": {
+      "component": "show-more",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "collapsedHeight": {
+          "type": "string",
+          "required": false,
+          "default": "\"8rem\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["show-more-content"]
+    },
+    "ShowMoreTrigger": {
+      "component": "show-more",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "lessLabel": {
+          "type": "React.ReactNode",
+          "required": false,
+          "default": "\"Show less\""
+        },
+        "moreLabel": {
+          "type": "React.ReactNode",
+          "required": false,
+          "default": "\"Show more\""
+        }
+      },
+      "variants": {},
+      "extends": ["Omit<React.ComponentProps<\"button\">, \"children\">"],
+      "dataSlots": ["show-more-trigger"]
+    },
+    "Sidebar": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "collapsible": {
+          "type": "\"offcanvas\" | \"icon\" | \"none\"",
+          "required": false,
+          "default": "\"offcanvas\""
+        },
+        "side": {
+          "type": "\"left\" | \"right\"",
+          "required": false,
+          "default": "\"left\""
+        },
+        "variant": {
+          "type": "\"sidebar\" | \"floating\" | \"inset\"",
+          "required": false,
+          "default": "\"sidebar\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sidebar", "sidebar-gap", "sidebar-container", "sidebar-inner"]
+    },
+    "SidebarContent": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sidebar-content"]
+    },
+    "SidebarFooter": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sidebar-footer"]
+    },
+    "SidebarGroup": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sidebar-group"]
+    },
+    "SidebarGroupAction": {
+      "component": "sidebar",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"button\">"],
+      "dataSlots": ["sidebar-group-action"]
+    },
+    "SidebarGroupContent": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sidebar-group-content"]
+    },
+    "SidebarGroupLabel": {
+      "component": "sidebar",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sidebar-group-label"]
+    },
+    "SidebarHeader": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sidebar-header"]
+    },
+    "SidebarInput": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof Input>"],
+      "dataSlots": ["sidebar-input"]
+    },
+    "SidebarInset": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"main\">"],
+      "dataSlots": ["sidebar-inset"]
+    },
+    "SidebarMenu": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"ul\">"],
+      "dataSlots": ["sidebar-menu"]
+    },
+    "SidebarMenuAction": {
+      "component": "sidebar",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "showOnHover": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"button\">"],
+      "dataSlots": ["sidebar-menu-action"]
+    },
+    "SidebarMenuBadge": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sidebar-menu-badge"]
+    },
+    "SidebarMenuButton": {
+      "component": "sidebar",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "isActive": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "size": {
+          "type": "\"default\" | \"sm\" | \"lg\"",
+          "required": false,
+          "default": "\"default\""
+        },
+        "tooltip": {
+          "type": "string | React.ComponentProps<typeof TooltipContent>",
+          "required": false,
+          "default": ""
+        },
+        "variant": {
+          "type": "\"default\" | \"outline\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "size": {
+          "values": ["default", "sm", "lg"],
+          "default": "default"
+        },
+        "variant": {
+          "values": ["default", "outline"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<\"button\">"],
+      "dataSlots": ["sidebar-menu-button"]
+    },
+    "SidebarMenuItem": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"li\">"],
+      "dataSlots": ["sidebar-menu-item"]
+    },
+    "SidebarMenuSkeleton": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "showIcon": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sidebar-menu-skeleton"]
+    },
+    "SidebarMenuSub": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"ul\">"],
+      "dataSlots": ["sidebar-menu-sub"]
+    },
+    "SidebarMenuSubButton": {
+      "component": "sidebar",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "isActive": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "size": {
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"a\">"],
+      "dataSlots": ["sidebar-menu-sub-button"]
+    },
+    "SidebarMenuSubItem": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"li\">"],
+      "dataSlots": ["sidebar-menu-sub-item"]
+    },
+    "SidebarProvider": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "defaultOpen": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        },
+        "keyboardShortcut": {
+          "type": "string | false",
+          "required": false,
+          "default": "SIDEBAR_KEYBOARD_SHORTCUT"
+        },
+        "onOpenChange": {
+          "type": "(open: boolean) => void",
+          "required": false,
+          "default": ""
+        },
+        "open": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        },
+        "persist": {
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["sidebar-wrapper"]
+    },
+    "SidebarRail": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"button\">"],
+      "dataSlots": ["sidebar-rail"]
+    },
+    "SidebarSeparator": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof Separator>"],
+      "dataSlots": ["sidebar-separator"]
+    },
+    "SidebarTrigger": {
+      "component": "sidebar",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof Button>"],
+      "dataSlots": ["sidebar-trigger"]
+    },
+    "Skeleton": {
+      "component": "skeleton",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["skeleton"]
+    },
+    "Slider": {
+      "component": "slider",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "max": {
+          "type": "number",
+          "required": false,
+          "default": "100"
+        },
+        "min": {
+          "type": "number",
+          "required": false,
+          "default": "0"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SliderPrimitive.Root>"],
+      "dataSlots": ["slider", "slider-track", "slider-range", "slider-thumb"]
+    },
+    "Snippet": {
+      "component": "snippet",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "copied": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        },
+        "copyText": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "onCopy": {
+          "type": "(text: string) => void",
+          "required": false,
+          "default": ""
+        },
+        "prompt": {
+          "type": "boolean",
+          "required": false,
+          "default": "true"
+        },
+        "text": {
+          "type": "string | string[]",
+          "required": true,
+          "default": ""
+        },
+        "variant": {
+          "type": "\"default\" | \"inverted\" | \"info\" | \"success\" | \"warning\" | \"error\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "variant": {
+          "values": ["default", "inverted", "info", "success", "warning", "error"],
+          "default": "default"
+        }
+      },
+      "extends": ["Omit<React.ComponentProps<\"div\">, \"children\">"],
+      "dataSlots": ["snippet"]
+    },
+    "Spinner": {
+      "component": "spinner",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"svg\">"],
+      "dataSlots": ["spinner"]
+    },
+    "SplitButton": {
+      "component": "split-button",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "disabled": {
+          "type": "boolean",
+          "required": false,
+          "default": ""
+        },
+        "icon": {
+          "type": "React.ReactNode",
+          "required": false,
+          "default": ""
+        },
+        "label": {
+          "type": "React.ReactNode",
+          "required": true,
+          "default": ""
+        },
+        "menuAlign": {
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "default": "\"start\""
+        },
+        "menuLabel": {
+          "type": "string",
+          "required": true,
+          "default": ""
+        },
+        "onClick": {
+          "type": "React.MouseEventHandler<HTMLButtonElement>",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"sm\" | \"default\" | \"lg\"",
+          "required": false,
+          "default": "\"default\""
+        },
+        "variant": {
+          "type": "\"default\" | \"secondary\" | \"outline\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {},
+      "extends": ["Omit<React.ComponentProps<\"div\">, \"onClick\">"],
+      "dataSlots": ["split-button"]
+    },
+    "Switch": {
+      "component": "switch",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"sm\" | \"default\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof SwitchPrimitive.Root>"],
+      "dataSlots": ["switch", "switch-thumb"]
+    },
+    "Table": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"table\">"],
+      "dataSlots": ["table-card", "table-container", "table"]
+    },
+    "TableBody": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"tbody\">"],
+      "dataSlots": ["table-body"]
+    },
+    "TableCaption": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"caption\">"],
+      "dataSlots": ["table-caption"]
+    },
+    "TableCell": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"td\">"],
+      "dataSlots": ["table-cell"]
+    },
+    "TableFooter": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"tfoot\">"],
+      "dataSlots": ["table-footer"]
+    },
+    "TableFrame": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["table-frame"]
+    },
+    "TableFrameHeader": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["table-frame-header"]
+    },
+    "TableFrameTitle": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"div\">"],
+      "dataSlots": ["table-frame-title"]
+    },
+    "TableHead": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"th\">"],
+      "dataSlots": ["table-head"]
+    },
+    "TableHeader": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"thead\">"],
+      "dataSlots": ["table-header"]
+    },
+    "TablePagination": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "colSpan": {
+          "type": "number",
+          "required": false,
+          "default": "100"
+        },
+        "loading": {
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        },
+        "onPageChange": {
+          "type": "(page: number) => void",
+          "required": false,
+          "default": ""
+        },
+        "onPageSizeChange": {
+          "type": "(pageSize: number) => void",
+          "required": false,
+          "default": ""
+        },
+        "page": {
+          "type": "number",
+          "required": true,
+          "default": ""
+        },
+        "pageCount": {
+          "type": "number",
+          "required": true,
+          "default": ""
+        },
+        "pageSize": {
+          "type": "number",
+          "required": true,
+          "default": ""
+        },
+        "pageSizeOptions": {
+          "type": "number[]",
+          "required": false,
+          "default": "[10, 20, 50, 100]"
+        },
+        "total": {
+          "type": "number",
+          "required": true,
+          "default": ""
+        },
+        "unit": {
+          "type": "string",
+          "required": false,
+          "default": "\"rows\""
+        }
+      },
+      "variants": {},
+      "extends": ["Omit<React.ComponentProps<\"tfoot\">, \"children\">"],
+      "dataSlots": ["table-pagination"]
+    },
+    "TableRow": {
+      "component": "table",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"tr\">"],
+      "dataSlots": ["table-row"]
+    },
+    "Tabs": {
+      "component": "tabs",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "orientation": {
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "default": "\"horizontal\""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof TabsPrimitive.Root>"],
+      "dataSlots": ["tabs"]
+    },
+    "TabsContent": {
+      "component": "tabs",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof TabsPrimitive.Content>"],
+      "dataSlots": ["tabs-content"]
+    },
+    "TabsList": {
+      "component": "tabs",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "variant": {
+          "type": "\"default\" | \"line\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "variant": {
+          "values": ["default", "line"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<typeof TabsPrimitive.List>"],
+      "dataSlots": ["tabs-list"]
+    },
+    "TabsTrigger": {
+      "component": "tabs",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof TabsPrimitive.Trigger>"],
+      "dataSlots": ["tabs-trigger"]
+    },
+    "Textarea": {
+      "component": "textarea",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<\"textarea\">"],
+      "dataSlots": ["textarea"]
+    },
+    "Toaster": {
+      "component": "toast",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["ToasterProps"],
+      "dataSlots": []
+    },
+    "Toggle": {
+      "component": "toggle",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"default\" | \"sm\" | \"lg\"",
+          "required": false,
+          "default": "\"default\""
+        },
+        "variant": {
+          "type": "\"default\" | \"outline\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "size": {
+          "values": ["default", "sm", "lg"],
+          "default": "default"
+        },
+        "variant": {
+          "values": ["default", "outline"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<typeof TogglePrimitive.Root>"],
+      "dataSlots": ["toggle"]
+    },
+    "ToggleGroup": {
+      "component": "toggle-group",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "orientation": {
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "default": "\"horizontal\""
+        },
+        "size": {
+          "type": "\"default\" | \"sm\" | \"lg\"",
+          "required": false,
+          "default": "\"default\""
+        },
+        "spacing": {
+          "type": "number",
+          "required": false,
+          "default": "1.5"
+        },
+        "variant": {
+          "type": "\"default\" | \"outline\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "size": {
+          "values": ["default", "sm", "lg"],
+          "default": "default"
+        },
+        "variant": {
+          "values": ["default", "outline"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<typeof ToggleGroupPrimitive.Root>"],
+      "dataSlots": ["toggle-group"]
+    },
+    "ToggleGroupItem": {
+      "component": "toggle-group",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "size": {
+          "type": "\"default\" | \"sm\" | \"lg\"",
+          "required": false,
+          "default": "\"default\""
+        },
+        "variant": {
+          "type": "\"default\" | \"outline\"",
+          "required": false,
+          "default": "\"default\""
+        }
+      },
+      "variants": {
+        "size": {
+          "values": ["default", "sm", "lg"],
+          "default": "default"
+        },
+        "variant": {
+          "values": ["default", "outline"],
+          "default": "default"
+        }
+      },
+      "extends": ["React.ComponentProps<typeof ToggleGroupPrimitive.Item>"],
+      "dataSlots": ["toggle-group-item"]
+    },
+    "Tooltip": {
+      "component": "tooltip",
+      "props": {},
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof TooltipPrimitive.Root>"],
+      "dataSlots": ["tooltip"]
+    },
+    "TooltipContent": {
+      "component": "tooltip",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        },
+        "sideOffset": {
+          "type": "number",
+          "required": false,
+          "default": "0"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof TooltipPrimitive.Content>"],
+      "dataSlots": ["tooltip-content"]
+    },
+    "TooltipProvider": {
+      "component": "tooltip",
+      "props": {
+        "delayDuration": {
+          "type": "number",
+          "required": false,
+          "default": "0"
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof TooltipPrimitive.Provider>"],
+      "dataSlots": ["tooltip-provider"]
+    },
+    "TooltipTrigger": {
+      "component": "tooltip",
+      "props": {
+        "className": {
+          "type": "string",
+          "required": false,
+          "default": ""
+        }
+      },
+      "variants": {},
+      "extends": ["React.ComponentProps<typeof TooltipPrimitive.Trigger>"],
+      "dataSlots": ["tooltip-trigger"]
+    }
+  }
+}
