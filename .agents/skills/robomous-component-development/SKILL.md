@@ -98,6 +98,10 @@ click the pattern defines. Cover both controlled and uncontrolled use. Never pin
 
 ## 11. Document it
 
+- For a prop or variant on an existing component, there is no new page: add a demo of the new
+  value (and the guidance, if it changes when to use the component) to its page, keep the JSDoc
+  on the prop, and update the component's row in `docs/components/README.md`. The rest of this
+  step is for a new component.
 - Export each part by name from `src/index.ts`, beside its group.
 - Add the page `examples/catalog/src/content/components/<name>.mdx`, with frontmatter `title`,
   `description`, `related`, `builtOn`, `whenToUse` and `whenNotToUse`. The last two are plain
@@ -106,9 +110,12 @@ click the pattern defines. Cover both controlled and uncontrolled use. Never pin
   and state, and a composition.
 - Add the slug to a group in `examples/catalog/src/lib/groups.ts`, and a row in
   `docs/components/README.md` (the component table; the root README has none).
-- A new component changes the component count written in prose. Find it with
-  `grep -rniE "fifty-[a-z]+|[0-9]+ (react )?components" README.md src/index.ts docs/DESIGN.md docs/components examples/catalog/src/content`.
-  Leave dated records (ADRs, baselines) as they are.
+- A new component changes the component count written in prose (README, DESIGN, the components
+  index, the `src/index.ts` header, the docs site's introduction). `tests/docs/counts.test.ts`
+  names each file that is wrong. Leave dated records (ADRs, baselines) as they are.
+- If the maintainer decided it is experimental, mark it as
+  [CONTRIBUTING, *Experimental components*](../../../docs/CONTRIBUTING.md#experimental-components)
+  says. Never decide that yourself.
 - Copy the page's structure from a sibling (Usage, Composition, Examples, Guidelines,
   Accessibility). Only `Preview`, `Callout`, `Guidelines` and `Keyboard` may appear outside code
   fences.

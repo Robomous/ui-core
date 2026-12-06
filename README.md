@@ -6,8 +6,8 @@
 
 The Robomous design system, built on top of [shadcn/ui](https://ui.shadcn.com): fifty-five React
 components this package owns outright, over Radix UI and Base UI behaviour — plus cmdk under
-`Command`, vaul under `Drawer` and UI SDK under `SortableList` — and the one stylesheet they
-resolve through. Extracted from
+`Command`, vaul under `Drawer`, sonner under `Toaster` and UI SDK under `SortableList` — and the
+one stylesheet they resolve through. Extracted from
 [Robomous/VisionSet](https://github.com/Robomous/VisionSet), where it grew up.
 
 ## Install
@@ -16,7 +16,10 @@ resolve through. Extracted from
 pnpm add @robomous/ui-core
 ```
 
-Peer dependencies: `react` ≥ 19, `react-dom` ≥ 19, `tailwindcss` ≥ 4.
+Peer dependencies: `react` ≥ 19, `react-dom` ≥ 19, `tailwindcss` ≥ 4. The behaviour libraries are
+ordinary dependencies, so there is nothing else to install. `@ui-sdk/core` and `@ui-sdk/react` are
+pinned to one exact beta version, and only `SortableList` imports them: a bundle without it carries
+no UI SDK. The package depends on no router, data-fetching or state library.
 
 The package is consumed from client components only. React Server Components are not supported
 in 0.7.0: import it from a module marked `"use client"`, not from a server component. Components
@@ -65,15 +68,11 @@ They also resolve through the exports map as `@robomous/ui-core/llms.txt` and
 
 A component enters this package from the shadcn registry and is owned here from then on. It is
 not an extension of shadcn: the registry is where a component starts, `components.json` is how it
-arrives, and the rules in `docs/DESIGN.md` are what it is adapted to before it is exported.
-
-```
-pnpm dlx shadcn@latest add <name>
-```
-
-writes `src/components/<name>.tsx` (and a hook under `src/hooks/` if the item brings one) with
-`@/` imports that the build resolves. The adaptation checklist follows in DESIGN.md, *Adding a
-component*. An existing component is never reinstalled.
+arrives, and the rules in `docs/DESIGN.md` are what it is adapted to before it is exported. The
+command and the adaptation checklist are in
+[CONTRIBUTING, *Adding or changing a component*](docs/CONTRIBUTING.md#adding-or-changing-a-component)
+and [DESIGN, *Adding a component*](docs/DESIGN.md#adding-a-component). An existing component is
+never reinstalled.
 
 shadcn's utility and variant layer — `data-open:`, `data-active:` and the rest, `no-scrollbar`,
 `scroll-fade-*`, `shimmer-*` — ships inside the stylesheet as `src/theme/shadcn.css`, a
@@ -85,19 +84,26 @@ every consumer, and `shadcn` is the CLI.
 
 ```text
 src/components/   the components, one file each
+src/behaviors/    interaction logic a component needs beyond its primitive
 src/hooks/        the hooks the components are built on
+src/lib/          helpers the components share
 src/theme/        styles.css, the single visual contract; shadcn.css, shadcn's layer
 src/index.ts      the public surface, exported by name
 components.json   how the shadcn CLI installs a new component here
-tests/            behaviour tests, the token and shadcn-layer contracts, the packed-consumer test
+tests/            unit, browser, visual and packed-consumer tests
 examples/catalog  the documentation site (Astro): a page, live demos and API tables per component
-docs/             DESIGN.md, CONTRIBUTING.md, components/, MIGRATION-*.md
+scripts/          repository scripts: the public API snapshot, props compatibility, visual runs
+docs/             the documents below; generated/ is the agent docs the package ships
 ```
 
+- [AGENTS.md](AGENTS.md) — the entry point for coding agents working on this repository.
 - [docs/DESIGN.md](docs/DESIGN.md) — the rules and how each one is held.
-- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — scripts, adding a component or a token, releasing.
+- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — scripts, adding a component or a token, tests, the
+  docs site, releasing.
 - [docs/adr/](docs/adr/README.md) — architecture decisions, starting with how a component chooses
   its foundation.
+- [docs/architecture/](docs/architecture/baseline-0.6.md) — the 0.6 baseline and the 0.7 audit and
+  roadmap.
 - [docs/components/README.md](docs/components/README.md) — what each component is for.
 - [docs/MIGRATION-0.3.md](docs/MIGRATION-0.3.md) — moving from 0.2 to 0.3.
 - [docs/MIGRATION-0.5.md](docs/MIGRATION-0.5.md) — moving from 0.3/0.4 to 0.5, the next release after 0.2.1.
@@ -107,15 +113,9 @@ docs/             DESIGN.md, CONTRIBUTING.md, components/, MIGRATION-*.md
 
 ## Verification
 
-`pnpm verify` runs format, lint and typecheck, the behaviour, ARIA-pattern and docs tests, the
-build, the docs site, and a packed-consumer test that installs the tarball into a throwaway project
-and compiles it with a real Tailwind. `pnpm verify:full` adds the real-browser suite (focus,
-overlays, layout, and an axe audit of every demo in both themes) and the visual regression
-screenshots, which run in Docker. CI runs all of it on every pull request, in four parallel jobs,
-and the release workflow runs the same jobs before it publishes.
-
-## Release
-
-Bump `version` in `package.json`, commit, then tag `vX.Y.Z` and push the tag. CI verifies, then
-publishes to npm via trusted publishing (OIDC) with provenance — no tokens. The workflow refuses a
-tag that does not match `package.json`.
+`pnpm verify` is the fast gate: format, lint and typecheck, the unit tests, the build, the docs
+site, and a packed-consumer test that installs the tarball into a throwaway project.
+`pnpm verify:full` adds the real-browser suite and the visual regression, which runs in Docker, and
+is what CI runs on every pull request and before every release. What each suite holds is in
+[DESIGN, *Verification*](docs/DESIGN.md#verification); the scripts and how to release are in
+[CONTRIBUTING](docs/CONTRIBUTING.md#scripts).

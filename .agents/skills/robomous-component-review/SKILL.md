@@ -19,7 +19,9 @@ cite them, don't restate them.
   and foundation as extracted from the source.
 - Its page and demos in `examples/catalog/src/content/components/<slug>.mdx` and
   `examples/catalog/src/demos/<slug>/`.
-- For a change: the diff, plus the public API snapshot `docs/architecture/public-api-0.6.json`.
+- For a change: the diff, plus the 0.6 snapshots `docs/architecture/public-api-0.6.json` (exports)
+  and `docs/architecture/props-0.6.json` (props, variants, `data-slot`s), and
+  `node scripts/props-compat.ts --against v0.6.0` for the diff of the working tree.
 - Two sibling components with the same role (two overlays, two form controls), to judge
   consistency.
 

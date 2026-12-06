@@ -2,16 +2,17 @@
 
 ## Purpose and ownership
 
-`@robomous/ui-core` is fifty-four React components this repository owns outright, over behaviour from
-Radix UI and Base UI — plus cmdk under `Command` and vaul under `Drawer` — and the one stylesheet
-they resolve through. The package is **built on top of shadcn/ui**: a component starts as an item
-of the shadcn registry, installed through `components.json`, and from that moment it is ordinary
-source here — edited with a reason, a test and a review like any other file, never regenerated and
-never compared back to upstream. It is not an extension of shadcn. shadcn supplies the starting
-point and the utility and variant layer the stylesheet vendors; Radix, Base UI, cmdk and vaul
-supply focus management, keyboard interaction, dismissal, `aria-*` relationships and the `data-*`
-state attributes; Robomous owns the API, the styling, the semantic variants, the geometry and the
-public contract.
+`@robomous/ui-core` is fifty-five React components this repository owns outright, over behaviour from
+Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster` and
+UI SDK under `SortableList` — and the one stylesheet they resolve through. The package is **built on
+top of shadcn/ui**: a component starts as an item of the shadcn registry, installed through
+`components.json`, and from that moment it is ordinary source here — edited with a reason, a test
+and a review like any other file, never regenerated and never compared back to upstream. It is not
+an extension of shadcn. shadcn supplies the starting point and the utility and variant layer the
+stylesheet vendors; Radix, Base UI, cmdk and vaul supply focus management, keyboard interaction,
+dismissal, `aria-*` relationships and the `data-*` state attributes, and UI SDK the reordering
+behaviour no primitive has (ADR 0001 decides where it may be used); Robomous owns the API, the
+styling, the semantic variants, the geometry and the public contract.
 
 The package is product-agnostic. Shells, navigation, domain cards, model selectors, user menus,
 billing screens and the like stay in the product that needs them until the *same composition* is
@@ -19,19 +20,24 @@ shared by at least two products. A pattern that earns that gets its own package;
 reserved for it in advance.
 
 This document states the rules the package holds itself to and how each one is held. A component's
-anatomy and variants are read from `src/components/`, where they live; `docs/components/` indexes
-them.
+anatomy and variants are read from `src/components/`, where they live;
+[`docs/components/README.md`](components/README.md) says what each is for, and
+[`docs/generated/`](generated/llms.txt) holds each one's contract for agents. The process (scripts,
+adding a component, tests, releasing) is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## The shape of the package
 
 ```text
 src/components/*.tsx   the components, one file each, exported by name from src/index.ts
-src/hooks/*.tsx        the hooks the components are built on (useIsMobile)
+src/behaviors/*.ts     interaction logic beyond a primitive, without classes (ADR 0001, section 4)
+src/hooks/*            the hooks the components are built on (useIsMobile, useKeyboardScrollStop)
+src/lib/*              helpers shared by components (the clipboard, the filter-params URL helpers)
 src/icons.ts           lucide-react re-exported whole, the ./icons subpath
 src/theme/styles.css   the one visual contract: tokens, the trimmed Tailwind palette, base layer
 src/theme/shadcn.css   shadcn's utility and variant layer, vendored byte for byte, never edited
 components.json        the shadcn CLI's configuration: style, stylesheet, aliases
-tests/                 behaviour tests (jsdom), token and shadcn-layer contracts, consumer test
+tests/                 unit (jsdom), browser (Playwright), visual, package (packed consumer):
+                       see Verification below
 examples/catalog/      the documentation site (Astro), importing the real package
 ```
 
@@ -133,21 +139,16 @@ The pairs it holds are each `-foreground` on its surface, status ink on its `-su
 `muted/40` and `muted/50` tints and a checked option's `primary/5`, and `destructive` on itself at
 `/10` (`/20` in dark) over each page surface.
 
-Two light-theme values were under the line and moved (#60). Dark was already over it and is
-untouched.
+Two light-theme values were moved to clear the line (#60;
+[MIGRATION-0.7](MIGRATION-0.7.md), section 2, records the change for consumers). Dark was already
+over it. `muted-foreground` is `neutral-600` (`#525252`), 7.03:1 on `#f3f3f3`, its worst pair.
+`destructive` is `red-700` (`#c10007`), 5.33:1 on its own `/10` tint.
 
-| Role (light) | Was | Is | Worst pair, was → is |
-| --- | --- | --- | --- |
-| `muted-foreground` | `neutral-500`, `#737373` | `neutral-600`, `#525252` | `#f3f3f3`: 4.26 → 7.03; `muted` 4.34 → 7.15 |
-| `destructive` | `oklch(0.5772 0.2486 39.1608)`, `#e60000` | `red-700`, `#c10007` | its `/10` tint: 4.03 → 5.33 |
-
-A step of the scale, not a mix of two: a `color-mix` between 500 and 600 would clear 4.5:1 too, but
-Tailwind's compile adds an `@supports` fallback for it to every consumer's `:root`, for a grey.
-`destructive` takes `red-700` as
-the status table below always said it did; it is the ink, the ring and the border, so one darker
-role fixes the Badge, the Button, the error text and the destructive menu item together. The
-destructive hover (`/20`) reads 4.38:1 on the page in light: a transient state, held under 4.5
-only there.
+Each is a step of the scale, not a mix of two: a `color-mix` between 500 and 600 would clear 4.5:1
+too, but Tailwind's compile adds an `@supports` fallback for it to every consumer's `:root`, for a
+grey. `destructive` is the ink, the ring and the border, so one darker role fixes the Badge, the
+Button, the error text and the destructive menu item together. The destructive hover (`/20`) reads
+4.38:1 on the page in light: a transient state, held under 4.5 only there.
 
 ### Where the brand is
 
@@ -237,14 +238,18 @@ reports itself with a toast or a Badge while its button stays `default`.
 
 `background` is the page; `card` holds content that sits in place; `popover` holds anything that
 floats and closes; `muted` recesses. Elevation is a ring plus a resting shadow, never a coloured
-border. A menu, select or combobox paints on `popover` and follows the page from light to dark;
-the tooltip is `bg-foreground text-background`, which flips by construction.
+border. A menu, select or combobox paints on `popover` and follows the page from light to dark
+(today their content forces the `dark` class instead; whether that stays is
+[#100](https://github.com/Robomous/ui-core/issues/100)); the tooltip is
+`bg-foreground text-background`, which flips by construction.
 
 The base layer applies `border-border` and `outline-ring/50` to every element — the outline's
 **colour only**. Focus geometry belongs to the component: each focusable one carries its own
 `focus-visible:ring-3 focus-visible:ring-ring/50`, and the stylesheet declares no `:focus-visible`
 rule, because one blanket declaration is how thirteen components' rings were once overridden at
-once. `tests/theme/tokens.test.ts` asserts that absence.
+once. `tests/theme/tokens.test.ts` asserts that absence. The catalog does not follow the recipe
+everywhere yet, and `--ring` does not reach 3:1 on the page in light: both are
+[#93](https://github.com/Robomous/ui-core/issues/93), and this rule stands until it decides.
 
 ## Typography
 
@@ -293,6 +298,7 @@ focus ring are about the here and now, and the state is the background they play
 `shadcn.css` is never edited. Anything of ours — `cn-rtl-flip`, which the registry's components
 name and shadcn defines nowhere — is declared in `styles.css` after the import.
 `tests/theme/shadcn.test.ts` holds the copy identical to the installed package.
+
 ## Motion
 
 An **enter** animation is free to play: the surface it introduces did not exist a frame ago. An
@@ -366,25 +372,22 @@ component still gets a keyboard pass and a screen-reader pass by a person.
 
 ## Adding a component
 
-**From the registry**, which is the usual road:
-
-```
-pnpm dlx shadcn@latest add <name>
-```
-
-The CLI reads `components.json`, writes `src/components/<name>.tsx` with `@/` imports, brings any
-hook the item depends on into `src/hooks/`, and may write into `src/theme/styles.css` if the item
-carries `cssVars`. Read the whole diff before anything else: the stylesheet is the token contract,
-and a variable the CLI adds there is a role to be declared properly in `:root`, `.dark` and
+**From the registry**, which is the usual road
+([CONTRIBUTING, *Adding or changing a component*](CONTRIBUTING.md#adding-or-changing-a-component)
+has the command and its prompt). The CLI may write into `src/theme/styles.css` if the item carries
+`cssVars`. Read the whole diff before anything else: the stylesheet is the token contract, and a
+variable the CLI adds there is a role to be declared properly in `:root`, `.dark` and
 `@theme inline` — or removed. An existing component is **never reinstalled**; the CLI's overwrite
 prompt is answered no.
 
 Then the component is adapted, whichever road it came by:
 
-1. **Behaviour comes from Radix or Base UI**, wrapped. Hand-rolling a floating surface from a
-   `<div>` will be wrong in ways that only show up on a keyboard or a screen reader. The full
-   order to choose a foundation in (reuse, compose, native, primitive, UI SDK, custom) and when
-   UI SDK is allowed are in [ADR 0001](adr/0001-ui-sdk-adoption.md).
+1. **Choose the foundation in the order of
+   [ADR 0001, section 1](adr/0001-ui-sdk-adoption.md#1-the-order-in-which-a-component-chooses-its-foundation)**:
+   reuse, compose, native HTML, an existing primitive (Radix, Base UI, cmdk, vaul), UI SDK, custom;
+   the first that fits. A primitive is wrapped, not copied: hand-rolling a floating surface from a
+   `<div>` will be wrong in ways that only show up on a keyboard or a screen reader. When UI SDK
+   is allowed is in the same ADR, section 2.
 2. **Spell colour only through the roles.** A component never names a palette step; a closed
    scale produces nothing, and a literal in a class fails lint. A registry item that names a Tailwind palette colour
    is rewritten to a role.
@@ -402,7 +405,8 @@ Then the component is adapted, whichever road it came by:
 9. **Give it a page in the docs site**: `examples/catalog/src/content/components/<name>.mdx` with
    a demo per state under `examples/catalog/src/demos/<name>/`, and a row in
    `docs/components/README.md`. The API table is generated from the source; the extractor test
-   fails until the page exists.
+   fails until the page exists. Then regenerate and commit `docs/generated/`
+   ([CONTRIBUTING, *The docs site*](CONTRIBUTING.md#the-docs-site)).
 
 If a caller wants something the component does not offer, the answer is a prop or a variant *in
 the component*, never a class string spread onto it from the call site.
@@ -418,21 +422,26 @@ justification written into this file.
 
 ## Verification
 
+Each rule above is held by the cheapest check that can see it. The scripts that run them are in
+[CONTRIBUTING, *Scripts*](CONTRIBUTING.md#scripts), and how to write a test for each suite is in
+[*Tests*](CONTRIBUTING.md#tests).
+
 | What | Where |
 | --- | --- |
-| No literal colour in a class | `eslint.config.js`, `pnpm lint` |
-| Both themes declare every role and nothing else, and `.dark` repoints rather than repeats; the palette keeps its eighteen scales and closes the rest; the grey roles resolve through `neutral`; the fonts and every radius step are declared; no `:focus-visible` rule | `tests/theme/tokens.test.ts` |
+| No literal colour in a class (an arbitrary value that hides one later in the string is a known gap, [#114](https://github.com/Robomous/ui-core/issues/114)); types | `eslint.config.js`, `tsc`: `pnpm lint` |
+| Both themes declare every role and nothing else, and `.dark` repoints rather than repeats; the palette keeps its eighteen scales and closes the rest; the grey roles resolve through `neutral`; every ink role reaches 4.5:1 on its surfaces; the fonts and every radius step are declared; no `:focus-visible` rule | `tests/theme/tokens.test.ts` |
 | The vendored shadcn layer is identical to the installed package, committed, imported, and a dev dependency only | `tests/theme/shadcn.test.ts` |
-| Button type, Dialog/Sheet/Drawer focus and dismissal, Field's explicit contract, menu and popover dismissal, Tabs, Select, Progress, Combobox, Command, RadioGroup and ToggleGroup selection, Checkbox and Switch state, Slider thumbs and their names, Accordion and Collapsible disclosure, Breadcrumb and Pagination landmarks, Toaster theme, Sidebar toggling and its mobile Sheet | `tests/components/*.test.tsx` |
-| The packed tarball installs, its stylesheet compiles under a real Tailwind with the components' utilities, shadcn's layer and no physical palette, its entry imports and renders (Sidebar included, through the rewritten alias), `dist/` carries no `@/` import, `shadcn` is not a runtime dependency, a Button-only bundle stays small, `./icons` re-exports lucide and one icon bundles as one | `tests/package/consumer.test.ts` |
+| What a screen would lose, per component, in jsdom: roles, names, focus, `aria-*`, the outcome of a key or a click, controlled and uncontrolled state, menu and popover dismissal, Dialog/Sheet/Drawer focus, Field's explicit contract, the Sidebar and its mobile Sheet | `tests/components/*.test.tsx` (`pnpm test`) |
 | Each composite checked against its WAI-ARIA APG pattern (roles, names, states, references, keys) with UI SDK's `checkPattern`; every known deviation listed with its reason or issue | `tests/components/patterns.test.tsx` |
-| The look of 31 representative states (variants, sizes, disabled, invalid, checked, open overlays, phone layouts) in light and dark, against reviewed baselines taken in one pinned container | `tests/visual/components.spec.ts` (`pnpm test:visual`) |
+| Nothing removed or narrowed since 0.6: every export (`public-api-0.6.json`), and every part's props, variants, defaults and `data-slot`s (`props-0.6.json`), unless the migration guide names it | `tests/docs/public-api.test.ts`, `tests/docs/props-compat.test.ts` |
+| The docs pipeline: every component has a page and an API, the manifest and `docs/generated/` are current, every Markdown link and heading anchor resolves, the component count in prose is right | `tests/docs/*.test.ts`, `pnpm docs:check` |
+| The packed tarball installs, its stylesheet compiles under a real Tailwind with the components' utilities, shadcn's layer and no physical palette, its entry imports and renders, `dist/` carries no `@/` import, `shadcn` is not a runtime dependency, UI SDK is an exact-pinned dependency that only `SortableList` pulls in, a Button-only bundle stays small, `./icons` re-exports lucide, the agent docs ship, the 0.6 exports are all there, and a Vite + React Router app builds and renders from it | `tests/package/consumer.test.ts` (`pnpm test:package`) |
+| In a real browser: focus moves in, is trapped, returns to the trigger; menus, Select, Combobox, Popover, Tooltip and HoverCard open by keyboard and pointer and stay inside the viewport; scroll regions are reachable by keyboard; compact controls are 24px targets; Table and ScrollArea scroll inside themselves at a phone width; the Sidebar becomes a Sheet below 768px; reduced motion collapses animations | `tests/browser/*.spec.ts` (`pnpm test:browser`) |
 | axe-core WCAG 2.2 A/AA over every demo in light and dark, and each overlay open; exceptions only per rule and element, each with its issue or its evidence of a false positive | `tests/browser/a11y.spec.ts` (`pnpm test:browser`) |
-| In a real browser: Dialog, Sheet and Drawer move focus in, trap it, close on Escape and outside click, and return focus; menus, Select, Combobox, Popover, Tooltip and HoverCard open by keyboard and pointer, stay inside the viewport and hand focus back; Table and ScrollArea scroll inside themselves at a phone width; the Sidebar becomes a Sheet below 768px; reduced motion collapses animations | `tests/browser/*.spec.ts` (`pnpm test:browser`) |
+| The look of representative states (variants, sizes, disabled, invalid, checked, open overlays, phone layouts) in light and dark, against reviewed baselines taken in one pinned container | `tests/visual/components.spec.ts` (`pnpm test:visual`) |
 | The harness itself | `tests/harness.test.tsx` |
 
-`pnpm verify` runs format, lint, typecheck, the behaviour, pattern and docs tests, the build, the
-docs site, and the packed-consumer test, in that order. `pnpm verify:full` adds the browser suite
-and the visual regression. CI runs all of them on every pull request, and the release workflow
-refuses to publish anything that has not passed them (`docs/CONTRIBUTING.md`, *Continuous
-integration*).
+`pnpm verify` is the fast gate and `pnpm verify:full` adds the browser suite and the visual
+regression. CI runs all of them on every pull request, and the release workflow refuses to publish
+anything that has not passed them ([CONTRIBUTING, *Continuous
+integration*](CONTRIBUTING.md#continuous-integration)).
