@@ -19,3 +19,23 @@ export async function focusIsWithin(page: Page, selector: string): Promise<boole
     selector,
   );
 }
+
+/**
+ * Resolves once the page has rendered the frame after the last interaction and every finite CSS
+ * transition and animation running on it has finished. Use it instead of a fixed wait before reading a
+ * computed style that a transition drives: it waits for the state, not for a guess at its length.
+ */
+export async function settled(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+    // An endless animation (a spinner) never finishes; a cancelled one rejects. Neither is pending.
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    );
+  });
+}

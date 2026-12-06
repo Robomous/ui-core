@@ -19,7 +19,7 @@ The repository is a pnpm workspace: the package at the root, and the documentati
 | `pnpm test:package` | Builds, packs, installs the tarball into a temporary consumer, compiles it with a real Tailwind, imports it under Node and bundles it. It also holds the packed package to the 0.6 baseline (every export still there, Button-only bundle size) and builds and renders a Vite + React Router app from the tarball. Slow; touches the registry. |
 | `pnpm test:visual` | Screenshot comparisons of representative components and states, light and dark, inside the pinned Playwright container (Docker required). Builds the site on the host first; `--no-build` skips that. |
 | `pnpm test:visual:update` | Rewrites the visual baselines from the current build, in the same container. Review the image diff before committing. |
-| `pnpm test:browser` | Playwright in Chromium against the docs site's fixture pages: focus, portals, positioning, overflow, responsive layout, reduced motion, and the axe audit of every demo. Builds the package and the site first, and reuses a server already on port 4329. |
+| `pnpm test:browser` | Playwright in Chromium against the docs site's fixture pages: focus, portals, positioning, overflow, responsive layout, reduced motion, and the axe audit of every demo. Builds the package and the site first, and reuses a server already on port 4329. `PW_ENGINES=webkit` (or `firefox`) runs the same specs in that engine instead; see [*Continuous integration*](#continuous-integration). |
 | `pnpm lint` | ESLint (including the colour-literal rule), then `pnpm typecheck`. |
 | `pnpm typecheck` | `tsc --noEmit` over `src` and `tests`. |
 | `pnpm format` / `pnpm format:check` | Prettier. Markdown is hand-formatted at 100 columns and excluded. |
@@ -268,16 +268,21 @@ that fixes it. Any other problem fails, and so does a known one that stops occur
 cannot go stale. The table at the top of the file is the status of every component. A behaviour
 test for a confirmed, unfixed bug is written as `it.fails` with the issue named beside it.
 
-**Browser tests** (`tests/browser/*.spec.ts`, `pnpm test:browser`) cover what jsdom cannot:
-focus moving into a surface and back to its trigger, focus traps, portals and their position in
-the viewport, overflow and scrolling, the Sidebar's switch to a Sheet below 768px, and
+**Browser tests** (`tests/browser/*.spec.ts`, `pnpm test:browser`) cover what jsdom cannot: focus
+moving into a surface and back to its trigger, focus traps, portals and their position in the
+viewport, overflow and scrolling, the Sidebar's switch to a Sheet below 768px, and
 `prefers-reduced-motion`. Each test opens one demo alone on a fixture page,
 `/test/<component>/<story>/` (`examples/catalog/src/pages/test/`), and `openDemo` in
-`tests/browser/fixture.ts` waits until React has hydrated it. Query by role and accessible name,
-use `data-slot` only where there is no role, and wait for a state (`toBeFocused`, `toBeVisible`),
-never for time. A test for a confirmed bug that is not fixed yet stays in the suite, marked
-`test.fail()` with the issue's URL, so it turns red the day the bug is fixed and the marker has to
-go. The first browser run needs `pnpm exec playwright install chromium`.
+`tests/browser/fixture.ts` waits until React has hydrated it. Query by role and accessible name, use
+`data-slot` only where there is no role, and wait for a state (`toBeFocused`, `toBeVisible`), never
+for time. `page.waitForTimeout` is an ESLint error in `tests/browser/`. What to use instead: a
+web-first `expect` or `expect.poll` on the state the wait was for; `settled(page)` from `fixture.ts`
+before reading a computed style a transition drives (it awaits the frame after the interaction and
+every finite animation's `finished`); `page.clock` when the page's own timer is the thing under test
+(a held button's repeat, a request faked with `setTimeout`), so the test decides how much page time
+passes instead of racing it. A test for a confirmed bug that is not fixed yet stays in the suite,
+marked `test.fail()` with the issue's URL, so it turns red the day the bug is fixed and the marker
+has to go. The first browser run needs `pnpm exec playwright install chromium`.
 
 **Visual regression** (`tests/visual/components.spec.ts`, `pnpm test:visual`) screenshots
 representative states (variants, sizes, disabled, invalid, checked, open overlays, SortableList
@@ -312,7 +317,7 @@ in `src/components/`. Both are fast and run in `pnpm test`.
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every pull request and every push to `main`, as four parallel
+`.github/workflows/ci.yml` runs on every pull request and every push to `main`, as parallel
 jobs, each failing on its own:
 
 | Job | Runs |
@@ -320,14 +325,34 @@ jobs, each failing on its own:
 | `checks` | `format:check`, `lint` (ESLint and typecheck), `test` (behaviour, ARIA-pattern and docs tests), `build`, `docs:check` (API tables, generated docs current, `astro check`, site build) |
 | `package` | `test:package`: pack, install into a fresh consumer, real Tailwind, Node import, bundle |
 | `browser (1/4)` … `(4/4)` | `test:browser` in Chromium, in four shards: focus, overlays, layout, reduced motion, and the axe audit of every demo in both themes. A failure uploads that shard's Playwright report and traces (`browser-report-<n>`) |
+| `browser (webkit)` | The browser specs in WebKit on Linux (`PW_ENGINES=webkit`), without the axe audit. A failure uploads `browser-webkit-report` |
 | `visual` | The screenshot comparisons, inside `mcr.microsoft.com/playwright:v1.65.2-noble`, the image the baselines come from. A failure uploads `expected`/`actual`/`diff` images (`visual-diff`) |
 
 Recommended branch protection for `main` (a maintainer sets it in the repository settings):
-require the `checks`, `package`, `browser (1/4)` to `browser (4/4)` and `visual` checks to pass, and require branches to be
+require the `checks`, `package`, `browser (1/4)` to `browser (4/4)`, `browser (webkit)` and `visual` checks to pass, and require branches to be
 up to date before merging.
 
-The browser suite runs in Chromium only. Firefox and WebKit are not part of the gate yet. Add them
-as further Playwright projects when a cross-engine bug makes them worth the time.
+**Engines.** Chromium is the gate and the default. The other two engines were run on the whole
+suite (#134), and what they said decides what CI does:
+
+| Engine | Where it runs | Result |
+| --- | --- | --- |
+| WebKit | Linux, `mcr.microsoft.com/playwright:v1.65.2-noble` | Every spec but the axe audit passes (146 of 146, and the four files it surfaced races in, repeated four times: 164 of 164). The run found two test races, fixed in the same change: a key pressed while a smooth scroll was still going, and a stepper test that advanced page time in one step. **In CI.** |
+| WebKit | macOS | 37 failures, nearly all `Tab` not landing on a button: macOS WebKit only tabs to buttons with the system keyboard-navigation setting on. Not a component bug, so macOS is not a place to run it. |
+| Firefox | macOS (Playwright `firefox-1572`) | Does not launch: `Could not find profile folder`, exit 1, on every test. |
+| Firefox | the same Linux image, amd64 under emulation on an Apple Silicon host | Launches. 6 `SortableList` specs end in `Page crashed`, which is the emulated Firefox, not the page. 2 `scroll-regions` specs differ for real: a `ScrollArea`'s `scrollTop` is `28.72` where the spec expects `29`, and a region of focusable items takes a different Tab stop. **Not in CI.** |
+
+Firefox is left out until it can be run natively on amd64 Linux, where the crash may not happen,
+and the two `scroll-regions` differences have an issue each (an engine difference in
+`ScrollArea`, or a spec too strict about sub-pixel scroll). `PW_ENGINES=firefox pnpm test:browser`
+runs it for anyone who wants to look. WebKit runs on every pull request and push to `main`, in one
+job with no shards. The axe audit stays in Chromium: it reads the DOM, not the engine, and visits
+about 700 pages.
+
+To reproduce a Linux run from macOS, serve the built site on an address the container can reach
+(`pnpm --filter @robomous/ui-core-docs preview --host 0.0.0.0 --port 4341`), then run the
+Playwright image with the repository mounted and a config whose `baseURL` is the host's address
+(`host.docker.internal` is refused by the preview server's host check: use its IP).
 
 ## Releasing
 

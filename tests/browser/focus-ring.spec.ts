@@ -15,7 +15,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { contrast, type Rgb } from "../theme/contrast";
-import { openDemo } from "./fixture";
+import { openDemo, settled } from "./fixture";
 
 const THEMES = ["light", "dark"] as const;
 type Theme = (typeof THEMES)[number];
@@ -279,7 +279,7 @@ test.describe("focus ring, where it must not show or must stand apart", () => {
     // The click selects the card, and the demo marks the selection with a 1px ring of its own;
     // the focus ring is 2px, so that is the one that must be absent.
     await page.locator('[data-slot="attachment-trigger"]').nth(1).click();
-    await page.waitForTimeout(100);
+    await settled(page);
     const rings = layers(await shadowOf(page, '[data-slot="attachment"]', 1)).filter(
       (layer) => layer.spread === 2,
     );
@@ -290,7 +290,7 @@ test.describe("focus ring, where it must not show or must stand apart", () => {
     await openInTheme(page, "slider/overview", "light");
     const thumb = '[data-slot="slider-thumb"]';
     await page.locator(thumb).first().hover();
-    await page.waitForTimeout(100);
+    await settled(page);
     const [hover] = layers(await shadowOf(page, thumb)).filter((layer) => layer.spread > 0);
     expect(hover, "hover draws a ring").toBeDefined();
     expect(
