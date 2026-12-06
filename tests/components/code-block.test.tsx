@@ -119,7 +119,8 @@ describe("CodeBlock language tabs", () => {
     );
     expect(screen.queryByRole("tablist")).toBeNull();
     expect(screen.queryByRole("tab")).toBeNull();
-    expect(screen.getByLabelText("a.txt source").textContent).toContain("plain");
+    // The code's name belongs to it only while it scrolls; "CodeBlock as a scroll region" holds it.
+    expect(container.querySelector("pre")?.textContent).toContain("plain");
     expect(container.textContent).toContain("plain");
 
     render(<CodeBlock variants={[]} code="other" filename="b.txt" />);
@@ -193,5 +194,267 @@ describe("CodeBlock language tabs", () => {
     expect(document.activeElement).toBe(pnpm);
     await user.keyboard("{End}");
     expect(document.activeElement).toBe(yarn);
+  });
+});
+
+/** Makes every element report `width` of scrollable length inside a box of 100. */
+function overflow(width: number) {
+  vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(100);
+  vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(100);
+  vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(100);
+  vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(width);
+}
+
+describe("CodeBlock as a scroll region", () => {
+  const pre = (container: HTMLElement) => container.querySelector("pre")!;
+
+  it("is plain text, with no name, role or tab stop, while the code fits", () => {
+    const { container } = render(<CodeBlock code="const a = 1;" filename="a.ts" />);
+    expect(pre(container).hasAttribute("aria-label")).toBe(false);
+    expect(pre(container).hasAttribute("role")).toBe(false);
+    expect(pre(container).hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("is a named region with a tab stop while it overflows", async () => {
+    overflow(500);
+    render(
+      <>
+        <button type="button">Before</button>
+        <CodeBlock code="const a = 1;" filename="a.ts" />
+      </>,
+    );
+    const region = screen.getByRole("region", { name: "a.ts source" });
+    expect(region.tagName).toBe("PRE");
+    expect(region.tabIndex).toBe(0);
+    await userEvent.tab(); // Before
+    await userEvent.tab(); // the copy button
+    await userEvent.tab();
+    expect(document.activeElement).toBe(region);
+  });
+
+  it("names an anonymous block that overflows 'Code'", () => {
+    overflow(500);
+    render(<CodeBlock code="const a = 1;" />);
+    expect(screen.getByRole("region", { name: "Code" })).toBeTruthy();
+  });
+
+  it("gives the select switcher's block the same region", () => {
+    overflow(500);
+    render(<CodeBlock variants={managers} />);
+    expect(screen.getByRole("region", { name: "Code" })).toBeTruthy();
+  });
+
+  it("takes no stop of its own when its line-number links already are tab stops", () => {
+    overflow(500);
+    const { container } = render(<CodeBlock code="a\nb" referenceable />);
+    expect(pre(container).hasAttribute("tabindex")).toBe(false);
+    expect(pre(container).hasAttribute("aria-label")).toBe(false);
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("keeps a tab panel focusable, and named by its tab, whether or not it overflows", () => {
+    const { rerender } = render(<CodeBlock switcher="tabs" variants={managers} />);
+    expect(screen.getByRole("tabpanel", { name: "pnpm" }).tabIndex).toBe(0);
+    overflow(500);
+    rerender(<CodeBlock switcher="tabs" variants={managers} referenceable />);
+    const panel = screen.getByRole("tabpanel", { name: "pnpm" });
+    expect(panel.tabIndex).toBe(0);
+    expect(panel.hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("never puts an aria-label on a pre without a role", () => {
+    for (const element of [
+      <CodeBlock key="1" code="a" />,
+      <CodeBlock key="2" code="a" filename="a.ts" referenceable />,
+      <CodeBlock key="3" variants={managers} />,
+      <CodeBlock key="4" variants={managers} switcher="tabs" />,
+    ]) {
+      for (const width of [100, 500]) {
+        vi.restoreAllMocks();
+        overflow(width);
+        const { container, unmount } = render(element);
+        const named = pre(container);
+        expect(
+          !named.hasAttribute("aria-label") || named.hasAttribute("role"),
+          `${width}: a named pre needs a role`,
+        ).toBe(true);
+        unmount();
+      }
+    }
+  });
+});
+
+describe("CodeBlock figcaption", () => {
+  const cases: Record<string, React.ReactElement> = {
+    "a filename": <CodeBlock code="a" filename="a.ts" />,
+    "the select switcher": <CodeBlock variants={managers} />,
+    "tabs without a header": <CodeBlock variants={managers} switcher="tabs" />,
+    "tabs with a filename": (
+      <CodeBlock
+        switcher="tabs"
+        variants={[
+          { label: "TypeScript", code: "a", filename: "a.ts" },
+          { label: "Python", code: "b", filename: "a.py" },
+        ]}
+      />
+    ),
+    "tabs with actions": (
+      <CodeBlock variants={managers} switcher="tabs" actions={<button type="button">Run</button>} />
+    ),
+    "no header": <CodeBlock code="a" />,
+  };
+
+  for (const [name, element] of Object.entries(cases)) {
+    it(`is the first or last child of the figure: ${name}`, () => {
+      const { container } = render(element);
+      const figure = container.querySelector("figure")!;
+      const captions = figure.querySelectorAll("figcaption");
+      expect(captions.length).toBeLessThanOrEqual(1);
+      for (const caption of captions) {
+        expect(caption.parentElement).toBe(figure);
+        expect(caption === figure.firstElementChild || caption === figure.lastElementChild).toBe(
+          true,
+        );
+      }
+    });
+  }
+
+  it("still draws the tab row above the filename row, and tabs to the copy button after it", async () => {
+    const user = userEvent.setup();
+    render(
+      <CodeBlock
+        switcher="tabs"
+        variants={[
+          { label: "TypeScript", code: "a", filename: "a.ts" },
+          { label: "Python", code: "b", filename: "a.py" },
+        ]}
+      />,
+    );
+    const tab = screen.getByRole("tab", { name: "TypeScript" });
+    const filename = screen.getByText("a.ts");
+    expect(tab.compareDocumentPosition(filename) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.tab();
+    expect(document.activeElement).toBe(tab);
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Copy code" }));
+  });
+});
+
+describe("CodeBlock copy announcement", () => {
+  const status = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>('figure > [aria-live="polite"]')!;
+
+  it("has an empty polite live region before anything is copied", () => {
+    const { container } = render(<CodeBlock code="a" filename="a.ts" />);
+    expect(status(container).textContent).toBe("");
+  });
+
+  it("announces Copied after a copy that worked", async () => {
+    stubClipboard();
+    const { container } = render(<CodeBlock code="a" filename="a.ts" />);
+    await userEvent.click(screen.getByRole("button", { name: "Copy code" }));
+    expect(await screen.findByText("Copied")).toBe(status(container));
+    expect(screen.queryByText("Copy failed")).toBeNull();
+  });
+
+  it("announces Copy failed, never Copied, when the write is rejected", async () => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: vi.fn(async () => Promise.reject(new DOMException("no", "NotAllowedError"))),
+      },
+      configurable: true,
+    });
+    const { container } = render(<CodeBlock code="a" filename="a.ts" />);
+    const button = screen.getByRole("button", { name: "Copy code" });
+    await userEvent.click(button);
+    expect(await screen.findByText("Copy failed")).toBe(status(container));
+    expect(screen.queryByText("Copied")).toBeNull();
+    expect(button.hasAttribute("data-copied")).toBe(false);
+  });
+
+  it("announces Copy failed when there is no clipboard", async () => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+    render(<CodeBlock code="a" />);
+    await userEvent.click(screen.getByRole("button", { name: "Copy code" }));
+    expect(await screen.findByText("Copy failed")).toBeTruthy();
+    expect(screen.queryByText("Copied")).toBeNull();
+  });
+
+  it("takes the announcements in another language", async () => {
+    stubClipboard();
+    render(<CodeBlock code="a" copiedLabel="Copiado" copyFailedLabel="No se pudo copiar" />);
+    await userEvent.click(screen.getByRole("button", { name: "Copy code" }));
+    expect(await screen.findByText("Copiado")).toBeTruthy();
+  });
+
+  it("announces a copy from the floating button of a block with no header", async () => {
+    stubClipboard();
+    render(<CodeBlock code="a" />);
+    await userEvent.click(screen.getByRole("button", { name: "Copy code" }));
+    expect(await screen.findByText("Copied")).toBeTruthy();
+  });
+});
+
+describe("CodeBlock highlighter", () => {
+  /** The coloured spans of a block, as `first class: text` pairs in reading order. */
+  function spans(container: HTMLElement) {
+    return Array.from(container.querySelectorAll("[data-line] .whitespace-pre > span")).map(
+      (span) => `${span.className.split(" ")[0]}: ${span.textContent}`,
+    );
+  }
+
+  it("colours comments, strings, numbers, keywords, calls and tags the way it always has", () => {
+    const { container } = render(
+      <CodeBlock
+        language="tsx"
+        code={"const n = 42; // note\nrun(\"a b\", `c`, 'd');\n<Panel.Item /> /* x */"}
+      />,
+    );
+    expect(spans(container)).toEqual([
+      "text-pink-700: const",
+      "text-sky-700: 42",
+      "text-muted-foreground: // note",
+      "text-violet-700: run",
+      'text-emerald-700: "a b"',
+      "text-emerald-700: `c`",
+      "text-emerald-700: 'd'",
+      "text-sky-700: <Panel.Item",
+      "text-muted-foreground: /* x */",
+    ]);
+  });
+
+  it("takes # as the comment in a hash language and // in the others", () => {
+    const hash = render(<CodeBlock language="py" code={"x = 1 # a\ny = 2 // b"} />);
+    expect(spans(hash.container)).toEqual([
+      "text-sky-700: 1",
+      "text-muted-foreground: # a",
+      "text-sky-700: 2",
+    ]);
+    const slash = render(<CodeBlock language="ts" code={"x = 1 # a\ny = 2 // b"} />);
+    expect(spans(slash.container)).toEqual([
+      "text-sky-700: 1",
+      "text-sky-700: 2",
+      "text-muted-foreground: // b",
+    ]);
+  });
+
+  it("does not build a pattern per line", () => {
+    const NativeRegExp = RegExp;
+    const patternsBuilt = (lines: number) => {
+      const construct = vi.spyOn(globalThis, "RegExp").mockImplementation(function (
+        pattern: string | RegExp,
+        flags?: string,
+      ) {
+        return new NativeRegExp(pattern, flags);
+      } as unknown as typeof RegExp);
+      const code = Array.from({ length: lines }, () => "const a = 1;").join("\n");
+      const { unmount } = render(<CodeBlock language="ts" code={code} />);
+      const count = construct.mock.calls.length;
+      unmount();
+      construct.mockRestore();
+      return count;
+    };
+    patternsBuilt(1); // anything built on first use is built here
+    expect(patternsBuilt(200)).toBe(patternsBuilt(2));
   });
 });
