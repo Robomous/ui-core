@@ -34,7 +34,7 @@
  * | Select | combobox | Radix moves DOM focus into the listbox (deviation of the primitive) |
  * | Command (inline) | combobox | no popup to close with Escape (always-open list) |
  * | CodeBlock (tabs switcher) | tabs | passes |
- * | DestructiveActionModal | alertdialog | focus not returned on close: #64 |
+ * | DestructiveActionModal | alertdialog | passes (focus returned to the opener, #64) |
  * | NumberStepper | spinbutton | no `checkPattern` pattern; keys asserted in number-stepper.test.tsx. Deviation of the primitive: a textbox with `aria-roledescription`, no `role="spinbutton"` or `aria-valuenow` |
  *
  * Not applicable: `menubar`, `toolbar`, `tree` (no such component), `listbox`
@@ -123,8 +123,6 @@ interface Case {
    */
   known?: { problem: RegExp; because: string }[];
 }
-
-const issue = (n: number) => `https://github.com/Robomous/ui-core/issues/${n}`;
 
 /** Radix's roving focus puts tabindex=0 on the group and forwards focus to the active item. */
 const RADIX_ROVING = {
@@ -313,12 +311,6 @@ const CASES: Case[] = [
     render: () => <ConfirmDelete />,
     open: () => userEvent.click(screen.getByRole("button", { name: "Delete dataset" })),
     root: () => screen.getByRole("alertdialog"),
-    known: [
-      {
-        problem: /after Escape, focus fell to the body/,
-        because: `with no DialogTrigger, Radix returns focus nowhere on close: ${issue(64)}`,
-      },
-    ],
   },
   {
     name: "DropdownMenu",

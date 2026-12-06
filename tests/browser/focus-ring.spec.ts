@@ -166,10 +166,7 @@ async function tabTo(page: Page, target: Target): Promise<Measured> {
   expect(await focused(target.focus), `${target.name}: Tab never reached ${target.focus}`).toBe(
     true,
   );
-  // Let the colour transition finish.
-  await page.waitForTimeout(100);
-
-  return page.evaluate((ringAt) => {
+  return page.evaluate(async (ringAt) => {
     const active = document.activeElement as HTMLElement;
     const painter =
       (ringAt && "inside" in ringAt
@@ -177,6 +174,10 @@ async function tabTo(page: Page, target: Target): Promise<Measured> {
         : ringAt && "closest" in ringAt
           ? active.closest<HTMLElement>(ringAt.closest)
           : active) ?? active;
+    // Read the ring once its transition has ended, however long a loaded machine takes; a fixed
+    // wait could catch it mid-transition, still translucent.
+    await Promise.allSettled(painter.getAnimations().map((animation) => animation.finished));
+    await new Promise(requestAnimationFrame);
 
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;

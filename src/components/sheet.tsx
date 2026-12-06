@@ -2,6 +2,7 @@ import * as React from "react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 
 import { cn } from "cn";
+import { useReturnFocus } from "../hooks/use-return-focus.js";
 import { Button } from "./button.js";
 import { XIcon } from "lucide-react";
 
@@ -42,11 +43,16 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
+  onFocusCapture,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
 }) {
+  // Focus goes back to whatever opened the sheet, trigger or not (#64).
+  const returnFocus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus, onFocusCapture);
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -58,6 +64,7 @@ function SheetContent({
           className,
         )}
         {...props}
+        {...returnFocus}
       >
         {children}
         {showCloseButton && (

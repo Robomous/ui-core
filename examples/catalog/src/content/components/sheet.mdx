@@ -138,13 +138,14 @@ export with Cancel and Export. Escape and a click on the overlay still dismiss i
 ## Accessibility
 
 It is a Radix Dialog underneath: `role="dialog"`, labelled by `SheetTitle` and described by
-`SheetDescription`, with focus trapped inside and returned to the trigger on close.
+`SheetDescription`, with focus trapped inside and returned on close to whatever opened it: the
+trigger, or the control that set `open` when there is no `SheetTrigger`.
 
 <Keyboard
   keys={[
     ["Enter / Space", "Opens the sheet from its trigger."],
     ["Tab", "Moves focus to the next control, wrapping at the end."],
     ["Shift+Tab", "Moves focus to the previous control."],
-    ["Escape", "Closes the sheet and returns focus to the trigger."],
+    ["Escape", "Closes the sheet and returns focus to whatever opened it."],
   ]}
 />
