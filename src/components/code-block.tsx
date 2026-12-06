@@ -4,6 +4,7 @@ import * as React from "react";
 import { FileCodeIcon } from "lucide-react";
 
 import { cn } from "cn";
+import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
 import { CopyIconSwap, useCopy } from "@/lib/clipboard";
 import { Button } from "./button.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select.js";
@@ -57,17 +58,12 @@ const HASH_COMMENTS = new Set([
 ]);
 
 /**
- * A small, line-at-a-time highlighter: comments, strings, numbers, keywords,
- * calls and JSX tags. It is deliberately not a parser — a string or comment
- * that spans lines colours its first line only — because a code sample should
- * not ship a grammar engine. A block that needs exact highlighting passes
- * `highlight={false}` and pre-rendered lines through `renderLine`.
+ * The highlighter's pattern, one per comment syntax, compiled once. `matchAll` works on a copy of
+ * the regex it is given, so sharing one global pattern between lines (and renders) is safe: its
+ * own `lastIndex` is never touched.
  */
-function tokenize(line: string, language?: string): Token[] {
-  const comment = HASH_COMMENTS.has(language ?? "")
-    ? String.raw`#.*`
-    : String.raw`\/\/.*|\/\*.*?\*\/`;
-  const pattern = new RegExp(
+function tokenPattern(comment: string) {
+  return new RegExp(
     [
       `(${comment})`,
       String.raw`("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\`(?:\\.|[^\`\\])*\`)`,
@@ -78,6 +74,20 @@ function tokenize(line: string, language?: string): Token[] {
     ].join("|"),
     "g",
   );
+}
+
+const HASH_PATTERN = tokenPattern(String.raw`#.*`);
+const SLASH_PATTERN = tokenPattern(String.raw`\/\/.*|\/\*.*?\*\/`);
+
+/**
+ * A small, line-at-a-time highlighter: comments, strings, numbers, keywords,
+ * calls and JSX tags. It is deliberately not a parser — a string or comment
+ * that spans lines colours its first line only — because a code sample should
+ * not ship a grammar engine. A block that needs exact highlighting passes
+ * `highlight={false}` and pre-rendered lines through `renderLine`.
+ */
+function tokenize(line: string, language?: string): Token[] {
+  const pattern = HASH_COMMENTS.has(language ?? "") ? HASH_PATTERN : SLASH_PATTERN;
   const tokens: Token[] = [];
   let last = 0;
   for (const match of line.matchAll(pattern)) {
@@ -122,6 +132,8 @@ function CodeBlock({
   highlight = true,
   renderLine,
   actions,
+  copiedLabel = "Copied",
+  copyFailedLabel = "Copy failed",
   id: idProp,
   ...props
 }: Omit<React.ComponentProps<"figure">, "children"> & {
@@ -145,6 +157,10 @@ function CodeBlock({
   renderLine?: (line: string, index: number) => React.ReactNode;
   /** Extra controls at the header's trailing edge, ahead of the copy button. */
   actions?: React.ReactNode;
+  /** What the polite live region announces after a successful copy. */
+  copiedLabel?: string;
+  /** What the polite live region announces when the copy failed (a rejected write, no clipboard). */
+  copyFailedLabel?: string;
 }) {
   const reactId = React.useId();
   const id = idProp ?? `code${reactId.replace(/[^\w-]/g, "")}`;
@@ -159,6 +175,8 @@ function CodeBlock({
   const name = variant?.filename ?? filename;
   const lines = source.split("\n");
   const copy = useCopy();
+  const preRef = React.useRef<HTMLPreElement>(null);
+  const needsStop = useKeyboardScrollStop(preRef);
 
   const isDiff = addedLines.length > 0 || removedLines.length > 0;
   const copyText = lines.filter((_, index) => !removedLines.includes(index + 1)).join("\n");
@@ -179,6 +197,53 @@ function CodeBlock({
   const header = name || (switchable && switcher === "select") || actions;
   const tabs = switchable && switcher === "tabs";
 
+  // The tab row, drawn above the header row. With a header it goes inside the figcaption, so
+  // the figcaption stays the first child of the figure (HTML allows it only first or last);
+  // without one it is the figure's own first child.
+  const tablist = tabs && (
+    <div
+      role="tablist"
+      aria-label="Language"
+      className="flex items-center gap-1 border-b p-1"
+      onKeyDown={(event) => {
+        // A shortcut that holds a modifier (Alt+ArrowLeft is "back") is not ours.
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        // One tab stop for the row; the arrows, Home and End move along it
+        // and select as they go, as a tablist does.
+        const last = variants.length - 1;
+        const next = {
+          ArrowRight: variantIndex === last ? 0 : variantIndex + 1,
+          ArrowLeft: variantIndex === 0 ? last : variantIndex - 1,
+          Home: 0,
+          End: last,
+        }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        setVariantIndex(next);
+        event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
+      }}
+    >
+      {variants.map((item, index) => (
+        <button
+          // Labels need not be unique, so the position is the identity.
+          key={index}
+          id={`${id}-tab-${index}`}
+          type="button"
+          role="tab"
+          aria-selected={index === variantIndex}
+          // One panel serves every tab and is labelled by the selected one,
+          // so only the selected tab controls it.
+          aria-controls={index === variantIndex ? `${id}-panel` : undefined}
+          tabIndex={index === variantIndex ? 0 : -1}
+          onClick={() => setVariantIndex(index)}
+          className="h-6 rounded-md px-2 font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:focus-ring aria-selected:bg-muted aria-selected:text-foreground"
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <figure
       id={id}
@@ -189,97 +254,68 @@ function CodeBlock({
       )}
       {...props}
     >
-      {tabs && (
-        <div
-          role="tablist"
-          aria-label="Language"
-          className="flex items-center gap-1 border-b p-1"
-          onKeyDown={(event) => {
-            // A shortcut that holds a modifier (Alt+ArrowLeft is "back") is not ours.
-            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-            // One tab stop for the row; the arrows, Home and End move along it
-            // and select as they go, as a tablist does.
-            const last = variants.length - 1;
-            const next = {
-              ArrowRight: variantIndex === last ? 0 : variantIndex + 1,
-              ArrowLeft: variantIndex === 0 ? last : variantIndex - 1,
-              Home: 0,
-              End: last,
-            }[event.key];
-            if (next === undefined) return;
-            event.preventDefault();
-            setVariantIndex(next);
-            event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
-          }}
-        >
-          {variants.map((item, index) => (
-            <button
-              // Labels need not be unique, so the position is the identity.
-              key={index}
-              id={`${id}-tab-${index}`}
-              type="button"
-              role="tab"
-              aria-selected={index === variantIndex}
-              // One panel serves every tab and is labelled by the selected one,
-              // so only the selected tab controls it.
-              aria-controls={index === variantIndex ? `${id}-panel` : undefined}
-              tabIndex={index === variantIndex ? 0 : -1}
-              onClick={() => setVariantIndex(index)}
-              className="h-6 rounded-md px-2 font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:focus-ring aria-selected:bg-muted aria-selected:text-foreground"
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {!header && tablist}
       {header ? (
-        <figcaption className="flex h-9 items-center gap-2 border-b pr-1 pl-3">
-          {name && (
-            <>
-              <FileCodeIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 truncate font-mono text-muted-foreground">{name}</span>
-            </>
-          )}
-          <span className="ml-auto flex items-center gap-1">
-            {actions}
-            {switchable && switcher === "select" && (
-              <Select
-                value={String(variantIndex)}
-                onValueChange={(value) => setVariantIndex(Number(value))}
-              >
-                <SelectTrigger
-                  size="sm"
-                  aria-label="Language"
-                  className="border-0 bg-transparent shadow-none hover:bg-muted dark:bg-transparent"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent align="end" position="popper">
-                  {variants.map((item, index) => (
-                    <SelectItem key={index} value={String(index)}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+        <figcaption className="flex flex-col">
+          {tablist}
+          <div className="flex h-9 items-center gap-2 border-b pr-1 pl-3">
+            {name && (
+              <>
+                <FileCodeIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 truncate font-mono text-muted-foreground">{name}</span>
+              </>
             )}
-            {copyButton}
-          </span>
+            <span className="ml-auto flex items-center gap-1">
+              {actions}
+              {switchable && switcher === "select" && (
+                <Select
+                  value={String(variantIndex)}
+                  onValueChange={(value) => setVariantIndex(Number(value))}
+                >
+                  <SelectTrigger
+                    size="sm"
+                    aria-label="Language"
+                    className="border-0 bg-transparent shadow-none hover:bg-muted dark:bg-transparent"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="end" position="popper">
+                    {variants.map((item, index) => (
+                      <SelectItem key={index} value={String(index)}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              {copyButton}
+            </span>
+          </div>
         </figcaption>
       ) : (
         <span className="absolute top-1.5 right-1.5 z-10">{copyButton}</span>
       )}
       <pre
-        tabIndex={0}
+        ref={preRef}
+        // A tab panel is always a tab stop (APG: focus it when nothing inside is focusable) and is
+        // named by its tab. Otherwise the code is a scroll region only while it overflows and holds
+        // nothing Tab already reaches (a referenceable block's line links): it takes a role, a name
+        // and a tab stop together, and while it fits it is plain text, since a name on a generic
+        // element is not allowed.
+        tabIndex={tabs || needsStop ? 0 : undefined}
         {...(tabs
           ? {
               id: `${id}-panel`,
               role: "tabpanel",
               "aria-labelledby": `${id}-tab-${variantIndex}`,
             }
-          : { "aria-label": name ? `${name} source` : "Code" })}
+          : needsStop
+            ? { role: "region", "aria-label": name ? `${name} source` : "Code" }
+            : {})}
+        // Stated inline so the overflow the hook reads does not depend on the stylesheet.
+        style={{ overflowX: "auto" }}
         className={cn(
-          "overflow-x-auto py-3 font-mono text-xs/5 outline-none supports-[animation-timeline:scroll()]:scroll-fade-x",
+          "py-3 font-mono text-xs/5 outline-none supports-[animation-timeline:scroll()]:scroll-fade-x",
           !header && "pr-12",
         )}
       >
@@ -361,6 +397,9 @@ function CodeBlock({
           })}
         </code>
       </pre>
+      <span aria-live="polite" className="sr-only">
+        {copy.copied ? copiedLabel : copy.failed ? copyFailedLabel : ""}
+      </span>
     </figure>
   );
 }

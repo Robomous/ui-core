@@ -139,16 +139,25 @@ for one extra verb that belongs to the code, like running a query.
 
 ## Accessibility
 
-The code sits in a focusable `<pre>` labelled `<filename> source` (or "Code"), so a keyboard user can
-scroll a long line into view with the arrow keys. The copy button is named "Copy code" and swaps
-to a check for a moment after copying. With `switcher="tabs"` the row is a `tablist`: one tab stop,
-the arrow keys select as they move (a key held with Alt, Ctrl, Cmd or Shift is left to the browser),
-and the code becomes the `tabpanel` labelled by, and controlled only by, the selected tab. The
-labels need not be unique, and an empty `variants` list renders no switcher.
+While a line is wider than the block, the `<pre>` is a scroll region: a `region` named
+`<filename> source` (or "Code") and a tab stop, so a keyboard user can scroll the line into view with
+the arrow keys. While the code fits it is plain text with no role, name or tab stop, and a block
+with `referenceable` never takes a stop of its own, because its line-number links already are tab
+stops. The copy button is named "Copy code" and swaps to a check for a moment after copying; a
+polite live region says "Copied", or "Copy failed" when the browser refused the write or has no
+clipboard. `copiedLabel` and `copyFailedLabel` change those words. With `switcher="tabs"` the row is
+a `tablist`: one tab stop, the arrow keys select as they move (a key held with Alt, Ctrl, Cmd or
+Shift is left to the browser), and the code becomes the `tabpanel` labelled by, and controlled only
+by, the selected tab; a tab panel is always a tab stop. The labels need not be unique, and an empty
+`variants` list renders no switcher. The header is a `figcaption`, the first child of the `figure`;
+with tabs, the tab row sits inside it, above the filename.
 
 <Keyboard
   keys={[
-    ["Tab", "Moves focus to the language switcher, the copy button and the code itself."],
+    [
+      "Tab",
+      "Moves focus to the language switcher, the copy button and the code itself, which takes a stop only while it scrolls.",
+    ],
     ["Arrow keys", "Scroll the focused code horizontally or vertically."],
     ["ArrowLeft / ArrowRight", "In the tabs switcher, selects the previous or next language."],
     ["Home / End", "In the tabs switcher, selects the first or last language."],

@@ -95,3 +95,59 @@ test.describe("CodeBlock line-number links", () => {
     expect(row!.height).toBe(20);
   });
 });
+
+test.describe("CodeBlock as a scroll region", () => {
+  test("the code is plain text while it fits and a named, focusable region once it overflows", async ({
+    page,
+  }) => {
+    await openDemo(page, "code-block/overview");
+    const pre = page.locator("pre");
+    expect(await pre.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false);
+    await expect(pre).not.toHaveAttribute("tabindex", /.*/);
+    await expect(pre).not.toHaveAttribute("role", /.*/);
+    await expect(pre).not.toHaveAttribute("aria-label", /.*/);
+
+    await page.setViewportSize({ width: 240, height: 800 });
+    const region = page.getByRole("region", { name: "finetune.py source" });
+    await expect(region).toHaveAttribute("tabindex", "0");
+    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+
+    for (let step = 0; step < 4; step += 1) {
+      await page.keyboard.press("Tab");
+      if (await region.evaluate((el) => el === document.activeElement)) break;
+    }
+    await expect(region).toBeFocused();
+    // The ring is drawn on the figure, which the fade's mask does not reach.
+    expect(await page.locator("figure").evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(
+      "none",
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+
+  test("a block whose line numbers are links takes no stop of its own, even when it overflows", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 240, height: 800 });
+    await openDemo(page, "code-block/referenced-lines");
+    const pre = page.locator("pre");
+    expect(await pre.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await expect(pre).not.toHaveAttribute("tabindex", /.*/);
+    await expect(pre).not.toHaveAttribute("aria-label", /.*/);
+  });
+});
+
+test.describe("CodeBlock copy announcement", () => {
+  test("a polite live region says Copied after the copy button is pressed", async ({
+    context,
+    page,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await openDemo(page, "code-block/overview");
+    const status = page.locator('figure > [aria-live="polite"]');
+    await expect(status).toHaveText("");
+    await page.getByRole("button", { name: "Copy code" }).click();
+    await expect(status).toHaveText("Copied");
+    await expect(status).toHaveText("", { timeout: 4000 });
+  });
+});

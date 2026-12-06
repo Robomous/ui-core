@@ -84,7 +84,13 @@ out with `autoFocus={false}`.
   so duplicate labels work; a `variants` list that shrinks selects the last entry, and an empty
   list draws no switcher. Line numbers use `text-muted-foreground`, not `/70`. In a `referenceable`
   block with line numbers, rows are 24px tall instead of 20px, so a block with many lines grows by
-  4px per line.
+  4px per line. The code is a named `region` and a tab stop only while it overflows (in 0.6 the
+  `<pre>` was always a tab stop, with an `aria-label` on a role-less element), so a page that
+  counted its tab stops loses one per block that fits; a tab panel stays a tab stop. A polite live
+  region announces "Copied" or "Copy failed" (new optional props `copiedLabel` and
+  `copyFailedLabel`). With `switcher="tabs"` and a header, the tab row moves inside the
+  `figcaption`, so the `figcaption` is the first child of the `figure`; a selector that assumed the
+  `tablist` is a direct child of the `figure` needs `figure [role="tablist"]`.
 - **`Snippet` and `CodeBlock` copy.** The copy button checks, and `Snippet` calls `onCopy` and
   announces "Copied", only when the clipboard accepted the write. In 0.6 a rejected write, or a
   browser with no `navigator.clipboard` (a page over plain HTTP), still checked the button, called

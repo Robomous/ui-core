@@ -1778,6 +1778,20 @@
                 "description": "Extra controls at the header's trailing edge, ahead of the copy button."
               },
               {
+                "name": "copiedLabel",
+                "type": "string",
+                "default": "\"Copied\"",
+                "required": false,
+                "description": "What the polite live region announces after a successful copy."
+              },
+              {
+                "name": "copyFailedLabel",
+                "type": "string",
+                "default": "\"Copy failed\"",
+                "required": false,
+                "description": "What the polite live region announces when the copy failed (a rejected write, no clipboard)."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",

@@ -194,6 +194,21 @@ const CASES: Case[] = [
     root: () => screen.getByRole("tablist").parentElement!,
   },
   {
+    // With a header the tablist sits inside the figcaption, so the figure is the root.
+    name: "CodeBlock (tabs switcher, with a header)",
+    pattern: "tabs",
+    render: () => (
+      <CodeBlock
+        switcher="tabs"
+        variants={[
+          { label: "TypeScript", language: "ts", code: "const a = 1;", filename: "a.ts" },
+          { label: "Python", language: "py", code: "a = 1", filename: "a.py" },
+        ]}
+      />
+    ),
+    root: () => screen.getByRole("tablist").closest("figure")!,
+  },
+  {
     name: "Accordion",
     pattern: "accordion",
     render: () => (
