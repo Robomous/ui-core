@@ -6,7 +6,7 @@ enforce them. Five things a consumer may have depended on are gone: the `./gates
 mirror `LIGHT_THEME` / `DARK_THEME` / `THEME` / `cssVar`. One thing is
 new and may break a screen that leaned on Tailwind's default palette: the colour namespace is
 closed. Each change is listed with the sites found in the two consumers at the time of writing —
-`Robomous/VisionSet` and `Robomous/robomous-cloud` — and the exact edit.
+`Robomous/VisionSet` and a second internal product — and the exact edit.
 
 ## 1. Status colour: `STATUS_INK`, `TONE_FILL`, `TONE_BORDER`, `StatusTone`
 
@@ -30,10 +30,9 @@ Sites:
 
 - VisionSet `frontend/ui-core/src/screens/batchState.ts` (`TONE_FILL`, `TONE_BORDER`,
   `StatusTone`), `screens/OverviewPanel.tsx` and `screens/IngestScreen.tsx` (`STATUS_INK.warning`).
-- robomous-cloud `web/src/platform/billing/Notice.tsx` (`TONE_BORDER[tone]`, `STATUS_INK[tone]`,
-  `STATUS_INK.info`), `web/src/platform/billing/Billing.tsx` (`STATUS_INK.success`),
-  `web/src/platform/storage/UsageBar.tsx` (`STATUS_INK.warning`),
-  `admin/src/platform/support/SupportBanner.tsx` (`TONE_BORDER.warning`, `STATUS_INK.warning`).
+- The second product: a billing notice (`TONE_BORDER[tone]`, `STATUS_INK[tone]`, `STATUS_INK.info`),
+  the billing page (`STATUS_INK.success`), a storage usage bar (`STATUS_INK.warning`) and a support
+  banner in its admin app (`TONE_BORDER.warning`, `STATUS_INK.warning`).
 
 For a lookup keyed on a tone, write the map out with whole class names, so Tailwind sees them:
 
@@ -53,8 +52,8 @@ Removed. The rules those scanners held are now held elsewhere or no longer need 
 | `foundationTokenNames`, `blockBody`, `declarations`, `rawDeclarations` | Keep locally if the extension-mirror test is still wanted; the parsers are thirty lines and live in `tests/theme/tokens.test.ts` here. The foundation names are the `ROLE_NAMES` list in that file. |
 
 Sites: VisionSet `tests/scripts/design_tokens.test.mjs`, `tests/scripts/design_system.test.mjs`,
-`frontend/ui-core/src/tokens.test.ts`; robomous-cloud `web/tests/gates.test.ts`,
-`admin/tests/gates.test.ts`.
+`frontend/ui-core/src/tokens.test.ts`; the second product's gates test, one in each of its web and
+admin apps.
 
 ## 3. The closed colour namespace
 
@@ -69,10 +68,10 @@ to nothing — silently. Grep for the default family names and rewrite each site
 | `text-gray-500` | `text-muted-foreground` |
 | `border-gray-200` | `border-border` (or just `border`) |
 
-Site found: robomous-cloud `web/src/platform/billing/CardBrand.tsx` (`bg-white text-neutral-800`
-on a card-network mark). If that mark must stay white regardless of theme, an inline style is the
-honest spelling: `style={{ background: "white" }}`. `transparent`, `current` and `inherit` are
-keywords, not palette entries, and keep working.
+Site found: the second product's card-network mark (`bg-white text-neutral-800`). If that mark must
+stay white regardless of theme, an inline style is the honest spelling:
+`style={{ background: "white" }}`. `transparent`, `current` and `inherit` are keywords, not palette
+entries, and keep working.
 
 ## 4. `bg-brand` and friends
 
@@ -84,9 +83,8 @@ Identity UI reads the variable:
 <div className="size-8 rounded-md" style={{ backgroundColor: "var(--brand)" }} />
 ```
 
-Sites: VisionSet `frontend/app/src/styleguide/Styleguide.tsx` (the swatch); robomous-cloud
-`web/src/styleguide/Styleguide.tsx` (the swatch). Wordmarks in both products arrive as images and
-need nothing.
+Sites: VisionSet `frontend/app/src/styleguide/Styleguide.tsx` (the swatch); the second product's
+styleguide page (the swatch). Wordmarks in both products arrive as images and need nothing.
 
 ## 5. `chart-1` … `chart-5`
 

@@ -1022,7 +1022,7 @@ test:gates and its CI step are gone."
 
 Estructura nueva, reemplazando las secciones *Source of Truth*, *shadcn Foundation* y *Primitive Governance*:
 
-1. **Purpose and Ownership** — el paquete es dueño de sus componentes; los consumidores son dueños de sus extensiones. El contrato de extensiones por consumidor **se conserva**: es lo que gobierna a VisionSet y a robomous-cloud.
+1. **Purpose and Ownership** — el paquete es dueño de sus componentes; los consumidores son dueños de sus extensiones. El contrato de extensiones por consumidor **se conserva**: es lo que gobierna a VisionSet y a un segundo producto interno.
 2. **The rules, and the gate that holds each** — las siete reglas supervivientes, cada una con su gate nombrado. Una regla que nada verifica es una preferencia.
 3. **Tokens** — un solo hogar, la hoja de estilos; `theme/tokens.ts` la espeja para quien no puede leer CSS.
 4. **Status vocabulary** — los cuatro nombres, y por qué viven solo en `Badge` y `statusTone`.
@@ -1120,33 +1120,33 @@ Esperado: `0.2.0`. CI publica por OIDC y rechaza una etiqueta que no coincida co
 
 ---
 
-## Task 12: PR en `Robomous/robomous-cloud`
+## Task 12: PR en el repositorio de un segundo producto interno
 
 Repositorio distinto. Clonar aparte; no trabajar dentro de este árbol.
 
 **Files:**
-- Modify: `web/package.json`, `web/src/platform/user-menu/UserMenu.tsx`, `web/tests/gates.test.ts`
-- Create: un ADR en `docs/src/content/docs/decisions/`
+- Modify: el código propio del producto (su `package.json`, su menú de usuario, su test de gates)
+- Create: un ADR en el repositorio del producto
 
 - [ ] **Step 1: Clonar y ramificar**
 
 ```bash
-gh repo clone Robomous/robomous-cloud
-cd robomous-cloud
+gh repo clone <segundo-producto-interno>
+cd <segundo-producto-interno>
 git checkout -b adopt-ui-core-0.2.0
 ```
 
 - [ ] **Step 2: Subir la dependencia**
 
-En `web/package.json`: `"@robomous/ui-core": "0.2.0"` (pin exacto; el repositorio ya lo fija así).
+En el `package.json` del producto: `"@robomous/ui-core": "0.2.0"` (pin exacto; el repositorio ya lo fija así).
 
 - [ ] **Step 3: Quitar `menuSurface`**
 
-En `web/src/platform/user-menu/UserMenu.tsx`, borrar `menuSurface` del import desde `@robomous/ui-core` y su uso en el `className` del `DropdownMenuContent`. El comportamiento es ahora el default. Si el `className` queda vacío, quitar la prop.
+En el menú de usuario del producto, borrar `menuSurface` del import desde `@robomous/ui-core` y su uso en el `className` del `DropdownMenuContent`. El comportamiento es ahora el default. Si el `className` queda vacío, quitar la prop.
 
 - [ ] **Step 4: Quitar los tres gates retirados**
 
-En `web/tests/gates.test.ts`, borrar del import `legacyVocabularyIn`, `menuSurfaceGapsIn` y `statusTokenUtilitiesIn`, y las aserciones que los usan. Los otros siete helpers siguen igual.
+En el test de gates del producto, borrar del import `legacyVocabularyIn`, `menuSurfaceGapsIn` y `statusTokenUtilitiesIn`, y las aserciones que los usan. Los otros siete helpers siguen igual.
 
 - [ ] **Step 5: Escribir el ADR**
 
@@ -1155,7 +1155,7 @@ Sucede a `adr-0021` (que publicó el sistema en npm) y a `adr-0030` (que fijó `
 - [ ] **Step 6: Verificar**
 
 ```bash
-cd web && pnpm install && pnpm lint && pnpm build && pnpm test
+pnpm install && pnpm lint && pnpm build && pnpm test
 ```
 
 - [ ] **Step 7: Abrir el PR — requiere confirmación del usuario**
@@ -1174,7 +1174,7 @@ gh pr create --title "Adopt @robomous/ui-core 0.2.0" --body "$(cat <<'EOF'
 - Adds an ADR succeeding adr-0021 and adr-0030.
 
 ## Test plan
-- [ ] `pnpm lint && pnpm build && pnpm test` in `web/`
+- [ ] `pnpm lint && pnpm build && pnpm test` in the product's web app
 - [ ] The user menu opens, sizes to its items, and a second menu opens on
       the first press after dismissing the first
 EOF

@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 19, Tailwind CSS 4.3 (CSS-first), radix-ui 1.6, @base-ui/react 1.7, vitest 4 (two projects: `unit` jsdom, `package` node), pnpm 11 workspace, Vite 8 for the catalog, GitHub Actions with npm OIDC trusted publishing.
 
-**Spec:** the task brief given in-session (sections 1–34). Consumer facts below were audited from `Robomous/VisionSet` (local checkout, `main`, still on `@robomous/ui-core ^0.1.0`) and `Robomous/robomous-cloud` (shallow clone, `web/` and `admin/` on `0.2.1`).
+**Spec:** the task brief given in-session (sections 1–34). Consumer facts below were audited from `Robomous/VisionSet` (local checkout, `main`, still on `@robomous/ui-core ^0.1.0`) and a second internal product (shallow clone, its web and admin apps on `0.2.1`).
 
 ## Global Constraints
 
@@ -21,15 +21,15 @@
 
 ## Consumer audit (drives the migration doc in Task 10)
 
-| API | VisionSet | robomous-cloud | Migration |
+| API | VisionSet | Second product | Migration |
 | --- | --- | --- | --- |
-| `@robomous/ui-core/gates` (`colouredClassesIn`, `brandUsagesIn`, `statusPaletteIn`, `competingStatusPaletteIn`, `foundationTokenNames`, `blockBody`, `declarations`, `rawDeclarations`) | `tests/scripts/design_tokens.test.mjs`, `tests/scripts/design_system.test.mjs`, `frontend/ui-core/src/tokens.test.ts` | `web/tests/gates.test.ts`, `admin/tests/gates.test.ts` | Delete the status-palette and brand scans (structural now). Replace `colouredClassesIn` with the ESLint `no-restricted-syntax` rule from this repo's `eslint.config.js`. Keep the ~30-line CSS parsers locally if the extension-mirror test is still wanted. |
-| `STATUS_INK`, `TONE_FILL`, `TONE_BORDER`, `StatusTone` | `screens/batchState.ts`, `screens/OverviewPanel.tsx`, `screens/IngestScreen.tsx` | `web/.../billing/Notice.tsx`, `billing/Billing.tsx`, `storage/UsageBar.tsx`, `admin/.../SupportBanner.tsx` | `STATUS_INK.x` → `"text-x"`, `TONE_FILL.x` → `"bg-x"`, `TONE_BORDER.x` → `"border-x"` for `success`/`warning`/`info`; `neutral`/`accent`/`destructive` map to `bg-muted-foreground`/`bg-primary`/`bg-destructive` etc. Define the `StatusTone` union locally. |
-| `bg-brand` utility | `frontend/app/src/styleguide/Styleguide.tsx` swatch | `web/src/styleguide/Styleguide.tsx` swatch | `style={{ backgroundColor: "var(--brand)" }}`. The wordmark already arrives as an image. |
+| `@robomous/ui-core/gates` (`colouredClassesIn`, `brandUsagesIn`, `statusPaletteIn`, `competingStatusPaletteIn`, `foundationTokenNames`, `blockBody`, `declarations`, `rawDeclarations`) | `tests/scripts/design_tokens.test.mjs`, `tests/scripts/design_system.test.mjs`, `frontend/ui-core/src/tokens.test.ts` | the product's own gates tests (web and admin) | Delete the status-palette and brand scans (structural now). Replace `colouredClassesIn` with the ESLint `no-restricted-syntax` rule from this repo's `eslint.config.js`. Keep the ~30-line CSS parsers locally if the extension-mirror test is still wanted. |
+| `STATUS_INK`, `TONE_FILL`, `TONE_BORDER`, `StatusTone` | `screens/batchState.ts`, `screens/OverviewPanel.tsx`, `screens/IngestScreen.tsx` | the product's own billing, storage and support-banner code | `STATUS_INK.x` → `"text-x"`, `TONE_FILL.x` → `"bg-x"`, `TONE_BORDER.x` → `"border-x"` for `success`/`warning`/`info`; `neutral`/`accent`/`destructive` map to `bg-muted-foreground`/`bg-primary`/`bg-destructive` etc. Define the `StatusTone` union locally. |
+| `bg-brand` utility | `frontend/app/src/styleguide/Styleguide.tsx` swatch | the product's own styleguide swatch | `style={{ backgroundColor: "var(--brand)" }}`. The wordmark already arrives as an image. |
 | `LIGHT_THEME`, `DARK_THEME`, `THEME`, `cssVar` | `Styleguide.tsx`, `demo/theme.ts` | none | Kept as a documented runtime mirror; `chart-*` keys removed. |
 | `sidebar-*` tokens | `AppShell.tsx` | `AppShell.tsx` | Kept (shared by two products). |
 | `chart-1…5` tokens | none | none | Removed. |
-| Physical palette utilities | none | `web/.../billing/CardBrand.tsx` (`bg-white text-neutral-800`) | `bg-background text-foreground` (or an inline style if the card mark must stay white on brand). |
+| Physical palette utilities | none | the product's own card mark (`bg-white text-neutral-800`) | `bg-background text-foreground` (or an inline style if the card mark must stay white on brand). |
 | `toast` re-export | via `export *` | none | Kept if the tree-shaking check passes (Task 7 decides). |
 
 ---

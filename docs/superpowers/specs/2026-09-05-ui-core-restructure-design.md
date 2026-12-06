@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-09-05
 **Estado:** aprobado para plan de implementación
-**Alcance:** ruptura coordinada con `Robomous/VisionSet` y `Robomous/robomous-cloud`
+**Alcance:** ruptura coordinada con `Robomous/VisionSet` y un segundo producto interno
 
 > Documento de trabajo, en español. La documentación pública del paquete
 > (`README.md`, `DESIGN.md`, comentarios de código) permanece en inglés.
@@ -333,7 +333,7 @@ qué no podemos tocar de upstream". El eje nuevo es el conjunto de reglas
 propias: un solo hogar para los tokens, ningún color dentro de un class string,
 la marca como identidad, una sola paleta de status, un solo set de iconos, y el
 contrato de extensiones por consumidor — que sigue vigente y sigue siendo el
-que gobierna a VisionSet y a robomous-cloud.
+que gobierna a VisionSet y a un segundo producto interno.
 
 Se documenta además el patrón que este cambio revela: **los cuatro helpers
 eran el mismo síntoma**, el costo de no poder editar el componente. Es la
@@ -384,14 +384,14 @@ con upstream o al preset por su código.
 
 Dos PR, uno por repositorio, contra `@robomous/ui-core@0.2.0`.
 
-### 6.1 `Robomous/robomous-cloud`
+### 6.1 Segundo producto interno
 
 Impacto pequeño.
 
-- `web/package.json` — bump `0.1.1` → `0.2.0` (pin exacto, se conserva).
-- `web/src/platform/user-menu/UserMenu.tsx` — quitar el import y el uso de
+- `package.json` del producto — bump `0.1.1` → `0.2.0` (pin exacto, se conserva).
+- El menú de usuario del producto — quitar el import y el uso de
   `menuSurface`; el comportamiento ahora es el default.
-- `web/tests/gates.test.ts` — quitar `legacyVocabularyIn`, `menuSurfaceGapsIn`
+- El test de gates del producto — quitar `legacyVocabularyIn`, `menuSurfaceGapsIn`
   y `statusTokenUtilitiesIn` del import y sus tres aserciones. Los otros siete
   helpers siguen igual.
 - Registrar un ADR que suceda a `adr-0021` y `adr-0030`: el sistema pasa a
