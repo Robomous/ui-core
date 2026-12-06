@@ -204,8 +204,8 @@ hairline, the title in the foreground, the description muted, and the status ink
 
 ### The Badge's status variants
 
-`success`, `warning` and `info` share one recipe: the status's surface role, its ink role, a
-focus ring at matching opacity, and a `/15` step of the ink for the anchor hover. `destructive`
+`success`, `warning` and `info` share one recipe: the status's surface role, its ink role, and
+a `/15` step of the ink for the anchor hover. Focus is the catalog's one ring, not the status's. `destructive`
 has no surface role: it wears the Button's destructive recipe — the role over `/10` of itself
 (`/20` in dark), with a `/20` hover (`/30` in dark) — as does every other destructive variant or
 state. `quiet` is `muted` — a state that exists without asking for attention. Geometry is
@@ -244,12 +244,36 @@ border. A menu, select or combobox paints on `popover` and follows the page from
 `bg-foreground text-background`, which flips by construction.
 
 The base layer applies `border-border` and `outline-ring/50` to every element — the outline's
-**colour only**. Focus geometry belongs to the component: each focusable one carries its own
-`focus-visible:ring-3 focus-visible:ring-ring/50`, and the stylesheet declares no `:focus-visible`
-rule, because one blanket declaration is how thirteen components' rings were once overridden at
-once. `tests/theme/tokens.test.ts` asserts that absence. The catalog does not follow the recipe
-everywhere yet, and `--ring` does not reach 3:1 on the page in light: both are
-[#93](https://github.com/Robomous/ui-core/issues/93), and this rule stands until it decides.
+**colour only**. Focus geometry belongs to the component, and the stylesheet declares no
+`:focus-visible` rule, because one blanket declaration is how thirteen components' rings were once
+overridden at once. `tests/theme/tokens.test.ts` asserts that absence.
+
+**One focus recipe, for the whole catalog: a 2px opaque ring of `--ring`.** It is the `focus-ring`
+utility, defined once in `styles.css` as `ring-2 ring-ring!`, and a focusable part writes
+`focus-visible:focus-ring`. Where focus lands on one element and the ring is drawn on another, the
+same utility rides the variant that carries it: `group-focus-visible/checkbox:focus-ring` (Checkbox,
+Switch, RadioGroup), `has-[:focus-visible]:focus-ring` (InputGroup, Field, Attachment, ScrollArea,
+Table, CodeBlock) and `focus-within:focus-ring` (Combobox chips). Never `ring-*` by hand, never an
+alpha: `ring-ring/50` reads 1.5:1 on the light page, and WCAG 1.4.11 asks 3:1 of a focus indicator.
+`--ring` is `neutral-500` in both themes, so the ring is the same grey the border takes on focus
+(`focus-visible:border-ring`, where a control has a border). A part that must not draw it (an
+`Input` inside an `InputGroup`, whose group draws it) writes `focus-visible:ring-0`. The colour is
+`!important`, so nothing recolours the ring while it is focused: a status variant does not (a
+destructive Button focuses with the same ring as any other), and an `aria-invalid` control swaps
+its destructive ring for this one on focus, keeping the destructive border, rather than showing no
+change at all.
+
+Measured on the role values in `styles.css` (`tests/theme/tokens.test.ts` holds each at 3:1):
+
+| Surface the part sits on | Light | Dark |
+| --- | --- | --- |
+| `background` | 4.73:1 | 4.18:1 |
+| `card`, `popover` | 4.73:1 | 3.79:1 |
+| `sidebar` | 4.53:1 | 3.79:1 |
+| `muted`, `secondary`, `accent` | 4.34:1 | 3.19:1 |
+
+`tests/browser/focus-ring.spec.ts` tabs to a representative set in a real browser, in both themes,
+and checks that the drawn ring is opaque, 2px and at least 3:1 against what is behind it.
 
 ## Typography
 

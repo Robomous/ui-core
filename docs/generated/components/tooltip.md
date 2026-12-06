@@ -442,7 +442,7 @@ export default function Disabled() {
             <TooltipTrigger asChild>
               <span
                 tabIndex={0}
-                className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+                className="inline-flex rounded-md outline-none focus-visible:focus-ring"
               >
                 <Button disabled size="sm">
                   <RocketIcon data-icon="inline-start" />

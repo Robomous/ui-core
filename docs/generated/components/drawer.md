@@ -536,7 +536,7 @@ export default function Picker() {
                           type="button"
                           onClick={() => setName(option.name)}
                           aria-current={option.name === name ? "true" : undefined}
-                          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=true]:bg-muted/60"
+                          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left outline-none hover:bg-muted focus-visible:focus-ring aria-[current=true]:bg-muted/60"
                         >
                           <img
                             src={option.frame}

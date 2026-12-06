@@ -108,7 +108,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     // a mask erases everything at its element's edges, border and ring included.
     <div
       data-slot="table-card"
-      className="relative w-full overflow-hidden rounded-xl border bg-card has-[>[data-slot=table-container]:focus-visible]:ring-[3px] has-[>[data-slot=table-container]:focus-visible]:ring-ring/50"
+      className="relative w-full overflow-hidden rounded-xl border bg-card has-[>[data-slot=table-container]:focus-visible]:focus-ring"
     >
       <div
         ref={containerRef}

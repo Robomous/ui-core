@@ -38,7 +38,7 @@ export default function DocsSidebar({ nav, current }: { nav: Nav; current: strin
           defaultOpen={index === (open === -1 ? 0 : open)}
           className="border-b px-3 py-2"
         >
-          <CollapsibleTrigger className="group/section flex h-9 w-full items-center justify-between rounded-md px-3 font-medium text-foreground transition-colors outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/30">
+          <CollapsibleTrigger className="group/section flex h-9 w-full items-center justify-between rounded-md px-3 font-medium text-foreground transition-colors outline-none hover:bg-muted/60 focus-visible:focus-ring">
             {section.label}
             <ChevronDownIcon
               aria-hidden="true"

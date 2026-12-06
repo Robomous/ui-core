@@ -28,10 +28,7 @@ export default function Timing() {
         {reviewers.map((reviewer) => (
           <HoverCard key={reviewer.name} openDelay={100} closeDelay={100}>
             <HoverCardTrigger asChild>
-              <button
-                type="button"
-                className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
+              <button type="button" className="rounded-full outline-none focus-visible:focus-ring">
                 {/* The initials are a picture of the name; the name itself is the
                     button's text, for a screen reader, so label and content agree. */}
                 <Avatar aria-hidden>

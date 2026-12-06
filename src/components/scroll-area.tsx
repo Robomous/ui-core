@@ -42,7 +42,7 @@ function ScrollArea({
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
       className={cn(
-        "relative transition-[color,box-shadow] has-[>[data-slot=scroll-area-viewport]:focus-visible]:ring-3 has-[>[data-slot=scroll-area-viewport]:focus-visible]:ring-ring/50",
+        "relative transition-[color,box-shadow] has-[>[data-slot=scroll-area-viewport]:focus-visible]:focus-ring",
         className,
       )}
       {...props}

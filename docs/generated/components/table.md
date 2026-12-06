@@ -701,7 +701,7 @@ export default function Sortable() {
         <button
           type="button"
           onClick={() => toggle(key)}
-          className="inline-flex items-center gap-1.5 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
+          className="inline-flex items-center gap-1.5 rounded-sm outline-none hover:text-foreground focus-visible:focus-ring"
         >
           {label}
           <Icon />

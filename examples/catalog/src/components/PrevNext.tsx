@@ -3,7 +3,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@robomous/ui-core/icons";
 import type { NavLink } from "@/lib/nav";
 
 const card =
-  "group/page-link flex flex-col gap-1 rounded-md border px-4 py-3 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none";
+  "group/page-link flex flex-col gap-1 rounded-md border px-4 py-3 transition-colors hover:bg-muted/40 focus-visible:focus-ring focus-visible:outline-none";
 
 /**
  * The page before and after this one, in reading order. Each is a whole card,

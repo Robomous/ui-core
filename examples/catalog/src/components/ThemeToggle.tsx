@@ -60,7 +60,7 @@ export default function ThemeToggle() {
           aria-checked={theme === value}
           aria-label={label}
           onClick={() => choose(value)}
-          className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30 aria-checked:bg-muted aria-checked:text-foreground"
+          className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:focus-ring aria-checked:bg-muted aria-checked:text-foreground"
         >
           <Icon className="size-3.5" />
         </button>

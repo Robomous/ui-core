@@ -642,7 +642,7 @@ export default function Trigger() {
       {FIRMWARE.map((file) => (
         <Attachment
           key={file.id}
-          className={cn("w-full", selected === file.id && "ring-2 ring-ring")}
+          className={cn("w-full", selected === file.id && "border-primary ring-1 ring-primary")}
         >
           <AttachmentTrigger
             aria-pressed={selected === file.id}

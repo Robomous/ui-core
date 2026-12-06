@@ -354,3 +354,35 @@ describe("contrast", () => {
     ).toBeCloseTo(4.34, 1);
   });
 });
+
+/**
+ * WCAG 1.4.11: 3:1 for the focus indicator. It is the opaque `--ring` (see the
+ * `focus-ring` utility), so its contrast is the ring role against whatever the
+ * focused part sits on. The surfaces are the ones a focusable part is placed
+ * on: the page, a card, a popover, a muted well, a secondary or accent fill and
+ * the sidebar.
+ */
+describe("focus ring", () => {
+  const MINIMUM = 3;
+  const SURFACES = ["background", "card", "popover", "muted", "secondary", "accent", "sidebar"];
+
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    describe(theme, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const ring = resolve(role.get("ring") ?? "");
+
+      it.each(SURFACES)("is at least 3:1 on %s", (surface) => {
+        const ratio = contrast(ring, resolve(role.get(surface) ?? ""));
+        expect(ratio).toBeGreaterThanOrEqual(MINIMUM);
+      });
+    });
+  }
+
+  it("is one opaque utility, declared once", () => {
+    const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(rules).toMatch(/@utility focus-ring\s*\{\s*@apply ring-2 ring-ring!;\s*\}/);
+  });
+});
