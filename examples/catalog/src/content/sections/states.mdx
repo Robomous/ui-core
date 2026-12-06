@@ -46,10 +46,11 @@ reach anything, because touch has no hover.
 ### Focus
 
 Each focusable component draws its own ring on `:focus-visible`: `focus-visible:border-ring`, then
-`focus-visible:ring-2 focus-visible:ring-ring/30`. The stylesheet has no `:focus-visible` rule of
-its own. The base layer gives every element only the outline's colour (`outline-ring/50`), so the
-shape of the ring belongs to the component. A single global rule once overrode thirteen
-components' rings at the same time; that is why there isn't one.
+`focus-visible:focus-ring`, one utility for a 2px ring of `--ring`, opaque, at least 3:1 against
+the surface in both themes. The stylesheet has no `:focus-visible` rule of its own. The base layer
+gives every element only the outline's colour (`outline-ring/50`), so the placement of the ring
+belongs to the component. A single global rule once overrode thirteen components' rings at the
+same time; that is why there isn't one.
 
 ## Disabled
 

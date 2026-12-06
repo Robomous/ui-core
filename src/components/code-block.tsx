@@ -184,7 +184,7 @@ function CodeBlock({
       id={id}
       data-slot="code-block"
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-lg border bg-background text-xs has-[>pre:focus-visible]:ring-2 has-[>pre:focus-visible]:ring-ring/30",
+        "relative flex flex-col overflow-hidden rounded-lg border bg-background text-xs has-[>pre:focus-visible]:focus-ring",
         className,
       )}
       {...props}
@@ -225,7 +225,7 @@ function CodeBlock({
               aria-controls={index === variantIndex ? `${id}-panel` : undefined}
               tabIndex={index === variantIndex ? 0 : -1}
               onClick={() => setVariantIndex(index)}
-              className="h-6 rounded-md px-2 font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30 aria-selected:bg-muted aria-selected:text-foreground"
+              className="h-6 rounded-md px-2 font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:focus-ring aria-selected:bg-muted aria-selected:text-foreground"
             >
               {item.label}
             </button>

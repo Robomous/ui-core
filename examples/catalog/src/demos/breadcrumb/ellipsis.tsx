@@ -27,7 +27,7 @@ export default function Ellipsis() {
               <DropdownMenu>
                 <DropdownMenuTrigger
                   aria-label="Show hidden pages"
-                  className="flex items-center rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="flex items-center rounded-sm outline-none hover:text-foreground focus-visible:focus-ring"
                 >
                   <BreadcrumbEllipsis />
                 </DropdownMenuTrigger>

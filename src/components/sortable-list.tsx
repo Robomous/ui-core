@@ -244,7 +244,7 @@ function SortableListItem({
       aria-describedby={handle ? undefined : instructionsId}
       className={cn(
         "relative flex min-h-9 items-center gap-2 rounded-md border bg-background px-3 py-1.5 text-sm text-foreground outline-none",
-        "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+        "focus-visible:border-ring focus-visible:focus-ring",
         "data-moving:border-ring data-moving:bg-muted",
         // While a pointer drags it, the item stays in the list as the slot it
         // would drop into, and its copy (data-drag-preview) follows the pointer.

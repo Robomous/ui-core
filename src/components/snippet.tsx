@@ -100,7 +100,7 @@ function Snippet({
         tabIndex={needsStop ? 0 : undefined}
         // Stated inline so the overflow the hook reads does not depend on the stylesheet.
         style={{ overflowX: "auto" }}
-        className="min-w-0 flex-1 rounded-sm py-1 supports-[animation-timeline:scroll()]:scroll-fade-x font-[inherit] whitespace-pre outline-none focus-visible:mask-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="min-w-0 flex-1 rounded-sm py-1 supports-[animation-timeline:scroll()]:scroll-fade-x font-[inherit] whitespace-pre outline-none focus-visible:mask-none focus-visible:focus-ring"
       >
         {lines.map((line, index) => (
           <div key={index}>

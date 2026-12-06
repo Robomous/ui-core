@@ -270,7 +270,7 @@ function FilterParamsBar({
                         type="button"
                         aria-label={`Why ${filter.label} is fixed`}
                         aria-describedby={`${noteId}-${filter.id}`}
-                        className="-mr-1 grid size-5 place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
+                        className="-mr-1 grid size-5 place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring"
                       >
                         <InfoIcon aria-hidden className="size-3.5" />
                       </button>
@@ -295,7 +295,7 @@ function FilterParamsBar({
                     keepFocusInBar(event.currentTarget);
                     setValue(filter, undefined);
                   }}
-                  className="-mr-1 grid size-5 place-items-center rounded-full text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
+                  className="-mr-1 grid size-5 place-items-center rounded-full text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:focus-ring"
                 >
                   <XIcon aria-hidden className="size-3" />
                 </button>
@@ -315,7 +315,7 @@ function FilterParamsBar({
               }}
               className={cn(
                 pill,
-                "border-dashed text-muted-foreground transition-colors duration-150 ease-out outline-none hover:border-solid hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30",
+                "border-dashed text-muted-foreground transition-colors duration-150 ease-out outline-none hover:border-solid hover:text-foreground focus-visible:focus-ring",
               )}
             >
               <span className="sr-only">Apply</span> {filter.label}{" "}

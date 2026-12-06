@@ -82,7 +82,7 @@ function NumberStepper({
     >
       <NumberFieldPrimitive.Group
         render={
-          <InputGroup className="has-[[data-slot=number-stepper-input]:focus-visible]:border-ring has-[[data-slot=number-stepper-input]:focus-visible]:ring-2 has-[[data-slot=number-stepper-input]:focus-visible]:ring-ring" />
+          <InputGroup className="has-[[data-slot=number-stepper-input]:focus-visible]:border-ring has-[[data-slot=number-stepper-input]:focus-visible]:focus-ring" />
         }
       >
         {children}
@@ -144,10 +144,7 @@ function NumberStepperDecrement({
       data-slot="number-stepper-decrement"
       aria-label={ariaLabel}
       render={<InputGroupButton size="icon-xs" />}
-      className={cn(
-        "ms-0.5 focus-visible:ring-ring aria-disabled:pointer-events-none aria-disabled:opacity-50",
-        className,
-      )}
+      className={cn("ms-0.5 aria-disabled:pointer-events-none aria-disabled:opacity-50", className)}
       {...props}
     >
       {children ?? <MinusIcon className="pointer-events-none" />}
@@ -174,7 +171,7 @@ function NumberStepperIncrement({
       aria-label={ariaLabel}
       render={<InputGroupButton size="icon-xs" />}
       className={cn(
-        "order-last me-0.5 focus-visible:ring-ring aria-disabled:pointer-events-none aria-disabled:opacity-50",
+        "order-last me-0.5 aria-disabled:pointer-events-none aria-disabled:opacity-50",
         className,
       )}
       {...props}
