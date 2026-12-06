@@ -3,9 +3,12 @@
 No export was removed or renamed, no prop type was narrowed, no prop became required and no
 default variant changed: 0.6 code still type-checks. Two things can need an edit. The package is
 consumed from client components only, which 0.6 never stated, and `className` on `Switch`,
-`Checkbox` and `RadioGroupItem` now lands on a different element. Section 1 lists what can need
-an edit; section 2 is what changes without one; section 3 is what is new; section 4 is how the
-claim above is checked.
+`Checkbox` and `RadioGroupItem` now lands on a different element. Several behaviours also moved
+in a way a test, a script or a screen reader can notice: the keys of a vertical `Tabs`, what a
+`Snippet` or `Table` scroller is called, the focus ring, how `DestructiveActionModal` blocks and
+where focus goes when a Dialog or Sheet closes. Section 1 lists what can need an edit; section 2
+is what changes without one; section 3 is what is new; section 4 is how the claim above is
+checked.
 
 ## 1. Check these
 
@@ -71,6 +74,65 @@ element, or to the content, as it does in a Dialog and a Sheet. In 0.6 it stayed
 behind the overlay. A drawer whose first field would raise an on-screen keyboard on a phone opts
 out with `autoFocus={false}`.
 
+### Dialog and Sheet return focus to whatever opened them
+
+Radix returns focus on close only to a `DialogTrigger`. A Dialog or Sheet opened from state (a
+button that sets `open`, a confirmation after a request, `DestructiveActionModal` without a
+`trigger`) left focus on `<body>` in 0.6, so a keyboard reader started again from the top of the
+page. `DialogContent` and `SheetContent` now remember the element that held focus when the
+content opened, trigger or not, and focus it again on close. A caller's own `onCloseAutoFocus`
+runs first, and `event.preventDefault()` in it keeps working: a site that moves focus itself on
+close needs no edit. If the opener left the page while the dialog was open, Radix's default runs.
+The outcome that can differ: a site that relied on focus landing on `<body>` (a skip to the next
+section, a script that read `document.activeElement`) now finds it on the opener.
+
+### Tabs: a vertical list uses Up and Down
+
+`Tabs` forwards `orientation` to Radix; 0.6 only drew it. A `Tabs orientation="vertical"` now
+announces `aria-orientation="vertical"` on the list and moves with ArrowUp and ArrowDown, not
+ArrowLeft and ArrowRight, as the WAI-ARIA tabs pattern asks. Home and End are unchanged. A site or
+a test that drove a vertical list with the horizontal arrows now uses the vertical ones. A
+horizontal list is unchanged.
+
+### One focus ring
+
+Every focusable part now draws the same indicator: the `focus-ring` utility, a 2px opaque band of
+`--ring`, which `styles.css` defines once as `ring-2 ring-ring!` (DESIGN, *Accessibility*). It
+replaces the earlier mix of `ring-2 ring-ring/30`, `ring-[3px] ring-ring/50` and `ring-1`, none of
+which reached the 3:1 that WCAG 1.4.11 asks of a focus indicator. What changes for an app:
+
+- **`--ring` and `--sidebar-ring` are neutral-500 in the light theme**, from neutral-400. The dark
+  theme already used neutral-500. An app that declares its own `--ring` after the import keeps it.
+- **The ring colour is `!important`.** A `className` such as `focus-visible:ring-primary` on a
+  part can no longer recolour the ring, and a status variant cannot dim it. To remove a ring on a
+  part you own, write `focus-visible:ring-0` under the same variant. `Button`'s destructive
+  variant and the `Badge` status variants lost their own faint `ring-destructive/20`-style rings
+  and focus with the common one. An `aria-invalid` control keeps its destructive border and swaps
+  its destructive ring for the common one while focused.
+- **`Toast`.** The card and its action, cancel and close buttons show the ring. Sonner's own
+  translucent shadow, 1.03:1 in dark, is gone.
+- **`Attachment`** draws the ring only while its trigger has keyboard focus
+  (`:focus-visible`), where 0.6 drew it on any focus within, a mouse click included.
+
+A site that copied the old `focus-visible:ring-2 focus-visible:ring-ring/30` recipe onto its own
+elements keeps working and keeps its fainter ring; write `focus-visible:focus-ring` to match.
+
+### DestructiveActionModal: `alertdialog`, `aria-disabled` while loading, a gate that reopens empty
+
+- **Role.** The content is `role="alertdialog"`, a confirmation that interrupts and wants an
+  answer. A test that queried `getByRole("dialog")` for it queries `"alertdialog"`. The typed
+  input, not the least destructive button, still takes focus on open, and an outside click still
+  dismisses it except while `loading`.
+- **`loading`.** The input is `readOnly` and the Cancel and confirm buttons are `aria-disabled`
+  rather than `disabled`, so focus never leaves the modal while the action runs. They ignore
+  clicks, Enter and Escape by hand. A test that asserted `toBeDisabled()` on the buttons while
+  loading asserts `aria-disabled="true"`, or `toHaveAttribute("readonly")` on the input.
+- **`error`.** When an error arrives, focus returns to the input, which `aria-describedby` points
+  at the alert. In 0.6 it stayed wherever it was, and a disabled input had already dropped it.
+- **The gate.** The typed phrase lives below the content, which unmounts when the modal closes, so
+  it reopens empty however it closed: Escape, Cancel, or the caller setting `open={false}`. In 0.6
+  a caller that closed it by setting `open` reopened it unlocked, with the old phrase still typed.
+
 ### Smaller edges
 
 - **`ScrollArea` and `AttachmentGroup` are keyboard-scrollable and nameable.** Both take
@@ -79,6 +141,18 @@ out with `autoFocus={false}`.
   role-less `div` and was ignored. While the container overflows and holds nothing Tab already
   reaches, it is a tab stop, so a page that counted its tab stops gains one per such container.
   `AttachmentGroup` gains a focus ring and no longer shows its edge fade while focused.
+- **`Snippet` and `Table` scrollers are keyboard-scrollable and named.** While the command, or a
+  table wider than its card, overflows and holds nothing Tab already reaches, the scroller is a tab
+  stop, so the arrow keys scroll it; a page that counted its tab stops gains one per such container.
+  `Snippet` puts `role="region"` and a name on its scrolling `<pre>` while it overflows: "Command",
+  or "Snippet" with `prompt={false}`, or the new `aria-label` or `aria-labelledby`. In 0.6 a
+  `aria-label` or `aria-labelledby` passed to a `Snippet` landed on its root `div`, which has no
+  role, and was ignored; both now name the scrolling text instead, not the container, and while
+  the text fits it is plain text and carries no name. `Table` names its scroller like the table
+  itself: by `aria-label`, `aria-labelledby`, the title of its `TableFrame` or its `TableCaption`
+  (which now has an `id` of its own). An unnamed table is focusable and announces nothing about
+  what it holds, so name every table that can overflow. `Table` now measures with the same hook
+  as `ScrollArea`, which also leaves it untabbable when a cell holds a link or a button.
 - **`CodeBlock`.** Only the selected language tab carries `aria-controls`; Alt, Ctrl, Cmd and Shift
   with an arrow, Home or End go to the browser instead of the tablist; tabs are keyed by position,
   so duplicate labels work; a `variants` list that shrinks selects the last entry, and an empty
@@ -164,12 +238,13 @@ out with `autoFocus={false}`.
   hydration, so a page that renders it with `renderToString` no longer risks a hydration mismatch.
   A client-only render is unchanged and shows the address's filters from its first render. No edit
   is needed, unless a test of yours reads the filters from server-rendered markup.
-- **Props:** `Drawer` `autoFocus`, and `aria-label` and `aria-labelledby` on `ScrollArea` and
-  `AttachmentGroup`.
+- **Props:** `Drawer` `autoFocus`; `aria-label` and `aria-labelledby` on `ScrollArea`,
+  `AttachmentGroup` and `Snippet`; `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and
+  `copyFailedLabel`; and `CodeBlock` `copiedLabel` and `copyFailedLabel`.
 - **Agent docs in the tarball.** `docs/generated/` ships: `llms.txt`, a Markdown reference per
   component and the component manifest, for the version installed. They also resolve as
   `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`; both are new
-  `exports` entries, and the tarball grows from about 125 KB to about 370 KB.
+  `exports` entries, and the tarball grows from 125,047 B to 444,065 B (179 files to 256).
 - **Dependencies.** `@ui-sdk/core` and `@ui-sdk/react` are runtime dependencies, pinned to the same
   exact version (`0.1.0-beta.24`; a beta, so a bump is a deliberate change here). Both are ESM-only,
   like this package. Only `SortableList` imports them: a bundle that imports `Button` carries no
@@ -181,21 +256,24 @@ out with `autoFocus={false}`.
 - **Exports.** `tests/docs/public-api.test.ts` compares `src/index.ts` with
   `docs/architecture/public-api-0.6.json`, and `pnpm test:package` compares the *packed* package
   with it: every 0.6 name still exported at runtime, and every name, as the same kind (value or
-  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 8 added
-  (`SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListAnnouncement`,
-  `SortableListChangeDetails`, `SortableListChangeReason`, `readFilterParams`,
+  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 12 added, 289
+  in all (`SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListAnnouncement`,
+  `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`,
+  `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement`, `readFilterParams`,
   `writeFilterParams`). `./icons` still re-exports all of lucide-react.
 - **Props.** `tests/docs/props-compat.test.ts` compares the props every part declares (name, type,
   required, default), each `cva` variant, what each part extends and the `data-slot`s it renders
   with `docs/architecture/props-0.6.json`, written from the `v0.6.0` tag. Any removed prop, narrowed
   type, newly required prop or removed variant value fails unless this file names it; a changed
   default or a dropped `data-slot` must be named too. Result: no part, prop, variant value or base
-  type removed; no type narrowed; none became required; no default changed. Added: the `Drawer` and
-  `aria-label` props above, the three `data-slot`s of section 1 and the three `SortableList` parts.
+  type removed; no type narrowed (one widened: `Snippet` `onCopy`, section 1); none became
+  required; no default changed. Added: the `Drawer`, `ScrollArea`, `AttachmentGroup` and `Snippet`
+  props above, the three `data-slot`s of section 1, the three `SortableList` parts and the four
+  `NumberStepper` parts: 21 additions in all.
   `node scripts/props-compat.ts --against v0.6.0` reproduces it, and also compares every prop a
   part inherits (260 components), with the same result.
 - **Package.** The packed consumer compiles `./styles.css` with Tailwind 4, finds no `@/` import in
   `dist/`, keeps `sideEffects` at `["**/*.css"]`, resolves UI SDK at its pin as ESM, and builds and
   renders a Vite + React Router Data Mode app that keeps a `FilterParamsBar` in `useSearchParams`.
-  The Button-only bundle is 52,721 B minified (17,659 B gzip) with esbuild 0.28.2, against 53,831 B
+  The Button-only bundle is 52,589 B minified (17,638 B gzip) with esbuild 0.28.2, against 53,831 B
   (17,609 B) in 0.6.
