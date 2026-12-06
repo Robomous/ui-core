@@ -23,7 +23,7 @@ For results that are actions to run, use Command. For choosing one value from a 
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `SearchInput` | `search-input` | A search field: the magnifier ahead, a clear button once there is something to clear, Escape to clear from the keyboard. `shortcut` binds ⌘K / Ctrl+K to focus it and shows the keys while the field is empty; `loading` swaps the magnifier for a spinner while results are on their way. |
+| `SearchInput` | `search-input` | A search field: the magnifier ahead, a clear button once there is something to clear, Escape to clear from the keyboard. `shortcut` binds ⌘K / Ctrl+K to focus it and shows the keys while the field is empty; `loading` swaps the magnifier for a spinner while results are on their way. `ref` is the `<input>`. With several `shortcut` fields mounted, the newest visible, enabled one owns ⌘K. A `readOnly` field has no clear button and Escape leaves its text alone. Escape on an empty field is not handled, so it reaches a containing dialog. |
 
 ## API
 
@@ -166,6 +166,13 @@ export default function Default() {
 The hint gives way to the clear button as soon as there is text. Bind it on the page's main search
 only.
 
+Only one field owns the key at a time: the most recently mounted enabled field that is visible. A
+disabled field, a hidden one and one without `shortcut` never take it. Only the owner calls
+`preventDefault`, so when no field is visible the browser keeps its own ⌘K. The rule exists for a
+field that opens over the page: a search in a dialog takes ⌘K while the dialog is open and hands it
+back to the page's field when it closes. A read-only field still takes the shortcut, since it can
+be focused and read.
+
 Demo `examples/catalog/src/demos/search-input/shortcut.tsx`:
 
 ```tsx
@@ -221,6 +228,89 @@ export default function Shortcut() {
         </KbdGroup>{" "}
         from anywhere on the page.
       </p>
+    </div>
+  );
+}
+```
+
+#### Inside a dialog
+
+Escape clears the text first. On an empty field it is left alone: the field neither prevents the
+event nor stops it, so the dialog closes. A Radix dialog listens for Escape before the field does,
+so to make the first Escape clear typed text and only the next one close the dialog, cancel the
+dialog's own Escape while the field has text, as `onEscapeKeyDown` does here. The field clears
+either way.
+
+Demo `examples/catalog/src/demos/search-input/in-dialog.tsx`:
+
+```tsx
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  SearchInput,
+} from "@robomous/ui-core";
+import { useState } from "react";
+
+const sites = ["Monterrey DC-2", "Guadalajara DC-1", "Laredo Cross-dock", "Tijuana Hub"];
+
+/** A search in the page and another in a dialog, both on ⌘K. While the dialog is open its field owns the key; Escape clears typed text first, then closes the dialog. */
+export default function InDialog() {
+  const [query, setQuery] = useState("");
+  const [site, setSite] = useState("");
+  const [open, setOpen] = useState(false);
+  const shown = sites.filter((name) => name.toLowerCase().includes(site.trim().toLowerCase()));
+
+  return (
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <SearchInput
+        shortcut
+        value={query}
+        onValueChange={setQuery}
+        aria-label="Search robots"
+        placeholder="Search robots…"
+      />
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline" className="self-start">
+            Choose a site
+          </Button>
+        </DialogTrigger>
+        <DialogContent
+          // Escape clears typed text first; only on an empty field does it close the dialog.
+          onEscapeKeyDown={(event) => {
+            if (event.target instanceof HTMLInputElement && event.target.value) {
+              event.preventDefault();
+            }
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Choose a site</DialogTitle>
+            <DialogDescription>Robots are assigned to one site at a time.</DialogDescription>
+          </DialogHeader>
+          <SearchInput
+            shortcut
+            value={site}
+            onValueChange={setSite}
+            aria-label="Search sites"
+            placeholder="Search sites…"
+          />
+          <ul className="flex flex-col divide-y rounded-lg border">
+            {shown.map((name) => (
+              <li key={name} className="px-3 py-2">
+                {name}
+              </li>
+            ))}
+            {shown.length === 0 && (
+              <li className="px-3 py-6 text-center text-muted-foreground">No sites match.</li>
+            )}
+          </ul>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -477,18 +567,24 @@ export default function Disabled() {
 }
 ```
 
+#### Read-only
+
+A `readOnly` field keeps its text and can be focused, selected and copied, but nothing can change
+it: there is no clear button, and Escape leaves the text alone and reaches whatever is around the
+field.
+
 ### Guidelines
 
 **Do**
 
 - Say what is searched in the placeholder: "Search robots…", not "Search…".
-- Name the field with `aria-label` when there is no visible label.
+- Name the field with `aria-label`, `aria-labelledby` or a `<label>`: the placeholder is a hint, not a name.
 - Bind `shortcut` on one field per page at most.
 - Use `Command` when the results are actions to run rather than a list to narrow.
 
 **Don't**
 
-- Don't bind `shortcut` on several fields; they would all fight for ⌘K.
+- Don't bind `shortcut` on several fields of the same page; only the newest visible one answers.
 - Don't fire a request on every keystroke without debouncing it.
 - Don't leave an empty result blank; say that nothing matched.
 - Don't add your own clear button; there is one already.
@@ -498,10 +594,15 @@ export default function Disabled() {
 An `<input type="search">` inside an `InputGroup`, so it is exposed as a search box. The icon
 addons are decorative, the clear button is labelled "Clear search", and `loading` sets `aria-busy`.
 
+The field adds no name of its own, and a placeholder is not one: pass `aria-label` or
+`aria-labelledby`, or point a `<label>` at it with `id`. `ref` is the `<input>`, so a consumer can
+focus it; the component keeps working with it. A read-only field has no clear button and a
+disabled one is out of the tab order.
+
 | Key | Action |
 | --- | --- |
 | Cmd+K / Ctrl+K | Focuses the field when `shortcut` is on. |
-| Escape | Clears the text and keeps focus in the field; does nothing when it is empty. |
+| Escape | Clears the text and keeps focus in the field. On an empty or read-only field it does nothing and is not prevented, so a containing dialog closes. |
 | Tab | Moves from the field to the clear button when it is shown. |
 
 ## Related
