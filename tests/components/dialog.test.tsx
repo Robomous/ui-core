@@ -4,6 +4,7 @@
  * control is a real button, and the title/description relationships are wired.
  */
 
+import * as React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -150,5 +151,75 @@ describe("Sheet", () => {
     await screen.findByRole("dialog");
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+/**
+ * A dialog opened from state has no DialogTrigger, and Radix returns focus only
+ * to a trigger. DialogContent and SheetContent remember the opener and hand
+ * focus back to it (#64).
+ */
+describe("focus returns to the opener without a trigger", () => {
+  function FromState({
+    kind,
+    onCloseAutoFocus,
+    unmountOpener = false,
+  }: {
+    kind: "dialog" | "sheet";
+    onCloseAutoFocus?: (event: Event) => void;
+    unmountOpener?: boolean;
+  }) {
+    const [open, setOpen] = React.useState(false);
+    const Root = kind === "dialog" ? Dialog : Sheet;
+    const Content = kind === "dialog" ? DialogContent : SheetContent;
+    const Title = kind === "dialog" ? DialogTitle : SheetTitle;
+    return (
+      <>
+        {!(unmountOpener && open) && (
+          <button type="button" onClick={() => setOpen(true)}>
+            Open details
+          </button>
+        )}
+        <Root open={open} onOpenChange={setOpen}>
+          <Content onCloseAutoFocus={onCloseAutoFocus}>
+            <Title>Details</Title>
+            <Input aria-label="Notes" autoFocus />
+          </Content>
+        </Root>
+      </>
+    );
+  }
+
+  for (const kind of ["dialog", "sheet"] as const) {
+    it(`${kind}: Escape hands focus back to the button that set open`, async () => {
+      const user = userEvent.setup();
+      render(<FromState kind={kind} />);
+      const opener = screen.getByRole("button", { name: "Open details" });
+      await user.click(opener);
+      await screen.findByRole("dialog");
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(document.activeElement).toBe(opener));
+    });
+  }
+
+  it("leaves focus alone when the caller's onCloseAutoFocus prevents it", async () => {
+    const user = userEvent.setup();
+    render(<FromState kind="dialog" onCloseAutoFocus={(event) => event.preventDefault()} />);
+    const opener = screen.getByRole("button", { name: "Open details" });
+    await user.click(opener);
+    await screen.findByRole("dialog");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).not.toBe(opener);
+  });
+
+  it("does nothing when the opener has left the page", async () => {
+    const user = userEvent.setup();
+    render(<FromState kind="dialog" unmountOpener />);
+    await user.click(screen.getByRole("button", { name: "Open details" }));
+    await screen.findByRole("dialog");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(document.body);
   });
 });

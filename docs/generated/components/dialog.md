@@ -893,15 +893,17 @@ export default function NoCloseButton() {
 ### Accessibility
 
 Radix gives the content `role="dialog"`, labels it from `DialogTitle` and describes it from
-`DialogDescription`. While it is open, focus is trapped inside, the page behind is inert and focus
-returns to the trigger on close.
+`DialogDescription`. While it is open, focus is trapped inside and the page behind is inert. On
+close, focus returns to whatever opened it: the trigger, or the control that set `open` when there
+is no `DialogTrigger`. A caller's `onCloseAutoFocus` that calls `preventDefault()` keeps that
+choice.
 
 | Key | Action |
 | --- | --- |
 | Enter / Space | Opens the dialog from its trigger. |
 | Tab | Moves focus to the next control, wrapping from the last back to the first. |
 | Shift+Tab | Moves focus to the previous control. |
-| Escape | Closes the dialog and returns focus to the trigger. |
+| Escape | Closes the dialog and returns focus to whatever opened it. |
 
 ## Related
 

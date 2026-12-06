@@ -269,9 +269,8 @@ describe("DestructiveActionModal", () => {
     expect(screen.getByRole("alert").textContent).toBe("Couldn't revoke the key. Try again.");
   });
 
-  // Fails today: Radix returns focus only to a DialogTrigger, and this modal never has
-  // one, so focus stays on <body>. Turn this back into `it` when #64 is fixed.
-  it.fails("hands focus back to the control that opened it, after Escape", async () => {
+  // The modal has no DialogTrigger; DialogContent hands focus back to the opener (#64).
+  it("hands focus back to the control that opened it, after Escape", async () => {
     const user = userEvent.setup();
     function Caller() {
       const [open, setOpen] = React.useState(false);
