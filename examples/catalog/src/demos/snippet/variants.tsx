@@ -16,7 +16,12 @@ export default function Variants() {
       {rows.map(({ variant, text }) => (
         <div key={variant} className="contents">
           <span className="font-mono text-xs text-muted-foreground">{variant}</span>
-          <Snippet className="w-full" variant={variant} text={text} />
+          <Snippet
+            className="w-full"
+            variant={variant}
+            text={text}
+            copyLabel={`Copy the ${variant} command`}
+          />
         </div>
       ))}
     </div>

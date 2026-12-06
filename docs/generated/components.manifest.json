@@ -8494,7 +8494,7 @@
             "name": "Snippet",
             "description": "A command the reader is meant to run, with its copy button. The `$` prompt is drawn by the component and never copied, so `text` is the bare command; an array is a short multi-line block, copied joined by newlines.",
             "extends": [
-              "Omit<React.ComponentProps<\"div\">, \"children\">"
+              "Omit<React.ComponentProps<\"div\">, \"children\" | \"onCopy\">"
             ],
             "props": [
               {
@@ -8551,7 +8551,35 @@
                 "type": "(text: string) => void",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Runs with the copied text once the clipboard accepted it, never when the write failed."
+              },
+              {
+                "name": "onCopyError",
+                "type": "(error: unknown) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs when the copy did not happen: the write was rejected, or the browser has no async clipboard (an insecure origin). The button stays unchecked and \"Copied\" is not announced."
+              },
+              {
+                "name": "copyLabel",
+                "type": "string",
+                "default": "\"Copy to clipboard\"",
+                "required": false,
+                "description": "The copy button's accessible name. Name it by what it copies when a page has several."
+              },
+              {
+                "name": "copiedLabel",
+                "type": "string",
+                "default": "\"Copied\"",
+                "required": false,
+                "description": "What the polite live region announces after a successful copy."
+              },
+              {
+                "name": "copyFailedLabel",
+                "type": "string",
+                "default": "\"Copy failed\"",
+                "required": false,
+                "description": "What the polite live region announces when the copy failed."
               },
               {
                 "name": "className",
@@ -8594,6 +8622,7 @@
           "examples/catalog/src/demos/snippet/callback.tsx",
           "examples/catalog/src/demos/snippet/controlled.tsx",
           "examples/catalog/src/demos/snippet/copy-text.tsx",
+          "examples/catalog/src/demos/snippet/labels-and-errors.tsx",
           "examples/catalog/src/demos/snippet/multi-line.tsx",
           "examples/catalog/src/demos/snippet/no-prompt.tsx",
           "examples/catalog/src/demos/snippet/overview.tsx",
