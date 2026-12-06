@@ -2,7 +2,7 @@
  * `@robomous/ui-core` — the Robomous design system, built on top of shadcn/ui.
  *
  * Fifty-five React components this package owns outright, over Radix, Base UI, cmdk,
- * vaul and UI SDK behaviour, and the one stylesheet they resolve through. A consumer
+ * vaul, sonner and UI SDK behaviour, and the one stylesheet they resolve through. A consumer
  * imports exactly:
  *
  * ```ts

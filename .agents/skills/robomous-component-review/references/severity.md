@@ -18,9 +18,11 @@ breaks for existing callers without a migration note.
 The component works, but a documented contract is broken for a whole class of use: a WAI-ARIA
 pattern, a DESIGN.md rule, controlled state, or integration with the environment it ships into.
 
-- Behaviour that a router-managed app cannot observe.
-  `useFilterParams` writes `window.history.replaceState` behind the router's back
-  (`src/components/filter-params.tsx`, baseline debt 3).
+- Behaviour that a router-managed app cannot observe and cannot replace: state kept in
+  `window.history` that the router never hears about, with no controlled pair to drive it from the
+  router's own state. `FilterParamsBar` has one (`values`, `onValuesChange`, with
+  `readFilterParams` and `writeFilterParams`), which is why `useFilterParams`, the no-router path,
+  is not a finding.
 - A controlled prop the component ignores, or a callback that fires twice per change.
 - An icon-only button with no accessible name.
 - `aria-controls` or `aria-labelledby` pointing at an id that does not exist.
@@ -31,11 +33,11 @@ pattern, a DESIGN.md rule, controlled state, or integration with the environment
 
 Something is wrong or fragile in a narrower case, or costs every consumer a little.
 
-- Two instances that fight over one global listener. Every `SearchInput` with `shortcut`
-  registers ⌘K (baseline debt 5).
-- A list keyed by a value that may repeat (CodeBlock's tabs keyed by `item.label`).
-- Hand-rolled interaction logic beside a component that already does it. CodeBlock's tablist
-  sits beside `Tabs` (baseline debt 4).
+- Two instances that fight over one global listener, with no rule for which owns it (what
+  `SearchInput`'s `shortcut` was before it got one).
+- A list keyed by a value that may repeat, such as a label.
+- Hand-rolled interaction logic beside a component that already does it, with no reason written
+  down.
 - A heavy dependency in a light import. `toast` keeps sonner in an esbuild Button-only bundle
   (baseline debt 1).
 - A missing test for a behaviour a screen would lose.

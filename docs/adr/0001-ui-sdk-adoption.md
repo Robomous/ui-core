@@ -20,8 +20,9 @@ UI Core owns 54 components whose behaviour comes from Radix UI (22 files wrap a 
 7 more use only `Slot`), Base UI (Combobox), cmdk (Command, FilterParamsBar), vaul (Drawer), sonner
 (Toast), and native HTML or composition for the rest. The inventory is in
 [`docs/architecture/baseline-0.6.md`](../architecture/baseline-0.6.md). `docs/DESIGN.md`, *Adding a
-component*, rule 1 says behaviour comes from Radix or Base UI. That rule has served every overlay,
-menu and form control the package ships. It has no answer for three gaps the baseline found:
+component*, rule 1 said behaviour comes from Radix or Base UI (it now points here). That rule
+served every overlay, menu and form control the package ships. It had no answer for three gaps the
+baseline found:
 
 - **No reorderable collection.** Nothing in the current stack reorders items by keyboard and
   pointer.

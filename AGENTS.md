@@ -1,9 +1,10 @@
 # Agent instructions: `@robomous/ui-core`
 
 The Robomous design system: React 19 components owned here, built on shadcn/ui over Radix UI,
-Base UI, cmdk, vaul and sonner, plus one stylesheet that is the visual contract. This file is the
-entry point for coding agents. It states each rule once, in a line, and links to the document that
-owns it. Read the linked section before acting on a rule you have not met before.
+Base UI, cmdk, vaul and sonner (and UI SDK, where ADR 0001 allows it), plus one stylesheet that is
+the visual contract. This file is the entry point for coding agents. It states each rule once, in
+a line, and links to the document that owns it. Read the linked section before acting on a rule
+you have not met before.
 
 ## Sources of truth
 
@@ -11,29 +12,38 @@ owns it. Read the linked section before acting on a rule you have not met before
 | --- | --- |
 | What the package is, install, usage, the icons subpath | [README.md](README.md) |
 | Design rules: tokens, palette, status, action hierarchy, focus, motion, a11y, state attributes | [docs/DESIGN.md](docs/DESIGN.md) |
-| Scripts, adding a component or token, the docs site, the shadcn layer, tests, releasing | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) |
+| Scripts, adding a component or token, experimental components, the docs site and generated docs, the shadcn layer, upgrading UI SDK, tests and visual baselines, CI, releasing | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) |
 | How a component chooses its foundation; when UI SDK is allowed | [ADR 0001](docs/adr/0001-ui-sdk-adoption.md) |
 | What each component is for and what it is built on | [docs/components/README.md](docs/components/README.md) |
 | Every component's contract, machine-readable (parts, props, variants, slots, state, category) | [docs/generated/components.manifest.json](docs/generated/components.manifest.json) |
 | One Markdown reference per component, indexed for agents | [docs/generated/llms.txt](docs/generated/llms.txt) |
 | The public surface | [src/index.ts](src/index.ts), named exports only, read top to bottom |
 | The visual contract | [src/theme/styles.css](src/theme/styles.css) |
-| The 0.6 baseline and public API snapshot | [docs/architecture/](docs/architecture/baseline-0.6.md) |
+| The 0.6 baseline, the export and props snapshots, the 0.7 audit and roadmap | [docs/architecture/](docs/architecture/baseline-0.6.md) |
+| Breaking changes and how to migrate | `docs/MIGRATION-<version>.md`, newest [0.7](docs/MIGRATION-0.7.md) |
+| Whether these instructions work: five reproducible agent scenarios | [docs/agents/evaluation.md](docs/agents/evaluation.md) |
 | Work in progress: the 0.7.0 milestone | [Epic #44](https://github.com/Robomous/ui-core/issues/44) |
 
 If two of these disagree, the code and its tests win; fix the document in the same change.
+`docs/superpowers/` and `docs/plans/` are historical records of past work. They are not
+instructions; do not follow them.
 
 ## Repository map
 
 ```text
 src/components/   one file per component, exported by name from src/index.ts
+src/behaviors/    interaction logic beyond a primitive, no classes (ADR 0001, section 4)
 src/hooks/        hooks the components use
+src/lib/          helpers the components share
 src/theme/        styles.css (the contract) and shadcn.css (vendored, never edited)
-tests/            components/ (jsdom behaviour), theme/ (token contracts), docs/, package/
+tests/            components/ (jsdom behaviour, ARIA patterns), theme/ (token contracts), docs/
+                  (docs pipeline, compatibility baselines, links), browser/ (Playwright, axe),
+                  visual/ (screenshots), package/ (the packed consumer)
 examples/catalog  the Astro docs site: a page, live demos and generated API tables per component
-scripts/          repository scripts (public API snapshot)
+scripts/          repository scripts (public API and props snapshots, visual runs, benchmarks)
 .agents/skills/   agent skills (Codex); .claude/skills/ links to them (Claude Code)
-docs/             DESIGN, CONTRIBUTING, components/, adr/, architecture/, MIGRATION-*.md
+docs/             DESIGN, CONTRIBUTING, components/, adr/, architecture/, agents/, generated/
+                  (the agent docs the package ships), MIGRATION-*.md
 ```
 
 ## Commands
@@ -51,10 +61,11 @@ Node 24 (`.nvmrc`), pnpm from `package.json#packageManager`. What each one does:
 | `pnpm docs:check` | After touching a component's API, a docs page or a demo |
 | `pnpm test:package` | After touching exports, dependencies or `styles.css`. Slow; uses the registry |
 | `pnpm test:browser` | After touching focus, overlays, menus, positioning, overflow, layout, motion, colour or a demo. Real Chromium, including the axe audit of every demo |
-| `pnpm test:visual` | After any visual change. Docker; compares 62 screenshots. A changed baseline needs `pnpm test:visual:update` and a reviewed image diff |
+| `pnpm test:visual` | After any visual change. Docker; compares the screenshots in `tests/visual/__screenshots__/`. A changed baseline needs `pnpm test:visual:update` and a reviewed image diff |
 | `pnpm verify` | The fast gate: format, lint, tests, build, docs site, packed consumer. Must pass before a PR is ready |
 | `pnpm verify:full` | `verify` plus the browser suite and the visual regression (Docker): everything CI runs |
-| `pnpm skills:sync` | After upgrading `@ui-sdk/core`: re-links the version-matched `ui-sdk` skill |
+| `pnpm skills:sync` | After upgrading `@ui-sdk/core`: re-links the version-matched `ui-sdk` skill. The whole procedure: [CONTRIBUTING, *Upgrading UI SDK*](docs/CONTRIBUTING.md#upgrading-ui-sdk) |
+| `pnpm docs:dev` | To look at a component in the docs site, in both themes |
 
 ## Building or changing a component
 
@@ -161,7 +172,12 @@ When you follow the `ui-sdk` skill here, these rules of this repository win over
 - Removing or renaming an export, or narrowing a prop type, is a breaking change.
 - A breaking change needs maintainer approval and a `docs/MIGRATION-<version>.md` naming every
   consumer site found and the edit each one needs.
-- `tests/docs/public-api.test.ts` fails if a 0.6 export disappears.
+- `tests/docs/public-api.test.ts` fails if a 0.6 export disappears, and
+  `tests/docs/props-compat.test.ts` if a 0.6 prop, variant value or `data-slot` is removed or
+  narrowed without the guide naming it.
+- A component marked experimental is the exception: it may change in a minor release. The marking
+  and the promise are in [CONTRIBUTING, *Experimental components*](docs/CONTRIBUTING.md#experimental-components).
+  Never mark one, or unmark it, without the maintainer.
 
 ## GitHub workflow
 

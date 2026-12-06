@@ -15,36 +15,46 @@ The repository is a pnpm workspace: the package at the root, and the documentati
 
 | Script | What it does |
 | --- | --- |
-| `pnpm test` | The behaviour tests and the token contract, under jsdom (vitest project `unit`). |
+| `pnpm test` | The unit suite under jsdom (vitest project `unit`): component behaviour, ARIA-pattern checks, the token and shadcn-layer contracts, and the docs tests (the API extractor, the manifest, the agent docs, the 0.6 compatibility baselines, the skills, the Markdown links). Fast. |
 | `pnpm test:package` | Builds, packs, installs the tarball into a temporary consumer, compiles it with a real Tailwind, imports it under Node and bundles it. It also holds the packed package to the 0.6 baseline (every export still there, Button-only bundle size) and builds and renders a Vite + React Router app from the tarball. Slow; touches the registry. |
 | `pnpm test:visual` | Screenshot comparisons of representative components and states, light and dark, inside the pinned Playwright container (Docker required). Builds the site on the host first; `--no-build` skips that. |
 | `pnpm test:visual:update` | Rewrites the visual baselines from the current build, in the same container. Review the image diff before committing. |
-| `pnpm test:browser` | Playwright in Chromium against the docs site's fixture pages: focus, portals, positioning, overflow, responsive layout and reduced motion. Builds the package and the site first, and reuses a server already on port 4329. |
-| `pnpm lint` | ESLint (including the colour-literal rule) and `tsc --noEmit` over `src` and `tests`. |
+| `pnpm test:browser` | Playwright in Chromium against the docs site's fixture pages: focus, portals, positioning, overflow, responsive layout, reduced motion, and the axe audit of every demo. Builds the package and the site first, and reuses a server already on port 4329. |
+| `pnpm lint` | ESLint (including the colour-literal rule), then `pnpm typecheck`. |
+| `pnpm typecheck` | `tsc --noEmit` over `src` and `tests`. |
 | `pnpm format` / `pnpm format:check` | Prettier. Markdown is hand-formatted at 100 columns and excluded. |
 | `pnpm build` | Cleans `dist/`, compiles `src/` with declarations, and rewrites the `@/` alias to relative paths (`tsc-alias`). |
 | `pnpm docs:dev` | Stops any running dev server, drops Vite's dependency cache, builds the package and serves the docs site on <http://localhost:4321>. Named with the colon because plain `docs` is a pnpm built-in. |
 | `pnpm docs:check` | Generates the API tables, checks the committed manifest and agent docs are current, runs `astro check` and builds the docs site, as CI does. |
-| `pnpm docs:agents` | Regenerates `docs/generated/`: the component manifest, `llms.txt` and the per-component Markdown references. Commit the result. |
-| `pnpm skills:sync` | Links the `ui-sdk` agent skill shipped inside the installed `@ui-sdk/core` into `.agents/skills/` and `.claude/skills/`, and records its version in `skills-lock.json`. See *Agent skills*. |
-| `pnpm verify` | Everything above in CI order: format, lint, test, build, docs site, package test. |
+| `pnpm docs:agents` | Regenerates `docs/generated/`: the component manifest, `llms.txt` and the per-component Markdown references. Commit the result. See *The docs site*. |
+| `pnpm skills:sync` | Links the `ui-sdk` agent skill shipped inside the installed `@ui-sdk/core` into `.agents/skills/` and `.claude/skills/`, and records its version in `skills-lock.json`. See *Agent skills* and *Upgrading UI SDK*. |
+| `pnpm verify` | The fast gate, in CI order: format, lint, test, build, docs site, package test. |
 | `pnpm verify:full` | `verify`, then `test:browser` and `test:visual` (Docker). What CI and the release workflow run, as one local command. |
+
+The files in `scripts/` run under Node's type stripping (`node scripts/<name>.ts`):
+
+| Script | What it does |
+| --- | --- |
+| `scripts/public-api.ts` | Prints, or with `--out <file>` writes, the package's export surface. `docs/architecture/public-api-0.6.json` is its 0.6 output. See *Releasing*. |
+| `scripts/props-compat.ts` | The props, variants and `data-slot`s of every part, and their diff against a baseline or a git ref. See *Releasing*. |
+| `scripts/bench-sortable-list.ts`, `scripts/bench-combobox-command.ts` | Timings in Chromium of a large `SortableList`, and of Combobox and Command with a very large collection. `pnpm build` first. They produced the numbers in ADR 0001, are not part of any gate, and are compared on one machine. Rerun them for [section 6 of the ADR](adr/0001-ui-sdk-adoption.md#6-how-adoption-is-judged) when a change adds or upgrades UI SDK. |
+| `scripts/visual.ts` | The Docker run behind `pnpm test:visual`. See *Tests*. |
 
 ## Adding or changing a component
 
-A new component usually comes from the shadcn registry:
+Before writing anything, choose the foundation in the order of
+[ADR 0001, section 1](adr/0001-ui-sdk-adoption.md#1-the-order-in-which-a-component-chooses-its-foundation):
+a prop on an existing component, composition, native HTML, a primitive, UI SDK, custom. A new
+component that the registry has comes from it:
 
 ```
 pnpm dlx shadcn@latest add <name>
 ```
 
 `components.json` tells the CLI to write into `src/components/` and `src/hooks/` with `@/`
-imports, which the build resolves. Read the diff, then adapt: the checklist is in
-[DESIGN.md](DESIGN.md), *Adding a component*. In short: colour only through the roles, geometry in
-the component, `type="button"`, no exit animation on a surface whose trigger can be pressed again on
-the next frame, export by name from `src/index.ts`, a behaviour test in `tests/components/`, a
-page with demos in the docs site, a row in `docs/components/README.md`. Never reinstall an existing
-component.
+imports, which the build resolves. Read the diff, then adapt: the checklist is
+[DESIGN.md](DESIGN.md), *Adding a component*, and the `robomous-component-development` skill walks
+it step by step. Never reinstall an existing component.
 
 The CLI pulls in an item's registry dependencies, which for most of the newer components include
 `button`, `input`, `dialog` and `input-group` — all of them already here and edited. It asks about
@@ -57,20 +67,65 @@ yes n | pnpm dlx shadcn@latest add <names> --yes
 
 Then check that the files it offered to overwrite are unchanged before reading the diff.
 
-State styles are written in shadcn's variants — `data-open:`, `data-closed:`, `data-active:`,
-`data-disabled:`, `data-horizontal:`, `data-vertical:` — never in the attribute a behaviour library
-happens to emit (`data-[state=open]:`, `data-[orientation=vertical]:`). A `data-[…]` bracket is for
-the values the layer declares no variant for, and for attributes that are not states; see
-DESIGN.md, *State attributes*.
+A component changes in one of three ways, and each has its own bar. A prop or variant that only
+adds is a normal change. A removal, a rename or a narrowed type needs the maintainer's approval and
+a migration guide (*Releasing*). A component marked experimental may change in a minor release
+(*Experimental components*).
+
+## Experimental components
+
+A component is experimental when its API or behaviour is expected to change on evidence it does
+not have yet: it rests on a beta dependency, it has one consumer, or its design is an open
+question. The maintainer decides it in the component's issue, before the component is exported.
+Experimental is the exception, not a place to put unfinished work: the component still meets every
+rule in [DESIGN.md](DESIGN.md), the tests, the accessibility audit and the docs page of any other.
+
+**Marking.** All four, in the change that adds it:
+
+- The JSDoc on the component's root part opens with "Experimental." and carries an `@experimental`
+  tag. The extractor keeps a part's prose and not its tags, so the sentence reaches the API table
+  and the agent reference, and the tag shows in editors.
+- The page's `description` frontmatter begins "Experimental.". It is the manifest summary and the
+  line `llms.txt` shows beside the component. The page opens with
+  `<Callout title="Experimental" tone="warning">` saying what may change.
+- Its row in [`docs/components/README.md`](components/README.md) begins its note with
+  "Experimental.".
+- The release's migration guide lists it under *New*, as experimental.
+
+The docs site has no badge or `status` field, and the manifest has no stability field. Adding one
+is a change to the extractor, the schema and the page layout, and belongs to its own issue when the
+first experimental component makes it worth it.
+
+**What it promises.** Less than a stable component, and nothing across minors. It is exported by
+name from `src/index.ts` like any other, a patch release only fixes bugs in it, and a minor release
+may change or remove any part, prop, variant or `data-slot` of it. Such a change is named in that
+release's migration guide, but does not need the consumer-site search that
+[*Releasing*](#releasing) asks of a stable one; no compatibility baseline lists it. It never
+promises more than its dependencies do: while it stands on a beta, that beta stays an exact pin
+([ADR 0001, section 7](adr/0001-ui-sdk-adoption.md#7-versions)).
+
+**Graduating.** The maintainer decides, in the component's issue, and the same change:
+
+- finds no open issue about its API, accessibility or keyboard behaviour;
+- has the pattern check, the browser tests and the demos in the axe audit and the visual regression
+  that a stable component of its kind has;
+- has been through a release with at least two screens using it and no change to its API, unless
+  the maintainer waives that in the issue;
+- removes the four marks above and moves its note in the migration guide from experimental to
+  stable.
+
+From the next release's baseline it is held like any stable component: nothing is removed or
+narrowed without a migration guide.
 
 ## The docs site
 
 `examples/catalog` is an Astro app that imports the package through the workspace link, so
 `pnpm build` runs first. A component page is `src/content/components/<name>.mdx`; its demos are
 `src/demos/<name>/<story>.tsx`, one story per file, and the file is the code sample the page shows.
-The API tables are generated into `src/generated/api/` (gitignored) by `scripts/extract-api.ts`
-from the component sources: `astro dev` and `pnpm docs:check` run it, and
-`tests/docs/api-extractor.test.ts` holds its shape and fails once a component has no page.
+The API tables are generated into `examples/catalog/src/generated/api/` (gitignored) by
+`examples/catalog/scripts/extract-api.ts` from the component sources: `astro dev` and
+`pnpm docs:check` run it, and `tests/docs/api-extractor.test.ts` holds its shape and fails once a
+component has no page.
 Beside the tables, each JSON also records what agents read: each part's JSDoc, its `cva` variants
 as lists, the `data-slot` values it renders, its controlled/uncontrolled props and whether it takes
 `asChild`, plus the file's behaviour libraries (`foundation`), the Robomous components it composes
@@ -81,21 +136,25 @@ part. The output is deterministic: the same source gives the same bytes.
 for agents. Each entry has an `extracted` half, from the extractor and the demo files, and an
 `authored` half: the page's frontmatter (`title`, `description` as the summary, `related`,
 `builtOn`, and `whenToUse` / `whenNotToUse` once someone writes them) plus the sidebar group in
-`examples/catalog/src/lib/groups.ts` as the category. `scripts/build-manifest.ts` writes it, and
-the file is committed. After changing a component, its page's frontmatter or the groups, run
-`pnpm --filter @robomous/ui-core-docs manifest` and commit the result. `pnpm docs:check` and
-`tests/docs/manifest.test.ts` fail while it is stale. Its shape is
+`examples/catalog/src/lib/groups.ts` as the category.
+`examples/catalog/scripts/build-manifest.ts` writes it, and the file is committed. `pnpm docs:check`
+and `tests/docs/manifest.test.ts` fail while it is stale. Its shape is
 `docs/generated/components.manifest.schema.json`.
 
 `docs/generated/llms.txt` and `docs/generated/components/<slug>.md` are the agent-readable docs
-(<https://llmstxt.org>), written by `scripts/build-agent-docs.ts` from the manifest and the pages.
+(<https://llmstxt.org>), written by `examples/catalog/scripts/build-agent-docs.ts` from the manifest
+and the pages.
 Each reference has the summary, import line, anatomy, props, variants, state props and
 composition, followed by the page's prose turned into Markdown. A live demo becomes its file's
 source, `Callout` a quote, `Guidelines` a do/don't list, and `Keyboard` a table. Any other JSX
 outside a code fence fails the build, so a new documentation component needs a rule there first.
 The site serves the same files at `/llms.txt`, `/components/<slug>.md` and
-`/components.manifest.json`. `pnpm docs:agents` regenerates the manifest and these files in one
-go; commit them. `pnpm docs:check` and `tests/docs/agent-docs.test.ts` fail while they are stale.
+`/components.manifest.json`.
+
+**After changing a component's API or JSDoc, a docs page or its frontmatter, a demo or the sidebar
+groups, run `pnpm docs:agents` and commit `docs/generated/`.** It regenerates the manifest and
+these files in one go. `pnpm docs:check` and the tests in `tests/docs/` fail while they are stale,
+so run it before `pnpm test`. A release also runs it, because the files record the package version.
 
 `docs/generated/` also ships in the npm package (`package.json#files`), at the same path, so a
 consumer's agent reads the docs of the version it installed. The relative links in `llms.txt` work
@@ -133,9 +192,9 @@ hash in `skills-lock.json`. All three are committed. The links resolve once `pnp
 On Windows, clone with `core.symlinks=true`. The CLI sends anonymous usage telemetry unless
 `DO_NOT_TRACK=1` or `DISABLE_TELEMETRY=1` is set.
 
-- **Update.** Upgrading `@ui-sdk/core` (an exact pin, per ADR 0001) is followed by
-  `pnpm skills:sync` in the same change. `tests/docs/skills.test.ts` fails while the lock names
-  another version, or while either link points anywhere but the installed package.
+- **Update.** Upgrading `@ui-sdk/core` is followed by `pnpm skills:sync` in the same change
+  (*Upgrading UI SDK*). `tests/docs/skills.test.ts` fails while the lock names another version, or
+  while either link points anywhere but the installed package.
 - **Verify discovery.** Ask each agent, in this repository, which skills it has. Claude Code lists
   `ui-sdk`, and Codex names `.agents/skills/ui-sdk/SKILL.md`.
 - **Read it with AGENTS.md.** The skill is written for applications. Where it disagrees with this
@@ -151,6 +210,24 @@ AGENTS.md, a skill or the docs pipeline, and fold any new failure back into the 
 The official install, `npx skills add vercel-labs/ui --skill ui-sdk`, copies the skill from
 GitHub's `main` branch and pins a commit, which can be ahead of the installed package. It is not
 used here.
+
+## Upgrading UI SDK
+
+The policy (exact pins, core and react together, an upgrade as a change of its own) is
+[ADR 0001, section 7](adr/0001-ui-sdk-adoption.md#7-versions). The steps:
+
+1. Set `@ui-sdk/core` and `@ui-sdk/react` to the same exact version in `package.json`, with no
+   caret, and run `pnpm install`. Read the release notes of every version in between; UI SDK is a
+   beta.
+2. Run `pnpm skills:sync`, which re-links the version-matched `ui-sdk` skill and rewrites
+   `skills-lock.json`. Commit both.
+3. Run `pnpm verify:full`. `checkPattern` runs in `pnpm test`, the `SortableList` behaviour and
+   browser tests move with the version, and `pnpm test:package` checks that both packages are
+   dependencies with one exact pin and that a Button-only bundle still carries no UI SDK.
+4. Rerun `scripts/bench-sortable-list.ts` (*Scripts*) and report the bundle and the interaction
+   numbers against the ones in the ADR. Name any breaking change you met, and any UI SDK type that
+   now reaches an exported type, which must be none.
+5. Keep it one change. Do not upgrade `@ui-sdk/*` in a PR that does something else.
 
 ## Updating the shadcn layer
 
@@ -171,7 +248,7 @@ that file; a utility we need lives in `styles.css` after the import.
 A token is a role. Declare it in `:root` and `.dark` in `src/theme/styles.css`, expose it in
 `@theme inline` as `--color-<role>: var(--<role>)`, add it to `ROLE_NAMES` in
 `tests/theme/tokens.test.ts`, and give it a swatch in
-`examples/catalog/src/components/Swatches.astro`. If it is not a role — if the name describes a
+`examples/catalog/src/components/ColorRoles.astro`. If it is not a role — if the name describes a
 pigment rather than a purpose — it does not belong here.
 
 ## Tests
@@ -180,7 +257,6 @@ Assert what a screen would lose: roles, focus, `aria-*`, what a click or a keypr
 pin class strings unless the class *is* the documented contract (a menu's `min-w-32` floor is one;
 a shade is not). `tests/setup.ts` holds exactly the harness pieces a current test needs, each with
 the test that needs it named.
-
 
 **Pattern checks** (`tests/components/patterns.test.tsx`) run UI SDK's `checkPattern` against each
 composite's WAI-ARIA APG pattern in jsdom: roles, names, states, id references, and the pattern's
@@ -201,9 +277,10 @@ never for time. A test for a confirmed bug that is not fixed yet stays in the su
 `test.fail()` with the issue's URL, so it turns red the day the bug is fixed and the marker has to
 go. The first browser run needs `pnpm exec playwright install chromium`.
 
-**Visual regression** (`tests/visual/components.spec.ts`, `pnpm test:visual`) screenshots 31
-representative states (variants, sizes, disabled, invalid, checked, open overlays, the Sidebar
-and Table at a phone width) in both themes, 62 images in `tests/visual/__screenshots__/`.
+**Visual regression** (`tests/visual/components.spec.ts`, `pnpm test:visual`) screenshots
+representative states (variants, sizes, disabled, invalid, checked, open overlays, SortableList
+mid-drag, the Sidebar and Table at a phone width) in both themes, one image per state and theme in
+`tests/visual/__screenshots__/`.
 Rendering depends on platform, fonts and browser build, so shots are only taken and compared in
 `mcr.microsoft.com/playwright:v1.65.2-noble` as `linux/amd64`. `scripts/visual.ts` builds the site
 on the host and runs the tests in that image through Docker, and `playwright.visual.config.ts`
@@ -214,7 +291,7 @@ the caret is hidden, and a test runs only after the page has stopped animating.
 A failing shot leaves `-expected`, `-actual` and `-diff` images in `test-results/`. If the change
 is intended, run `pnpm test:visual:update`, look at every changed PNG in the PR diff, and say in
 the PR which design change each one shows. Nothing updates baselines automatically: the config
-sets `updateSnapshots: "none"`, so a missing baseline fails too. The images total about 1.3 MB.
+sets `updateSnapshots: "none"`, so a missing baseline fails too. The images total under 2 MB.
 If that grows past a few tens of MB, move them to Git LFS.
 
 **The accessibility audit** (`tests/browser/a11y.spec.ts`) runs axe-core over every demo, in the
@@ -224,6 +301,13 @@ demo if the demo is what breaks the rule. When that is not possible in the same 
 entry to `EXCEPTIONS`, matching one rule and specific elements (never a whole rule), with the
 issue that will remove it. A false positive gets its evidence instead, ideally a test that keeps
 the evidence true. A new demo is audited automatically.
+
+**Documentation tests** (`tests/docs/`) hold the docs pipeline and the documents themselves:
+`links.test.ts` fails on a repository-relative Markdown link, or a `#section` anchor, that does not
+resolve (external links are not fetched; `docs/superpowers/` and `docs/generated/` are skipped);
+`counts.test.ts` fails when the number of components written in prose is not the number of files
+in `src/components/`. Both are fast and run in `pnpm test`.
+
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every pull request and every push to `main`, as four parallel
