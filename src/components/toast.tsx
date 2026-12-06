@@ -99,7 +99,7 @@ const press =
 // unlayered rule that no utility beats without `!`; that shadow is read over
 // the card and falls under 3:1 in both themes, so the ring replaces it
 // outright rather than adding to it.
-const focus = "focus-visible:shadow-none! focus-visible:ring-2! focus-visible:ring-ring!";
+const focus = "focus-visible:shadow-none! focus-visible:focus-ring!";
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
