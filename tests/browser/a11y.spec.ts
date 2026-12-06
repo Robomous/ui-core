@@ -230,6 +230,20 @@ const OPEN_STATES: { demo: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
+    demo: "filter-params/overview",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Add filter" }).click();
+      await expect(page.getByRole("listbox", { name: "Status options" })).toBeVisible();
+    },
+  },
+  {
+    demo: "filter-params/readonly",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Why Site is fixed" }).focus();
+      await expect(page.locator('[data-slot="hover-card-content"]')).toBeVisible();
+    },
+  },
+  {
     demo: "sortable-list/basic",
     open: async (page) => {
       const item = page.getByRole("option", { name: "Horizontal flip" });
