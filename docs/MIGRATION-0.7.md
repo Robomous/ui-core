@@ -148,7 +148,11 @@ out with `autoFocus={false}`.
   ```
 
   `useFilterParams` is unchanged and still writes `window.history` itself, which a router does not
-  observe; it is for apps without one.
+  observe; it is for apps without one. It is now safe to server-render: on the server and in the
+  first render of a hydrating client it returns no filters, then the address's filters right after
+  hydration, so a page that renders it with `renderToString` no longer risks a hydration mismatch.
+  A client-only render is unchanged and shows the address's filters from its first render. No edit
+  is needed, unless a test of yours reads the filters from server-rendered markup.
 - **Props:** `Drawer` `autoFocus`, and `aria-label` and `aria-labelledby` on `ScrollArea` and
   `AttachmentGroup`.
 - **Agent docs in the tarball.** `docs/generated/` ships: `llms.txt`, a Markdown reference per
