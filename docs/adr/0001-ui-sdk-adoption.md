@@ -571,7 +571,8 @@ reader. It was checked on the real catalog: with the attribute added and the exc
 (a local change, not kept), `tests/browser/a11y.spec.ts -g command` passes all four `command/`
 demos, `inline` and `dialog` included. The fix, with the exception removed and a regression test
 (the jsdom test `renders the separator as role=separator inside the listbox` is written to fail
-the day it changes), is a follow-up.
+the day it changes), is
+[#84](https://github.com/Robomous/ui-core/issues/84).
 
 ### Pattern checks
 
@@ -720,8 +721,8 @@ foundation under two components.
   Base UI supports it (`virtualized`), and `createVirtualizer` does the placement for 3.8 KB gzip
   and 38 lines. This is the gap no primitive closes by itself, so UI SDK is allowed here, under
   section 6 and only for Combobox. It is **not** proposed to ship now: no component or demo needs
-  a scrollable 10,000-row Combobox, and `limit` covers the cases that exist. It becomes a follow-up
-  the day one does.
+  a scrollable 10,000-row Combobox, and `limit` covers the cases that exist. It is held as
+  [#88](https://github.com/Robomous/ui-core/issues/88) until one does.
 - Command cannot be virtualized at all while it stays on cmdk, because the keyboard walks mounted
   nodes. A palette with more than about 2,000 commands should filter on the server or cap the
   results. A requirement that cannot do either is the point at which cmdk, not UI SDK, would have
@@ -731,17 +732,22 @@ foundation under two components.
 
 None adds UI SDK. Each is a separate issue, linked from #38:
 
-1. **CommandSeparator: take it out of the listbox.** `aria-hidden="true"`, the `command/` axe
-   exception removed, a regression test.
-2. **Announce results and loading in Combobox and Command.** Export `ComboboxStatus` and cmdk's
+1. **CommandSeparator: take it out of the listbox**
+   ([#84](https://github.com/Robomous/ui-core/issues/84)). `aria-hidden="true"`, the `command/`
+   axe exception removed, a regression test.
+2. **Announce results and loading in Combobox and Command**
+   ([#85](https://github.com/Robomous/ui-core/issues/85)). Export `ComboboxStatus` and cmdk's
    `Command.Loading` as `CommandLoading`; a polite result-count region for Command from
    `useCommandState`; the async demo that uses them.
-3. **Name the popup listbox in Combobox.** The call site names it today and no demo does.
-4. **Guidance for large and remote collections, and for cmdk's `value`.** Thresholds from this
-   record, `limit`, `filter={null}`, `shouldFilter={false}`, accent folding for Command, the
-   `value` trap, and a 10,000-item demo of each.
-5. **Held, not started: a virtualized Combobox.** Export `useFilteredItems` and document the
-   `virtualized` recipe, only when a product needs the whole collection scrollable, with the
+3. **Name the popup listbox in Combobox** ([#86](https://github.com/Robomous/ui-core/issues/86)).
+   The call site names it today and no demo does.
+4. **Guidance for large and remote collections, and for cmdk's `value`**
+   ([#87](https://github.com/Robomous/ui-core/issues/87)). Thresholds from this record, `limit`,
+   `filter={null}`, `shouldFilter={false}`, accent folding for Command, the `value` trap, and a
+   10,000-item demo of each.
+5. **Held, not started: a virtualized Combobox**
+   ([#88](https://github.com/Robomous/ui-core/issues/88)). Export `useFilteredItems` and document
+   the `virtualized` recipe, only when a product needs the whole collection scrollable, with the
    section 6 measurements of its own PR.
 
 ### What stays open
