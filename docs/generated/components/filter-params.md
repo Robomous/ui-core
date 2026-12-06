@@ -467,7 +467,8 @@ export default function Readonly() {
 
 `useFilterParams` reads and writes only the parameters it is given, so removing a pill never clears
 unrelated page state, and it replaces the history entry rather than pushing one. Refresh or share the
-page and the filters stay. Try a filter here and look at the address bar.
+page and the filters stay. Try a filter here and look at the address bar. Server-rendered, it has no
+filters until the client hydrates, then shows the address's, so the markup always matches.
 
 Demo `examples/catalog/src/demos/filter-params/url.tsx`:
 

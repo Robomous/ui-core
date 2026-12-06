@@ -35,11 +35,32 @@ interface FilterDefinition {
   note?: React.ReactNode;
 }
 
+/** No filters: what the server renders and the first render of a hydrating client must match. */
+const NO_FILTERS: FilterValues = {};
+const getServerSnapshot = () => NO_FILTERS;
+
+/** The hooks mounted on this page. A write by one tells the others to read the address again. */
+const writeListeners = new Set<() => void>();
+
+function subscribeToAddress(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  writeListeners.add(onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    writeListeners.delete(onChange);
+  };
+}
+
 /**
  * Filter state kept in the URL, so a filtered list survives a refresh and can
  * be linked. It reads and writes only the parameters named in `ids`, so
  * removing a filter never clears unrelated page state. History entries are
  * replaced, not pushed: the back button leaves the page, not the last click.
+ *
+ * On the server, and in the first render of a client that hydrates server
+ * markup, there are no filters; the address is read right after hydration, so
+ * the markup matches. A client-only render shows the address from its first
+ * render.
  *
  * It writes `window.history` itself, which a router does not observe. In an
  * app with a router, keep the state in the router's search params instead,
@@ -48,24 +69,27 @@ interface FilterDefinition {
  */
 function useFilterParams(ids: string[]): [FilterValues, (next: FilterValues) => void] {
   const key = ids.join("\u0000");
-  const read = React.useCallback((): FilterValues => {
-    if (typeof window === "undefined") return {};
-    return readFilterParams(new URLSearchParams(window.location.search), key.split("\u0000"));
-  }, [key]);
-  const [values, setValues] = React.useState<FilterValues>(read);
+  // `getSnapshot` must return the same object until the address changes, so the
+  // parsed values are kept by the ids and the search string they came from.
+  const cache = React.useRef<{ key: string; search: string; values: FilterValues } | null>(null);
 
-  React.useEffect(() => {
-    const sync = () => setValues(read());
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
-  }, [read]);
+  const getSnapshot = React.useCallback((): FilterValues => {
+    const search = window.location.search;
+    const cached = cache.current;
+    if (cached && cached.key === key && cached.search === search) return cached.values;
+    const values = readFilterParams(new URLSearchParams(search), key.split("\u0000"));
+    cache.current = { key, search, values };
+    return values;
+  }, [key]);
+
+  const values = React.useSyncExternalStore(subscribeToAddress, getSnapshot, getServerSnapshot);
 
   const update = React.useCallback(
     (next: FilterValues) => {
       const url = new URL(window.location.href);
       url.search = writeFilterParams(url.searchParams, next, key.split("\u0000")).toString();
       window.history.replaceState(window.history.state, "", url);
-      setValues(next);
+      writeListeners.forEach((listener) => listener());
     },
     [key],
   );

@@ -1,5 +1,7 @@
 import { act, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -91,6 +93,71 @@ describe("useFilterParams", () => {
     const setter = result.current[1];
     rerender({ ids: ["site", "status"] });
     expect(result.current[1]).toBe(setter);
+  });
+});
+
+describe("useFilterParams and server rendering", () => {
+  const filters: FilterDefinition[] = [
+    {
+      id: "site",
+      label: "Site",
+      options: [
+        { value: "mty", label: "Monterrey DC-2" },
+        { value: "gdl", label: "Guadalajara Hub" },
+      ],
+    },
+  ];
+
+  function Bar() {
+    const [values, setValues] = useFilterParams(["site"]);
+    return <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />;
+  }
+
+  it("hydrates server markup without a mismatch, then shows the address's filters", async () => {
+    // The server has no address with filters in it: render its markup from a bare URL.
+    window.history.replaceState(null, "", "/runs");
+    const html = renderToString(<Bar />);
+    expect(html).not.toContain("Guadalajara Hub");
+
+    // The browser opens the same page on a URL that carries a filter.
+    window.history.replaceState(null, "", "/runs?site=gdl");
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    document.body.append(container);
+
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const recoverable = vi.fn();
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <Bar />, { onRecoverableError: recoverable });
+      });
+
+      expect(recoverable).not.toHaveBeenCalled();
+      expect(errors).not.toHaveBeenCalled();
+      await waitFor(() => expect(container.textContent).toContain("Guadalajara Hub"));
+    } finally {
+      errors.mockRestore();
+      act(() => root?.unmount());
+      container.remove();
+    }
+  });
+
+  it("shows the address's filters from the first render when there is nothing to hydrate", () => {
+    window.history.replaceState(null, "", "/runs?site=gdl");
+    render(<Bar />);
+    expect(screen.getAllByText("Guadalajara Hub").length).toBeGreaterThan(0);
+  });
+
+  it("returns the same object until the address changes, and tells every mounted hook about a write", () => {
+    window.history.replaceState(null, "", "/runs?site=gdl");
+    const first = renderHook(() => useFilterParams(["site"]));
+    const second = renderHook(() => useFilterParams(["site"]));
+    const before = first.result.current[0];
+    first.rerender();
+    expect(first.result.current[0]).toBe(before);
+    act(() => first.result.current[1]({ site: "mty" }));
+    expect(second.result.current[0]).toEqual({ site: "mty" });
   });
 });
 
