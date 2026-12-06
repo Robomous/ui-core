@@ -3099,7 +3099,7 @@
         "parts": [
           {
             "name": "DestructiveActionModal",
-            "description": "A confirmation for an action that ends something: delete, revoke, rotate, disconnect. Submit stays disabled until the reader types `verificationPhrase` exactly — the friction is the feature. `irreversibleDescription` adds the tinted band that names what cannot be undone; leave it out for an action that can be rolled back, and the gate stays while the band goes. The caller owns `open`: `onConfirm` runs the action, and the caller closes the modal once it settles, or keeps it open with `error` so the reader can retry without losing their place.",
+            "description": "A confirmation for an action that ends something: delete, revoke, rotate, disconnect. Submit stays disabled until the reader types `verificationPhrase` exactly — the friction is the feature. `irreversibleDescription` adds the tinted band that names what cannot be undone; leave it out for an action that can be rolled back, and the gate stays while the band goes. The caller owns `open`: `onConfirm` runs the action, and the caller closes the modal once it settles, or keeps it open with `error` so the reader can retry without losing their place. It is a Dialog with `role=\"alertdialog\"`: a confirmation that interrupts the reader and wants an answer. The typed input, not the least destructive button, takes focus on open, and an outside click still dismisses it (except while `loading`). The gate always reopens empty, however the modal closed.",
             "extends": [],
             "props": [
               {
@@ -3191,14 +3191,14 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": "Disables both buttons and spins on the primary while the action is in flight."
+                "description": "Blocks the action while it is in flight: both buttons and the input go `aria-disabled` (still focusable, so focus never leaves the modal), the primary spins, and Escape and an outside click wait."
               },
               {
                 "name": "error",
                 "type": "string | globalThis.Error | null",
                 "default": "",
                 "required": false,
-                "description": "The failure, verbatim, under the input. The modal stays open for a retry."
+                "description": "The failure, verbatim, under the input, announced as an alert. The modal stays open for a retry, and focus returns to the input when it arrives."
               },
               {
                 "name": "className",

@@ -23,7 +23,7 @@ For a routine confirmation, such as discarding a draft, use Dialog.
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `DestructiveActionModal` | `destructive-action-modal`, `destructive-action-modal-band` | A confirmation for an action that ends something: delete, revoke, rotate, disconnect. Submit stays disabled until the reader types `verificationPhrase` exactly — the friction is the feature. `irreversibleDescription` adds the tinted band that names what cannot be undone; leave it out for an action that can be rolled back, and the gate stays while the band goes. The caller owns `open`: `onConfirm` runs the action, and the caller closes the modal once it settles, or keeps it open with `error` so the reader can retry without losing their place. |
+| `DestructiveActionModal` | `destructive-action-modal`, `destructive-action-modal-band` | A confirmation for an action that ends something: delete, revoke, rotate, disconnect. Submit stays disabled until the reader types `verificationPhrase` exactly — the friction is the feature. `irreversibleDescription` adds the tinted band that names what cannot be undone; leave it out for an action that can be rolled back, and the gate stays while the band goes. The caller owns `open`: `onConfirm` runs the action, and the caller closes the modal once it settles, or keeps it open with `error` so the reader can retry without losing their place. It is a Dialog with `role="alertdialog"`: a confirmation that interrupts the reader and wants an answer. The typed input, not the least destructive button, takes focus on open, and an outside click still dismisses it (except while `loading`). The gate always reopens empty, however the modal closed. |
 
 ## API
 
@@ -43,8 +43,8 @@ For a routine confirmation, such as discarding a draft, use Dialog.
 | `confirmLabel` (required) | `React.ReactNode` | — | Matches the title: `Delete Project`. Never `Confirm` or `OK`. |
 | `cancelLabel` | `React.ReactNode` | `"Cancel"` | — |
 | `onConfirm` (required) | `() => void` | — | — |
-| `loading` | `boolean` | `false` | Disables both buttons and spins on the primary while the action is in flight. |
-| `error` | `string \| globalThis.Error \| null` | — | The failure, verbatim, under the input. The modal stays open for a retry. |
+| `loading` | `boolean` | `false` | Blocks the action while it is in flight: both buttons and the input go `aria-disabled` (still focusable, so focus never leaves the modal), the primary spins, and Escape and an outside click wait. |
+| `error` | `string \| globalThis.Error \| null` | — | The failure, verbatim, under the input, announced as an alert. The modal stays open for a retry, and focus returns to the input when it arrives. |
 | `className` | `string` | — | — |
 
 ## Variants
@@ -315,9 +315,11 @@ export default function Reversible() {
 
 #### Loading
 
-`loading` disables both buttons and spins on the primary while the request is in flight. Escape and
-an outside click wait too, so the reader cannot walk away from a commitment half made. Close the
-modal when the request settles.
+`loading` blocks the action while the request is in flight and spins on the primary. The input and
+both buttons turn `aria-disabled` rather than `disabled`, so they stay focusable and focus never
+drops to the page behind; typing, Cancel and a second submit do nothing. Escape and an outside
+click wait too, so the reader cannot walk away from a commitment half made. Close the modal when
+the request settles.
 
 Demo `examples/catalog/src/demos/destructive-action-modal/loading.tsx`:
 
@@ -379,8 +381,9 @@ export default function Loading() {
 
 #### With an error
 
-`error` shows the failure verbatim under the input and keeps the modal open, so the reader can try
-again without retyping. Pass a string or an `Error`; clear it when the modal closes.
+`error` shows the failure verbatim under the input, announced as an alert, and keeps the modal open,
+so the reader can try again without retyping. Focus returns to the input when the error arrives,
+including after `loading`. Pass a string or an `Error`; clear it when the modal closes.
 
 Demo `examples/catalog/src/demos/destructive-action-modal/with-error.tsx`:
 
@@ -389,10 +392,23 @@ import { Avatar, AvatarFallback, Badge, Button, DestructiveActionModal } from "@
 import { BotIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-/** `error` surfaces the failure under the input and keeps the modal open for a retry. */
+/**
+ * `error` surfaces the failure under the input and keeps the modal open for a retry. Focus stays
+ * in the modal while the request runs, and returns to the input when the failure arrives.
+ */
 export default function WithError() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  function remove() {
+    setError(null);
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      setError("Couldn't remove rb-07 while it is on a mission. Try again.");
+    }, 1200);
+  }
 
   return (
     <div className="flex w-full max-w-md items-center gap-3 rounded-xl border bg-card py-2.5 pr-3 pl-3">
@@ -429,8 +445,9 @@ export default function WithError() {
         verificationPhrase="rb-07"
         verificationLabel="robot ID"
         confirmLabel="Remove Robot"
+        loading={loading}
         error={error}
-        onConfirm={() => setError("Couldn't remove rb-07 while it is on a mission. Try again.")}
+        onConfirm={remove}
       />
     </div>
   );
@@ -455,16 +472,23 @@ export default function WithError() {
 
 ### Accessibility
 
-Built on Dialog, so it is labelled by its title and described by its description, traps focus and
-restores it to the trigger. The input takes focus on open and is labelled by the prompt, which
-along with the input is marked `translate="no"` so browser translation never rewrites the phrase to
-match.
+Built on Dialog with `role="alertdialog"`, the pattern for a confirmation that interrupts the
+reader and wants an answer. It is labelled by its title and described by its description, traps
+focus and restores it to the trigger. Unlike the APG's default of focusing the least destructive
+button, the typed input takes focus on open: the gate is the first thing to do, and Cancel is one
+Tab away. An outside click still dismisses it, except while `loading`. The input is labelled by the
+prompt, which along with the input is marked `translate="no"` so browser translation never rewrites
+the phrase to match.
+
+Nothing is `disabled` while `loading`, so focus stays where it was; a failure moves it to the input,
+which `aria-describedby` ties to the error. The gate always reopens empty, whether the reader or the
+caller closed the modal.
 
 | Key | Action |
 | --- | --- |
 | Enter | Submits, but only once the typed text matches the phrase. |
 | Tab | Moves between the input and the buttons. |
-| Escape | Cancels and clears the input; ignored while `loading`. |
+| Escape | Cancels; ignored while `loading`. The input is empty when it reopens. |
 
 ## Related
 

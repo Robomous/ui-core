@@ -33,11 +33,11 @@
  * | Select | combobox | Radix moves DOM focus into the listbox (deviation of the primitive) |
  * | Command (inline) | combobox | no popup to close with Escape (always-open list) |
  * | CodeBlock (tabs switcher) | tabs | passes |
- * | DestructiveActionModal | dialog | focus not returned on close: #64 |
+ * | DestructiveActionModal | alertdialog | focus not returned on close: #64 |
  *
  * Not applicable: `menubar`, `toolbar`, `tree` (no such component), `listbox`
- * (no standalone listbox; Select and Command cover its use), `alertdialog`
- * (no component renders one; see #39 on DestructiveActionModal).
+ * (no standalone listbox; Select and Command cover its use). DestructiveActionModal
+ * is the one `alertdialog`: a Dialog with that role (#94).
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -286,12 +286,13 @@ const CASES: Case[] = [
     root: () => screen.getByRole("dialog"),
   },
   {
-    // A confirmation could be an alertdialog (APG); it is a dialog, checked as one.
+    // A confirmation is an alertdialog (APG), on the Dialog base: `role="alertdialog"` on its
+    // content, with outside-click dismissal and the typed input taking initial focus kept (#94).
     name: "DestructiveActionModal",
-    pattern: "dialog",
+    pattern: "alertdialog",
     render: () => <ConfirmDelete />,
     open: () => userEvent.click(screen.getByRole("button", { name: "Delete dataset" })),
-    root: () => screen.getByRole("dialog"),
+    root: () => screen.getByRole("alertdialog"),
     known: [
       {
         problem: /after Escape, focus fell to the body/,
