@@ -9520,7 +9520,7 @@
                 "type": "\"horizontal\" | \"vertical\"",
                 "default": "\"horizontal\"",
                 "required": false,
-                "description": "The orientation the tabs are layed out. Mainly so arrow navigation is done accordingly (left & right vs. up & down)"
+                "description": "How the list and its panels are laid out. Radix also announces it as `aria-orientation` on the list and uses it to pick the keys: ArrowLeft and ArrowRight when horizontal, ArrowUp and ArrowDown when vertical."
               },
               {
                 "name": "className",
