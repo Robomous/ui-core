@@ -113,8 +113,13 @@ out with `autoFocus={false}`.
   7:1, clearing WCAG 1.4.3. `text-muted-foreground`, `placeholder:text-muted-foreground` and every
   component that uses the role are darker; a screenshot test with a tight tolerance will notice.
   An app that wants the old grey declares `--muted-foreground` itself after the import.
-- **`--destructive`, light theme only: red-700**, in place of the literal `#e60000`. Destructive
-  ink on its own tint moves from 4.03:1 to 5.33:1. The dark theme is unchanged for both roles.
+- **`--destructive`: red-700 in light**, in place of the literal `#e60000`. Destructive ink on its
+  own tint moves from 4.03:1 to 5.33:1. **In dark it is red-300**, in place of red-400
+  (`oklch(0.704 0.191 22.216)`): a lighter, softer red, the step `success`, `warning` and `info`
+  already take. The destructive hover is lighter in both themes (`/15` in light, `/25` in dark;
+  it was `/20` and `/30`), so the hovered Button and Badge link read at least 4.5:1. An app that
+  wants the old values declares `--destructive` itself after the import. `muted-foreground` is
+  unchanged in dark.
 - **Drawer, SearchInput, ScrollArea, CodeBlock, FilterParamsBar and the three compact controls**
   behave as section 1 describes, and none of them changes how it looks.
 
