@@ -49,6 +49,8 @@ interface Finding {
   theme: Theme;
   /** "open" for the overlay audits, "rest" for each demo as it loads. */
   state: "rest" | "open";
+  /** Which open state of the demo: "filtered", "empty", … Unset for the others. */
+  variant?: string;
   rule: string;
   impact: string;
   target: string;
@@ -70,8 +72,23 @@ const issue = (n: number) => `https://github.com/Robomous/ui-core/issues/${n}`;
 const EXCEPTIONS: Exception[] = [
   {
     rule: "aria-required-children",
-    matches: (f) => f.demo.startsWith("command/"),
-    because: issue(38), // CommandSeparator's role="separator" inside cmdk's listbox
+    // Only a listbox that holds a CommandSeparator: cmdk draws it as role="separator", which ARIA
+    // forbids inside a listbox. cmdk removes the separators while a query is typed, so a filtered or
+    // empty list never matches this; a violation there needs its own exception.
+    matches: (f) =>
+      ["command/dialog", "command/inline"].includes(f.demo) &&
+      f.failure.includes("[role=separator]"),
+    because: issue(84),
+  },
+  {
+    rule: "aria-required-children",
+    // The empty state: a query that matches nothing leaves cmdk's listbox with no option or group,
+    // only the CommandEmpty message, and a listbox must own at least one.
+    matches: (f) =>
+      f.demo.startsWith("command/") &&
+      f.variant === "empty" &&
+      f.failure.includes("Required ARIA children role not present: group, option"),
+    because: issue(146), // CommandEmpty leaves an empty listbox
   },
   {
     rule: "aria-hidden-focus",
@@ -100,6 +117,7 @@ async function audit(
   demo: string,
   theme: Theme,
   state: Finding["state"] = "rest",
+  variant?: string,
 ): Promise<Finding[]> {
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   return results.violations.flatMap((violation) =>
@@ -107,6 +125,7 @@ async function audit(
       demo,
       theme,
       state,
+      variant,
       rule: violation.id,
       impact: violation.impact ?? "",
       target: node.target.join(" "),
@@ -169,7 +188,56 @@ test.describe("scroll regions at 320px", () => {
  * Overlays render their content only while open: audit them open. A
  * SortableList shows its moving states only mid-move: audit it there too.
  */
-const OPEN_STATES: { demo: string; open: (page: Page) => Promise<void> }[] = [
+interface OpenState {
+  demo: string;
+  /** Names another state of the same demo, so each test title stays unique. */
+  variant?: string;
+  open: (page: Page) => Promise<void>;
+}
+
+/**
+ * Command, in the states a list has only after the user acts: the palette or popover open, a query
+ * that leaves some items, and a query that leaves none (the `CommandEmpty` message). Each demo's
+ * resting list is already audited by "every demo".
+ */
+function commandStates(
+  demo: string,
+  search: string,
+  filter: string,
+  reveal?: (page: Page) => Promise<void>,
+): OpenState[] {
+  const input = (page: Page) => page.getByRole("combobox", { name: search });
+  const show = async (page: Page) => {
+    await reveal?.(page);
+    await expect(input(page)).toBeVisible();
+  };
+  return [
+    ...(reveal ? [{ demo, variant: "open", open: show }] : []),
+    {
+      demo,
+      variant: "filtered",
+      open: async (page) => {
+        await show(page);
+        const all = await page.getByRole("option").count();
+        await input(page).fill(filter);
+        await expect(page.getByRole("option")).not.toHaveCount(all);
+        await expect(page.getByRole("option").first()).toBeVisible();
+      },
+    },
+    {
+      demo,
+      variant: "empty",
+      open: async (page) => {
+        await show(page);
+        await input(page).fill("zzzz");
+        await expect(page.getByRole("option")).toHaveCount(0);
+        await expect(page.locator('[data-slot="command-empty"]')).toBeVisible();
+      },
+    },
+  ];
+}
+
+const OPEN_STATES: OpenState[] = [
   {
     demo: "dialog/default",
     open: async (page) => {
@@ -275,6 +343,17 @@ const OPEN_STATES: { demo: string; open: (page: Page) => Promise<void> }[] = [
       await expect(toast.getByRole("button", { name: "View run" })).toBeVisible();
     },
   },
+  // The palette is opened the way a user does: the button, not the Cmd/Ctrl+K shortcut.
+  ...commandStates("command/dialog", "Search a command", "new", async (page) => {
+    await page.getByRole("button", { name: "Search or run a command" }).click();
+    await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+  }),
+  ...commandStates("command/inline", "Search a command", "zones"),
+  ...commandStates("command/overview", "Find a robot or a site", "monterrey"),
+  ...commandStates("command/popover", "Search models", "detector", async (page) => {
+    await page.getByRole("combobox", { name: "Base model" }).click();
+    await expect(page.getByRole("combobox", { name: "Search models" })).toBeVisible();
+  }),
   {
     demo: "tooltip/overview",
     open: async (page) => {
@@ -292,15 +371,15 @@ async function settled(page: Page) {
 }
 
 test.describe("overlays, open", () => {
-  for (const { demo, open } of OPEN_STATES) {
-    test(demo, async ({ page }) => {
+  for (const { demo, variant, open } of OPEN_STATES) {
+    test(variant ? `${demo} (${variant})` : demo, async ({ page }) => {
       for (const theme of THEMES) {
         await openInTheme(page, demo, theme);
         await open(page);
         await settled(page);
         expect(
-          unexplained(await audit(page, demo, theme, "open")),
-          `${demo} open, in ${theme}`,
+          unexplained(await audit(page, demo, theme, "open", variant)),
+          `${demo} open${variant ? ` (${variant})` : ""}, in ${theme}`,
         ).toEqual([]);
       }
     });
