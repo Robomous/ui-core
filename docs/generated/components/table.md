@@ -39,7 +39,7 @@ For a list whose entries have no shared columns, use Item. For one record shown 
 | `TableFrame` | `table-frame` | The tray a table can sit in: a muted, rounded surface with an optional `TableFrameHeader` above the table, for its name on the left and a status line on the right. The tray's corner is the table's plus the tray's padding, so the two curves share a centre. A `TableFrameTitle` names the table inside it for assistive technology, unless the table carries its own label. |
 | `TableFrameHeader` | `table-frame-header` | — |
 | `TableFrameTitle` | `table-frame-title` | — |
-| `Table` | `table-card`, `table-container`, `table` | A bordered, rounded card around a native table. The card is the scroll container too, so a wide table scrolls inside its own corners instead of taking the page with it. Rows are divided by hairlines only, the header sits on a faintly muted band and reads quieter than the data (muted ink at normal weight, an optional leading icon per column), and a badge in a cell reads at the cell's own size. |
+| `Table` | `table-card`, `table-container`, `table` | A bordered, rounded card around a native table. The card is the scroll container too, so a wide table scrolls inside its own corners instead of taking the page with it. Rows are divided by hairlines only, the header sits on a faintly muted band and reads quieter than the data (muted ink at normal weight, an optional leading icon per column), and a badge in a cell reads at the cell's own size. While the table is wider than its card and no cell holds a control Tab reaches, the card's scroller takes a tab stop of its own, so the arrow keys can scroll it. It is a `region` named like the table: by `aria-label`, `aria-labelledby`, the title of a `TableFrame` or its `TableCaption`. Name a table that can overflow; an unnamed one is focusable but announces nothing about what it holds. |
 | `TableHeader` | `table-header` | — |
 | `TableBody` | `table-body` | — |
 | `TableFooter` | `table-footer` | The closing band for a summary, a mirror of the header: the same faint surface, and the first cell read as the row's label in muted ink, so the figures after it carry the weight. |
@@ -482,7 +482,7 @@ const runs = [
 export default function Dataset() {
   return (
     <div className="w-full max-w-xl">
-      <Table>
+      <Table aria-label="Training runs">
         <TableHeader>
           <TableRow>
             <TableHead>Run</TableHead>
@@ -1021,9 +1021,16 @@ A real `<table>`, so row and column headers, the caption and cell relationships 
 platform. Sorting, selection and `aria-sort` are the call site's to add. The pager's buttons are named
 (First page, Previous page…) and disabled at either end.
 
+The frame that scrolls a wide table is a `region`, named like the table: by its `aria-label` or
+`aria-labelledby`, the title of its `TableFrame`, or its `TableCaption`. While the table is wider
+than the frame and no cell holds a control Tab already reaches, the frame takes a tab stop of its
+own, so a keyboard can scroll it (WCAG 2.1.1); cells that are buttons, links or inputs add none.
+Name every table that can overflow: an unnamed one is still focusable, but announces nothing
+about what it holds.
+
 | Key | Action |
 | --- | --- |
-| Tab | Moves through the controls inside the table, and onto the frame itself when the table is wider than it. |
+| Tab | Moves through the controls inside the table, and onto the frame itself when the table is wider than it and holds none. |
 | ArrowLeft / ArrowRight | Scrolls a focused, overflowing frame sideways. |
 | Enter / Space | Activates a focused sort button or pager button, or toggles a focused checkbox. |
 

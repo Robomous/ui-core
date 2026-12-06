@@ -59,7 +59,7 @@ const runs = [
 export default function Dataset() {
   return (
     <div className="w-full max-w-xl">
-      <Table>
+      <Table aria-label="Training runs">
         <TableHeader>
           <TableRow>
             <TableHead>Run</TableHead>

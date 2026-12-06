@@ -188,9 +188,16 @@ A real `<table>`, so row and column headers, the caption and cell relationships 
 platform. Sorting, selection and `aria-sort` are the call site's to add. The pager's buttons are named
 (First page, Previous page…) and disabled at either end.
 
+The frame that scrolls a wide table is a `region`, named like the table: by its `aria-label` or
+`aria-labelledby`, the title of its `TableFrame`, or its `TableCaption`. While the table is wider
+than the frame and no cell holds a control Tab already reaches, the frame takes a tab stop of its
+own, so a keyboard can scroll it (WCAG 2.1.1); cells that are buttons, links or inputs add none.
+Name every table that can overflow: an unnamed one is still focusable, but announces nothing
+about what it holds.
+
 <Keyboard
   keys={[
-    ["Tab", "Moves through the controls inside the table, and onto the frame itself when the table is wider than it."],
+    ["Tab", "Moves through the controls inside the table, and onto the frame itself when the table is wider than it and holds none."],
     ["ArrowLeft / ArrowRight", "Scrolls a focused, overflowing frame sideways."],
     ["Enter / Space", "Activates a focused sort button or pager button, or toggles a focused checkbox."],
   ]}

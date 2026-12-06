@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "cn";
+import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
 import { CopyIconSwap, useCopy } from "@/lib/clipboard";
 import { Button } from "./button.js";
 
@@ -32,6 +33,8 @@ const snippetVariants = cva(
 function Snippet({
   className,
   variant = "default",
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
   text,
   prompt = true,
   copyText,
@@ -41,6 +44,14 @@ function Snippet({
 }: Omit<React.ComponentProps<"div">, "children"> &
   VariantProps<typeof snippetVariants> & {
     text: string | string[];
+    /**
+     * Names the command for assistive technology while it overflows and takes a tab stop (a
+     * `region`). Defaults to "Command", or "Snippet" without the prompt. Pass it to tell several
+     * snippets on a page apart; it names the scrolling text, not the container.
+     */
+    "aria-label"?: string;
+    /** The id of the element that names the scrolling text. Use it instead of `aria-label`. */
+    "aria-labelledby"?: string;
     /** The `$` before each line. Turn it off for anything that is not a shell command. */
     prompt?: boolean;
     /** What lands on the clipboard, when it differs from what is shown. */
@@ -51,6 +62,8 @@ function Snippet({
   }) {
   const lines = Array.isArray(text) ? text : [text];
   const copy = useCopy({ copied, onCopy });
+  const preRef = React.useRef<HTMLPreElement>(null);
+  const needsStop = useKeyboardScrollStop(preRef);
 
   return (
     <div
@@ -59,7 +72,20 @@ function Snippet({
       className={cn(snippetVariants({ variant }), className)}
       {...props}
     >
-      <pre className="min-w-0 flex-1 overflow-x-auto py-1 supports-[animation-timeline:scroll()]:scroll-fade-x font-[inherit] whitespace-pre">
+      <pre
+        ref={preRef}
+        // Only text that overflows is a scroll region: it takes a name and a tab stop together,
+        // and while it fits it is plain text, since a name on a generic element is not allowed.
+        role={needsStop ? "region" : undefined}
+        aria-label={
+          needsStop && !ariaLabelledby ? (ariaLabel ?? (prompt ? "Command" : "Snippet")) : undefined
+        }
+        aria-labelledby={needsStop ? ariaLabelledby : undefined}
+        tabIndex={needsStop ? 0 : undefined}
+        // Stated inline so the overflow the hook reads does not depend on the stylesheet.
+        style={{ overflowX: "auto" }}
+        className="min-w-0 flex-1 rounded-sm py-1 supports-[animation-timeline:scroll()]:scroll-fade-x font-[inherit] whitespace-pre outline-none focus-visible:mask-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         {lines.map((line, index) => (
           <div key={index}>
             {prompt && (

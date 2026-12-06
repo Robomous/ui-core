@@ -37,6 +37,8 @@ Accepts everything `Omit<React.ComponentProps<"div">, "children">` does, plus:
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "inverted" \| "info" \| "success" \| "warning" \| "error"` | `"default"` | — |
 | `text` (required) | `string \| string[]` | — | — |
+| `"aria-label"` | `string` | — | Names the command for assistive technology while it overflows and takes a tab stop (a `region`). Defaults to "Command", or "Snippet" without the prompt. Pass it to tell several snippets on a page apart; it names the scrolling text, not the container. |
+| `"aria-labelledby"` | `string` | — | The id of the element that names the scrolling text. Use it instead of `aria-label`. |
 | `prompt` | `boolean` | `true` | The `$` before each line. Turn it off for anything that is not a shell command. |
 | `copyText` | `string` | — | What lands on the clipboard, when it differs from what is shown. |
 | `copied` | `boolean` | — | Drive the checkmark from outside, for a parent that copies something else. |
@@ -345,9 +347,17 @@ The text is in a `<pre>`, so spacing is preserved and long lines scroll inside t
 `$` is `aria-hidden`, so it is never read out. The copy button is named "Copy to clipboard" and a
 polite live region announces "Copied" after it.
 
+A command wider than the snippet scrolls inside it. While it does, the text takes a tab stop of its
+own, so a keyboard can scroll it (WCAG 2.1.1), and becomes a `region` named "Command" ("Snippet"
+without the prompt). Pass `aria-label`, or `aria-labelledby`, to tell several snippets on a page
+apart; the name goes on the scrolling text, not on the container around it and the button. A
+command that fits is plain text with no stop and no role. The focus ring replaces the edge fade
+while the text is focused.
+
 | Key | Action |
 | --- | --- |
-| Tab | Moves focus to the copy button. |
+| Tab | Moves focus to the command while it overflows, then to the copy button. |
+| ArrowLeft / ArrowRight | Scrolls a focused, overflowing command sideways. |
 | Enter / Space | Copies the command. |
 
 ## Related

@@ -1,6 +1,7 @@
 /**
  * The scrolling regions a component renders, driven from the keyboard in a real browser (WCAG
- * 2.1.1): Tab reaches ScrollArea's viewport and AttachmentGroup's row, they are named regions, the
+ * 2.1.1): Tab reaches ScrollArea's viewport, AttachmentGroup's row, and Snippet's text and Table's
+ * card where they overflow at a phone width, they are named regions, the
  * arrow keys scroll them, and they draw a focus ring. A region whose content Tab already reaches
  * takes no stop of its own. The tab-stop decision itself is held by
  * `tests/components/scroll-regions.test.tsx`; the axe audit holds that no region is left
@@ -110,5 +111,68 @@ test.describe("AttachmentGroup from the keyboard", () => {
     await tabTo(page, row);
     expect(await ring(row)).not.toBe("none");
     expect(await row.evaluate((el) => getComputedStyle(el).maskImage)).toBe("none");
+  });
+});
+
+test.describe("Snippet and Table from the keyboard, at a phone width", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+  });
+
+  test("Snippet: Tab reaches the overflowing command, which scrolls and shows a ring", async ({
+    page,
+  }) => {
+    await openDemo(page, "snippet/overview");
+    const text = page.getByRole("region", { name: "Command" }).last();
+    await expect(text).toHaveAttribute("tabindex", "0");
+    expect(await text.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(await ring(text)).toBe("none");
+
+    await tabTo(page, text);
+    await expect(text).toBeFocused();
+    expect(await ring(text)).not.toBe("none");
+    // The ring replaces the edge fade while focused: the fade's mask would erase it.
+    expect(await text.evaluate((el) => getComputedStyle(el).maskImage)).toBe("none");
+
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => text.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+
+  test("Snippet: only the commands that overflow are regions with a stop", async ({ page }) => {
+    await openDemo(page, "snippet/variants");
+    const states = await page.locator("pre").evaluateAll((pres) =>
+      pres.map((el) => ({
+        overflows: el.scrollWidth > el.clientWidth,
+        stop: el.getAttribute("tabindex") === "0" && el.getAttribute("role") === "region",
+        plain: !el.hasAttribute("tabindex") && !el.hasAttribute("role"),
+      })),
+    );
+    expect(states.some((s) => s.overflows)).toBe(true);
+    expect(states.some((s) => !s.overflows)).toBe(true);
+    for (const s of states) expect(s.overflows ? s.stop : s.plain).toBe(true);
+  });
+
+  test("Table: Tab reaches the overflowing card, a named region that scrolls", async ({ page }) => {
+    await openDemo(page, "table/dataset");
+    const region = page.getByRole("region", { name: "Training runs" });
+    await expect(region).toHaveAttribute("tabindex", "0");
+
+    await tabTo(page, region);
+    await expect(region).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+
+  test("Table: cells that are controls bring their own stop, so the card takes none", async ({
+    page,
+  }) => {
+    await openDemo(page, "table/overview");
+    const region = page.locator('[data-slot="table-container"]').first();
+    await expect(region).toHaveAttribute("role", "region");
+    expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await expect(region).not.toHaveAttribute("tabindex", /.*/);
+
+    await page.keyboard.press("Tab");
+    expect(await region.evaluate((el) => el.contains(document.activeElement))).toBe(true);
   });
 });

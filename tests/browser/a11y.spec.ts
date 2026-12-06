@@ -143,6 +143,29 @@ test.describe("every demo", () => {
 });
 
 /**
+ * `scrollable-region-focusable` at a phone width. The audit above runs at desktop width, where
+ * Snippet's text and Table's card fit, so it never sees them overflow; at 320px they do, and a
+ * keyboard must be able to scroll them (WCAG 2.1.1).
+ */
+test.describe("scroll regions at 320px", () => {
+  for (const demo of DEMOS.filter((d) => /^(snippet|table)\//.test(d))) {
+    test(demo, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      for (const theme of THEMES) {
+        await openInTheme(page, demo, theme);
+        const { violations } = await new AxeBuilder({ page })
+          .withRules(["scrollable-region-focusable"])
+          .analyze();
+        expect(
+          violations.flatMap((v) => v.nodes.map((n) => n.target.join(" "))),
+          `${demo} in ${theme}`,
+        ).toEqual([]);
+      }
+    });
+  }
+});
+
+/**
  * Overlays render their content only while open: audit them open. A
  * SortableList shows its moving states only mid-move: audit it there too.
  */

@@ -8512,6 +8512,20 @@
                 "description": ""
               },
               {
+                "name": "\"aria-label\"",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Names the command for assistive technology while it overflows and takes a tab stop (a `region`). Defaults to \"Command\", or \"Snippet\" without the prompt. Pass it to tell several snippets on a page apart; it names the scrolling text, not the container."
+              },
+              {
+                "name": "\"aria-labelledby\"",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The id of the element that names the scrolling text. Use it instead of `aria-label`."
+              },
+              {
                 "name": "prompt",
                 "type": "boolean",
                 "default": "true",
@@ -9177,7 +9191,7 @@
           },
           {
             "name": "Table",
-            "description": "A bordered, rounded card around a native table. The card is the scroll container too, so a wide table scrolls inside its own corners instead of taking the page with it. Rows are divided by hairlines only, the header sits on a faintly muted band and reads quieter than the data (muted ink at normal weight, an optional leading icon per column), and a badge in a cell reads at the cell's own size.",
+            "description": "A bordered, rounded card around a native table. The card is the scroll container too, so a wide table scrolls inside its own corners instead of taking the page with it. Rows are divided by hairlines only, the header sits on a faintly muted band and reads quieter than the data (muted ink at normal weight, an optional leading icon per column), and a badge in a cell reads at the cell's own size. While the table is wider than its card and no cell holds a control Tab reaches, the card's scroller takes a tab stop of its own, so the arrow keys can scroll it. It is a `region` named like the table: by `aria-label`, `aria-labelledby`, the title of a `TableFrame` or its `TableCaption`. Name a table that can overflow; an unnamed one is focusable but announces nothing about what it holds.",
             "extends": [
               "React.ComponentProps<\"table\">"
             ],
