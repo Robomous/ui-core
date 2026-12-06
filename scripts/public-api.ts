@@ -111,6 +111,52 @@ function moduleLabel(file: string, repo: string): string {
   return path.relative(repo, file).split(path.sep).join("/");
 }
 
+/**
+ * The names `file` exports and whether each is a value or only a type, read by
+ * the checker. Works on a `.d.ts` as well as on source, so the packed
+ * package's `dist/index.d.ts` can be held to the same baseline as `src/index.ts`.
+ */
+export function readExportKinds(
+  file: string,
+  options: ts.CompilerOptions,
+): Pick<PublicExport, "name" | "kind">[] {
+  const program = ts.createProgram([file], { ...options, noEmit: true });
+  const checker = program.getTypeChecker();
+  const source = program.getSourceFile(file);
+  const moduleSymbol = source && checker.getSymbolAtLocation(source);
+  if (!moduleSymbol) throw new Error(`No module symbol for ${file}`);
+  return checker
+    .getExportsOfModule(moduleSymbol)
+    .map((symbol) => {
+      const target =
+        symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+      return {
+        name: symbol.name,
+        kind: (target.flags & ts.SymbolFlags.Value ? "value" : "type") as "value" | "type",
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, "en"));
+}
+
+/**
+ * Every baseline export that `current` no longer has, or has as a different
+ * kind (a value that became a type is as breaking as a removal). Empty means
+ * every consumer of the baseline still resolves every name it imported.
+ */
+export function missingExports(
+  baseline: readonly Pick<PublicExport, "name" | "kind">[],
+  current: readonly Pick<PublicExport, "name" | "kind">[],
+): string[] {
+  const now = new Map(current.map((entry) => [entry.name, entry.kind]));
+  return baseline
+    .filter((old) => now.get(old.name) !== old.kind)
+    .map((old) =>
+      now.has(old.name)
+        ? `${old.name} (was a ${old.kind}, is a ${now.get(old.name)})`
+        : `${old.name} (${old.kind})`,
+    );
+}
+
 const invokedDirectly =
   process.argv[1] !== undefined &&
   path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));

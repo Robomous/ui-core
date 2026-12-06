@@ -18,6 +18,11 @@ pnpm add @robomous/ui-core
 
 Peer dependencies: `react` ≥ 19, `react-dom` ≥ 19, `tailwindcss` ≥ 4.
 
+The package is consumed from client components only. React Server Components are not supported
+in 0.7.0: import it from a module marked `"use client"`, not from a server component. Components
+render with `renderToString`, and `readFilterParams` and `writeFilterParams` are safe on the
+server, but nothing else has been designed or tested for a server boundary.
+
 ## Usage
 
 ```ts
@@ -97,6 +102,8 @@ docs/             DESIGN.md, CONTRIBUTING.md, components/, MIGRATION-*.md
 - [docs/MIGRATION-0.3.md](docs/MIGRATION-0.3.md) — moving from 0.2 to 0.3.
 - [docs/MIGRATION-0.5.md](docs/MIGRATION-0.5.md) — moving from 0.3/0.4 to 0.5, the next release after 0.2.1.
 - [docs/MIGRATION-0.6.md](docs/MIGRATION-0.6.md) — moving from 0.5 to 0.6.
+- [docs/MIGRATION-0.7.md](docs/MIGRATION-0.7.md) — moving from 0.6 to 0.7: additive, with the
+  client-only statement and the `className` change on Switch, Checkbox and RadioGroupItem.
 
 ## Verification
 

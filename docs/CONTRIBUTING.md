@@ -16,7 +16,7 @@ The repository is a pnpm workspace: the package at the root, and the documentati
 | Script | What it does |
 | --- | --- |
 | `pnpm test` | The behaviour tests and the token contract, under jsdom (vitest project `unit`). |
-| `pnpm test:package` | Builds, packs, installs the tarball into a temporary consumer, compiles it with a real Tailwind, imports it under Node and bundles it. Slow; touches the registry. |
+| `pnpm test:package` | Builds, packs, installs the tarball into a temporary consumer, compiles it with a real Tailwind, imports it under Node and bundles it. It also holds the packed package to the 0.6 baseline (every export still there, Button-only bundle size) and builds and renders a Vite + React Router app from the tarball. Slow; touches the registry. |
 | `pnpm test:visual` | Screenshot comparisons of representative components and states, light and dark, inside the pinned Playwright container (Docker required). Builds the site on the host first; `--no-build` skips that. |
 | `pnpm test:visual:update` | Rewrites the visual baselines from the current build, in the same container. Review the image diff before committing. |
 | `pnpm test:browser` | Playwright in Chromium against the docs site's fixture pages: focus, portals, positioning, overflow, responsive layout and reduced motion. Builds the package and the site first, and reuses a server already on port 4329. |
@@ -255,3 +255,12 @@ it runs every check and `npm publish --dry-run`, and never publishes.
 
 A change that removes or renames a public export gets a `docs/MIGRATION-<version>.md`
 naming every consumer site found and the edit each one needs.
+
+Two baselines make that automatic. `docs/architecture/public-api-0.6.json` lists every 0.6 export;
+`tests/docs/public-api.test.ts` checks the source against it and `pnpm test:package` checks the
+packed package. `docs/architecture/props-0.6.json` lists what every part declares (props, variants,
+what it extends, its `data-slot`s); `tests/docs/props-compat.test.ts` fails on a removed or
+narrowed prop, a prop that became required, a removed variant value, or a changed default or
+dropped `data-slot` that the migration guide does not name as `` `Part.member` ``.
+`node scripts/props-compat.ts --against <ref>` prints the diff of the working tree against a tag,
+including inherited props, and `--ref <tag> --out <file>` writes a new baseline.

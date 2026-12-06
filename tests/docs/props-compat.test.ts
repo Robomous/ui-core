@@ -1,0 +1,174 @@
+// @vitest-environment node
+/**
+ * `scripts/props-compat.ts` reads the props of every part from the docs
+ * extractor and classifies what changed between two releases;
+ * `docs/architecture/props-0.6.json` is the 0.6 side. These tests hold the
+ * classification against synthetic surfaces, and hold the working tree to the
+ * baseline: a prop that went, became required or narrowed, or a default that
+ * moved, must be named in `docs/MIGRATION-0.7.md` before it can ship.
+ */
+import fs from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import {
+  changeName,
+  diffInheritedProps,
+  diffPropsSurface,
+  isWidened,
+  readPropsSurface,
+  unionMembers,
+  type PartSurface,
+  type PropsSurface,
+} from "../../scripts/props-compat";
+
+const REPO = path.resolve(import.meta.dirname, "..", "..");
+
+function part(overrides: Partial<PartSurface> = {}): PartSurface {
+  return {
+    component: "thing",
+    props: { size: { type: '"sm" | "md"', required: false, default: '"md"' } },
+    variants: { size: { values: ["sm", "md"], default: "md" } },
+    extends: ['React.ComponentProps<"div">'],
+    dataSlots: ["thing"],
+    ...overrides,
+  };
+}
+
+function surface(thing: PartSurface | null = part()): PropsSurface {
+  return { package: "x", version: "1.0.0", parts: thing ? { Thing: thing } : {} };
+}
+
+function kinds(before: PropsSurface, after: PropsSurface) {
+  return diffPropsSurface(before, after).map((c) => `${c.kind}: ${changeName(c)}`);
+}
+
+describe("props-compat: reading a type", () => {
+  it("splits a union at its top level only", () => {
+    expect(unionMembers('"a" | Array<"b" | "c"> | (() => void | null)')).toEqual([
+      '"a"',
+      'Array<"b" | "c">',
+      "(() => void | null)",
+    ]);
+    expect(unionMembers("string")).toEqual(["string"]);
+  });
+
+  it("calls a type wider when it keeps every old member", () => {
+    expect(isWidened('"a" | "b"', '"a" | "b" | "c"')).toBe(true);
+    expect(isWidened("string", "string | undefined")).toBe(true);
+    expect(isWidened('"a" | "b"', '"a"')).toBe(false);
+    expect(isWidened("string", "number")).toBe(false);
+  });
+});
+
+describe("props-compat: classifying a change", () => {
+  it("finds nothing when nothing changed", () => {
+    expect(diffPropsSurface(surface(), surface())).toEqual([]);
+  });
+
+  it("calls a removed part, prop, variant value and variant axis breaking", () => {
+    expect(kinds(surface(), surface(null))).toEqual(["breaking: Thing"]);
+    expect(kinds(surface(), surface(part({ props: {} })))).toEqual(["breaking: Thing.size"]);
+    expect(
+      kinds(surface(), surface(part({ variants: { size: { values: ["md"], default: "md" } } }))),
+    ).toEqual(["breaking: Thing.size"]);
+    expect(kinds(surface(), surface(part({ variants: {} })))).toEqual(["breaking: Thing.size"]);
+  });
+
+  it("calls a narrowed type, a newly required prop and a removed base type breaking", () => {
+    const narrowed = part({
+      props: { size: { type: '"sm"', required: false, default: '"md"' } },
+    });
+    expect(kinds(surface(), surface(narrowed))).toEqual(["breaking: Thing.size"]);
+    const required = part({
+      props: { size: { type: '"sm" | "md"', required: true, default: '"md"' } },
+    });
+    expect(kinds(surface(), surface(required))).toEqual(["breaking: Thing.size"]);
+    expect(kinds(surface(), surface(part({ extends: [] })))).toEqual(["breaking: Thing"]);
+  });
+
+  it("calls a widened type, an optional prop and new members additive", () => {
+    const wider = part({
+      props: {
+        size: { type: '"sm" | "md" | "lg"', required: false, default: '"md"' },
+        label: { type: "string", required: false, default: "" },
+      },
+      variants: { size: { values: ["sm", "md", "lg"], default: "md" } },
+      dataSlots: ["thing", "thing-part"],
+    });
+    expect(kinds(surface(), surface(wider)).sort()).toEqual([
+      "added: Thing.label",
+      "added: Thing.size",
+      "added: Thing.thing-part",
+      "widened: Thing.size",
+    ]);
+    expect(
+      kinds(surface(), { ...surface(), parts: { ...surface().parts, Other: part() } }),
+    ).toEqual(["added: Other"]);
+  });
+
+  it("calls a new required prop breaking, and a moved default or dropped slot a behaviour change", () => {
+    const required = part({
+      props: {
+        size: { type: '"sm" | "md"', required: false, default: '"md"' },
+        label: { type: "string", required: true, default: "" },
+      },
+    });
+    expect(kinds(surface(), surface(required))).toEqual(["breaking: Thing.label"]);
+
+    const moved = part({
+      props: { size: { type: '"sm" | "md"', required: false, default: '"sm"' } },
+      variants: { size: { values: ["sm", "md"], default: "sm" } },
+      dataSlots: [],
+    });
+    expect(kinds(surface(), surface(moved))).toEqual([
+      "behaviour: Thing.size",
+      "behaviour: Thing.size",
+      "behaviour: Thing.thing",
+    ]);
+  });
+
+  it("holds inherited props to the same rules", () => {
+    const before = { Thing: { id: "?string", title: "?string" } };
+    const after = { Thing: { id: "!string", title: "?string | number", extra: "?string" } };
+    expect(diffInheritedProps(before, after).map((c) => `${c.kind}: ${changeName(c)}`)).toEqual([
+      "breaking: Thing.id",
+      "widened: Thing.title",
+    ]);
+    expect(diffInheritedProps(before, { Thing: { id: "?string" } }).map(changeName)).toEqual([
+      "Thing.title",
+    ]);
+  });
+});
+
+describe("props-compat: the 0.6 baseline", () => {
+  const baseline = JSON.parse(
+    fs.readFileSync(path.join(REPO, "docs", "architecture", "props-0.6.json"), "utf8"),
+  ) as PropsSurface;
+  const changes = diffPropsSurface(baseline, readPropsSurface(REPO));
+  const migration = fs.readFileSync(path.join(REPO, "docs", "MIGRATION-0.7.md"), "utf8");
+
+  it("is the 0.6 surface, with every part the 0.6 entry point exported", () => {
+    expect(baseline.version).toBe("0.6.0");
+    expect(Object.keys(baseline.parts)).toContain("Button");
+    expect(Object.keys(baseline.parts).length).toBeGreaterThan(200);
+  });
+
+  it("keeps every 0.6 part, prop, variant value and base type, or says so in the migration guide", () => {
+    const unlisted = changes
+      .filter((change) => change.kind === "breaking" || change.kind === "behaviour")
+      .filter((change) => !migration.includes(`\`${changeName(change)}\``))
+      .map((change) => `${change.kind}: ${changeName(change)} ${change.what}`);
+    expect(
+      unlisted,
+      "name each one in docs/MIGRATION-0.7.md as `Part.member`, with the edit it needs",
+    ).toEqual([]);
+  });
+
+  it("changes existing parts only by adding to them", () => {
+    // 0.7.0 approved no break. If a later change does, document it in the
+    // guide and list it here with the approval, so "nothing removed" stays true.
+    expect(changes.filter((change) => change.kind === "breaking")).toEqual([]);
+  });
+});

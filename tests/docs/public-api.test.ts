@@ -12,7 +12,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { readPublicApi, type PublicApi } from "../../scripts/public-api";
+import { missingExports, readPublicApi, type PublicApi } from "../../scripts/public-api";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 const api = readPublicApi(REPO);
@@ -63,6 +63,22 @@ describe("public-api: the 0.6 baseline", () => {
       return !now || now.kind !== old.kind;
     });
     expect(missing).toEqual([]);
+  });
+
+  it("reports a removed export, and an export that changed kind, by name", () => {
+    const old = [
+      { name: "Button", kind: "value" as const },
+      { name: "FilterValues", kind: "type" as const },
+      { name: "Gone", kind: "value" as const },
+    ];
+    expect(missingExports(old, old)).toEqual([]);
+    expect(
+      missingExports(old, [
+        { name: "Button", kind: "type" },
+        { name: "FilterValues", kind: "type" },
+        { name: "Extra", kind: "value" },
+      ]),
+    ).toEqual(["Button (was a value, is a type)", "Gone (value)"]);
   });
 
   it("keeps the stylesheet export where 0.6 had it", () => {

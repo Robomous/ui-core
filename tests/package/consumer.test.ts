@@ -10,6 +10,13 @@
  * the check that would have caught 0.2.0, whose `@source` pointed one directory
  * too shallow while every source-level check stayed green.
  *
+ * It is also where 0.7.0 is held to 0.6.0: every export of
+ * `docs/architecture/public-api-0.6.json` must still be there in the packed
+ * entry, at runtime and in its declarations; the Button-only bundle is measured
+ * against the number in `docs/architecture/baseline-0.6.md`; and a Vite + React
+ * Router app, with the router installed only in that fixture, consumes the
+ * tarball and keeps a FilterParamsBar in its search params.
+ *
  * Slow and network-bound (the consumer installs from the registry), so it runs
  * as its own vitest project: `pnpm test:package`.
  */
@@ -29,13 +36,63 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import {
+  missingExports,
+  readExportKinds,
+  readPublicApi,
+  type PublicApi,
+} from "../../scripts/public-api";
+import {
+  CLIENT_BUILD_SCRIPT,
+  INDEX_HTML,
+  MAIN_SOURCE,
+  RUN_SCRIPT,
+  SERVER_BUILD_SCRIPT,
+  spaSource,
+} from "./router-spa";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const manifest = JSON.parse(readFileSync(path.join(REPO, "package.json"), "utf8")) as {
   name: string;
+  dependencies: Record<string, string>;
+  peerDependencies: Record<string, string>;
   devDependencies: Record<string, string>;
 };
+const baseline = JSON.parse(
+  readFileSync(path.join(REPO, "docs", "architecture", "public-api-0.6.json"), "utf8"),
+) as PublicApi;
+
+/**
+ * The 0.6.0 Button-only bundle, from `docs/architecture/baseline-0.6.md`
+ * (*Consumer bundle cost*): esbuild 0.28.2, `--bundle --minify --format=esm`,
+ * React external, then gzip -9. The consumer pins the same esbuild so the two
+ * numbers are measured the same way.
+ */
+const ESBUILD = "0.28.2";
+const BUTTON_0_6 = { minified: 53_831, gzip: 17_609 };
+/** What a Button-only bundle may grow by before it is a regression to look at. */
+const BUNDLE_HEADROOM = 1.05;
+
+/** The first `node_modules/<name>/package.json` found walking up from `from`, as Node would. */
+function resolvePackage(
+  from: string,
+  name: string,
+): {
+  dir: string;
+  json: { version: string; type?: string; exports?: unknown };
+} {
+  for (let dir = from; ; dir = path.dirname(dir)) {
+    const candidate = path.join(dir, "node_modules", ...name.split("/"), "package.json");
+    try {
+      return { dir: path.dirname(candidate), json: JSON.parse(readFileSync(candidate, "utf8")) };
+    } catch {
+      if (path.dirname(dir) === dir) throw new Error(`${name} does not resolve from ${from}`);
+    }
+  }
+}
 
 /** Run a command, failing the test with its full output if it exits non-zero. */
 function run(command: string, args: string[], cwd: string): string {
@@ -66,6 +123,7 @@ function filesUnder(dir: string): string[] {
 }
 
 const consumer = mkdtempSync(path.join(os.tmpdir(), "ui-core-consumer-"));
+const routerApp = mkdtempSync(path.join(os.tmpdir(), "ui-core-router-app-"));
 let css = "";
 let installed = "";
 
@@ -92,6 +150,8 @@ beforeAll(() => {
         devDependencies: {
           tailwindcss: dev.tailwindcss,
           "@tailwindcss/cli": dev.tailwindcss,
+          "@types/react": dev["@types/react"],
+          esbuild: ESBUILD,
           vite: "^8.0.0",
         },
       },
@@ -178,6 +238,41 @@ beforeAll(() => {
     ].join("\n"),
   );
 
+  // What the packed entry exports at runtime.
+  writeFileSync(
+    path.join(consumer, "exports.mjs"),
+    [
+      `import * as ui from "${manifest.name}";`,
+      `import * as icons from "${manifest.name}/icons";`,
+      "console.log(JSON.stringify({ main: Object.keys(ui), icons: Object.keys(icons).length }));",
+      "",
+    ].join("\n"),
+  );
+  // The bundle cost, measured with esbuild: the bundler 0.6's number was taken
+  // with. Reports the modules that put code in the output; esbuild also parses
+  // modules it then drops, and those are not bundled.
+  writeFileSync(
+    path.join(consumer, "measure.mjs"),
+    [
+      'import { build } from "esbuild";',
+      'import { gzipSync } from "node:zlib";',
+      'import { writeFileSync } from "node:fs";',
+      "const names = process.argv.slice(2).join(', ');",
+      `writeFileSync("probe.mjs", "export { " + names + " } from \\"${manifest.name}\\";\\n");`,
+      "const result = await build({",
+      '  entryPoints: ["probe.mjs"], bundle: true, minify: true, format: "esm", write: false,',
+      '  metafile: true, outfile: "out.js", external: ["react", "react-dom", "react/jsx-runtime"],',
+      "});",
+      "const code = result.outputFiles[0].contents;",
+      'const bundled = Object.entries(result.metafile.outputs["out.js"].inputs)',
+      "  .filter(([, input]) => input.bytesInOutput > 0).map(([id]) => id);",
+      "console.log(JSON.stringify({",
+      "  minified: code.length, gzip: gzipSync(code, { level: 9 }).length, bundled,",
+      "}));",
+      "",
+    ].join("\n"),
+  );
+
   run("pnpm", ["install", "--ignore-scripts"], consumer);
   run("pnpm", ["exec", "tailwindcss", "-i", "src/app.css", "-o", "dist/app.css"], consumer);
   css = readFileSync(path.join(consumer, "dist", "app.css"), "utf8");
@@ -187,6 +282,7 @@ beforeAll(() => {
 afterAll(() => {
   try {
     rmSync(consumer, { recursive: true, force: true, maxRetries: 3 });
+    rmSync(routerApp, { recursive: true, force: true, maxRetries: 3 });
   } catch {
     // A Windows handle can outlive the process that held it; a leftover temp
     // directory is not a failure of the package.
@@ -392,6 +488,10 @@ describe("the JavaScript entry", () => {
     expect(ids.length).toBeGreaterThan(0);
     const heavy = ids.filter((id) => /[\\/](sonner|@base-ui|@ui-sdk|lucide-react)[\\/]/.test(id));
     expect(heavy, `a Button-only bundle carried:\n${heavy.join("\n")}`).toEqual([]);
+    const sortable = ids.filter((id) => /sortable-list/.test(id));
+    expect(sortable, `a Button-only bundle carried SortableList:\n${sortable.join("\n")}`).toEqual(
+      [],
+    );
   });
 
   it("re-exports the icon set under ./icons, and one icon bundles as one icon", () => {
@@ -404,5 +504,227 @@ describe("the JavaScript entry", () => {
     const icons = ids.filter((id) => /[\\/]lucide-react[\\/].*[\\/]icons[\\/]/.test(id));
     expect(icons.length, `an icon-only bundle carried:\n${icons.join("\n")}`).toBe(1);
     expect(icons[0]).toMatch(/[\\/]check\.m?js$/);
+  });
+});
+
+describe("0.7.0 against the 0.6.0 baseline", () => {
+  const declarations: ts.CompilerOptions = {
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    jsx: ts.JsxEmit.ReactJSX,
+    skipLibCheck: true,
+    types: [],
+  };
+
+  it("exports every name 0.6 exported, as a value at runtime and as the same kind in the types", () => {
+    const runtime = JSON.parse(run("node", ["exports.mjs"], consumer).trim()) as {
+      main: string[];
+      icons: number;
+    };
+    const values = baseline.entries["."].filter((entry) => entry.kind === "value");
+    const absent = values.filter((entry) => !runtime.main.includes(entry.name));
+    expect(
+      absent.map((entry) => entry.name),
+      "the packed entry no longer exports these at runtime",
+    ).toEqual([]);
+
+    const kinds = readExportKinds(path.join(installed, "dist", "index.d.ts"), declarations);
+    expect(
+      missingExports(baseline.entries["."], kinds),
+      "the packed declarations lost or changed these 0.6 exports",
+    ).toEqual([]);
+
+    // What is new is only additive, and the source snapshot agrees with the pack.
+    const names = new Set(baseline.entries["."].map((entry) => entry.name));
+    const added = kinds.map((entry) => entry.name).filter((name) => !names.has(name));
+    expect(added).toEqual(
+      readPublicApi(REPO)
+        .entries["."].map((entry) => entry.name)
+        .filter((name) => !names.has(name)),
+    );
+    expect(added).toEqual(
+      expect.arrayContaining([
+        "SortableList",
+        "SortableListHandle",
+        "SortableListItem",
+        "readFilterParams",
+        "writeFilterParams",
+      ]),
+    );
+  });
+
+  it("keeps ./icons as it was: the same two files, and every lucide name 0.6 re-exported", () => {
+    const shipped = JSON.parse(readFileSync(path.join(installed, "package.json"), "utf8"));
+    expect(shipped.exports["./icons"]).toEqual({
+      types: "./dist/icons.d.ts",
+      import: "./dist/icons.js",
+    });
+    const icons = readExportKinds(path.join(installed, "dist", "icons.d.ts"), declarations);
+    expect(icons.length).toBeGreaterThanOrEqual(baseline.entries["./icons"].exportCount);
+    expect(icons.map((entry) => entry.name)).toEqual(
+      expect.arrayContaining(["CheckIcon", "ChevronDownIcon", "XIcon"]),
+    );
+    const runtime = JSON.parse(run("node", ["exports.mjs"], consumer).trim()) as { icons: number };
+    expect(runtime.icons).toBeGreaterThan(1000);
+  });
+
+  it("reports the Button-only bundle against 0.6, and keeps SortableList and UI SDK out of it", () => {
+    const button = JSON.parse(run("node", ["measure.mjs", "Button"], consumer).trim()) as {
+      minified: number;
+      gzip: number;
+      bundled: string[];
+    };
+    const delta = (now: number, was: number) =>
+      `${now.toLocaleString("en")} B (${now >= was ? "+" : ""}${(((now - was) / was) * 100).toFixed(1)}%)`;
+    console.info(
+      `Button-only bundle, esbuild ${ESBUILD}: minified ${delta(button.minified, BUTTON_0_6.minified)}` +
+        ` vs 0.6.0's ${BUTTON_0_6.minified.toLocaleString("en")} B; gzip ${delta(button.gzip, BUTTON_0_6.gzip)}` +
+        ` vs ${BUTTON_0_6.gzip.toLocaleString("en")} B`,
+    );
+    expect(button.minified).toBeLessThanOrEqual(BUTTON_0_6.minified * BUNDLE_HEADROOM);
+    expect(button.gzip).toBeLessThanOrEqual(BUTTON_0_6.gzip * BUNDLE_HEADROOM);
+
+    const carried = button.bundled.filter((id) =>
+      /[\\/](@ui-sdk|@base-ui|lucide-react)[\\/]|sortable-list/.test(id),
+    );
+    expect(carried, `a Button-only esbuild bundle carried:\n${carried.join("\n")}`).toEqual([]);
+
+    // The converse, so the check above cannot pass by measuring nothing: asking
+    // for SortableList does bring its behaviour in.
+    const sortable = JSON.parse(run("node", ["measure.mjs", "SortableList"], consumer).trim()) as {
+      minified: number;
+      bundled: string[];
+    };
+    expect(sortable.bundled.some((id) => /[\\/]@ui-sdk[\\/]core[\\/]/.test(id))).toBe(true);
+    expect(sortable.minified).toBeGreaterThan(button.minified);
+  });
+});
+
+describe("UI SDK as a consumer receives it", () => {
+  it("is a dependency with an exact pin, the same for core and the React adapter", () => {
+    const shipped = JSON.parse(readFileSync(path.join(installed, "package.json"), "utf8"));
+    const exact = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+    for (const name of ["@ui-sdk/core", "@ui-sdk/react"]) {
+      expect(shipped.dependencies[name], `${name} is not an exact version`).toMatch(exact);
+      expect(shipped.peerDependencies?.[name]).toBeUndefined();
+    }
+    expect(shipped.dependencies["@ui-sdk/react"]).toBe(shipped.dependencies["@ui-sdk/core"]);
+    expect(shipped.dependencies["@ui-sdk/core"]).toBe(manifest.dependencies["@ui-sdk/core"]);
+  });
+
+  it("resolves from the installed package, at the pinned version, as ESM only", () => {
+    for (const name of ["@ui-sdk/core", "@ui-sdk/react"]) {
+      const { json } = resolvePackage(installed, name);
+      expect(json.version).toBe(manifest.dependencies[name]);
+      expect(json.type).toBe("module");
+      expect(
+        JSON.stringify(json.exports),
+        `${name} must not offer a CommonJS entry to a consumer`,
+      ).not.toMatch(/"require"|\.cjs/);
+    }
+  });
+
+  it("brings no router, and no UI SDK adapter beyond React, into the package's manifest", () => {
+    const shipped = JSON.parse(readFileSync(path.join(installed, "package.json"), "utf8"));
+    const forbidden =
+      /^(react-router(-dom)?|@remix-run\/.+|@tanstack\/(react-)?router|wouter|next|@ui-sdk\/(?!core$|react$).+)$/;
+    const fields = ["dependencies", "peerDependencies", "devDependencies", "optionalDependencies"];
+    for (const source of [manifest, shipped]) {
+      for (const field of fields) {
+        const names = Object.keys(source[field] ?? {});
+        expect(
+          names.filter((name) => forbidden.test(name)),
+          `package.json ${field} names a router or an extra adapter`,
+        ).toEqual([]);
+      }
+    }
+  });
+});
+
+describe("a Vite + React Router app consuming the tarball", () => {
+  /** What the jsdom run observed; filled by the test that runs it. */
+  let seen: {
+    server: { pill: boolean; unrelatedKept: boolean };
+    initial: { text: string; search: string; entries: number };
+    afterRemove: { text: string; window: string; router: string; entries: number };
+    afterSuggestion: { window: string; router: string; query: string };
+    afterNavigate: string;
+  };
+
+  beforeAll(() => {
+    const dev = manifest.devDependencies;
+    writeFileSync(
+      path.join(routerApp, "package.json"),
+      JSON.stringify(
+        {
+          name: "ui-core-router-app",
+          private: true,
+          type: "module",
+          dependencies: {
+            [manifest.name]: `file:${path.join(consumer, "ui-core.tgz").replaceAll("\\", "/")}`,
+            react: dev.react,
+            "react-dom": dev["react-dom"],
+            // The router lives here and only here: Data Mode, from the registry.
+            "react-router": "^7.0.0",
+          },
+          devDependencies: { jsdom: dev.jsdom, vite: "^8.0.0" },
+        },
+        null,
+        2,
+      ),
+    );
+    mkdirSync(path.join(routerApp, "src"));
+    writeFileSync(path.join(routerApp, "src", "spa.tsx"), spaSource(manifest.name));
+    writeFileSync(path.join(routerApp, "main.tsx"), MAIN_SOURCE);
+    writeFileSync(path.join(routerApp, "index.html"), INDEX_HTML);
+    writeFileSync(path.join(routerApp, "client.mjs"), CLIENT_BUILD_SCRIPT);
+    writeFileSync(path.join(routerApp, "server.mjs"), SERVER_BUILD_SCRIPT);
+    writeFileSync(path.join(routerApp, "run.mjs"), RUN_SCRIPT);
+    run("pnpm", ["install", "--ignore-scripts"], routerApp);
+  });
+
+  it("builds for the browser: the app, the router and the tarball in one Vite build", () => {
+    const built = JSON.parse(run("node", ["client.mjs"], routerApp).trim().split("\n").at(-1)!);
+    expect(built.chunks).toBeGreaterThan(0);
+    expect(built.hasBar).toBe(true);
+    expect(built.hasRouter).toBe(true);
+  });
+
+  it("builds for the server and renders the filter from the URL, on the server and in a browser DOM", () => {
+    run("node", ["server.mjs"], routerApp);
+    // Development React: `act` is not in the production build, and Vite sets
+    // NODE_ENV in the process that builds, which is why this is a second one.
+    const out = spawnSync("node", ["run.mjs"], {
+      cwd: routerApp,
+      encoding: "utf8",
+      env: { ...process.env, NODE_ENV: "development", CI: "1", NO_COLOR: "1" },
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    expect(out.status, `run.mjs exited ${out.status}\n${out.stdout}\n${out.stderr}`).toBe(0);
+    seen = JSON.parse(out.stdout.trim().split("\n").at(-1)!);
+
+    // Server render through the static router: the pill is in the HTML.
+    expect(seen.server).toEqual({ pill: true, unrelatedKept: true });
+    // Client mount: the bar reads `?status=running` from the router's params.
+    expect(seen.initial.text).toContain("StatusRunning");
+    expect(seen.initial.search).toBe("?status=running&q=keep");
+  });
+
+  it("writes through setSearchParams with replace: the router sees it, history grows by nothing, other params stay", () => {
+    expect(seen.afterRemove.text).not.toContain("StatusRunning");
+    expect(seen.afterRemove.window).toBe("?q=keep");
+    expect(seen.afterRemove.router).toBe("?q=keep");
+    expect(seen.afterRemove.entries).toBe(seen.initial.entries);
+
+    expect(seen.afterSuggestion.window).toBe("?q=keep&site=berlin");
+    expect(seen.afterSuggestion.router).toBe("?q=keep&site=berlin");
+    expect(seen.afterSuggestion.query).toBe("q=keep&site=berlin");
+  });
+
+  it("follows the router when something else navigates", () => {
+    // This is what useFilterParams could not do: it wrote history behind the
+    // router's back, and read it back only on popstate.
+    expect(seen.afterNavigate).toContain("StatusDone");
   });
 });
