@@ -21,6 +21,7 @@ export const GROUPS: Record<string, string[]> = {
     "checkbox",
     "switch",
     "slider",
+    "number-stepper",
     "select",
     "combobox",
     "command",

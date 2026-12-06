@@ -60,6 +60,12 @@ const AT_REST = [
   "sortable-list/basic",
   "sortable-list/disabled",
   "sortable-list/handle",
+  "number-stepper/overview",
+  "number-stepper/with-unit",
+  "number-stepper/disabled",
+  "number-stepper/invalid",
+  "number-stepper/at-bound",
+  "number-stepper/read-only",
 ];
 
 for (const demo of AT_REST) {

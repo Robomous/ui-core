@@ -126,6 +126,12 @@ out with `autoFocus={false}`.
   **Experimental:** it rests on a UI SDK beta, so a minor release may change its parts, props or
   `data-slot`s
   ([CONTRIBUTING, *Experimental components*](CONTRIBUTING.md#experimental-components)).
+- **`NumberStepper`**, **`NumberStepperInput`**, **`NumberStepperDecrement`** and
+  **`NumberStepperIncrement`**: a number field with minus and plus buttons over Base UI's
+  `NumberField`, drawn as an `InputGroup`. It replaces a hand-rolled stepper made of two buttons
+  and a native `<input type="number">`: the step, the bounds, the clamp, press-and-hold and a
+  locale-aware parse come with it. The input is a text field, not `role="spinbutton"`, and the
+  buttons are not tab stops; the arrow keys step.
 - **`readFilterParams`** and **`writeFilterParams`**: pure functions on `URLSearchParams` that read
   and write only the named filter ids. With a router, keep the state in the router's search params
   and pass the result to `FilterParamsBar` as `values` and `onValuesChange`:

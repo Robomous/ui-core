@@ -198,7 +198,10 @@ beforeAll(() => {
     [
       'import { createElement } from "react";',
       'import { renderToStaticMarkup } from "react-dom/server";',
-      `import { Badge, Button, Sidebar, SidebarProvider, SortableList, SortableListItem } from "${manifest.name}";`,
+      "import {",
+      "  Badge, Button, NumberStepper, NumberStepperDecrement, NumberStepperIncrement,",
+      "  NumberStepperInput, Sidebar, SidebarProvider, SortableList, SortableListItem,",
+      `} from "${manifest.name}";`,
       'console.log(renderToStaticMarkup(createElement(Button, null, "Go")));',
       'console.log(renderToStaticMarkup(createElement(Badge, { variant: "success" }, "ok")));',
       // The Sidebar is written with `@/` imports; if the build left one in dist
@@ -210,6 +213,11 @@ beforeAll(() => {
       'console.log(renderToStaticMarkup(createElement(SortableList, { "aria-label": "Steps" },',
       '  createElement(SortableListItem, { value: "a" }, "Alpha"),',
       '  createElement(SortableListItem, { value: "b" }, "Bravo"))));',
+      // NumberStepper is Base UI's NumberField: it must resolve and render from the tarball.
+      "console.log(renderToStaticMarkup(createElement(NumberStepper, { defaultValue: 25 },",
+      "  createElement(NumberStepperDecrement),",
+      '  createElement(NumberStepperInput, { "aria-label": "Count" }),',
+      "  createElement(NumberStepperIncrement))));",
       `const { CheckIcon } = await import("${manifest.name}/icons");`,
       "console.log(renderToStaticMarkup(createElement(CheckIcon)));",
       "",
@@ -481,6 +489,15 @@ describe("the JavaScript entry", () => {
     expect(out).toMatch(/Alpha<\/li><li[^>]*>Bravo/);
   });
 
+  it("renders NumberStepper on the server: a named field and two named buttons", () => {
+    const out = run("node", ["render.mjs"], consumer);
+    expect(out).toContain('data-slot="number-stepper"');
+    expect(out).toContain('aria-roledescription="Number field"');
+    expect(out).toContain('aria-label="Decrease"');
+    expect(out).toContain('aria-label="Increase"');
+    expect(out).toContain('value="25"');
+  });
+
   it("tree-shakes: a Button-only import pulls in neither sonner, Base UI nor UI SDK", () => {
     const ids = JSON.parse(
       run("node", ["bundle.mjs"], consumer).trim().split("\n").at(-1)!,
@@ -545,6 +562,10 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
     );
     expect(added).toEqual(
       expect.arrayContaining([
+        "NumberStepper",
+        "NumberStepperDecrement",
+        "NumberStepperIncrement",
+        "NumberStepperInput",
         "SortableList",
         "SortableListHandle",
         "SortableListItem",
@@ -598,6 +619,24 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
     };
     expect(sortable.bundled.some((id) => /[\\/]@ui-sdk[\\/]core[\\/]/.test(id))).toBe(true);
     expect(sortable.minified).toBeGreaterThan(button.minified);
+  });
+
+  it("reports what NumberStepper adds to a Button import, and carries Base UI's NumberField but not UI SDK", () => {
+    const button = JSON.parse(run("node", ["measure.mjs", "Button"], consumer).trim()) as {
+      minified: number;
+      gzip: number;
+    };
+    const both = JSON.parse(
+      run("node", ["measure.mjs", "Button", "NumberStepper"], consumer).trim(),
+    ) as { minified: number; gzip: number; bundled: string[] };
+    console.info(
+      `Button + NumberStepper bundle, esbuild ${ESBUILD}: minified ${both.minified.toLocaleString("en")} B` +
+        ` (+${(both.minified - button.minified).toLocaleString("en")} B over Button alone),` +
+        ` gzip ${both.gzip.toLocaleString("en")} B (+${(both.gzip - button.gzip).toLocaleString("en")} B)`,
+    );
+    expect(both.bundled.some((id) => /[\\/]@base-ui[\\/].*number-field/.test(id))).toBe(true);
+    const carried = both.bundled.filter((id) => /[\\/]@ui-sdk[\\/]|sortable-list/.test(id));
+    expect(carried, `NumberStepper carried:\n${carried.join("\n")}`).toEqual([]);
   });
 });
 
