@@ -69,13 +69,6 @@ const issue = (n: number) => `https://github.com/Robomous/ui-core/issues/${n}`;
 
 const EXCEPTIONS: Exception[] = [
   {
-    rule: "target-size",
-    matches: (f) =>
-      (f.demo === "accordion/overview" && f.target === "#aug-flip") ||
-      (f.demo === "accordion/multiple" && f.target === "#status-0"),
-    because: issue(62), // Switch sm and Checkbox in dense lists
-  },
-  {
     rule: "aria-required-children",
     matches: (f) => f.demo.startsWith("command/"),
     because: issue(38), // CommandSeparator's role="separator" inside cmdk's listbox

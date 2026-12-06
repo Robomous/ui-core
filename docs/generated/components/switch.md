@@ -23,7 +23,7 @@ For a choice that is saved later with a Save button, use Checkbox. For a tool in
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Switch` | `switch`, `switch-thumb` | — |
+| `Switch` | `switch`, `switch-track`, `switch-thumb` | The control is a 24px-tall button with the track drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 14px `sm` track and the 16.6px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the track sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the track is drawn from the button's state. |
 
 ## API
 
@@ -400,8 +400,9 @@ export default function Disabled() {
 ### Accessibility
 
 A `button` with `role="switch"` and `aria-checked`, so a screen reader announces "on" or "off" rather
-than "pressed". The hit area extends past the small track, and a `Label` with `htmlFor` makes the text
-a target too.
+than "pressed". The button itself is 24px tall, so it meets the 24px target size (WCAG 2.5.8) even
+though the track drawn inside it is 14px or 16.6px; the row is no taller than the track. A `Label`
+with `htmlFor` makes the text a target too.
 
 | Key | Action |
 | --- | --- |

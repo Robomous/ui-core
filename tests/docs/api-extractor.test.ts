@@ -130,7 +130,11 @@ describe("extract-api: metadata for agents", () => {
 
   it("records the data-slot a part renders (Button, Checkbox)", () => {
     expect(part("button", "Button").dataSlots).toEqual(["button"]);
-    expect(part("checkbox", "Checkbox").dataSlots).toEqual(["checkbox", "checkbox-indicator"]);
+    expect(part("checkbox", "Checkbox").dataSlots).toEqual([
+      "checkbox",
+      "checkbox-box",
+      "checkbox-indicator",
+    ]);
   });
 
   it("names the behaviour libraries a file builds on", () => {

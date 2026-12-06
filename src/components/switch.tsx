@@ -2,6 +2,13 @@ import * as React from "react";
 import { cn } from "cn";
 import { Switch as SwitchPrimitive } from "radix-ui";
 
+/**
+ * The control is a 24px-tall button with the track drawn inside it. WCAG 2.5.8 measures the
+ * element that takes the press, and the 14px `sm` track and the 16.6px `default` one are under
+ * 24px, so the button carries the size and a negative block margin gives the height back to
+ * the layout: the track sits where it always did. `className` lands on the button, so it takes
+ * layout (margin, alignment); the track is drawn from the button's state.
+ */
 function Switch({
   className,
   size = "default",
@@ -16,15 +23,20 @@ function Switch({
       data-slot="switch"
       data-size={size}
       className={cn(
-        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-all outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=default]:h-[16.6px] data-[size=default]:w-[28px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-muted-foreground/35 dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "peer group/switch relative inline-flex shrink-0 items-center outline-none data-[size=default]:-my-[3.7px] data-[size=default]:h-6 data-[size=default]:w-[28px] data-[size=sm]:-my-[5px] data-[size=sm]:h-6 data-[size=sm]:w-6 data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className,
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb
-        data-slot="switch-thumb"
-        className="pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-3.5 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
-      />
+      <span
+        data-slot="switch-track"
+        className="pointer-events-none flex shrink-0 items-center rounded-full border border-transparent transition-all group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 group-data-[size=default]/switch:h-[16.6px] group-data-[size=default]/switch:w-[28px] group-data-[size=sm]/switch:h-[14px] group-data-[size=sm]/switch:w-[24px] group-focus-visible/switch:border-ring group-focus-visible/switch:ring-2 group-focus-visible/switch:ring-ring/30 group-aria-invalid/switch:border-destructive group-aria-invalid/switch:ring-2 group-aria-invalid/switch:ring-destructive/20 dark:group-aria-invalid/switch:border-destructive/50 dark:group-aria-invalid/switch:ring-destructive/40 group-data-checked/switch:bg-primary group-data-unchecked/switch:bg-muted-foreground/35 dark:group-data-unchecked/switch:bg-input/80"
+      >
+        <SwitchPrimitive.Thumb
+          data-slot="switch-thumb"
+          className="pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-3.5 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
+        />
+      </span>
     </SwitchPrimitive.Root>
   );
 }

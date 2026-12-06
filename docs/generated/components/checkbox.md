@@ -23,7 +23,7 @@ For a setting that applies the moment it changes, use Switch. For exactly one of
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Checkbox` | `checkbox`, `checkbox-indicator` | `checked="indeterminate"` is `data-state="indeterminate"`, which shadcn's `data-checked` variant does not match, so it is spelled as a bracket here: filled like checked, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen. |
+| `Checkbox` | `checkbox`, `checkbox-box`, `checkbox-indicator` | `checked="indeterminate"` is `data-state="indeterminate"`, which shadcn's `data-checked` variant does not match, so it is spelled as a bracket here: filled like checked, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen. The control is a 24px button with the 16px box drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the box sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the box is drawn from the button's state. |
 
 ## API
 
@@ -564,8 +564,9 @@ export default function Disabled() {
 ### Accessibility
 
 A `button` with `role="checkbox"` and `aria-checked` (`true`, `false` or `mixed`), so the state is
-announced without the visual tick. The hit area extends past the 16px box, and `type="button"`
-means it never submits a form on its own.
+announced without the visual tick. The button is 24×24, so it meets the 24px target size (WCAG
+2.5.8) around the 16px box drawn inside it, and `type="button"` means it never submits a form on
+its own.
 
 | Key | Action |
 | --- | --- |

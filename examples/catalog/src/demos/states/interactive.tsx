@@ -4,6 +4,11 @@ import { Button, Checkbox, Input, Switch } from "@robomous/ui-core";
 // second row can show it without a keyboard. The row is `inert`: a specimen,
 // out of the tab order and away from the pointer.
 const ring = "border-ring ring-2 ring-ring/30";
+// Checkbox and Switch draw their box or track inside a 24px button, so the ring goes on that part.
+const checkboxRing =
+  "*:data-[slot=checkbox-box]:border-ring *:data-[slot=checkbox-box]:ring-2 *:data-[slot=checkbox-box]:ring-ring/30";
+const switchRing =
+  "*:data-[slot=switch-track]:border-ring *:data-[slot=switch-track]:ring-2 *:data-[slot=switch-track]:ring-ring/30";
 
 /** The top row is live: hover it, press it, tab through it. The bottom row holds the focus ring still, so it can be seen without a keyboard. */
 export default function Interactive() {
@@ -26,8 +31,8 @@ export default function Interactive() {
           Cancel
         </Button>
         <Input className={`w-32 ${ring}`} placeholder="Camera name" aria-label="Camera name" />
-        <Checkbox className={ring} aria-label="Auto-retry" defaultChecked />
-        <Switch className={ring} aria-label="Obstacle stop" />
+        <Checkbox className={checkboxRing} aria-label="Auto-retry" defaultChecked />
+        <Switch className={switchRing} aria-label="Obstacle stop" />
       </div>
     </div>
   );
