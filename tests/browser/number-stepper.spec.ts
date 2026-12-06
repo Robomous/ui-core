@@ -27,6 +27,10 @@ const boxShadow = (locator: Locator) => locator.evaluate((el) => getComputedStyl
 test("holding a button repeats, and stops at the bound with the button disabled", async ({
   page,
 }) => {
+  // The repeat runs on the page's timers. The clock is held still while the pointer is down, so the
+  // repeat advances only when the test says how much page time has passed: no real waiting, and no
+  // guess at how long the page takes to catch up.
+  await page.clock.install();
   await openDemo(page, "number-stepper/controlled");
   const field = input(page, "Batch size");
   const increase = page.getByRole("button", { name: "Larger batch" });
@@ -34,15 +38,27 @@ test("holding a button repeats, and stops at the bound with the button disabled"
 
   const box = (await increase.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1_000)));
   await page.mouse.down();
-  // 8 to 64 is 56 ticks at 60ms after a 400ms delay: well inside the timeout.
-  await expect(field).toHaveValue("64", { timeout: 15_000 });
+  // 8 to 64 is 56 ticks at 60ms after a 400ms delay, about 3.8s of page time. Advance it in steps
+  // and let the page render between them: how many ticks one step gets through depends on the
+  // engine, the bound does not.
+  await expect
+    .poll(
+      async () => {
+        await page.clock.runFor(500);
+        return field.inputValue();
+      },
+      { intervals: [50], timeout: 15_000 },
+    )
+    .toBe("64");
   await expect(increase).toHaveAttribute("aria-disabled", "true");
 
   // The repeat has stopped: the value does not move while the pointer is still down.
-  await page.waitForTimeout(400);
+  await page.clock.runFor(2_000);
   await expect(field).toHaveValue("64");
   await page.mouse.up();
+  await page.clock.resume();
   await expect(field).toHaveValue("64");
   // Focus went to the input on press, so the keys carry on from there.
   await expect(field).toBeFocused();

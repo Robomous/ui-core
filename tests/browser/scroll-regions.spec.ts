@@ -55,7 +55,23 @@ test.describe("ScrollArea from the keyboard", () => {
         await page.keyboard.press("Home");
         await expect.poll(position).toBe(0);
       } else {
-        // A sideways strip answers to ArrowLeft; one step back covers the one step forward.
+        // A sideways strip answers to ArrowLeft; one step back covers the one step forward. The
+        // forward step is smooth-scrolled and a key pressed mid-scroll starts from wherever it is
+        // (WebKit shows it), so let the strip come to rest first.
+        await region.evaluate(
+          (el) =>
+            new Promise<void>((resolve) => {
+              let last = -1;
+              let still = 0;
+              const frame = () => {
+                still = el.scrollLeft === last ? still + 1 : 0;
+                last = el.scrollLeft;
+                if (still >= 3) resolve();
+                else requestAnimationFrame(frame);
+              };
+              frame();
+            }),
+        );
         await page.keyboard.press("ArrowLeft");
         await expect.poll(position).toBe(0);
       }

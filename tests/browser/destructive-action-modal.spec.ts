@@ -20,6 +20,10 @@ const focused = (page: Page) =>
 test("with an error: focus stays inside while loading and returns to the input on failure", async ({
   page,
 }) => {
+  // The demo's request is a 1.2s timer. The page's clock is held still once the modal is open, so
+  // the request lasts exactly as long as the test lets it: every step below happens while it is in
+  // flight, however slow the machine, and it settles only when the test advances time.
+  await page.clock.install();
   await openDemo(page, "destructive-action-modal/with-error");
   await page.getByRole("button", { name: "Remove Robot" }).click();
   const modal = page.getByRole("alertdialog", { name: "Remove Robot" });
@@ -28,19 +32,21 @@ test("with an error: focus stays inside while loading and returns to the input o
   const input = modal.getByRole("textbox");
   await expect(input).toBeFocused();
   await input.fill("rb-07");
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1_000)));
 
   // Confirm with the pointer, so focus sits on the button when loading starts.
   const confirm = modal.getByRole("button", { name: "Remove Robot" });
   await confirm.click();
   await expect(confirm).toHaveAttribute("aria-busy", "true");
 
-  // Sample focus through the whole request: it never falls to <body>.
-  for (let i = 0; i < 4; i++) {
+  // Sample focus through the whole request, ten samples 100ms of page time apart: it never falls
+  // to <body>.
+  for (let i = 0; i < 10; i++) {
     expect(
       await focusIsWithin(page, MODAL),
       `focus while loading, sample ${i}: ${await focused(page)}`,
     ).toBe(true);
-    await page.waitForTimeout(100);
+    await page.clock.runFor(100);
   }
   // The action is blocked, not removed: the button is still focusable.
   await expect(confirm).toBeFocused();
@@ -50,7 +56,8 @@ test("with an error: focus stays inside while loading and returns to the input o
   await page.locator('[data-slot="dialog-overlay"]').click({ position: { x: 5, y: 5 } });
   await expect(modal).toBeVisible();
 
-  // The failure arrives: announced, described, and focus goes back to the input.
+  // The failure arrives, once the request's remaining 200ms have passed: announced, described, and focus goes back to the input.
+  await page.clock.runFor(300);
   const alert = modal.getByRole("alert");
   await expect(alert).toHaveText(/Couldn't remove rb-07/);
   await expect(input).toBeFocused();
@@ -58,7 +65,9 @@ test("with an error: focus stays inside while loading and returns to the input o
   await expect(input).toHaveAccessibleDescription(/Couldn't remove rb-07/);
   await expect(input).toHaveValue("rb-07");
 
-  // Idle again, Escape closes and focus goes back to the trigger.
+  // Idle again, Escape closes and focus goes back to the trigger. Radix hands focus back on a
+  // timer, so the page's clock runs again.
+  await page.clock.resume();
   await page.keyboard.press("Escape");
   await expect(modal).toBeHidden();
   await expect(page.getByRole("button", { name: "Remove Robot" })).toBeFocused();

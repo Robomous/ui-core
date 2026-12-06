@@ -96,8 +96,9 @@ colour-only state. `Field` is anatomy: the call site writes `aria-describedby` a
 Follow the WAI-ARIA APG pattern for a composite widget
 ([DESIGN, *Accessibility*](docs/DESIGN.md#accessibility)). Tests assert what a screen would lose,
 not class strings, by role and accessible name
-([CONTRIBUTING, *Tests*](docs/CONTRIBUTING.md#tests)). A confirmed bug fix ships with a regression
-test. Never delete, skip or weaken a valid test to make a change pass.
+([CONTRIBUTING, *Tests*](docs/CONTRIBUTING.md#tests)). Browser tests wait for a state, never for
+time: `waitForTimeout` fails lint. A confirmed bug fix ships with a regression test. Never delete,
+skip or weaken a valid test to make a change pass.
 
 ## Agent skills
 

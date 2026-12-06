@@ -40,4 +40,21 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // A fixed wait is a guess at how long the page takes: too short and the test flakes on a slow
+    // runner, too long and the suite pays for it on every run. Wait for the state instead
+    // (`expect(...).toBe...`, `expect.poll`, `settled` in tests/browser/fixture.ts, `page.clock`).
+    files: ["tests/browser/**/*.ts"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        {
+          property: "waitForTimeout",
+          message:
+            "Do not wait for time in a browser test. Assert the state the wait was for: a web-first " +
+            "expect, expect.poll, `settled(page)` for transitions, or page.clock to drive timers.",
+        },
+      ],
+    },
+  },
 );
