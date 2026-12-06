@@ -137,7 +137,7 @@ themes**, and `tests/theme/tokens.test.ts` resolves the stylesheet and fails if 
 The pairs it holds are each `-foreground` on its surface, status ink on its `-surface`,
 `muted-foreground` on `background`, `card`, `popover`, `secondary`, `accent`, `sidebar`, the
 `muted/40` and `muted/50` tints and a checked option's `primary/5`, and `destructive` on itself at
-`/10` (`/20` in dark) over each page surface.
+`/10` (`/20` in dark) over each page surface, and on its hover tint (below).
 
 Two light-theme values were moved to clear the line (#60;
 [MIGRATION-0.7](MIGRATION-0.7.md), section 2, records the change for consumers). Dark was already
@@ -147,8 +147,21 @@ over it. `muted-foreground` is `neutral-600` (`#525252`), 7.03:1 on `#f3f3f3`, i
 Each is a step of the scale, not a mix of two: a `color-mix` between 500 and 600 would clear 4.5:1
 too, but Tailwind's compile adds an `@supports` fallback for it to every consumer's `:root`, for a
 grey. `destructive` is the ink, the ring and the border, so one darker role fixes the Badge, the
-Button, the error text and the destructive menu item together. The destructive hover (`/20`) reads
-4.38:1 on the page in light: a transient state, held under 4.5 only there.
+Button, the error text and the destructive menu item together.
+
+**The destructive hover is held too (#139).** It is the tightest destructive pair, the role over a
+heavier share of itself, and at `/20` it read 4.38:1 on the white page in light. The Button and the
+Badge's link now step to `/15` in light and `/25` in dark: 4.84:1 on `background` and `card` in
+light (4.64:1 on `sidebar`, the tightest), 6.30:1 on `background` and 5.43:1 on `card` in dark.
+Dark `destructive` moved from red-400 to red-300, the step `success`, `warning` and `info` already
+take there: at red-400 the `/30` hover read 3.83:1 on a card, and no alpha could fix that, because
+the rest tint (`/20`) was already only 4.63:1 there. At red-300 the rest tint reads 6.16:1, and
+the border of an invalid control (`/50` of the role) reaches 3.24:1 on a card where it read
+2.43:1, so it clears the 3:1 of WCAG 1.4.11. One pair stays under the line: a light hover on a
+solid `muted` or `accent` well reads 4.46:1 (a destructive Button hovered on a grey well, not on
+a page, card, popover or sidebar). `tests/theme/tokens.test.ts` reads each hover step from
+`button.tsx` and `badge.tsx` and holds the pairs above; `tests/browser/destructive-hover.spec.ts`
+measures the hovered Button in a real browser in both themes.
 
 ### Where the brand is
 
@@ -175,7 +188,7 @@ Tailwind's palette: the **ink** and the **surface** it sits on.
 | `success` | `green-700` / `green-300` | `green-50` / `green-950` |
 | `warning` | `amber-700` / `amber-300` | `amber-50` / `amber-950` |
 | `info` | `blue-700` / `blue-300` | `blue-50` / `blue-950` |
-| `destructive` | `red-700` / `red-400` | none: `/10` of itself, `/20` in dark |
+| `destructive` | `red-700` / `red-300` | none: `/10` of itself, `/20` in dark |
 
 Ink on its surface clears 4.5:1 in both themes (green in light is the tightest, 4.72:1). One way
 to use each:
@@ -207,7 +220,7 @@ hairline, the title in the foreground, the description muted, and the status ink
 `success`, `warning` and `info` share one recipe: the status's surface role, its ink role, and
 a `/15` step of the ink for the anchor hover. Focus is the catalog's one ring, not the status's. `destructive`
 has no surface role: it wears the Button's destructive recipe — the role over `/10` of itself
-(`/20` in dark), with a `/20` hover (`/30` in dark) — as does every other destructive variant or
+(`/20` in dark), with a `/15` hover (`/25` in dark) — as does every other destructive variant or
 state. `quiet` is `muted` — a state that exists without asking for attention. Geometry is
 untouched by every variant.
 

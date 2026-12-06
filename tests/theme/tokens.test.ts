@@ -17,6 +17,22 @@ import { describe, expect, it } from "vitest";
 
 import { contrast, over, resolve, type Rgb } from "./contrast";
 
+/** A component's source: the destructive recipes below are read from it, not restated. */
+function component(name: string): string {
+  return readFileSync(
+    fileURLToPath(new URL(`../../src/components/${name}.tsx`, import.meta.url)),
+    "utf8",
+  );
+}
+
+/** The alpha (0..1) a class gives a role: `alphaOf(source, "dark:hover:bg-destructive")` is 0.25. */
+function alphaOf(source: string, prefix: string): number {
+  const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = source.match(new RegExp(`(?<![\\w:\\]-])${escaped}/(\\d+)`));
+  expect(match, `no ${prefix}/<n> in the component`).not.toBeNull();
+  return Number(match?.[1]) / 100;
+}
+
 const STYLESHEET = readFileSync(
   fileURLToPath(new URL("../../src/theme/styles.css", import.meta.url)),
   "utf8",
@@ -327,13 +343,35 @@ describe("contrast", () => {
       // Destructive ink on the surface it wears: a share of itself over the page.
       const destructive = colour("destructive");
       const share = theme === "light" ? 0.1 : 0.2;
-      for (const surface of ["background", "card", "popover", "sidebar"]) {
+      for (const surface of ["background", "card", "popover", "sidebar", "muted", "accent"]) {
         add(
           `destructive on bg-destructive/${share * 100} over ${surface}`,
           destructive,
           over(destructive, share, colour(surface)),
         );
         add(`destructive on ${surface}`, destructive, colour(surface));
+      }
+
+      // The hover step of the Button and of the Badge's link, read from the components so a
+      // heavier tint fails here. It is the darkest tint a destructive part wears, so the tight
+      // pair. Light holds the page-level surfaces: a hover on a solid `muted` or `accent` well
+      // reads 4.46:1 there, the one pair held back (#139).
+      const hoverSurfaces =
+        theme === "light"
+          ? ["background", "card", "popover", "sidebar"]
+          : ["background", "card", "popover", "sidebar", "muted", "accent"];
+      for (const [file, prefix] of [
+        ["button", theme === "light" ? "hover:bg-destructive" : "dark:hover:bg-destructive"],
+        ["badge", theme === "light" ? "[a]:hover:bg-destructive" : "dark:[a]:hover:bg-destructive"],
+      ] as const) {
+        const step = alphaOf(component(file), prefix);
+        for (const surface of hoverSurfaces) {
+          add(
+            `destructive on ${file} ${prefix}/${step * 100} over ${surface}`,
+            destructive,
+            over(destructive, step, colour(surface)),
+          );
+        }
       }
       add(
         "muted-foreground on bg-destructive tint over background",
@@ -385,4 +423,32 @@ describe("focus ring", () => {
     const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(rules).toMatch(/@utility focus-ring\s*\{\s*@apply ring-2 ring-ring!;\s*\}/);
   });
+});
+
+/**
+ * WCAG 1.4.11: 3:1 for the part of an invalid control that says it is invalid.
+ * That is the destructive border: the whole role in light, `/50` of it in dark,
+ * read from `Input` so a fainter border fails here. The control's own border
+ * (`--input`) is not held to this line anywhere in the system; this holds the
+ * destructive one, which is the state.
+ */
+describe("destructive border", () => {
+  const MINIMUM = 3;
+  const SURFACES = ["background", "card", "popover", "sidebar", "muted"];
+  const input = component("input");
+
+  for (const [theme, header, prefix] of [
+    ["light", ":root {", "aria-invalid:border-destructive"],
+    ["dark", ".dark {", "dark:aria-invalid:border-destructive"],
+  ] as const) {
+    it.each(SURFACES)(`is at least 3:1 in ${theme} on %s`, (surface) => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const destructive = resolve(role.get("destructive") ?? "");
+      const page = resolve(role.get(surface) ?? "");
+      const border = prefix.startsWith("dark:")
+        ? over(destructive, alphaOf(input, prefix), page)
+        : destructive;
+      expect(contrast(border, page)).toBeGreaterThanOrEqual(MINIMUM);
+    });
+  }
 });
