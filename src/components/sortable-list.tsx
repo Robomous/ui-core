@@ -84,6 +84,10 @@ function useSortableList(part: string): SortableListContextValue {
 }
 
 /**
+ * Experimental. It rests on UI SDK, a beta held at an exact version, so a minor
+ * release may change its parts, props or `data-slot`s; the release's migration
+ * guide names any such change.
+ *
  * A list whose order the reader changes: drag an item, or focus it, press
  * Space, move it with the arrows and press Space again. Each item is a
  * `SortableListItem` with a stable, unique `value`, written as a child of the
@@ -97,6 +101,8 @@ function useSortableList(part: string): SortableListContextValue {
  * An item can hold no button or link of its own unless the list has `handle`:
  * then each item is a plain list item and its `SortableListHandle` is what the
  * reader drags and moves.
+ *
+ * @experimental
  */
 function SortableList({
   value,

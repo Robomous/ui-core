@@ -8619,7 +8619,7 @@
         "parts": [
           {
             "name": "SortableList",
-            "description": "A list whose order the reader changes: drag an item, or focus it, press Space, move it with the arrows and press Space again. Each item is a `SortableListItem` with a stable, unique `value`, written as a child of the list (directly or inside a Fragment): a child without a string `value` prop, such as a component that wraps an item, is not rendered. The list renders them in the order `value` (or `defaultValue`) gives, and asks for a new order through `onValueChange` once per move. An item the order leaves out goes at the end, and a key with no item is ignored, so adding or removing an item just works. Name it with `aria-label` or `aria-labelledby`. An item can hold no button or link of its own unless the list has `handle`: then each item is a plain list item and its `SortableListHandle` is what the reader drags and moves.",
+            "description": "Experimental. It rests on UI SDK, a beta held at an exact version, so a minor release may change its parts, props or `data-slot`s; the release's migration guide names any such change. A list whose order the reader changes: drag an item, or focus it, press Space, move it with the arrows and press Space again. Each item is a `SortableListItem` with a stable, unique `value`, written as a child of the list (directly or inside a Fragment): a child without a string `value` prop, such as a component that wraps an item, is not rendered. The list renders them in the order `value` (or `defaultValue`) gives, and asks for a new order through `onValueChange` once per move. An item the order leaves out goes at the end, and a key with no item is ignored, so adding or removing an item just works. Name it with `aria-label` or `aria-labelledby`. An item can hold no button or link of its own unless the list has `handle`: then each item is a plain list item and its `SortableListHandle` is what the reader drags and moves.",
             "extends": [
               "Omit<React.ComponentProps<\"ul\">, \"children\" | \"defaultValue\" | \"onChange\" | \"role\">",
               "{ \"aria-label\": string } | { \"aria-labelledby\": string }"
@@ -8812,7 +8812,7 @@
       "authored": {
         "title": "SortableList",
         "category": "Forms",
-        "summary": "A list the reader puts in order, by dragging an item or by moving it with the keyboard. Its value is the order, as an array of the items' keys.",
+        "summary": "Experimental. A list the reader puts in order, by dragging an item or by moving it with the keyboard. Its value is the order, as an array of the items' keys.",
         "related": [
           "toggle-group",
           "scroll-area",
