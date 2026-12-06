@@ -1,6 +1,6 @@
 # SortableList
 
-> A list the reader puts in order, by dragging an item or by moving it with the keyboard. Its value is the order, as an array of the items' keys.
+> Experimental. A list the reader puts in order, by dragging an item or by moving it with the keyboard. Its value is the order, as an array of the items' keys.
 
 ```tsx
 import { SortableList, SortableListHandle, SortableListItem } from "@robomous/ui-core";
@@ -28,7 +28,7 @@ The order is a sort the data already has, such as by date or by score; sort a Ta
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `SortableList` | `sortable-list` | A list whose order the reader changes: drag an item, or focus it, press Space, move it with the arrows and press Space again. Each item is a `SortableListItem` with a stable, unique `value`, written as a child of the list (directly or inside a Fragment): a child without a string `value` prop, such as a component that wraps an item, is not rendered. The list renders them in the order `value` (or `defaultValue`) gives, and asks for a new order through `onValueChange` once per move. An item the order leaves out goes at the end, and a key with no item is ignored, so adding or removing an item just works. Name it with `aria-label` or `aria-labelledby`. An item can hold no button or link of its own unless the list has `handle`: then each item is a plain list item and its `SortableListHandle` is what the reader drags and moves. |
+| `SortableList` | `sortable-list` | Experimental. It rests on UI SDK, a beta held at an exact version, so a minor release may change its parts, props or `data-slot`s; the release's migration guide names any such change. A list whose order the reader changes: drag an item, or focus it, press Space, move it with the arrows and press Space again. Each item is a `SortableListItem` with a stable, unique `value`, written as a child of the list (directly or inside a Fragment): a child without a string `value` prop, such as a component that wraps an item, is not rendered. The list renders them in the order `value` (or `defaultValue`) gives, and asks for a new order through `onValueChange` once per move. An item the order leaves out goes at the end, and a key with no item is ignored, so adding or removing an item just works. Name it with `aria-label` or `aria-labelledby`. An item can hold no button or link of its own unless the list has `handle`: then each item is a plain list item and its `SortableListHandle` is what the reader drags and moves. |
 | `SortableListHandle` | `sortable-list-handle` | The grip a reader drags an item by, in a SortableList with `handle`. It is a button, so it needs a name that says which item it moves: `aria-label="Reorder Mosaic"`. It is disabled with its item, never on its own, so it stays focusable and says why it does nothing. |
 | `SortableListItem` | `sortable-list-item` | One entry of a SortableList. `value` is its stable key, the string the order is made of; `disabled` keeps it in place (it can't be picked up, the others move past it). Without `handle` on the list, the whole item is what the reader drags and moves, so it holds text, icons or a Badge, never a control. |
 
@@ -87,6 +87,12 @@ None.
 - **Composes:** `Button`
 
 ## Guide
+
+> **Warning: Experimental**
+>
+> SortableList rests on UI SDK, a beta dependency held at an exact version. A minor release may
+> change its parts, props or `data-slot`s, and the release's migration guide names any such change.
+> It meets the same accessibility, test and docs rules as every other component.
 
 Demo `examples/catalog/src/demos/sortable-list/basic.tsx`:
 

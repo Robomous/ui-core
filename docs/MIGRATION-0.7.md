@@ -114,6 +114,9 @@ out with `autoFocus={false}`.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, and the types
   `SortableListAnnouncement`, `SortableListChangeDetails` and `SortableListChangeReason`: a list
   the reader puts in order by dragging or with the keyboard, on UI SDK's `createReorder`.
+  **Experimental:** it rests on a UI SDK beta, so a minor release may change its parts, props or
+  `data-slot`s
+  ([CONTRIBUTING, *Experimental components*](CONTRIBUTING.md#experimental-components)).
 - **`readFilterParams`** and **`writeFilterParams`**: pure functions on `URLSearchParams` that read
   and write only the named filter ids. With a router, keep the state in the router's search params
   and pass the result to `FilterParamsBar` as `values` and `onValuesChange`:

@@ -1,6 +1,6 @@
 ---
 title: SortableList
-description: A list the reader puts in order, by dragging an item or by moving it with the keyboard. Its value is the order, as an array of the items' keys.
+description: Experimental. A list the reader puts in order, by dragging an item or by moving it with the keyboard. Its value is the order, as an array of the items' keys.
 related: [toggle-group, scroll-area, item]
 whenToUse: The reader decides an order that matters, such as pipeline steps, priorities or precedence, and the list is short enough to see or scroll through.
 whenNotToUse: The order is a sort the data already has, such as by date or by score; sort a Table instead. Don't use it to pick items; that is a Checkbox list or a Combobox.
@@ -17,6 +17,12 @@ import Handle from "@/demos/sortable-list/handle";
 import Horizontal from "@/demos/sortable-list/horizontal";
 import KeyboardDemo from "@/demos/sortable-list/keyboard";
 import LongList from "@/demos/sortable-list/long-list";
+
+<Callout title="Experimental" tone="warning">
+  SortableList rests on UI SDK, a beta dependency held at an exact version. A minor release may
+  change its parts, props or `data-slot`s, and the release's migration guide names any such change.
+  It meets the same accessibility, test and docs rules as every other component.
+</Callout>
 
 <Preview demo="sortable-list/basic" hero>
   <Basic client:load />
