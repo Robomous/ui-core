@@ -5,6 +5,9 @@
   - [#34](https://github.com/Robomous/ui-core/issues/34) appended the *Proof-of-concept
     evaluation*, which narrows section 2: UI SDK enters a component only for a behaviour that no
     Robomous component or existing primitive provides, and for testing.
+  - [#38](https://github.com/Robomous/ui-core/issues/38) appended the *Combobox and Command
+    evaluation*: both stay on Base UI and cmdk and are improved in place; UI SDK is not adopted
+    under either.
 - **Date:** 2026-12-05
 - **Issue:** [#15](https://github.com/Robomous/ui-core/issues/15), milestone v0.7.0
   ([#44](https://github.com/Robomous/ui-core/issues/44))
@@ -479,6 +482,277 @@ What this means for the issues it blocked:
 | [#38](https://github.com/Robomous/ui-core/issues/38) Combobox, Command | Evaluate them as they are. UI SDK may be proposed only for a gap no primitive closes, such as virtualizing a very large collection, with the section 6 measurements; not to replace Base UI or cmdk |
 | [#40](https://github.com/Robomous/ui-core/issues/40) advanced components | A candidate may use UI SDK when no Robomous component or primitive provides its behaviour (a tree, a transfer list, a data grid's cell focus), with the section 6 measurements in its own PR |
 
+## Combobox and Command evaluation
+
+Added by [#38](https://github.com/Robomous/ui-core/issues/38) on 2026-12-05, as #34 asked: evaluate
+Combobox (Base UI) and Command (cmdk) as they are, and propose UI SDK only for a gap no primitive
+closes. Nothing under `src/` changes in this record. Versions: `@base-ui/react` 1.7.0, `cmdk`
+1.1.1, `@ui-sdk/core` and `@ui-sdk/react` `0.1.0-beta.24`, on `main` at `279afaf`. Timings are
+from an Apple M5 Pro (48 GB), Node 24.21.0, Playwright's Chromium 159.0.8154.6.
+
+The two components have different ARIA models, so they are compared like with like. Combobox is
+the APG *combobox* with a popup listbox: a text field that opens a list. Command is the same
+pattern with the list always shown: a text field over a listbox that never takes focus, and what
+Enter does is run an action, not store a value. UI SDK's `combobox` and `command` are the
+counterparts, and they use the same model (focus stays in the field, `aria-activedescendant`
+follows the highlight).
+
+### Capability matrix
+
+"Now" is our component. "UI SDK" is `@ui-sdk/react/combobox` or `/command`. Every "Now" cell was
+run, not read from a page: the tests are in
+`tests/components/combobox-command-capabilities.test.tsx` and
+`tests/components/combobox-command-patterns.test.tsx` (jsdom), the timings in
+`scripts/bench-combobox-command.ts` (Chromium). The UI SDK cells for arrow order, wrapping, accent
+folding, live regions, the list's name, the pattern checks and the windowing were run too (the
+`UI SDK` block of the pattern test, a scratch test, the script). The extra parts it lists
+(`maxSelected`, select all, create option, pages, `useAsyncOptions`, match highlighting,
+ranking) are read from its docs and were not exercised.
+
+**Combobox**
+
+| Criterion | Now (Base UI) | UI SDK | Gap |
+| --- | --- | --- | --- |
+| Single selection | `value`, `defaultValue`, `onValueChange`; the label shows in the field; `name` submits the value through a hidden input | Same, and `details.reason`, `source`, `cancel()` | None |
+| Multiple selection | `multiple` with `ComboboxChips`, `ComboboxChip`, `ComboboxChipsInput`; Backspace in the empty field removes the last chip; each chip's remove button is named | `multiple`, chips that collapse, `maxSelected`, select all, create option | UI SDK has more parts; none is asked for |
+| Search and filtering | Contains, ignoring case and accents (`CAFE` finds `Café`); `filter` function, `filter={null}`, `filteredItems`, `limit` | `contains`, `startsWith`, function, `false`; `keywords`; ranking; match highlighting; accents ignored | None that matters |
+| Keyboard | ArrowDown opens and moves, Enter selects, Escape closes, Home and End stay with the field; no wrap by default (the highlight returns to the field after the last item) | Wraps by default (`loop`); skips disabled items | Different defaults, both valid |
+| Focus | Stays on the input; `aria-activedescendant` names the option | Same | None |
+| Empty state | `ComboboxEmpty` is `role="status"`, polite, atomic, always mounted | `ComboboxEmpty` and `ComboboxStatus`, which also says "1 result" | **No result count is announced** |
+| Grouping | `ComboboxGroup`, `ComboboxLabel`, `ComboboxSeparator`, `ComboboxCollection`; the group is named by its label | `ComboboxGroup`, `ComboboxGroupLabel`, `ComboboxSeparator`, groups in data | None |
+| Disabled options | `disabled` on an item: `aria-disabled`, never selected by Enter or click, **but reached by the arrow keys** | The keyboard skips them | Base UI's choice; documented below |
+| Dynamic (async) collections | Swapping `items` with `filter={null}` and `onInputValueChange` works; **no status or loading part is exported**, and no debounce or stale-response handling | `status`, `ComboboxStatus`, `useAsyncOptions` (debounce, stale results dropped, load more, retry), `onLoadMore` | Loading and result announcements |
+| Large collections | Every match is rendered; `limit` caps it; `virtualized` and `index` on an item allow external virtualization, and `useFilteredItems` supplies the matches, **which the wrapper does not export** | `items` as data, and a windowing recipe written by hand in its docs | A documented path |
+| Popup list name | `ComboboxList` has none unless the call site passes `aria-label`; no demo does | Named from the field | **Unnamed listbox** |
+
+**Command**
+
+| Criterion | Now (cmdk) | UI SDK | Gap |
+| --- | --- | --- | --- |
+| Selection | An action list: `onSelect(value)` on Enter and on click; the highlight is the only state (`value` and `onValueChange` on the root); a checked mark is the caller's `data-checked` (the overview demo). No multiple selection | `onAction` (a Promise marks the command pending), controlled highlight | A different model, not a gap |
+| Search and filtering | Fuzzy score (`ubc` finds `Upload a batch`) on the item's `value` plus `keywords`; **it searches `value`, not the text shown**, so an id as `value` stops matching the label; **accents are not folded** (`cafe` does not find `Café`); `filter(value, search, keywords)` and `shouldFilter={false}` replace it | `label` and `keywords`, accents folded, `filter` of `fuzzy`, `contains`, `startsWith` or a function | The `value` trap; accents |
+| Keyboard | ArrowUp and ArrowDown move the highlight, Home and End jump to the first and last, no wrap by default (`loop`), Enter runs it | Wraps by default; skips disabled; Home and End stay in the field | Different defaults |
+| Focus | Stays on the input; `aria-activedescendant` names the option | Same | None |
+| Empty state | `CommandEmpty` text appears; it is not in a live region | `CommandEmpty` and `CommandStatus`, polite, "1 result" | **Silent** |
+| Grouping | `CommandGroup` with a heading it is named by; a group with no match gets `hidden`; `CommandSeparator` hides while a query is typed | Groups, labels, separators | **The separator's role breaks the listbox (axe)** |
+| Disabled items | Skipped by the arrow keys, not run | Same | None |
+| Dynamic (async) collections | `shouldFilter={false}` with the caller's own state works; cmdk's `Command.Loading` **is not exported** | `status`, `CommandStatus`, `useAsyncOptions`, pages | Loading and result announcements |
+| Large collections | Every item is mounted; no virtualization, and none is possible from outside, because the arrow keys walk the mounted `[cmdk-item]` nodes. cmdk's README puts the limit at 2,000–3,000 | `items` as data and a windowing recipe; its keyboard walks the data | Capping results (below) |
+
+#### Cell notes
+
+- **Disabled and Base UI.** Four ArrowDown presses over `apple`, `banana` (disabled), `cherry`,
+  `Café` land on all four, then leave the list. Enter and a click on the disabled one do nothing.
+  This is the primitive's behaviour, not something the wrapper adds; the matrix lists it so a
+  consumer is not surprised.
+- **The `value` trap in cmdk.** `<CommandItem value="rb-04">Nova</CommandItem>` is not found by
+  `nova`. The catalog's own overview demo passes `keywords={[item.name, item.site]}` for this
+  reason. It belongs in the docs.
+- **FilterParamsBar** uses cmdk's `Command` directly; the same cells apply to it. Its own work is
+  [#36](https://github.com/Robomous/ui-core/issues/36).
+
+### The axe exception on `command/`
+
+`tests/browser/a11y.spec.ts` excepts `aria-required-children` on every `command/` demo, tracked
+here. The cause is `CommandSeparator`: cmdk renders it as `role="separator"` inside its
+`role="listbox"`, which ARIA does not allow as a listbox child. It was reproduced in Chromium with
+axe, on the same Command with and without a separator:
+
+| Separator | axe result on the Command |
+| --- | --- |
+| none | no violation |
+| `CommandSeparator` as it is | `aria-required-children`, critical: "Element has children which are not allowed: [role=separator]" |
+| `CommandSeparator` with `role="none"` | the same violation: cmdk writes `role` after the props it spreads, so a caller cannot override it |
+| `CommandSeparator` with `aria-hidden="true"` | no violation |
+
+`UI SDK`'s separator, rendered in its Command, produces no violation. The one-line fix is
+`aria-hidden="true"` in `CommandSeparator`: it is a drawn line and says nothing to a screen
+reader. It was checked on the real catalog: with the attribute added and the exception removed
+(a local change, not kept), `tests/browser/a11y.spec.ts -g command` passes all four `command/`
+demos, `inline` and `dialog` included. The fix, with the exception removed and a regression test
+(the jsdom test `renders the separator as role=separator inside the listbox` is written to fail
+the day it changes), is a follow-up.
+
+### Pattern checks
+
+`checkPattern` from `@ui-sdk/core/testing`, in jsdom, run by
+`tests/components/combobox-command-patterns.test.tsx` (10 cases, 10 passing) and the two cases
+already in `tests/components/patterns.test.tsx`. A case lists the problems it is known to have
+and fails if another appears or a known one disappears.
+
+| Subject | Pattern | Result |
+| --- | --- | --- |
+| Combobox, single | `combobox` | passes (`patterns.test.tsx`) |
+| Combobox, groups and a disabled option | `combobox` | passes |
+| Combobox, `multiple` with chips | `combobox` | passes |
+| Combobox, open popup list | `listbox` | 2 problems: no accessible name (**a gap**); Home does not move focus to the first option (the pattern does not apply: focus stays in the field) |
+| Combobox, popup list named by the call site | `listbox` | 1 problem, the Home one |
+| Command, inline | `combobox` | 1 problem: Escape has no popup to close (always-open list) |
+| Command with groups, a disabled item, a separator | `combobox` | the same one; `checkPattern` does not read separators, axe does |
+| Command, its list | `listbox` | 1 problem: options can't take focus (the pattern does not apply: `aria-activedescendant`) |
+| UI SDK Combobox | `combobox` | passes, with the popup stubs its docs list for jsdom |
+| UI SDK Command | `combobox` | the same Escape problem |
+| UI SDK Command, its list | `listbox` | the same focus problem |
+
+So on the `combobox` pattern, the one that applies, our Combobox passes, our Command has the
+problem UI SDK's Command has, and nothing in the patterns favours a re-foundation. The `listbox`
+pattern assumes roving focus and does not fit a field-driven list in either library; only UI
+SDK's standalone `Listbox`, which we do not need, passes it.
+
+### Large collections
+
+`pnpm build && node scripts/bench-combobox-command.ts [items] [scenario...]` bundles one page
+from `dist/` (production React, esbuild), opens it in Chromium and drives it with real key and
+pointer events. Every item is `{ value, label }` ("Item 1"…). For each scenario, in a fresh page:
+
+- **mount**: the render, to the second frame after it (a Combobox is closed; a Command is its own
+  open list);
+- **open**: a click on the Combobox's input, to the frame after the last DOM change;
+- **ArrowDown**: ten presses, the median;
+- **filter**: "item 98" typed key by key. The first five keys still match every item ("wide"),
+  "9" and "8" narrow to about a tenth and a hundredth ("narrow"). Then two Backspaces; the second
+  brings every item back ("widen");
+- **frames over 50 ms**: Chromium's long animation frames, for the whole page.
+
+A step runs from the key event to the frame after the last DOM change it caused, or after the
+event when nothing changed. Between steps the script also presses ArrowDown 40 more times and
+fails unless the highlighted option exists and is on screen, which is what proved the virtualized
+variants keep keyboard reach. Each scenario runs 3 times (`BENCH_RUNS`); a number is the median.
+A step cannot read below about 25–35 ms on this machine: it ends one frame and a timer after the
+last change.
+
+Scenarios:
+
+- `combobox`, `command`: ours as they ship.
+- `combobox-limit`: Base UI's `limit={100}`. `command-limit`: `shouldFilter={false}`, our own
+  `contains` filter, at most 100 results rendered.
+- `combobox-virtual`: Base UI's `virtualized` with rows placed by `createVirtualizer` from
+  `@ui-sdk/core` (the prototype is in the script, 38 lines; nothing is added to `src/`).
+- `uisdk-*`: `@ui-sdk/react`'s Combobox and Command, as rendered from `items`, and with the
+  windowing recipe in their docs. For comparison; section 2 does not adopt them.
+
+All times are milliseconds, the median of 3 runs. "Frames" is long frames over 50 ms in the whole
+page, and the longest in parentheses. A dash is a Command, which has no open step.
+
+**1,000 items** (`node scripts/bench-combobox-command.ts 1000`)
+
+| Scenario | Mount | Open | ArrowDown | Filter, wide key | Filter, narrow key | Widen to all | Frames |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `combobox` (1,000 rendered) | 16.1 | 44.2 | 4.5 | 21.5 | 13.2 | 40.3 | 0 |
+| `combobox-limit` (100) | 16.3 | 32.7 | 2.7 | 6.3 | 9.3 | 10.6 | 0 |
+| `combobox-virtual` (17) | 16.0 | 32.7 | 2.5 | 4.2 | 6.3 | 5.4 | 0 |
+| `command` (1,000) | 35.7 | – | 3.4 | 19.0 | 17.5 | 30.1 | 0 |
+| `command-limit` (100) | 15.6 | – | 1.9 | 5.0 | 12.0 | 9.1 | 0 |
+| `uisdk-combobox` | 12.0 | 39.1 | 1.3 | 10.2 | 14.9 | 28.7 | 0 |
+| `uisdk-combobox-virtual` | 11.8 | 32.9 | 1.4 | 15.4 | 22.6 | 6.7 | 0 |
+| `uisdk-command` | 35.8 | – | 1.2 | 3.1 | 15.6 | 25.3 | 0 |
+| `uisdk-command-virtual` | 14.7 | – | 1.3 | 3.1 | 6.7 | 5.5 | 0 |
+
+**10,000 items** (`node scripts/bench-combobox-command.ts 10000`)
+
+| Scenario | Mount | Open | ArrowDown | Filter, wide key | Filter, narrow key | Widen to all | Frames |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `combobox` (10,000 rendered) | 16.0 | 301.1 | 23.7 | 105.2 | 47.8 | 374.3 | 7 (374 ms) |
+| `combobox-limit` (100) | 16.1 | 30.3 | 2.6 | 6.7 | 14.1 | 11.4 | 0 |
+| `combobox-virtual` (17) | 16.0 | 33.2 | 2.5 | 5.3 | 10.6 | 8.4 | 0 |
+| `command` (10,000) | 235.4 | – | 14.8 | 109.6 | 90.0 | 175.5 | 10 (244 ms) |
+| `command-limit` (100) | 15.9 | – | 1.9 | 5.0 | 10.6 | 8.5 | 0 |
+| `uisdk-combobox` | 14.1 | 151.2 | 1.4 | 19.1 | 53.9 | 621.7 | 3 (256 ms) |
+| `uisdk-combobox-virtual` | 14.0 | 32.3 | 1.5 | 14.6 | 15.8 | 15.1 | 0 |
+| `uisdk-command` | 206.0 | – | 1.5 | 8.5 | 337.2 | 614.8 | 5 (159 ms) |
+| `uisdk-command-virtual` | 16.8 | – | 1.3 | 8.9 | 15.3 | 12.7 | 0 |
+
+What the numbers say:
+
+- **1,000 items need nothing.** The shipped Combobox opens in 44 ms and its worst key is 40 ms;
+  Command mounts in 36 ms. No scenario has a frame over 50 ms.
+- **10,000 items, as shipped, are slow but not broken.** Combobox opens in 301 ms, takes about
+  100 ms for a key that keeps every match, and 374 ms to bring all 10,000 back, with 7 long
+  frames. Command mounts in 235 ms, takes 90–110 ms a key and has 10 long frames. A run varies by
+  about a fifth (an earlier single run measured 369 ms for the same open).
+- **Capping the render closes the gap with no dependency.** `limit` and `shouldFilter={false}`
+  with 100 rendered keep every step under 36 ms at 10,000, and the same as at 1,000.
+- **Virtualizing does the same and keeps all 10,000 reachable**: 17 rows in the DOM, open 33 ms,
+  widen 8 ms, and the reach check passes (the 50th item is highlighted and on screen).
+- **UI SDK's own parts are not faster until windowed.** Rendered from `items`, its Combobox and
+  Command are quicker on ArrowDown (1.4 ms against 24 and 15) but slower to bring all items back
+  (about 620 ms), and its Command's narrow key is 337 ms. With its windowing recipe they match
+  ours windowed. The recipe is hand-written row maths in the page, not `createVirtualizer`.
+
+### ADR section 6 for the one proposal
+
+The only UI SDK use this record considers is `createVirtualizer` for a Combobox that must scroll
+through a whole very large collection.
+
+| Measure | Result |
+| --- | --- |
+| Consumer bundle delta | `Combobox` parts alone 205,177 B minified, 70,409 B gzip; with `createVirtualizer` imported from `@ui-sdk/core` 214,017 B, 74,236 B. **+8,840 B minified, +3,827 B gzip.** It tree-shakes to itself: it is 8,800 B alone. (esbuild 0.28.2, the baseline command, React external; gzip is Node's zlib at level 9, so it reads a little above `gzip -9` in the tables above.) |
+| Interaction code | 38 lines in the script (a `VirtualRows` part and the `onItemHighlighted` hook) over Base UI's own keyboard, focus and ARIA, which are untouched. No key, focus or ARIA code is added |
+| Accessibility | Each row carries `aria-setsize` and `aria-posinset` (checked in the page: ArrowUp from nothing lands on "Item 1000", position 1000 of 1000, and scrolls to it). `checkPattern` cannot judge it in jsdom, where nothing is laid out. Not done: a screen reader by ear |
+| Testability | Windowing needs layout, so it is browser-only: the script's reach check, not a jsdom test |
+| API leakage | None. The prototype is consumer code over `virtualized`, `index` and `useFilteredItems`; no UI SDK type reaches an exported type. It needs `useFilteredItems` exported from the wrapper |
+| Upgrade churn | None during this work (`0.1.0-beta.24` is still `latest`) |
+
+### Recommendation
+
+| Component | Outcome | Why |
+| --- | --- | --- |
+| Combobox | **Improve in place.** Keep Base UI | The capability matrix has no gap UI SDK closes that Base UI cannot: the gaps are parts the wrapper does not export (`ComboboxStatus`, `useFilteredItems`), a missing name, and missing guidance. It passes the `combobox` pattern, as UI SDK's does |
+| Command | **Improve in place.** Keep cmdk | The `combobox` result equals UI SDK's. The real defects are one attribute on `CommandSeparator`, silence on empty and loading, and an undocumented ceiling |
+| UI SDK for either | **No adoption now.** `createVirtualizer` is a measured, cheap option held in reserve | See below |
+
+**Why no re-foundation.** Nothing in the matrix, the pattern checks or the measurements shows a
+gain that is not also available inside the current primitive, and a swap changes working
+behaviour (the arrow-key order on a disabled item, `loop`, how `value` is searched) under a public
+API (section 3) that would then have to be mapped. UI SDK's extra capabilities (result
+announcements, accent-folding in Command, `maxSelected`, pages, `useAsyncOptions`) are real; each
+can be closed in place with a small, tested wrapper, and none is a reason to add a second
+foundation under two components.
+
+**The large-collection gap, and what closes it.**
+
+- At 1,000 items nothing needs doing: no variant has a frame over 50 ms.
+- At 10,000, the shipped Combobox and Command are slow but work (see the table). Capping what
+  renders gets back to near the 1,000 numbers with **no dependency**: `limit` on Combobox, and
+  `shouldFilter={false}` with a capped list on Command. That is the right answer for a picker
+  the user narrows by typing, which is what both are for.
+- Virtualization is the answer only when the *whole*, unfiltered collection must be scrollable.
+  Base UI supports it (`virtualized`), and `createVirtualizer` does the placement for 3.8 KB gzip
+  and 38 lines. This is the gap no primitive closes by itself, so UI SDK is allowed here, under
+  section 6 and only for Combobox. It is **not** proposed to ship now: no component or demo needs
+  a scrollable 10,000-row Combobox, and `limit` covers the cases that exist. It becomes a follow-up
+  the day one does.
+- Command cannot be virtualized at all while it stays on cmdk, because the keyboard walks mounted
+  nodes. A palette with more than about 2,000 commands should filter on the server or cap the
+  results. A requirement that cannot do either is the point at which cmdk, not UI SDK, would have
+  to be revisited, with its own record.
+
+### Follow-ups this opens
+
+None adds UI SDK. Each is a separate issue, linked from #38:
+
+1. **CommandSeparator: take it out of the listbox.** `aria-hidden="true"`, the `command/` axe
+   exception removed, a regression test.
+2. **Announce results and loading in Combobox and Command.** Export `ComboboxStatus` and cmdk's
+   `Command.Loading` as `CommandLoading`; a polite result-count region for Command from
+   `useCommandState`; the async demo that uses them.
+3. **Name the popup listbox in Combobox.** The call site names it today and no demo does.
+4. **Guidance for large and remote collections, and for cmdk's `value`.** Thresholds from this
+   record, `limit`, `filter={null}`, `shouldFilter={false}`, accent folding for Command, the
+   `value` trap, and a 10,000-item demo of each.
+5. **Held, not started: a virtualized Combobox.** Export `useFilteredItems` and document the
+   `virtualized` recipe, only when a product needs the whole collection scrollable, with the
+   section 6 measurements of its own PR.
+
+### What stays open
+
+- Firefox and WebKit were not run for the timings; neither was a screen reader.
+- The page uses a small hand-written stylesheet (a 288 px scroller of 28 px rows, which is what
+  the theme gives), not the compiled theme.
+- Timings were taken while other work ran on the machine. Compare runs on one machine and in
+  one sitting; the 3-run median is there for that reason.
+- UI SDK's cells come from beta.24. A release can change them.
+
 ## Alternatives considered
 
 - **Migrate the components to UI SDK.** Rejected. It would change working, tested behaviour, add a
@@ -487,7 +761,8 @@ What this means for the issues it blocked:
   have no equivalent in the current stack, and the proof of concept is the cheapest way to find out.
 - **Wrap `@ui-sdk/react`'s ready components instead of Radix or Base UI.** Rejected for this
   milestone. They overlap what we already wrap; revisit only with evidence from #34 and
-  [#38](https://github.com/Robomous/ui-core/issues/38).
+  [#38](https://github.com/Robomous/ui-core/issues/38). #38 found none: UI SDK's Combobox passes
+  the same pattern check Base UI's does, and its Command has the same finding as cmdk's.
 - **Agent Bridge** (`@ui-sdk/react/agent`, `createAgent`), which lets an agent read and drive
   component state at runtime. Out of scope for this milestone. It would need a separate,
   approved requirement.
@@ -503,5 +778,6 @@ What this means for the issues it blocked:
   because of this record.
 - Consumers see no change until a shipped component imports UI SDK. When one does, the README
   states any requirement it brings (CSP nonce, a stylesheet import).
-- This record was amended twice: by #16 (measurements) and by #34 (limited go). A later change to
+- This record was amended three times: by #16 (measurements), by #34 (limited go) and by #38
+  (Combobox and Command, no change of foundation). A later change to
   section 2 needs a new record or a recorded amendment with the same kind of evidence.
