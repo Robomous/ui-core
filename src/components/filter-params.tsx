@@ -279,8 +279,10 @@ function FilterParamsBar({
                       {filter.note}
                     </HoverCardContent>
                     {/* The card is a portal that exists only while open, so the
-                        button is described by a copy that is always there. */}
-                    <span id={`${noteId}-${filter.id}`} className="sr-only">
+                        button is described by a copy that is always there.
+                        Hidden, not sr-only: aria-describedby still reads it,
+                        and a link inside the note takes no invisible tab stop. */}
+                    <span id={`${noteId}-${filter.id}`} hidden>
                       {filter.note}
                     </span>
                   </HoverCard>
