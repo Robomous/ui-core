@@ -139,10 +139,14 @@ test.describe("CodeBlock as a scroll region", () => {
 
 test.describe("CodeBlock copy announcement", () => {
   test("a polite live region says Copied after the copy button is pressed", async ({
+    browserName,
     context,
     page,
   }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    // Only Chromium has clipboard permissions to grant; WebKit allows the write on a click.
+    if (browserName === "chromium") {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    }
     await openDemo(page, "code-block/overview");
     const status = page.locator('figure > [aria-live="polite"]');
     await expect(status).toHaveText("");
