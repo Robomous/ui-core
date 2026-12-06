@@ -129,7 +129,9 @@ function CodeBlock({
   /** Picks the comment syntax for the highlighter: `tsx`, `py`, `bash`, `json`… */
   language?: string;
   filename?: string;
+  /** One entry per language. An empty list renders the block with no switcher. */
   variants?: CodeBlockVariant[];
+  /** `select` puts a picker in the header; `tabs` puts every variant in a row above the block. */
   switcher?: "select" | "tabs";
   showLineNumbers?: boolean;
   /** 1-based line numbers. Highlight only what is under discussion. */
@@ -146,8 +148,12 @@ function CodeBlock({
 }) {
   const reactId = React.useId();
   const id = idProp ?? `code${reactId.replace(/[^\w-]/g, "")}`;
-  const [variantIndex, setVariantIndex] = React.useState(0);
-  const variant = variants?.[variantIndex];
+  const [selected, setVariantIndex] = React.useState(0);
+  // An empty list is no switcher at all, and a list that shrank under the
+  // selection selects its last entry rather than nothing.
+  const switchable = variants !== undefined && variants.length > 0;
+  const variantIndex = switchable ? Math.min(selected, variants.length - 1) : 0;
+  const variant = switchable ? variants[variantIndex] : undefined;
   const source = (variant?.code ?? code).replace(/\n$/, "");
   const lang = variant?.language ?? language;
   const name = variant?.filename ?? filename;
@@ -170,8 +176,8 @@ function CodeBlock({
     </Button>
   );
 
-  const header = name || (variants && switcher === "select") || actions;
-  const tabs = Boolean(variants && switcher === "tabs");
+  const header = name || (switchable && switcher === "select") || actions;
+  const tabs = switchable && switcher === "tabs";
 
   return (
     <figure
@@ -183,12 +189,14 @@ function CodeBlock({
       )}
       {...props}
     >
-      {variants && switcher === "tabs" && (
+      {tabs && (
         <div
           role="tablist"
           aria-label="Language"
           className="flex items-center gap-1 border-b p-1"
           onKeyDown={(event) => {
+            // A shortcut that holds a modifier (Alt+ArrowLeft is "back") is not ours.
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             // One tab stop for the row; the arrows, Home and End move along it
             // and select as they go, as a tablist does.
             const last = variants.length - 1;
@@ -206,12 +214,15 @@ function CodeBlock({
         >
           {variants.map((item, index) => (
             <button
-              key={item.label}
+              // Labels need not be unique, so the position is the identity.
+              key={index}
               id={`${id}-tab-${index}`}
               type="button"
               role="tab"
               aria-selected={index === variantIndex}
-              aria-controls={`${id}-panel`}
+              // One panel serves every tab and is labelled by the selected one,
+              // so only the selected tab controls it.
+              aria-controls={index === variantIndex ? `${id}-panel` : undefined}
               tabIndex={index === variantIndex ? 0 : -1}
               onClick={() => setVariantIndex(index)}
               className="h-6 rounded-md px-2 font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30 aria-selected:bg-muted aria-selected:text-foreground"
@@ -231,7 +242,7 @@ function CodeBlock({
           )}
           <span className="ml-auto flex items-center gap-1">
             {actions}
-            {variants && switcher === "select" && (
+            {switchable && switcher === "select" && (
               <Select
                 value={String(variantIndex)}
                 onValueChange={(value) => setVariantIndex(Number(value))}
@@ -245,7 +256,7 @@ function CodeBlock({
                 </SelectTrigger>
                 <SelectContent align="end" position="popper">
                   {variants.map((item, index) => (
-                    <SelectItem key={item.label} value={String(index)}>
+                    <SelectItem key={index} value={String(index)}>
                       {item.label}
                     </SelectItem>
                   ))}
@@ -292,6 +303,9 @@ function CodeBlock({
                   removed && "bg-destructive/10 shadow-[inset_2px_0_0_var(--color-destructive)]",
                   referenceable &&
                     "scroll-mt-12 target:bg-warning/15 target:shadow-[inset_2px_0_0_var(--color-warning)]",
+                  // A row of links is 24px tall, so each number is a 24px target that
+                  // overlaps no neighbour (WCAG 2.5.8); the other blocks keep 20px.
+                  referenceable && showLineNumbers && "leading-6",
                 )}
               >
                 {showLineNumbers &&
@@ -299,14 +313,14 @@ function CodeBlock({
                     <a
                       href={`#${id}-L${n}`}
                       aria-label={`Line ${n}`}
-                      className="w-8 shrink-0 pr-4 text-right text-muted-foreground/70 tabular-nums select-none hover:text-foreground"
+                      className="w-8 shrink-0 pr-4 text-right text-muted-foreground tabular-nums select-none hover:text-foreground"
                     >
                       {n}
                     </a>
                   ) : (
                     <span
                       aria-hidden
-                      className="w-8 shrink-0 pr-4 text-right text-muted-foreground/70 tabular-nums select-none"
+                      className="w-8 shrink-0 pr-4 text-right text-muted-foreground tabular-nums select-none"
                     >
                       {n}
                     </span>

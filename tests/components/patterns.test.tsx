@@ -32,7 +32,7 @@
  * | ToggleGroup (single) | radio-group | as RadioGroup, and Up/Down ignored when horizontal |
  * | Select | combobox | Radix moves DOM focus into the listbox (deviation of the primitive) |
  * | Command (inline) | combobox | no popup to close with Escape (always-open list) |
- * | CodeBlock (tabs switcher) | tabs | one panel shared by every tab: #35 |
+ * | CodeBlock (tabs switcher) | tabs | passes |
  * | DestructiveActionModal | dialog | focus not returned on close: #64 |
  *
  * Not applicable: `menubar`, `toolbar`, `tree` (no such component), `listbox`
@@ -174,12 +174,6 @@ const CASES: Case[] = [
       />
     ),
     root: () => screen.getByRole("tablist").parentElement!,
-    known: [
-      {
-        problem: /\[role=tabpanel\]: is labelled by its tab/,
-        because: `one shared panel for every tab, labelled by the selected one: ${issue(35)}`,
-      },
-    ],
   },
   {
     name: "Accordion",

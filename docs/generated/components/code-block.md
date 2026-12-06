@@ -39,8 +39,8 @@ Accepts everything `Omit<React.ComponentProps<"figure">, "children">` does, plus
 | `code` | `string` | `""` | — |
 | `language` | `string` | — | Picks the comment syntax for the highlighter: `tsx`, `py`, `bash`, `json`… |
 | `filename` | `string` | — | — |
-| `variants` | `CodeBlockVariant[]` | — | — |
-| `switcher` | `"select" \| "tabs"` | `"select"` | — |
+| `variants` | `CodeBlockVariant[]` | — | One entry per language. An empty list renders the block with no switcher. |
+| `switcher` | `"select" \| "tabs"` | `"select"` | `select` puts a picker in the header; `tabs` puts every variant in a row above the block. |
 | `showLineNumbers` | `boolean` | `true` | — |
 | `highlightLines` | `number[]` | `[]` | 1-based line numbers. Highlight only what is under discussion. |
 | `addedLines` | `number[]` | `[]` | — |
@@ -256,7 +256,8 @@ export default function AddedRemoved() {
 
 With `referenceable`, every line number becomes a link to `#<id>-L<n>`; the targeted line lights up
 and the URL can be shared. Give the block a stable `id`, or the generated one changes between
-renders. Press a number below.
+renders. Each row is 24px tall instead of 20px, so every number is a target of at least 24 by 24px
+that overlaps no neighbour. Press a number below.
 
 Demo `examples/catalog/src/demos/code-block/referenced-lines.tsx`:
 
@@ -383,8 +384,9 @@ export default function Actions() {
 The code sits in a focusable `<pre>` labelled `<filename> source` (or "Code"), so a keyboard user can
 scroll a long line into view with the arrow keys. The copy button is named "Copy code" and swaps
 to a check for a moment after copying. With `switcher="tabs"` the row is a `tablist`: one tab stop,
-the arrow keys select as they move, and the code becomes the `tabpanel` labelled by the selected
-tab.
+the arrow keys select as they move (a key held with Alt, Ctrl, Cmd or Shift is left to the browser),
+and the code becomes the `tabpanel` labelled by, and controlled only by, the selected tab. The
+labels need not be unique, and an empty `variants` list renders no switcher.
 
 | Key | Action |
 | --- | --- |
