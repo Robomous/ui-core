@@ -88,6 +88,36 @@ describe("props-compat: classifying a change", () => {
     expect(kinds(surface(), surface(part({ extends: [] })))).toEqual(["breaking: Thing"]);
   });
 
+  describe("a base that omits more keys", () => {
+    const omit = (base: string, keys: string) => `Omit<React.ComponentProps<"${base}">, ${keys}>`;
+    const before = surface(part({ extends: [omit("div", '"children"')] }));
+    const onCopy = { type: "(text: string) => void", required: false, default: "" };
+    const breaking = (after: PropsSurface) =>
+      kinds(before, after).filter((change) => change.startsWith("breaking"));
+
+    it("is not breaking when every added key is a prop the part now declares (Snippet's onCopy)", () => {
+      const after = part({
+        extends: [omit("div", '"children" | "onCopy"')],
+        props: { ...part().props, onCopy },
+      });
+      // The base's onCopy is replaced by the part's own, which the prop diff judges.
+      expect(kinds(before, surface(after))).toEqual(["added: Thing.onCopy"]);
+    });
+
+    it("is breaking when an added key is a prop the part does not declare", () => {
+      const after = part({ extends: [omit("div", '"children" | "onCopy"')] });
+      expect(breaking(surface(after))).toEqual(["breaking: Thing"]);
+    });
+
+    it("is breaking when the base type itself changed", () => {
+      const after = part({
+        extends: [omit("span", '"children" | "onCopy"')],
+        props: { ...part().props, onCopy },
+      });
+      expect(breaking(surface(after))).toEqual(["breaking: Thing"]);
+    });
+  });
+
   it("calls a widened type, an optional prop and new members additive", () => {
     const wider = part({
       props: {

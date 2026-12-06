@@ -133,6 +133,37 @@ export function isWidened(before: string, after: string): boolean {
   return unionMembers(before).every((member) => now.has(member));
 }
 
+/** `Omit<Base, "a" | "b">` as its base and omitted keys; any other type is its own base. */
+function parseBase(type: string): { base: string; omitted: string[] } {
+  const match = /^Omit<(.+),\s*((?:"[^"]*"(?:\s*\|\s*)?)+)>$/.exec(type);
+  if (!match) return { base: type, omitted: [] };
+  return {
+    base: match[1]!.trim(),
+    omitted: [...match[2]!.matchAll(/"([^"]*)"/g)].map((m) => m[1]!),
+  };
+}
+
+/**
+ * True when `after` is `before` with more keys omitted, every added key being
+ * a prop the part now declares itself. The part still takes that prop, typed by
+ * its own declaration, which the prop diff holds to the usual rules; only the
+ * base's version of it is gone (Snippet's `onCopy`). Omitting a key the part
+ * does not declare removes a prop, and so does not qualify.
+ */
+function redeclares(before: string, after: string, now: PartSurface): boolean {
+  const was = parseBase(before);
+  const is = parseBase(after);
+  return (
+    was.base === is.base &&
+    was.omitted.every((key) => is.omitted.includes(key)) &&
+    is.omitted.filter((key) => !was.omitted.includes(key)).every((key) => key in now.props)
+  );
+}
+
+function keepsBase(type: string, now: PartSurface): boolean {
+  return now.extends.includes(type) || now.extends.some((t) => redeclares(type, t, now));
+}
+
 /** Every change from `before` to `after`, classified. Nothing here is a pass or fail on its own. */
 export function diffPropsSurface(before: PropsSurface, after: PropsSurface): PropChange[] {
   const changes: PropChange[] = [];
@@ -199,10 +230,12 @@ export function diffPropsSurface(before: PropsSurface, after: PropsSurface): Pro
     for (const axis of Object.keys(now.variants)) {
       if (!old.variants[axis]) add("added", name, axis, "variant added");
     }
-    for (const type of old.extends.filter((t) => !now.extends.includes(t))) {
+    for (const type of old.extends.filter((t) => !keepsBase(t, now))) {
       add("breaking", name, undefined, `no longer extends \`${type}\``);
     }
-    for (const type of now.extends.filter((t) => !old.extends.includes(t))) {
+    for (const type of now.extends.filter(
+      (t) => !old.extends.includes(t) && !old.extends.some((o) => redeclares(o, t, now)),
+    )) {
       add("added", name, undefined, `now extends \`${type}\``);
     }
     for (const slot of old.dataSlots.filter((s) => !now.dataSlots.includes(s))) {
