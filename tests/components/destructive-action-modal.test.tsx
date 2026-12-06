@@ -264,6 +264,33 @@ describe("DestructiveActionModal", () => {
     });
   });
 
+  // It has no trigger part, so a button of the caller's sets `open`, and Radix
+  // has nothing to return focus to: the Dialog hands it back to the opener (#64, #140).
+  describe("focus returns to the button that set open", () => {
+    const paths = {
+      Escape: (user: ReturnType<typeof userEvent.setup>) => user.keyboard("{Escape}"),
+      Cancel: (user: ReturnType<typeof userEvent.setup>) => user.click(cancelButton()),
+      "a confirm that sets open to false": async (user: ReturnType<typeof userEvent.setup>) => {
+        await user.type(gate(), "rb-07");
+        await user.click(confirmButton());
+      },
+      "a click outside": (user: ReturnType<typeof userEvent.setup>) => user.click(overlay()),
+    };
+
+    it.each(Object.keys(paths) as (keyof typeof paths)[])("after %s", async (how) => {
+      const user = userEvent.setup();
+      render(<Controlled />);
+      const opener = screen.getByRole("button", { name: "Open" });
+      await user.click(opener);
+      await screen.findByRole("alertdialog");
+      expect(document.activeElement).toBe(gate());
+
+      await paths[how](user);
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(opener));
+    });
+  });
+
   describe("reopening", () => {
     it("starts empty after a confirm closes it through the controlled `open`", async () => {
       const user = userEvent.setup();

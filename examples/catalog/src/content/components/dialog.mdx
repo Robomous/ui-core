@@ -14,6 +14,7 @@ import Confirm from "@/demos/dialog/confirm";
 import Default from "@/demos/dialog/default";
 import Form from "@/demos/dialog/form";
 import FromMenu from "@/demos/dialog/from-menu";
+import FromState from "@/demos/dialog/from-state";
 import NoCloseButton from "@/demos/dialog/no-close-button";
 import Overview from "@/demos/dialog/overview";
 
@@ -107,10 +108,21 @@ only thing that sends.
 
 A menu item can't hold a `DialogTrigger`, because the item disappears the moment it is chosen.
 Keep `open` in state, render the `Dialog` beside the menu rather than inside it, and let the
-item's `onSelect` set the state.
+item's `onSelect` set the state. When the dialog closes, focus goes back to the button that opened
+the menu, because the item itself is gone.
 
 <Preview demo="dialog/from-menu">
   <FromMenu client:load />
+</Preview>
+
+### Opened from state
+
+When a button of your own sets `open`, there is no `DialogTrigger` for Radix to return to. The
+dialog remembers what had focus when it opened and hands focus back to it on close, whether the
+reader pressed Escape, the corner X, a `DialogClose` or a confirm that sets `open` to `false`.
+
+<Preview demo="dialog/from-state">
+  <FromState client:load />
 </Preview>
 
 ### Confirming a removal
@@ -155,7 +167,7 @@ has its own footer action. Escape and a click on the overlay still dismiss it.
 Radix gives the content `role="dialog"`, labels it from `DialogTitle` and describes it from
 `DialogDescription`. While it is open, focus is trapped inside and the page behind is inert. On
 close, focus returns to whatever opened it: the trigger, or the control that set `open` when there
-is no `DialogTrigger`. A caller's `onCloseAutoFocus` that calls `preventDefault()` keeps that
+is no `DialogTrigger`, or the button that opened the menu when a menu item set it. A caller's `onCloseAutoFocus` that calls `preventDefault()` keeps that
 choice.
 
 <Keyboard
