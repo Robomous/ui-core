@@ -117,76 +117,32 @@ Demo `examples/catalog/src/demos/breadcrumb/overview.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-  Button,
 } from "@robomous/ui-core";
-import { CheckIcon } from "@robomous/ui-core/icons";
 
-const frames = [
-  { id: "0401", src: "/assets/frames/dock.svg", alt: "Loading dock A with staged pallets" },
-  { id: "0402", src: "/assets/frames/dock-2.svg", alt: "Dock A from the side, with a pallet jack" },
-  { id: "0403", src: "/assets/frames/floor.svg", alt: "Storage bays from above, with a forklift" },
-  { id: "0404", src: "/assets/frames/aisle-3.svg", alt: "A racking aisle with a worker up close" },
-];
-
-/** A page header: the trail says where you are, the title says what this is, the action is last. */
+/** A trail of links that ends in the current page. */
 export default function Overview() {
   return (
-    <div className="flex w-full max-w-xl flex-col gap-4 rounded-lg border p-4">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/datasets">Datasets</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/datasets/pallet-detection">pallet-detection</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>Batch 0412</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <span className="text-base font-medium">Batch 0412</span>
-            <Badge variant="warning">In review</Badge>
-          </div>
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Avatar size="sm">
-              <AvatarImage src="/assets/people/sofia-brennan.svg" alt="" />
-              <AvatarFallback>SB</AvatarFallback>
-            </Avatar>
-            <span className="tabular-nums">Sofia Brennan · 1,240 frames · updated 12 min ago</span>
-          </div>
-        </div>
-        <Button size="sm">
-          <CheckIcon data-icon="inline-start" />
-          Approve batch
-        </Button>
-      </div>
-      <div className="grid grid-cols-4 gap-2">
-        {frames.map(({ id, src, alt }) => (
-          <img
-            key={id}
-            src={src}
-            alt={`Frame ${id}: ${alt}`}
-            className="aspect-[8/5] w-full rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-          />
-        ))}
-      </div>
-    </div>
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">Home</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/components">Components</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }
 ```
@@ -203,16 +159,16 @@ import {
   BreadcrumbSeparator,
 } from "@robomous/ui-core";
 
-export function DatasetBreadcrumb() {
+export function PageBreadcrumb() {
   return (
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="/datasets">Datasets</BreadcrumbLink>
+          <BreadcrumbLink href="/">Home</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>pallet-detection</BreadcrumbPage>
+          <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
@@ -250,48 +206,36 @@ Demo `examples/catalog/src/demos/breadcrumb/trail.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-  Button,
 } from "@robomous/ui-core";
-import { BellIcon } from "@robomous/ui-core/icons";
 
-/** Ancestors are links; the current page is a BreadcrumbPage, which is marked `aria-current` and not pressable. */
+/** Ancestors are links; the current page is a BreadcrumbPage, marked `aria-current` and not pressable. */
 export default function Trail() {
   return (
-    <div className="flex w-full max-w-md items-center justify-between gap-4 rounded-lg border py-1.5 pr-1.5 pl-3">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/models">Models</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/models/detector-v3-2">detector-v3.2</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>Evaluation</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="flex items-center gap-1">
-        <Button variant="ghost" size="icon" aria-label="Notifications">
-          <BellIcon />
-        </Button>
-        <Avatar size="sm">
-          <AvatarImage src="/assets/people/lena-fischer.svg" alt="Lena Fischer" />
-          <AvatarFallback>LF</AvatarFallback>
-        </Avatar>
-      </div>
-    </div>
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">Home</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/settings">Settings</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/settings/account">Account</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>Profile</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }
 ```
@@ -323,58 +267,40 @@ import {
 /** The collapsed crumbs move into a menu, so a deep trail stays short and nothing becomes unreachable. */
 export default function Ellipsis() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-3 rounded-xl border p-2">
-      <div className="px-1.5 pt-1">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href="/fleet">Fleet</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  aria-label="Show hidden pages"
-                  className="flex items-center rounded-sm outline-none hover:text-foreground focus-visible:focus-ring"
-                >
-                  <BreadcrumbEllipsis />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start">
-                  <DropdownMenuItem asChild>
-                    <a href="/fleet/monterrey">Monterrey</a>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <a href="/fleet/monterrey/dc-2">DC-2</a>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbLink href="/fleet/monterrey/dc-2/aisle-14">Aisle 14</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>rb-07 Atlas</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
-      <div className="flex items-center gap-3 px-1.5 pb-1.5">
-        <img
-          src="/assets/robots/atlas.svg"
-          alt=""
-          loading="lazy"
-          className="size-10 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-        />
-        <div className="flex flex-col gap-0.5">
-          <span className="font-medium">rb-07 Atlas</span>
-          <span className="text-muted-foreground">
-            Monterrey and DC-2 are folded into the menu.
-          </span>
-        </div>
-      </div>
-    </div>
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">Home</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label="Show hidden pages"
+              className="flex items-center rounded-sm outline-none hover:text-foreground focus-visible:focus-ring"
+            >
+              <BreadcrumbEllipsis />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem asChild>
+                <a href="/section">Section</a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <a href="/section/group">Group</a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/section/group/topic">Topic</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>Page</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }
 ```
@@ -389,7 +315,6 @@ Demo `examples/catalog/src/demos/breadcrumb/with-icon.tsx`:
 
 ```tsx
 import {
-  Badge,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -402,33 +327,23 @@ import { HouseIcon } from "@robomous/ui-core/icons";
 /** An icon-only root saves a word of width; it still needs an `aria-label` to have a name. */
 export default function WithIcon() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-4 rounded-lg border p-4">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/" aria-label="Home">
-              <HouseIcon className="size-3.5" />
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/settings">Settings</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>API keys</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="flex flex-col gap-1">
-        <span className="text-base font-medium">API keys</span>
-        <span className="text-muted-foreground tabular-nums">3 active · 1 expires in 6 days</span>
-      </div>
-      <div className="flex items-center justify-between gap-3 border-t pt-3">
-        <span className="font-mono">rk_live_…8f2a</span>
-        <Badge variant="warning">Expires in 6 days</Badge>
-      </div>
-    </div>
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/" aria-label="Home">
+            <HouseIcon className="size-3.5" />
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/settings">Settings</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>Profile</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }
 ```
@@ -449,34 +364,26 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-  Badge,
 } from "@robomous/ui-core";
 
 /** Cap the width of a crumb that can hold a user-chosen name; the full text stays in `title`. */
 export default function LongNames() {
-  const run = "run-0412-detector-v3.2-finetune-low-light-warehouse-night-shift";
+  const name = "A page with a very long title that cannot fit in the space the trail has left";
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg border p-4">
-      <Breadcrumb className="w-full">
-        <BreadcrumbList className="flex-nowrap">
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/runs">Runs</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem className="min-w-0">
-            <BreadcrumbPage className="truncate" title={run}>
-              {run}
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="flex items-center gap-2">
-        <Badge variant="info">Running · 62%</Badge>
-        <span className="text-muted-foreground tabular-nums">epoch 25 of 40</span>
-      </div>
-      <span className="text-muted-foreground">Hover the last crumb to read the full name.</span>
-    </div>
+    <Breadcrumb className="w-full max-w-sm">
+      <BreadcrumbList className="flex-nowrap">
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">Home</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem className="min-w-0">
+          <BreadcrumbPage className="truncate" title={name}>
+            {name}
+          </BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }
 ```
@@ -490,9 +397,6 @@ Demo `examples/catalog/src/demos/breadcrumb/custom-separator.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -505,34 +409,25 @@ import { SlashIcon } from "@robomous/ui-core/icons";
 /** BreadcrumbSeparator takes children: swap the chevron for any glyph and it stays `aria-hidden`. */
 export default function CustomSeparator() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-3 rounded-lg border p-4">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/robomous">robomous</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator>
-            <SlashIcon />
-          </BreadcrumbSeparator>
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/robomous/warehouse-fleet">warehouse-fleet</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator>
-            <SlashIcon />
-          </BreadcrumbSeparator>
-          <BreadcrumbItem>
-            <BreadcrumbPage>deployments</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="flex items-center gap-2 border-t pt-3 text-muted-foreground">
-        <Avatar size="sm">
-          <AvatarImage src="/assets/people/hannah-kim.svg" alt="" />
-          <AvatarFallback>HK</AvatarFallback>
-        </Avatar>
-        <span>Hannah Kim · organisation / project / resource</span>
-      </div>
-    </div>
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/acme">acme</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator>
+          <SlashIcon />
+        </BreadcrumbSeparator>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/acme/project">project</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator>
+          <SlashIcon />
+        </BreadcrumbSeparator>
+        <BreadcrumbItem>
+          <BreadcrumbPage>resource</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }
 ```

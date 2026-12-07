@@ -31,17 +31,17 @@ test("ScrollArea's viewport is the element that scrolls", async ({ page }) => {
 
 test("Sidebar is a panel on a desktop and a Sheet on a phone", async ({ page }) => {
   await openDemo(page, "sidebar/overview");
-  await expect(page.getByRole("button", { name: "Datasets" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Dashboard" })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.setViewportSize({ width: 375, height: 800 });
   await openDemo(page, "sidebar/overview");
-  await expect(page.getByRole("button", { name: "Datasets" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Dashboard" })).toBeHidden();
   const toggle = page.getByRole("button", { name: "Toggle Sidebar" }).first();
   await toggle.click();
   const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole("button", { name: "Datasets" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Dashboard" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
 });
@@ -49,8 +49,8 @@ test("Sidebar is a panel on a desktop and a Sheet on a phone", async ({ page }) 
 test.describe("reduced motion", () => {
   async function dialogAnimation(page: import("@playwright/test").Page) {
     await openDemo(page, "dialog/default");
-    await page.getByRole("button", { name: "New dataset" }).click();
-    const content = page.getByRole("dialog", { name: "New dataset" });
+    await page.getByRole("button", { name: "Open dialog" }).click();
+    const content = page.getByRole("dialog", { name: "Share link" });
     await expect(content).toBeVisible();
     return content.evaluate((el) => parseFloat(getComputedStyle(el).animationDuration));
   }

@@ -2,24 +2,24 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-type Key = "model" | "map50";
+type Key = "name" | "score";
 
-const models = [
-  { model: "detector-v3.2", map50: 0.712 },
-  { model: "detector-v3.1", map50: 0.694 },
-  { model: "segmenter-v1.4", map50: 0.634 },
-  { model: "tracker-v0.9", map50: 0.681 },
+const items = [
+  { name: "Item 1", score: 72 },
+  { name: "Item 2", score: 94 },
+  { name: "Item 3", score: 61 },
+  { name: "Item 4", score: 85 },
 ];
 
 /** The table doesn't sort for you: the header holds a button, and `aria-sort` on the `th` tells assistive technology which column is ordered. */
 export default function Sortable() {
   const [sort, setSort] = useState<{ key: Key; dir: "asc" | "desc" }>({
-    key: "map50",
+    key: "score",
     dir: "desc",
   });
 
-  const rows = [...models].sort((a, b) => {
-    const result = sort.key === "model" ? a.model.localeCompare(b.model) : a.map50 - b.map50;
+  const rows = [...items].sort((a, b) => {
+    const result = sort.key === "name" ? a.name.localeCompare(b.name) : a.score - b.score;
     return sort.dir === "asc" ? result : -result;
   });
 
@@ -53,18 +53,18 @@ export default function Sortable() {
 
   return (
     <div className="w-full max-w-md">
-      <Table>
+      <Table aria-label="Items">
         <TableHeader>
           <TableRow>
-            {header("model", "Model")}
-            {header("map50", "mAP@50", "text-right")}
+            {header("name", "Name")}
+            {header("score", "Score", "text-right")}
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((row) => (
-            <TableRow key={row.model}>
-              <TableCell className="font-mono">{row.model}</TableCell>
-              <TableCell className="text-right tabular-nums">{row.map50.toFixed(3)}</TableCell>
+            <TableRow key={row.name}>
+              <TableCell>{row.name}</TableCell>
+              <TableCell className="text-right tabular-nums">{row.score}</TableCell>
             </TableRow>
           ))}
         </TableBody>

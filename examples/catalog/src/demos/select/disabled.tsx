@@ -1,11 +1,5 @@
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
-  FieldDescription,
   FieldLabel,
   Select,
   SelectContent,
@@ -14,31 +8,20 @@ import {
   SelectValue,
 } from "@robomous/ui-core";
 
-/** Locked while an export is running; the trigger keeps the arrow cursor. */
+/** A disabled select keeps its value but nothing responds to a press. */
 export default function Disabled() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Export in progress</CardTitle>
-        <CardDescription>7,640 of 18,204 frames written.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Field data-disabled>
-          <FieldLabel htmlFor="dataset-format">Dataset format</FieldLabel>
-          <Select defaultValue="coco" disabled>
-            <SelectTrigger id="dataset-format" className="w-full" aria-describedby="format-hint">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="coco">COCO JSON</SelectItem>
-              <SelectItem value="yolo">YOLO TXT</SelectItem>
-            </SelectContent>
-          </Select>
-          <FieldDescription id="format-hint">
-            The format is fixed until this export finishes.
-          </FieldDescription>
-        </Field>
-      </CardContent>
-    </Card>
+    <Field data-disabled className="w-full max-w-xs">
+      <FieldLabel htmlFor="select-disabled">Option</FieldLabel>
+      <Select defaultValue="option-1" disabled>
+        <SelectTrigger id="select-disabled" className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="option-1">Option 1</SelectItem>
+          <SelectItem value="option-2">Option 2</SelectItem>
+        </SelectContent>
+      </Select>
+    </Field>
   );
 }

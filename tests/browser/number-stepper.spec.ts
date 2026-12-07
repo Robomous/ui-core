@@ -71,8 +71,8 @@ test("a single press steps once, and the wheel over the field changes nothing", 
   page,
 }) => {
   await openDemo(page, "number-stepper/overview");
-  const field = input(page, "Images per job");
-  await page.getByRole("button", { name: "More images per job" }).click();
+  const field = input(page, "Quantity");
+  await page.getByRole("button", { name: "Increase quantity" }).click();
   await expect(field).toHaveValue("30");
 
   await field.focus();
@@ -86,9 +86,9 @@ test("the focus ring shows on the input's group and on each button", async ({ pa
   await openDemo(page, "number-stepper/overview");
   const ring = await ringColour(page);
   const group = page.locator('[data-slot="number-stepper"] [data-slot="input-group"]');
-  const field = input(page, "Images per job");
-  const decrement = page.getByRole("button", { name: "Fewer images per job" });
-  const increment = page.getByRole("button", { name: "More images per job" });
+  const field = input(page, "Quantity");
+  const decrement = page.getByRole("button", { name: "Decrease quantity" });
+  const increment = page.getByRole("button", { name: "Increase quantity" });
 
   expect(await boxShadow(group)).toBe("none");
 
@@ -112,9 +112,9 @@ test("the focus ring shows on the input's group and on each button", async ({ pa
 
 test("the width of the value does not move the field", async ({ page }) => {
   await openDemo(page, "number-stepper/overview");
-  const field = input(page, "Images per job");
+  const field = input(page, "Quantity");
   const group = page.locator('[data-slot="number-stepper"] [data-slot="input-group"]');
-  const hint = page.locator("#ns-images-hint");
+  const hint = page.locator("#ns-quantity-hint");
   const measure = async () => ({
     group: await group.boundingBox(),
     hint: await hint.boundingBox(),
@@ -136,12 +136,12 @@ test("a right-to-left page mirrors the group, and the arrow keys still step the 
 }) => {
   await openDemo(page, "number-stepper/overview");
   await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
-  const decrement = page.getByRole("button", { name: "Fewer images per job" });
-  const increment = page.getByRole("button", { name: "More images per job" });
+  const decrement = page.getByRole("button", { name: "Decrease quantity" });
+  const increment = page.getByRole("button", { name: "Increase quantity" });
   const left = async (locator: Locator) => (await locator.boundingBox())!.x;
   expect(await left(decrement)).toBeGreaterThan(await left(increment));
 
-  const field = input(page, "Images per job");
+  const field = input(page, "Quantity");
   await field.focus();
   await page.keyboard.press("ArrowUp");
   await expect(field).toHaveValue("30");

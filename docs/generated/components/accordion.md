@@ -85,74 +85,38 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  Badge,
   Label,
   Switch,
 } from "@robomous/ui-core";
 
-/** A run configuration: sections are headings, one is open, and the open one can hold real controls. */
+/** Sections are headings, one is open, and the open one can hold real controls. */
 export default function Overview() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium">Run configuration</span>
-          <span className="text-muted-foreground">run-0419 · pallet-detection</span>
-        </div>
-        <Badge variant="quiet">detector-v3.2</Badge>
-      </div>
-      <Accordion type="single" collapsible defaultValue="augmentation">
-        <AccordionItem value="data">
-          <AccordionTrigger>Data</AccordionTrigger>
-          <AccordionContent>
-            <dl className="flex flex-col gap-2">
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Dataset</dt>
-                <dd className="font-mono">pallet-detection</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Split</dt>
-                <dd className="tabular-nums">80 / 10 / 10</dd>
-              </div>
-            </dl>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="optimizer">
-          <AccordionTrigger>Optimizer</AccordionTrigger>
-          <AccordionContent>
-            <dl className="flex flex-col gap-2">
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Algorithm</dt>
-                <dd className="font-mono">AdamW</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Learning rate</dt>
-                <dd className="font-mono tabular-nums">3e-4</dd>
-              </div>
-            </dl>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="augmentation">
-          <AccordionTrigger>Augmentation</AccordionTrigger>
-          <AccordionContent>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-4">
-                <Label htmlFor="aug-flip">Horizontal flip</Label>
-                <Switch id="aug-flip" size="sm" defaultChecked />
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <Label htmlFor="aug-mosaic">Mosaic</Label>
-                <Switch id="aug-mosaic" size="sm" defaultChecked />
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <Label htmlFor="aug-blur">Motion blur</Label>
-                <Switch id="aug-blur" size="sm" />
-              </div>
+    <Accordion type="single" collapsible defaultValue="item-3" className="w-full max-w-md">
+      <AccordionItem value="item-1">
+        <AccordionTrigger>Section 1</AccordionTrigger>
+        <AccordionContent>Content for the first section.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="item-2">
+        <AccordionTrigger>Section 2</AccordionTrigger>
+        <AccordionContent>Content for the second section.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="item-3">
+        <AccordionTrigger>Section 3</AccordionTrigger>
+        <AccordionContent>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="accordion-option-1">Option 1</Label>
+              <Switch id="accordion-option-1" size="sm" defaultChecked />
             </div>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    </div>
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="accordion-option-2">Option 2</Label>
+              <Switch id="accordion-option-2" size="sm" />
+            </div>
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
 ```
@@ -162,16 +126,16 @@ export default function Overview() {
 ```tsx
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@robomous/ui-core";
 
-export function RobotDetails() {
+export function Details() {
   return (
     <Accordion type="single" collapsible>
-      <AccordionItem value="battery">
-        <AccordionTrigger>Battery</AccordionTrigger>
-        <AccordionContent>82% charged, about five hours of runtime.</AccordionContent>
+      <AccordionItem value="item-1">
+        <AccordionTrigger>Section 1</AccordionTrigger>
+        <AccordionContent>Content for the first section.</AccordionContent>
       </AccordionItem>
-      <AccordionItem value="firmware">
-        <AccordionTrigger>Firmware</AccordionTrigger>
-        <AccordionContent>Running fw-2.8.1.</AccordionContent>
+      <AccordionItem value="item-2">
+        <AccordionTrigger>Section 2</AccordionTrigger>
+        <AccordionContent>Content for the second section.</AccordionContent>
       </AccordionItem>
     </Accordion>
   );
@@ -203,60 +167,25 @@ reading one rarely needs another beside it.
 Demo `examples/catalog/src/demos/accordion/default.tsx`:
 
 ```tsx
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  Avatar,
-  AvatarFallback,
-  Badge,
-} from "@robomous/ui-core";
-import { BotIcon } from "@robomous/ui-core/icons";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@robomous/ui-core";
 
 /** `type="single" collapsible`: one region open at a time, and the open one closes again. */
 export default function Default() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
-      <div className="flex items-center gap-3">
-        <Avatar size="lg">
-          <AvatarFallback>
-            <BotIcon className="size-4" />
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex flex-1 flex-col gap-0.5">
-          <span className="text-sm font-medium">Atlas · rb-07</span>
-          <span className="text-muted-foreground">AMR · Monterrey DC-2</span>
-        </div>
-        <Badge variant="success">online</Badge>
-      </div>
-      <Accordion type="single" collapsible defaultValue="firmware">
-        <AccordionItem value="battery">
-          <AccordionTrigger>Battery</AccordionTrigger>
-          <AccordionContent>
-            <p>
-              82% charged, about five hours of runtime. Atlas returns to its dock at 20%, and a full
-              charge takes 70 minutes.
-            </p>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="firmware">
-          <AccordionTrigger>Firmware</AccordionTrigger>
-          <AccordionContent>
-            <p>
-              Running <span className="font-mono">fw-2.8.1</span>. An update to{" "}
-              <span className="font-mono">fw-2.9.0</span> is queued for the next maintenance window.
-            </p>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="maintenance">
-          <AccordionTrigger>Maintenance</AccordionTrigger>
-          <AccordionContent>
-            <p>Next service on Nov 12. Wheel encoders were last calibrated on Oct 2.</p>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    </div>
+    <Accordion type="single" collapsible defaultValue="item-2" className="w-full max-w-md">
+      <AccordionItem value="item-1">
+        <AccordionTrigger>Section 1</AccordionTrigger>
+        <AccordionContent>Content for the first section.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="item-2">
+        <AccordionTrigger>Section 2</AccordionTrigger>
+        <AccordionContent>Content for the second section.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="item-3">
+        <AccordionTrigger>Section 3</AccordionTrigger>
+        <AccordionContent>Content for the third section.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
 ```
@@ -275,80 +204,43 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Button,
   Checkbox,
   Label,
 } from "@robomous/ui-core";
 
-const statuses = [
-  ["Unlabeled", "2,310"],
-  ["In annotation", "864"],
-  ["In review", "412"],
-  ["Approved", "14,618"],
-];
-const assignees = [
-  ["Sofia Brennan", "sofia-brennan", "412"],
-  ["Jonas Weber", "jonas-weber", "288"],
-  ["Mei Tanaka", "mei-tanaka", "164"],
-];
+const options = ["Option 1", "Option 2", "Option 3"];
 
 /** `type="multiple"`: every region opens independently, and a disabled item stays shut. */
 export default function Multiple() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3">
-      <div className="flex items-center justify-between gap-4">
-        <span className="text-sm font-medium">Filter frames · pallet-detection</span>
-        <Button variant="ghost" size="xs">
-          Reset
-        </Button>
-      </div>
-      <Accordion type="multiple" defaultValue={["status", "assignee"]}>
-        <AccordionItem value="status">
-          <AccordionTrigger>Status</AccordionTrigger>
-          <AccordionContent className="flex flex-col gap-2">
-            {statuses.map(([status, count], index) => (
-              <div key={status} className="flex items-center gap-2">
-                <Checkbox id={`status-${index}`} defaultChecked={index < 2} />
-                <Label htmlFor={`status-${index}`} className="flex-1">
-                  {status}
-                </Label>
-                <span className="text-muted-foreground tabular-nums">{count}</span>
-              </div>
-            ))}
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="assignee">
-          <AccordionTrigger>Assignee</AccordionTrigger>
-          <AccordionContent className="flex flex-col gap-2">
-            {assignees.map(([name, slug, count], index) => (
-              <div key={name} className="flex items-center gap-2">
-                <Checkbox id={`assignee-${index}`} />
-                <Avatar size="sm">
-                  <AvatarImage src={`/assets/people/${slug}.svg`} alt="" />
-                  <AvatarFallback>
-                    {name
-                      .split(" ")
-                      .map((part) => part[0])
-                      .join("")}
-                  </AvatarFallback>
-                </Avatar>
-                <Label htmlFor={`assignee-${index}`} className="flex-1">
-                  {name}
-                </Label>
-                <span className="text-muted-foreground tabular-nums">{count}</span>
-              </div>
-            ))}
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="model" disabled>
-          <AccordionTrigger>Model predictions</AccordionTrigger>
-          <AccordionContent>Available once a model has been trained.</AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    </div>
+    <Accordion type="multiple" defaultValue={["item-1", "item-2"]} className="w-full max-w-md">
+      <AccordionItem value="item-1">
+        <AccordionTrigger>Section 1</AccordionTrigger>
+        <AccordionContent className="flex flex-col gap-2">
+          {options.map((option, index) => (
+            <div key={option} className="flex items-center gap-2">
+              <Checkbox id={`accordion-one-${index}`} defaultChecked={index === 0} />
+              <Label htmlFor={`accordion-one-${index}`}>{option}</Label>
+            </div>
+          ))}
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="item-2">
+        <AccordionTrigger>Section 2</AccordionTrigger>
+        <AccordionContent className="flex flex-col gap-2">
+          {options.map((option, index) => (
+            <div key={option} className="flex items-center gap-2">
+              <Checkbox id={`accordion-two-${index}`} />
+              <Label htmlFor={`accordion-two-${index}`}>{option}</Label>
+            </div>
+          ))}
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="item-3" disabled>
+        <AccordionTrigger>Section 3 (disabled)</AccordionTrigger>
+        <AccordionContent>Content for the third section.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
 ```
@@ -371,49 +263,37 @@ import {
 } from "@robomous/ui-core";
 import { useState } from "react";
 
-const sections = [
-  ["labels", "Labels", "Pallet, forklift, person, box and damaged-box: 5 classes, 58,213 boxes."],
-  ["splits", "Splits", "14,563 train, 1,820 validation and 1,821 test frames across 41 batches."],
-  ["sources", "Sources", "Three cameras on Monterrey DC-2, last synced 14 minutes ago."],
-];
+const values = ["item-1", "item-2", "item-3"];
 
 /** Controlled with `value` and `onValueChange`, so buttons outside the accordion can open or close every section. */
 export default function Controlled() {
-  const [open, setOpen] = useState<string[]>(["labels"]);
+  const [open, setOpen] = useState<string[]>(["item-1"]);
 
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium">pallet-detection</span>
-          <span className="text-muted-foreground tabular-nums">
-            {open.length} of {sections.length} sections open
-          </span>
-        </div>
-        <div className="flex gap-1">
-          <Button
-            variant="ghost"
-            size="xs"
-            disabled={open.length === sections.length}
-            onClick={() => setOpen(sections.map(([value]) => value))}
-          >
-            Expand all
-          </Button>
-          <Button
-            variant="ghost"
-            size="xs"
-            disabled={open.length === 0}
-            onClick={() => setOpen([])}
-          >
-            Collapse all
-          </Button>
-        </div>
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={open.length === values.length}
+          onClick={() => setOpen(values)}
+        >
+          Expand all
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={open.length === 0}
+          onClick={() => setOpen([])}
+        >
+          Collapse all
+        </Button>
       </div>
       <Accordion type="multiple" value={open} onValueChange={setOpen}>
-        {sections.map(([value, title, body]) => (
+        {values.map((value, index) => (
           <AccordionItem key={value} value={value}>
-            <AccordionTrigger>{title}</AccordionTrigger>
-            <AccordionContent>{body}</AccordionContent>
+            <AccordionTrigger>Section {index + 1}</AccordionTrigger>
+            <AccordionContent>Content for section {index + 1}.</AccordionContent>
           </AccordionItem>
         ))}
       </Accordion>
@@ -439,53 +319,35 @@ import {
   Badge,
 } from "@robomous/ui-core";
 
-const checks = [
-  {
-    value: "latency",
-    title: "Latency",
-    status: "pass",
-    detail: "p95 is 38 ms on the Jetson Orin, under the 50 ms budget.",
-  },
-  {
-    value: "accuracy",
-    title: "Accuracy",
-    status: "pass",
-    detail: "mAP 0.71 on the held-out set, 2.3% above the model in production.",
-  },
-  {
-    value: "memory",
-    title: "Memory",
-    status: "warn",
-    detail: "Peak use is 3.4 GB of 4 GB. Consider the INT8 build before shipping to Nano devices.",
-  },
-] as const;
-
-/** Triggers can carry more than a title: wrap the label and a Badge in one element so the chevron stays at the edge. */
+/** Wrap the label and a Badge in one element so the chevron stays at the edge. */
 export default function WithStatus() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
-      <div className="flex items-center justify-between gap-4">
-        <span className="text-sm font-medium">Pre-deploy checks · detector-v3.2</span>
-        <span className="text-muted-foreground tabular-nums">2 of 3 passed</span>
-      </div>
-      <Accordion type="single" collapsible defaultValue="memory">
-        {checks.map((check) => (
-          <AccordionItem key={check.value} value={check.value}>
-            <AccordionTrigger>
-              <span className="flex flex-1 items-center gap-2">
-                {check.title}
-                <Badge variant={check.status === "pass" ? "success" : "warning"}>
-                  {check.status === "pass" ? "passed" : "warning"}
-                </Badge>
-              </span>
-            </AccordionTrigger>
-            <AccordionContent>
-              <p>{check.detail}</p>
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-    </div>
+    <Accordion type="single" collapsible defaultValue="item-2" className="w-full max-w-md">
+      <AccordionItem value="item-1">
+        <AccordionTrigger>
+          <span className="flex flex-1 items-center gap-2">
+            Section 1<Badge variant="success">Passed</Badge>
+          </span>
+        </AccordionTrigger>
+        <AccordionContent>Content for the first section.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="item-2">
+        <AccordionTrigger>
+          <span className="flex flex-1 items-center gap-2">
+            Section 2<Badge variant="warning">Warning</Badge>
+          </span>
+        </AccordionTrigger>
+        <AccordionContent>Content for the second section.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="item-3">
+        <AccordionTrigger>
+          <span className="flex flex-1 items-center gap-2">
+            Section 3<Badge variant="destructive">Failed</Badge>
+          </span>
+        </AccordionTrigger>
+        <AccordionContent>Content for the third section.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
 ```

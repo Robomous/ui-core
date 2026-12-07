@@ -22,7 +22,7 @@ test.describe("FilterParamsBar", () => {
     await expect(search).toBeFocused();
     await expect(page.getByRole("listbox", { name: "Status options" })).toBeVisible();
 
-    await page.keyboard.type("div");
+    await page.keyboard.type("arc");
     await expect(page.getByRole("option")).toHaveCount(1);
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
@@ -31,7 +31,7 @@ test.describe("FilterParamsBar", () => {
     await expect(add).toBeFocused();
     await expect(page.getByRole("button", { name: "Remove Status filter" })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Status filter set to" })).toHaveText(
-      "Status filter set to Diverged.",
+      "Status filter set to Archived.",
     );
   });
 
@@ -58,26 +58,26 @@ test.describe("FilterParamsBar", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("combobox", { name: "Search Status options" })).toBeFocused();
 
-    // Shift+Tab reaches the filter picker; choosing Model moves focus to its search.
+    // Shift+Tab reaches the filter picker; choosing Priority moves focus to its search.
     await page.keyboard.press("Shift+Tab");
     await expect(page.getByRole("combobox", { name: "Filter by" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await page.getByRole("option", { name: "Model" }).press("Enter");
-    const search = page.getByRole("combobox", { name: "Search Model options" });
+    await page.getByRole("option", { name: "Priority" }).press("Enter");
+    const search = page.getByRole("combobox", { name: "Search Priority options" });
     await expect(search).toBeFocused();
 
-    await page.keyboard.type("v3.1");
+    await page.keyboard.type("low");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(add).toBeFocused();
-    await expect(page.getByRole("status").filter({ hasText: "Model filter set to" })).toHaveText(
-      "Model filter set to detector-v3.1.",
+    await expect(page.getByRole("status").filter({ hasText: "Priority filter set to" })).toHaveText(
+      "Priority filter set to Low.",
     );
 
-    // The overview starts with Model set; Tab to its remove button and press it.
-    await page.getByRole("button", { name: "Remove Model filter" }).focus();
+    // The overview starts with Priority set; Tab to its remove button and press it.
+    await page.getByRole("button", { name: "Remove Priority filter" }).focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: "Remove Model filter" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Remove Priority filter" })).toHaveCount(0);
     await expect(add).toBeFocused();
   });
 
@@ -87,17 +87,17 @@ test.describe("FilterParamsBar", () => {
     await openDemo(page, "filter-params/overview");
     await page.getByRole("button", { name: "Add filter" }).click();
     await page.getByRole("combobox", { name: "Filter by" }).click();
-    await page.getByRole("option", { name: "Model" }).click();
-    await expect(page.getByRole("combobox", { name: "Search Model options" })).toBeFocused();
-    const applied = page.getByRole("option", { name: "detector-v3.2" });
+    await page.getByRole("option", { name: "Priority" }).click();
+    await expect(page.getByRole("combobox", { name: "Search Priority options" })).toBeFocused();
+    const applied = page.getByRole("option", { name: "Medium" });
     await expect(applied).toHaveAttribute("aria-checked", "true");
-    await expect(page.getByRole("option", { name: "detector-v3.1" })).toHaveAttribute(
+    await expect(page.getByRole("option", { name: "Low" })).toHaveAttribute(
       "aria-checked",
       "false",
     );
-    await page.keyboard.type("v3.2");
+    await page.keyboard.type("medium");
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: "Remove Model filter" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Remove Priority filter" })).toHaveCount(0);
   });
 
   test("says when nothing matches", async ({ page }) => {
@@ -111,12 +111,12 @@ test.describe("FilterParamsBar", () => {
 
   test("a readonly pill's note opens on keyboard focus and closes on Escape", async ({ page }) => {
     await openDemo(page, "filter-params/readonly");
-    const info = page.getByRole("button", { name: "Why Site is fixed" });
+    const info = page.getByRole("button", { name: "Why Workspace is fixed" });
     await info.focus();
     const card = page.locator('[data-slot="hover-card-content"]');
     await expect(card).toBeVisible();
-    await expect(card).toContainText("Switch sites from the sidebar");
-    await expect(info).toHaveAccessibleDescription(/Switch sites from the sidebar/);
+    await expect(card).toContainText("Switch workspaces from the sidebar");
+    await expect(info).toHaveAccessibleDescription(/Switch workspaces from the sidebar/);
     await page.keyboard.press("Escape");
     await expect(card).toBeHidden();
     await expect(info).toBeFocused();
@@ -131,13 +131,13 @@ test.describe("FilterParamsBar", () => {
     const entries = await page.evaluate(() => window.history.length);
 
     await page.getByRole("button", { name: "Add filter" }).click();
-    await page.getByRole("option", { name: "Querétaro Hub" }).click();
-    await expect(page.getByText("1 of 5 robots")).toBeVisible();
-    await expect(page).toHaveURL(/\/test\/filter-params\/url\/\?page=2&site=qro#robots$/);
+    await page.getByRole("option", { name: "Archived" }).click();
+    await expect(page.getByText("1 of 5 items")).toBeVisible();
+    await expect(page).toHaveURL(/\/test\/filter-params\/url\/\?page=2&status=archived#robots$/);
     expect(await page.evaluate(() => window.history.length)).toBe(entries);
 
-    await page.getByRole("button", { name: "Remove Site filter" }).click();
+    await page.getByRole("button", { name: "Remove Status filter" }).click();
     await expect(page).toHaveURL(/\/test\/filter-params\/url\/\?page=2#robots$/);
-    await expect(page.getByText("5 of 5 robots")).toBeVisible();
+    await expect(page.getByText("5 of 5 items")).toBeVisible();
   });
 });

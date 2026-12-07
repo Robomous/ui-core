@@ -26,17 +26,17 @@ import Variants from "@/demos/item/variants";
 
 ```tsx
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@robomous/ui-core";
-import { BotIcon } from "@robomous/ui-core/icons";
+import { FileTextIcon } from "@robomous/ui-core/icons";
 
-export function RobotRow() {
+export function FileRow() {
   return (
     <Item variant="outline">
       <ItemMedia variant="icon">
-        <BotIcon />
+        <FileTextIcon />
       </ItemMedia>
       <ItemContent>
-        <ItemTitle>rb-07 Atlas</ItemTitle>
-        <ItemDescription>Docked at bay 3, battery 82%</ItemDescription>
+        <ItemTitle>Item title</ItemTitle>
+        <ItemDescription>A short description of the item.</ItemDescription>
       </ItemContent>
     </Item>
   );
@@ -69,7 +69,7 @@ ItemGroup
 
 `default` is borderless and sits flush in whatever holds it. `outline` draws its own border, so a
 row reads as a distinct card. `muted` fills with the muted surface, for a row that is present but
-demoted, like a robot in maintenance among active ones.
+demoted among the others.
 
 <Preview demo="item/variants">
   <Variants client:load />
@@ -111,7 +111,6 @@ progress underneath, without squeezing it into the description.
 `ItemGroup` is `role="list"` and every `Item` inside it becomes a `listitem`, so assistive
 technology reads the rows as a list with a count. `ItemSeparator` marks the boundary between rows
 in place of each item drawing its own border; it is decorative, so it doesn't break the list.
-Here the group sits inside a `Card`, which is the usual home for a settings-style list.
 
 <Preview demo="item/group">
   <Group client:load />

@@ -13,14 +13,14 @@ import {
 export default function WithUnit() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-speed">Maximum speed</FieldLabel>
-      <NumberStepper id="ns-speed" defaultValue={1.2} min={0} max={3} step={0.1} largeStep={0.5}>
-        <NumberStepperDecrement aria-label="Slower" />
+      <FieldLabel htmlFor="ns-unit">Weight</FieldLabel>
+      <NumberStepper id="ns-unit" defaultValue={2.5} min={0} max={10} step={0.5} largeStep={1}>
+        <NumberStepperDecrement aria-label="Decrease weight" />
         <NumberStepperInput />
         <InputGroupAddon align="inline-end">
-          <InputGroupText>m/s</InputGroupText>
+          <InputGroupText>kg</InputGroupText>
         </InputGroupAddon>
-        <NumberStepperIncrement aria-label="Faster" />
+        <NumberStepperIncrement aria-label="Increase weight" />
       </NumberStepper>
     </Field>
   );

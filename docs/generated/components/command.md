@@ -142,7 +142,6 @@ Demo `examples/catalog/src/demos/command/overview.tsx`:
 
 ```tsx
 import {
-  Badge,
   Command,
   CommandEmpty,
   CommandGroup,
@@ -150,64 +149,35 @@ import {
   CommandItem,
   CommandList,
 } from "@robomous/ui-core";
-import { useState } from "react";
 
-const ROBOTS = [
-  { id: "rb-04", name: "Nova", site: "Monterrey DC-2", online: true },
-  { id: "rb-07", name: "Atlas", site: "Monterrey DC-2", online: true },
-  { id: "rb-12", name: "Kestrel", site: "Guadalajara DC-1", online: true },
-  { id: "rb-15", name: "Vega", site: "Querétaro Hub", online: false },
-  { id: "rb-19", name: "Orca", site: "Laredo Cross-dock", online: false },
-];
-
-/** Typing filters the list, arrows move the highlight, Enter selects; `keywords` lets a robot match by site. */
+/** Typing filters the list; `keywords` lets an item match words that are not in its text. */
 export default function Overview() {
-  const [selected, setSelected] = useState<string | null>(null);
-  const robot = ROBOTS.find((item) => item.id === selected);
-
-  const renderGroup = (heading: string, online: boolean) => (
-    <CommandGroup heading={heading}>
-      {ROBOTS.filter((item) => item.online === online).map((item) => (
-        <CommandItem
-          key={item.id}
-          value={item.id}
-          keywords={[item.name, item.site]}
-          data-checked={selected === item.id}
-          onSelect={() => setSelected(item.id)}
-        >
-          <span className="font-mono text-muted-foreground">{item.id}</span>
-          {item.name}
-          <span className="flex-1 text-right text-muted-foreground group-data-[checked=true]/command-item:hidden">
-            {item.site}
-          </span>
-        </CommandItem>
-      ))}
-    </CommandGroup>
-  );
-
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
-      <Command className="ring-1 ring-foreground/10">
-        <CommandInput placeholder="Find a robot or a site" aria-label="Find a robot or a site" />
-        <CommandList>
-          <CommandEmpty>No robot matches.</CommandEmpty>
-          {renderGroup("Online", true)}
-          {renderGroup("Offline", false)}
-        </CommandList>
-      </Command>
-      <p className="flex items-center justify-center gap-2 text-muted-foreground">
-        {robot ? (
-          <>
-            Selected <span className="font-mono">{robot.id}</span>
-            <Badge variant={robot.online ? "success" : "quiet"}>
-              {robot.online ? "Online" : "Offline"}
-            </Badge>
-          </>
-        ) : (
-          "Nothing selected yet."
-        )}
-      </p>
-    </div>
+    <Command className="w-full max-w-sm ring-1 ring-foreground/10">
+      <CommandInput placeholder="Search items" aria-label="Search items" />
+      <CommandList>
+        <CommandEmpty>Nothing matches.</CommandEmpty>
+        <CommandGroup heading="Fruits">
+          <CommandItem value="apple" keywords={["fruit"]}>
+            Apple
+          </CommandItem>
+          <CommandItem value="banana" keywords={["fruit"]}>
+            Banana
+          </CommandItem>
+          <CommandItem value="cherry" keywords={["fruit"]}>
+            Cherry
+          </CommandItem>
+        </CommandGroup>
+        <CommandGroup heading="Vegetables">
+          <CommandItem value="carrot" keywords={["vegetable"]}>
+            Carrot
+          </CommandItem>
+          <CommandItem value="spinach" keywords={["vegetable"]}>
+            Spinach
+          </CommandItem>
+        </CommandGroup>
+      </CommandList>
+    </Command>
   );
 }
 ```
@@ -230,8 +200,8 @@ export function QuickActions() {
       <CommandInput placeholder="Search a command" aria-label="Search a command" />
       <CommandList>
         <CommandEmpty>Nothing matches.</CommandEmpty>
-        <CommandGroup heading="Datasets">
-          <CommandItem value="new dataset">New dataset</CommandItem>
+        <CommandGroup heading="File">
+          <CommandItem value="new file">New file</CommandItem>
         </CommandGroup>
       </CommandList>
     </Command>
@@ -242,7 +212,7 @@ export function QuickActions() {
 > **Note: The value is what gets matched**
 >
 > `CommandItem`'s `value` drives the filter, not the text you render. Give it the words a reader
-> might type, and add `keywords` for synonyms, such as a robot's site, that should match without
+> might type, and add `keywords` for synonyms, such as a category name, that should match without
 > being part of the value.
 
 ### Composition
@@ -284,47 +254,41 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@robomous/ui-core";
-import {
-  DatabaseIcon,
-  HomeIcon,
-  PlusIcon,
-  RocketIcon,
-  SettingsIcon,
-} from "@robomous/ui-core/icons";
+import { FilePlusIcon, FolderOpenIcon, SettingsIcon, UserIcon } from "@robomous/ui-core/icons";
 
-/** A menu of actions: icons say what kind, `CommandShortcut` shows the key, and `disabled` dims what is unavailable. */
+/** Icons say what kind, `CommandShortcut` shows the key, and `disabled` dims what is unavailable. */
 export default function Inline() {
   return (
     <Command className="w-full max-w-sm ring-1 ring-foreground/10">
       <CommandInput placeholder="Search a command" aria-label="Search a command" />
       <CommandList>
         <CommandEmpty>Nothing matches.</CommandEmpty>
-        <CommandGroup heading="Datasets">
-          <CommandItem value="new dataset">
-            <PlusIcon />
-            New dataset
+        <CommandGroup heading="File">
+          <CommandItem value="new file">
+            <FilePlusIcon />
+            New file
             <CommandShortcut>⌘N</CommandShortcut>
           </CommandItem>
-          <CommandItem value="open pallet-detection">
-            <DatabaseIcon />
-            Open pallet-detection
+          <CommandItem value="open file">
+            <FolderOpenIcon />
+            Open file
             <CommandShortcut>⌘O</CommandShortcut>
           </CommandItem>
         </CommandGroup>
         <CommandSeparator />
-        <CommandGroup heading="Fleet">
-          <CommandItem value="send rb-07 to dock">
-            <HomeIcon />
-            Send rb-07 Atlas to dock
+        <CommandGroup heading="Account">
+          <CommandItem value="profile">
+            <UserIcon />
+            Profile
           </CommandItem>
-          <CommandItem value="edit zones">
+          <CommandItem value="settings">
             <SettingsIcon />
-            Edit zones at Monterrey DC-2
-            <CommandShortcut>⌘E</CommandShortcut>
+            Settings
+            <CommandShortcut>⌘,</CommandShortcut>
           </CommandItem>
-          <CommandItem value="deploy detector-v3.3" disabled>
-            <RocketIcon />
-            Deploy detector-v3.3 (needs approval)
+          <CommandItem value="billing" disabled>
+            <UserIcon />
+            Billing
           </CommandItem>
         </CommandGroup>
       </CommandList>
@@ -351,7 +315,6 @@ import {
   CommandItem,
   CommandList,
   Field,
-  FieldDescription,
   FieldLabel,
   Popover,
   PopoverContent,
@@ -360,55 +323,46 @@ import {
 import { ChevronsUpDownIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-const MODELS = [
-  { name: "detector-v3.2", map: "0.71" },
-  { name: "detector-v3.1", map: "0.66" },
-  { name: "detector-v3.3-rc", map: "0.68" },
-  { name: "segmenter-v1.4", map: "0.59" },
-  { name: "tracker-v0.9", map: "0.52" },
-];
+const FRUITS = ["Apple", "Banana", "Blueberry", "Cherry", "Grape"];
 
 /** A searchable picker: `Command` inside a `Popover`, with `data-checked` drawing the tick on the current choice. */
 export default function InPopover() {
   const [open, setOpen] = useState(false);
-  const [model, setModel] = useState("detector-v3.2");
+  const [fruit, setFruit] = useState("Apple");
 
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="base-model-picker">Base model</FieldLabel>
+      <FieldLabel htmlFor="fruit-picker">Fruit</FieldLabel>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
-            id="base-model-picker"
+            id="fruit-picker"
             variant="outline"
             role="combobox"
             aria-expanded={open}
             className="w-full justify-between"
           >
-            {model}
+            {fruit}
             <ChevronsUpDownIcon data-icon="inline-end" />
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-(--radix-popover-trigger-width) p-0">
           <Command>
-            <CommandInput placeholder="Search models" aria-label="Search models" />
+            <CommandInput placeholder="Search fruit" aria-label="Search fruit" />
             <CommandList>
-              <CommandEmpty>No model found.</CommandEmpty>
+              <CommandEmpty>No fruit found.</CommandEmpty>
               <CommandGroup>
-                {MODELS.map((item) => (
+                {FRUITS.map((item) => (
                   <CommandItem
-                    key={item.name}
-                    value={item.name}
-                    data-checked={model === item.name}
+                    key={item}
+                    value={item}
+                    data-checked={fruit === item}
                     onSelect={() => {
-                      setModel(item.name);
+                      setFruit(item);
                       setOpen(false);
                     }}
                   >
-                    {item.name}
-                    <span className="ml-auto text-muted-foreground tabular-nums group-data-[checked=true]/command-item:hidden">
-                      mAP {item.map}
-                    </span>
+                    {item}
                   </CommandItem>
                 ))}
               </CommandGroup>
@@ -416,7 +370,6 @@ export default function InPopover() {
           </Command>
         </PopoverContent>
       </Popover>
-      <FieldDescription>run-0419 fine-tunes from these weights.</FieldDescription>
     </Field>
   );
 }
@@ -447,27 +400,13 @@ import {
   KbdGroup,
 } from "@robomous/ui-core";
 import {
-  BrainIcon,
-  DatabaseIcon,
-  HomeIcon,
-  KeyRoundIcon,
-  PlusIcon,
+  FilePlusIcon,
+  FolderPlusIcon,
   SearchIcon,
-  UserPlusIcon,
+  SettingsIcon,
+  UserIcon,
 } from "@robomous/ui-core/icons";
 import { useEffect, useState } from "react";
-
-const FRAMES = [
-  { src: "/assets/frames/dock.svg", alt: "Loading dock A with staged pallets and two workers" },
-  {
-    src: "/assets/frames/dock-2.svg",
-    alt: "Loading dock A from another angle, with a pallet jack and a blue crate",
-  },
-  {
-    src: "/assets/frames/floor.svg",
-    alt: "Overhead view of storage bays B11 and B12 with pallet slots and a forklift",
-  },
-];
 
 /** Opened from a button or Cmd/Ctrl+K; its title and description are `sr-only`, naming the dialog with no visible heading. */
 export default function Dialog() {
@@ -488,37 +427,18 @@ export default function Dialog() {
 
   return (
     <>
-      <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-xl border">
-        <div className="flex items-center justify-between gap-4 border-b p-3">
-          <div className="flex min-w-0 flex-col">
-            <span className="font-medium">pallet-detection</span>
-            <span className="text-muted-foreground tabular-nums">18,204 frames · 41 batches</span>
-          </div>
-          <Button
-            variant="outline"
-            className="w-56 justify-start text-muted-foreground"
-            onClick={() => setOpen(true)}
-          >
-            <SearchIcon data-icon="inline-start" />
-            Search or run a command
-            <KbdGroup data-icon="inline-end" className="ml-auto">
-              <Kbd>⌘</Kbd>
-              <Kbd>K</Kbd>
-            </KbdGroup>
-          </Button>
-        </div>
-        <div className="grid grid-cols-3 gap-2 bg-muted/40 p-3">
-          {FRAMES.map((frame) => (
-            <img
-              key={frame.src}
-              src={frame.src}
-              alt={frame.alt}
-              loading="lazy"
-              className="aspect-[8/5] w-full rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-            />
-          ))}
-        </div>
-      </div>
+      <Button
+        variant="outline"
+        className="w-56 justify-start text-muted-foreground"
+        onClick={() => setOpen(true)}
+      >
+        <SearchIcon data-icon="inline-start" />
+        Search or run a command
+        <KbdGroup data-icon="inline-end" className="ml-auto">
+          <Kbd>⌘</Kbd>
+          <Kbd>K</Kbd>
+        </KbdGroup>
+      </Button>
       <CommandDialog
         open={open}
         onOpenChange={setOpen}
@@ -530,36 +450,25 @@ export default function Dialog() {
           <CommandList>
             <CommandEmpty>Nothing matches.</CommandEmpty>
             <CommandGroup heading="Create">
-              <CommandItem value="new dataset" onSelect={run}>
-                <PlusIcon />
-                New dataset
+              <CommandItem value="new file" onSelect={run}>
+                <FilePlusIcon />
+                New file
                 <CommandShortcut>⌘N</CommandShortcut>
               </CommandItem>
-              <CommandItem value="start training run" onSelect={run}>
-                <BrainIcon />
-                Start a training run
+              <CommandItem value="new folder" onSelect={run}>
+                <FolderPlusIcon />
+                New folder
               </CommandItem>
             </CommandGroup>
             <CommandSeparator />
             <CommandGroup heading="Go to">
-              <CommandItem value="open forklift-night" onSelect={run}>
-                <DatabaseIcon />
-                forklift-night
+              <CommandItem value="profile" onSelect={run}>
+                <UserIcon />
+                Profile
               </CommandItem>
-              <CommandItem value="monterrey dc-2 fleet" onSelect={run}>
-                <HomeIcon />
-                Monterrey DC-2 fleet
-              </CommandItem>
-              <CommandItem value="api keys" onSelect={run}>
-                <KeyRoundIcon />
-                API keys
-              </CommandItem>
-            </CommandGroup>
-            <CommandSeparator />
-            <CommandGroup heading="Team">
-              <CommandItem value="invite member" onSelect={run}>
-                <UserPlusIcon />
-                Invite a member
+              <CommandItem value="settings" onSelect={run}>
+                <SettingsIcon />
+                Settings
               </CommandItem>
             </CommandGroup>
           </CommandList>

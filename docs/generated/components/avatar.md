@@ -106,52 +106,22 @@ No part takes a controlled/uncontrolled prop pair.
 Demo `examples/catalog/src/demos/avatar/overview.tsx`:
 
 ```tsx
-import { Avatar, AvatarFallback, AvatarImage } from "@robomous/ui-core";
-import { BotIcon } from "@robomous/ui-core/icons";
+import { Avatar, AvatarFallback } from "@robomous/ui-core";
 
-const events = [
-  {
-    initials: "LF",
-    image: "/assets/people/lena-fischer.svg",
-    name: "Lena Fischer",
-    action: "approved batch 0411 of pallet-detection",
-    time: "Oct 28, 14:32",
-  },
-  {
-    initials: "SB",
-    image: "/assets/people/sofia-brennan.svg",
-    name: "Sofia Brennan",
-    action: "flagged 14 frames in batch 0412 for relabeling",
-    time: "Oct 28, 13:05",
-  },
-  {
-    initials: null,
-    image: null,
-    name: "Auto-QA",
-    action: "found 3 duplicate boxes in batch 0412",
-    time: "Oct 28, 10:47",
-  },
-];
-
-/** An activity feed: each event leads with an avatar, and the automated actor gets an icon where a person's initials would go. */
+/** An `Avatar` with its `AvatarFallback`: initials stand in until, or unless, an image loads. */
 export default function Overview() {
   return (
-    <ul className="flex w-full max-w-md flex-col gap-5">
-      {events.map((event) => (
-        <li key={event.name} className="flex items-start gap-3">
-          <Avatar>
-            {event.image && <AvatarImage src={event.image} alt="" />}
-            <AvatarFallback>{event.initials ?? <BotIcon className="size-4" />}</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col gap-0.5">
-            <p className="text-pretty">
-              <span className="font-medium">{event.name}</span> {event.action}
-            </p>
-            <span className="text-muted-foreground tabular-nums">{event.time}</span>
-          </div>
-        </li>
-      ))}
-    </ul>
+    <div className="flex items-center gap-3">
+      <Avatar>
+        <AvatarFallback>AM</AvatarFallback>
+      </Avatar>
+      <Avatar>
+        <AvatarFallback>SR</AvatarFallback>
+      </Avatar>
+      <Avatar>
+        <AvatarFallback>JL</AvatarFallback>
+      </Avatar>
+    </div>
   );
 }
 ```
@@ -200,29 +170,16 @@ dense lists, `lg` for a profile header.
 Demo `examples/catalog/src/demos/avatar/sizes.tsx`:
 
 ```tsx
-import { Avatar, AvatarFallback, AvatarImage } from "@robomous/ui-core";
+import { Avatar, AvatarFallback } from "@robomous/ui-core";
 
-const sizes = [
-  { size: "sm", px: "24px" },
-  { size: "default", px: "32px" },
-  { size: "lg", px: "40px" },
-] as const;
-
-/** Three sizes, carried as data-size so anything nested reads the same scale. */
+/** `sm`, `default` and `lg`, carried as `data-size` so anything nested reads the same scale. */
 export default function Sizes() {
   return (
-    <div className="flex w-fit items-end gap-8">
-      {sizes.map(({ size, px }) => (
-        <div key={size} className="flex flex-col items-center gap-2">
-          <Avatar size={size}>
-            <AvatarImage src="/assets/people/lena-fischer.svg" alt="Lena Fischer" />
-            <AvatarFallback>LF</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col items-center">
-            <span className="font-mono text-xs">{size}</span>
-            <span className="text-xs text-muted-foreground tabular-nums">{px}</span>
-          </div>
-        </div>
+    <div className="flex items-center gap-3">
+      {(["sm", "default", "lg"] as const).map((size) => (
+        <Avatar key={size} size={size}>
+          <AvatarFallback>AM</AvatarFallback>
+        </Avatar>
       ))}
     </div>
   );
@@ -237,27 +194,15 @@ loaded, then steps aside, so the circle is never empty while a picture is on its
 Demo `examples/catalog/src/demos/avatar/image.tsx`:
 
 ```tsx
-import { Avatar, AvatarFallback, AvatarImage, Badge, Button } from "@robomous/ui-core";
+import { Avatar, AvatarFallback, AvatarImage } from "@robomous/ui-core";
 
 /** `AvatarImage` fills the circle and crops to cover it; the fallback stays underneath until the image has loaded. */
 export default function ImageAvatar() {
   return (
-    <div className="flex w-full max-w-sm items-center gap-3 rounded-lg border p-3">
-      <Avatar size="lg">
-        <AvatarImage src="/assets/people/daniel-okafor.svg" alt="" />
-        <AvatarFallback>DO</AvatarFallback>
-      </Avatar>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div className="flex items-center gap-2">
-          <span className="font-medium">Daniel Okafor</span>
-          <Badge variant="quiet">ML engineer</Badge>
-        </div>
-        <span className="truncate text-muted-foreground">Owns detector-v3.2 and run-0419</span>
-      </div>
-      <Button variant="outline" size="sm">
-        View profile
-      </Button>
-    </div>
+    <Avatar size="lg">
+      <AvatarImage src="/assets/people/lena-fischer.svg" alt="" />
+      <AvatarFallback>AM</AvatarFallback>
+    </Avatar>
   );
 }
 ```
@@ -265,57 +210,32 @@ export default function ImageAvatar() {
 #### Fallback
 
 When the image fails, `AvatarFallback` takes over. Use initials for a person and an icon for
-something with no name to abbreviate, like a robot or an automated check; a plain `?` marks a slot
-no one has taken yet. `AvatarFallback` also
+something with no name to abbreviate; a plain `?` marks a slot no one has taken yet. `AvatarFallback` also
 takes `delayMs` from Radix, to wait before showing so fast images don't flash initials first.
 
 Demo `examples/catalog/src/demos/avatar/fallback.tsx`:
 
 ```tsx
 import { Avatar, AvatarFallback, AvatarImage } from "@robomous/ui-core";
-import { BotIcon } from "@robomous/ui-core/icons";
+import { UserIcon } from "@robomous/ui-core/icons";
 
-/** When the image loads, `AvatarFallback` stays out of sight; when it fails, it takes over: initials for a person, an icon for something that has no name to abbreviate. */
+/** When the image fails, `AvatarFallback` takes over: initials, an icon, or a `?` placeholder. */
 export default function Fallback() {
   return (
-    <div className="grid w-full max-w-md grid-cols-4 gap-4">
-      <div className="flex flex-col items-center gap-2">
-        <Avatar size="lg">
-          <AvatarImage src="/assets/robots/atlas.svg" alt="" />
-          <AvatarFallback>AT</AvatarFallback>
-        </Avatar>
-        <span className="text-center text-xs text-balance text-muted-foreground">
-          The image, once it loads
-        </span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <Avatar size="lg">
-          <AvatarImage src="/avatars/mei-tanaka.png" alt="" />
-          <AvatarFallback>MT</AvatarFallback>
-        </Avatar>
-        <span className="text-center text-xs text-balance text-muted-foreground">
-          Initials for a person
-        </span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <Avatar size="lg">
-          <AvatarImage src="/avatars/rb-07.png" alt="" />
-          <AvatarFallback>
-            <BotIcon className="size-4" />
-          </AvatarFallback>
-        </Avatar>
-        <span className="text-center text-xs text-balance text-muted-foreground">
-          Icon for a robot
-        </span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <Avatar size="lg">
-          <AvatarFallback>?</AvatarFallback>
-        </Avatar>
-        <span className="text-center text-xs text-balance text-muted-foreground">
-          Placeholder for no one yet
-        </span>
-      </div>
+    <div className="flex items-center gap-3">
+      <Avatar size="lg">
+        <AvatarImage src="/avatars/missing.png" alt="" />
+        <AvatarFallback>AM</AvatarFallback>
+      </Avatar>
+      <Avatar size="lg">
+        <AvatarImage src="/avatars/missing.png" alt="" />
+        <AvatarFallback>
+          <UserIcon className="size-4" />
+        </AvatarFallback>
+      </Avatar>
+      <Avatar size="lg">
+        <AvatarFallback>?</AvatarFallback>
+      </Avatar>
     </div>
   );
 }
@@ -330,50 +250,28 @@ its icon at `sm`), and takes the primary colour by default. Give it a semantic c
 Demo `examples/catalog/src/demos/avatar/badge.tsx`:
 
 ```tsx
-import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from "@robomous/ui-core";
+import { Avatar, AvatarBadge, AvatarFallback } from "@robomous/ui-core";
 
-const people = [
-  {
-    initials: "LM",
-    image: "/assets/people/lucas-moreau.svg",
-    name: "Lucas Moreau",
-    status: "Online, annotating batch 0413",
-    color: "bg-success",
-  },
-  {
-    initials: "TB",
-    image: "/assets/people/tom-becker.svg",
-    name: "Tom Becker",
-    status: "Reviewing batch 0412",
-    color: "bg-warning",
-  },
-  {
-    initials: "MR",
-    image: "/assets/people/mateo-ruiz.svg",
-    name: "Mateo Ruiz",
-    status: "Offline since 18:10",
-    color: "bg-muted-foreground",
-  },
+const statuses = [
+  { initials: "AM", label: "Online", color: "bg-success" },
+  { initials: "SR", label: "Busy", color: "bg-warning" },
+  { initials: "JL", label: "Offline", color: "bg-muted-foreground" },
 ];
 
-/** `AvatarBadge` sits over the corner and scales with the avatar's size; its colour says the status, and the visible text says it again. */
+/** `AvatarBadge` sits over the corner and scales with the avatar's size; its colour says the status, and the text says it again. */
 export default function Badge() {
   return (
-    <ul className="flex w-full max-w-xs flex-col divide-y rounded-lg border">
-      {people.map((person) => (
-        <li key={person.name} className="flex items-center gap-3 px-3 py-2.5">
+    <div className="flex flex-wrap items-center gap-6">
+      {statuses.map(({ initials, label, color }) => (
+        <div key={label} className="flex items-center gap-2">
           <Avatar>
-            <AvatarImage src={person.image} alt="" />
-            <AvatarFallback>{person.initials}</AvatarFallback>
-            <AvatarBadge className={person.color} />
+            <AvatarFallback>{initials}</AvatarFallback>
+            <AvatarBadge className={color} />
           </Avatar>
-          <div className="flex flex-col">
-            <span className="font-medium">{person.name}</span>
-            <span className="text-muted-foreground">{person.status}</span>
-          </div>
-        </li>
+          <span>{label}</span>
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }
 ```
@@ -387,71 +285,23 @@ or four faces, then the count. The group and its count follow the size of the av
 Demo `examples/catalog/src/demos/avatar/group.tsx`:
 
 ```tsx
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarGroupCount,
-  AvatarImage,
-} from "@robomous/ui-core";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@robomous/ui-core";
 
-const person = (slug: string) => `/assets/people/${slug}.svg`;
-
-const rows = [
-  {
-    batch: "Batch 0412",
-    size: "lg",
-    note: <code>lg</code>,
-    annotators: [
-      { initials: "SB", slug: "sofia-brennan" },
-      { initials: "MT", slug: "mei-tanaka" },
-      { initials: "JW", slug: "jonas-weber" },
-    ],
-  },
-  {
-    batch: "Batch 0413",
-    size: "default",
-    note: "default",
-    annotators: [
-      { initials: "HK", slug: "hannah-kim" },
-      { initials: "AB", slug: "aisha-bello" },
-      { initials: "RS", slug: "ravi-shah" },
-    ],
-  },
-  {
-    batch: "Batch 0414",
-    size: "sm",
-    note: "sm, for a table cell",
-    annotators: [
-      { initials: "AD", slug: "amara-diallo" },
-      { initials: "MR", slug: "mateo-ruiz" },
-      { initials: "LF", slug: "lena-fischer" },
-    ],
-  },
-] as const;
+const initials = ["AM", "SR", "JL"];
 
 /** `AvatarGroupCount` reads the group's size, so the overflow count lines up with the avatars at every size. */
 export default function Group() {
   return (
-    <div className="grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-4 gap-y-5">
-      {rows.map(({ batch, size, note, annotators }) => (
-        <div key={batch} className="col-span-2 grid grid-cols-subgrid items-center">
-          <AvatarGroup>
-            {annotators.map(({ initials, slug }) => (
-              <Avatar key={initials} size={size}>
-                <AvatarImage src={person(slug)} alt="" />
-                <AvatarFallback>{initials}</AvatarFallback>
-              </Avatar>
-            ))}
-            <AvatarGroupCount>+4</AvatarGroupCount>
-          </AvatarGroup>
-          <div className="flex flex-col">
-            <span className="font-medium">{batch}</span>
-            <span className="text-muted-foreground">
-              <span className="tabular-nums">7</span> annotators, {note}
-            </span>
-          </div>
-        </div>
+    <div className="flex flex-col items-start gap-4">
+      {(["sm", "default", "lg"] as const).map((size) => (
+        <AvatarGroup key={size}>
+          {initials.map((value) => (
+            <Avatar key={value} size={size}>
+              <AvatarFallback>{value}</AvatarFallback>
+            </Avatar>
+          ))}
+          <AvatarGroupCount>+4</AvatarGroupCount>
+        </AvatarGroup>
       ))}
     </div>
   );

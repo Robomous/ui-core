@@ -35,7 +35,7 @@ import {
   SheetTrigger,
 } from "@robomous/ui-core";
 
-export function RunFilters() {
+export function Filters() {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -44,7 +44,7 @@ export function RunFilters() {
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Filters</SheetTitle>
-          <SheetDescription>Narrow the training runs shown.</SheetDescription>
+          <SheetDescription>Narrow the results shown.</SheetDescription>
         </SheetHeader>
         <SheetFooter className="flex-row justify-end border-t">
           <SheetClose asChild>
@@ -111,8 +111,8 @@ long form.
 
 ### Without the corner button
 
-`showCloseButton={false}` removes the corner X when the footer already says how to leave, as in an
-export with Cancel and Export. Escape and a click on the overlay still dismiss it.
+`showCloseButton={false}` removes the corner X when the footer already says how to leave, as with
+Cancel and Export. Escape and a click on the overlay still dismiss it.
 
 <Preview demo="sheet/no-close-button">
   <NoCloseButton client:load />

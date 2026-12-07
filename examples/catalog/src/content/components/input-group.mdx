@@ -75,7 +75,7 @@ in a `<form>` with `type="submit"` so Enter does the same as a click.
 
 `InputGroupText` is plain, non-interactive copy: a unit, a prefix, a currency. Putting it in an
 addon, instead of in the label, lets the reader see the value and its unit in one glance. Pair
-a numeric input with `tabular-nums`. The addon can sit before the value as well, as the `s3://`
+a numeric input with `tabular-nums`. The addon can sit before the value as well, as the `https://`
 prefix does.
 
 <Preview demo="input-group/units-text">
@@ -84,7 +84,7 @@ prefix does.
 
 ### Copy a value
 
-A read-only value with its action attached is the common case for endpoints, IDs and webhooks.
+A read-only value with its action attached is the common case for links, IDs and keys.
 Swap the icon for a check on success, and keep the `aria-label` in step so the change is
 announced too.
 
@@ -95,7 +95,7 @@ announced too.
 ### Reveal a secret
 
 An icon-only toggle changes the input's `type`. The label says what the button will do next
-("Show API key"), because an icon alone doesn't say which state it is in.
+("Show secret key"), because an icon alone doesn't say which state it is in.
 
 <Preview demo="input-group/reveal">
   <Reveal client:load />
@@ -115,7 +115,7 @@ enlarging it. `sm`, `icon-xs` and `icon-sm` cover the rest; the icon sizes are s
 
 `block-start` and `block-end` addons sit above and below an `InputGroupTextarea`, as a header and
 a footer for the text. The group takes its height from the textarea instead of the fixed
-single-line height, as in the prompt box at the top of the page.
+single-line height, as in the message box at the top of the page.
 
 <Preview demo="input-group/with-textarea">
   <WithTextarea client:load />

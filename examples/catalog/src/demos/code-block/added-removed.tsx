@@ -1,23 +1,21 @@
 import { CodeBlock } from "@robomous/ui-core";
 
-const code = `export default defineFleet({
-  site: "monterrey-dc-2",
-  maxSpeed: 1.2,
-  maxSpeed: 0.8,
-  lowBattery: 0.15,
-  lowBattery: 0.2,
-  telemetry: { interval: "5s" },
-});`;
+const code = `export default {
+  name: "Example",
+  size: 10,
+  size: 20,
+  enabled: true,
+};`;
 
 /** `addedLines` and `removedLines` mark a change; the copy drops the removed lines so a paste runs. */
 export default function AddedRemoved() {
   return (
     <CodeBlock
-      filename="fleet.config.ts"
+      filename="config.ts"
       language="ts"
       code={code}
-      removedLines={[3, 5]}
-      addedLines={[4, 6]}
+      removedLines={[3]}
+      addedLines={[4]}
       className="w-full max-w-xl"
     />
   );

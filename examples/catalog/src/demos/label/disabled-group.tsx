@@ -5,12 +5,12 @@ export default function DisabledGroup() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <div className="group flex flex-col gap-2">
-        <Label htmlFor="lb-name">Display name</Label>
-        <Input id="lb-name" defaultValue="Atlas" />
+        <Label htmlFor="lb-enabled">Enabled</Label>
+        <Input id="lb-enabled" defaultValue="Alex Morgan" />
       </div>
       <div className="group flex flex-col gap-2" data-disabled="true">
-        <Label htmlFor="lb-serial">Serial number</Label>
-        <Input id="lb-serial" defaultValue="RB-07-2209-4417" disabled className="font-mono" />
+        <Label htmlFor="lb-disabled">Disabled</Label>
+        <Input id="lb-disabled" defaultValue="Alex Morgan" disabled />
       </div>
     </div>
   );

@@ -10,10 +10,10 @@ import {
 /** Disabled, on and off; the label and description dim with the switch. */
 export default function Disabled() {
   return (
-    <FieldGroup className="w-full max-w-sm gap-4 rounded-xl border p-5">
+    <FieldGroup className="w-full max-w-sm gap-4">
       <Field orientation="horizontal" data-disabled>
         <FieldContent>
-          <FieldLabel htmlFor="switch-disabled-off">Public dataset sharing</FieldLabel>
+          <FieldLabel htmlFor="switch-disabled-off">Off</FieldLabel>
           <FieldDescription id="switch-disabled-off-hint">
             Turned off by your organization.
           </FieldDescription>
@@ -22,10 +22,8 @@ export default function Disabled() {
       </Field>
       <Field orientation="horizontal" data-disabled>
         <FieldContent>
-          <FieldLabel htmlFor="switch-disabled-on">Audit log</FieldLabel>
-          <FieldDescription id="switch-disabled-on-hint">
-            Always on for the Team plan.
-          </FieldDescription>
+          <FieldLabel htmlFor="switch-disabled-on">On</FieldLabel>
+          <FieldDescription id="switch-disabled-on-hint">Always on for your plan.</FieldDescription>
         </FieldContent>
         <Switch
           id="switch-disabled-on"

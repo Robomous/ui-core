@@ -108,7 +108,7 @@ test.describe("CodeBlock as a scroll region", () => {
     await expect(pre).not.toHaveAttribute("aria-label", /.*/);
 
     await page.setViewportSize({ width: 240, height: 800 });
-    const region = page.getByRole("region", { name: "finetune.py source" });
+    const region = page.getByRole("region", { name: "example.ts source" });
     await expect(region).toHaveAttribute("tabindex", "0");
     expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
 

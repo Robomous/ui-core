@@ -25,16 +25,16 @@ import WithStatus from "@/demos/accordion/with-status";
 ```tsx
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@robomous/ui-core";
 
-export function RobotDetails() {
+export function Details() {
   return (
     <Accordion type="single" collapsible>
-      <AccordionItem value="battery">
-        <AccordionTrigger>Battery</AccordionTrigger>
-        <AccordionContent>82% charged, about five hours of runtime.</AccordionContent>
+      <AccordionItem value="item-1">
+        <AccordionTrigger>Section 1</AccordionTrigger>
+        <AccordionContent>Content for the first section.</AccordionContent>
       </AccordionItem>
-      <AccordionItem value="firmware">
-        <AccordionTrigger>Firmware</AccordionTrigger>
-        <AccordionContent>Running fw-2.8.1.</AccordionContent>
+      <AccordionItem value="item-2">
+        <AccordionTrigger>Section 2</AccordionTrigger>
+        <AccordionContent>Content for the second section.</AccordionContent>
       </AccordionItem>
     </Accordion>
   );

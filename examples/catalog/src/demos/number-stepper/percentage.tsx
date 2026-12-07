@@ -11,9 +11,9 @@ import {
 export default function Percentage() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-confidence">Confidence threshold</FieldLabel>
+      <FieldLabel htmlFor="ns-percent">Opacity</FieldLabel>
       <NumberStepper
-        id="ns-confidence"
+        id="ns-percent"
         defaultValue={0.8}
         min={0}
         max={1}
@@ -21,9 +21,9 @@ export default function Percentage() {
         largeStep={0.1}
         format={{ style: "percent" }}
       >
-        <NumberStepperDecrement aria-label="Lower the threshold" />
+        <NumberStepperDecrement aria-label="Decrease opacity" />
         <NumberStepperInput />
-        <NumberStepperIncrement aria-label="Raise the threshold" />
+        <NumberStepperIncrement aria-label="Increase opacity" />
       </NumberStepper>
     </Field>
   );

@@ -30,10 +30,10 @@ import {
   ContextMenuTrigger,
 } from "@robomous/ui-core";
 
-export function FrameTile() {
+export function FileTile() {
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="rounded-lg border p-6">frame-000184.jpg</ContextMenuTrigger>
+      <ContextMenuTrigger className="rounded-lg border p-6">report.pdf</ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuItem>Copy link</ContextMenuItem>
         <ContextMenuItem variant="destructive">Delete</ContextMenuItem>
@@ -93,7 +93,7 @@ runs first.
 ### View options
 
 Checkbox items suit toggles for how something is shown. Checked, unchecked and indeterminate sit on
-the same axis as `DropdownMenuCheckboxItem`: the dash says an overlay is on for some zones, not
+the same axis as `DropdownMenuCheckboxItem`: the dash says an option is on for some items, not
 all of them.
 
 <Preview demo="context-menu/checkbox-items">
@@ -102,8 +102,8 @@ all of them.
 
 ### Submenu
 
-A submenu can hold its own radio group, so a destination is chosen without leaving the card the
-menu opened from. It opens on hover or the right arrow, and shares the parent's rule of no exit
+A submenu can hold its own radio group, so a choice is made without leaving the area the menu
+opened from. It opens on hover or the right arrow, and shares the parent's rule of no exit
 animation.
 
 <Preview demo="context-menu/submenu">

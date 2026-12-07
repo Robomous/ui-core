@@ -7,46 +7,31 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@robomous/ui-core";
-import { FileCodeIcon, XIcon } from "@robomous/ui-core/icons";
+import { FileTextIcon, XIcon } from "@robomous/ui-core/icons";
 
-/** `vertical` stacks the media above the content and floats `AttachmentActions` over its corner, the shape a thumbnail grid wants. */
+/** `vertical` stacks the media above the content and floats `AttachmentActions` over its corner. */
 export default function Orientation() {
   return (
-    <div className="flex w-fit items-start gap-10">
-      <div className="flex flex-col items-start gap-2">
-        <span className="font-mono text-xs text-muted-foreground">horizontal</span>
-        <Attachment orientation="horizontal">
+    <div className="flex flex-wrap items-start gap-4">
+      {(["horizontal", "vertical"] as const).map((orientation) => (
+        <Attachment key={orientation} orientation={orientation}>
           <AttachmentMedia>
-            <FileCodeIcon />
+            <FileTextIcon />
           </AttachmentMedia>
           <AttachmentContent>
-            <AttachmentTitle>coco-export.json</AttachmentTitle>
-            <AttachmentDescription>18.2 MB</AttachmentDescription>
+            <AttachmentTitle>report.pdf</AttachmentTitle>
+            <AttachmentDescription>2.4 MB</AttachmentDescription>
           </AttachmentContent>
           <AttachmentActions>
-            <AttachmentAction aria-label="Remove coco-export.json">
+            <AttachmentAction
+              variant={orientation === "vertical" ? "secondary" : undefined}
+              aria-label="Remove report.pdf"
+            >
               <XIcon />
             </AttachmentAction>
           </AttachmentActions>
         </Attachment>
-      </div>
-      <div className="flex flex-col items-start gap-2">
-        <span className="font-mono text-xs text-muted-foreground">vertical</span>
-        <Attachment orientation="vertical">
-          <AttachmentMedia>
-            <FileCodeIcon />
-          </AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>yolo-labels.zip</AttachmentTitle>
-            <AttachmentDescription>6.4 MB</AttachmentDescription>
-          </AttachmentContent>
-          <AttachmentActions>
-            <AttachmentAction variant="secondary" aria-label="Remove yolo-labels.zip">
-              <XIcon />
-            </AttachmentAction>
-          </AttachmentActions>
-        </Attachment>
-      </div>
+      ))}
     </div>
   );
 }

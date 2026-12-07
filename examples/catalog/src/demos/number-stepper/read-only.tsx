@@ -11,11 +11,11 @@ import {
 export default function ReadOnly() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-read-only">Frames in this batch</FieldLabel>
+      <FieldLabel htmlFor="ns-read-only">Quantity</FieldLabel>
       <NumberStepper id="ns-read-only" defaultValue={248} readOnly>
-        <NumberStepperDecrement aria-label="Fewer frames" />
+        <NumberStepperDecrement aria-label="Decrease quantity" />
         <NumberStepperInput />
-        <NumberStepperIncrement aria-label="More frames" />
+        <NumberStepperIncrement aria-label="Increase quantity" />
       </NumberStepper>
     </Field>
   );

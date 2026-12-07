@@ -32,10 +32,10 @@ async function dragTo(page: Page, from: Locator, to: Locator, { drop = true } = 
 test.describe("SortableList", () => {
   test("a pointer drag floats a copy, marks the slot and drops into place", async ({ page }) => {
     await openDemo(page, "sortable-list/basic");
-    const list = page.getByRole("listbox", { name: "Augmentation order" });
-    const resize = list.getByRole("option", { name: "Resize to 640 px" });
+    const list = page.getByRole("listbox", { name: "Items" });
+    const resize = list.getByRole("option", { name: "Item 1" });
 
-    await dragTo(page, resize, list.getByRole("option", { name: "Random crop" }), {
+    await dragTo(page, resize, list.getByRole("option", { name: "Item 3" }), {
       drop: false,
     });
     const preview = page.locator("[data-drag-preview]");
@@ -46,19 +46,13 @@ test.describe("SortableList", () => {
 
     await expect(preview).toHaveCount(0);
     await expect(resize).not.toHaveAttribute("data-dragging", "");
-    expect(await order(list)).toEqual([
-      "Horizontal flip",
-      "Color jitter",
-      "Random crop",
-      "Resize to 640 px",
-      "Normalize",
-    ]);
+    expect(await order(list)).toEqual(["Item 2", "Item 3", "Item 1", "Item 4"]);
     await expect(resize).toBeFocused();
   });
 
   test("Escape during a drag puts the item back", async ({ page }) => {
     await openDemo(page, "sortable-list/basic");
-    const list = page.getByRole("listbox", { name: "Augmentation order" });
+    const list = page.getByRole("listbox", { name: "Items" });
     const before = await order(list);
     await dragTo(page, options(list).first(), options(list).last(), { drop: false });
     await page.keyboard.press("Escape");
@@ -69,10 +63,10 @@ test.describe("SortableList", () => {
 
   test("the keyboard picks up, moves and drops, and focus stays on the item", async ({ page }) => {
     await openDemo(page, "sortable-list/controlled");
-    const list = page.getByRole("listbox", { name: "Mask precedence" });
+    const list = page.getByRole("listbox", { name: "Items" });
     await page.getByRole("button", { name: "Reset" }).focus();
     await page.keyboard.press("Tab");
-    const person = list.getByRole("option", { name: "person" });
+    const person = list.getByRole("option", { name: "Item 1" });
     await expect(person).toBeFocused();
 
     await page.keyboard.press("Space");
@@ -83,16 +77,16 @@ test.describe("SortableList", () => {
 
     await expect(person).toHaveAttribute("aria-selected", "false");
     await expect(person).toBeFocused();
-    expect(await order(list)).toEqual(["forklift", "pallet jack", "person", "pallet", "box"]);
-    await expect(page.getByText("forklift › pallet jack › person › pallet › box")).toBeVisible();
-    await expect(page.locator("[data-ui-sdk-announcer]")).toContainText("Dropped person");
+    expect(await order(list)).toEqual(["Item 2", "Item 3", "Item 1", "Item 4"]);
+    await expect(page.getByText("Item 2 › Item 3 › Item 1 › Item 4")).toBeVisible();
+    await expect(page.locator("[data-ui-sdk-announcer]")).toContainText("Dropped Item 1");
   });
 
   test("a drag near the edge of a ScrollArea scrolls it, so an item can travel the whole list", async ({
     page,
   }) => {
     await openDemo(page, "sortable-list/long-list");
-    const list = page.getByRole("list", { name: /Annotation order/ });
+    const list = page.getByRole("list", { name: "Items" });
     const viewport = page.locator('[data-slot="scroll-area-viewport"]');
     const items = list.getByRole("listitem");
     const name = (await items.first().textContent())!;
@@ -122,29 +116,24 @@ test.describe("SortableList", () => {
     page,
   }) => {
     await openDemo(page, "sortable-list/handle");
-    const list = page.getByRole("list", { name: "Preprocessing steps" });
-    const grip = page.getByRole("button", { name: "Reorder Decode JPEG" });
-    await dragTo(page, grip, page.getByRole("button", { name: "Reorder Mosaic" }));
-    await expect(list.getByRole("listitem")).toHaveText([
-      /Resize to 640 px/,
-      /Mosaic/,
-      /Decode JPEG/,
-      /Motion blur/,
-    ]);
+    const list = page.getByRole("list", { name: "Items" });
+    const grip = page.getByRole("button", { name: "Reorder Item 1" });
+    await dragTo(page, grip, page.getByRole("button", { name: "Reorder Item 3" }));
+    await expect(list.getByRole("listitem")).toHaveText([/Item 2/, /Item 3/, /Item 1/, /Item 4/]);
     await expect(grip).toBeFocused();
 
-    await page.getByRole("button", { name: "Remove Mosaic" }).click();
+    await page.getByRole("button", { name: "Remove Item 3" }).click();
     await expect(list.getByRole("listitem")).toHaveCount(3);
     // Focus goes to the grip now in the removed item's place, not to the page.
-    await expect(page.getByRole("button", { name: "Reorder Decode JPEG" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Reorder Item 1" })).toBeFocused();
     await expect(page.locator("[data-drag-preview]")).toHaveCount(0);
   });
 
   test("a horizontal list drags along its row", async ({ page }) => {
     await openDemo(page, "sortable-list/horizontal");
-    const list = page.getByRole("listbox", { name: "Camera wall order" });
-    const from = list.getByRole("option", { name: "cam-01" });
-    const to = list.getByRole("option", { name: "cam-07" });
+    const list = page.getByRole("listbox", { name: "Items" });
+    const from = list.getByRole("option", { name: "Item 1" });
+    const to = list.getByRole("option", { name: "Item 3" });
     const start = await centre(from);
     const end = await centre(to);
     await page.mouse.move(start.x, start.y);
@@ -152,15 +141,15 @@ test.describe("SortableList", () => {
     await page.mouse.move(start.x + 6, start.y, { steps: 2 });
     await page.mouse.move(end.x + 8, end.y, { steps: 8 });
     await page.mouse.up();
-    expect(await order(list)).toEqual(["cam-02", "cam-07", "cam-01", "cam-11", "cam-14"]);
+    expect(await order(list)).toEqual(["Item 2", "Item 3", "Item 1", "Item 4", "Item 5"]);
   });
 
   test("a horizontal list that wraps drops by row, then by column", async ({ page }) => {
     await page.setViewportSize({ width: 300, height: 700 });
     await openDemo(page, "sortable-list/horizontal");
-    const list = page.getByRole("listbox", { name: "Camera wall order" });
-    const first = list.getByRole("option", { name: "cam-01" });
-    const last = list.getByRole("option", { name: "cam-14" });
+    const list = page.getByRole("listbox", { name: "Items" });
+    const first = list.getByRole("option", { name: "Item 1" });
+    const last = list.getByRole("option", { name: "Item 5" });
     const [a, b] = [(await first.boundingBox())!, (await last.boundingBox())!];
     expect(b.y, "the row wraps at this width").toBeGreaterThan(a.y + a.height);
 
@@ -170,18 +159,14 @@ test.describe("SortableList", () => {
     await page.mouse.move(start.x + 6, start.y, { steps: 2 });
     await page.mouse.move(b.x + b.width - 2, b.y + b.height / 2, { steps: 8 });
     await page.mouse.up();
-    expect(await order(list)).toEqual(["cam-02", "cam-07", "cam-11", "cam-14", "cam-01"]);
+    expect(await order(list)).toEqual(["Item 2", "Item 3", "Item 4", "Item 5", "Item 1"]);
   });
 
   test("a disabled item does not move under the pointer", async ({ page }) => {
     await openDemo(page, "sortable-list/disabled");
-    const list = page.getByRole("listbox", { name: "Export steps" });
+    const list = page.getByRole("listbox", { name: "Items" });
     const before = await order(list);
-    await dragTo(
-      page,
-      list.getByRole("option", { name: "Write COCO JSON" }),
-      options(list).first(),
-    );
+    await dragTo(page, list.getByRole("option", { name: "Disabled item" }), options(list).first());
     await expect(page.locator("[data-drag-preview]")).toHaveCount(0);
     expect(await order(list)).toEqual(before);
   });
@@ -191,7 +176,7 @@ test.describe("SortableList", () => {
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openDemo(page, "sortable-list/basic");
-    const list = page.getByRole("listbox", { name: "Augmentation order" });
+    const list = page.getByRole("listbox", { name: "Items" });
     await dragTo(page, options(list).first(), options(list).nth(2), { drop: false });
     // styles.css collapses every animation and transition to 0.01ms under
     // reduced motion, so "nothing animates" means nothing lasts longer than that.

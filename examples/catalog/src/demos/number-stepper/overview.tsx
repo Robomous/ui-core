@@ -12,13 +12,13 @@ import {
 export default function Overview() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-images">Images per job</FieldLabel>
-      <NumberStepper id="ns-images" defaultValue={25} min={1} max={500} step={5} largeStep={25}>
-        <NumberStepperDecrement aria-label="Fewer images per job" />
-        <NumberStepperInput aria-describedby="ns-images-hint" />
-        <NumberStepperIncrement aria-label="More images per job" />
+      <FieldLabel htmlFor="ns-quantity">Quantity</FieldLabel>
+      <NumberStepper id="ns-quantity" defaultValue={25} min={1} max={500} step={5} largeStep={25}>
+        <NumberStepperDecrement aria-label="Decrease quantity" />
+        <NumberStepperInput aria-describedby="ns-quantity-hint" />
+        <NumberStepperIncrement aria-label="Increase quantity" />
       </NumberStepper>
-      <FieldDescription id="ns-images-hint">Between 1 and 500, in steps of 5.</FieldDescription>
+      <FieldDescription id="ns-quantity-hint">Between 1 and 500, in steps of 5.</FieldDescription>
     </Field>
   );
 }

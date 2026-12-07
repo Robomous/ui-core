@@ -23,11 +23,11 @@ async function tabTo(page: Page, region: Locator) {
 const ring = (element: Locator) => element.evaluate((el) => getComputedStyle(el).boxShadow);
 
 const SCROLL_AREAS = [
-  { demo: "scroll-area/overview", name: "Frames to review", axis: "y" },
-  { demo: "scroll-area/vertical-list", name: "Checkpoints", axis: "y" },
-  { demo: "scroll-area/fixed-header", name: "Team members", axis: "y" },
-  { demo: "scroll-area/horizontal", name: "Camera feeds", axis: "x" },
-  { demo: "scroll-area/both", name: "Detections in frame-0417.json", axis: "y" },
+  { demo: "scroll-area/overview", name: "Items", axis: "y" },
+  { demo: "scroll-area/vertical-list", name: "Items", axis: "y" },
+  { demo: "scroll-area/fixed-header", name: "Items", axis: "y" },
+  { demo: "scroll-area/horizontal", name: "Items", axis: "x" },
+  { demo: "scroll-area/both", name: "Lines", axis: "y" },
 ] as const;
 
 test.describe("ScrollArea from the keyboard", () => {
@@ -82,7 +82,7 @@ test.describe("ScrollArea from the keyboard", () => {
     page,
   }) => {
     await openDemo(page, "scroll-area/vertical-list");
-    const region = page.getByRole("region", { name: "Checkpoints" });
+    const region = page.getByRole("region", { name: "Items" });
     const root = page.locator('[data-slot="scroll-area"]');
     expect(await ring(root)).toBe("none");
 
@@ -93,7 +93,7 @@ test.describe("ScrollArea from the keyboard", () => {
 
   test("a region of focusable items takes no stop of its own", async ({ page }) => {
     await openDemo(page, "sortable-list/long-list");
-    const region = page.getByRole("region", { name: "Frames" });
+    const region = page.getByRole("region", { name: "Scrollable items" });
     await expect(region).not.toHaveAttribute("tabindex", /.*/);
     expect(await region.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
 
@@ -170,7 +170,7 @@ test.describe("Snippet and Table from the keyboard, at a phone width", () => {
 
   test("Table: Tab reaches the overflowing card, a named region that scrolls", async ({ page }) => {
     await openDemo(page, "table/dataset");
-    const region = page.getByRole("region", { name: "Training runs" });
+    const region = page.getByRole("region", { name: "Wide table" });
     await expect(region).toHaveAttribute("tabindex", "0");
 
     await tabTo(page, region);

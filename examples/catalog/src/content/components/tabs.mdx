@@ -27,17 +27,15 @@ import WithIcons from "@/demos/tabs/with-icons";
 ```tsx
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@robomous/ui-core";
 
-export function DatasetSections() {
+export function Sections() {
   return (
-    <Tabs defaultValue="schema">
-      <TabsList aria-label="Dataset sections">
-        <TabsTrigger value="schema">Schema</TabsTrigger>
-        <TabsTrigger value="batches">Batches</TabsTrigger>
+    <Tabs defaultValue="account">
+      <TabsList aria-label="Sections">
+        <TabsTrigger value="account">Account</TabsTrigger>
+        <TabsTrigger value="security">Security</TabsTrigger>
       </TabsList>
-      <TabsContent value="schema">
-        Six classes: person, forklift, pallet, box, cone, vehicle.
-      </TabsContent>
-      <TabsContent value="batches">148 batches, 1.2M frames in total.</TabsContent>
+      <TabsContent value="account">Content for the account panel.</TabsContent>
+      <TabsContent value="security">Content for the security panel.</TabsContent>
     </Tabs>
   );
 }
@@ -94,7 +92,7 @@ suits a settings page with a few sections and a lot of room.
 ### Controlled
 
 Pass `value` and `onValueChange` when something outside the list has to move the selection, such as
-a Continue button in a multi-step form. The tabs stay clickable, so a reader can still jump back.
+a Next button. The tabs stay clickable, so a reader can still jump back.
 
 <Preview demo="tabs/controlled">
   <Controlled client:load />

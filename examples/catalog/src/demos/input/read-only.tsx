@@ -1,26 +1,17 @@
-import { Field, FieldDescription, FieldGroup, FieldLabel, Input } from "@robomous/ui-core";
+import { Field, FieldDescription, FieldLabel, Input } from "@robomous/ui-core";
 
-/** `readOnly` stays focusable and selectable, so the value can be copied; `disabled` can't be. */
+/** `readOnly` stays focusable and selectable, so the value can be copied; `disabled` cannot be. */
 export default function ReadOnly() {
   return (
-    <FieldGroup className="w-full max-w-md">
-      <Field>
-        <FieldLabel htmlFor="in-endpoint">Inference endpoint</FieldLabel>
-        <Input
-          id="in-endpoint"
-          readOnly
-          value="https://api.robomous.ai/v1/detector-prod/predict"
-          className="font-mono"
-          aria-describedby="in-endpoint-hint"
-        />
-        <FieldDescription id="in-endpoint-hint">
-          Select the text to copy it. Changing the URL means creating a new endpoint.
-        </FieldDescription>
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="in-deployed">Serving model</FieldLabel>
-        <Input id="in-deployed" readOnly value="detector-v3.2 (mAP 0.71)" className="font-mono" />
-      </Field>
-    </FieldGroup>
+    <Field className="w-full max-w-sm">
+      <FieldLabel htmlFor="in-read-only">Account ID</FieldLabel>
+      <Input
+        id="in-read-only"
+        readOnly
+        value="acct-4821-0937"
+        aria-describedby="in-read-only-hint"
+      />
+      <FieldDescription id="in-read-only-hint">Select the text to copy it.</FieldDescription>
+    </Field>
   );
 }

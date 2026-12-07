@@ -1,13 +1,5 @@
 import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
   Field,
-  FieldDescription,
   FieldLabel,
   Select,
   SelectContent,
@@ -17,52 +9,29 @@ import {
 } from "@robomous/ui-core";
 import { useState } from "react";
 
-const FORMATS = {
-  coco: { label: "COCO JSON", file: "annotations.json" },
-  yolo: { label: "YOLO TXT", file: "labels/*.txt" },
-  voc: { label: "Pascal VOC XML", file: "Annotations/*.xml" },
-};
-
-/** Control it with `value` and `onValueChange` when the rest of the screen depends on the choice. */
+/** Control it with `value` and `onValueChange`; a `disabled` item stays visible but cannot be chosen. */
 export default function Controlled() {
-  const [format, setFormat] = useState<keyof typeof FORMATS>("coco");
+  const [value, setValue] = useState("option-1");
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Export annotations</CardTitle>
-        <CardDescription>pallet-detection, 18,204 frames.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Field>
-          <FieldLabel htmlFor="export-format">Export format</FieldLabel>
-          <Select value={format} onValueChange={(next) => setFormat(next as keyof typeof FORMATS)}>
-            <SelectTrigger
-              id="export-format"
-              className="w-full"
-              aria-describedby="export-format-hint"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(FORMATS).map(([value, { label }]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-              <SelectItem value="tfrecord" disabled>
-                TFRecord (coming soon)
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <FieldDescription id="export-format-hint">
-            Writes <span className="font-mono">{FORMATS[format].file}</span> into the archive.
-          </FieldDescription>
-        </Field>
-      </CardContent>
-      <CardFooter className="justify-end">
-        <Button>Export</Button>
-      </CardFooter>
-    </Card>
+    <div className="flex w-full max-w-xs flex-col gap-2">
+      <Field>
+        <FieldLabel htmlFor="select-controlled">Option</FieldLabel>
+        <Select value={value} onValueChange={setValue}>
+          <SelectTrigger id="select-controlled" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="option-1">Option 1</SelectItem>
+            <SelectItem value="option-2">Option 2</SelectItem>
+            <SelectItem value="option-3">Option 3</SelectItem>
+            <SelectItem value="option-4" disabled>
+              Option 4
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+      <p className="text-muted-foreground">Selected: {value}</p>
+    </div>
   );
 }

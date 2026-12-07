@@ -30,7 +30,7 @@ async function expectModalContract(page: Page, trigger: string, title: string) {
 
 test("Dialog traps focus, closes on Escape and returns focus to its trigger", async ({ page }) => {
   await openDemo(page, "dialog/default");
-  await expectModalContract(page, "New dataset", "New dataset");
+  await expectModalContract(page, "Open dialog", "Share link");
 });
 
 test("Sheet does the same from each edge", async ({ page }) => {
@@ -54,8 +54,8 @@ test("Drawer traps focus, closes on Escape and returns focus to its trigger", as
 
 test("Dialog closes on a click outside it", async ({ page }) => {
   await openDemo(page, "dialog/default");
-  await page.getByRole("button", { name: "New dataset" }).click();
-  const dialog = page.getByRole("dialog", { name: "New dataset" });
+  await page.getByRole("button", { name: "Open dialog" }).click();
+  const dialog = page.getByRole("dialog", { name: "Share link" });
   await expect(dialog).toBeVisible();
   // Click the overlay once it has stopped animating in (Playwright waits for a
   // stable element), at a corner the dialog does not cover.

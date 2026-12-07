@@ -52,77 +52,15 @@ No part takes a controlled/uncontrolled prop pair.
 Demo `examples/catalog/src/demos/input/overview.tsx`:
 
 ```tsx
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  Input,
-} from "@robomous/ui-core";
+import { Field, FieldLabel, Input } from "@robomous/ui-core";
 
-/** A short create form: each input has a visible label, the one with a format rule says so underneath, and IDs and paths are monospace. */
+/** A labelled input with a placeholder. */
 export default function Overview() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader className="flex items-center gap-3">
-        <img
-          src="/assets/frames/aisle-3.svg"
-          alt=""
-          width={40}
-          height={40}
-          className="size-10 shrink-0 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-        />
-        <div className="flex flex-col gap-0.5">
-          <CardTitle>Create dataset</CardTitle>
-          <CardDescription>Frames are imported once the dataset exists.</CardDescription>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="in-ov-name">Dataset name</FieldLabel>
-            <Input
-              id="in-ov-name"
-              placeholder="shelf-inspection-2026"
-              autoComplete="off"
-              aria-describedby="in-ov-name-hint"
-            />
-            <FieldDescription id="in-ov-name-hint">
-              Lowercase letters, numbers and hyphens.
-            </FieldDescription>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="in-ov-source">Source bucket</FieldLabel>
-            <Input
-              id="in-ov-source"
-              placeholder="s3://robomous-mty/raw/cam-b07"
-              autoComplete="off"
-              className="font-mono"
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="in-ov-owner">Owner email</FieldLabel>
-            <Input
-              id="in-ov-owner"
-              type="email"
-              autoComplete="email"
-              placeholder="hannah.kim@robomous.ai"
-            />
-          </Field>
-        </FieldGroup>
-      </CardContent>
-      <CardFooter className="justify-end gap-2">
-        <Button variant="outline">Cancel</Button>
-        <Button>Create dataset</Button>
-      </CardFooter>
-    </Card>
+    <Field className="w-full max-w-sm">
+      <FieldLabel htmlFor="in-ov-name">Full name</FieldLabel>
+      <Input id="in-ov-name" placeholder="Alex Morgan" autoComplete="off" />
+    </Field>
   );
 }
 ```
@@ -165,32 +103,19 @@ Demo `examples/catalog/src/demos/input/default.tsx`:
 ```tsx
 import { Field, FieldDescription, FieldGroup, FieldLabel, Input } from "@robomous/ui-core";
 
-/** A visible label and a description tied to the control with `aria-describedby`; the rule sits where the reader looks before typing. */
+/** A visible label and a description tied to the control with `aria-describedby`. */
 export default function Default() {
   return (
     <FieldGroup className="w-full max-w-sm">
       <Field>
-        <FieldLabel htmlFor="in-model">Model name</FieldLabel>
+        <FieldLabel htmlFor="in-username">Username</FieldLabel>
         <Input
-          id="in-model"
-          placeholder="segmenter-v1.5"
+          id="in-username"
+          placeholder="alex-morgan"
           autoComplete="off"
-          aria-describedby="in-model-hint"
+          aria-describedby="in-username-hint"
         />
-        <FieldDescription id="in-model-hint">
-          Shown in the registry and in every deployment that uses it.
-        </FieldDescription>
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="in-tag">Version tag</FieldLabel>
-        <Input
-          id="in-tag"
-          placeholder="2026.10-rc1"
-          autoComplete="off"
-          className="font-mono"
-          aria-describedby="in-tag-hint"
-        />
-        <FieldDescription id="in-tag-hint">Letters, numbers, dots and hyphens.</FieldDescription>
+        <FieldDescription id="in-username-hint">Letters, numbers and hyphens.</FieldDescription>
       </Field>
     </FieldGroup>
   );
@@ -208,17 +133,17 @@ Demo `examples/catalog/src/demos/input/types.tsx`:
 ```tsx
 import { Field, FieldDescription, FieldLabel, Input } from "@robomous/ui-core";
 
-/** The native `type` decides the on-screen keyboard, the built-in validation and the autofill, so pick the one that matches the data. */
+/** The native `type` decides the on-screen keyboard, the built-in validation and the autofill. */
 export default function Types() {
   return (
     <div className="grid w-full max-w-xl gap-x-6 gap-y-5 sm:grid-cols-2">
       <Field>
-        <FieldLabel htmlFor="in-ty-email">Work email</FieldLabel>
+        <FieldLabel htmlFor="in-ty-email">Email</FieldLabel>
         <Input
           id="in-ty-email"
           type="email"
           autoComplete="email"
-          placeholder="maria.lopez@robomous.ai"
+          placeholder="alex@example.com"
           aria-describedby="in-ty-email-type"
         />
         <FieldDescription id="in-ty-email-type" className="font-mono">
@@ -226,11 +151,11 @@ export default function Types() {
         </FieldDescription>
       </Field>
       <Field>
-        <FieldLabel htmlFor="in-ty-url">Webhook URL</FieldLabel>
+        <FieldLabel htmlFor="in-ty-url">Website</FieldLabel>
         <Input
           id="in-ty-url"
           type="url"
-          placeholder="https://hooks.robomous.ai/alerts"
+          placeholder="https://example.com"
           aria-describedby="in-ty-url-type"
         />
         <FieldDescription id="in-ty-url-type" className="font-mono">
@@ -238,19 +163,19 @@ export default function Types() {
         </FieldDescription>
       </Field>
       <Field>
-        <FieldLabel htmlFor="in-ty-conf">Confidence threshold</FieldLabel>
+        <FieldLabel htmlFor="in-ty-number">Quantity</FieldLabel>
         <Input
-          id="in-ty-conf"
+          id="in-ty-number"
           type="number"
           inputMode="decimal"
           min={0}
-          max={1}
-          step={0.05}
-          defaultValue={0.5}
+          max={10}
+          step={0.5}
+          defaultValue={1}
           className="tabular-nums"
-          aria-describedby="in-ty-conf-type"
+          aria-describedby="in-ty-number-type"
         />
-        <FieldDescription id="in-ty-conf-type" className="font-mono">
+        <FieldDescription id="in-ty-number-type" className="font-mono">
           type="number"
         </FieldDescription>
       </Field>
@@ -284,23 +209,23 @@ Demo `examples/catalog/src/demos/input/file.tsx`:
 import { useState } from "react";
 import { Badge, Field, FieldDescription, FieldLabel, Input } from "@robomous/ui-core";
 
-/** `type="file"` keeps the native picker; the button inside is restyled to match the form, and the chosen file is read back from `onChange`. */
+/** `type="file"` keeps the native picker; the chosen file is read back from `onChange`. */
 export default function FileInput() {
   const [file, setFile] = useState<File | null>(null);
 
   return (
     <Field className="w-full max-w-sm">
-      <FieldLabel htmlFor="in-file">Calibration file for cam-b07</FieldLabel>
+      <FieldLabel htmlFor="in-file">Document</FieldLabel>
       <Input
         id="in-file"
         type="file"
-        accept=".yaml,.json"
+        accept=".pdf,.txt"
         aria-describedby="in-file-hint"
         className="cursor-pointer"
         onChange={(event) => setFile(event.target.files?.[0] ?? null)}
       />
       <FieldDescription id="in-file-hint" className="flex items-center justify-between gap-2">
-        <span>YAML or JSON, up to 2 MB.</span>
+        <span>PDF or text, up to 2 MB.</span>
         {file ? (
           <Badge variant="secondary" className="tabular-nums">
             {(file.size / 1024).toFixed(1)} KB
@@ -320,30 +245,21 @@ tab order and its text can be selected, and it is still submitted with the form.
 Demo `examples/catalog/src/demos/input/read-only.tsx`:
 
 ```tsx
-import { Field, FieldDescription, FieldGroup, FieldLabel, Input } from "@robomous/ui-core";
+import { Field, FieldDescription, FieldLabel, Input } from "@robomous/ui-core";
 
-/** `readOnly` stays focusable and selectable, so the value can be copied; `disabled` can't be. */
+/** `readOnly` stays focusable and selectable, so the value can be copied; `disabled` cannot be. */
 export default function ReadOnly() {
   return (
-    <FieldGroup className="w-full max-w-md">
-      <Field>
-        <FieldLabel htmlFor="in-endpoint">Inference endpoint</FieldLabel>
-        <Input
-          id="in-endpoint"
-          readOnly
-          value="https://api.robomous.ai/v1/detector-prod/predict"
-          className="font-mono"
-          aria-describedby="in-endpoint-hint"
-        />
-        <FieldDescription id="in-endpoint-hint">
-          Select the text to copy it. Changing the URL means creating a new endpoint.
-        </FieldDescription>
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="in-deployed">Serving model</FieldLabel>
-        <Input id="in-deployed" readOnly value="detector-v3.2 (mAP 0.71)" className="font-mono" />
-      </Field>
-    </FieldGroup>
+    <Field className="w-full max-w-sm">
+      <FieldLabel htmlFor="in-read-only">Account ID</FieldLabel>
+      <Input
+        id="in-read-only"
+        readOnly
+        value="acct-4821-0937"
+        aria-describedby="in-read-only-hint"
+      />
+      <FieldDescription id="in-read-only-hint">Select the text to copy it.</FieldDescription>
+    </Field>
   );
 }
 ```
@@ -359,33 +275,25 @@ Demo `examples/catalog/src/demos/input/invalid.tsx`:
 
 ```tsx
 import { useState } from "react";
-import { Button, Field, FieldError, FieldLabel, Input } from "@robomous/ui-core";
+import { Field, FieldError, FieldLabel, Input } from "@robomous/ui-core";
 
-/** `aria-invalid` styles the invalid state, the error is tied back with `aria-describedby`, and it all clears as soon as the value is valid. */
+/** `aria-invalid` styles the invalid state, the error is tied back with `aria-describedby`, and both clear once the value is valid. */
 export default function Invalid() {
-  const [url, setUrl] = useState("http://hooks.robomous.ai/fleet-alerts");
+  const [url, setUrl] = useState("http://example.com");
   const invalid = url !== "" && !url.startsWith("https://");
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
-      <Field data-invalid={invalid}>
-        <FieldLabel htmlFor="in-webhook">Alert webhook URL</FieldLabel>
-        <Input
-          id="in-webhook"
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          aria-invalid={invalid}
-          aria-describedby={invalid ? "in-webhook-error" : undefined}
-          className="font-mono"
-        />
-        {invalid && (
-          <FieldError id="in-webhook-error">Webhook URLs must start with https://.</FieldError>
-        )}
-      </Field>
-      <Button disabled={invalid || url === ""} className="self-end">
-        Save webhook
-      </Button>
-    </div>
+    <Field data-invalid={invalid} className="w-full max-w-sm">
+      <FieldLabel htmlFor="in-url">Website</FieldLabel>
+      <Input
+        id="in-url"
+        value={url}
+        onChange={(event) => setUrl(event.target.value)}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? "in-url-error" : undefined}
+      />
+      {invalid && <FieldError id="in-url-error">The address must start with https://.</FieldError>}
+    </Field>
   );
 }
 ```
@@ -399,26 +307,19 @@ note how the editable field above it keeps its full contrast.
 Demo `examples/catalog/src/demos/input/disabled.tsx`:
 
 ```tsx
-import { Field, FieldDescription, FieldGroup, FieldLabel, Input } from "@robomous/ui-core";
+import { Field, FieldGroup, FieldLabel, Input } from "@robomous/ui-core";
 
-/** Disabled keeps the arrow cursor and drops the opacity; nothing will respond to focus or input, so say why nearby. */
+/** Disabled keeps the arrow cursor and drops the opacity; nothing responds to focus or input. */
 export default function Disabled() {
   return (
     <FieldGroup className="w-full max-w-sm">
       <Field>
-        <FieldLabel htmlFor="in-name">Display name</FieldLabel>
-        <Input id="in-name" defaultValue="Aisle 14, north end" />
+        <FieldLabel htmlFor="in-editable">Editable</FieldLabel>
+        <Input id="in-editable" defaultValue="Alex Morgan" />
       </Field>
       <Field data-disabled>
-        <FieldLabel htmlFor="in-cam">Camera ID</FieldLabel>
-        <Input
-          id="in-cam"
-          defaultValue="cam-02"
-          disabled
-          className="font-mono"
-          aria-describedby="in-cam-hint"
-        />
-        <FieldDescription id="in-cam-hint">Assigned when the camera was paired.</FieldDescription>
+        <FieldLabel htmlFor="in-disabled">Disabled</FieldLabel>
+        <Input id="in-disabled" defaultValue="Alex Morgan" disabled />
       </Field>
     </FieldGroup>
   );

@@ -12,9 +12,9 @@ import {
 export default function Locale() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-payload">Nutzlast (kg)</FieldLabel>
+      <FieldLabel htmlFor="ns-locale">Gewicht (kg)</FieldLabel>
       <NumberStepper
-        id="ns-payload"
+        id="ns-locale"
         locale="de-DE"
         defaultValue={1250.5}
         min={0}
@@ -22,10 +22,10 @@ export default function Locale() {
         largeStep={50}
       >
         <NumberStepperDecrement aria-label="Weniger" />
-        <NumberStepperInput aria-describedby="ns-payload-hint" />
+        <NumberStepperInput aria-describedby="ns-locale-hint" />
         <NumberStepperIncrement aria-label="Mehr" />
       </NumberStepper>
-      <FieldDescription id="ns-payload-hint">Type 1.250,5 or 1250,5.</FieldDescription>
+      <FieldDescription id="ns-locale-hint">Type 1.250,5 or 1250,5.</FieldDescription>
     </Field>
   );
 }

@@ -116,67 +116,29 @@ Demo `examples/catalog/src/demos/card/overview.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
   Button,
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
-  Progress,
 } from "@robomous/ui-core";
-import { PauseIcon } from "@robomous/ui-core/icons";
 
-/** A training run as a card: status in the header, progress and metrics in the body, owner and actions in a ruled footer. */
+/** A header, a body and a footer on one spacing scale. */
 export default function Overview() {
   return (
-    <Card className="w-full max-w-md">
+    <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Run 0418</CardTitle>
-        <CardDescription>detector-v3.2 on gpu-node-03, started 14 minutes ago.</CardDescription>
-        <CardAction>
-          <Badge variant="info">running</Badge>
-        </CardAction>
+        <CardTitle>Card title</CardTitle>
+        <CardDescription>A short description of what the card holds.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-baseline justify-between">
-            <span className="text-muted-foreground">Epoch</span>
-            <span className="tabular-nums">38 / 60</span>
-          </div>
-          <Progress value={63} aria-label="Training progress" />
-        </div>
-        <dl className="grid grid-cols-3 gap-4">
-          <div>
-            <dt className="text-muted-foreground">mAP@50</dt>
-            <dd className="font-heading text-sm font-medium tabular-nums">0.912</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Val loss</dt>
-            <dd className="font-heading text-sm font-medium tabular-nums">0.241</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Frames</dt>
-            <dd className="font-heading text-sm font-medium tabular-nums">18,204</dd>
-          </div>
-        </dl>
+      <CardContent>
+        <p>The body holds the content.</p>
       </CardContent>
-      <CardFooter className="gap-2 border-t">
-        <Avatar size="sm">
-          <AvatarImage src="/assets/people/daniel-okafor.svg" alt="" />
-          <AvatarFallback>DO</AvatarFallback>
-        </Avatar>
-        <span className="mr-auto text-muted-foreground">Daniel Okafor</span>
-        <Button variant="ghost">
-          <PauseIcon data-icon="inline-start" />
-          Pause
-        </Button>
-        <Button>View metrics</Button>
+      <CardFooter className="gap-2">
+        <Button>Save</Button>
+        <Button variant="outline">Cancel</Button>
       </CardFooter>
     </Card>
   );
@@ -194,15 +156,15 @@ import {
   CardTitle,
 } from "@robomous/ui-core";
 
-export function RunSummary() {
+export function Summary() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Run 0418</CardTitle>
-        <CardDescription>detector-v3.2 on gpu-node-03, started 14 minutes ago.</CardDescription>
+        <CardTitle>Card title</CardTitle>
+        <CardDescription>A short description of what the card holds.</CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-muted-foreground">Epoch 38 of 60. Validation mAP@50 is 0.912.</p>
+        <p>The body holds the content.</p>
       </CardContent>
     </Card>
   );
@@ -243,47 +205,34 @@ import {
   Button,
   Card,
   CardAction,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-  Progress,
 } from "@robomous/ui-core";
 import { EllipsisIcon } from "@robomous/ui-core/icons";
 
-/** `CardAction` parks a control in the header's second column, aligned to the title however tall the header grows. */
+/** `CardAction` parks a control in the header's second column, aligned to the title. */
 export default function WithAction() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
+    <div className="flex w-full max-w-sm flex-col gap-3">
       <Card>
         <CardHeader>
-          <CardTitle>rb-07 Atlas</CardTitle>
-          <CardDescription>Docked at bay 3, Monterrey DC-2.</CardDescription>
+          <CardTitle>Status badge</CardTitle>
+          <CardDescription>The action is one badge.</CardDescription>
           <CardAction>
-            <Badge variant="success">charging</Badge>
+            <Badge variant="success">Active</Badge>
           </CardAction>
         </CardHeader>
-        <CardContent>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between">
-              <span className="text-muted-foreground">Battery</span>
-              <span className="tabular-nums">82%</span>
-            </div>
-            <Progress value={82} aria-label="Battery level" />
-            <p className="text-pretty text-muted-foreground">
-              The next mission, a zone B sweep, starts at 90%.
-            </p>
-          </div>
-        </CardContent>
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>pallet-detection</CardTitle>
+          <CardTitle>Menu trigger</CardTitle>
           <CardDescription>
-            18,204 frames across 41 batches. Last export Oct 28, 14:32.
+            The action is one icon button, and it stays on the title's row however tall the
+            description grows.
           </CardDescription>
           <CardAction>
-            <Button variant="ghost" size="icon-sm" aria-label="Dataset actions">
+            <Button variant="ghost" size="icon-sm" aria-label="Card actions">
               <EllipsisIcon />
             </Button>
           </CardAction>
@@ -312,37 +261,29 @@ import {
   CardHeader,
   CardTitle,
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
   Input,
 } from "@robomous/ui-core";
 
-/** A card around a form: the header says what it does, the footer's top rule sets the submit apart from the fields. */
+/** The footer's top rule sets the actions apart from the fields. */
 export default function Form() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Create API key</CardTitle>
-        <CardDescription>Keys can read datasets and call deployed models.</CardDescription>
+        <CardTitle>Edit profile</CardTitle>
+        <CardDescription>Change how your name appears to others.</CardDescription>
       </CardHeader>
       <form className="flex flex-col gap-(--card-spacing)">
         <CardContent>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="card-key-name">Name</FieldLabel>
-              <Input id="card-key-name" placeholder="ci-pipeline" />
+              <FieldLabel htmlFor="card-name">Name</FieldLabel>
+              <Input id="card-name" defaultValue="Alex Morgan" />
             </Field>
             <Field>
-              <FieldLabel htmlFor="card-key-expiry">Expires in</FieldLabel>
-              <Input
-                id="card-key-expiry"
-                defaultValue="90 days"
-                aria-describedby="card-key-expiry-hint"
-              />
-              <FieldDescription id="card-key-expiry-hint">
-                You will be emailed a week before it stops working.
-              </FieldDescription>
+              <FieldLabel htmlFor="card-email">Email</FieldLabel>
+              <Input id="card-email" type="email" placeholder="name@example.com" />
             </Field>
           </FieldGroup>
         </CardContent>
@@ -350,7 +291,7 @@ export default function Form() {
           <Button type="button" variant="ghost">
             Cancel
           </Button>
-          <Button type="submit">Create key</Button>
+          <Button type="submit">Save</Button>
         </CardFooter>
       </form>
     </Card>
@@ -368,40 +309,31 @@ Demo `examples/catalog/src/demos/card/cover-image.tsx`:
 
 ```tsx
 import {
-  Badge,
   Button,
   Card,
-  CardAction,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@robomous/ui-core";
-import { MaximizeIcon } from "@robomous/ui-core/icons";
 
-/** An `<img>` as the first child bleeds to the card's edges: the top padding drops and the image takes the rounded corners. */
+/** An `<img>` as the first child bleeds to the card's edges and takes its rounded corners. */
 export default function CoverImage() {
   return (
     <Card className="w-full max-w-xs">
       <img
-        src="/assets/frames/dock.svg"
-        alt="Latest frame from cam-b07: Dock A with staged pallets, a pallet jack and two workers"
-        loading="lazy"
-        className="aspect-video w-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+        src="data:image/gif;base64,R0lGODlhAQABAAAAACw="
+        alt=""
+        className="aspect-video w-full bg-muted object-cover"
       />
       <CardHeader>
-        <CardTitle>cam-b07</CardTitle>
-        <CardDescription>Dock A, Monterrey DC-2. Frame captured 2 seconds ago.</CardDescription>
-        <CardAction>
-          <Badge variant="success">online</Badge>
-        </CardAction>
+        <CardTitle>Cover image</CardTitle>
+        <CardDescription>The image keeps a fixed aspect ratio.</CardDescription>
       </CardHeader>
-      <CardFooter className="gap-2">
+      <CardFooter>
         <Button variant="outline" size="sm">
-          <MaximizeIcon data-icon="inline-start" />
-          Open stream
+          Open
         </Button>
-        <span className="text-muted-foreground tabular-nums">2 people in view</span>
       </CardFooter>
     </Card>
   );
@@ -417,11 +349,6 @@ Demo `examples/catalog/src/demos/card/compact.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarGroupCount,
-  AvatarImage,
   Button,
   Card,
   CardContent,
@@ -431,43 +358,25 @@ import {
   CardTitle,
 } from "@robomous/ui-core";
 
-const team = [
-  { initials: "SB", image: "/assets/people/sofia-brennan.svg" },
-  { initials: "MT", image: "/assets/people/mei-tanaka.svg" },
-  { initials: "JW", image: "/assets/people/jonas-weber.svg" },
-];
-
-/** The same card at both sizes: `size="sm"` tightens `--card-spacing` for header, content and footer at once. */
+/** `size="sm"` tightens `--card-spacing` for header, content and footer at once. */
 export default function Compact() {
   return (
     <div className="grid w-full max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
       {(["default", "sm"] as const).map((size) => (
-        <div key={size} className="flex flex-col gap-2">
-          <span className="font-mono text-xs text-muted-foreground">size="{size}"</span>
-          <Card size={size}>
-            <CardHeader>
-              <CardTitle>Seats</CardTitle>
-              <CardDescription>Annotators and reviewers on this team.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex items-center gap-3">
-              <AvatarGroup>
-                {team.map(({ initials, image }) => (
-                  <Avatar key={initials} size="sm">
-                    <AvatarImage src={image} alt="" />
-                    <AvatarFallback>{initials}</AvatarFallback>
-                  </Avatar>
-                ))}
-                <AvatarGroupCount>+11</AvatarGroupCount>
-              </AvatarGroup>
-              <span className="tabular-nums">14 of 20 used</span>
-            </CardContent>
-            <CardFooter>
-              <Button variant="outline" size="sm">
-                Manage seats
-              </Button>
-            </CardFooter>
-          </Card>
-        </div>
+        <Card key={size} size={size}>
+          <CardHeader>
+            <CardTitle>{size === "sm" ? "Small" : "Default"}</CardTitle>
+            <CardDescription>A short description.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p>The body holds the content.</p>
+          </CardContent>
+          <CardFooter>
+            <Button variant="outline" size="sm">
+              Action
+            </Button>
+          </CardFooter>
+        </Card>
       ))}
     </div>
   );
@@ -485,33 +394,18 @@ Demo `examples/catalog/src/demos/card/stat-tile.tsx`:
 ```tsx
 import { Badge, Card, CardAction, CardDescription, CardHeader, CardTitle } from "@robomous/ui-core";
 
-const stats: {
-  label: string;
-  value: string;
-  note: string;
-  variant: "success" | "destructive" | "quiet";
-}[] = [
-  { label: "Streams online", value: "46", note: "of 48", variant: "success" },
-  { label: "Streams offline", value: "2", note: "dock C", variant: "destructive" },
-  { label: "Retention", value: "30 d", note: "default", variant: "quiet" },
-];
-
-/** Cards are the grid unit a dashboard is laid out from; `size="sm"` keeps a stat tile to one compact block. */
+/** A card with only a header: the label above, the figure below and an optional `CardAction`. */
 export default function StatTile() {
   return (
-    <div className="grid w-full max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">
-      {stats.map(({ label, value, note, variant }) => (
-        <Card key={label} size="sm">
-          <CardHeader>
-            <CardDescription>{label}</CardDescription>
-            <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
-            <CardAction>
-              <Badge variant={variant}>{note}</Badge>
-            </CardAction>
-          </CardHeader>
-        </Card>
-      ))}
-    </div>
+    <Card size="sm" className="w-full max-w-48">
+      <CardHeader>
+        <CardDescription>Label</CardDescription>
+        <CardTitle className="text-2xl tabular-nums">1,248</CardTitle>
+        <CardAction>
+          <Badge variant="success">+12%</Badge>
+        </CardAction>
+      </CardHeader>
+    </Card>
   );
 }
 ```
@@ -525,10 +419,6 @@ Demo `examples/catalog/src/demos/card/with-table.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
   Card,
   CardContent,
   CardDescription,
@@ -542,23 +432,13 @@ import {
   TableRow,
 } from "@robomous/ui-core";
 
-const members = [
-  {
-    name: "Lena Fischer",
-    initials: "LF",
-    image: "/assets/people/lena-fischer.svg",
-    role: "Owner",
-  },
-  { name: "Ravi Shah", initials: "RS", image: "/assets/people/ravi-shah.svg", role: "Admin" },
-  {
-    name: "Sofia Brennan",
-    initials: "SB",
-    image: "/assets/people/sofia-brennan.svg",
-    role: "Annotator",
-  },
+const rows = [
+  ["Alex Morgan", "Owner"],
+  ["Sam Rivera", "Admin"],
+  ["Jordan Lee", "Member"],
 ];
 
-/** `CardContent` is where a `Table` usually lives: the card's own padding stays out of the table's cells. */
+/** `CardContent` is where a `Table` usually lives: the card's padding stays out of the table's cells. */
 export default function WithTable() {
   return (
     <Card className="w-full max-w-md">
@@ -575,20 +455,10 @@ export default function WithTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {members.map((member) => (
-              <TableRow key={member.name}>
-                <TableCell>
-                  <div className="flex items-center gap-2.5">
-                    <Avatar size="sm">
-                      <AvatarImage src={member.image} alt="" />
-                      <AvatarFallback>{member.initials}</AvatarFallback>
-                    </Avatar>
-                    {member.name}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="quiet">{member.role}</Badge>
-                </TableCell>
+            {rows.map(([name, role]) => (
+              <TableRow key={name}>
+                <TableCell>{name}</TableCell>
+                <TableCell>{role}</TableCell>
               </TableRow>
             ))}
           </TableBody>

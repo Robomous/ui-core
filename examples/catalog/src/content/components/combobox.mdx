@@ -34,14 +34,14 @@ import {
   ComboboxList,
 } from "@robomous/ui-core";
 
-const CLASSES = ["vehicle", "pedestrian", "cyclist", "traffic-sign", "traffic-light"];
+const FRUITS = ["Apple", "Banana", "Cherry", "Grape"];
 
-export function ClassFilter() {
+export function FruitFilter() {
   return (
-    <Combobox items={CLASSES}>
-      <ComboboxInput placeholder="Filter by class" aria-label="Class" />
+    <Combobox items={FRUITS}>
+      <ComboboxInput placeholder="Filter by name" aria-label="Fruit" />
       <ComboboxContent>
-        <ComboboxEmpty>No matching classes</ComboboxEmpty>
+        <ComboboxEmpty>No matching fruit</ComboboxEmpty>
         <ComboboxList>
           {(item: string) => (
             <ComboboxItem key={item} value={item}>
@@ -123,8 +123,8 @@ a multi-select swaps `ComboboxInput` for `ComboboxChips`, and `useComboboxAnchor
 ### Controlled
 
 `value` and `onValueChange` hand the selection to your state. It is `null` when nothing is chosen,
-so type the state as `string | null`. Here it filters the list beside the field, which is the usual
-reason to control it.
+so type the state as `string | null`. Here the choice is echoed beside the field, which is the usual
+reason to control it: something else on the screen follows it.
 
 <Preview demo="combobox/controlled">
   <Controlled client:load />
@@ -132,8 +132,7 @@ reason to control it.
 
 ### Disabled
 
-Disabled locks both the input and its trigger. Say why nearby, here because a training run holds
-the node.
+Disabled locks both the input and its trigger. Say nearby why the choice is locked.
 
 <Preview demo="combobox/disabled">
   <Disabled client:load />

@@ -8,10 +8,10 @@ import { openDemo } from "./fixture";
 
 test("a vertical list is announced as vertical and moves with Up and Down", async ({ page }) => {
   await openDemo(page, "tabs/vertical");
-  const list = page.getByRole("tablist", { name: "Robot sections" });
-  const telemetry = page.getByRole("tab", { name: "Telemetry" });
-  const missions = page.getByRole("tab", { name: "Missions" });
-  const maintenance = page.getByRole("tab", { name: "Maintenance" });
+  const list = page.getByRole("tablist", { name: "Sections" });
+  const telemetry = page.getByRole("tab", { name: "Account" });
+  const missions = page.getByRole("tab", { name: "Security" });
+  const maintenance = page.getByRole("tab", { name: "Billing" });
 
   await expect(list).toHaveAttribute("aria-orientation", "vertical");
 

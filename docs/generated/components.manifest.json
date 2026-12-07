@@ -1364,6 +1364,7 @@
           "examples/catalog/src/demos/button/as-child.tsx",
           "examples/catalog/src/demos/button/disabled.tsx",
           "examples/catalog/src/demos/button/icon.tsx",
+          "examples/catalog/src/demos/button/loading-action.tsx",
           "examples/catalog/src/demos/button/loading.tsx",
           "examples/catalog/src/demos/button/overview.tsx",
           "examples/catalog/src/demos/button/sizes.tsx",
@@ -6844,6 +6845,7 @@
           "examples/catalog/src/demos/scroll-area/both.tsx",
           "examples/catalog/src/demos/scroll-area/fixed-header.tsx",
           "examples/catalog/src/demos/scroll-area/horizontal.tsx",
+          "examples/catalog/src/demos/scroll-area/no-fade.tsx",
           "examples/catalog/src/demos/scroll-area/overview.tsx",
           "examples/catalog/src/demos/scroll-area/vertical-list.tsx"
         ]
@@ -6975,6 +6977,7 @@
           "examples/catalog/src/demos/search-input/in-dialog.tsx",
           "examples/catalog/src/demos/search-input/loading.tsx",
           "examples/catalog/src/demos/search-input/overview.tsx",
+          "examples/catalog/src/demos/search-input/read-only.tsx",
           "examples/catalog/src/demos/search-input/shortcut.tsx",
           "examples/catalog/src/demos/search-input/with-results.tsx"
         ]

@@ -12,26 +12,26 @@ import {
 /** While rows load, keep the header and the frame and fill the body with skeletons; `loading` does the same for the pagination footer. */
 export default function Loading() {
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full max-w-md">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Run</TableHead>
-            <TableHead>Model</TableHead>
-            <TableHead className="text-right">mAP@50</TableHead>
+            <TableHead>ID</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Role</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {Array.from({ length: 4 }, (_, index) => (
+          {Array.from({ length: 3 }, (_, index) => (
             <TableRow key={index}>
               <TableCell>
-                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-4 w-8" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 w-24" />
               </TableCell>
               <TableCell>
-                <Skeleton className="ml-auto h-4 w-10" />
+                <Skeleton className="h-4 w-16" />
               </TableCell>
             </TableRow>
           ))}

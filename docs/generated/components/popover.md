@@ -117,98 +117,35 @@ Demo `examples/catalog/src/demos/popover/overview.tsx`:
 ```tsx
 import {
   Button,
-  Label,
+  Field,
+  FieldLabel,
+  Input,
   Popover,
   PopoverContent,
   PopoverDescription,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-  Slider,
-  Switch,
 } from "@robomous/ui-core";
-import { SlidersHorizontalIcon } from "@robomous/ui-core/icons";
-import { useState } from "react";
 
-// Position and size are percentages of the frame, so the boxes follow it at any width.
-const detections = [
-  { confidence: 0.96, left: 13.7, top: 36.9, width: 12.2, height: 21.6 },
-  { confidence: 0.94, left: 50.5, top: 17.2, width: 14.1, height: 25 },
-  { confidence: 0.91, left: 33.7, top: 32.6, width: 8.8, height: 15.6 },
-  { confidence: 0.88, left: 69.2, top: 9.3, width: 13, height: 23 },
-  { confidence: 0.82, left: 23.6, top: 75.7, width: 9.2, height: 16.4 },
-  { confidence: 0.74, left: 42.7, top: 67.3, width: 9.1, height: 16 },
-  { confidence: 0.63, left: 62.8, top: 60.3, width: 9.1, height: 16.1 },
-  { confidence: 0.55, left: 76.3, top: 54.8, width: 9.1, height: 16.1 },
-  { confidence: 0.41, left: 10.9, top: 83.9, width: 8.8, height: 15.7 },
-];
-
-/** A viewer toolbar: the setting opens in place, applies live and closes by clicking away. */
+/** A small task the reader starts and finishes in place; a click away or Escape closes it. */
 export default function Overview() {
-  const [threshold, setThreshold] = useState(50);
-  const [labels, setLabels] = useState(true);
-  const visible = detections.filter((box) => box.confidence >= threshold / 100);
-
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-xl border bg-card">
-      <div className="flex items-center justify-between gap-2 py-2.5 pr-2.5 pl-4">
-        <div className="flex flex-col">
-          <span className="font-mono text-sm font-medium">detector-v3.2</span>
-          <span className="text-muted-foreground tabular-nums">
-            {visible.length} detections in this frame
-          </span>
-        </div>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline">
-              <SlidersHorizontalIcon data-icon="inline-start" />
-              <span className="tabular-nums">Confidence {(threshold / 100).toFixed(2)}</span>
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-72">
-            <PopoverHeader>
-              <PopoverTitle>Detections</PopoverTitle>
-              <PopoverDescription>Hide boxes below the confidence threshold.</PopoverDescription>
-            </PopoverHeader>
-            <Slider
-              aria-label="Confidence threshold"
-              value={[threshold]}
-              onValueChange={([next]) => setThreshold(next)}
-              step={5}
-            />
-            <div className="flex items-center justify-between">
-              <Label htmlFor="pop-overview-labels">Show labels</Label>
-              <Switch id="pop-overview-labels" checked={labels} onCheckedChange={setLabels} />
-            </div>
-          </PopoverContent>
-        </Popover>
-      </div>
-      <div className="relative aspect-video border-t">
-        <img
-          src="/assets/frames/conveyor.svg"
-          alt="Overhead frame of two sorting belts carrying parcels under a scanner gantry"
-          className="size-full object-cover"
-        />
-        {visible.map((box) => (
-          <span
-            key={`${box.left}-${box.top}`}
-            className="absolute rounded-sm border-2 border-info"
-            style={{
-              left: `${box.left}%`,
-              top: `${box.top}%`,
-              width: `${box.width}%`,
-              height: `${box.height}%`,
-            }}
-          >
-            {labels && (
-              <span className="absolute -top-5 -left-0.5 rounded-xs bg-info px-1 text-[0.625rem] whitespace-nowrap text-background tabular-nums">
-                parcel {box.confidence.toFixed(2)}
-              </span>
-            )}
-          </span>
-        ))}
-      </div>
-    </div>
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline">Open popover</Button>
+      </PopoverTrigger>
+      <PopoverContent>
+        <PopoverHeader>
+          <PopoverTitle>Dimensions</PopoverTitle>
+          <PopoverDescription>Set the width of the layer.</PopoverDescription>
+        </PopoverHeader>
+        <Field>
+          <FieldLabel htmlFor="popover-overview-width">Width</FieldLabel>
+          <Input id="popover-overview-width" defaultValue="100%" />
+        </Field>
+      </PopoverContent>
+    </Popover>
   );
 }
 ```
@@ -227,18 +164,18 @@ import {
   PopoverTrigger,
 } from "@robomous/ui-core";
 
-export function RenameRobot() {
+export function Rename() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline">Rename robot</Button>
+        <Button variant="outline">Rename</Button>
       </PopoverTrigger>
       <PopoverContent>
         <PopoverHeader>
-          <PopoverTitle>Rename</PopoverTitle>
-          <PopoverDescription>Shown in the fleet list and on mission logs.</PopoverDescription>
+          <PopoverTitle>Rename item</PopoverTitle>
+          <PopoverDescription>Choose a new name.</PopoverDescription>
         </PopoverHeader>
-        <Input defaultValue="Atlas" aria-label="Robot name" />
+        <Input defaultValue="Untitled" aria-label="Name" />
         <Button size="sm">Save</Button>
       </PopoverContent>
     </Popover>
@@ -276,7 +213,6 @@ Demo `examples/catalog/src/demos/popover/rename.tsx`:
 
 ```tsx
 import {
-  Badge,
   Button,
   Input,
   Popover,
@@ -287,75 +223,55 @@ import {
   PopoverTrigger,
   toast,
 } from "@robomous/ui-core";
-import { PencilIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
 /** There is no PopoverClose, so own `open`: Save and Cancel close it, and so does a click away. */
 export default function Rename() {
   const [open, setOpen] = useState(false);
-  const [saved, setSaved] = useState("Atlas");
+  const [saved, setSaved] = useState("Untitled");
   const [draft, setDraft] = useState(saved);
 
   return (
-    <div className="flex w-full max-w-md items-center gap-3 rounded-xl border bg-card p-2.5 pr-3">
-      <img
-        src="/assets/robots/atlas.svg"
-        alt=""
-        loading="lazy"
-        className="size-14 shrink-0 rounded-lg object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex items-center gap-2 text-sm font-medium">
-          {saved} <Badge variant="success">On mission</Badge>
-        </span>
-        <span className="text-muted-foreground">
-          <span className="font-mono">rb-07</span> · AMR · Monterrey DC-2
-        </span>
-      </div>
-      <Popover
-        open={open}
-        onOpenChange={(next) => {
-          if (next) setDraft(saved);
-          setOpen(next);
-        }}
-      >
-        <PopoverTrigger asChild>
-          <Button variant="outline" size="sm">
-            <PencilIcon data-icon="inline-start" />
-            Rename
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="end" className="w-80">
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setSaved(draft.trim());
-              setOpen(false);
-              toast.success(`Renamed to ${draft.trim()}`);
-            }}
-          >
-            <PopoverHeader>
-              <PopoverTitle>Rename robot</PopoverTitle>
-              <PopoverDescription>Shown in the fleet list and on mission logs.</PopoverDescription>
-            </PopoverHeader>
-            <Input
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              aria-label="Robot name"
-            />
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" size="sm" disabled={!draft.trim()}>
-                Save
-              </Button>
-            </div>
-          </form>
-        </PopoverContent>
-      </Popover>
-    </div>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setDraft(saved);
+        setOpen(next);
+      }}
+    >
+      <PopoverTrigger asChild>
+        <Button variant="outline">Rename</Button>
+      </PopoverTrigger>
+      <PopoverContent>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSaved(draft.trim());
+            setOpen(false);
+            toast.success(`Renamed to ${draft.trim()}`);
+          }}
+        >
+          <PopoverHeader>
+            <PopoverTitle>Rename item</PopoverTitle>
+            <PopoverDescription>Choose a new name.</PopoverDescription>
+          </PopoverHeader>
+          <Input
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            aria-label="Name"
+          />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" disabled={!draft.trim()}>
+              Save
+            </Button>
+          </div>
+        </form>
+      </PopoverContent>
+    </Popover>
   );
 }
 ```
@@ -382,98 +298,46 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@robomous/ui-core";
-import { TagsIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-// Position and size are percentages of the frame.
-const classes = [
-  {
-    name: "pallet",
-    boxes: [
-      { left: 12.9, top: 42.6, width: 15.1, height: 29 },
-      { left: 79, top: 46.6, width: 21, height: 36 },
-      { left: 92.1, top: 46.3, width: 7.9, height: 35.5 },
-    ],
-  },
-  {
-    name: "person",
-    boxes: [
-      { left: 31.2, top: 46.2, width: 6.9, height: 30.1 },
-      { left: 85, top: 38.5, width: 4.8, height: 21.2 },
-    ],
-  },
-  { name: "pallet-jack", boxes: [{ left: 46.2, top: 52.4, width: 14.5, height: 40.6 }] },
-  { name: "forklift", boxes: [] },
-];
+const options = ["Option 1", "Option 2", "Option 3"];
 
 /** A multi-select that stays open while the reader ticks several options, and shows the count on its trigger. */
 export default function Labels() {
-  const [selected, setSelected] = useState(["pallet", "person"]);
-  const drawn = classes.filter((item) => selected.includes(item.name));
+  const [selected, setSelected] = useState(["Option 1"]);
 
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-xl border bg-card">
-      <div className="flex items-center justify-between gap-2 py-2 pr-2 pl-3.5">
-        <span className="font-mono text-sm font-medium">frame-0184.jpg</span>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" size="sm">
-              <TagsIcon data-icon="inline-start" />
-              <span className="tabular-nums">Classes · {selected.length}</span>
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-60" align="end">
-            <PopoverHeader>
-              <PopoverTitle>Classes</PopoverTitle>
-              <PopoverDescription>Only these are drawn on the frame.</PopoverDescription>
-            </PopoverHeader>
-            <FieldGroup className="gap-2">
-              {classes.map(({ name, boxes }) => (
-                <Field key={name} orientation="horizontal">
-                  <Checkbox
-                    id={`pop-class-${name}`}
-                    checked={selected.includes(name)}
-                    onCheckedChange={(checked) =>
-                      setSelected((current) =>
-                        checked ? [...current, name] : current.filter((item) => item !== name),
-                      )
-                    }
-                  />
-                  <FieldLabel htmlFor={`pop-class-${name}`} className="flex-1 font-normal">
-                    {name}
-                  </FieldLabel>
-                  <span className="text-muted-foreground tabular-nums">{boxes.length}</span>
-                </Field>
-              ))}
-            </FieldGroup>
-          </PopoverContent>
-        </Popover>
-      </div>
-      <div className="relative aspect-video border-t">
-        <img
-          src="/assets/frames/dock.svg"
-          alt="Camera frame of loading dock A with four roll-up doors, pallets and two workers"
-          className="size-full object-cover"
-        />
-        {drawn.flatMap(({ name, boxes }) =>
-          boxes.map((box) => (
-            <span
-              key={`${name}-${box.left}-${box.top}`}
-              className="absolute rounded-sm border-2 border-info"
-              style={{
-                left: `${box.left}%`,
-                top: `${box.top}%`,
-                width: `${box.width}%`,
-                height: `${box.height}%`,
-              }}
-            />
-          )),
-        )}
-        <span className="absolute bottom-2 left-2 rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-medium shadow-sm tabular-nums">
-          {drawn.reduce((total, item) => total + item.boxes.length, 0)} detections drawn
-        </span>
-      </div>
-    </div>
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline">
+          <span className="tabular-nums">Options · {selected.length}</span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent>
+        <PopoverHeader>
+          <PopoverTitle>Options</PopoverTitle>
+          <PopoverDescription>The popover stays open while you choose.</PopoverDescription>
+        </PopoverHeader>
+        <FieldGroup className="gap-2">
+          {options.map((option) => (
+            <Field key={option} orientation="horizontal">
+              <Checkbox
+                id={`popover-labels-${option}`}
+                checked={selected.includes(option)}
+                onCheckedChange={(checked) =>
+                  setSelected((current) =>
+                    checked ? [...current, option] : current.filter((item) => item !== option),
+                  )
+                }
+              />
+              <FieldLabel htmlFor={`popover-labels-${option}`} className="font-normal">
+                {option}
+              </FieldLabel>
+            </Field>
+          ))}
+        </FieldGroup>
+      </PopoverContent>
+    </Popover>
   );
 }
 ```
@@ -489,12 +353,6 @@ Demo `examples/catalog/src/demos/popover/align.tsx`:
 ```tsx
 import {
   Button,
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Popover,
   PopoverContent,
   PopoverDescription,
@@ -502,62 +360,29 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@robomous/ui-core";
-import { CircleHelpIcon } from "@robomous/ui-core/icons";
 
-const versions = [
-  { name: "v3.0", map: 0.62 },
-  { name: "v3.1", map: 0.68 },
-  { name: "v3.2", map: 0.71 },
-];
+const aligns = ["start", "center", "end"] as const;
 
-/** A trigger on the card's trailing edge opens with `align="end"`, so the popover grows inward instead of off the page. */
+/** `align` lines the content up with the start, center or end edge of the trigger. */
 export default function Align() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Mean average precision</CardTitle>
-        <CardDescription>detector-v3.2 on the validation set</CardDescription>
-        <CardAction>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="About this metric">
-                <CircleHelpIcon />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-64">
-              <PopoverHeader>
-                <PopoverTitle>mAP@0.5</PopoverTitle>
-                <PopoverDescription>
-                  The average precision across classes, counting a detection as correct when it
-                  overlaps the label by at least half.
-                </PopoverDescription>
-              </PopoverHeader>
-            </PopoverContent>
-          </Popover>
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex items-end justify-between gap-6">
-        <div className="flex flex-col gap-1">
-          <span className="text-3xl font-semibold tracking-tight tabular-nums">0.71</span>
-          <span className="text-muted-foreground tabular-nums">+0.03 vs v3.1</span>
-        </div>
-        <ul className="flex h-14 items-end gap-3" aria-label="mAP by model version">
-          {versions.map((version, index) => (
-            <li key={version.name} className="flex flex-col items-center gap-1">
-              <span
-                className={
-                  index === versions.length - 1
-                    ? "w-8 rounded-sm bg-foreground"
-                    : "w-8 rounded-sm bg-muted"
-                }
-                style={{ height: `${version.map * 56}px` }}
-              />
-              <span className="text-[10px] text-muted-foreground">{version.name}</span>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
+    <div className="flex flex-wrap items-center gap-2">
+      {aligns.map((align) => (
+        <Popover key={align}>
+          <PopoverTrigger asChild>
+            <Button variant="outline" className="capitalize">
+              {align}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align={align}>
+            <PopoverHeader>
+              <PopoverTitle>Align {align}</PopoverTitle>
+              <PopoverDescription>Lined up with the {align} of the trigger.</PopoverDescription>
+            </PopoverHeader>
+          </PopoverContent>
+        </Popover>
+      ))}
+    </div>
   );
 }
 ```
@@ -565,13 +390,12 @@ export default function Align() {
 #### Anchored elsewhere
 
 `PopoverAnchor` positions the content against a different element than the one that opens it. Here
-the popover hangs from the camera's name rather than the info button beside it.
+the popover hangs from the label rather than the info button beside it.
 
 Demo `examples/catalog/src/demos/popover/anchor.tsx`:
 
 ```tsx
 import {
-  Badge,
   Button,
   Popover,
   PopoverAnchor,
@@ -586,46 +410,24 @@ import { InfoIcon } from "@robomous/ui-core/icons";
 /** PopoverAnchor positions the content against a different element than the one that opens it. */
 export default function Anchor() {
   return (
-    <div className="flex w-full max-w-md items-center gap-3 rounded-xl border bg-card p-2.5 pr-2.5">
-      <img
-        src="/assets/frames/aisle-2.svg"
-        alt="Latest frame from cam-02: two workers in a racking aisle"
-        loading="lazy"
-        className="h-12 w-[4.5rem] shrink-0 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-      />
-      <Popover>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <PopoverAnchor asChild>
-            <span className="w-fit font-mono text-sm font-medium">cam-02</span>
-          </PopoverAnchor>
-          <span className="truncate text-muted-foreground">Aisle 14 · Monterrey DC-2</span>
-        </div>
+    <Popover>
+      <div className="flex items-center gap-2">
+        <PopoverAnchor asChild>
+          <span className="font-medium">Anchor</span>
+        </PopoverAnchor>
         <PopoverTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="Camera details">
+          <Button variant="ghost" size="icon-sm" aria-label="More information">
             <InfoIcon />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-72" align="start">
-          <PopoverHeader>
-            <PopoverTitle className="flex items-center justify-between">
-              Camera status
-              <Badge variant="success">Online</Badge>
-            </PopoverTitle>
-            <PopoverDescription>Monterrey DC-2, streaming since 03:12.</PopoverDescription>
-          </PopoverHeader>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 tabular-nums">
-            <dt className="text-muted-foreground">Resolution</dt>
-            <dd className="text-right">1920 × 1080</dd>
-            <dt className="text-muted-foreground">Frame rate</dt>
-            <dd className="text-right">15 fps</dd>
-            <dt className="text-muted-foreground">Retention</dt>
-            <dd className="text-right">30 days</dd>
-            <dt className="text-muted-foreground">Last frame</dt>
-            <dd className="text-right">2 s ago</dd>
-          </dl>
-        </PopoverContent>
-      </Popover>
-    </div>
+      </div>
+      <PopoverContent align="start">
+        <PopoverHeader>
+          <PopoverTitle>Anchored</PopoverTitle>
+          <PopoverDescription>Positioned against the label, not the button.</PopoverDescription>
+        </PopoverHeader>
+      </PopoverContent>
+    </Popover>
   );
 }
 ```

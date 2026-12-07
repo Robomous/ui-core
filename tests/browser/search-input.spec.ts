@@ -13,14 +13,14 @@ test("the newest visible field owns the shortcut, and gives it back when it goes
   page,
 }) => {
   await openDemo(page, "search-input/in-dialog");
-  const robots = page.getByRole("searchbox", { name: "Search robots" });
+  const robots = page.getByRole("searchbox", { name: "Search page" });
 
   await page.keyboard.press(SHORTCUT);
   await expect(robots).toBeFocused();
 
-  await page.getByRole("button", { name: "Choose a site" }).click();
-  const dialog = page.getByRole("dialog", { name: "Choose a site" });
-  const sites = dialog.getByRole("searchbox", { name: "Search sites" });
+  await page.getByRole("button", { name: "Open dialog" }).click();
+  const dialog = page.getByRole("dialog", { name: "Search dialog" });
+  const sites = dialog.getByRole("searchbox", { name: "Search items" });
   await expect(dialog).toBeVisible();
 
   // The dialog's field is the newest: it takes the key even from the page field.
@@ -40,7 +40,7 @@ test("the shortcut skips a field that is not visible, and leaves the browser's k
   page,
 }) => {
   await openDemo(page, "search-input/in-dialog");
-  const robots = page.getByRole("searchbox", { name: "Search robots" });
+  const robots = page.getByRole("searchbox", { name: "Search page" });
   const press = () =>
     page.evaluate(() => {
       const event = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true });
@@ -62,9 +62,9 @@ test("the shortcut skips a field that is not visible, and leaves the browser's k
 
 test("Escape on an empty field closes the dialog", async ({ page }) => {
   await openDemo(page, "search-input/in-dialog");
-  await page.getByRole("button", { name: "Choose a site" }).click();
-  const dialog = page.getByRole("dialog", { name: "Choose a site" });
-  const sites = dialog.getByRole("searchbox", { name: "Search sites" });
+  await page.getByRole("button", { name: "Open dialog" }).click();
+  const dialog = page.getByRole("dialog", { name: "Search dialog" });
+  const sites = dialog.getByRole("searchbox", { name: "Search items" });
   await sites.focus();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
@@ -74,9 +74,9 @@ test("Escape on a field with text clears it and keeps the dialog open, then a se
   page,
 }) => {
   await openDemo(page, "search-input/in-dialog");
-  await page.getByRole("button", { name: "Choose a site" }).click();
-  const dialog = page.getByRole("dialog", { name: "Choose a site" });
-  const sites = dialog.getByRole("searchbox", { name: "Search sites" });
+  await page.getByRole("button", { name: "Open dialog" }).click();
+  const dialog = page.getByRole("dialog", { name: "Search dialog" });
+  const sites = dialog.getByRole("searchbox", { name: "Search items" });
   await sites.fill("laredo");
   await sites.press("Escape");
   await expect(sites).toHaveValue("");

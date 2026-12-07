@@ -73,22 +73,16 @@ Demo `examples/catalog/src/demos/code-block/overview.tsx`:
 ```tsx
 import { CodeBlock } from "@robomous/ui-core";
 
-const code = `from robomous import Models, Datasets
+const code = `const items = ["Item 1", "Item 2", "Item 3"];
 
-# Fine-tune the detector on the latest reviewed batch.
-dataset = Datasets.open("pallet-detection")
-run = Models.train(
-    "detector-v3.2",
-    dataset=dataset.batches.latest(status="approved"),
-    epochs=60,
-    gpu="a10g",
-)
-
-print(run.id, run.state)`;
+// Print each item.
+for (const item of items) {
+  console.log(item);
+}`;
 
 /** A filename header with a copy button and line numbers: the block as most pages use it. */
 export default function Overview() {
-  return <CodeBlock filename="finetune.py" language="py" code={code} className="w-full max-w-xl" />;
+  return <CodeBlock filename="example.ts" language="ts" code={code} className="w-full max-w-xl" />;
 }
 ```
 
@@ -132,30 +126,25 @@ import { CodeBlock } from "@robomous/ui-core";
 
 const variants = [
   {
-    label: "Python",
-    language: "py",
-    filename: "deploy.py",
-    code: `from robomous import Models
-
-endpoint = Models.deploy("detector-v3.2", gpu="a10g", replicas=2)
-print(endpoint.url)`,
-  },
-  {
     label: "TypeScript",
     language: "ts",
-    filename: "deploy.ts",
-    code: `import { models } from "@robomous/sdk";
-
-const endpoint = await models.deploy("detector-v3.2", { gpu: "a10g", replicas: 2 });
-console.log(endpoint.url);`,
+    filename: "example.ts",
+    code: `const greeting: string = "Hello";
+console.log(greeting);`,
   },
   {
-    label: "cURL",
+    label: "Python",
+    language: "py",
+    filename: "example.py",
+    code: `greeting = "Hello"
+print(greeting)`,
+  },
+  {
+    label: "Shell",
     language: "bash",
-    filename: "deploy.sh",
-    code: `curl -X POST https://api.robomous.ai/v1/models/detector-v3.2/deploy \\
-  -H "Authorization: Bearer $ROBOMOUS_TOKEN" \\
-  -d '{"gpu": "a10g", "replicas": 2}'`,
+    filename: "example.sh",
+    code: `greeting="Hello"
+echo "$greeting"`,
   },
 ];
 
@@ -176,12 +165,12 @@ Demo `examples/catalog/src/demos/code-block/language-tabs.tsx`:
 import { CodeBlock } from "@robomous/ui-core";
 
 const variants = [
-  { label: "pnpm", language: "bash", code: "pnpm add @robomous/sdk @robomous/ui-core" },
-  { label: "npm", language: "bash", code: "npm install @robomous/sdk @robomous/ui-core" },
-  { label: "yarn", language: "bash", code: "yarn add @robomous/sdk @robomous/ui-core" },
+  { label: "pnpm", language: "bash", code: "pnpm add example-package" },
+  { label: "npm", language: "bash", code: "npm install example-package" },
+  { label: "yarn", language: "bash", code: "yarn add example-package" },
 ];
 
-/** `switcher="tabs"` lays the variants out as tabs above the block, best for two to four short alternatives like package managers. */
+/** `switcher="tabs"` lays the variants out as tabs above the block, best for two to four short alternatives. */
 export default function LanguageTabs() {
   return <CodeBlock variants={variants} switcher="tabs" className="w-full max-w-xl" />;
 }
@@ -197,22 +186,20 @@ Demo `examples/catalog/src/demos/code-block/highlighted-lines.tsx`:
 ```tsx
 import { CodeBlock } from "@robomous/ui-core";
 
-const code = `from robomous import VisionSet
+const code = `const items = ["Item 1", "Item 2", "Item 3"];
 
-dataset = VisionSet.open("pallet-detection")
-batch = dataset.batches.get("0412")
-
-for frame in batch.frames(status="needs_review"):
-    frame.assign(reviewer="maria.lopez")`;
+for (const item of items) {
+  console.log(item);
+}`;
 
 /** `highlightLines` points at the lines the prose is talking about, and only those. */
 export default function HighlightedLines() {
   return (
     <CodeBlock
-      filename="assign_review.py"
-      language="py"
+      filename="example.ts"
+      language="ts"
       code={code}
-      highlightLines={[6, 7]}
+      highlightLines={[3, 4]}
       className="w-full max-w-xl"
     />
   );
@@ -230,24 +217,22 @@ Demo `examples/catalog/src/demos/code-block/added-removed.tsx`:
 ```tsx
 import { CodeBlock } from "@robomous/ui-core";
 
-const code = `export default defineFleet({
-  site: "monterrey-dc-2",
-  maxSpeed: 1.2,
-  maxSpeed: 0.8,
-  lowBattery: 0.15,
-  lowBattery: 0.2,
-  telemetry: { interval: "5s" },
-});`;
+const code = `export default {
+  name: "Example",
+  size: 10,
+  size: 20,
+  enabled: true,
+};`;
 
 /** `addedLines` and `removedLines` mark a change; the copy drops the removed lines so a paste runs. */
 export default function AddedRemoved() {
   return (
     <CodeBlock
-      filename="fleet.config.ts"
+      filename="config.ts"
       language="ts"
       code={code}
-      removedLines={[3, 5]}
-      addedLines={[4, 6]}
+      removedLines={[3]}
+      addedLines={[4]}
       className="w-full max-w-xl"
     />
   );
@@ -266,22 +251,20 @@ Demo `examples/catalog/src/demos/code-block/referenced-lines.tsx`:
 ```tsx
 import { CodeBlock } from "@robomous/ui-core";
 
-const code = `epochs: 120
-batch_size: 32
-learning_rate: 0.0004
-augment:
-  mosaic: true
-  hsv: [0.015, 0.7, 0.4]
-early_stop:
-  metric: map50
-  patience: 12`;
+const code = `name: example
+version: 1
+options:
+  verbose: true
+  retries: 3
+  timeout: 30
+  description: An example configuration file`;
 
 /** `referenceable` makes every line number a link; the line it targets lights up. */
 export default function ReferencedLines() {
   return (
     <CodeBlock
-      id="train-config"
-      filename="detector-v3.2/train.yaml"
+      id="example-config"
+      filename="config.yaml"
       language="yaml"
       code={code}
       referenceable
@@ -303,28 +286,20 @@ Demo `examples/catalog/src/demos/code-block/no-filename.tsx`:
 import { CodeBlock } from "@robomous/ui-core";
 
 const config = `{
-  "robot": "rb-07",
-  "mission": "restock-aisle-14",
-  "waypoints": 6,
-  "returnToDockAt": 0.2
+  "name": "example",
+  "version": 1
 }`;
 
-const output = `rb-07  Atlas    docked      battery 82%
-rb-12  Kestrel  on-mission  battery 47%
-rb-19  Orca     charging    battery 19%`;
+const output = `Item 1  done
+Item 2  pending
+Item 3  failed`;
 
 /** Without `filename` the header goes and the copy button floats in the corner; `showLineNumbers={false}` and `highlight={false}` suit plain output. */
 export default function NoFilename() {
   return (
-    <div className="flex w-full max-w-xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <span className="text-xs text-muted-foreground">Anonymous example</span>
-        <CodeBlock language="json" code={config} />
-      </div>
-      <div className="flex flex-col gap-2">
-        <span className="text-xs text-muted-foreground">Plain output</span>
-        <CodeBlock code={output} highlight={false} showLineNumbers={false} />
-      </div>
+    <div className="flex w-full max-w-xl flex-col gap-4">
+      <CodeBlock language="json" code={config} />
+      <CodeBlock code={output} highlight={false} showLineNumbers={false} />
     </div>
   );
 }
@@ -341,23 +316,21 @@ Demo `examples/catalog/src/demos/code-block/actions.tsx`:
 import { Button, CodeBlock } from "@robomous/ui-core";
 import { PlayIcon } from "@robomous/ui-core/icons";
 
-const code = `SELECT camera, count(*) AS detections
-FROM detections
-WHERE site = 'monterrey-dc-2' AND ts > now() - interval '1 hour'
-GROUP BY camera
-ORDER BY detections DESC;`;
+const code = `SELECT name, role
+FROM users
+ORDER BY name;`;
 
 /** `actions` adds controls to the header, ahead of the copy button. */
 export default function Actions() {
   return (
     <CodeBlock
-      filename="busiest-cameras.sql"
+      filename="query.sql"
       code={code}
       className="w-full max-w-xl"
       actions={
         <Button variant="ghost" size="sm">
           <PlayIcon data-icon="inline-start" />
-          Run query
+          Run
         </Button>
       }
     />

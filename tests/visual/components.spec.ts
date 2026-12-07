@@ -90,28 +90,28 @@ const OPENED: { demo: string; open: (page: Page) => Promise<void> }[] = [
   {
     demo: "select/overview",
     open: async (page) => {
-      await page.getByRole("combobox", { name: "Base model" }).click();
+      await page.getByRole("combobox", { name: "Fruit" }).click();
       await expect(page.getByRole("listbox")).toBeVisible();
     },
   },
   {
     demo: "dropdown-menu/basic",
     open: async (page) => {
-      await page.getByRole("button", { name: "María López" }).click();
+      await page.getByRole("button", { name: "Alex Morgan" }).click();
       await expect(page.getByRole("menu")).toBeVisible();
     },
   },
   {
     demo: "combobox/single-select",
     open: async (page) => {
-      await page.getByRole("combobox", { name: "Base model" }).click();
+      await page.getByRole("combobox", { name: "Fruit" }).click();
       await expect(page.getByRole("listbox")).toBeVisible();
     },
   },
   {
     demo: "dialog/default",
     open: async (page) => {
-      await page.getByRole("button", { name: "New dataset" }).click();
+      await page.getByRole("button", { name: "Open dialog" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
     },
   },

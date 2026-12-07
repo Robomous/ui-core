@@ -52,20 +52,10 @@ No part takes a controlled/uncontrolled prop pair.
 Demo `examples/catalog/src/demos/skeleton/overview.tsx`:
 
 ```tsx
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Skeleton,
-} from "@robomous/ui-core";
-import { RefreshCwIcon } from "@robomous/ui-core/icons";
+import { Avatar, AvatarFallback, Button, Skeleton } from "@robomous/ui-core";
 import { useEffect, useState } from "react";
 
-/** A dataset card with an image slot: the placeholder takes the exact shape of the content, so nothing moves when the data lands. */
+/** The placeholder takes the exact shape of the content, so nothing moves when it lands. */
 export default function Overview() {
   const [loading, setLoading] = useState(true);
 
@@ -76,51 +66,38 @@ export default function Overview() {
   }, [loading]);
 
   return (
-    <Card className="w-full max-w-sm" aria-busy={loading}>
-      <div className="p-(--card-spacing) pb-0">
+    <div className="flex w-full max-w-xs flex-col gap-4">
+      <div className="flex items-center gap-3" aria-busy={loading}>
         {loading ? (
-          <Skeleton className="aspect-video w-full rounded-lg" />
+          <>
+            <Skeleton className="size-10 shrink-0 rounded-full" />
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+          </>
         ) : (
-          <img
-            src="/assets/frames/dock.svg"
-            alt="Loading dock A at Monterrey DC-2, pallets staged by the roll-up doors"
-            className="aspect-video w-full rounded-lg object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-          />
+          <>
+            <Avatar>
+              <AvatarFallback>AM</AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col">
+              <span className="font-medium">Alex Morgan</span>
+              <span className="text-muted-foreground">Member</span>
+            </div>
+          </>
         )}
       </div>
-      <CardHeader>
-        {loading ? (
-          <>
-            <Skeleton className="h-4 w-36" />
-            <Skeleton className="mt-1 h-3 w-52" />
-          </>
-        ) : (
-          <>
-            <CardTitle className="font-mono">pallet-detection</CardTitle>
-            <CardDescription className="tabular-nums">
-              18,204 frames · 41 batches · updated Oct 28
-            </CardDescription>
-          </>
-        )}
-      </CardHeader>
-      <CardContent className="flex items-center justify-between gap-3">
-        {loading ? (
-          <div className="flex gap-1.5">
-            <Skeleton className="h-5 w-14 rounded-full" />
-            <Skeleton className="h-5 w-16 rounded-full" />
-          </div>
-        ) : (
-          <div className="flex gap-1.5">
-            <Badge variant="quiet">boxes</Badge>
-            <Badge variant="quiet">5 classes</Badge>
-          </div>
-        )}
-        <Button variant="outline" size="sm" disabled={loading} onClick={() => setLoading(true)}>
-          <RefreshCwIcon data-icon="inline-start" />
-          Reload
-        </Button>
-      </CardContent>
-    </Card>
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        disabled={loading}
+        onClick={() => setLoading(true)}
+      >
+        Reload
+      </Button>
+    </div>
   );
 }
 ```
@@ -161,24 +138,18 @@ height, so the placeholder scales with its container exactly as the image will.
 Demo `examples/catalog/src/demos/skeleton/card.tsx`:
 
 ```tsx
-import { Card, CardContent, Skeleton } from "@robomous/ui-core";
+import { Skeleton } from "@robomous/ui-core";
 
-/** A card-shaped placeholder: a camera frame above a title, a meta line and two status pills. */
+/** A media block above two caption lines; a ratio on the media scales it with its container. */
 export default function CardSkeleton() {
   return (
-    <Card className="w-full max-w-xs" aria-busy="true">
-      <CardContent className="flex flex-col gap-4">
-        <Skeleton className="aspect-video w-full rounded-lg" />
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-2/3" />
-          <Skeleton className="h-3 w-1/2" />
-        </div>
-        <div className="flex gap-1.5">
-          <Skeleton className="h-5 w-14 rounded-full" />
-          <Skeleton className="h-5 w-20 rounded-full" />
-        </div>
-      </CardContent>
-    </Card>
+    <div className="flex w-full max-w-xs flex-col gap-4" aria-busy="true">
+      <Skeleton className="aspect-video w-full rounded-lg" />
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-3 w-1/2" />
+      </div>
+    </div>
   );
 }
 ```
@@ -191,32 +162,22 @@ you expect, so the page does not grow or collapse when real data arrives.
 Demo `examples/catalog/src/demos/skeleton/text.tsx`:
 
 ```tsx
-import { Card, CardContent, CardHeader, CardTitle, Skeleton } from "@robomous/ui-core";
+import { Skeleton } from "@robomous/ui-core";
 
-/** Row placeholders: an avatar beside two lines, repeated for a members list that is still loading. */
+/** Row placeholders: an avatar beside two lines, repeated for a list that is still loading. */
 export default function Text() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Annotation team</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4" aria-busy="true">
-        {[
-          ["w-2/5", "w-3/5"],
-          ["w-1/2", "w-2/3"],
-          ["w-1/3", "w-1/2"],
-        ].map(([name, role], row) => (
-          <div key={row} className="flex items-center gap-3">
-            <Skeleton className="size-10 shrink-0 rounded-full" />
-            <div className="flex flex-1 flex-col gap-2">
-              <Skeleton className={`h-4 ${name}`} />
-              <Skeleton className={`h-3 ${role}`} />
-            </div>
-            <Skeleton className="h-5 w-12 rounded-full" />
+    <div className="flex w-full max-w-xs flex-col gap-4" aria-busy="true">
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="flex items-center gap-3">
+          <Skeleton className="size-10 shrink-0 rounded-full" />
+          <div className="flex flex-1 flex-col gap-2">
+            <Skeleton className="h-4 w-2/5" />
+            <Skeleton className="h-3 w-3/5" />
           </div>
-        ))}
-      </CardContent>
-    </Card>
+        </div>
+      ))}
+    </div>
   );
 }
 ```
@@ -234,18 +195,11 @@ import { Skeleton } from "@robomous/ui-core";
 /** A paragraph: full lines with a shorter last one, so the block reads as text and not as a bar. */
 export default function Paragraph() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4 rounded-xl border p-4" aria-busy="true">
-      <Skeleton className="h-5 w-2/5" />
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-3 w-full" />
-        <Skeleton className="h-3 w-full" />
-        <Skeleton className="h-3 w-11/12" />
-        <Skeleton className="h-3 w-4/5" />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-3 w-full" />
-        <Skeleton className="h-3 w-3/5" />
-      </div>
+    <div className="flex w-full max-w-sm flex-col gap-2" aria-busy="true">
+      <Skeleton className="h-3 w-full" />
+      <Skeleton className="h-3 w-full" />
+      <Skeleton className="h-3 w-11/12" />
+      <Skeleton className="h-3 w-4/5" />
     </div>
   );
 }
@@ -276,10 +230,10 @@ export default function TableSkeleton() {
       <Table aria-busy="true">
         <TableHeader>
           <TableRow>
-            <TableHead>Run</TableHead>
-            <TableHead>Model</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Email</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="text-right">mAP</TableHead>
+            <TableHead className="text-right">Amount</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
