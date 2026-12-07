@@ -27,22 +27,35 @@ interface Target {
   focus: string;
   /** The part that draws the ring, when it is not the focused one. */
   ring?: { inside: string } | { closest: string };
+  /**
+   * A part that darkens its own border and wears the soft focus (`focus-ring-soft`): a 3px ring
+   * at 30% of `--ring-soft`, or of `--destructive` when the control is invalid. The rest wear
+   * the opaque 2px `focus-ring`.
+   */
+  soft?: "neutral" | "destructive";
 }
 
 const TARGETS: Target[] = [
-  { name: "Button", demo: "button/overview", focus: '[data-slot="button"]' },
+  { name: "Button", demo: "button/overview", focus: '[data-slot="button"]', soft: "neutral" },
   {
     name: "Button destructive",
     demo: "button/variants",
     focus: '[data-slot="button"][data-variant="destructive"]',
+    soft: "neutral",
   },
-  { name: "Input", demo: "input/overview", focus: '[data-slot="input"]' },
-  { name: "Textarea", demo: "textarea/overview", focus: '[data-slot="textarea"]' },
+  { name: "Input", demo: "input/overview", focus: '[data-slot="input"]', soft: "neutral" },
+  {
+    name: "Textarea",
+    demo: "textarea/overview",
+    focus: '[data-slot="textarea"]',
+    soft: "neutral",
+  },
   {
     name: "InputGroup",
     demo: "input-group/overview",
     focus: '[data-slot="input-group-control"]',
     ring: { closest: '[data-slot="input-group"]' },
+    soft: "neutral",
   },
   {
     name: "Checkbox",
@@ -62,14 +75,21 @@ const TARGETS: Target[] = [
     focus: '[data-slot="radio-group-item"]',
     ring: { inside: '[data-slot="radio-group-circle"]' },
   },
-  { name: "SelectTrigger", demo: "select/overview", focus: '[data-slot="select-trigger"]' },
+  {
+    name: "SelectTrigger",
+    demo: "select/overview",
+    focus: '[data-slot="select-trigger"]',
+    soft: "neutral",
+  },
   { name: "Slider thumb", demo: "slider/overview", focus: '[data-slot="slider-thumb"]' },
-  { name: "Toggle", demo: "toggle/overview", focus: '[data-slot="toggle"]' },
+  { name: "Toggle", demo: "toggle/overview", focus: '[data-slot="toggle"]', soft: "neutral" },
   {
     name: "ToggleGroupItem",
     demo: "toggle-group/overview",
     focus: '[data-slot="toggle-group-item"]',
+    soft: "neutral",
   },
+  // The line variant is an underlined row with no border of its own, so it keeps the opaque ring.
   { name: "TabsTrigger", demo: "tabs/overview", focus: '[data-slot="tabs-trigger"]' },
   {
     name: "AccordionTrigger",
@@ -88,17 +108,22 @@ const TARGETS: Target[] = [
     demo: "sidebar/anatomy",
     focus: '[data-slot="sidebar-menu-button"]',
   },
-  // An invalid control wears a destructive ring at rest; focus must replace it with the ring.
+  // An invalid field draws no ring at rest and keeps its destructive border; on focus the soft
+  // ring is destructive too, never the neutral one on top of a red border.
   {
     name: "Input, invalid",
     demo: "input/invalid",
     focus: '[data-slot="input"][aria-invalid="true"]',
+    soft: "destructive",
   },
   {
     name: "Textarea, invalid",
     demo: "textarea/invalid",
     focus: '[data-slot="textarea"][aria-invalid="true"]',
+    soft: "destructive",
   },
+  // A checkbox, a switch and a radio have no border to darken: an invalid one keeps the opaque
+  // ring on focus.
   {
     name: "Checkbox, invalid",
     demo: "checkbox/invalid",
@@ -153,6 +178,8 @@ function layers(boxShadow: string): Layer[] {
 
 interface Measured {
   boxShadow: string;
+  /** The border colour of the part that paints the ring. */
+  borderColor: string;
   /** What is behind it: the surfaces up the tree composited, sRGB 0..255. */
   behind: [number, number, number];
 }
@@ -192,6 +219,7 @@ async function tabTo(page: Page, target: Target): Promise<Measured> {
     };
 
     const boxShadow = getComputedStyle(painter).boxShadow;
+    const borderColor = getComputedStyle(painter).borderTopColor;
 
     // The surfaces behind the ring, outermost first, composited over white.
     const stack: [number, number, number, number][] = [];
@@ -209,7 +237,7 @@ async function tabTo(page: Page, target: Target): Promise<Measured> {
         b * alpha + behind[2] * (1 - alpha),
       ];
     }
-    return { boxShadow, behind };
+    return { boxShadow, borderColor, behind };
   }, target.ring ?? null);
 }
 
@@ -235,8 +263,20 @@ async function openInTheme(page: Page, demo: string, theme: Theme) {
 
 const rgb01 = (c: ArrayLike<number>): Rgb => [c[0] / 255, c[1] / 255, c[2] / 255];
 
+/** A colour as the page resolves it, so `var()` and `oklch()` both come back as sRGB. */
+async function roleColour(page: Page, role: string): Promise<[number, number, number, number]> {
+  const value = await page.evaluate(
+    (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
+    `--${role}`,
+  );
+  return resolveColour(page, value);
+}
+
+const near = (a: ArrayLike<number>, b: ArrayLike<number>, tolerance = 6) =>
+  [0, 1, 2].every((i) => Math.abs(a[i] - b[i]) <= tolerance);
+
 test.describe("focus ring", () => {
-  for (const target of TARGETS) {
+  for (const target of TARGETS.filter((t) => !t.soft)) {
     for (const theme of THEMES) {
       test(`${target.name} in ${theme}: an opaque 2px ring, 3:1 against its surface`, async ({
         page,
@@ -262,6 +302,60 @@ test.describe("focus ring", () => {
           ratio,
           `${target.name}, ${theme}: ring ${ring.colour} on rgb(${measured.behind.map(Math.round)}) is ${ratio.toFixed(2)}:1`,
         ).toBeGreaterThanOrEqual(3);
+      });
+    }
+  }
+});
+
+/**
+ * The soft focus (`focus-ring-soft`): a 3px ring at 30% of `--ring-soft`, or of `--destructive`
+ * on an invalid field, and a border that has taken the same role. It is below 3:1 against the
+ * page on purpose (DESIGN.md, *Surfaces, borders and focus*); what is held here is that the chain
+ * is the one the design reference shows, in a real browser, in both themes.
+ */
+test.describe("soft focus ring", () => {
+  for (const target of TARGETS.filter((t) => t.soft)) {
+    for (const theme of THEMES) {
+      test(`${target.name} in ${theme}: a 3px ring at 30% and a border of ${target.soft === "destructive" ? "--destructive" : "--ring-soft"}`, async ({
+        page,
+      }) => {
+        await openInTheme(page, target.demo, theme);
+        const measured = await tabTo(page, target);
+        const role = await roleColour(
+          page,
+          target.soft === "destructive" ? "destructive" : "ring-soft",
+        );
+
+        const drawn = layers(measured.boxShadow).filter(
+          (layer) => layer.spread > 0 && layer.blur === 0,
+        );
+        expect(
+          drawn,
+          `${target.name} draws no ring: box-shadow is ${measured.boxShadow}`,
+        ).toHaveLength(1);
+        const [ring] = drawn;
+        expect(ring.spread, "the ring is 3px").toBe(3);
+
+        const colour = await resolveColour(page, ring.colour);
+        expect(colour[3] / 255, `the ring is 30%: ${ring.colour}`).toBeCloseTo(0.3, 1);
+        expect(
+          near(colour, role),
+          `the ring is the ${target.soft} role: ${ring.colour} against rgb(${role})`,
+        ).toBe(true);
+
+        const border = await resolveColour(page, measured.borderColor);
+        if (target.soft === "destructive") {
+          // `--destructive` in light, `/50` of it in dark: red either way, never the neutral grey.
+          expect(
+            border[0] - border[1],
+            `the border stays destructive: ${measured.borderColor}`,
+          ).toBeGreaterThan(40);
+        } else {
+          expect(
+            near(border, role),
+            `the border takes --ring-soft: ${measured.borderColor} against rgb(${role})`,
+          ).toBe(true);
+        }
       });
     }
   }

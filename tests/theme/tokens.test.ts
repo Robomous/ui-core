@@ -10,7 +10,7 @@
  * packed-consumer test is where a real Tailwind compiles this file.
  */
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -104,6 +104,7 @@ const ROLE_NAMES = [
   "border",
   "input",
   "ring",
+  "ring-soft",
   "overlay",
   "sidebar",
   "sidebar-foreground",
@@ -422,6 +423,59 @@ describe("focus ring", () => {
   it("is one opaque utility, declared once", () => {
     const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(rules).toMatch(/@utility focus-ring\s*\{\s*@apply ring-2 ring-ring!;\s*\}/);
+  });
+});
+
+/**
+ * The soft focus: a part that darkens its own border on focus writes
+ * `focus-visible:border-ring-soft` with `focus-visible:focus-ring-soft`, a 3px ring at 30%
+ * of `--ring-soft`. It is the maintainer's reference and it is below the 3:1 of WCAG 1.4.11 on
+ * purpose (DESIGN.md, *Surfaces, borders and focus*). What these hold is the rest of the
+ * contract: the border stays at the grey the reference measured or darker, the pair is never
+ * written apart, and a part with no border keeps the opaque ring.
+ */
+describe("soft focus ring", () => {
+  const SURFACE = "background";
+  // The reference measured about 2.6:1 in light; the border must not fade below this.
+  const FLOOR = { light: 2.5, dark: 3 };
+
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    it(`keeps the focused border at ${FLOOR[theme]}:1 or more on the page in ${theme}`, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const ratio = contrast(
+        resolve(role.get("ring-soft") ?? ""),
+        resolve(role.get(SURFACE) ?? ""),
+      );
+      expect(ratio).toBeGreaterThanOrEqual(FLOOR[theme]);
+    });
+  }
+
+  it("is one 3px ring at 30% of --ring-soft, declared once", () => {
+    const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(rules).toMatch(/@utility focus-ring-soft\s*\{\s*@apply ring-3 ring-ring-soft\/30;\s*\}/);
+  });
+
+  it("is never written without its border, nor its border without it", () => {
+    const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
+    const apart: string[] = [];
+    for (const file of readdirSync(dir).filter((name) => name.endsWith(".tsx"))) {
+      const source = readFileSync(dir + file, "utf8");
+      const ring = /focus-ring-soft/.test(source);
+      const border = /border-ring-soft/.test(source);
+      if (ring !== border) apart.push(file);
+    }
+    expect(apart).toEqual([]);
+  });
+
+  it("is never drawn with a hand-written ring-ring-soft", () => {
+    const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
+    const byHand = readdirSync(dir)
+      .filter((name) => name.endsWith(".tsx"))
+      .filter((name) => /(?<!focus-)ring-ring-soft/.test(readFileSync(dir + name, "utf8")));
+    expect(byHand).toEqual([]);
   });
 });
 

@@ -10,16 +10,26 @@ import { openDemo } from "./fixture";
 
 const input = (page: Page, name: string) => page.getByRole("textbox", { name });
 
-/** The computed colour of the `ring` role, in the form `box-shadow` reports it. */
-function ringColour(page: Page): Promise<string> {
-  return page.evaluate(() => {
+/** The computed colour of a ring role, in the form `box-shadow` reports it. */
+function ringColour(page: Page, role = "ring"): Promise<string> {
+  return page.evaluate((name) => {
     const probe = document.createElement("span");
-    probe.style.color = "var(--ring)";
+    probe.style.color = `var(--${name})`;
     document.body.append(probe);
     const colour = getComputedStyle(probe).color;
     probe.remove();
     return colour;
-  });
+  }, role);
+}
+
+/**
+ * What the soft focus reports in `box-shadow`: a 3px ring at 30% of `--ring-soft`. The browser
+ * serialises the 30% mix as `oklab(L 0 0 / 0.3)`, with the role's lightness.
+ */
+async function expectSoftRing(page: Page, shadow: string) {
+  const lightness = /oklch\(([\d.]+)/.exec(await ringColour(page, "ring-soft"))?.[1];
+  expect(lightness, "--ring-soft resolves to an oklch colour").toBeDefined();
+  expect(shadow).toContain(`oklab(${lightness} 0 0 / 0.3) 0px 0px 0px 3px`);
 }
 
 const boxShadow = (locator: Locator) => locator.evaluate((el) => getComputedStyle(el).boxShadow);
@@ -84,7 +94,6 @@ test("a single press steps once, and the wheel over the field changes nothing", 
 
 test("the focus ring shows on the input's group and on each button", async ({ page }) => {
   await openDemo(page, "number-stepper/overview");
-  const ring = await ringColour(page);
   const group = page.locator('[data-slot="number-stepper"] [data-slot="input-group"]');
   const field = input(page, "Images per job");
   const decrement = page.getByRole("button", { name: "Fewer images per job" });
@@ -92,11 +101,10 @@ test("the focus ring shows on the input's group and on each button", async ({ pa
 
   expect(await boxShadow(group)).toBe("none");
 
-  // Keyboard focus into the input: the group draws the ring, opaque, in the ring role.
+  // Keyboard focus into the input: the group draws the soft ring, in the ring-soft role.
   await page.keyboard.press("Tab");
   await expect(field).toBeFocused();
-  const onInput = await boxShadow(group);
-  expect(onInput).toContain(ring);
+  await expectSoftRing(page, await boxShadow(group));
 
   // The buttons are not tab stops, so they take focus from script after a key press, which is the
   // case `:focus-visible` treats as keyboard focus.
@@ -105,8 +113,18 @@ test("the focus ring shows on the input's group and on each button", async ({ pa
     await expect(button).toBeFocused();
     // The ring transitions in, so read it once it has settled.
     await expect
-      .poll(() => boxShadow(button), { message: "the button shows a ring in the ring role" })
-      .toContain(ring);
+      .poll(
+        async () => {
+          try {
+            await expectSoftRing(page, await boxShadow(button));
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        { message: "the button shows the soft ring in the ring-soft role" },
+      )
+      .toBe(true);
   }
 });
 
