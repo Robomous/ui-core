@@ -207,67 +207,39 @@ import {
   ContextMenuSeparator,
   ContextMenuShortcut,
   ContextMenuTrigger,
-  Item,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-  toast,
 } from "@robomous/ui-core";
-import { CopyIcon, EyeIcon, ImageIcon, SendIcon, Trash2Icon } from "@robomous/ui-core/icons";
+import { CopyIcon, EyeIcon, SendIcon, Trash2Icon } from "@robomous/ui-core/icons";
 
-const frames = [
-  { name: "frame-000184.jpg", detail: "dock-cam-02 · 6 boxes" },
-  { name: "frame-000185.jpg", detail: "dock-cam-02 · 4 boxes" },
-  { name: "frame-000731.jpg", detail: "aisle-cam-14 · 11 boxes" },
-];
-
-/** A review queue where every row carries its own menu: right-click it, or long-press on touch. */
+/** Right-click the area, or long-press on touch, and the menu opens at the pointer. */
 export default function Overview() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-2">
-      <p className="text-muted-foreground">Right-click a frame for its actions.</p>
-      <ItemGroup className="gap-2">
-        {frames.map((frame) => (
-          <ContextMenu key={frame.name}>
-            <ContextMenuTrigger asChild>
-              <Item variant="outline" size="sm">
-                <ItemMedia variant="icon">
-                  <ImageIcon />
-                </ItemMedia>
-                <ItemContent>
-                  <ItemTitle className="font-mono">{frame.name}</ItemTitle>
-                  <ItemDescription>{frame.detail}</ItemDescription>
-                </ItemContent>
-              </Item>
-            </ContextMenuTrigger>
-            <ContextMenuContent className="w-52">
-              <ContextMenuGroup>
-                <ContextMenuItem>
-                  <EyeIcon />
-                  Open
-                </ContextMenuItem>
-                <ContextMenuItem onSelect={() => toast(`Copied link to ${frame.name}`)}>
-                  <CopyIcon />
-                  Copy link
-                  <ContextMenuShortcut>⌘C</ContextMenuShortcut>
-                </ContextMenuItem>
-                <ContextMenuItem>
-                  <SendIcon />
-                  Send to review
-                </ContextMenuItem>
-              </ContextMenuGroup>
-              <ContextMenuSeparator />
-              <ContextMenuItem variant="destructive">
-                <Trash2Icon />
-                Delete frame
-              </ContextMenuItem>
-            </ContextMenuContent>
-          </ContextMenu>
-        ))}
-      </ItemGroup>
-    </div>
+    <ContextMenu>
+      <ContextMenuTrigger className="flex h-36 w-full max-w-xs items-center justify-center rounded-lg border border-dashed text-muted-foreground select-none">
+        Right-click here
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-52">
+        <ContextMenuGroup>
+          <ContextMenuItem>
+            <EyeIcon />
+            Open
+          </ContextMenuItem>
+          <ContextMenuItem>
+            <CopyIcon />
+            Copy link
+            <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+          </ContextMenuItem>
+          <ContextMenuItem>
+            <SendIcon />
+            Share
+          </ContextMenuItem>
+        </ContextMenuGroup>
+        <ContextMenuSeparator />
+        <ContextMenuItem variant="destructive">
+          <Trash2Icon />
+          Delete
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 ```
@@ -282,10 +254,10 @@ import {
   ContextMenuTrigger,
 } from "@robomous/ui-core";
 
-export function FrameTile() {
+export function FileTile() {
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="rounded-lg border p-6">frame-000184.jpg</ContextMenuTrigger>
+      <ContextMenuTrigger className="rounded-lg border p-6">report.pdf</ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuItem>Copy link</ContextMenuItem>
         <ContextMenuItem variant="destructive">Delete</ContextMenuItem>
@@ -341,46 +313,38 @@ import {
   ContextMenuShortcut,
   ContextMenuTrigger,
 } from "@robomous/ui-core";
-import { CopyIcon, DownloadIcon, ImageIcon, Trash2Icon } from "@robomous/ui-core/icons";
+import { CopyIcon, DownloadIcon, FileIcon, Trash2Icon } from "@robomous/ui-core/icons";
 
 /** The trigger is the area itself, not a button: right-click the tile and the menu opens at the pointer. */
 export default function Basic() {
   return (
-    <div className="flex w-full max-w-xs flex-col gap-2">
-      <ContextMenu>
-        <ContextMenuTrigger className="flex flex-col gap-2 rounded-lg border p-2 select-none">
-          <div className="flex aspect-video items-center justify-center rounded-md bg-muted text-muted-foreground">
-            <ImageIcon className="size-6" />
-          </div>
-          <div className="flex items-center justify-between px-0.5 text-xs">
-            <span className="font-mono">frame-000184.jpg</span>
-            <span className="text-muted-foreground tabular-nums">412 KB</span>
-          </div>
-        </ContextMenuTrigger>
-        <ContextMenuContent className="w-52">
-          <ContextMenuLabel>frame-000184.jpg</ContextMenuLabel>
-          <ContextMenuSeparator />
-          <ContextMenuGroup>
-            <ContextMenuItem>
-              <CopyIcon />
-              Copy link
-              <ContextMenuShortcut>⌘C</ContextMenuShortcut>
-            </ContextMenuItem>
-            <ContextMenuItem>
-              <DownloadIcon />
-              Download
-              <ContextMenuShortcut>⌘S</ContextMenuShortcut>
-            </ContextMenuItem>
-          </ContextMenuGroup>
-          <ContextMenuSeparator />
-          <ContextMenuItem variant="destructive">
-            <Trash2Icon />
-            Delete
+    <ContextMenu>
+      <ContextMenuTrigger className="flex h-36 w-full max-w-xs flex-col items-center justify-center gap-2 rounded-lg border border-dashed select-none">
+        <FileIcon className="size-6 text-muted-foreground" />
+        <span>report.pdf</span>
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-52">
+        <ContextMenuLabel>report.pdf</ContextMenuLabel>
+        <ContextMenuSeparator />
+        <ContextMenuGroup>
+          <ContextMenuItem>
+            <CopyIcon />
+            Copy link
+            <ContextMenuShortcut>⌘C</ContextMenuShortcut>
           </ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>
-      <span className="text-center text-muted-foreground">Right-click the frame</span>
-    </div>
+          <ContextMenuItem>
+            <DownloadIcon />
+            Download
+            <ContextMenuShortcut>⌘S</ContextMenuShortcut>
+          </ContextMenuItem>
+        </ContextMenuGroup>
+        <ContextMenuSeparator />
+        <ContextMenuItem variant="destructive">
+          <Trash2Icon />
+          Delete
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 ```
@@ -398,58 +362,41 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
-  ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@robomous/ui-core";
-import { BoxIcon, EraserIcon } from "@robomous/ui-core/icons";
+import { MapPinIcon } from "@robomous/ui-core/icons";
 import { useRef, useState } from "react";
 
 /** The menu opens where the pointer was, so the trigger records that point first and the item reads it back. */
 export default function Canvas() {
-  const [boxes, setBoxes] = useState<{ id: number; x: number; y: number }[]>([]);
+  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
   const point = useRef({ x: 0, y: 0 });
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-2">
+    <div className="flex w-full max-w-xs flex-col gap-2">
       <ContextMenu>
         <ContextMenuTrigger
-          className="relative aspect-video overflow-hidden rounded-lg border bg-muted"
+          className="flex h-36 items-center justify-center rounded-lg border border-dashed text-muted-foreground select-none"
           onContextMenu={(event) => {
             const rect = event.currentTarget.getBoundingClientRect();
-            point.current = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+            point.current = {
+              x: Math.round(event.clientX - rect.left),
+              y: Math.round(event.clientY - rect.top),
+            };
           }}
         >
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-muted-foreground">
-            Right-click to annotate
-          </span>
-          {boxes.map((box) => (
-            <span
-              key={box.id}
-              className="pointer-events-none absolute size-12 -translate-x-1/2 -translate-y-1/2 rounded-sm border-2 border-primary bg-primary/10"
-              style={{ left: box.x, top: box.y }}
-            />
-          ))}
+          Right-click anywhere
         </ContextMenuTrigger>
         <ContextMenuContent className="w-52">
-          <ContextMenuItem
-            onSelect={() =>
-              setBoxes((current) => [
-                ...current,
-                { id: (current.at(-1)?.id ?? 0) + 1, ...point.current },
-              ])
-            }
-          >
-            <BoxIcon />
-            Add bounding box here
-          </ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem disabled={boxes.length === 0} onSelect={() => setBoxes([])}>
-            <EraserIcon />
-            Clear all boxes
+          <ContextMenuItem onSelect={() => setPosition(point.current)}>
+            <MapPinIcon />
+            Show position
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
-      <span className="text-muted-foreground tabular-nums">{boxes.length} boxes on this frame</span>
+      <p className="text-muted-foreground tabular-nums">
+        {position ? `Clicked at ${position.x}, ${position.y}` : "No position yet"}
+      </p>
     </div>
   );
 }
@@ -458,7 +405,7 @@ export default function Canvas() {
 #### View options
 
 Checkbox items suit toggles for how something is shown. Checked, unchecked and indeterminate sit on
-the same axis as `DropdownMenuCheckboxItem`: the dash says an overlay is on for some zones, not
+the same axis as `DropdownMenuCheckboxItem`: the dash says an option is on for some items, not
 all of them.
 
 Demo `examples/catalog/src/demos/context-menu/checkbox-items.tsx`:
@@ -472,45 +419,36 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@robomous/ui-core";
-import { VideoIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-/** Checkbox items for view options; indeterminate says an overlay is on for some zones, not all. */
+/** Checkbox items for view options; `indeterminate` says an option is on for some items, not all. */
 export default function CheckboxItems() {
-  const [timestamp, setTimestamp] = useState(true);
+  const [labels, setLabels] = useState(true);
+
   return (
-    <div className="flex w-full max-w-xs flex-col gap-2">
-      <ContextMenu>
-        <ContextMenuTrigger className="flex flex-col gap-2 rounded-lg border p-2 select-none">
-          <div className="flex aspect-video items-center justify-center rounded-md bg-muted text-muted-foreground">
-            <VideoIcon className="size-6" />
-          </div>
-          <div className="flex items-center justify-between px-0.5 text-xs">
-            <span className="font-mono">dock-cam-02</span>
-            <span className="text-muted-foreground">Monterrey DC-2</span>
-          </div>
-        </ContextMenuTrigger>
-        <ContextMenuContent className="w-60">
-          <ContextMenuLabel>Feed overlays</ContextMenuLabel>
-          <ContextMenuSeparator />
-          <ContextMenuCheckboxItem checked={timestamp} onCheckedChange={setTimestamp}>
-            Show timestamp
-          </ContextMenuCheckboxItem>
-          <ContextMenuCheckboxItem checked="indeterminate">
-            Show zone overlays (2 of 3 zones)
-          </ContextMenuCheckboxItem>
-        </ContextMenuContent>
-      </ContextMenu>
-      <span className="text-center text-muted-foreground">Right-click the feed</span>
-    </div>
+    <ContextMenu>
+      <ContextMenuTrigger className="flex h-36 w-full max-w-xs items-center justify-center rounded-lg border border-dashed text-muted-foreground select-none">
+        Right-click here
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-56">
+        <ContextMenuLabel>View</ContextMenuLabel>
+        <ContextMenuSeparator />
+        <ContextMenuCheckboxItem checked={labels} onCheckedChange={setLabels}>
+          Show labels
+        </ContextMenuCheckboxItem>
+        <ContextMenuCheckboxItem checked="indeterminate">
+          Show grid (2 of 3)
+        </ContextMenuCheckboxItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 ```
 
 #### Submenu
 
-A submenu can hold its own radio group, so a destination is chosen without leaving the card the
-menu opened from. It opens on hover or the right arrow, and shares the parent's rule of no exit
+A submenu can hold its own radio group, so a choice is made without leaving the area the menu
+opened from. It opens on hover or the right arrow, and shares the parent's rule of no exit
 animation.
 
 Demo `examples/catalog/src/demos/context-menu/submenu.tsx`:
@@ -528,47 +466,39 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@robomous/ui-core";
-import { BotIcon, MapPinIcon, PencilIcon } from "@robomous/ui-core/icons";
+import { FolderIcon, PencilIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-/** A submenu holding a radio group: one zone, chosen without leaving the card the menu opened from. */
+/** A submenu holding a radio group: one choice, made without leaving the area the menu opened from. */
 export default function Submenu() {
-  const [destination, setDestination] = useState("dock-b");
+  const [folder, setFolder] = useState("inbox");
+
   return (
-    <div className="flex w-full max-w-xs flex-col gap-2">
-      <ContextMenu>
-        <ContextMenuTrigger className="flex flex-col gap-2 rounded-lg border p-2 select-none">
-          <div className="flex aspect-video items-center justify-center rounded-md bg-muted text-muted-foreground">
-            <BotIcon className="size-6" />
-          </div>
-          <div className="flex items-center justify-between px-0.5 text-xs">
-            <span className="font-mono">rb-12</span>
-            <span className="text-muted-foreground">Nova · Dock B</span>
-          </div>
-        </ContextMenuTrigger>
-        <ContextMenuContent className="w-52">
-          <ContextMenuItem>
-            <PencilIcon />
-            Rename
-          </ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuSub>
-            <ContextMenuSubTrigger>
-              <MapPinIcon />
-              Reassign zone
-            </ContextMenuSubTrigger>
-            <ContextMenuSubContent>
-              <ContextMenuRadioGroup value={destination} onValueChange={setDestination}>
-                <ContextMenuRadioItem value="aisle-14">Aisle 14</ContextMenuRadioItem>
-                <ContextMenuRadioItem value="dock-b">Dock B</ContextMenuRadioItem>
-                <ContextMenuRadioItem value="charging-bay">Charging bay</ContextMenuRadioItem>
-              </ContextMenuRadioGroup>
-            </ContextMenuSubContent>
-          </ContextMenuSub>
-        </ContextMenuContent>
-      </ContextMenu>
-      <span className="text-center text-muted-foreground">Right-click the robot</span>
-    </div>
+    <ContextMenu>
+      <ContextMenuTrigger className="flex h-36 w-full max-w-xs items-center justify-center rounded-lg border border-dashed text-muted-foreground select-none">
+        Right-click here
+      </ContextMenuTrigger>
+      <ContextMenuContent className="w-52">
+        <ContextMenuItem>
+          <PencilIcon />
+          Rename
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>
+            <FolderIcon />
+            Move to
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            <ContextMenuRadioGroup value={folder} onValueChange={setFolder}>
+              <ContextMenuRadioItem value="inbox">Inbox</ContextMenuRadioItem>
+              <ContextMenuRadioItem value="drafts">Drafts</ContextMenuRadioItem>
+              <ContextMenuRadioItem value="archive">Archive</ContextMenuRadioItem>
+            </ContextMenuRadioGroup>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 ```

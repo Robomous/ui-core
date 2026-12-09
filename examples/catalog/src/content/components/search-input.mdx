@@ -15,6 +15,7 @@ import Disabled from "@/demos/search-input/disabled";
 import InDialog from "@/demos/search-input/in-dialog";
 import Loading from "@/demos/search-input/loading";
 import Overview from "@/demos/search-input/overview";
+import ReadOnly from "@/demos/search-input/read-only";
 import Shortcut from "@/demos/search-input/shortcut";
 import WithResults from "@/demos/search-input/with-results";
 
@@ -130,9 +131,8 @@ suggestions, since a blank prompt is harder to start than a keyword box.
 
 ### Disabled
 
-Disabled while there is nothing to search yet, like a dataset that is still importing. The field
-dims, drops the clear button, and the shortcut is not bound. Say when it will open, as the progress
-line does here.
+Disabled while there is nothing to search yet. The field dims, drops the clear button, and the
+shortcut is not bound. Say when it will open, in nearby text.
 
 <Preview demo="search-input/disabled">
   <Disabled client:load />
@@ -143,6 +143,10 @@ line does here.
 A `readOnly` field keeps its text and can be focused, selected and copied, but nothing can change
 it: there is no clear button, and Escape leaves the text alone and reaches whatever is around the
 field.
+
+<Preview demo="search-input/read-only">
+  <ReadOnly client:load />
+</Preview>
 
 ## Guidelines
 

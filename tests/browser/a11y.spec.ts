@@ -108,7 +108,7 @@ const EXCEPTIONS: Exception[] = [
       (f.demo === "radio-group/cards" && f.target.startsWith("#rg-card-")),
     because:
       "false positive: the checkbox or radio is a button inside the <label for> that names it; Chromium's " +
-      'accessibility tree names it ("Horizontal flip Mirrors frames…") and getByRole finds it',
+      'accessibility tree names it ("Option 1 A short sentence about this option.") and getByRole finds it',
   },
 ];
 
@@ -241,7 +241,7 @@ const OPEN_STATES: OpenState[] = [
   {
     demo: "dialog/default",
     open: async (page) => {
-      await page.getByRole("button", { name: "New dataset" }).click();
+      await page.getByRole("button", { name: "Open dialog" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
     },
   },
@@ -262,28 +262,28 @@ const OPEN_STATES: OpenState[] = [
   {
     demo: "dropdown-menu/basic",
     open: async (page) => {
-      await page.getByRole("button", { name: "María López" }).click();
+      await page.getByRole("button", { name: "Alex Morgan" }).click();
       await expect(page.getByRole("menu")).toBeVisible();
     },
   },
   {
     demo: "context-menu/basic",
     open: async (page) => {
-      await page.getByText("frame-000184.jpg").click({ button: "right" });
+      await page.getByText("report.pdf").click({ button: "right" });
       await expect(page.getByRole("menu")).toBeVisible();
     },
   },
   {
     demo: "select/overview",
     open: async (page) => {
-      await page.getByRole("combobox", { name: "Base model" }).click();
+      await page.getByRole("combobox", { name: "Fruit" }).click();
       await expect(page.getByRole("listbox")).toBeVisible();
     },
   },
   {
     demo: "combobox/single-select",
     open: async (page) => {
-      await page.getByRole("combobox", { name: "Base model" }).click();
+      await page.getByRole("combobox", { name: "Fruit" }).click();
       await expect(page.getByRole("listbox")).toBeVisible();
     },
   },
@@ -291,13 +291,13 @@ const OPEN_STATES: OpenState[] = [
     demo: "popover/rename",
     open: async (page) => {
       await page.getByRole("button", { name: "Rename" }).click();
-      await expect(page.getByRole("textbox", { name: "Robot name" })).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
     },
   },
   {
     demo: "hover-card/overview",
     open: async (page) => {
-      await page.getByRole("button", { name: "Aisha Bello" }).hover();
+      await page.getByRole("button", { name: "Alex Morgan" }).hover();
       await expect(page.locator('[data-slot="hover-card-content"]')).toBeVisible();
     },
   },
@@ -311,14 +311,14 @@ const OPEN_STATES: OpenState[] = [
   {
     demo: "filter-params/readonly",
     open: async (page) => {
-      await page.getByRole("button", { name: "Why Site is fixed" }).focus();
+      await page.getByRole("button", { name: "Why Workspace is fixed" }).focus();
       await expect(page.locator('[data-slot="hover-card-content"]')).toBeVisible();
     },
   },
   {
     demo: "sortable-list/basic",
     open: async (page) => {
-      const item = page.getByRole("option", { name: "Horizontal flip" });
+      const item = page.getByRole("option", { name: "Item 2" });
       await item.focus();
       await page.keyboard.press("Space");
       await expect(item).toHaveAttribute("aria-selected", "true");
@@ -337,10 +337,10 @@ const OPEN_STATES: OpenState[] = [
   {
     demo: "toast/with-action",
     open: async (page) => {
-      await page.getByRole("button", { name: "Start run", exact: true }).click();
+      await page.getByRole("button", { name: "Save changes", exact: true }).click();
       const toast = page.locator("[data-sonner-toast]");
-      await expect(toast.getByText("Training run-0419 started")).toBeVisible();
-      await expect(toast.getByRole("button", { name: "View run" })).toBeVisible();
+      await expect(toast.getByText("Changes saved")).toBeVisible();
+      await expect(toast.getByRole("button", { name: "View", exact: true })).toBeVisible();
     },
   },
   // The palette is opened the way a user does: the button, not the Cmd/Ctrl+K shortcut.
@@ -348,16 +348,16 @@ const OPEN_STATES: OpenState[] = [
     await page.getByRole("button", { name: "Search or run a command" }).click();
     await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
   }),
-  ...commandStates("command/inline", "Search a command", "zones"),
-  ...commandStates("command/overview", "Find a robot or a site", "monterrey"),
-  ...commandStates("command/popover", "Search models", "detector", async (page) => {
-    await page.getByRole("combobox", { name: "Base model" }).click();
-    await expect(page.getByRole("combobox", { name: "Search models" })).toBeVisible();
+  ...commandStates("command/inline", "Search a command", "new"),
+  ...commandStates("command/overview", "Search items", "fruit"),
+  ...commandStates("command/popover", "Search fruit", "blue", async (page) => {
+    await page.getByRole("combobox", { name: "Fruit" }).click();
+    await expect(page.getByRole("combobox", { name: "Search fruit" })).toBeVisible();
   }),
   {
     demo: "tooltip/overview",
     open: async (page) => {
-      await page.getByRole("button", { name: "Previous frame" }).focus();
+      await page.getByRole("button", { name: "Bold" }).focus();
       await expect(page.getByRole("tooltip")).toBeVisible();
     },
   },

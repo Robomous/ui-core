@@ -65,56 +65,30 @@ None.
 Demo `examples/catalog/src/demos/destructive-action-modal/overview.tsx`:
 
 ```tsx
-import { Button, DestructiveActionModal, toast } from "@robomous/ui-core";
+import { Button, DestructiveActionModal } from "@robomous/ui-core";
 import { useState } from "react";
 
-/** A danger zone in dataset settings: the trigger sits in context, the modal asks for the name. */
+/** The reader types the resource's name to unlock the confirm button; the band names what cannot be undone. */
 export default function Overview() {
   const [open, setOpen] = useState(false);
+
   return (
-    <div className="w-full max-w-lg overflow-hidden rounded-xl border border-destructive/25 bg-card">
-      <div className="flex items-center gap-3 border-b border-destructive/25 bg-destructive/5 px-4 py-2.5">
-        <img
-          src="/assets/frames/dock.svg"
-          alt=""
-          className="size-10 shrink-0 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-        />
-        <div className="flex flex-col">
-          <span className="font-mono text-sm font-medium">pallet-detection</span>
-          <span className="text-muted-foreground tabular-nums">
-            18,204 frames · 41 batches · 3 models trained
-          </span>
-        </div>
-      </div>
-      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium">Delete this dataset</span>
-          <span className="text-pretty text-muted-foreground">
-            Removes every frame, batch and annotation in it.
-          </span>
-        </div>
-        <DestructiveActionModal
-          open={open}
-          onOpenChange={setOpen}
-          trigger={<Button variant="destructive">Delete Dataset</Button>}
-          title="Delete Dataset"
-          description={
-            <>
-              <b>pallet-detection</b> and its 41 batches, 18,204 frames and every annotation on them
-              will be permanently deleted.
-            </>
-          }
-          irreversibleDescription="Deleting pallet-detection cannot be undone."
-          verificationPhrase="pallet-detection"
-          verificationLabel="dataset name"
-          confirmLabel="Delete Dataset"
-          onConfirm={() => {
-            setOpen(false);
-            toast.success("pallet-detection deleted");
-          }}
-        />
-      </div>
-    </div>
+    <DestructiveActionModal
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<Button variant="destructive">Delete Project</Button>}
+      title="Delete Project"
+      description={
+        <>
+          <b>my-project</b> and everything in it will be permanently deleted.
+        </>
+      }
+      irreversibleDescription="Deleting my-project cannot be undone."
+      verificationPhrase="my-project"
+      verificationLabel="project name"
+      confirmLabel="Delete Project"
+      onConfirm={() => setOpen(false)}
+    />
   );
 }
 ```
@@ -125,23 +99,23 @@ export default function Overview() {
 import { Button, DestructiveActionModal } from "@robomous/ui-core";
 import { useState } from "react";
 
-export function DeleteDataset() {
+export function DeleteProject() {
   const [open, setOpen] = useState(false);
   return (
     <DestructiveActionModal
       open={open}
       onOpenChange={setOpen}
-      trigger={<Button variant="destructive">Delete Dataset</Button>}
-      title="Delete Dataset"
+      trigger={<Button variant="destructive">Delete Project</Button>}
+      title="Delete Project"
       description={
         <>
-          <b>pallet-detection</b> and its frames will be permanently deleted.
+          <b>my-project</b> and everything in it will be permanently deleted.
         </>
       }
-      irreversibleDescription="Deleting pallet-detection cannot be undone."
-      verificationPhrase="pallet-detection"
-      verificationLabel="dataset name"
-      confirmLabel="Delete Dataset"
+      irreversibleDescription="Deleting my-project cannot be undone."
+      verificationPhrase="my-project"
+      verificationLabel="project name"
+      confirmLabel="Delete Project"
       onConfirm={() => setOpen(false)}
     />
   );
@@ -177,25 +151,10 @@ reader types the name of the key in front of them.
 Demo `examples/catalog/src/demos/destructive-action-modal/from-row.tsx`:
 
 ```tsx
-import { Badge, Button, DestructiveActionModal } from "@robomous/ui-core";
-import { KeyRoundIcon } from "@robomous/ui-core/icons";
+import { Button, DestructiveActionModal } from "@robomous/ui-core";
 import { useState } from "react";
 
-const initialKeys = [
-  { name: "ci-deploy", token: "rk_live_…9f2c", lastUsed: "Last used 3 hours ago", scope: "Write" },
-  {
-    name: "notebook-eu",
-    token: "rk_live_…41ab",
-    lastUsed: "Last used yesterday",
-    scope: "Read",
-  },
-  {
-    name: "edge-gateway",
-    token: "rk_live_…c07d",
-    lastUsed: "Last used 12 days ago",
-    scope: "Read",
-  },
-];
+const initialKeys = ["production", "staging", "development"];
 
 /** One modal serves every row: no `trigger`, `open` in state, and the phrase follows the chosen key. */
 export default function FromRow() {
@@ -204,22 +163,11 @@ export default function FromRow() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="w-full max-w-md">
-      <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+    <>
+      <ul className="w-full max-w-sm divide-y rounded-lg border">
         {keys.map((key) => (
-          <li key={key.name} className="flex items-center gap-3 py-2.5 pr-2.5 pl-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-              <KeyRoundIcon className="size-4" />
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="flex items-center gap-2">
-                <span className="truncate font-mono text-sm font-medium">{key.name}</span>
-                <Badge variant="quiet">{key.scope}</Badge>
-              </span>
-              <span className="truncate text-muted-foreground">
-                <span className="font-mono">{key.token}</span> · {key.lastUsed}
-              </span>
-            </div>
+          <li key={key} className="flex items-center justify-between gap-3 py-2 pr-2 pl-3">
+            <span className="font-mono text-sm">{key}</span>
             <Button
               variant="outline"
               size="sm"
@@ -233,10 +181,10 @@ export default function FromRow() {
           </li>
         ))}
         {keys.length === 0 && (
-          <li className="flex items-center justify-between px-3 py-3">
+          <li className="flex items-center justify-between gap-3 py-2 pr-2 pl-3">
             <span className="text-muted-foreground">No active keys.</span>
             <Button variant="outline" size="sm" onClick={() => setKeys(initialKeys)}>
-              Create key
+              Restore keys
             </Button>
           </li>
         )}
@@ -247,19 +195,19 @@ export default function FromRow() {
         title="Revoke API Key"
         description={
           <>
-            Requests signed with <b>{target.name}</b> start failing at once.
+            Requests signed with <b>{target}</b> start failing at once.
           </>
         }
-        irreversibleDescription={`Revoking ${target.name} cannot be undone.`}
-        verificationPhrase={target.name}
+        irreversibleDescription={`Revoking ${target} cannot be undone.`}
+        verificationPhrase={target}
         verificationLabel="key name"
         confirmLabel="Revoke API Key"
         onConfirm={() => {
-          setKeys((current) => current.filter((key) => key.name !== target.name));
+          setKeys((current) => current.filter((key) => key !== target));
           setOpen(false);
         }}
       />
-    </div>
+    </>
   );
 }
 ```
@@ -273,42 +221,33 @@ the caller set `open` to `false`.
 Demo `examples/catalog/src/demos/destructive-action-modal/from-button.tsx`:
 
 ```tsx
-import { Badge, Button, DestructiveActionModal, toast } from "@robomous/ui-core";
+import { Button, DestructiveActionModal } from "@robomous/ui-core";
 import { useState } from "react";
 
 /** No `trigger`: a button of your own sets `open`, and focus returns to it when the modal closes, confirm included. */
 export default function FromButton() {
   const [open, setOpen] = useState(false);
+
   return (
-    <div className="flex w-full max-w-md items-center gap-3 rounded-xl border bg-card px-3 py-2.5">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex items-center gap-2 text-sm font-medium">
-          edge-gateway <Badge variant="success">Online</Badge>
-        </span>
-        <span className="text-muted-foreground tabular-nums">Up 12 days · 6 robots connected</span>
-      </div>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
         Restart
       </Button>
       <DestructiveActionModal
         open={open}
         onOpenChange={setOpen}
-        title="Restart Gateway"
+        title="Restart Server"
         description={
           <>
-            The 6 robots on <b>edge-gateway</b> lose their connection for about a minute and
-            reconnect on their own.
+            <b>my-server</b> is unavailable for about a minute while it restarts.
           </>
         }
-        verificationPhrase="edge-gateway"
-        verificationLabel="gateway name"
-        confirmLabel="Restart Gateway"
-        onConfirm={() => {
-          setOpen(false);
-          toast("edge-gateway restarting");
-        }}
+        verificationPhrase="my-server"
+        verificationLabel="server name"
+        confirmLabel="Restart Server"
+        onConfirm={() => setOpen(false)}
       />
-    </div>
+    </>
   );
 }
 ```
@@ -316,48 +255,30 @@ export default function FromButton() {
 #### Reversible
 
 Leave out `irreversibleDescription` for an action that can be rolled back. The typed gate stays,
-because stopping a whole fleet still deserves a pause, but the red band goes. With no resource
+because pausing everything still deserves a pause, but the red band goes. With no resource
 name to type, fall back to a lowercase verb phrase.
 
 Demo `examples/catalog/src/demos/destructive-action-modal/reversible.tsx`:
 
 ```tsx
-import { Badge, Button, DestructiveActionModal } from "@robomous/ui-core";
+import { Button, DestructiveActionModal } from "@robomous/ui-core";
 import { useState } from "react";
 
 /** A reversible action keeps the typed gate and drops the band: the friction is still warranted. */
 export default function Reversible() {
   const [open, setOpen] = useState(false);
+
   return (
-    <div className="flex w-full max-w-md items-center gap-3 rounded-xl border bg-card p-2.5 pr-3">
-      <img
-        src="/assets/frames/floor.svg"
-        alt=""
-        loading="lazy"
-        className="size-14 shrink-0 rounded-lg object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="flex items-center gap-2 text-sm font-medium">
-          Monterrey DC-2 <Badge variant="success">Active</Badge>
-        </span>
-        <span className="text-muted-foreground tabular-nums">14 robots on missions</span>
-      </div>
-      <DestructiveActionModal
-        open={open}
-        onOpenChange={setOpen}
-        trigger={<Button variant="destructive">Pause Fleet</Button>}
-        title="Pause Fleet"
-        description={
-          <>
-            All 14 robots at <b>Monterrey DC-2</b> finish their current step, stop in place and
-            wait. Missions resume when the fleet is unpaused.
-          </>
-        }
-        verificationPhrase="pause monterrey dc-2"
-        confirmLabel="Pause Fleet"
-        onConfirm={() => setOpen(false)}
-      />
-    </div>
+    <DestructiveActionModal
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<Button variant="destructive">Pause Sync</Button>}
+      title="Pause Sync"
+      description="Syncing stops until you resume it from settings."
+      verificationPhrase="pause sync"
+      confirmLabel="Pause Sync"
+      onConfirm={() => setOpen(false)}
+    />
   );
 }
 ```
@@ -373,8 +294,7 @@ the request settles.
 Demo `examples/catalog/src/demos/destructive-action-modal/loading.tsx`:
 
 ```tsx
-import { Badge, Button, DestructiveActionModal, toast } from "@robomous/ui-core";
-import { KeyRoundIcon } from "@robomous/ui-core/icons";
+import { Button, DestructiveActionModal } from "@robomous/ui-core";
 import { useState } from "react";
 
 /** `loading` holds both buttons and spins on the primary while the request is in flight. */
@@ -387,43 +307,27 @@ export default function Loading() {
     setTimeout(() => {
       setLoading(false);
       setOpen(false);
-      toast.success("ci-deploy revoked");
     }, 1800);
   }
 
   return (
-    <div className="flex w-full max-w-md items-center gap-3 rounded-xl border bg-card py-2.5 pr-3 pl-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-        <KeyRoundIcon className="size-4" />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-center gap-2">
-          <span className="font-mono text-sm font-medium">ci-deploy</span>
-          <Badge variant="quiet">Write</Badge>
-        </span>
-        <span className="truncate text-muted-foreground tabular-nums">
-          Used by 3 pipelines · Last used 3 hours ago
-        </span>
-      </div>
-      <DestructiveActionModal
-        open={open}
-        onOpenChange={setOpen}
-        trigger={<Button variant="destructive">Revoke API Key</Button>}
-        title="Revoke API Key"
-        description={
-          <>
-            Requests signed with <b>ci-deploy</b> start failing at once. Pipelines that use it need
-            a new key.
-          </>
-        }
-        irreversibleDescription="Revoking ci-deploy cannot be undone."
-        verificationPhrase="ci-deploy"
-        verificationLabel="key name"
-        confirmLabel="Revoke API Key"
-        loading={loading}
-        onConfirm={revoke}
-      />
-    </div>
+    <DestructiveActionModal
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<Button variant="destructive">Revoke API Key</Button>}
+      title="Revoke API Key"
+      description={
+        <>
+          Requests signed with <b>production</b> start failing at once.
+        </>
+      }
+      irreversibleDescription="Revoking production cannot be undone."
+      verificationPhrase="production"
+      verificationLabel="key name"
+      confirmLabel="Revoke API Key"
+      loading={loading}
+      onConfirm={revoke}
+    />
   );
 }
 ```
@@ -437,8 +341,7 @@ including after `loading`. Pass a string or an `Error`; clear it when the modal 
 Demo `examples/catalog/src/demos/destructive-action-modal/with-error.tsx`:
 
 ```tsx
-import { Avatar, AvatarFallback, Badge, Button, DestructiveActionModal } from "@robomous/ui-core";
-import { BotIcon } from "@robomous/ui-core/icons";
+import { Button, DestructiveActionModal } from "@robomous/ui-core";
 import { useState } from "react";
 
 /**
@@ -455,50 +358,32 @@ export default function WithError() {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      setError("Couldn't remove rb-07 while it is on a mission. Try again.");
+      setError("Couldn't delete my-project. Try again.");
     }, 1200);
   }
 
   return (
-    <div className="flex w-full max-w-md items-center gap-3 rounded-xl border bg-card py-2.5 pr-3 pl-3">
-      <Avatar size="lg">
-        <AvatarFallback>
-          <BotIcon className="size-4" />
-        </AvatarFallback>
-      </Avatar>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-center gap-2 text-sm font-medium">
-          <span>
-            <span className="font-mono">rb-07</span> Atlas
-          </span>
-          <Badge variant="warning">On mission</Badge>
-        </span>
-        <span className="truncate text-muted-foreground tabular-nums">
-          Aisle 14 · 64% of route · Battery 71%
-        </span>
-      </div>
-      <DestructiveActionModal
-        open={open}
-        onOpenChange={(next) => {
-          setOpen(next);
-          setError(null);
-        }}
-        trigger={<Button variant="destructive">Remove Robot</Button>}
-        title="Remove Robot"
-        description={
-          <>
-            <b>rb-07 Atlas</b> leaves the fleet and its telemetry history is deleted.
-          </>
-        }
-        irreversibleDescription="Removing rb-07 cannot be undone."
-        verificationPhrase="rb-07"
-        verificationLabel="robot ID"
-        confirmLabel="Remove Robot"
-        loading={loading}
-        error={error}
-        onConfirm={remove}
-      />
-    </div>
+    <DestructiveActionModal
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setError(null);
+      }}
+      trigger={<Button variant="destructive">Delete Project</Button>}
+      title="Delete Project"
+      description={
+        <>
+          <b>my-project</b> and everything in it will be permanently deleted.
+        </>
+      }
+      irreversibleDescription="Deleting my-project cannot be undone."
+      verificationPhrase="my-project"
+      verificationLabel="project name"
+      confirmLabel="Delete Project"
+      loading={loading}
+      error={error}
+      onConfirm={remove}
+    />
   );
 }
 ```

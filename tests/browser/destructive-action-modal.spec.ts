@@ -25,17 +25,17 @@ test("with an error: focus stays inside while loading and returns to the input o
   // flight, however slow the machine, and it settles only when the test advances time.
   await page.clock.install();
   await openDemo(page, "destructive-action-modal/with-error");
-  await page.getByRole("button", { name: "Remove Robot" }).click();
-  const modal = page.getByRole("alertdialog", { name: "Remove Robot" });
+  await page.getByRole("button", { name: "Delete Project" }).click();
+  const modal = page.getByRole("alertdialog", { name: "Delete Project" });
   await expect(modal).toBeVisible();
 
   const input = modal.getByRole("textbox");
   await expect(input).toBeFocused();
-  await input.fill("rb-07");
+  await input.fill("my-project");
   await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1_000)));
 
   // Confirm with the pointer, so focus sits on the button when loading starts.
-  const confirm = modal.getByRole("button", { name: "Remove Robot" });
+  const confirm = modal.getByRole("button", { name: "Delete Project" });
   await confirm.click();
   await expect(confirm).toHaveAttribute("aria-busy", "true");
 
@@ -59,18 +59,18 @@ test("with an error: focus stays inside while loading and returns to the input o
   // The failure arrives, once the request's remaining 200ms have passed: announced, described, and focus goes back to the input.
   await page.clock.runFor(300);
   const alert = modal.getByRole("alert");
-  await expect(alert).toHaveText(/Couldn't remove rb-07/);
+  await expect(alert).toHaveText(/Couldn't delete my-project/);
   await expect(input).toBeFocused();
   await expect(input).toHaveAttribute("aria-invalid", "true");
-  await expect(input).toHaveAccessibleDescription(/Couldn't remove rb-07/);
-  await expect(input).toHaveValue("rb-07");
+  await expect(input).toHaveAccessibleDescription(/Couldn't delete my-project/);
+  await expect(input).toHaveValue("my-project");
 
   // Idle again, Escape closes and focus goes back to the trigger. Radix hands focus back on a
   // timer, so the page's clock runs again.
   await page.clock.resume();
   await page.keyboard.press("Escape");
   await expect(modal).toBeHidden();
-  await expect(page.getByRole("button", { name: "Remove Robot" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Delete Project" })).toBeFocused();
 });
 
 test("loading: Enter in the input keeps focus there, and the modal closes when it settles", async ({
@@ -80,7 +80,7 @@ test("loading: Enter in the input keeps focus there, and the modal closes when i
   await page.getByRole("button", { name: "Revoke API Key" }).click();
   const modal = page.getByRole("alertdialog", { name: "Revoke API Key" });
   const input = modal.getByRole("textbox");
-  await input.fill("ci-deploy");
+  await input.fill("production");
   await page.keyboard.press("Enter");
 
   await expect(modal.getByRole("button", { name: /Revoke API Key$/ })).toHaveAttribute(
@@ -90,7 +90,7 @@ test("loading: Enter in the input keeps focus there, and the modal closes when i
   await expect(input).toBeFocused();
   // Typing is held while the request runs.
   await page.keyboard.type("x");
-  await expect(input).toHaveValue("ci-deploy");
+  await expect(input).toHaveValue("production");
 
   await expect(modal).toBeHidden();
 });
@@ -102,7 +102,7 @@ test("reopening always starts with an empty gate and a locked submit", async ({ 
   // Closed by the caller after a confirm (the controlled flow)...
   await open.click();
   const modal = page.getByRole("alertdialog", { name: "Revoke API Key" });
-  await modal.getByRole("textbox").fill("ci-deploy");
+  await modal.getByRole("textbox").fill("production");
   await modal.getByRole("button", { name: "Revoke API Key" }).click();
   await expect(modal).toBeHidden();
 
@@ -111,7 +111,7 @@ test("reopening always starts with an empty gate and a locked submit", async ({ 
   await expect(modal.getByRole("button", { name: "Revoke API Key" })).toBeDisabled();
 
   // ...and by the reader.
-  await modal.getByRole("textbox").fill("ci-deploy");
+  await modal.getByRole("textbox").fill("production");
   await page.keyboard.press("Escape");
   await expect(modal).toBeHidden();
   await open.click();
@@ -122,7 +122,7 @@ test("Tab stays inside the modal, including while loading", async ({ page }) => 
   await openDemo(page, "destructive-action-modal/loading");
   await page.getByRole("button", { name: "Revoke API Key" }).click();
   const modal = page.getByRole("alertdialog", { name: "Revoke API Key" });
-  await modal.getByRole("textbox").fill("ci-deploy");
+  await modal.getByRole("textbox").fill("production");
   await page.keyboard.press("Enter");
   await expect(modal.getByRole("button", { name: /Revoke API Key$/ })).toHaveAttribute(
     "aria-busy",

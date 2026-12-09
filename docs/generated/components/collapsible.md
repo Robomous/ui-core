@@ -71,64 +71,26 @@ None.
 Demo `examples/catalog/src/demos/collapsible/overview.tsx`:
 
 ```tsx
-import {
-  Badge,
-  Button,
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@robomous/ui-core";
+import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from "@robomous/ui-core";
 import { ChevronDownIcon } from "@robomous/ui-core/icons";
 
-const variables = [
-  ["MODEL_URI", "s3://models/detector-v3.2"],
-  ["CONFIDENCE", "0.45"],
-  ["MAX_BATCH", "8"],
-  ["CAMERAS", "cam-b07,cam-02,cam-11"],
-  ["LOG_LEVEL", "info"],
-];
-
-/** A deployment card with its secondary detail folded away: the summary stays, the environment opens on request. */
+/** One trigger and one region; a chevron turns with `aria-expanded` on the trigger. */
 export default function Overview() {
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle>warehouse-detector</CardTitle>
-        <CardDescription>detector-v3.2 on 2 replicas · Monterrey DC-2</CardDescription>
-        <CardAction>
-          <Badge variant="success">healthy</Badge>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <Collapsible className="flex flex-col gap-2">
-          <CollapsibleTrigger asChild>
-            <Button variant="ghost" size="sm" className="group/env -ml-2 w-fit">
-              Environment variables
-              <ChevronDownIcon
-                data-icon="inline-end"
-                className="transition-transform group-aria-expanded/env:rotate-180"
-              />
-            </Button>
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <dl className="flex flex-col gap-1.5 rounded-md border p-3 font-mono">
-              {variables.map(([name, value]) => (
-                <div key={name} className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{name}</dt>
-                  <dd className="truncate">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </CollapsibleContent>
-        </Collapsible>
-      </CardContent>
-    </Card>
+    <Collapsible className="flex w-full max-w-sm flex-col gap-2">
+      <CollapsibleTrigger asChild>
+        <Button variant="ghost" size="sm" className="group/toggle w-fit">
+          Show details
+          <ChevronDownIcon
+            data-icon="inline-end"
+            className="transition-transform group-aria-expanded/toggle:rotate-180"
+          />
+        </Button>
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <p className="rounded-md border p-3">The content stays out of the page until it opens.</p>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 ```
@@ -139,15 +101,15 @@ export default function Overview() {
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from "@robomous/ui-core";
 import { ChevronsUpDownIcon } from "@robomous/ui-core/icons";
 
-export function Hyperparameters() {
+export function Details() {
   return (
     <Collapsible>
       <CollapsibleTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Toggle hyperparameters">
+        <Button variant="ghost" size="icon-sm" aria-label="Toggle details">
           <ChevronsUpDownIcon />
         </Button>
       </CollapsibleTrigger>
-      <CollapsibleContent>batch_size: 32</CollapsibleContent>
+      <CollapsibleContent>The content to reveal.</CollapsibleContent>
     </Collapsible>
   );
 }
@@ -181,48 +143,22 @@ Demo `examples/catalog/src/demos/collapsible/default.tsx`:
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from "@robomous/ui-core";
 import { ChevronsUpDownIcon } from "@robomous/ui-core/icons";
 
-const visible = [["learning_rate", "3e-4"]];
-const folded = [
-  ["batch_size", "32"],
-  ["epochs", "120"],
-  ["weight_decay", "0.01"],
-  ["warmup_epochs", "3"],
-];
-
-/** Unstyled on purpose: the trigger is whatever button it wraps through `asChild`. */
+/** The trigger can sit anywhere inside the root, here beside a heading row. */
 export default function Default() {
   return (
-    <Collapsible className="flex w-full max-w-sm flex-col gap-3 rounded-lg border p-4">
+    <Collapsible className="flex w-full max-w-sm flex-col gap-2">
       <div className="flex items-center justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium">Hyperparameters · run-0419</span>
-          <span className="text-muted-foreground tabular-nums">
-            {visible.length + folded.length} settings · 1 shown
-          </span>
-        </div>
+        <span className="text-sm font-medium">3 items</span>
         <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="Toggle hyperparameters">
+          <Button variant="ghost" size="icon-sm" aria-label="Toggle items">
             <ChevronsUpDownIcon />
           </Button>
         </CollapsibleTrigger>
       </div>
-      <dl className="flex flex-col gap-2 font-mono text-xs">
-        {visible.map(([name, value]) => (
-          <div key={name} className="flex justify-between gap-4 rounded-md border px-3 py-2">
-            <dt className="text-muted-foreground">{name}</dt>
-            <dd className="tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <CollapsibleContent>
-        <dl className="flex flex-col gap-2 font-mono text-xs">
-          {folded.map(([name, value]) => (
-            <div key={name} className="flex justify-between gap-4 rounded-md border px-3 py-2">
-              <dt className="text-muted-foreground">{name}</dt>
-              <dd className="tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
+      <div className="rounded-md border px-3 py-2">Item 1</div>
+      <CollapsibleContent className="flex flex-col gap-2">
+        <div className="rounded-md border px-3 py-2">Item 2</div>
+        <div className="rounded-md border px-3 py-2">Item 3</div>
       </CollapsibleContent>
     </Collapsible>
   );
@@ -241,29 +177,23 @@ Demo `examples/catalog/src/demos/collapsible/switch-driven.tsx`:
 import { Collapsible, CollapsibleContent, Input, Label, Switch } from "@robomous/ui-core";
 import { useState } from "react";
 
-/** Controlled with `open`, so any control can drive it: here a Switch reveals the fields it enables. */
+/** Controlled with `open`, so any control can drive it: here a Switch reveals the field it enables. */
 export default function SwitchDriven() {
-  const [scheduled, setScheduled] = useState(false);
+  const [enabled, setEnabled] = useState(false);
 
   return (
     <Collapsible
-      open={scheduled}
-      onOpenChange={setScheduled}
-      className="flex w-full max-w-sm flex-col gap-4 rounded-lg border p-4"
+      open={enabled}
+      onOpenChange={setEnabled}
+      className="flex w-full max-w-sm flex-col gap-3"
     >
       <div className="flex items-center justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <Label htmlFor="retrain">Scheduled retraining</Label>
-          <span className="text-muted-foreground">
-            Retrain detector-v3.2 on new annotations from pallet-detection.
-          </span>
-        </div>
-        <Switch id="retrain" checked={scheduled} onCheckedChange={setScheduled} />
+        <Label htmlFor="collapsible-notifications">Notifications</Label>
+        <Switch id="collapsible-notifications" checked={enabled} onCheckedChange={setEnabled} />
       </div>
       <CollapsibleContent className="flex flex-col gap-2">
-        <Label htmlFor="cron">Cron expression</Label>
-        <Input id="cron" defaultValue="0 3 * * 0" className="font-mono" />
-        <span className="text-muted-foreground">Every Sunday at 03:00 UTC.</span>
+        <Label htmlFor="collapsible-email">Email</Label>
+        <Input id="collapsible-email" type="email" placeholder="name@example.com" />
       </CollapsibleContent>
     </Collapsible>
   );
@@ -280,55 +210,42 @@ Demo `examples/catalog/src/demos/collapsible/tree.tsx`:
 
 ```tsx
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from "@robomous/ui-core";
-import { ChevronRightIcon, FileJsonIcon, FolderIcon, ImageIcon } from "@robomous/ui-core/icons";
+import { ChevronRightIcon, FileIcon, FolderIcon } from "@robomous/ui-core/icons";
 
-const splits = [
-  { name: "train", files: ["frame-0001.jpg", "frame-0002.jpg", "labels.json"] },
-  { name: "val", files: ["frame-0901.jpg", "labels.json"] },
-  { name: "test", files: ["frame-1001.jpg", "labels.json"] },
+const folders = [
+  { name: "Folder 1", files: ["File 1.txt", "File 2.txt"] },
+  { name: "Folder 2", files: ["File 3.txt"] },
+  { name: "Folder 3", files: ["File 4.txt"] },
 ];
 
-/** One Collapsible per folder: each branch keeps its own open state, so nesting needs no extra wiring. */
+/** One Collapsible per folder: each branch keeps its own open state, and `defaultOpen` starts one expanded. */
 export default function Tree() {
   return (
-    <div className="flex w-full max-w-xs flex-col rounded-lg border p-2 font-mono">
-      <span className="px-2 py-1 font-medium">pallet-detection</span>
-      <div className="ml-3 flex flex-col border-l pl-2">
-        {splits.map((split, index) => (
-          <Collapsible key={split.name} defaultOpen={index === 0}>
-            <CollapsibleTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="group/folder w-full justify-start font-mono"
-              >
-                <ChevronRightIcon
-                  data-icon="inline-start"
-                  className="transition-transform group-aria-expanded/folder:rotate-90"
-                />
-                <FolderIcon data-icon="inline-start" />
-                {split.name}
-              </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <ul className="ml-3 flex flex-col border-l pl-2">
-                {split.files.map((file) => {
-                  const Icon = file.endsWith(".json") ? FileJsonIcon : ImageIcon;
-                  return (
-                    <li
-                      key={file}
-                      className="flex items-center gap-2 px-2 py-1 text-muted-foreground"
-                    >
-                      <Icon className="size-3.5" />
-                      {file}
-                    </li>
-                  );
-                })}
-              </ul>
-            </CollapsibleContent>
-          </Collapsible>
-        ))}
-      </div>
+    <div className="flex w-full max-w-xs flex-col">
+      {folders.map((folder, index) => (
+        <Collapsible key={folder.name} defaultOpen={index === 0}>
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" size="sm" className="group/folder w-full justify-start">
+              <ChevronRightIcon
+                data-icon="inline-start"
+                className="transition-transform group-aria-expanded/folder:rotate-90"
+              />
+              <FolderIcon data-icon="inline-start" />
+              {folder.name}
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <ul className="ml-3 flex flex-col border-l pl-2">
+              {folder.files.map((file) => (
+                <li key={file} className="flex items-center gap-2 px-2 py-1 text-muted-foreground">
+                  <FileIcon className="size-3.5" />
+                  {file}
+                </li>
+              ))}
+            </ul>
+          </CollapsibleContent>
+        </Collapsible>
+      ))}
     </div>
   );
 }
@@ -342,38 +259,25 @@ page, so explain beside it what unlocks the section instead of hiding it.
 Demo `examples/catalog/src/demos/collapsible/disabled.tsx`:
 
 ```tsx
-import {
-  Badge,
-  Button,
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@robomous/ui-core";
+import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from "@robomous/ui-core";
 import { ChevronsUpDownIcon } from "@robomous/ui-core/icons";
 
 /** `disabled` on the root keeps the region shut and the trigger inert; say why nearby. */
 export default function Disabled() {
   return (
-    <Collapsible disabled className="flex w-full max-w-sm flex-col gap-2 rounded-lg border p-4">
+    <Collapsible disabled className="flex w-full max-w-sm flex-col gap-2">
       <div className="flex items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
-          <span className="flex items-center gap-2 text-sm font-medium">
-            Evaluation report
-            <Badge variant="info">running</Badge>
-          </span>
-          <span className="text-muted-foreground">
-            Available once run-0419 finishes, about 2h from now.
-          </span>
+          <span className="text-sm font-medium">Report</span>
+          <span className="text-muted-foreground">Available once the export finishes.</span>
         </div>
         <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="Toggle evaluation report">
+          <Button variant="ghost" size="icon-sm" aria-label="Toggle report">
             <ChevronsUpDownIcon />
           </Button>
         </CollapsibleTrigger>
       </div>
-      <CollapsibleContent>
-        Per-class precision and recall for pallet, forklift, person, box and damaged-box.
-      </CollapsibleContent>
+      <CollapsibleContent>The report content.</CollapsibleContent>
     </Collapsible>
   );
 }

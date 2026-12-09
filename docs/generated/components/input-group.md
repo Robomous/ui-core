@@ -118,43 +118,31 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "@robomous/ui-core";
-import { ArrowUpIcon, DatabaseIcon, PlusIcon } from "@robomous/ui-core/icons";
+import { ArrowUpIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-/** A prompt box: the textarea fills the group, a `block-start` addon names the context, and the actions sit in a `block-end` addon underneath. */
+/** The textarea fills the group, a `block-start` addon labels it, and a `block-end` addon holds the action. */
 export default function Overview() {
-  const [question, setQuestion] = useState("");
+  const [message, setMessage] = useState("");
 
   return (
     <InputGroup className="w-full max-w-lg">
       <InputGroupAddon align="block-start">
-        <InputGroupText>
-          <DatabaseIcon />
-          pallet-detection
-        </InputGroupText>
+        <InputGroupText>Message</InputGroupText>
       </InputGroupAddon>
       <InputGroupTextarea
-        value={question}
-        onChange={(event) => setQuestion(event.target.value)}
-        placeholder="Which frames have a forklift near a person?"
-        aria-label="Ask about this dataset"
+        value={message}
+        onChange={(event) => setMessage(event.target.value)}
+        placeholder="Write a message."
+        aria-label="Message"
       />
       <InputGroupAddon align="block-end">
         <InputGroupButton
-          variant="outline"
-          size="icon-xs"
-          className="rounded-full"
-          aria-label="Attach a file"
-        >
-          <PlusIcon />
-        </InputGroupButton>
-        <InputGroupText className="ml-auto">detector-v3.2</InputGroupText>
-        <InputGroupButton
           variant="default"
           size="icon-xs"
-          className="rounded-full"
-          aria-label="Send question"
-          disabled={question.trim() === ""}
+          className="ml-auto rounded-full"
+          aria-label="Send"
+          disabled={message.trim() === ""}
         >
           <ArrowUpIcon />
         </InputGroupButton>
@@ -225,7 +213,7 @@ import {
 import { SearchIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-/** An icon at `inline-start`, the control, and a button at `inline-end`; a click on the icon refocuses the input, and Enter submits as well as the button. */
+/** An icon at `inline-start`, the control, and a button at `inline-end`; Enter submits as well as the button. */
 export default function WithAddons() {
   const [submitted, setSubmitted] = useState("");
 
@@ -234,29 +222,27 @@ export default function WithAddons() {
       className="w-full max-w-sm"
       onSubmit={(event) => {
         event.preventDefault();
-        setSubmitted(String(new FormData(event.currentTarget).get("frame-query") ?? ""));
+        setSubmitted(String(new FormData(event.currentTarget).get("query") ?? ""));
       }}
     >
       <Field>
-        <FieldLabel htmlFor="ig-frames">Find frames</FieldLabel>
+        <FieldLabel htmlFor="ig-query">Search</FieldLabel>
         <InputGroup>
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
           <InputGroupInput
-            id="ig-frames"
-            name="frame-query"
-            placeholder="Class or frame ID"
-            aria-describedby="ig-frames-hint"
+            id="ig-query"
+            name="query"
+            placeholder="Search"
+            aria-describedby="ig-query-hint"
           />
           <InputGroupAddon align="inline-end">
             <InputGroupButton type="submit">Search</InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
-        <FieldDescription id="ig-frames-hint" role="status">
-          {submitted
-            ? `Showing frames that match “${submitted}”.`
-            : "Try forklift or frame-004812 in pallet-detection."}
+        <FieldDescription id="ig-query-hint" role="status">
+          {submitted ? `Submitted “${submitted}”.` : "Press Enter or the button to submit."}
         </FieldDescription>
       </Field>
     </form>
@@ -268,18 +254,13 @@ export default function WithAddons() {
 
 `InputGroupText` is plain, non-interactive copy: a unit, a prefix, a currency. Putting it in an
 addon, instead of in the label, lets the reader see the value and its unit in one glance. Pair
-a numeric input with `tabular-nums`. The addon can sit before the value as well, as the `s3://`
+a numeric input with `tabular-nums`. The addon can sit before the value as well, as the `https://`
 prefix does.
 
 Demo `examples/catalog/src/demos/input-group/units-text.tsx`:
 
 ```tsx
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Field,
   FieldGroup,
   FieldLabel,
@@ -288,75 +269,42 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@robomous/ui-core";
-import { BatteryLowIcon } from "@robomous/ui-core/icons";
 
-/** `InputGroupText` is plain, non-interactive copy: a unit after the value or a prefix before it, never part of what the reader types. */
+/** `InputGroupText` is plain, non-interactive copy: a unit after the value or a prefix before it. */
 export default function UnitsText() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Mission defaults</CardTitle>
-        <CardDescription>Applied to rb-07 Atlas at Monterrey DC-2.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="ig-dock">Return-to-dock threshold</FieldLabel>
-            <InputGroup>
-              <InputGroupAddon>
-                <BatteryLowIcon />
-              </InputGroupAddon>
-              <InputGroupInput
-                id="ig-dock"
-                type="number"
-                defaultValue={20}
-                min={5}
-                max={50}
-                className="tabular-nums"
-              />
-              <InputGroupAddon align="inline-end">
-                <InputGroupText>% charge</InputGroupText>
-              </InputGroupAddon>
-            </InputGroup>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="ig-speed">Maximum speed</FieldLabel>
-            <InputGroup>
-              <InputGroupInput
-                id="ig-speed"
-                type="number"
-                defaultValue={1.2}
-                step={0.1}
-                className="tabular-nums"
-              />
-              <InputGroupAddon align="inline-end">
-                <InputGroupText>m/s</InputGroupText>
-              </InputGroupAddon>
-            </InputGroup>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="ig-bucket">Archive bucket</FieldLabel>
-            <InputGroup>
-              <InputGroupAddon>
-                <InputGroupText>s3://</InputGroupText>
-              </InputGroupAddon>
-              <InputGroupInput
-                id="ig-bucket"
-                placeholder="robomous-mty/archive"
-                className="font-mono"
-              />
-            </InputGroup>
-          </Field>
-        </FieldGroup>
-      </CardContent>
-    </Card>
+    <FieldGroup className="w-full max-w-sm">
+      <Field>
+        <FieldLabel htmlFor="ig-weight">Weight</FieldLabel>
+        <InputGroup>
+          <InputGroupInput
+            id="ig-weight"
+            type="number"
+            defaultValue={20}
+            className="tabular-nums"
+          />
+          <InputGroupAddon align="inline-end">
+            <InputGroupText>kg</InputGroupText>
+          </InputGroupAddon>
+        </InputGroup>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="ig-site">Website</FieldLabel>
+        <InputGroup>
+          <InputGroupAddon>
+            <InputGroupText>https://</InputGroupText>
+          </InputGroupAddon>
+          <InputGroupInput id="ig-site" placeholder="example.com" />
+        </InputGroup>
+      </Field>
+    </FieldGroup>
   );
 }
 ```
 
 #### Copy a value
 
-A read-only value with its action attached is the common case for endpoints, IDs and webhooks.
+A read-only value with its action attached is the common case for links, IDs and keys.
 Swap the icon for a check on success, and keep the `aria-label` in step so the change is
 announced too.
 
@@ -365,7 +313,6 @@ Demo `examples/catalog/src/demos/input-group/copy.tsx`:
 ```tsx
 import {
   Field,
-  FieldDescription,
   FieldLabel,
   InputGroup,
   InputGroupAddon,
@@ -375,29 +322,23 @@ import {
 import { CheckIcon, CopyIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-const endpoint = "https://api.robomous.ai/v1/detector-prod";
+const link = "https://example.com/share/4821";
 
-/** A read-only value with its action attached: the button flips to a check for a moment once the text is on the clipboard. */
+/** A read-only value with its action attached: the button flips to a check once the text is copied. */
 export default function Copy() {
   const [copied, setCopied] = useState(false);
 
   return (
     <Field className="w-full max-w-md">
-      <FieldLabel htmlFor="ig-endpoint">Inference endpoint</FieldLabel>
+      <FieldLabel htmlFor="ig-link">Share link</FieldLabel>
       <InputGroup>
-        <InputGroupInput
-          id="ig-endpoint"
-          readOnly
-          value={endpoint}
-          aria-describedby="ig-endpoint-hint"
-          className="font-mono"
-        />
+        <InputGroupInput id="ig-link" readOnly value={link} />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label={copied ? "Copied" : "Copy endpoint"}
+            aria-label={copied ? "Copied" : "Copy link"}
             onClick={async () => {
-              await navigator.clipboard.writeText(endpoint);
+              await navigator.clipboard.writeText(link);
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
             }}
@@ -406,9 +347,6 @@ export default function Copy() {
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
-      <FieldDescription id="ig-endpoint-hint">
-        Send a POST request with an image to get detections from detector-v3.2.
-      </FieldDescription>
     </Field>
   );
 }
@@ -417,14 +355,13 @@ export default function Copy() {
 #### Reveal a secret
 
 An icon-only toggle changes the input's `type`. The label says what the button will do next
-("Show API key"), because an icon alone doesn't say which state it is in.
+("Show secret key"), because an icon alone doesn't say which state it is in.
 
 Demo `examples/catalog/src/demos/input-group/reveal.tsx`:
 
 ```tsx
 import {
   Field,
-  FieldDescription,
   FieldLabel,
   InputGroup,
   InputGroupAddon,
@@ -440,32 +377,27 @@ export default function Reveal() {
 
   return (
     <Field className="w-full max-w-sm">
-      <FieldLabel htmlFor="ig-key">API key</FieldLabel>
+      <FieldLabel htmlFor="ig-secret">Secret key</FieldLabel>
       <InputGroup>
         <InputGroupAddon>
           <KeyRoundIcon />
         </InputGroupAddon>
         <InputGroupInput
-          id="ig-key"
+          id="ig-secret"
           type={visible ? "text" : "password"}
-          defaultValue="rk_live_9f2c41d7b8a3e605"
+          defaultValue="secret-9f2c41d7"
           autoComplete="off"
-          aria-describedby="ig-key-hint"
-          className="font-mono"
         />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label={visible ? "Hide API key" : "Show API key"}
+            aria-label={visible ? "Hide secret key" : "Show secret key"}
             onClick={() => setVisible((v) => !v)}
           >
             {visible ? <EyeOffIcon /> : <EyeIcon />}
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
-      <FieldDescription id="ig-key-hint">
-        Created Oct 28, 14:32. Treat it like a password and rotate it if it leaks.
-      </FieldDescription>
     </Field>
   );
 }
@@ -481,47 +413,41 @@ Demo `examples/catalog/src/demos/input-group/button-sizes.tsx`:
 
 ```tsx
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@robomous/ui-core";
-import { UserPlusIcon } from "@robomous/ui-core/icons";
+import { PlusIcon } from "@robomous/ui-core/icons";
 
-/** Four sizes, `xs` by default: it is the one that fits inside the group's own height without enlarging it. */
+/** Four sizes, `xs` by default: it fits inside the group's own height without enlarging it. */
 export default function ButtonSizes() {
   return (
     <div className="grid w-full max-w-md grid-cols-[4.5rem_1fr] items-center gap-x-4 gap-y-3">
       <span className="font-mono text-muted-foreground">xs</span>
       <InputGroup>
-        <InputGroupInput placeholder="hannah.kim@robomous.ai" aria-label="Invite a teammate, xs" />
+        <InputGroupInput placeholder="Name" aria-label="Name, xs" />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton size="xs">Invite</InputGroupButton>
+          <InputGroupButton size="xs">Add</InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
       <span className="font-mono text-muted-foreground">sm</span>
       <InputGroup>
-        <InputGroupInput placeholder="hannah.kim@robomous.ai" aria-label="Invite a teammate, sm" />
+        <InputGroupInput placeholder="Name" aria-label="Name, sm" />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton size="sm">Invite</InputGroupButton>
+          <InputGroupButton size="sm">Add</InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
       <span className="font-mono text-muted-foreground">icon-xs</span>
       <InputGroup>
-        <InputGroupInput
-          placeholder="hannah.kim@robomous.ai"
-          aria-label="Invite a teammate, icon-xs"
-        />
+        <InputGroupInput placeholder="Name" aria-label="Name, icon-xs" />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton size="icon-xs" aria-label="Send invite">
-            <UserPlusIcon />
+          <InputGroupButton size="icon-xs" aria-label="Add, icon-xs">
+            <PlusIcon />
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
       <span className="font-mono text-muted-foreground">icon-sm</span>
       <InputGroup>
-        <InputGroupInput
-          placeholder="hannah.kim@robomous.ai"
-          aria-label="Invite a teammate, icon-sm"
-        />
+        <InputGroupInput placeholder="Name" aria-label="Name, icon-sm" />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton size="icon-sm" aria-label="Send invite">
-            <UserPlusIcon />
+          <InputGroupButton size="icon-sm" aria-label="Add, icon-sm">
+            <PlusIcon />
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
@@ -534,16 +460,13 @@ export default function ButtonSizes() {
 
 `block-start` and `block-end` addons sit above and below an `InputGroupTextarea`, as a header and
 a footer for the text. The group takes its height from the textarea instead of the fixed
-single-line height, as in the prompt box at the top of the page.
+single-line height, as in the message box at the top of the page.
 
 Demo `examples/catalog/src/demos/input-group/with-textarea.tsx`:
 
 ```tsx
 import { useState } from "react";
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -553,40 +476,33 @@ import {
 
 const LIMIT = 200;
 
-/** `block-start` and `block-end` addons frame an `InputGroupTextarea`; the group grows with the text instead of around a fixed height. */
+/** `block-start` and `block-end` addons frame an `InputGroupTextarea`; the group grows with the text. */
 export default function WithTextarea() {
-  const [reason, setReason] = useState("");
+  const [comment, setComment] = useState("");
 
   return (
     <InputGroup className="w-full max-w-md">
       <InputGroupAddon align="block-start">
-        <InputGroupText>Rejection reason</InputGroupText>
-        <InputGroupText className="ml-auto">
-          <Avatar size="sm">
-            <AvatarImage src="/assets/people/mei-tanaka.svg" alt="" />
-            <AvatarFallback>MT</AvatarFallback>
-          </Avatar>
-          Mei Tanaka
-        </InputGroupText>
+        <InputGroupText>Comment</InputGroupText>
       </InputGroupAddon>
       <InputGroupTextarea
-        value={reason}
+        value={comment}
         maxLength={LIMIT}
-        onChange={(event) => setReason(event.target.value)}
-        placeholder="What should the annotator fix? Mention the box or class."
-        aria-label="Rejection reason"
+        onChange={(event) => setComment(event.target.value)}
+        placeholder="Write a comment."
+        aria-label="Comment"
       />
       <InputGroupAddon align="block-end">
         <InputGroupText className="tabular-nums">
-          {reason.length}/{LIMIT}
+          {comment.length}/{LIMIT}
         </InputGroupText>
         <InputGroupButton
           variant="default"
           size="sm"
           className="ml-auto"
-          disabled={reason.trim() === ""}
+          disabled={comment.trim() === ""}
         >
-          Reject frame
+          Post
         </InputGroupButton>
       </InputGroupAddon>
     </InputGroup>

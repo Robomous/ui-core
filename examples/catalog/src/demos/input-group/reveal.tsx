@@ -1,6 +1,5 @@
 import {
   Field,
-  FieldDescription,
   FieldLabel,
   InputGroup,
   InputGroupAddon,
@@ -16,32 +15,27 @@ export default function Reveal() {
 
   return (
     <Field className="w-full max-w-sm">
-      <FieldLabel htmlFor="ig-key">API key</FieldLabel>
+      <FieldLabel htmlFor="ig-secret">Secret key</FieldLabel>
       <InputGroup>
         <InputGroupAddon>
           <KeyRoundIcon />
         </InputGroupAddon>
         <InputGroupInput
-          id="ig-key"
+          id="ig-secret"
           type={visible ? "text" : "password"}
-          defaultValue="rk_live_9f2c41d7b8a3e605"
+          defaultValue="secret-9f2c41d7"
           autoComplete="off"
-          aria-describedby="ig-key-hint"
-          className="font-mono"
         />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label={visible ? "Hide API key" : "Show API key"}
+            aria-label={visible ? "Hide secret key" : "Show secret key"}
             onClick={() => setVisible((v) => !v)}
           >
             {visible ? <EyeOffIcon /> : <EyeIcon />}
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
-      <FieldDescription id="ig-key-hint">
-        Created Oct 28, 14:32. Treat it like a password and rotate it if it leaks.
-      </FieldDescription>
     </Field>
   );
 }

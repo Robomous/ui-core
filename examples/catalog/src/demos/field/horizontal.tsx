@@ -1,6 +1,4 @@
 import {
-  Card,
-  CardContent,
   Checkbox,
   Field,
   FieldContent,
@@ -11,42 +9,28 @@ import {
   Switch,
 } from "@robomous/ui-core";
 
-/** `orientation="horizontal"` lines the label up beside the control; wrap label and description in `FieldContent` and the control stays aligned with the first line. */
+/** `orientation="horizontal"` lines the label up beside the control; `FieldContent` keeps a description aligned with the first line. */
 export default function Horizontal() {
   return (
-    <Card className="w-full max-w-md">
-      <CardContent>
-        <FieldGroup>
-          <Field orientation="horizontal">
-            <FieldLabel htmlFor="f-speed">Max speed (m/s)</FieldLabel>
-            <Input
-              id="f-speed"
-              type="number"
-              defaultValue={1.2}
-              step={0.1}
-              className="max-w-20 tabular-nums"
-            />
-          </Field>
-          <Field orientation="horizontal">
-            <Checkbox id="f-stop" defaultChecked aria-describedby="f-stop-hint" />
-            <FieldContent>
-              <FieldLabel htmlFor="f-stop">Stop on obstacle</FieldLabel>
-              <FieldDescription id="f-stop-hint">
-                The robot halts when the lidar sees something within 0.5 m.
-              </FieldDescription>
-            </FieldContent>
-          </Field>
-          <Field orientation="horizontal">
-            <FieldContent>
-              <FieldLabel htmlFor="f-lights">Headlights</FieldLabel>
-              <FieldDescription id="f-lights-hint">
-                Switch on automatically in dark aisles.
-              </FieldDescription>
-            </FieldContent>
-            <Switch id="f-lights" aria-describedby="f-lights-hint" />
-          </Field>
-        </FieldGroup>
-      </CardContent>
-    </Card>
+    <FieldGroup className="w-full max-w-md">
+      <Field orientation="horizontal">
+        <FieldLabel htmlFor="f-quantity">Quantity</FieldLabel>
+        <Input id="f-quantity" type="number" defaultValue={2} className="max-w-20 tabular-nums" />
+      </Field>
+      <Field orientation="horizontal">
+        <Checkbox id="f-terms" defaultChecked aria-describedby="f-terms-hint" />
+        <FieldContent>
+          <FieldLabel htmlFor="f-terms">Accept the terms</FieldLabel>
+          <FieldDescription id="f-terms-hint">You can change this later.</FieldDescription>
+        </FieldContent>
+      </Field>
+      <Field orientation="horizontal">
+        <FieldContent>
+          <FieldLabel htmlFor="f-notify">Notifications</FieldLabel>
+          <FieldDescription id="f-notify-hint">Get an email for each update.</FieldDescription>
+        </FieldContent>
+        <Switch id="f-notify" aria-describedby="f-notify-hint" />
+      </Field>
+    </FieldGroup>
   );
 }

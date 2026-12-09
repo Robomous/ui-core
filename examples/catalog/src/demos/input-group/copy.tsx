@@ -1,6 +1,5 @@
 import {
   Field,
-  FieldDescription,
   FieldLabel,
   InputGroup,
   InputGroupAddon,
@@ -10,29 +9,23 @@ import {
 import { CheckIcon, CopyIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-const endpoint = "https://api.robomous.ai/v1/detector-prod";
+const link = "https://example.com/share/4821";
 
-/** A read-only value with its action attached: the button flips to a check for a moment once the text is on the clipboard. */
+/** A read-only value with its action attached: the button flips to a check once the text is copied. */
 export default function Copy() {
   const [copied, setCopied] = useState(false);
 
   return (
     <Field className="w-full max-w-md">
-      <FieldLabel htmlFor="ig-endpoint">Inference endpoint</FieldLabel>
+      <FieldLabel htmlFor="ig-link">Share link</FieldLabel>
       <InputGroup>
-        <InputGroupInput
-          id="ig-endpoint"
-          readOnly
-          value={endpoint}
-          aria-describedby="ig-endpoint-hint"
-          className="font-mono"
-        />
+        <InputGroupInput id="ig-link" readOnly value={link} />
         <InputGroupAddon align="inline-end">
           <InputGroupButton
             size="icon-xs"
-            aria-label={copied ? "Copied" : "Copy endpoint"}
+            aria-label={copied ? "Copied" : "Copy link"}
             onClick={async () => {
-              await navigator.clipboard.writeText(endpoint);
+              await navigator.clipboard.writeText(link);
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
             }}
@@ -41,9 +34,6 @@ export default function Copy() {
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
-      <FieldDescription id="ig-endpoint-hint">
-        Send a POST request with an image to get detections from detector-v3.2.
-      </FieldDescription>
     </Field>
   );
 }

@@ -55,39 +55,23 @@ No part takes a controlled/uncontrolled prop pair.
 Demo `examples/catalog/src/demos/separator/overview.tsx`:
 
 ```tsx
-import { Button, Separator } from "@robomous/ui-core";
+import { Separator } from "@robomous/ui-core";
 
-/** A run summary: horizontal rules between its sections, vertical ones between the facts in the strip. */
+/** A horizontal rule between blocks and vertical rules between inline items. */
 export default function Overview() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-4 rounded-lg border p-4">
+    <div className="flex w-full max-w-sm flex-col gap-4">
       <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium">detector-v3.2 · run 418</span>
-        <span className="text-muted-foreground">Started 2h ago by María López</span>
+        <span className="text-sm font-medium">Title</span>
+        <span className="text-muted-foreground">A short description.</span>
       </div>
       <Separator />
       <div className="flex items-center gap-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-muted-foreground">Epoch</span>
-          <span className="tabular-nums">42 / 120</span>
-        </div>
+        <span>Item 1</span>
         <Separator orientation="vertical" />
-        <div className="flex flex-col gap-0.5">
-          <span className="text-muted-foreground">mAP</span>
-          <span className="tabular-nums">0.713</span>
-        </div>
+        <span>Item 2</span>
         <Separator orientation="vertical" />
-        <div className="flex flex-col gap-0.5">
-          <span className="text-muted-foreground">GPU</span>
-          <span className="tabular-nums">A100 · 87%</span>
-        </div>
-      </div>
-      <Separator />
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" size="sm">
-          Pause
-        </Button>
-        <Button size="sm">Open run</Button>
+        <span>Item 3</span>
       </div>
     </div>
   );
@@ -99,12 +83,12 @@ export default function Overview() {
 ```tsx
 import { Separator } from "@robomous/ui-core";
 
-export function SiteList() {
+export function List() {
   return (
     <div className="flex flex-col gap-3">
-      <span>Monterrey DC-2</span>
+      <span>Item 1</span>
       <Separator />
-      <span>Querétaro DC-1</span>
+      <span>Item 2</span>
     </div>
   );
 }
@@ -132,44 +116,18 @@ pair, not after the last item, so the list does not end on a stray rule.
 Demo `examples/catalog/src/demos/separator/horizontal.tsx`:
 
 ```tsx
-import { Badge, Separator } from "@robomous/ui-core";
+import { Separator } from "@robomous/ui-core";
 
-const sites = [
-  {
-    name: "Monterrey DC-2",
-    status: "14 robots · 3 charging",
-    tone: "success" as const,
-    label: "Healthy",
-  },
-  {
-    name: "Querétaro DC-1",
-    status: "9 robots · all on mission",
-    tone: "success" as const,
-    label: "Healthy",
-  },
-  {
-    name: "Guadalajara Hub",
-    status: "6 robots · 1 offline",
-    tone: "warning" as const,
-    label: "Attention",
-  },
-];
+const items = ["Item 1", "Item 2", "Item 3"];
 
-/** A horizontal rule between stacked rows: one Separator between each pair, none after the last. */
+/** One Separator between each pair of stacked rows, none after the last. */
 export default function Horizontal() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg border p-4">
-      <span className="text-sm font-medium">Sites</span>
-      {sites.map(({ name, status, tone, label }) => (
-        <div key={name} className="flex flex-col gap-3">
-          <Separator />
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex flex-col gap-0.5">
-              <span className="font-medium">{name}</span>
-              <span className="text-muted-foreground tabular-nums">{status}</span>
-            </div>
-            <Badge variant={tone}>{label}</Badge>
-          </div>
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      {items.map((item, index) => (
+        <div key={item} className="flex flex-col gap-3">
+          {index > 0 && <Separator />}
+          <span>{item}</span>
         </div>
       ))}
     </div>
@@ -179,38 +137,31 @@ export default function Horizontal() {
 
 #### Vertical
 
-`orientation="vertical"` divides inline items instead, such as the facts in a status strip. It
+`orientation="vertical"` divides inline items instead, such as a row of label and value pairs. It
 stretches to the row's height, so it always matches the tallest item beside it.
 
 Demo `examples/catalog/src/demos/separator/vertical.tsx`:
 
 ```tsx
-import { Avatar, AvatarFallback, Separator } from "@robomous/ui-core";
+import { Separator } from "@robomous/ui-core";
 
 /** `orientation="vertical"` divides inline items; it stretches to the height of the row it sits in. */
 export default function Vertical() {
   return (
-    <div className="flex w-fit items-center gap-4 rounded-lg border px-4 py-3 text-xs">
-      <div className="flex items-center gap-2">
-        <Avatar>
-          <AvatarFallback>A7</AvatarFallback>
-        </Avatar>
-        <span className="text-sm font-medium">atlas-07</span>
+    <div className="flex w-fit items-center gap-4">
+      <div className="flex flex-col gap-0.5">
+        <span className="text-muted-foreground">Label</span>
+        <span>Value 1</span>
       </div>
       <Separator orientation="vertical" />
       <div className="flex flex-col gap-0.5">
-        <span className="text-muted-foreground">Site</span>
-        <span>Monterrey DC-2</span>
+        <span className="text-muted-foreground">Label</span>
+        <span>Value 2</span>
       </div>
       <Separator orientation="vertical" />
       <div className="flex flex-col gap-0.5">
-        <span className="text-muted-foreground">Battery</span>
-        <span className="tabular-nums">82%</span>
-      </div>
-      <Separator orientation="vertical" />
-      <div className="flex flex-col gap-0.5">
-        <span className="text-muted-foreground">Firmware</span>
-        <span className="tabular-nums">2.8.1</span>
+        <span className="text-muted-foreground">Label</span>
+        <span>Value 3</span>
       </div>
     </div>
   );
@@ -220,39 +171,21 @@ export default function Vertical() {
 #### With a label
 
 A rule has no slot for text, so compose it: two `Separator`s that flex to fill, with the label
-between them. This is the "or" between two sign-in methods.
+between them. This is the "or" between two alternatives.
 
 Demo `examples/catalog/src/demos/separator/with-label.tsx`:
 
 ```tsx
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Separator,
-} from "@robomous/ui-core";
+import { Separator } from "@robomous/ui-core";
 
 /** A label between two rules: the Separators flex to fill, the text keeps its own width. */
 export default function WithLabel() {
   return (
-    <Card className="w-full max-w-xs">
-      <CardHeader>
-        <CardTitle>Sign in to Robomous</CardTitle>
-        <CardDescription>Use your team's identity provider or an emailed link.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <Button variant="outline">Continue with SSO</Button>
-        <div className="flex items-center gap-3">
-          <Separator className="flex-1" />
-          <span className="text-muted-foreground">or</span>
-          <Separator className="flex-1" />
-        </div>
-        <Button variant="outline">Sign in with a magic link</Button>
-      </CardContent>
-    </Card>
+    <div className="flex w-full max-w-xs items-center gap-3">
+      <Separator className="flex-1" />
+      <span className="text-muted-foreground">or</span>
+      <Separator className="flex-1" />
+    </div>
   );
 }
 ```
@@ -268,49 +201,41 @@ Demo `examples/catalog/src/demos/separator/toolbar.tsx`:
 ```tsx
 import { Button, Separator } from "@robomous/ui-core";
 import {
-  BoxIcon,
-  HandIcon,
-  MousePointer2Icon,
-  Redo2Icon,
-  Undo2Icon,
-  ZoomInIcon,
-  ZoomOutIcon,
+  AlignCenterIcon,
+  AlignLeftIcon,
+  AlignRightIcon,
+  BoldIcon,
+  ItalicIcon,
+  UnderlineIcon,
 } from "@robomous/ui-core/icons";
 
-/** Vertical rules split a dense toolbar into groups, so the reader finds tools by cluster instead of by scanning. */
+/** A short vertical rule splits a dense toolbar into groups: `h-4` opts out of the stretch, `self-center` keeps it on the middle line. */
 export default function Toolbar() {
   return (
-    <div className="flex w-fit flex-col items-center gap-3">
-      <div
-        role="toolbar"
-        aria-label="Annotation tools"
-        className="flex h-9 items-center gap-1.5 rounded-lg border px-1"
-      >
-        <Button variant="ghost" size="icon-sm" aria-label="Select">
-          <MousePointer2Icon />
-        </Button>
-        <Button variant="secondary" size="icon-sm" aria-label="Draw box" aria-pressed="true">
-          <BoxIcon />
-        </Button>
-        <Button variant="ghost" size="icon-sm" aria-label="Pan">
-          <HandIcon />
-        </Button>
-        <Separator orientation="vertical" className="h-4 data-vertical:self-center" />
-        <Button variant="ghost" size="icon-sm" aria-label="Undo">
-          <Undo2Icon />
-        </Button>
-        <Button variant="ghost" size="icon-sm" aria-label="Redo">
-          <Redo2Icon />
-        </Button>
-        <Separator orientation="vertical" className="h-4 data-vertical:self-center" />
-        <Button variant="ghost" size="icon-sm" aria-label="Zoom out">
-          <ZoomOutIcon />
-        </Button>
-        <Button variant="ghost" size="icon-sm" aria-label="Zoom in">
-          <ZoomInIcon />
-        </Button>
-      </div>
-      <span className="text-muted-foreground">Tools · History · View</span>
+    <div
+      role="toolbar"
+      aria-label="Formatting"
+      className="flex h-9 w-fit items-center gap-1.5 rounded-lg border px-1"
+    >
+      <Button variant="ghost" size="icon-sm" aria-label="Bold">
+        <BoldIcon />
+      </Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Italic">
+        <ItalicIcon />
+      </Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Underline">
+        <UnderlineIcon />
+      </Button>
+      <Separator orientation="vertical" className="h-4 data-vertical:self-center" />
+      <Button variant="ghost" size="icon-sm" aria-label="Align left">
+        <AlignLeftIcon />
+      </Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Align center">
+        <AlignCenterIcon />
+      </Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Align right">
+        <AlignRightIcon />
+      </Button>
     </div>
   );
 }
@@ -325,31 +250,15 @@ then it is announced as a `separator`; give it a label if the context is not obv
 Demo `examples/catalog/src/demos/separator/semantic.tsx`:
 
 ```tsx
-import { Badge, Separator } from "@robomous/ui-core";
+import { Separator } from "@robomous/ui-core";
 
 /** `decorative={false}` exposes the rule as `role="separator"`: use it when it is the only thing marking the boundary. */
 export default function Semantic() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg border p-4">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-medium">Training split</span>
-          <span className="text-muted-foreground tabular-nums">8,420 images</span>
-        </div>
-        <Badge variant="secondary" className="tabular-nums">
-          89%
-        </Badge>
-      </div>
-      <Separator decorative={false} aria-label="Between splits" />
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-medium">Validation split</span>
-          <span className="text-muted-foreground tabular-nums">1,052 images</span>
-        </div>
-        <Badge variant="secondary" className="tabular-nums">
-          11%
-        </Badge>
-      </div>
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <span>Section 1</span>
+      <Separator decorative={false} aria-label="Between sections" />
+      <span>Section 2</span>
     </div>
   );
 }

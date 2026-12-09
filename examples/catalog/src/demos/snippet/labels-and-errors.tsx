@@ -1,21 +1,21 @@
-import { Snippet, toast } from "@robomous/ui-core";
+import { Snippet } from "@robomous/ui-core";
+import { useState } from "react";
 
-/** `copyLabel` names each button by what it copies; `onCopyError` runs when the clipboard refused, so the reader is told. */
+/** `copyLabel` names the button by what it copies; `onCopyError` runs when the clipboard refused. */
 export default function LabelsAndErrors() {
+  const [failed, setFailed] = useState(false);
+
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
+    <div className="flex w-full max-w-md flex-col gap-2">
       <Snippet
         className="w-full"
-        text="robomous login"
-        copyLabel="Copy the login command"
-        onCopyError={() => toast.error("Could not copy. Select the command and copy it by hand.")}
+        text="npm install"
+        copyLabel="Copy the install command"
+        onCopyError={() => setFailed(true)}
       />
-      <Snippet
-        className="w-full"
-        text="robomous fleet status --site monterrey-dc-2"
-        copyLabel="Copy the status command"
-        onCopyError={() => toast.error("Could not copy. Select the command and copy it by hand.")}
-      />
+      {failed ? (
+        <p className="text-destructive">Could not copy. Select the command and copy it by hand.</p>
+      ) : null}
     </div>
   );
 }

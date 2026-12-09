@@ -58,7 +58,7 @@ test.describe("Dialog opened from state", () => {
       await expectFocusReturns(
         page,
         page.getByRole("button", { name: "Discard changes" }),
-        page.getByRole("dialog", { name: "Discard 12 annotations?" }),
+        page.getByRole("dialog", { name: "Discard changes?" }),
         close,
       );
     });
@@ -67,7 +67,7 @@ test.describe("Dialog opened from state", () => {
   test("it holds on every round, closing a different way each time", async ({ page }) => {
     await openDemo(page, DEMO);
     const opener = page.getByRole("button", { name: "Discard changes" });
-    const surface = page.getByRole("dialog", { name: "Discard 12 annotations?" });
+    const surface = page.getByRole("dialog", { name: "Discard changes?" });
     for (const close of Object.values(closers)) {
       await expectFocusReturns(page, opener, surface, close);
     }
@@ -78,7 +78,7 @@ test.describe("Dialog opened from state", () => {
     const opener = page.getByRole("button", { name: "Discard changes" });
     await opener.focus();
     await page.keyboard.press("Enter");
-    const surface = page.getByRole("dialog", { name: "Discard 12 annotations?" });
+    const surface = page.getByRole("dialog", { name: "Discard changes?" });
     await expect(surface).toBeVisible();
     await surface.getByRole("button", { name: "Keep editing" }).focus();
     await page.keyboard.press("Enter");
@@ -108,8 +108,8 @@ test.describe("Sheet opened from state", () => {
       await openDemo(page, "sheet/overview");
       await expectFocusReturns(
         page,
-        page.getByRole("button", { name: /^rb-12 Kestrel/ }),
-        page.getByRole("dialog", { name: /rb-12 Kestrel/ }),
+        page.getByRole("button", { name: /^Sam Rivera/ }),
+        page.getByRole("dialog", { name: /Sam Rivera/ }),
         close,
       );
     });
@@ -117,7 +117,7 @@ test.describe("Sheet opened from state", () => {
 
   test("a different row each time gets focus back, not the first one", async ({ page }) => {
     await openDemo(page, "sheet/overview");
-    for (const row of [/^rb-19 Orca/, /^rb-07 Atlas/, /^rb-12 Kestrel/]) {
+    for (const row of [/^Jordan Lee/, /^Alex Morgan/, /^Sam Rivera/]) {
       await expectFocusReturns(
         page,
         page.getByRole("button", { name: row }),
@@ -154,8 +154,8 @@ test.describe("DestructiveActionModal opened from state", () => {
   const buttonClosers: Record<string, Close> = {
     ...closers,
     "a confirm that sets open to false": async (_page, surface) => {
-      await surface.getByRole("textbox").fill("edge-gateway");
-      await surface.getByRole("button", { name: "Restart Gateway" }).click();
+      await surface.getByRole("textbox").fill("my-server");
+      await surface.getByRole("button", { name: "Restart Server" }).click();
     },
   };
 
@@ -165,7 +165,7 @@ test.describe("DestructiveActionModal opened from state", () => {
       await expectFocusReturns(
         page,
         page.getByRole("button", { name: "Restart", exact: true }),
-        page.getByRole("alertdialog", { name: "Restart Gateway" }),
+        page.getByRole("alertdialog", { name: "Restart Server" }),
         close,
       );
     });
@@ -174,7 +174,7 @@ test.describe("DestructiveActionModal opened from state", () => {
   test("it holds on every round, and the gate is empty each time", async ({ page }) => {
     await openDemo(page, BUTTON);
     const opener = page.getByRole("button", { name: "Restart", exact: true });
-    const surface = page.getByRole("alertdialog", { name: "Restart Gateway" });
+    const surface = page.getByRole("alertdialog", { name: "Restart Server" });
     for (const close of Object.values(buttonClosers)) {
       await expectFocusReturns(page, opener, surface, close);
     }
@@ -199,17 +199,17 @@ test.describe("Dialog opened from a menu item", () => {
     },
     "a click outside": clickOutside,
     "a confirm that sets open to false": async (_page, surface) => {
-      await surface.getByRole("button", { name: "Save" }).click();
+      await surface.getByRole("button", { name: "Archive", exact: true }).click();
     },
   };
 
   for (const [name, close] of Object.entries(closers)) {
     test(`${name} returns focus to the button that opened the menu`, async ({ page }) => {
       await openDemo(page, "dialog/from-menu");
-      const trigger = page.getByRole("button", { name: "Actions for forklift-night" });
-      const surface = page.getByRole("dialog", { name: "Rename dataset" });
+      const trigger = page.getByRole("button", { name: "More actions" });
+      const surface = page.getByRole("dialog", { name: "Archive project?" });
       await trigger.click();
-      await page.getByRole("menuitem", { name: "Rename" }).click();
+      await page.getByRole("menuitem", { name: "Archive…" }).click();
       await expect(surface).toBeVisible();
       await expect.poll(() => focusIsWithin(page, '[role="dialog"]')).toBe(true);
 

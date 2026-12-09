@@ -53,77 +53,21 @@ No part takes a controlled/uncontrolled prop pair.
 Demo `examples/catalog/src/demos/label/overview.tsx`:
 
 ```tsx
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarGroupCount,
-  AvatarImage,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Checkbox,
-  Input,
-  Label,
-} from "@robomous/ui-core";
+import { Checkbox, Input, Label } from "@robomous/ui-core";
 
-const team = [
-  { name: "Mei Tanaka", initials: "MT", slug: "mei-tanaka" },
-  { name: "Daniel Okafor", initials: "DO", slug: "daniel-okafor" },
-  { name: "Sofia Brennan", initials: "SB", slug: "sofia-brennan" },
-];
-
-/** An invite form where every control is named: a required field, an optional one with its hint, and a checkbox the label wraps. */
+/** A label tied to an input with `htmlFor`, and a label that wraps a checkbox. */
 export default function Overview() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Invite a teammate</CardTitle>
-        <CardDescription>They join Monterrey DC-2 as soon as they accept.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <AvatarGroup>
-            {team.map((person) => (
-              <Avatar key={person.name} size="sm">
-                <AvatarImage src={`/assets/people/${person.slug}.svg`} alt={person.name} />
-                <AvatarFallback>{person.initials}</AvatarFallback>
-              </Avatar>
-            ))}
-            <AvatarGroupCount>+9</AvatarGroupCount>
-          </AvatarGroup>
-          <span className="text-muted-foreground">12 people already on this site</span>
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="lb-ov-email">
-            Work email
-            <span aria-hidden className="text-destructive">
-              *
-            </span>
-          </Label>
-          <Input id="lb-ov-email" type="email" placeholder="lucas.moreau@robomous.ai" required />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="lb-ov-title">
-            Job title
-            <span className="font-normal text-muted-foreground">Optional</span>
-          </Label>
-          <Input id="lb-ov-title" placeholder="Robotics engineer" />
-        </div>
-        <Label>
-          <Checkbox defaultChecked />
-          Give access to pallet-detection
-        </Label>
-      </CardContent>
-      <CardFooter className="justify-end gap-2">
-        <Button variant="outline">Cancel</Button>
-        <Button>Send invite</Button>
-      </CardFooter>
-    </Card>
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="lb-ov-email">Email</Label>
+        <Input id="lb-ov-email" type="email" placeholder="alex@example.com" />
+      </div>
+      <Label>
+        <Checkbox defaultChecked />
+        Send me updates
+      </Label>
+    </div>
   );
 }
 ```
@@ -166,23 +110,14 @@ soon as the reader types.
 Demo `examples/catalog/src/demos/label/default.tsx`:
 
 ```tsx
-import { Button, Input, Label } from "@robomous/ui-core";
+import { Input, Label } from "@robomous/ui-core";
 
 /** `htmlFor` matches the control's `id`: clicking the label focuses the input, and a screen reader announces the name. */
 export default function Default() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="lb-robot">Robot ID</Label>
-        <div className="flex gap-2">
-          <Input id="lb-robot" placeholder="rb-12" autoComplete="off" className="font-mono" />
-          <Button variant="outline">Pair robot</Button>
-        </div>
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="lb-site">Site</Label>
-        <Input id="lb-site" placeholder="Guadalajara DC-1" />
-      </div>
+    <div className="flex w-full max-w-sm flex-col gap-2">
+      <Label htmlFor="lb-name">Full name</Label>
+      <Input id="lb-name" placeholder="Alex Morgan" autoComplete="off" />
     </div>
   );
 }
@@ -200,46 +135,38 @@ Demo `examples/catalog/src/demos/label/required.tsx`:
 ```tsx
 import { Input, Label } from "@robomous/ui-core";
 
-/** The label is a flex row with a gap, so a marker or a hint is one more child. Mark the exception: `*` when most fields are optional, muted text when most are required. */
+/** The label is a flex row with a gap, so a marker or a hint is one more child. Mark the exception. */
 export default function Required() {
   return (
-    <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
-      <div className="flex flex-col gap-4 rounded-lg border p-4">
+    <div className="grid w-full max-w-xl gap-6 sm:grid-cols-2">
+      <div className="flex flex-col gap-4">
         <p className="font-medium text-muted-foreground">Mostly optional: mark required</p>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="lb-req-model">
-            Model name
+          <Label htmlFor="lb-req-name">
+            Name
             <span aria-hidden className="text-destructive">
               *
             </span>
           </Label>
-          <Input id="lb-req-model" placeholder="detector-v3.2" required className="font-mono" />
+          <Input id="lb-req-name" placeholder="Alex Morgan" required />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="lb-req-note">Release note</Label>
-          <Input id="lb-req-note" placeholder="Retrained on Q3 shelves" />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="lb-req-owner">Owner</Label>
-          <Input id="lb-req-owner" placeholder="Daniel Okafor" />
+          <Label htmlFor="lb-req-note">Note</Label>
+          <Input id="lb-req-note" placeholder="Add a note" />
         </div>
       </div>
-      <div className="flex flex-col gap-4 rounded-lg border p-4">
+      <div className="flex flex-col gap-4">
         <p className="font-medium text-muted-foreground">Mostly required: mark optional</p>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="lb-req-site">Site</Label>
-          <Input id="lb-req-site" placeholder="Monterrey DC-2" required />
+          <Label htmlFor="lb-req-email">Email</Label>
+          <Input id="lb-req-email" type="email" placeholder="alex@example.com" required />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="lb-req-shift">Shift lead</Label>
-          <Input id="lb-req-shift" placeholder="María López" required />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="lb-req-contact">
-            On-call phone
+          <Label htmlFor="lb-req-phone">
+            Phone
             <span className="font-normal text-muted-foreground">Optional</span>
           </Label>
-          <Input id="lb-req-contact" type="tel" placeholder="+52 81 5550 0142" />
+          <Input id="lb-req-phone" type="tel" placeholder="+1 555 0142" />
         </div>
       </div>
     </div>
@@ -257,34 +184,25 @@ text.
 Demo `examples/catalog/src/demos/label/wrapping.tsx`:
 
 ```tsx
-import { Card, CardContent, Checkbox, Input, Label, Separator } from "@robomous/ui-core";
+import { Checkbox, Input, Label } from "@robomous/ui-core";
 
 /** A label can also wrap its control: no `id` or `htmlFor` to keep in step, and the whole block is the click target. */
 export default function Wrapping() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardContent className="flex flex-col gap-4">
-        <Label className="flex-col items-start gap-2">
-          Capture rate (fps)
-          <Input type="number" defaultValue={30} min={1} max={120} className="tabular-nums" />
-        </Label>
-        <Separator />
-        <div className="flex flex-col gap-3">
-          <Label>
-            <Checkbox defaultChecked />
-            Alert when a robot goes offline
-          </Label>
-          <Label>
-            <Checkbox defaultChecked />
-            Alert when a training run fails
-          </Label>
-          <Label>
-            <Checkbox />
-            Weekly fleet summary by email
-          </Label>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <Label className="flex-col items-start gap-2">
+        Quantity
+        <Input type="number" defaultValue={1} min={1} max={10} className="tabular-nums" />
+      </Label>
+      <Label>
+        <Checkbox defaultChecked />
+        Option 1
+      </Label>
+      <Label>
+        <Checkbox />
+        Option 2
+      </Label>
+    </div>
   );
 }
 ```
@@ -305,12 +223,12 @@ export default function DisabledPeer() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <div className="flex flex-col-reverse gap-2">
-        <Input id="lb-hostname" defaultValue="rb-12.mty-dc2" className="peer font-mono" />
-        <Label htmlFor="lb-hostname">Hostname</Label>
+        <Input id="lb-peer-enabled" defaultValue="Alex Morgan" className="peer" />
+        <Label htmlFor="lb-peer-enabled">Enabled</Label>
       </div>
       <div className="flex flex-col-reverse gap-2">
-        <Input id="lb-firmware" defaultValue="v2.14.1" disabled className="peer font-mono" />
-        <Label htmlFor="lb-firmware">Firmware version</Label>
+        <Input id="lb-peer-disabled" defaultValue="Alex Morgan" disabled className="peer" />
+        <Label htmlFor="lb-peer-disabled">Disabled</Label>
       </div>
     </div>
   );
@@ -333,12 +251,12 @@ export default function DisabledGroup() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <div className="group flex flex-col gap-2">
-        <Label htmlFor="lb-name">Display name</Label>
-        <Input id="lb-name" defaultValue="Atlas" />
+        <Label htmlFor="lb-enabled">Enabled</Label>
+        <Input id="lb-enabled" defaultValue="Alex Morgan" />
       </div>
       <div className="group flex flex-col gap-2" data-disabled="true">
-        <Label htmlFor="lb-serial">Serial number</Label>
-        <Input id="lb-serial" defaultValue="RB-07-2209-4417" disabled className="font-mono" />
+        <Label htmlFor="lb-disabled">Disabled</Label>
+        <Input id="lb-disabled" defaultValue="Alex Morgan" disabled />
       </div>
     </div>
   );

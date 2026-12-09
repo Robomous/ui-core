@@ -28,15 +28,15 @@ import WithIcons from "@/demos/select/with-icons";
 ```tsx
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@robomous/ui-core";
 
-export function ModelVersion() {
+export function FruitPicker() {
   return (
-    <Select defaultValue="v3.2">
-      <SelectTrigger aria-label="Model version">
+    <Select defaultValue="apple">
+      <SelectTrigger aria-label="Fruit">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="v3.2">detector-v3.2 (production)</SelectItem>
-        <SelectItem value="v3.1">detector-v3.1 (previous)</SelectItem>
+        <SelectItem value="apple">Apple</SelectItem>
+        <SelectItem value="banana">Banana</SelectItem>
       </SelectContent>
     </Select>
   );
@@ -67,8 +67,8 @@ Select
 
 ### Controlled
 
-Use `value` and `onValueChange` when something else follows the choice. Here the hint under the
-field updates with the format. Mark an option you cannot offer yet with `disabled` on its
+Use `value` and `onValueChange` when something else follows the choice. Here the line under the
+field echoes it. Mark an option you cannot offer yet with `disabled` on its
 `SelectItem`; it stays visible but cannot be chosen.
 
 <Preview demo="select/controlled">
@@ -87,7 +87,7 @@ between them. Reach for groups once a list passes about seven items and has a na
 ### With icons
 
 An icon placed inside a `SelectItem` is part of its text, so the closed trigger repeats it. Use
-icons when the options differ in kind, such as sensors or file types, and skip them when they
+icons when the options differ in kind, such as channels or file types, and skip them when they
 would be the same on every row.
 
 <Preview demo="select/with-icons">

@@ -1,61 +1,41 @@
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Checkbox,
-  Field,
-  FieldGroup,
-  FieldLabel,
-} from "@robomous/ui-core";
+import { Button, Checkbox, Field, FieldGroup, FieldLabel } from "@robomous/ui-core";
 import { useState } from "react";
 
-const CLASSES = ["pallet", "forklift", "person", "box", "damaged-box"];
+const OPTIONS = ["Option 1", "Option 2", "Option 3"];
 
 /** Inside a `<form>` each checked box posts its `name` and `value`, as a native checkbox does. */
 export default function InForm() {
   const [submitted, setSubmitted] = useState<string[] | null>(null);
 
   return (
-    <Card className="w-full max-w-sm">
-      <form
-        className="contents"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSubmitted(new FormData(event.currentTarget).getAll("classes") as string[]);
-        }}
-      >
-        <CardHeader>
-          <CardTitle>Classes to detect</CardTitle>
-          <CardDescription>detector-v3.2 only reports the ones you tick.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup className="grid grid-cols-2 gap-3">
-            {CLASSES.map((name) => (
-              <Field key={name} orientation="horizontal">
-                <Checkbox
-                  id={`class-${name}`}
-                  name="classes"
-                  value={name}
-                  defaultChecked={name === "pallet" || name === "forklift"}
-                />
-                <FieldLabel htmlFor={`class-${name}`}>{name}</FieldLabel>
-              </Field>
-            ))}
-          </FieldGroup>
-        </CardContent>
-        <CardFooter className="gap-3">
-          <Button type="submit">Save classes</Button>
-          {submitted && (
-            <span className="min-w-0 truncate font-mono text-muted-foreground">
-              classes = [{submitted.join(", ")}]
-            </span>
-          )}
-        </CardFooter>
-      </form>
-    </Card>
+    <form
+      className="flex w-full max-w-sm flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmitted(new FormData(event.currentTarget).getAll("options") as string[]);
+      }}
+    >
+      <FieldGroup className="gap-3">
+        {OPTIONS.map((name, index) => (
+          <Field key={name} orientation="horizontal">
+            <Checkbox
+              id={`option-${index}`}
+              name="options"
+              value={name}
+              defaultChecked={index === 0}
+            />
+            <FieldLabel htmlFor={`option-${index}`}>{name}</FieldLabel>
+          </Field>
+        ))}
+      </FieldGroup>
+      <div className="flex items-center gap-3">
+        <Button type="submit">Submit</Button>
+        {submitted && (
+          <span className="min-w-0 truncate font-mono text-muted-foreground">
+            options = [{submitted.join(", ")}]
+          </span>
+        )}
+      </div>
+    </form>
   );
 }

@@ -150,13 +150,6 @@ Demo `examples/catalog/src/demos/field/overview.tsx`:
 
 ```tsx
 import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
   Field,
   FieldContent,
   FieldDescription,
@@ -166,63 +159,28 @@ import {
   Switch,
 } from "@robomous/ui-core";
 
-/** A settings form: stacked fields with a description, and a horizontal field where the control sits at the end. */
+/** Stacked fields with a description, and a horizontal field where the control sits at the end. */
 export default function Overview() {
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="flex items-center gap-3">
-        <img
-          src="/assets/frames/aisle-2.svg"
-          alt=""
-          width={40}
-          height={40}
-          className="size-10 shrink-0 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+    <FieldGroup className="w-full max-w-md">
+      <Field>
+        <FieldLabel htmlFor="f-ov-name">Full name</FieldLabel>
+        <Input
+          id="f-ov-name"
+          placeholder="Alex Morgan"
+          autoComplete="off"
+          aria-describedby="f-ov-name-hint"
         />
-        <div className="flex flex-col gap-0.5">
-          <CardTitle>New endpoint</CardTitle>
-          <CardDescription>Serve detector-v3.2 behind an HTTPS URL.</CardDescription>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="f-ov-name">Endpoint name</FieldLabel>
-            <Input
-              id="f-ov-name"
-              placeholder="detector-prod"
-              autoComplete="off"
-              aria-describedby="f-ov-name-hint"
-            />
-            <FieldDescription id="f-ov-name-hint">
-              Appears in the inference URL and can't be changed later.
-            </FieldDescription>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="f-ov-replicas">Minimum replicas</FieldLabel>
-            <Input
-              id="f-ov-replicas"
-              type="number"
-              min={1}
-              defaultValue={2}
-              className="tabular-nums"
-            />
-          </Field>
-          <Field orientation="horizontal">
-            <FieldContent>
-              <FieldLabel htmlFor="f-ov-autoscale">Autoscaling</FieldLabel>
-              <FieldDescription id="f-ov-autoscale-hint">
-                Add replicas when requests queue up.
-              </FieldDescription>
-            </FieldContent>
-            <Switch id="f-ov-autoscale" defaultChecked aria-describedby="f-ov-autoscale-hint" />
-          </Field>
-        </FieldGroup>
-      </CardContent>
-      <CardFooter className="justify-end gap-2">
-        <Button variant="outline">Cancel</Button>
-        <Button>Create endpoint</Button>
-      </CardFooter>
-    </Card>
+        <FieldDescription id="f-ov-name-hint">As it appears on your account.</FieldDescription>
+      </Field>
+      <Field orientation="horizontal">
+        <FieldContent>
+          <FieldLabel htmlFor="f-ov-updates">Email updates</FieldLabel>
+          <FieldDescription id="f-ov-updates-hint">Send me product news.</FieldDescription>
+        </FieldContent>
+        <Switch id="f-ov-updates" defaultChecked aria-describedby="f-ov-updates-hint" />
+      </Field>
+    </FieldGroup>
   );
 }
 ```
@@ -284,38 +242,21 @@ Put the rule here, before the reader meets it as an error.
 Demo `examples/catalog/src/demos/field/default.tsx`:
 
 ```tsx
-import { Field, FieldDescription, FieldGroup, FieldLabel, Input } from "@robomous/ui-core";
+import { Field, FieldDescription, FieldLabel, Input } from "@robomous/ui-core";
 
 /** Label, control and description: the call site writes `htmlFor`, `id` and `aria-describedby` itself. */
 export default function Default() {
   return (
-    <FieldGroup className="w-full max-w-sm">
-      <Field>
-        <FieldLabel htmlFor="f-endpoint">Endpoint name</FieldLabel>
-        <Input
-          id="f-endpoint"
-          placeholder="detector-prod"
-          autoComplete="off"
-          aria-describedby="f-endpoint-hint"
-        />
-        <FieldDescription id="f-endpoint-hint">
-          Appears in the inference URL and can't be changed later.
-        </FieldDescription>
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="f-region">Region</FieldLabel>
-        <Input
-          id="f-region"
-          defaultValue="us-east-2"
-          autoComplete="off"
-          className="font-mono"
-          aria-describedby="f-region-hint"
-        />
-        <FieldDescription id="f-region-hint">
-          Pick the region closest to your cameras.
-        </FieldDescription>
-      </Field>
-    </FieldGroup>
+    <Field className="w-full max-w-sm">
+      <FieldLabel htmlFor="f-username">Username</FieldLabel>
+      <Input
+        id="f-username"
+        placeholder="alex-morgan"
+        autoComplete="off"
+        aria-describedby="f-username-hint"
+      />
+      <FieldDescription id="f-username-hint">Letters, numbers and hyphens.</FieldDescription>
+    </Field>
   );
 }
 ```
@@ -332,25 +273,23 @@ Demo `examples/catalog/src/demos/field/invalid.tsx`:
 ```tsx
 import { Field, FieldError, FieldGroup, FieldLabel, Input } from "@robomous/ui-core";
 
-/** `data-invalid` on Field, `aria-invalid` on the control, and a FieldError (`role="alert"`) tied back with `aria-describedby`: three attributes, none of them automatic. Only the invalid field changes. */
+/** `data-invalid` on Field, `aria-invalid` on the control, and a FieldError (`role="alert"`) tied back with `aria-describedby`. Only the invalid field changes. */
 export default function Invalid() {
   return (
     <FieldGroup className="w-full max-w-sm">
       <Field>
-        <FieldLabel htmlFor="f-member">Teammate name</FieldLabel>
-        <Input id="f-member" defaultValue="Lucas Moreau" />
+        <FieldLabel htmlFor="f-name">Name</FieldLabel>
+        <Input id="f-name" defaultValue="Alex Morgan" />
       </Field>
       <Field data-invalid>
-        <FieldLabel htmlFor="f-email">Teammate email</FieldLabel>
+        <FieldLabel htmlFor="f-email">Email</FieldLabel>
         <Input
           id="f-email"
-          defaultValue="lucas.moreau@robomous"
+          defaultValue="alex@example"
           aria-invalid
           aria-describedby="f-email-error"
         />
-        <FieldError id="f-email-error">
-          Enter a full address, like lucas.moreau@robomous.ai.
-        </FieldError>
+        <FieldError id="f-email-error">Enter a full address, like alex@example.com.</FieldError>
       </Field>
     </FieldGroup>
   );
@@ -367,11 +306,11 @@ Demo `examples/catalog/src/demos/field/errors.tsx`:
 
 ```tsx
 import { useState } from "react";
-import { Button, Field, FieldError, FieldGroup, FieldLabel, Input } from "@robomous/ui-core";
+import { Field, FieldError, FieldGroup, FieldLabel, Input } from "@robomous/ui-core";
 
-/** Pass `errors` (anything shaped like `{ message }`, as form libraries produce) and FieldError drops duplicates, then renders one message as text and several as a list. */
+/** Pass `errors` (anything shaped like `{ message }`) and FieldError drops duplicates, then renders one message as text and several as a list. */
 export default function Errors() {
-  const [password, setPassword] = useState("atlas");
+  const [password, setPassword] = useState("short");
 
   const errors = [
     password.length < 12 ? { message: "Use at least 12 characters." } : undefined,
@@ -382,7 +321,7 @@ export default function Errors() {
   return (
     <FieldGroup className="w-full max-w-sm">
       <Field data-invalid={invalid}>
-        <FieldLabel htmlFor="f-password">New password</FieldLabel>
+        <FieldLabel htmlFor="f-password">Password</FieldLabel>
         <Input
           id="f-password"
           type="text"
@@ -393,9 +332,6 @@ export default function Errors() {
         />
         <FieldError id="f-password-errors" errors={errors} />
       </Field>
-      <Button disabled={invalid} className="self-end">
-        Update password
-      </Button>
     </FieldGroup>
   );
 }
@@ -411,8 +347,6 @@ Demo `examples/catalog/src/demos/field/horizontal.tsx`:
 
 ```tsx
 import {
-  Card,
-  CardContent,
   Checkbox,
   Field,
   FieldContent,
@@ -423,43 +357,29 @@ import {
   Switch,
 } from "@robomous/ui-core";
 
-/** `orientation="horizontal"` lines the label up beside the control; wrap label and description in `FieldContent` and the control stays aligned with the first line. */
+/** `orientation="horizontal"` lines the label up beside the control; `FieldContent` keeps a description aligned with the first line. */
 export default function Horizontal() {
   return (
-    <Card className="w-full max-w-md">
-      <CardContent>
-        <FieldGroup>
-          <Field orientation="horizontal">
-            <FieldLabel htmlFor="f-speed">Max speed (m/s)</FieldLabel>
-            <Input
-              id="f-speed"
-              type="number"
-              defaultValue={1.2}
-              step={0.1}
-              className="max-w-20 tabular-nums"
-            />
-          </Field>
-          <Field orientation="horizontal">
-            <Checkbox id="f-stop" defaultChecked aria-describedby="f-stop-hint" />
-            <FieldContent>
-              <FieldLabel htmlFor="f-stop">Stop on obstacle</FieldLabel>
-              <FieldDescription id="f-stop-hint">
-                The robot halts when the lidar sees something within 0.5 m.
-              </FieldDescription>
-            </FieldContent>
-          </Field>
-          <Field orientation="horizontal">
-            <FieldContent>
-              <FieldLabel htmlFor="f-lights">Headlights</FieldLabel>
-              <FieldDescription id="f-lights-hint">
-                Switch on automatically in dark aisles.
-              </FieldDescription>
-            </FieldContent>
-            <Switch id="f-lights" aria-describedby="f-lights-hint" />
-          </Field>
-        </FieldGroup>
-      </CardContent>
-    </Card>
+    <FieldGroup className="w-full max-w-md">
+      <Field orientation="horizontal">
+        <FieldLabel htmlFor="f-quantity">Quantity</FieldLabel>
+        <Input id="f-quantity" type="number" defaultValue={2} className="max-w-20 tabular-nums" />
+      </Field>
+      <Field orientation="horizontal">
+        <Checkbox id="f-terms" defaultChecked aria-describedby="f-terms-hint" />
+        <FieldContent>
+          <FieldLabel htmlFor="f-terms">Accept the terms</FieldLabel>
+          <FieldDescription id="f-terms-hint">You can change this later.</FieldDescription>
+        </FieldContent>
+      </Field>
+      <Field orientation="horizontal">
+        <FieldContent>
+          <FieldLabel htmlFor="f-notify">Notifications</FieldLabel>
+          <FieldDescription id="f-notify-hint">Get an email for each update.</FieldDescription>
+        </FieldContent>
+        <Switch id="f-notify" aria-describedby="f-notify-hint" />
+      </Field>
+    </FieldGroup>
   );
 }
 ```
@@ -469,38 +389,34 @@ export default function Horizontal() {
 `orientation="responsive"` stacks the label above the control while its `FieldGroup` is narrow,
 then sets it beside the control once the group is wide enough. It is a container query against the
 group's width, not the viewport's, so the same form works in a sidebar, a dialog and a full page.
-The dashed boxes mark the two groups; the field inside each is identical.
+The field inside each group below is identical.
 
 Demo `examples/catalog/src/demos/field/responsive.tsx`:
 
 ```tsx
 import { Field, FieldGroup, FieldLabel, Input } from "@robomous/ui-core";
 
-/** `orientation="responsive"` stacks while its FieldGroup is narrow and goes side by side once the group itself is wide enough: a container query, so it answers to the group's width, not the viewport's. */
+/** `orientation="responsive"` stacks while its FieldGroup is narrow and goes side by side once the group itself is wide enough. */
 export default function Responsive() {
   return (
     <div className="flex w-full max-w-lg flex-col gap-6">
       <div className="flex flex-col gap-2">
         <p className="text-muted-foreground">Narrow group, 14rem: stacked</p>
-        <div className="w-fit rounded-lg border border-dashed p-3">
-          <FieldGroup className="w-56">
-            <Field orientation="responsive">
-              <FieldLabel htmlFor="f-narrow">Site code</FieldLabel>
-              <Input id="f-narrow" placeholder="mty-dc2" className="font-mono" />
-            </Field>
-          </FieldGroup>
-        </div>
+        <FieldGroup className="w-56">
+          <Field orientation="responsive">
+            <FieldLabel htmlFor="f-narrow">Name</FieldLabel>
+            <Input id="f-narrow" placeholder="Alex Morgan" />
+          </Field>
+        </FieldGroup>
       </div>
       <div className="flex flex-col gap-2">
         <p className="text-muted-foreground">Wide group: side by side</p>
-        <div className="rounded-lg border border-dashed p-3">
-          <FieldGroup>
-            <Field orientation="responsive">
-              <FieldLabel htmlFor="f-wide">Site code</FieldLabel>
-              <Input id="f-wide" placeholder="mty-dc2" className="font-mono" />
-            </Field>
-          </FieldGroup>
-        </div>
+        <FieldGroup>
+          <Field orientation="responsive">
+            <FieldLabel htmlFor="f-wide">Name</FieldLabel>
+            <Input id="f-wide" placeholder="Alex Morgan" />
+          </Field>
+        </FieldGroup>
       </div>
     </div>
   );
@@ -517,10 +433,7 @@ Demo `examples/catalog/src/demos/field/field-set.tsx`:
 
 ```tsx
 import {
-  Card,
-  CardContent,
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
   FieldLegend,
@@ -529,45 +442,27 @@ import {
   Input,
 } from "@robomous/ui-core";
 
-/** `FieldSet` and `FieldLegend` are a real `<fieldset>` and `<legend>`; `FieldGroup` spaces what is inside, and `FieldSeparator` splits it into parts. */
+/** `FieldSet` and `FieldLegend` are a real `<fieldset>` and `<legend>`; `FieldGroup` spaces what is inside, and `FieldSeparator` splits it. */
 export default function FieldSetComposition() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardContent>
-        <FieldSet>
-          <FieldLegend>Site retention</FieldLegend>
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="fs-site">Site</FieldLabel>
-              <Input id="fs-site" defaultValue="Monterrey DC-2" />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="fs-days">Keep footage for (days)</FieldLabel>
-              <Input
-                id="fs-days"
-                type="number"
-                defaultValue={30}
-                className="tabular-nums"
-                aria-describedby="fs-days-hint"
-              />
-              <FieldDescription id="fs-days-hint">
-                Older footage is deleted from all streams at this site.
-              </FieldDescription>
-            </Field>
-            <FieldSeparator>Exports</FieldSeparator>
-            <Field>
-              <FieldLabel htmlFor="fs-bucket">Archive bucket</FieldLabel>
-              <Input
-                id="fs-bucket"
-                placeholder="s3://robomous-mty/archive"
-                autoComplete="off"
-                className="font-mono"
-              />
-            </Field>
-          </FieldGroup>
-        </FieldSet>
-      </CardContent>
-    </Card>
+    <FieldSet className="w-full max-w-sm">
+      <FieldLegend>Profile</FieldLegend>
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="fs-first">First name</FieldLabel>
+          <Input id="fs-first" defaultValue="Alex" />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="fs-last">Last name</FieldLabel>
+          <Input id="fs-last" defaultValue="Morgan" />
+        </Field>
+        <FieldSeparator>Contact</FieldSeparator>
+        <Field>
+          <FieldLabel htmlFor="fs-email">Email</FieldLabel>
+          <Input id="fs-email" type="email" placeholder="alex@example.com" />
+        </Field>
+      </FieldGroup>
+    </FieldSet>
   );
 }
 ```

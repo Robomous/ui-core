@@ -39,8 +39,8 @@ export function QuickActions() {
       <CommandInput placeholder="Search a command" aria-label="Search a command" />
       <CommandList>
         <CommandEmpty>Nothing matches.</CommandEmpty>
-        <CommandGroup heading="Datasets">
-          <CommandItem value="new dataset">New dataset</CommandItem>
+        <CommandGroup heading="File">
+          <CommandItem value="new file">New file</CommandItem>
         </CommandGroup>
       </CommandList>
     </Command>
@@ -50,7 +50,7 @@ export function QuickActions() {
 
 <Callout title="The value is what gets matched">
   `CommandItem`'s `value` drives the filter, not the text you render. Give it the words a reader
-  might type, and add `keywords` for synonyms, such as a robot's site, that should match without
+  might type, and add `keywords` for synonyms, such as a category name, that should match without
   being part of the value.
 </Callout>
 

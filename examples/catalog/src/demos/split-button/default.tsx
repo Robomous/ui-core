@@ -1,33 +1,29 @@
 import { DropdownMenuGroup, DropdownMenuItem, SplitButton } from "@robomous/ui-core";
 
-const variants = ["default", "secondary", "outline"] as const;
+const variants = [
+  { variant: "default", label: "Default" },
+  { variant: "secondary", label: "Secondary" },
+  { variant: "outline", label: "Outline" },
+] as const;
 const sizes = ["sm", "default", "lg"] as const;
 
-/** `default`, `secondary` and `outline` at the three sizes; the chevron button always matches its sibling's height. */
+/** `default`, `secondary` and `outline` at the three sizes; the chevron always matches its sibling's height. */
 export default function Default() {
   return (
-    <div className="grid w-fit grid-cols-[5rem_repeat(3,auto)] items-center gap-x-6 gap-y-4">
-      <span />
+    <div className="flex flex-col gap-4">
       {sizes.map((size) => (
-        <span key={size} className="text-muted-foreground">
-          {size}
-        </span>
-      ))}
-      {variants.map((variant) => (
-        <div key={variant} className="contents">
-          <span className="text-muted-foreground">{variant}</span>
-          {sizes.map((size) => (
+        <div key={size} className="flex flex-wrap items-center gap-4">
+          {variants.map(({ variant, label }) => (
             <SplitButton
-              key={size}
+              key={variant}
               variant={variant}
               size={size}
-              label="Deploy"
-              menuLabel="More deploy options"
+              label={label}
+              menuLabel={`More ${label.toLowerCase()} options, ${size}`}
             >
               <DropdownMenuGroup>
-                <DropdownMenuItem>Deploy</DropdownMenuItem>
-                <DropdownMenuItem>Deploy to Staging</DropdownMenuItem>
-                <DropdownMenuItem>Deploy as Canary</DropdownMenuItem>
+                <DropdownMenuItem>{label}</DropdownMenuItem>
+                <DropdownMenuItem>{label} as draft</DropdownMenuItem>
               </DropdownMenuGroup>
             </SplitButton>
           ))}

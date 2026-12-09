@@ -1,33 +1,32 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@robomous/ui-core";
 
-const LONG =
-  "run-0419, epoch 42, finetuned on Monterrey DC-2 night frames with glare augmentation, mAP 0.71";
+const LONG = "A long option label that does not fit on one line inside a narrow trigger";
 
-/** `multiline` lets a long value wrap instead of clamping to one line and overflowing the box. */
+/** `multiline` lets a long value wrap instead of clamping to one line. */
 export default function Multiline() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6">
+    <div className="flex w-full max-w-xs flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <span className="text-muted-foreground">Default: clamped to one line</span>
-        <Select defaultValue="e42">
-          <SelectTrigger className="w-full" aria-label="Checkpoint, clamped">
+        <span className="text-muted-foreground">Default</span>
+        <Select defaultValue="long">
+          <SelectTrigger className="w-full" aria-label="Clamped">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="e42">{LONG}</SelectItem>
-            <SelectItem value="e30">run-0412, epoch 30, base weights, mAP 0.64</SelectItem>
+            <SelectItem value="long">{LONG}</SelectItem>
+            <SelectItem value="short">Short option</SelectItem>
           </SelectContent>
         </Select>
       </div>
       <div className="flex flex-col gap-2">
         <code className="text-muted-foreground">multiline</code>
-        <Select defaultValue="e42">
-          <SelectTrigger multiline className="w-full" aria-label="Checkpoint, multiline">
+        <Select defaultValue="long">
+          <SelectTrigger multiline className="w-full" aria-label="Multiline">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="e42">{LONG}</SelectItem>
-            <SelectItem value="e30">run-0412, epoch 30, base weights, mAP 0.64</SelectItem>
+            <SelectItem value="long">{LONG}</SelectItem>
+            <SelectItem value="short">Short option</SelectItem>
           </SelectContent>
         </Select>
       </div>

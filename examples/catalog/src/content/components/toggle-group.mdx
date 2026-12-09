@@ -29,7 +29,7 @@ import { LayoutGridIcon, ListIcon } from "@robomous/ui-core/icons";
 
 export function LayoutSwitch() {
   return (
-    <ToggleGroup type="single" defaultValue="grid" aria-label="Dataset layout">
+    <ToggleGroup type="single" defaultValue="grid" aria-label="Layout">
       <ToggleGroupItem value="grid" aria-label="Grid">
         <LayoutGridIcon />
       </ToggleGroupItem>
@@ -61,7 +61,8 @@ ToggleGroup
 
 `type="single"` allows at most one pressed item and takes a string `value`. Reach for it when the
 options are views of the same thing, such as a grid, a list or a table, and for a toolbar where
-the whole group is one icon-only control.
+the whole group is one icon-only control. Pressing the active item turns it off; the
+overview above ignores that empty value so one option always stays chosen.
 
 <Preview demo="toggle-group/single">
   <Single client:load />
@@ -69,8 +70,8 @@ the whole group is one icon-only control.
 
 ### Multiple selection
 
-`type="multiple"` takes an array in `value`, so any number of items can stay on. It suits layers
-you can show together, such as boxes, masks and labels over a frame. Text next to each icon makes
+`type="multiple"` takes an array in `value`, so any number of items can stay on. It suits options
+that combine, such as bold, italic and underline. Text next to each icon makes
 the set readable without hovering.
 
 <Preview demo="toggle-group/multiple">
@@ -100,7 +101,7 @@ with mismatched segments. The sizes match `Toggle`: `sm`, `default` and `lg`.
 
 `orientation="vertical"` stacks the items, stretches them to one width and turns the arrow keys
 to the column's axis: up and down move between items. Use it for a tool rail along the edge of a
-canvas or a map. Give the group a width to set the rail's thickness.
+canvas. Give the group a width to set the rail's thickness.
 
 <Preview demo="toggle-group/vertical">
   <Vertical client:load />

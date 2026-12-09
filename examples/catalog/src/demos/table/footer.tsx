@@ -14,35 +14,35 @@ export default function Footer() {
   return (
     <div className="w-full max-w-md">
       <Table>
-        <TableCaption>Usage for November, billed to the Monterrey workspace.</TableCaption>
+        <TableCaption>Items in the current order.</TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead>Resource</TableHead>
-            <TableHead className="text-right">Usage</TableHead>
-            <TableHead className="text-right">Cost</TableHead>
+            <TableHead>Item</TableHead>
+            <TableHead className="text-right">Qty</TableHead>
+            <TableHead className="text-right">Price</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow>
-            <TableCell>GPU hours</TableCell>
-            <TableCell className="text-right tabular-nums">412 h</TableCell>
-            <TableCell className="text-right tabular-nums">$1,236.00</TableCell>
+            <TableCell>Item 1</TableCell>
+            <TableCell className="text-right tabular-nums">2</TableCell>
+            <TableCell className="text-right tabular-nums">$20.00</TableCell>
           </TableRow>
           <TableRow>
-            <TableCell>Storage</TableCell>
-            <TableCell className="text-right tabular-nums">1.8 TB</TableCell>
-            <TableCell className="text-right tabular-nums">$41.40</TableCell>
+            <TableCell>Item 2</TableCell>
+            <TableCell className="text-right tabular-nums">1</TableCell>
+            <TableCell className="text-right tabular-nums">$15.50</TableCell>
           </TableRow>
           <TableRow>
-            <TableCell>Inference requests</TableCell>
-            <TableCell className="text-right tabular-nums">2.4M</TableCell>
-            <TableCell className="text-right tabular-nums">$96.00</TableCell>
+            <TableCell>Item 3</TableCell>
+            <TableCell className="text-right tabular-nums">4</TableCell>
+            <TableCell className="text-right tabular-nums">$32.00</TableCell>
           </TableRow>
         </TableBody>
         <TableFooter>
           <TableRow>
             <TableCell colSpan={2}>Total</TableCell>
-            <TableCell className="text-right tabular-nums">$1,373.40</TableCell>
+            <TableCell className="text-right tabular-nums">$67.50</TableCell>
           </TableRow>
         </TableFooter>
       </Table>

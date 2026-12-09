@@ -27,18 +27,18 @@ import Overview from "@/demos/radio-group/overview";
 import { Label, RadioGroup, RadioGroupItem } from "@robomous/ui-core";
 import { useState } from "react";
 
-export function ExportFormat() {
-  const [format, setFormat] = useState("coco");
+export function PlanPicker() {
+  const [plan, setPlan] = useState("basic");
 
   return (
-    <RadioGroup value={format} onValueChange={setFormat} aria-label="Export format">
+    <RadioGroup value={plan} onValueChange={setPlan} aria-label="Plan">
       <div className="flex items-center gap-2">
-        <RadioGroupItem value="coco" id="format-coco" />
-        <Label htmlFor="format-coco">COCO</Label>
+        <RadioGroupItem value="basic" id="plan-basic" />
+        <Label htmlFor="plan-basic">Basic</Label>
       </div>
       <div className="flex items-center gap-2">
-        <RadioGroupItem value="yolo" id="format-yolo" />
-        <Label htmlFor="format-yolo">YOLO</Label>
+        <RadioGroupItem value="pro" id="plan-pro" />
+        <Label htmlFor="plan-pro">Pro</Label>
       </div>
     </RadioGroup>
   );
@@ -74,7 +74,7 @@ whole question, and `aria-describedby` ties each description to its item.
 
 A `FieldLabel` wrapped around a whole `Field` turns the option into a card: it takes a border,
 a hover state, a focus ring and a tint when it is checked. Use it for a few big, weighty choices,
-like where the model runs, not for a long list. A `Badge` in the title can mark the default.
+like a plan, not for a long list.
 
 <Preview demo="radio-group/cards">
   <Cards client:load />
@@ -83,8 +83,8 @@ like where the model runs, not for a long list. A `Badge` in the title can mark 
 ### In a row
 
 The group is a `grid`; add `flex` and a gap through `className` to lay a short list of options out
-in a row. Good for a few values on one scale, like a frame rate or a resolution. Keep the value
-controlled when the page reacts to it, as the storage estimate does here.
+in a row. Good for a few values on one scale, like a size. Keep the value
+controlled when the page reacts to it, as the selection line does here.
 
 <Preview demo="radio-group/inline">
   <Inline client:load />
@@ -92,10 +92,10 @@ controlled when the page reacts to it, as the storage estimate does here.
 
 ### Disabled option
 
-A single disabled option inside an otherwise enabled group, here a target the plan doesn't include.
+A single disabled option inside an otherwise enabled group, here one that is unavailable.
 Its `Label` dims with it, because the item carries `peer` for exactly that pairing. Say why it is
-unavailable in the label. `disabled` on the `RadioGroup` itself locks every option, as on the
-right.
+unavailable in the label. `disabled` on the `RadioGroup` itself locks every option, as in the
+second group.
 
 <Preview demo="radio-group/disabled">
   <Disabled client:load />
@@ -104,7 +104,7 @@ right.
 ### Invalid
 
 `aria-invalid` on an item rings it in the destructive colour without hiding which option is
-selected. Here the selected role is the one the form rejects, and the `FieldError` underneath says
+selected. Here the selected option is the one the form rejects, and the `FieldError` underneath says
 why; the group points at it with `aria-describedby`.
 
 <Preview demo="radio-group/invalid">

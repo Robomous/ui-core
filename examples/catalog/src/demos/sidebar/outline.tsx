@@ -10,7 +10,7 @@ import {
   SidebarProvider,
   SidebarSeparator,
 } from "@robomous/ui-core";
-import { CloudIcon, DatabaseIcon, HardDriveIcon } from "@robomous/ui-core/icons";
+import { FolderIcon } from "@robomous/ui-core/icons";
 
 /** `variant="outline"` rings a menu button with `--sidebar-border` instead of filling it on hover, for an item that reads as a control. */
 export default function Outline() {
@@ -24,20 +24,14 @@ export default function Outline() {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton variant="outline">
-                    <DatabaseIcon />
-                    <span className="font-mono">s3://vision-exports</span>
+                    <FolderIcon />
+                    <span>Option 1</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton variant="outline" isActive>
-                    <CloudIcon />
-                    <span className="font-mono">gcs://fleet-logs</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton variant="outline">
-                    <HardDriveIcon />
-                    <span className="font-mono">nas://lab-archive</span>
+                    <FolderIcon />
+                    <span>Option 2</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -50,14 +44,14 @@ export default function Outline() {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton>
-                    <DatabaseIcon />
-                    <span className="font-mono">s3://vision-exports</span>
+                    <FolderIcon />
+                    <span>Option 1</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton isActive>
-                    <CloudIcon />
-                    <span className="font-mono">gcs://fleet-logs</span>
+                    <FolderIcon />
+                    <span>Option 2</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>

@@ -1,10 +1,10 @@
-import { Alert, AlertTitle, AlertDescription } from "@robomous/ui-core";
+import { Alert, AlertDescription, AlertTitle } from "@robomous/ui-core";
 import {
-  TriangleAlertIcon,
-  CircleAlertIcon,
-  InfoIcon,
-  CircleCheckIcon,
   CalendarClockIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  InfoIcon,
+  TriangleAlertIcon,
 } from "@robomous/ui-core/icons";
 
 /** A neutral default, then four status roles: each colours its icon and nothing else. */
@@ -13,34 +13,28 @@ export default function Variants() {
     <div className="flex w-full max-w-md flex-col gap-4">
       <Alert>
         <CalendarClockIcon />
-        <AlertTitle>Maintenance window on Saturday</AlertTitle>
-        <AlertDescription>
-          Robots at Monterrey DC-2 return to dock at 02:00 for firmware 4.2.1.
-        </AlertDescription>
+        <AlertTitle>Default</AlertTitle>
+        <AlertDescription>A neutral notice with a muted icon.</AlertDescription>
       </Alert>
       <Alert variant="info">
         <InfoIcon />
-        <AlertTitle>detector-v3.2 is serving traffic</AlertTitle>
-        <AlertDescription>The previous version stays available for rollback.</AlertDescription>
+        <AlertTitle>Info</AlertTitle>
+        <AlertDescription>Something worth knowing.</AlertDescription>
       </Alert>
       <Alert variant="success">
         <CircleCheckIcon />
-        <AlertTitle>Export finished</AlertTitle>
-        <AlertDescription>4,812 annotations are ready as COCO JSON.</AlertDescription>
+        <AlertTitle>Success</AlertTitle>
+        <AlertDescription>Something finished as expected.</AlertDescription>
       </Alert>
       <Alert variant="warning">
         <TriangleAlertIcon />
-        <AlertTitle>Battery low on rb-07 "Atlas"</AlertTitle>
-        <AlertDescription>
-          14% left. The robot will dock after its current mission.
-        </AlertDescription>
+        <AlertTitle>Warning</AlertTitle>
+        <AlertDescription>Something needs attention soon.</AlertDescription>
       </Alert>
       <Alert variant="destructive">
         <CircleAlertIcon />
-        <AlertTitle>Ingest paused</AlertTitle>
-        <AlertDescription>
-          The S3 bucket rejected our credentials. Rotate the access key to resume.
-        </AlertDescription>
+        <AlertTitle>Destructive</AlertTitle>
+        <AlertDescription>Something failed and needs action.</AlertDescription>
       </Alert>
     </div>
   );

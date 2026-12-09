@@ -1,15 +1,14 @@
 import { Alert, AlertDescription, AlertTitle } from "@robomous/ui-core";
 import { CircleAlertIcon } from "@robomous/ui-core/icons";
 
-/** A failed rollout at the top of a deployment page: what happened, why, and where to look. */
+/** An icon, a title that states the condition and a description with the next step. */
 export default function Overview() {
   return (
     <Alert variant="destructive" className="w-full max-w-lg">
       <CircleAlertIcon />
-      <AlertTitle>Rollout to Monterrey DC-2 stopped</AlertTitle>
+      <AlertTitle>Sync failed</AlertTitle>
       <AlertDescription>
-        detector-v3.2 failed its health check on 3 of 8 robots, so traffic stays on v3.1.{" "}
-        <a href="#rollout-log">Read the rollout log</a>
+        Your changes were not saved. Check your connection and try again.
       </AlertDescription>
     </Alert>
   );

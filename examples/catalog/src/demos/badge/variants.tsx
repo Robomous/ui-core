@@ -1,28 +1,22 @@
 import { Badge } from "@robomous/ui-core";
 
-/** All ten variants in two groups: plain hierarchy, then the status roles that carry a meaning. */
+/** All ten variants: the plain hierarchy, then the status roles that carry a meaning. */
 export default function Variants() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <span className="text-muted-foreground">Hierarchy</span>
-        <div className="flex flex-wrap gap-2">
-          <Badge>default</Badge>
-          <Badge variant="secondary">secondary</Badge>
-          <Badge variant="outline">outline</Badge>
-          <Badge variant="quiet">quiet</Badge>
-          <Badge variant="ghost">ghost</Badge>
-          <Badge variant="link">link</Badge>
-        </div>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge>Default</Badge>
+        <Badge variant="secondary">Secondary</Badge>
+        <Badge variant="outline">Outline</Badge>
+        <Badge variant="quiet">Quiet</Badge>
+        <Badge variant="ghost">Ghost</Badge>
+        <Badge variant="link">Link</Badge>
       </div>
-      <div className="flex flex-col gap-3">
-        <span className="text-muted-foreground">Status</span>
-        <div className="flex flex-wrap gap-2">
-          <Badge variant="success">success</Badge>
-          <Badge variant="info">info</Badge>
-          <Badge variant="warning">warning</Badge>
-          <Badge variant="destructive">destructive</Badge>
-        </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="success">Success</Badge>
+        <Badge variant="info">Info</Badge>
+        <Badge variant="warning">Warning</Badge>
+        <Badge variant="destructive">Destructive</Badge>
       </div>
     </div>
   );

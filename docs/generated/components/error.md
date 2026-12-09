@@ -57,33 +57,12 @@ No part takes a controlled/uncontrolled prop pair.
 Demo `examples/catalog/src/demos/error/overview.tsx`:
 
 ```tsx
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ErrorMessage,
-} from "@robomous/ui-core";
-import { RefreshCwIcon } from "@robomous/ui-core/icons";
+import { ErrorMessage } from "@robomous/ui-core";
 
-/** A panel that couldn't load: say what failed, in place, and give the way to try again. */
+/** Say what failed, in place, and what to do about it. */
 export default function Overview() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Fleet telemetry</CardTitle>
-        <CardDescription>Monterrey DC-2 · 8 robots</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col items-start gap-3">
-        <ErrorMessage>Couldn't load telemetry. The fleet gateway didn't respond.</ErrorMessage>
-        <Button variant="outline" size="sm">
-          <RefreshCwIcon data-icon="inline-start" />
-          Try again
-        </Button>
-      </CardContent>
-    </Card>
+    <ErrorMessage>Couldn't save your changes. Check your connection and try again.</ErrorMessage>
   );
 }
 ```
@@ -123,30 +102,15 @@ helps on a page where several things can fail and the reader has to tell them ap
 Demo `examples/catalog/src/demos/error/custom-label.tsx`:
 
 ```tsx
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ErrorMessage,
-} from "@robomous/ui-core";
+import { ErrorMessage } from "@robomous/ui-core";
 
 /** `label` adds a visible lead-in, for a page with more than one error on it. */
 export default function CustomLabel() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Integrations</CardTitle>
-        <CardDescription>Two destinations need attention.</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <ErrorMessage label="Webhook">
-          The endpoint answered 502 on the last three deliveries.
-        </ErrorMessage>
-        <ErrorMessage label="Storage">The export bucket is read-only.</ErrorMessage>
-      </CardContent>
-    </Card>
+    <div className="flex flex-col gap-3">
+      <ErrorMessage label="Email">This address is already in use.</ErrorMessage>
+      <ErrorMessage label="Password">Use at least 8 characters.</ErrorMessage>
+    </div>
   );
 }
 ```
@@ -164,15 +128,10 @@ import { ErrorMessage } from "@robomous/ui-core";
 /** Three sizes, to sit beside the text around it: a table cell, a field, a panel. */
 export default function Sizes() {
   return (
-    <div className="grid w-full max-w-md grid-cols-[4rem_1fr] items-start gap-x-4 gap-y-5">
-      <span className="text-muted-foreground">sm</span>
-      <ErrorMessage size="sm">Camera offline.</ErrorMessage>
-      <span className="text-muted-foreground">default</span>
-      <ErrorMessage>Camera cam-02 is offline.</ErrorMessage>
-      <span className="text-muted-foreground">lg</span>
-      <ErrorMessage size="lg">
-        Camera cam-02 (Aisle 14) has been offline for 12 minutes.
-      </ErrorMessage>
+    <div className="flex flex-col gap-4">
+      <ErrorMessage size="sm">Small error message.</ErrorMessage>
+      <ErrorMessage>Default error message.</ErrorMessage>
+      <ErrorMessage size="lg">Large error message.</ErrorMessage>
     </div>
   );
 }
@@ -187,24 +146,18 @@ reader keeps their place.
 Demo `examples/catalog/src/demos/error/with-error-property.tsx`:
 
 ```tsx
-import { Badge, ErrorMessage } from "@robomous/ui-core";
+import { ErrorMessage } from "@robomous/ui-core";
 
 /** `error` takes a message with a follow-up link: what happened, then the way out. */
 export default function WithErrorProperty() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg border p-4">
-      <div className="flex items-center justify-between gap-3">
-        <span className="font-mono font-medium">rb-12 “Kestrel”</span>
-        <Badge variant="destructive">sync failed</Badge>
-      </div>
-      <ErrorMessage
-        error={{
-          message: "Couldn't sync firmware 4.2.1 to rb-12.",
-          action: "View rollout log",
-          link: "https://status.robomous.ai",
-        }}
-      />
-    </div>
+    <ErrorMessage
+      error={{
+        message: "Couldn't connect to the server.",
+        action: "View status",
+        link: "https://example.com/status",
+      }}
+    />
   );
 }
 ```
@@ -219,12 +172,11 @@ Demo `examples/catalog/src/demos/error/from-thrown.tsx`:
 
 ```tsx
 import { Button, ErrorMessage } from "@robomous/ui-core";
-import { DownloadIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-async function exportBatch() {
+async function save() {
   await new Promise((resolve) => setTimeout(resolve, 600));
-  throw new Error("Couldn't export batch 0412. The bucket rejected the upload.");
+  throw new Error("Couldn't save your changes. The server rejected the request.");
 }
 
 /** `error` accepts a thrown `Error` as is, so a catch block can hand it straight over. */
@@ -232,30 +184,17 @@ export default function FromThrown() {
   const [error, setError] = useState<Error | null>(null);
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg border p-4">
-      <div className="flex items-center gap-3">
-        <img
-          src="/assets/frames/conveyor-2.svg"
-          alt=""
-          loading="lazy"
-          className="size-10 shrink-0 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-        />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="font-mono font-medium">batch-0412</span>
-          <span className="text-muted-foreground tabular-nums">940 frames · 38 MB</span>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setError(null);
-            exportBatch().catch(setError);
-          }}
-        >
-          <DownloadIcon data-icon="inline-start" />
-          Export
-        </Button>
-      </div>
+    <div className="flex w-full max-w-sm flex-col items-start gap-3">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          setError(null);
+          save().catch(setError);
+        }}
+      >
+        Save changes
+      </Button>
       {error ? <ErrorMessage error={error} /> : null}
     </div>
   );
@@ -276,17 +215,9 @@ import { ErrorMessage, Field, FieldLabel, Input } from "@robomous/ui-core";
 export default function InAField() {
   return (
     <Field className="w-full max-w-sm">
-      <FieldLabel htmlFor="bucket">Export bucket</FieldLabel>
-      <Input
-        id="bucket"
-        defaultValue="s3://vision-exports-old"
-        aria-invalid
-        aria-describedby="bucket-error"
-        className="font-mono"
-      />
-      <ErrorMessage id="bucket-error">
-        Couldn't write to this bucket. Check its policy.
-      </ErrorMessage>
+      <FieldLabel htmlFor="email">Email</FieldLabel>
+      <Input id="email" defaultValue="alex.morgan" aria-invalid aria-describedby="email-error" />
+      <ErrorMessage id="email-error">Enter a valid email address.</ErrorMessage>
     </Field>
   );
 }
@@ -300,54 +231,22 @@ whole list with a banner. The failure stays attached to what failed.
 Demo `examples/catalog/src/demos/error/in-a-row.tsx`:
 
 ```tsx
-import { Badge, ErrorMessage } from "@robomous/ui-core";
+import { ErrorMessage } from "@robomous/ui-core";
 
-const cameras = [
-  {
-    id: "cam-b07",
-    place: "Dock A",
-    frame: "/assets/frames/dock.svg",
-    state: "streaming",
-    error: null,
-  },
-  {
-    id: "cam-a12",
-    place: "Aisle 14",
-    frame: "/assets/frames/aisle.svg",
-    state: "offline",
-    error: "No heartbeat for 12 min. Check the PoE switch on rack 14B.",
-  },
-  {
-    id: "cam-c03",
-    place: "Sorting line",
-    frame: "/assets/frames/conveyor.svg",
-    state: "streaming",
-    error: null,
-  },
+const rows = [
+  { name: "Option 1", error: null },
+  { name: "Option 2", error: "Couldn't update this item. Try again." },
+  { name: "Option 3", error: null },
 ] as const;
 
 /** Next to the row that failed, the small size keeps the message in step with the line around it. */
 export default function InARow() {
   return (
-    <ul className="flex w-full max-w-md flex-col divide-y rounded-lg border">
-      {cameras.map(({ id, place, frame, state, error }) => (
-        <li key={id} className="flex items-start gap-3 px-3 py-2.5">
-          <img
-            src={frame}
-            alt=""
-            loading="lazy"
-            className={`aspect-[7/5] w-14 shrink-0 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 ${error ? "opacity-50 grayscale" : ""}`}
-          />
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex flex-col">
-                <span className="font-mono">{id}</span>
-                <span className="text-muted-foreground">{place}</span>
-              </div>
-              <Badge variant={error ? "destructive" : "success"}>{state}</Badge>
-            </div>
-            {error ? <ErrorMessage size="sm">{error}</ErrorMessage> : null}
-          </div>
+    <ul className="flex w-full max-w-sm flex-col gap-3">
+      {rows.map(({ name, error }) => (
+        <li key={name} className="flex flex-col gap-1">
+          <span className="font-medium">{name}</span>
+          {error ? <ErrorMessage size="sm">{error}</ErrorMessage> : null}
         </li>
       ))}
     </ul>

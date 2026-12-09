@@ -1,7 +1,4 @@
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -23,42 +20,41 @@ import {
   SidebarSeparator,
 } from "@robomous/ui-core";
 import {
-  BotIcon,
-  ChevronsUpDownIcon,
+  FolderIcon,
+  InboxIcon,
   MoreHorizontalIcon,
   PlusIcon,
-  RouteIcon,
-  WrenchIcon,
+  SettingsIcon,
 } from "@robomous/ui-core/icons";
 
-/** Header input, a group with an action, an active item with a badge, a hover action with a sub-menu, and the signed-in person in the footer. */
+/** Header input, a group with an action, an active item with a badge, a hover action with a sub-menu, and a footer. */
 export default function Anatomy() {
   return (
     <SidebarProvider persist={false} keyboardShortcut={false} className="min-h-0 w-auto">
       <Sidebar collapsible="none" className="h-[26rem] w-64 rounded-lg ring-1 ring-sidebar-border">
         <SidebarHeader>
-          <SidebarInput placeholder="Search robots, e.g. rb-07" aria-label="Search robots" />
+          <SidebarInput placeholder="Search" aria-label="Search" />
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Fleet</SidebarGroupLabel>
-            <SidebarGroupAction title="Add robot">
+            <SidebarGroupLabel>Menu</SidebarGroupLabel>
+            <SidebarGroupAction title="Add item">
               <PlusIcon />
-              <span className="sr-only">Add robot</span>
+              <span className="sr-only">Add item</span>
             </SidebarGroupAction>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton isActive>
-                    <RouteIcon />
-                    <span>Missions</span>
+                    <InboxIcon />
+                    <span>Inbox</span>
                   </SidebarMenuButton>
                   <SidebarMenuBadge>12</SidebarMenuBadge>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton>
-                    <BotIcon />
-                    <span>Robots</span>
+                    <FolderIcon />
+                    <span>Projects</span>
                   </SidebarMenuButton>
                   <SidebarMenuAction showOnHover title="More">
                     <MoreHorizontalIcon />
@@ -66,20 +62,14 @@ export default function Anatomy() {
                   </SidebarMenuAction>
                   <SidebarMenuSub>
                     <SidebarMenuSubItem>
-                      <SidebarMenuSubButton href="#on-mission" isActive>
-                        On mission · 9
+                      <SidebarMenuSubButton href="#active" isActive>
+                        Active
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>
                     <SidebarMenuSubItem>
-                      <SidebarMenuSubButton href="#charging">Charging · 3</SidebarMenuSubButton>
+                      <SidebarMenuSubButton href="#archived">Archived</SidebarMenuSubButton>
                     </SidebarMenuSubItem>
                   </SidebarMenuSub>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton>
-                    <WrenchIcon />
-                    <span>Maintenance</span>
-                  </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
@@ -89,16 +79,9 @@ export default function Anatomy() {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton size="lg">
-                <Avatar>
-                  <AvatarImage src="/assets/people/sofia-brennan.svg" alt="" />
-                  <AvatarFallback>SB</AvatarFallback>
-                </Avatar>
-                <div className="grid flex-1 text-left leading-tight">
-                  <span className="truncate font-medium">Sofia Brennan</span>
-                  <span className="truncate text-sidebar-foreground/70">Ops lead · Monterrey</span>
-                </div>
-                <ChevronsUpDownIcon className="ml-auto" />
+              <SidebarMenuButton>
+                <SettingsIcon />
+                <span>Settings</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

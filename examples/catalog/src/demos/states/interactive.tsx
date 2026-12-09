@@ -14,23 +14,23 @@ export default function Interactive() {
     <div className="grid w-full max-w-xl grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-[7rem_1fr] sm:items-center">
       <span className="font-mono text-[0.625rem] text-muted-foreground">live</span>
       <div className="flex flex-wrap items-center gap-3">
-        <Button>Start ingest</Button>
+        <Button>Save</Button>
         <Button variant="outline">Cancel</Button>
-        <Input className="w-32" placeholder="Camera name" aria-label="Camera name" />
-        <Checkbox aria-label="Auto-retry" defaultChecked />
-        <Switch aria-label="Obstacle stop" />
+        <Input className="w-32" placeholder="Name" aria-label="Name" />
+        <Checkbox aria-label="Remember me" defaultChecked />
+        <Switch aria-label="Notifications" />
       </div>
       <span className="mt-3 font-mono text-[0.625rem] text-muted-foreground sm:mt-0">
         focus-visible
       </span>
       <div inert className="flex flex-wrap items-center gap-3">
-        <Button className={ring}>Start ingest</Button>
+        <Button className={ring}>Save</Button>
         <Button variant="outline" className={ring}>
           Cancel
         </Button>
-        <Input className={`w-32 ${ring}`} placeholder="Camera name" aria-label="Camera name" />
-        <Checkbox className={checkboxRing} aria-label="Auto-retry" defaultChecked />
-        <Switch className={switchRing} aria-label="Obstacle stop" />
+        <Input className={`w-32 ${ring}`} placeholder="Name" aria-label="Name" />
+        <Checkbox className={checkboxRing} aria-label="Remember me" defaultChecked />
+        <Switch className={switchRing} aria-label="Notifications" />
       </div>
     </div>
   );

@@ -107,11 +107,6 @@ Demo `examples/catalog/src/demos/empty/overview.tsx`:
 ```tsx
 import {
   Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -119,33 +114,23 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@robomous/ui-core";
-import { RocketIcon } from "@robomous/ui-core/icons";
+import { InboxIcon } from "@robomous/ui-core/icons";
 
-/** A first-run section: say what belongs here, why it is empty, and the single next step. */
+/** Say what belongs here, why it is empty, and the single next step. */
 export default function Overview() {
   return (
-    <Card className="w-full max-w-lg">
-      <CardHeader>
-        <CardTitle>Deployments</CardTitle>
-        <CardDescription>Where your models are serving traffic.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Empty className="border py-12">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <RocketIcon />
-            </EmptyMedia>
-            <EmptyTitle>Nothing deployed yet</EmptyTitle>
-            <EmptyDescription>
-              Deploy a model to a fleet and its traffic and health will show up here.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button>Deploy detector-v3.2</Button>
-          </EmptyContent>
-        </Empty>
-      </CardContent>
-    </Card>
+    <Empty className="w-full max-w-md border">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <InboxIcon />
+        </EmptyMedia>
+        <EmptyTitle>No projects yet</EmptyTitle>
+        <EmptyDescription>Create a project and it will show up here.</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button>Create project</Button>
+      </EmptyContent>
+    </Empty>
   );
 }
 ```
@@ -219,7 +204,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@robomous/ui-core";
-import { PlusIcon, TimerIcon } from "@robomous/ui-core/icons";
+import { InboxIcon, PlusIcon } from "@robomous/ui-core/icons";
 
 /** `EmptyMedia` `variant="icon"` sets the icon in a muted square; `EmptyContent` holds the one action that resolves the panel. */
 export default function Icon() {
@@ -227,17 +212,15 @@ export default function Icon() {
     <Empty className="w-full max-w-md border border-dashed">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <TimerIcon />
+          <InboxIcon />
         </EmptyMedia>
-        <EmptyTitle>No training runs yet</EmptyTitle>
-        <EmptyDescription>
-          Start a run to fine-tune detector-v3.2 on your latest batch.
-        </EmptyDescription>
+        <EmptyTitle>No items yet</EmptyTitle>
+        <EmptyDescription>Add your first item to get started.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button>
           <PlusIcon data-icon="inline-start" />
-          Start a run
+          Add item
         </Button>
       </EmptyContent>
     </Empty>
@@ -254,7 +237,7 @@ Demo `examples/catalog/src/demos/empty/default-media.tsx`:
 
 ```tsx
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@robomous/ui-core";
-import { CameraIcon } from "@robomous/ui-core/icons";
+import { InboxIcon } from "@robomous/ui-core/icons";
 
 /** `variant="default"` leaves the icon unstyled, for a larger mark that carries the panel on its own instead of sitting in a chip. */
 export default function DefaultMedia() {
@@ -262,10 +245,10 @@ export default function DefaultMedia() {
     <Empty className="w-full max-w-md border border-dashed">
       <EmptyHeader>
         <EmptyMedia>
-          <CameraIcon className="size-10 text-muted-foreground" />
+          <InboxIcon className="size-10 text-muted-foreground" />
         </EmptyMedia>
-        <EmptyTitle>No camera feeds at Monterrey DC-2</EmptyTitle>
-        <EmptyDescription>Connect a camera to start streaming into this site.</EmptyDescription>
+        <EmptyTitle>No messages</EmptyTitle>
+        <EmptyDescription>New messages will appear here.</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );
@@ -289,7 +272,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@robomous/ui-core";
-import { DatabaseIcon, UploadIcon } from "@robomous/ui-core/icons";
+import { FolderIcon, UploadIcon } from "@robomous/ui-core/icons";
 
 /** Two ways in: the primary action first, a quieter alternative beside it. */
 export default function Actions() {
@@ -297,19 +280,17 @@ export default function Actions() {
     <Empty className="w-full max-w-md border border-dashed">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <DatabaseIcon />
+          <FolderIcon />
         </EmptyMedia>
-        <EmptyTitle>No datasets yet</EmptyTitle>
-        <EmptyDescription>
-          Upload frames from this machine, or connect a bucket to import them in place.
-        </EmptyDescription>
+        <EmptyTitle>No files yet</EmptyTitle>
+        <EmptyDescription>Upload a file, or import one from another source.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent className="flex-row justify-center">
         <Button>
           <UploadIcon data-icon="inline-start" />
-          Upload frames
+          Upload
         </Button>
-        <Button variant="outline">Connect a bucket</Button>
+        <Button variant="outline">Import</Button>
       </EmptyContent>
     </Empty>
   );
@@ -325,15 +306,7 @@ Demo `examples/catalog/src/demos/empty/no-results.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -344,88 +317,49 @@ import {
 import { SearchIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-const events = [
-  {
-    id: "1",
-    who: "Daniel Okafor",
-    initials: "DO",
-    photo: "/assets/people/daniel-okafor.svg",
-    text: "exported batch 0412 as COCO JSON",
-    time: "2m ago",
-  },
-  {
-    id: "2",
-    who: "Sofia Brennan",
-    initials: "SB",
-    photo: "/assets/people/sofia-brennan.svg",
-    text: "approved 212 annotations in batch 0411",
-    time: "3h ago",
-  },
-  {
-    id: "3",
-    who: "Hannah Kim",
-    initials: "HK",
-    photo: "/assets/people/hannah-kim.svg",
-    text: "rotated key rk_live_4f2a",
-    time: "Oct 28",
-  },
-];
+const items = ["Option 1", "Option 2", "Option 3"];
 
 /** A filtered list with no matches: explain why it is empty, and let the reader undo the cause. */
 export default function NoResults() {
   const [filtered, setFiltered] = useState(true);
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="flex items-center justify-between gap-3">
-        <CardTitle>Activity</CardTitle>
-        <div className="flex items-center gap-1.5">
-          {filtered ? (
-            <>
-              <Badge variant="secondary">Member: Mei Tanaka</Badge>
-              <Badge variant="outline">Last 7 days</Badge>
-            </>
-          ) : (
-            <Button variant="ghost" size="xs" onClick={() => setFiltered(true)}>
-              Apply filters
+    <div className="flex w-full max-w-md flex-col gap-3">
+      {filtered ? (
+        <Empty className="border py-10">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <SearchIcon />
+            </EmptyMedia>
+            <EmptyTitle>No results found</EmptyTitle>
+            <EmptyDescription>Try a different search, or clear the filters.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button variant="outline" size="sm" onClick={() => setFiltered(false)}>
+              Clear filters
             </Button>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent>
-        {filtered ? (
-          <Empty className="border py-10">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <SearchIcon />
-              </EmptyMedia>
-              <EmptyTitle>No events match these filters</EmptyTitle>
-              <EmptyDescription>Try a different member, or widen the date range.</EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <Button variant="outline" size="sm" onClick={() => setFiltered(false)}>
-                Clear filters
-              </Button>
-            </EmptyContent>
-          </Empty>
-        ) : (
-          <ul className="flex flex-col divide-y text-sm">
-            {events.map(({ id, who, initials, photo, text, time }) => (
-              <li key={id} className="flex items-center gap-3 py-2.5">
-                <Avatar size="sm">
-                  <AvatarImage src={photo} alt={who} />
-                  <AvatarFallback>{initials}</AvatarFallback>
-                </Avatar>
-                <span className="min-w-0 flex-1 truncate">
-                  <span className="font-medium">{who}</span> {text}
-                </span>
-                <span className="text-muted-foreground">{time}</span>
+          </EmptyContent>
+        </Empty>
+      ) : (
+        <>
+          <ul className="flex flex-col divide-y rounded-lg border text-sm">
+            {items.map((item) => (
+              <li key={item} className="px-3 py-2.5">
+                {item}
               </li>
             ))}
           </ul>
-        )}
-      </CardContent>
-    </Card>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-start"
+            onClick={() => setFiltered(true)}
+          >
+            Apply filters
+          </Button>
+        </>
+      )}
+    </div>
   );
 }
 ```
@@ -444,18 +378,15 @@ import { BellIcon } from "@robomous/ui-core/icons";
 /** In a small surface, trim the padding with `className` and the panel shrinks to fit. */
 export default function Compact() {
   return (
-    <div className="w-full max-w-xs rounded-lg border">
-      <div className="border-b px-3 py-2 text-sm font-medium">Notifications</div>
-      <Empty className="px-4 py-8">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <BellIcon />
-          </EmptyMedia>
-          <EmptyTitle className="text-sm">You're all caught up</EmptyTitle>
-          <EmptyDescription>Run and fleet alerts will land here.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    </div>
+    <Empty className="w-full max-w-xs border px-4 py-8">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <BellIcon />
+        </EmptyMedia>
+        <EmptyTitle className="text-sm">You're all caught up</EmptyTitle>
+        <EmptyDescription>New notifications will land here.</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   );
 }
 ```

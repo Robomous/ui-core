@@ -1,70 +1,49 @@
-import { Badge, FilterParamsBar, useFilterParams, type FilterDefinition } from "@robomous/ui-core";
+import { FilterParamsBar, useFilterParams, type FilterDefinition } from "@robomous/ui-core";
 
-const robots = [
-  { id: "rb-04", name: "Nova", site: "mty", state: "docked", battery: 100 },
-  { id: "rb-07", name: "Atlas", site: "mty", state: "on-mission", battery: 82 },
-  { id: "rb-12", name: "Kestrel", site: "gdl", state: "on-mission", battery: 64 },
-  { id: "rb-15", name: "Vega", site: "qro", state: "charging", battery: 38 },
-  { id: "rb-19", name: "Orca", site: "ldo", state: "docked", battery: 91 },
+const ITEMS = [
+  { status: "active", priority: "high" },
+  { status: "active", priority: "medium" },
+  { status: "paused", priority: "medium" },
+  { status: "paused", priority: "low" },
+  { status: "archived", priority: "low" },
 ];
 
 const filters: FilterDefinition[] = [
   {
-    id: "site",
-    label: "Site",
+    id: "status",
+    label: "Status",
     options: [
-      { value: "mty", label: "Monterrey DC-2" },
-      { value: "gdl", label: "Guadalajara DC-1" },
-      { value: "ldo", label: "Laredo Cross-dock" },
-      { value: "qro", label: "Querétaro Hub" },
+      { value: "active", label: "Active" },
+      { value: "paused", label: "Paused" },
+      { value: "archived", label: "Archived" },
     ],
   },
   {
-    id: "state",
-    label: "State",
+    id: "priority",
+    label: "Priority",
     options: [
-      { value: "docked", label: "Docked" },
-      { value: "on-mission", label: "On mission" },
-      { value: "charging", label: "Charging" },
+      { value: "high", label: "High" },
+      { value: "medium", label: "Medium" },
+      { value: "low", label: "Low" },
     ],
   },
 ];
 
 /** `useFilterParams` keeps the bar in the URL: refresh or share the page and the filters stay. */
 export default function Url() {
-  const [values, setValues] = useFilterParams(["site", "state"]);
-  const shown = robots.filter(
-    (robot) =>
-      (!values.site || robot.site === values.site) &&
-      (!values.state || robot.state === values.state),
+  const [values, setValues] = useFilterParams(["status", "priority"]);
+  const shown = ITEMS.filter(
+    (item) =>
+      (!values.status || item.status === values.status) &&
+      (!values.priority || item.priority === values.priority),
   );
 
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-xl border">
-      <div className="flex flex-col gap-3 border-b p-4">
-        <div className="flex items-baseline justify-between">
-          <h3 className="text-sm font-medium">Fleet</h3>
-          <span className="text-muted-foreground tabular-nums">
-            {shown.length} of {robots.length} robots
-          </span>
-        </div>
-        <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />
-      </div>
-      <ul className="flex flex-col divide-y">
-        {shown.map((robot) => (
-          <li key={robot.id} className="flex items-center gap-3 px-4 py-2.5">
-            <span className="font-mono text-muted-foreground">{robot.id}</span>
-            <span className="font-medium">{robot.name}</span>
-            <span className="ml-auto text-muted-foreground tabular-nums">{robot.battery}%</span>
-            <Badge variant={robot.state === "on-mission" ? "info" : "quiet"} className="w-20">
-              {robot.state}
-            </Badge>
-          </li>
-        ))}
-        {shown.length === 0 && (
-          <li className="px-4 py-8 text-center text-muted-foreground">No robots match.</li>
-        )}
-      </ul>
+    <div className="flex w-full max-w-lg flex-col gap-3">
+      <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />
+      <p className="text-muted-foreground tabular-nums">
+        {shown.length} of {ITEMS.length} items
+      </p>
     </div>
   );
 }

@@ -26,11 +26,11 @@ import Sizes from "@/demos/switch/sizes";
 ```tsx
 import { Label, Switch } from "@robomous/ui-core";
 
-export function TelemetryToggle() {
+export function NotificationsToggle() {
   return (
     <div className="flex items-center gap-2">
-      <Switch id="telemetry" defaultChecked />
-      <Label htmlFor="telemetry">Live telemetry</Label>
+      <Switch id="notifications" defaultChecked />
+      <Label htmlFor="notifications">Notifications</Label>
     </div>
   );
 }
@@ -56,7 +56,7 @@ A switch has no text of its own. Put the label before it in a horizontal `Field`
 ### Controlled
 
 Use `checked` and `onCheckedChange` when something else on screen follows the switch, such as a
-status badge or a request. Here the badge states the result of the flip, so the reader never has to
+status line or a request. Here the text states the result of the flip, so the reader never has to
 guess what "on" means.
 
 <Preview demo="switch/controlled">
@@ -76,7 +76,7 @@ post something else.
 ### Sizes
 
 `size` takes `default` or `sm`, carried as `data-size` so the thumb scales with the track. Use `sm`
-where the row is dense, such as a table cell or a sidebar list; the demo lists the same sensors at both sizes.
+where the row is dense, such as a table cell or a sidebar list; the demo shows both sizes side by side.
 
 <Preview demo="switch/sizes">
   <Sizes client:load />

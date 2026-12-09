@@ -81,79 +81,34 @@ Demo `examples/catalog/src/demos/tooltip/overview.tsx`:
 ```tsx
 import {
   Button,
-  Separator,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@robomous/ui-core";
-import {
-  BoxIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ImageIcon,
-  MaximizeIcon,
-  ZoomInIcon,
-  ZoomOutIcon,
-} from "@robomous/ui-core/icons";
-import type { ReactNode } from "react";
+import { BoldIcon, ItalicIcon, UnderlineIcon } from "@robomous/ui-core/icons";
 
-function Tip({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
-  );
-}
+const tools = [
+  { label: "Bold", icon: BoldIcon },
+  { label: "Italic", icon: ItalicIcon },
+  { label: "Underline", icon: UnderlineIcon },
+];
 
-/** A frame viewer toolbar: every control is an icon, so each one gets a name on hover and focus. */
+/** Every control is an icon, so each one gets a name on hover and on keyboard focus. */
 export default function Overview() {
   return (
     <TooltipProvider>
-      <div className="w-full max-w-sm overflow-hidden rounded-lg border">
-        <div
-          role="toolbar"
-          aria-label="Frame viewer"
-          className="flex items-center gap-1 border-b p-1"
-        >
-          <Tip label="Previous frame">
-            <Button variant="ghost" size="icon" aria-label="Previous frame">
-              <ChevronLeftIcon />
-            </Button>
-          </Tip>
-          <Tip label="Next frame">
-            <Button variant="ghost" size="icon" aria-label="Next frame">
-              <ChevronRightIcon />
-            </Button>
-          </Tip>
-          <Separator orientation="vertical" className="mx-1 h-4" />
-          <Tip label="Zoom out">
-            <Button variant="ghost" size="icon" aria-label="Zoom out">
-              <ZoomOutIcon />
-            </Button>
-          </Tip>
-          <Tip label="Zoom in">
-            <Button variant="ghost" size="icon" aria-label="Zoom in">
-              <ZoomInIcon />
-            </Button>
-          </Tip>
-          <Tip label="Fit to frame">
-            <Button variant="ghost" size="icon" aria-label="Fit to frame">
-              <MaximizeIcon />
-            </Button>
-          </Tip>
-          <Separator orientation="vertical" className="mx-1 h-4" />
-          <Tip label="Show boxes">
-            <Button variant="ghost" size="icon" aria-label="Show boxes">
-              <BoxIcon />
-            </Button>
-          </Tip>
-        </div>
-        <div className="flex aspect-video flex-col items-center justify-center gap-1 bg-muted text-muted-foreground">
-          <ImageIcon className="size-6" />
-          <span className="font-mono">frame-000184.jpg</span>
-        </div>
+      <div className="flex items-center gap-1">
+        {tools.map(({ label, icon: Icon }) => (
+          <Tooltip key={label}>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label={label}>
+                <Icon />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+        ))}
       </div>
     </TooltipProvider>
   );
@@ -210,62 +165,35 @@ Demo `examples/catalog/src/demos/tooltip/default.tsx`:
 import {
   Button,
   ButtonGroup,
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@robomous/ui-core";
-import { BotIcon, HouseIcon, OctagonXIcon, PauseIcon } from "@robomous/ui-core/icons";
+import { PencilIcon, PlusIcon, Trash2Icon } from "@robomous/ui-core/icons";
+
+const actions = [
+  { label: "Add", icon: PlusIcon },
+  { label: "Edit", icon: PencilIcon },
+  { label: "Delete", icon: Trash2Icon },
+];
 
 /** One provider above the group; each control keeps its own `aria-label` and the tooltip repeats it. */
 export default function Default() {
   return (
     <TooltipProvider>
-      <Item variant="outline" className="w-full max-w-md">
-        <ItemMedia variant="icon">
-          <BotIcon />
-        </ItemMedia>
-        <ItemContent>
-          <ItemTitle>
-            <span className="font-mono">rb-07</span> Atlas
-          </ItemTitle>
-          <ItemDescription>Mission 0412 · 64%</ItemDescription>
-        </ItemContent>
-        <ItemActions>
-          <ButtonGroup aria-label="rb-07 controls">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="Pause mission">
-                  <PauseIcon />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Pause mission</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="Return to dock">
-                  <HouseIcon />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Return to dock</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="Emergency stop">
-                  <OctagonXIcon />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Emergency stop</TooltipContent>
-            </Tooltip>
-          </ButtonGroup>
-        </ItemActions>
-      </Item>
+      <ButtonGroup aria-label="Actions">
+        {actions.map(({ label, icon: Icon }) => (
+          <Tooltip key={label}>
+            <TooltipTrigger asChild>
+              <Button variant="outline" size="icon" aria-label={label}>
+                <Icon />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+        ))}
+      </ButtonGroup>
     </TooltipProvider>
   );
 }
@@ -274,56 +202,36 @@ export default function Default() {
 #### Placement
 
 `side` picks the edge the tooltip opens from, and the arrow and slide-in direction follow it. A
-vertical tool palette opens to the `right`, away from the canvas it controls.
+vertical tool palette opens to the `right`, away from the content it controls.
 
 Demo `examples/catalog/src/demos/tooltip/side.tsx`:
 
 ```tsx
 import {
   Button,
-  ButtonGroup,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@robomous/ui-core";
-import { BoxIcon, HandIcon, MousePointer2Icon } from "@robomous/ui-core/icons";
+
+const sides = ["top", "right", "bottom", "left"] as const;
 
 /** `side` picks which edge the content opens from; the arrow and slide-in direction follow. */
 export default function Side() {
   return (
     <TooltipProvider>
-      <div className="flex w-full max-w-sm items-start gap-3 rounded-lg border p-2">
-        <ButtonGroup orientation="vertical" aria-label="Annotation tools">
-          <Tooltip>
+      <div className="flex flex-wrap items-center gap-2">
+        {sides.map((side) => (
+          <Tooltip key={side}>
             <TooltipTrigger asChild>
-              <Button variant="outline" size="icon" aria-label="Select">
-                <MousePointer2Icon />
+              <Button variant="outline" className="capitalize">
+                {side}
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="right">Select</TooltipContent>
+            <TooltipContent side={side}>Opens on the {side}</TooltipContent>
           </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="outline" size="icon" aria-label="Bounding box">
-                <BoxIcon />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">Bounding box</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="outline" size="icon" aria-label="Pan">
-                <HandIcon />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">Pan</TooltipContent>
-          </Tooltip>
-        </ButtonGroup>
-        <div className="flex aspect-video flex-1 flex-col items-center justify-center gap-1 rounded-md bg-muted text-muted-foreground">
-          <span className="font-mono">frame-000184.jpg</span>
-          <span className="tabular-nums">6 boxes</span>
-        </div>
+        ))}
       </div>
     </TooltipProvider>
   );
@@ -347,55 +255,33 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@robomous/ui-core";
-import { CheckIcon, ImageIcon, SkipForwardIcon, XIcon } from "@robomous/ui-core/icons";
+import { RedoIcon, SaveIcon, UndoIcon } from "@robomous/ui-core/icons";
+
+const actions = [
+  { label: "Save", keys: "⌘S", icon: SaveIcon },
+  { label: "Undo", keys: "⌘Z", icon: UndoIcon },
+  { label: "Redo", keys: "⇧⌘Z", icon: RedoIcon },
+];
 
 /** A Kbd inside TooltipContent restyles itself onto the dark surface: no prop to set. */
 export default function WithKbd() {
   return (
     <TooltipProvider>
-      <div className="flex w-full max-w-xs flex-col gap-3 rounded-lg border p-2">
-        <div className="flex aspect-video flex-col items-center justify-center gap-1 rounded-md bg-muted text-muted-foreground">
-          <ImageIcon className="size-6" />
-          <span className="font-mono">frame-000731.jpg</span>
-        </div>
-        <div className="flex justify-center pb-1">
-          <ButtonGroup aria-label="Review actions">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="Approve">
-                  <CheckIcon />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                Approve
-                <Kbd>A</Kbd>
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="Reject">
-                  <XIcon />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                Reject
-                <Kbd>R</Kbd>
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="Skip">
-                  <SkipForwardIcon />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                Skip
-                <Kbd>S</Kbd>
-              </TooltipContent>
-            </Tooltip>
-          </ButtonGroup>
-        </div>
-      </div>
+      <ButtonGroup aria-label="Shortcuts">
+        {actions.map(({ label, keys, icon: Icon }) => (
+          <Tooltip key={label}>
+            <TooltipTrigger asChild>
+              <Button variant="outline" size="icon" aria-label={label}>
+                <Icon />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {label}
+              <Kbd>{keys}</Kbd>
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </ButtonGroup>
     </TooltipProvider>
   );
 }
@@ -412,48 +298,27 @@ Demo `examples/catalog/src/demos/tooltip/disabled.tsx`:
 ```tsx
 import {
   Button,
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@robomous/ui-core";
-import { CpuIcon, RocketIcon } from "@robomous/ui-core/icons";
 
 /** A disabled button receives no pointer or focus events, so a focusable wrapper carries the tooltip. */
 export default function Disabled() {
   return (
     <TooltipProvider>
-      <Item variant="outline" className="w-full max-w-md">
-        <ItemMedia variant="icon">
-          <CpuIcon />
-        </ItemMedia>
-        <ItemContent>
-          <ItemTitle className="font-mono">detector-v3.2</ItemTitle>
-          <ItemDescription className="tabular-nums">Evaluating · 62%</ItemDescription>
-        </ItemContent>
-        <ItemActions>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                tabIndex={0}
-                className="inline-flex rounded-md outline-none focus-visible:focus-ring"
-              >
-                <Button disabled size="sm">
-                  <RocketIcon data-icon="inline-start" />
-                  Deploy
-                </Button>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>Evaluation must finish before this model can deploy</TooltipContent>
-          </Tooltip>
-        </ItemActions>
-      </Item>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span
+            tabIndex={0}
+            className="inline-flex rounded-md outline-none focus-visible:focus-ring"
+          >
+            <Button disabled>Submit</Button>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>Complete the form to submit</TooltipContent>
+      </Tooltip>
     </TooltipProvider>
   );
 }
@@ -470,23 +335,20 @@ Demo `examples/catalog/src/demos/tooltip/truncated.tsx`:
 ```tsx
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@robomous/ui-core";
 
-const path = "s3://robomous-datasets/monterrey-dc2/pallet-detection/batch-0042/frames";
+const text = "A long value that does not fit on one line and is cut off with an ellipsis";
 
 /** For text that is cut off, a slower `delayDuration` keeps the full value from flashing as the pointer passes. */
 export default function Truncated() {
   return (
     <TooltipProvider delayDuration={500}>
-      <div className="flex w-full max-w-xs items-baseline gap-3 rounded-lg border px-3 py-2">
-        <span className="text-muted-foreground">Source</span>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span tabIndex={0} className="min-w-0 truncate font-mono outline-none">
-              {path}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent className="font-mono break-all">{path}</TooltipContent>
-        </Tooltip>
-      </div>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span tabIndex={0} className="block w-48 truncate outline-none focus-visible:focus-ring">
+            {text}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent className="max-w-xs">{text}</TooltipContent>
+      </Tooltip>
     </TooltipProvider>
   );
 }

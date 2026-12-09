@@ -14,6 +14,7 @@ import AsChild from "@/demos/button/as-child";
 import Disabled from "@/demos/button/disabled";
 import Icon from "@/demos/button/icon";
 import Loading from "@/demos/button/loading";
+import LoadingAction from "@/demos/button/loading-action";
 import Overview from "@/demos/button/overview";
 import Sizes from "@/demos/button/sizes";
 import Variants from "@/demos/button/variants";
@@ -94,11 +95,20 @@ which side to pad, so the optical spacing stays even on both sides of the text.
 ### Loading
 
 While a request runs, disable the button, say what is happening in the label, and put a `Spinner`
-in the icon slot. The button keeps its width close to the original, so the row around it doesn't
-jump.
+in the icon slot.
 
 <Preview demo="button/loading">
   <Loading client:load />
+</Preview>
+
+### Loading on press
+
+Drive the same state from a request: set it when the press starts the work and clear it when the
+work ends. A `min-w` on the button keeps its width close to the original, so the row around it
+doesn't jump when the label changes.
+
+<Preview demo="button/loading-action">
+  <LoadingAction client:load />
 </Preview>
 
 ### As a link

@@ -26,15 +26,15 @@ import Tree from "@/demos/collapsible/tree";
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from "@robomous/ui-core";
 import { ChevronsUpDownIcon } from "@robomous/ui-core/icons";
 
-export function Hyperparameters() {
+export function Details() {
   return (
     <Collapsible>
       <CollapsibleTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Toggle hyperparameters">
+        <Button variant="ghost" size="icon-sm" aria-label="Toggle details">
           <ChevronsUpDownIcon />
         </Button>
       </CollapsibleTrigger>
-      <CollapsibleContent>batch_size: 32</CollapsibleContent>
+      <CollapsibleContent>The content to reveal.</CollapsibleContent>
     </Collapsible>
   );
 }

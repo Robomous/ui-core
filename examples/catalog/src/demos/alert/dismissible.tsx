@@ -2,7 +2,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from "@robom
 import { InfoIcon, XIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-/** A notice the reader can put away: the close button lives in AlertAction, the state in your component. */
+/** A notice the reader can put away: the close button lives in `AlertAction`, the state in your component. */
 export default function Dismissible() {
   const [open, setOpen] = useState(true);
 
@@ -11,10 +11,8 @@ export default function Dismissible() {
       {open ? (
         <Alert variant="info">
           <InfoIcon />
-          <AlertTitle>New in v3.2: per-class thresholds</AlertTitle>
-          <AlertDescription>
-            Tune confidence for each class from the model's settings page.
-          </AlertDescription>
+          <AlertTitle>New feature</AlertTitle>
+          <AlertDescription>You can now pin items to the top of the list.</AlertDescription>
           <AlertAction>
             <Button
               variant="ghost"

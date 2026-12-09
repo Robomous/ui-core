@@ -13,6 +13,7 @@ builtOn:
 import Both from "@/demos/scroll-area/both";
 import FixedHeader from "@/demos/scroll-area/fixed-header";
 import Horizontal from "@/demos/scroll-area/horizontal";
+import NoFade from "@/demos/scroll-area/no-fade";
 import Overview from "@/demos/scroll-area/overview";
 import VerticalList from "@/demos/scroll-area/vertical-list";
 
@@ -25,12 +26,12 @@ import VerticalList from "@/demos/scroll-area/vertical-list";
 ```tsx
 import { ScrollArea } from "@robomous/ui-core";
 
-export function Checkpoints({ files }: { files: string[] }) {
+export function Items({ items }: { items: string[] }) {
   return (
-    <ScrollArea aria-label="Checkpoints" className="h-48 w-64 rounded-lg border">
+    <ScrollArea aria-label="Items" className="h-48 w-64 rounded-lg border">
       <ul className="flex flex-col gap-1 p-2">
-        {files.map((file) => (
-          <li key={file}>{file}</li>
+        {items.map((item) => (
+          <li key={item}>{item}</li>
         ))}
       </ul>
     </ScrollArea>
@@ -41,7 +42,7 @@ export function Checkpoints({ files }: { files: string[] }) {
 <Callout title="Name the region" tone="note">
   Pass `aria-label` (or `aria-labelledby`) to the `ScrollArea`. It lands on the viewport, the
   element that takes focus, and makes it a `region`, so a screen reader announces what scrolls
-  ("Checkpoints, region"). Name it for its content, not for the control ("Frames to review", not
+  ("Items, region"). Name it for its content, not for the control ("Items", not
   "Scrollable area"). Don't put the name on a wrapper: the wrapper never takes focus.
 </Callout>
 
@@ -65,10 +66,18 @@ ScrollArea
 The default case. Size the root (`h-*`, `w-*`) and let the content grow inside it; the viewport
 scrolls it and the scrollbar appears only while it is needed. The viewport fades the edge that
 still has content behind it, and only that edge: nothing fades at the top until you scroll, and
-the last row comes back to full strength at the bottom. Pass `fade="none"` for hard edges.
+the last row comes back to full strength at the bottom.
 
 <Preview demo="scroll-area/vertical-list">
   <VerticalList client:load />
+</Preview>
+
+### Without the fade
+
+Pass `fade="none"` for hard edges.
+
+<Preview demo="scroll-area/no-fade">
+  <NoFade client:load />
 </Preview>
 
 ### Horizontal
@@ -84,7 +93,7 @@ side edges fade instead of the top and bottom.
 
 ### Both directions
 
-Wide content such as a JSON payload needs both axes. Adding the horizontal `ScrollBar` is enough;
+Wide content such as a long line of code needs both axes. Adding the horizontal `ScrollBar` is enough;
 the corner where the two tracks meet is rendered for you, so they never overlap.
 
 <Preview demo="scroll-area/both">

@@ -5,27 +5,27 @@ import { Badge } from "@robomous/ui-core";
 const ROLES = [
   {
     role: "success",
-    badge: "Online",
-    dot: ["bg-success", "Docked"],
-    ink: ["text-success", "All 14 robots healthy"],
+    badge: "Success",
+    dot: ["bg-success", "Done"],
+    ink: ["text-success", "Everything is healthy"],
   },
   {
     role: "warning",
-    badge: "Low battery",
-    dot: ["bg-warning", "Recalibrating"],
-    ink: ["text-warning", "3 frames dropped"],
+    badge: "Warning",
+    dot: ["bg-warning", "Pending"],
+    ink: ["text-warning", "Something needs attention"],
   },
   {
     role: "info",
-    badge: "Queued",
+    badge: "Info",
     dot: ["bg-info", "Syncing"],
-    ink: ["text-info", "Starts at 02:00"],
+    ink: ["text-info", "Starts soon"],
   },
   {
     role: "destructive",
-    badge: "Failed",
-    dot: ["bg-destructive", "Offline"],
-    ink: ["text-destructive", "Ingest stopped"],
+    badge: "Destructive",
+    dot: ["bg-destructive", "Failed"],
+    ink: ["text-destructive", "Something went wrong"],
   },
 ] as const;
 

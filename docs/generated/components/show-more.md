@@ -77,59 +77,28 @@ None.
 Demo `examples/catalog/src/demos/show-more/overview.tsx`:
 
 ```tsx
-import {
-  Badge,
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ShowMore,
-  ShowMoreContent,
-  ShowMoreTrigger,
-} from "@robomous/ui-core";
+import { ShowMore, ShowMoreContent, ShowMoreTrigger } from "@robomous/ui-core";
 
-/** A long dataset description folded in a card: the first lines set the scene, the trigger opens the rest. */
+/** The region stops at `collapsedHeight` and fades; the trigger on its hairline reveals the rest. */
 export default function Overview() {
   return (
-    <Card className="w-full max-w-md">
-      <img
-        src="/assets/frames/aisle.svg"
-        alt="Racking aisle at Monterrey DC-2: cartons on pallets, a forklift and a worker in a yellow vest"
-        className="h-36 w-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-      />
-      <CardHeader>
-        <CardTitle>pallet-detection</CardTitle>
-        <CardDescription>18,204 frames · 41 batches · 5 classes</CardDescription>
-        <CardAction>
-          <Badge variant="success">approved</Badge>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <ShowMore>
-          <ShowMoreContent collapsedHeight="4.5rem" className="flex flex-col gap-2">
-            <p className="text-pretty">
-              Overhead and aisle-level frames from three fixed cameras across the Monterrey DC-2
-              floor, captured at 15 to 30 fps and sampled every two seconds.
-            </p>
-            <p className="text-pretty">
-              Pallets, forklifts, people, boxes and damaged boxes are labeled with tight boxes.
-              Occluded objects are labeled when at least a third of the object is visible.
-            </p>
-            <p className="text-pretty">
-              Night-shift frames make up 18% of the set. Frames with motion blur above the review
-              threshold were dropped before annotation, not after.
-            </p>
-            <p className="text-pretty">
-              Every box was reviewed by a second annotator; disagreements above 0.3 IoU were
-              resolved by Sofia Brennan's team.
-            </p>
-          </ShowMoreContent>
-          <ShowMoreTrigger />
-        </ShowMore>
-      </CardContent>
-    </Card>
+    <ShowMore className="w-full max-w-md">
+      <ShowMoreContent collapsedHeight="4.5rem" className="flex flex-col gap-2">
+        <p>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt
+          ut labore et dolore magna aliqua.
+        </p>
+        <p>
+          Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea
+          commodo consequat.
+        </p>
+        <p>
+          Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat
+          nulla pariatur.
+        </p>
+      </ShowMoreContent>
+      <ShowMoreTrigger />
+    </ShowMore>
   );
 }
 ```
@@ -174,44 +143,32 @@ complete first thought, not a sentence cut in the middle.
 Demo `examples/catalog/src/demos/show-more/default.tsx`:
 
 ```tsx
-import { Badge, ShowMore, ShowMoreContent, ShowMoreTrigger } from "@robomous/ui-core";
+import { ShowMore, ShowMoreContent, ShowMoreTrigger } from "@robomous/ui-core";
 
-/** The region stops at `collapsedHeight` and fades; the trigger on its hairline reveals the rest. */
+/** `ShowMoreContent` stops at `collapsedHeight` and fades over its last lines; the trigger reveals the rest. */
 export default function Default() {
   return (
-    <article className="flex w-full max-w-md flex-col gap-3">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <h3 className="text-sm font-medium">Firmware 4.2.1</h3>
-          <span className="text-muted-foreground">atlas fleet · released Oct 14</span>
-        </div>
-        <Badge variant="info">stable</Badge>
-      </div>
-      <ShowMore>
-        <ShowMoreContent
-          collapsedHeight="6rem"
-          className="flex flex-col gap-2 text-muted-foreground"
-        >
-          <p>
-            Docking now retries twice before raising an alert, and the approach slows to 0.3 m/s in
-            the last metre.
-          </p>
-          <p>
-            Battery estimates account for payload weight, so return-to-dock triggers earlier on
-            heavy missions.
-          </p>
-          <p>
-            Lidar dropouts under 200 ms no longer stop the robot; it holds its heading and logs the
-            gap.
-          </p>
-          <p>
-            Telemetry is batched every five seconds instead of every second, cutting uplink traffic
-            by about 70%.
-          </p>
-        </ShowMoreContent>
-        <ShowMoreTrigger />
-      </ShowMore>
-    </article>
+    <ShowMore className="w-full max-w-md">
+      <ShowMoreContent collapsedHeight="6rem" className="flex flex-col gap-2">
+        <p>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt
+          ut labore et dolore magna aliqua.
+        </p>
+        <p>
+          Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea
+          commodo consequat.
+        </p>
+        <p>
+          Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat
+          nulla pariatur.
+        </p>
+        <p>
+          Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit
+          anim id est laborum.
+        </p>
+      </ShowMoreContent>
+      <ShowMoreTrigger />
+    </ShowMore>
   );
 }
 ```
@@ -219,64 +176,29 @@ export default function Default() {
 #### Chips
 
 `collapsedHeight` is any CSS length, so it can fit a row count rather than a text length: two rows
-of chips here. Put the hidden count in `moreLabel` when you know it, because "Show 8 more classes"
+of chips here. Put the hidden count in `moreLabel` when you know it, because "Show 6 more tags"
 promises exactly what the click will do.
 
 Demo `examples/catalog/src/demos/show-more/tags.tsx`:
 
 ```tsx
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ShowMore,
-  ShowMoreContent,
-  ShowMoreTrigger,
-} from "@robomous/ui-core";
+import { Badge, ShowMore, ShowMoreContent, ShowMoreTrigger } from "@robomous/ui-core";
 
-const classes = [
-  "pallet",
-  "forklift",
-  "person",
-  "box",
-  "damaged-box",
-  "pallet jack",
-  "tote",
-  "shelf",
-  "conveyor",
-  "hand truck",
-  "safety vest",
-  "hard hat",
-  "barcode",
-  "dock door",
-  "dock plate",
-  "robot",
-];
+const tags = Array.from({ length: 16 }, (_, index) => `Tag ${index + 1}`);
 
-/** `collapsedHeight` is any CSS length: two rows of chips here, with the hidden count in the label. */
+/** `collapsedHeight` is any CSS length: two rows of chips, with the hidden count in the label. */
 export default function Tags() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Label classes</CardTitle>
-        <CardDescription>{classes.length} classes in shelf-inspection-2026</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ShowMore>
-          <ShowMoreContent collapsedHeight="3.25rem" className="flex flex-wrap gap-1.5">
-            {classes.map((name) => (
-              <Badge key={name} variant="outline">
-                {name}
-              </Badge>
-            ))}
-          </ShowMoreContent>
-          <ShowMoreTrigger moreLabel="Show 6 more classes" lessLabel="Show fewer" />
-        </ShowMore>
-      </CardContent>
-    </Card>
+    <ShowMore className="w-full max-w-sm">
+      <ShowMoreContent collapsedHeight="3.25rem" className="flex flex-wrap gap-1.5">
+        {tags.map((name) => (
+          <Badge key={name} variant="outline" className="w-16 justify-center">
+            {name}
+          </Badge>
+        ))}
+      </ShowMoreContent>
+      <ShowMoreTrigger moreLabel="Show 6 more tags" lessLabel="Show fewer" />
+    </ShowMore>
   );
 }
 ```
@@ -284,43 +206,31 @@ export default function Tags() {
 #### Code and traces
 
 Monospace output clips the same way. Name what is behind the fold in the labels, such as "Show
-full trace", so the trigger reads as an action and not a toggle.
+full output", so the trigger reads as an action and not a toggle.
 
 Demo `examples/catalog/src/demos/show-more/trace.tsx`:
 
 ```tsx
-import { Badge, ShowMore, ShowMoreContent, ShowMoreTrigger } from "@robomous/ui-core";
+import { ShowMore, ShowMoreContent, ShowMoreTrigger } from "@robomous/ui-core";
 
-const trace = `Traceback (most recent call last):
-  File "train.py", line 212, in run_epoch
-    loss = criterion(outputs, targets)
-  File "losses/iou.py", line 58, in forward
-    raise ValueError("box has non-positive area")
-ValueError: box has non-positive area
-  frame: frame-0417.jpg
-  annotation: ann_9f2c71
-  box: [412.0, 118.0, 412.0, 301.0]`;
+const output = `Error: something went wrong
+  at run (index.ts:12:5)
+  at main (index.ts:30:3)
+  at start (index.ts:41:1)
+  at Object.<anonymous> (index.ts:48:1)
+  at Module._compile (node:internal:1256:14)`;
 
 /** Monospace content clips the same way; labels can name what is hidden instead of saying "more". */
 export default function Trace() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-3 rounded-lg border p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-medium">run-0405 failed at epoch 37</span>
-          <span className="text-muted-foreground">A degenerate box in the validation set.</span>
-        </div>
-        <Badge variant="destructive">failed</Badge>
-      </div>
-      <ShowMore>
-        <ShowMoreContent collapsedHeight="4.5rem">
-          <pre className="font-mono text-[0.6875rem] leading-relaxed whitespace-pre-wrap text-muted-foreground">
-            {trace}
-          </pre>
-        </ShowMoreContent>
-        <ShowMoreTrigger moreLabel="Show full trace" lessLabel="Hide trace" />
-      </ShowMore>
-    </div>
+    <ShowMore className="w-full max-w-md">
+      <ShowMoreContent collapsedHeight="4.5rem">
+        <pre className="font-mono text-[0.6875rem] leading-relaxed whitespace-pre-wrap text-muted-foreground">
+          {output}
+        </pre>
+      </ShowMoreContent>
+      <ShowMoreTrigger moreLabel="Show full output" lessLabel="Hide output" />
+    </ShowMore>
   );
 }
 ```
@@ -334,68 +244,27 @@ hidden rows are not rendered, which is the right trade for long or costly lists.
 Demo `examples/catalog/src/demos/show-more/list.tsx`:
 
 ```tsx
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ShowMore,
-  ShowMoreTrigger,
-} from "@robomous/ui-core";
+import { ShowMore, ShowMoreTrigger } from "@robomous/ui-core";
 import { useState } from "react";
 
-const events = [
-  ["Lena Fischer", "invited jonas.weber@robomous.ai as Reviewer", "2m"],
-  ["Sofia Brennan", "exported batch 38 as COCO JSON", "18m"],
-  ["Hannah Kim", "rotated the ci-deploy key rk_live_…a41f", "1h"],
-  ["Lena Fischer", "changed retention at Monterrey DC-2 to 30 days", "3h"],
-  ["Daniel Okafor", "started run-0419 on detector-v3.2", "5h"],
-  ["Ravi Shah", "enabled SSO enforcement", "1d"],
-] as const;
-
-const portrait = (name: string) => `/assets/people/${name.toLowerCase().replace(" ", "-")}.svg`;
+const items = Array.from({ length: 6 }, (_, index) => `Item ${index + 1}`);
 
 /** Without `ShowMoreContent`, the trigger drives a list the caller slices itself. */
 export default function List() {
   const [open, setOpen] = useState(false);
-  const shown = open ? events : events.slice(0, 3);
+  const shown = open ? items : items.slice(0, 3);
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle>Team activity</CardTitle>
-        <CardDescription>Latest changes across the workspace</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ShowMore open={open} onOpenChange={setOpen}>
-          <ul className="flex flex-col divide-y">
-            {shown.map(([actor, action, when]) => (
-              <li key={actor + action} className="flex items-center gap-3 py-2.5">
-                <Avatar size="sm">
-                  <AvatarImage src={portrait(actor)} alt="" />
-                  <AvatarFallback>
-                    {actor
-                      .split(" ")
-                      .map((part) => part[0])
-                      .join("")}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="min-w-0 flex-1 truncate">
-                  <span className="font-medium">{actor}</span>{" "}
-                  <span className="text-muted-foreground">{action}</span>
-                </span>
-                <span className="text-muted-foreground tabular-nums">{when}</span>
-              </li>
-            ))}
-          </ul>
-          <ShowMoreTrigger moreLabel={`Show ${events.length - 3} more`} lessLabel="Show fewer" />
-        </ShowMore>
-      </CardContent>
-    </Card>
+    <ShowMore open={open} onOpenChange={setOpen} className="w-full max-w-md">
+      <ul className="flex flex-col divide-y">
+        {shown.map((item) => (
+          <li key={item} className="py-2.5">
+            {item}
+          </li>
+        ))}
+      </ul>
+      <ShowMoreTrigger moreLabel={`Show ${items.length - 3} more`} lessLabel="Show fewer" />
+    </ShowMore>
   );
 }
 ```

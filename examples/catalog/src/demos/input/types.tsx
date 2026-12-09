@@ -1,16 +1,16 @@
 import { Field, FieldDescription, FieldLabel, Input } from "@robomous/ui-core";
 
-/** The native `type` decides the on-screen keyboard, the built-in validation and the autofill, so pick the one that matches the data. */
+/** The native `type` decides the on-screen keyboard, the built-in validation and the autofill. */
 export default function Types() {
   return (
     <div className="grid w-full max-w-xl gap-x-6 gap-y-5 sm:grid-cols-2">
       <Field>
-        <FieldLabel htmlFor="in-ty-email">Work email</FieldLabel>
+        <FieldLabel htmlFor="in-ty-email">Email</FieldLabel>
         <Input
           id="in-ty-email"
           type="email"
           autoComplete="email"
-          placeholder="maria.lopez@robomous.ai"
+          placeholder="alex@example.com"
           aria-describedby="in-ty-email-type"
         />
         <FieldDescription id="in-ty-email-type" className="font-mono">
@@ -18,11 +18,11 @@ export default function Types() {
         </FieldDescription>
       </Field>
       <Field>
-        <FieldLabel htmlFor="in-ty-url">Webhook URL</FieldLabel>
+        <FieldLabel htmlFor="in-ty-url">Website</FieldLabel>
         <Input
           id="in-ty-url"
           type="url"
-          placeholder="https://hooks.robomous.ai/alerts"
+          placeholder="https://example.com"
           aria-describedby="in-ty-url-type"
         />
         <FieldDescription id="in-ty-url-type" className="font-mono">
@@ -30,19 +30,19 @@ export default function Types() {
         </FieldDescription>
       </Field>
       <Field>
-        <FieldLabel htmlFor="in-ty-conf">Confidence threshold</FieldLabel>
+        <FieldLabel htmlFor="in-ty-number">Quantity</FieldLabel>
         <Input
-          id="in-ty-conf"
+          id="in-ty-number"
           type="number"
           inputMode="decimal"
           min={0}
-          max={1}
-          step={0.05}
-          defaultValue={0.5}
+          max={10}
+          step={0.5}
+          defaultValue={1}
           className="tabular-nums"
-          aria-describedby="in-ty-conf-type"
+          aria-describedby="in-ty-number-type"
         />
-        <FieldDescription id="in-ty-conf-type" className="font-mono">
+        <FieldDescription id="in-ty-number-type" className="font-mono">
           type="number"
         </FieldDescription>
       </Field>
