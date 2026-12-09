@@ -261,32 +261,55 @@ The base layer applies `border-border` and `outline-ring/50` to every element â€
 `:focus-visible` rule, because one blanket declaration is how thirteen components' rings were once
 overridden at once. `tests/theme/tokens.test.ts` asserts that absence.
 
-**One focus recipe, for the whole catalog: a 2px opaque ring of `--ring`.** It is the `focus-ring`
-utility, defined once in `styles.css` as `ring-2 ring-ring!`, and a focusable part writes
-`focus-visible:focus-ring`. Where focus lands on one element and the ring is drawn on another, the
-same utility rides the variant that carries it: `group-focus-visible/checkbox:focus-ring` (Checkbox,
-Switch, RadioGroup), `has-[:focus-visible]:focus-ring` (InputGroup, Field, Attachment, ScrollArea,
-Table, CodeBlock) and `focus-within:focus-ring` (Combobox chips). Never `ring-*` by hand, never an
-alpha: `ring-ring/50` reads 1.5:1 on the light page, and WCAG 1.4.11 asks 3:1 of a focus indicator.
-`--ring` is `neutral-500` in both themes, so the ring is the same grey the border takes on focus
-(`focus-visible:border-ring`, where a control has a border). A part that must not draw it (an
-`Input` inside an `InputGroup`, whose group draws it) writes `focus-visible:ring-0`. The colour is
-`!important`, so nothing recolours the ring while it is focused: a status variant does not (a
-destructive Button focuses with the same ring as any other), and an `aria-invalid` control swaps
-its destructive ring for this one on focus, keeping the destructive border, rather than showing no
-change at all.
+**Two focus recipes, chosen by whether the part has a border to darken.** Both are utilities defined
+once in `styles.css`. Never `ring-*` by hand.
 
-Measured on the role values in `styles.css` (`tests/theme/tokens.test.ts` holds each at 3:1):
+- **A part that darkens its own border on focus** (Input, Textarea, Select, Combobox chips,
+  InputGroup, NumberStepper, Field cards, Button, Toggle, Badge) wears the **soft focus**: the border
+  takes `--ring-soft` and a 3px ring of it at 30% sits outside. It is the `focus-ring-soft` utility
+  (`ring-3 ring-ring-soft/30`) beside `focus-visible:border-ring-soft`; the two are always written
+  together, and `tokens.test.ts` fails when one appears without the other. `--ring-soft` is
+  `neutral-400` in light and `neutral-500` in dark.
+- **A part with no border to darken** (Checkbox, Switch, RadioGroup, Slider, Tabs, Accordion,
+  Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast) wears
+  the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes), the `focus-ring`
+  utility (`ring-2 ring-ring!`). It is `!important`, so nothing recolours it while it is focused.
 
-| Surface the part sits on | Light | Dark |
-| --- | --- | --- |
-| `background` | 4.73:1 | 4.18:1 |
-| `card`, `popover` | 4.73:1 | 3.79:1 |
-| `sidebar` | 4.53:1 | 3.79:1 |
-| `muted`, `secondary`, `accent` | 4.34:1 | 3.19:1 |
+Where focus lands on one element and the ring is drawn on another, the same utility rides the
+variant that carries it: `group-focus-visible/checkbox:focus-ring` (Checkbox, Switch, RadioGroup),
+`has-[:focus-visible]:focus-ring` (Attachment, ScrollArea, Table, CodeBlock),
+`has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft` (InputGroup) and
+`focus-within:focus-ring-soft` (Combobox chips). A part that must not draw it (an `Input` inside an
+`InputGroup`, whose group draws it) writes `focus-visible:ring-0`.
 
-`tests/browser/focus-ring.spec.ts` tabs to a representative set in a real browser, in both themes,
-and checks that the drawn ring is opaque, 2px and at least 3:1 against what is behind it.
+**An invalid field is red and nothing else.** It draws no ring at rest, only its destructive border
+(`/50` of it in dark). On focus the soft ring turns destructive too
+(`aria-invalid:focus-visible:ring-destructive/30`), so a red border is never framed by a grey ring.
+The label and the value keep their own colour; only `FieldError` is red. A Checkbox, Switch or Radio
+has no border to carry this, so an invalid one keeps its destructive ring at rest and the opaque
+ring on focus.
+
+**The soft focus is below 3:1 on purpose.** WCAG 1.4.11 asks 3:1 of a focus indicator, and the
+soft focus does not reach it: it follows the design reference the maintainer supplied (2026-12-06),
+a border `#a0a0a0` and a ring `#e4e4e4` measured on the image, rather than the opaque ring decided in
+[#93](https://github.com/Robomous/ui-core/issues/93). The border is the indicator and the ring only
+frames it. The exception is the maintainer's, it is recorded here so it is not rediscovered as a
+bug, and the opaque focus above stays at 3:1 for every part that has nothing else to show focus.
+Measured on the role values in `styles.css`:
+
+| Surface the part sits on | `--ring-soft` light | `--ring-soft` dark | `--ring` (opaque) light | `--ring` (opaque) dark |
+| --- | --- | --- | --- | --- |
+| `background` | 2.52:1 | 4.18:1 | 4.73:1 | 4.18:1 |
+| `card`, `popover` | 2.52:1 | 3.79:1 | 4.73:1 | 3.79:1 |
+| `sidebar` | 2.42:1 | 3.79:1 | 4.53:1 | 3.79:1 |
+| `muted`, `secondary`, `accent` | 2.31:1 | 3.19:1 | 4.34:1 | 3.19:1 |
+
+The 3px ring at 30% of `neutral-400` over white is `#e3e3e3`, 1.28:1 against the page. The opaque
+ring is held at 3:1 by `tests/theme/tokens.test.ts`; the soft border is held at 2.5:1 in light and
+3:1 in dark so it cannot fade further. `tests/browser/focus-ring.spec.ts` tabs to a representative
+set in a real browser, in both themes: the opaque targets must draw one 2px band of 3:1 or more, and
+the soft targets one 3px ring at 30% of `--ring-soft` (or `--destructive` when invalid) beside the
+matching border.
 
 ## Typography
 

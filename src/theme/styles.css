@@ -105,6 +105,10 @@
   --input: var(--color-neutral-200);
   /* neutral-500: the focus ring is an opaque 2px band of this, 4.7:1 on the page. */
   --ring: var(--color-neutral-500);
+  /* The soft focus of a part that also darkens its own border: the border takes this grey and a
+     3px ring of it at 30% sits outside. It is not an indicator by itself (2.6:1 border, 1.3:1
+     ring on the page); see DESIGN.md, Surfaces, borders and focus. */
+  --ring-soft: var(--color-neutral-400);
   /* The scrim behind a Dialog, a Sheet or a Drawer: a purpose, not a
      pigment. It dims the page enough to set the surface apart and no more —
      a near-black at 40% under a 2px blur — so the reader still sees where
@@ -161,6 +165,7 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(0.922 0 0 / 12%);
   --ring: var(--color-neutral-500);
+  --ring-soft: var(--color-neutral-500);
   --overlay: oklch(0 0 0 / 60%);
 
   --sidebar: var(--color-neutral-900);
@@ -230,6 +235,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-ring-soft: var(--ring-soft);
   --color-overlay: var(--overlay);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -277,6 +283,20 @@
  */
 @utility focus-ring {
   @apply ring-2 ring-ring!;
+}
+
+/*
+ * The soft focus, for a part that also darkens its own border on focus
+ * (`focus-visible:border-ring-soft`): a field, a Button, a Toggle, a Tab. The border
+ * carries the change and this 3px ring at 30% of `--ring-soft` frames it. It is the
+ * look of the design reference and it is deliberately below the 3:1 of WCAG 1.4.11
+ * (border about 2.6:1, ring about 1.3:1 on the page), an exception the maintainer
+ * accepted and DESIGN.md records. A part with no border to darken keeps the
+ * opaque `focus-ring` above. Unlike it, this colour is not `!important`: an
+ * `aria-invalid` part swaps it for `aria-invalid:focus-visible:ring-destructive/30`.
+ */
+@utility focus-ring-soft {
+  @apply ring-3 ring-ring-soft/30;
 }
 
 /*
