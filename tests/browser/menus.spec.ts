@@ -27,7 +27,7 @@ const layerIsListening = (page: Page) =>
 
 test("DropdownMenu: keyboard opens it, arrows move, Escape returns focus", async ({ page }) => {
   await openDemo(page, "dropdown-menu/basic");
-  const trigger = page.getByRole("button", { name: "María López" });
+  const trigger = page.getByRole("button", { name: "Alex Morgan" });
   await trigger.focus();
   await page.keyboard.press("Enter");
 
@@ -47,7 +47,7 @@ test("DropdownMenu: a click outside closes it, and the trigger opens it again at
   page,
 }) => {
   await openDemo(page, "dropdown-menu/basic");
-  const trigger = page.getByRole("button", { name: "María López" });
+  const trigger = page.getByRole("button", { name: "Alex Morgan" });
   await trigger.click();
   await expect(page.getByRole("menu")).toBeVisible();
   // Radix moves focus into the menu once its dismissable layer is listening;
@@ -66,14 +66,10 @@ test("DropdownMenu and Select keep Tab inside while open", async ({ page }) => {
   for (const [demo, open, surface] of [
     [
       "dropdown-menu/basic",
-      () => page.getByRole("button", { name: "María López" }).click(),
+      () => page.getByRole("button", { name: "Alex Morgan" }).click(),
       "menu",
     ],
-    [
-      "select/overview",
-      () => page.getByRole("combobox", { name: "Base model" }).click(),
-      "listbox",
-    ],
+    ["select/overview", () => page.getByRole("combobox", { name: "Fruit" }).click(), "listbox"],
   ] as const) {
     await openDemo(page, demo);
     await open();
@@ -89,7 +85,7 @@ test("ContextMenu opens on right-click, inside the viewport, and closes on Escap
   page,
 }) => {
   await openDemo(page, "context-menu/basic");
-  await page.getByText("frame-000184.jpg").click({ button: "right" });
+  await page.getByText("report.pdf").click({ button: "right" });
   const menu = page.getByRole("menu");
   await expect(menu).toBeVisible();
   await expectInViewport(page, menu);
@@ -99,8 +95,8 @@ test("ContextMenu opens on right-click, inside the viewport, and closes on Escap
 
 test("Select: keyboard picks an option and focus returns to the trigger", async ({ page }) => {
   await openDemo(page, "select/overview");
-  const trigger = page.getByRole("combobox", { name: "Base model" });
-  await expect(trigger).toHaveText(/detector-v3\.2/);
+  const trigger = page.getByRole("combobox", { name: "Fruit" });
+  await expect(trigger).toHaveText(/Apple/);
   await trigger.focus();
   await page.keyboard.press("Enter");
 
@@ -109,29 +105,29 @@ test("Select: keyboard picks an option and focus returns to the trigger", async 
   await expectInViewport(page, listbox);
   // Radix focuses the selected option once the list is positioned; a key sent
   // before that is lost, so wait for it rather than for time.
-  await expect(page.getByRole("option", { name: /detector-v3\.2/ })).toBeFocused();
+  await expect(page.getByRole("option", { name: /Apple/ })).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  await expect(page.getByRole("option", { name: /detector-v3\.1/ })).toBeFocused();
+  await expect(page.getByRole("option", { name: /Banana/ })).toBeFocused();
   await page.keyboard.press("Enter");
 
   await expect(listbox).toBeHidden();
-  await expect(trigger).toHaveText(/detector-v3\.1/);
+  await expect(trigger).toHaveText(/Banana/);
   await expect(trigger).toBeFocused();
 });
 
 test("Combobox: typing filters the list, arrows and Enter choose", async ({ page }) => {
   await openDemo(page, "combobox/single-select");
-  const input = page.getByRole("combobox", { name: "Base model" });
+  const input = page.getByRole("combobox", { name: "Fruit" });
   await input.click();
-  await input.pressSequentially("seg");
+  await input.pressSequentially("ber");
   const options = page.getByRole("option");
   await expect(options.first()).toBeVisible();
-  for (const name of await options.allTextContents()) expect(name.toLowerCase()).toContain("seg");
+  for (const name of await options.allTextContents()) expect(name.toLowerCase()).toContain("ber");
 
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("listbox")).toBeHidden();
-  await expect(input).toHaveValue(/seg/i);
+  await expect(input).toHaveValue(/ber/i);
   await expect(input).toBeFocused();
 });
 
@@ -139,7 +135,7 @@ test("Popover moves focus in, and Escape returns it to the trigger", async ({ pa
   await openDemo(page, "popover/rename");
   const trigger = page.getByRole("button", { name: "Rename" });
   await trigger.click();
-  const field = page.getByRole("textbox", { name: "Robot name" });
+  const field = page.getByRole("textbox", { name: "Name", exact: true });
   await expect(field).toBeVisible();
   await expect(field).toBeFocused();
   await page.keyboard.press("Escape");
@@ -149,9 +145,9 @@ test("Popover moves focus in, and Escape returns it to the trigger", async ({ pa
 
 test("Tooltip appears on keyboard focus and Escape dismisses it", async ({ page }) => {
   await openDemo(page, "tooltip/overview");
-  const button = page.getByRole("button", { name: "Previous frame" });
+  const button = page.getByRole("button", { name: "Bold" });
   await button.focus();
-  const tooltip = page.getByRole("tooltip", { name: "Previous frame" });
+  const tooltip = page.getByRole("tooltip", { name: "Bold" });
   await expect(tooltip).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(tooltip).toBeHidden();
@@ -160,7 +156,7 @@ test("Tooltip appears on keyboard focus and Escape dismisses it", async ({ page 
 
 test("HoverCard appears while the pointer rests on its trigger", async ({ page }) => {
   await openDemo(page, "hover-card/overview");
-  await page.getByRole("button", { name: "Aisha Bello" }).hover();
+  await page.getByRole("button", { name: "Alex Morgan" }).hover();
   const card = page.locator('[data-slot="hover-card-content"]');
   await expect(card).toBeVisible();
   await expectInViewport(page, card);
@@ -173,7 +169,7 @@ test.describe("typeahead", () => {
     page,
   }) => {
     await openDemo(page, "dropdown-menu/basic");
-    await page.getByRole("button", { name: "María López" }).focus();
+    await page.getByRole("button", { name: "Alex Morgan" }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("menuitem", { name: /Profile/ })).toBeFocused();
 
@@ -191,7 +187,7 @@ test.describe("typeahead", () => {
 
   test('DropdownMenu: typed letters make a prefix, so "si" skips Settings', async ({ page }) => {
     await openDemo(page, "dropdown-menu/basic");
-    await page.getByRole("button", { name: "María López" }).focus();
+    await page.getByRole("button", { name: "Alex Morgan" }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("menuitem", { name: /Profile/ })).toBeFocused();
 
@@ -201,7 +197,7 @@ test.describe("typeahead", () => {
 
   test("ContextMenu: a letter moves focus to the matching item", async ({ page }) => {
     await openDemo(page, "context-menu/basic");
-    await page.getByText("frame-000184.jpg").click({ button: "right" });
+    await page.getByText("report.pdf").click({ button: "right" });
     await expect(page.getByRole("menu")).toBeVisible();
     await expect.poll(() => focusIsWithin(page, '[role="menu"]')).toBe(true);
 
@@ -217,12 +213,12 @@ test.describe("typeahead", () => {
     page,
   }) => {
     await openDemo(page, "select/overview");
-    const trigger = page.getByRole("combobox", { name: "Dataset" });
-    await expect(trigger).toHaveText(/Choose a dataset/);
+    const trigger = page.getByRole("combobox", { name: "Color" });
+    await expect(trigger).toHaveText(/Choose a color/);
     await trigger.focus();
 
-    await page.keyboard.press("f");
-    await expect(trigger).toHaveText(/forklift-night/);
+    await page.keyboard.press("g");
+    await expect(trigger).toHaveText(/Green/);
     // The list never opened, and focus never left the trigger.
     await expect(page.getByRole("listbox")).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -230,12 +226,12 @@ test.describe("typeahead", () => {
 
   test("Select, closed: several letters make a prefix", async ({ page }) => {
     await openDemo(page, "select/overview");
-    const trigger = page.getByRole("combobox", { name: "Base model" });
+    const trigger = page.getByRole("combobox", { name: "Fruit" });
     await trigger.focus();
 
-    // "d" alone would pick the first detector, which is already chosen: the prefix has to carry.
-    await page.keyboard.type("seg");
-    await expect(trigger).toHaveText(/segmenter-v1\.4/);
+    // "b" alone would stop at the first match, Banana or Blueberry: the prefix has to carry.
+    await page.keyboard.type("ban");
+    await expect(trigger).toHaveText(/Banana/);
     await expect(page.getByRole("listbox")).toBeHidden();
   });
 
@@ -244,18 +240,18 @@ test.describe("typeahead", () => {
   }) => {
     await openDemo(page, "select/overview");
     // While the list is open the page behind it is hidden from the accessibility tree.
-    const trigger = page.getByRole("combobox", { name: "Base model", includeHidden: true });
+    const trigger = page.getByRole("combobox", { name: "Fruit", includeHidden: true });
     await trigger.focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("option", { name: /detector-v3\.2/ })).toBeFocused();
+    await expect(page.getByRole("option", { name: /Apple/ })).toBeFocused();
 
-    await page.keyboard.press("s");
-    await expect(page.getByRole("option", { name: /segmenter-v1\.4/ })).toBeFocused();
+    await page.keyboard.press("c");
+    await expect(page.getByRole("option", { name: /Cherry/ })).toBeFocused();
     // Only Enter chooses.
-    await expect(trigger).toHaveText(/detector-v3\.2/);
+    await expect(trigger).toHaveText(/Apple/);
     await page.keyboard.press("Enter");
     await expect(page.getByRole("listbox")).toBeHidden();
-    await expect(trigger).toHaveText(/segmenter-v1\.4/);
+    await expect(trigger).toHaveText(/Cherry/);
   });
 });
 
@@ -265,7 +261,7 @@ test.describe("outside click", () => {
   test("Popover: a click outside closes it without submitting", async ({ page }) => {
     await openDemo(page, "popover/rename");
     await page.getByRole("button", { name: "Rename" }).click();
-    const field = page.getByRole("textbox", { name: "Robot name" });
+    const field = page.getByRole("textbox", { name: "Name", exact: true });
     await expect(field).toBeFocused();
     await layerIsListening(page);
 
@@ -280,10 +276,10 @@ test.describe("outside click", () => {
   test("Popover: a click inside it does not close it", async ({ page }) => {
     await openDemo(page, "popover/rename");
     await page.getByRole("button", { name: "Rename" }).click();
-    const field = page.getByRole("textbox", { name: "Robot name" });
+    const field = page.getByRole("textbox", { name: "Name", exact: true });
     await expect(field).toBeFocused();
 
-    await page.getByText("Rename robot").click();
+    await page.getByText("Rename item").click();
     await expect(field).toBeVisible();
   });
 
@@ -291,7 +287,7 @@ test.describe("outside click", () => {
     page,
   }) => {
     await openDemo(page, "select/overview");
-    const trigger = page.getByRole("combobox", { name: "Base model" });
+    const trigger = page.getByRole("combobox", { name: "Fruit" });
     await trigger.click();
     const listbox = page.getByRole("listbox");
     await expect(listbox).toBeVisible();
@@ -301,7 +297,7 @@ test.describe("outside click", () => {
 
     await page.mouse.click(5, 5);
     await expect(listbox).toBeHidden();
-    await expect(trigger).toHaveText(/detector-v3\.2/);
+    await expect(trigger).toHaveText(/Apple/);
     await expect(trigger).toBeFocused();
   });
 
@@ -309,7 +305,7 @@ test.describe("outside click", () => {
     page,
   }) => {
     await openDemo(page, "hover-card/overview");
-    await page.getByRole("button", { name: "Aisha Bello" }).hover();
+    await page.getByRole("button", { name: "Alex Morgan" }).hover();
     const card = page.locator('[data-slot="hover-card-content"]');
     await expect(card).toBeVisible();
 

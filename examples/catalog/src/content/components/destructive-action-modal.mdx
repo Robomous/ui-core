@@ -27,23 +27,23 @@ import WithError from "@/demos/destructive-action-modal/with-error";
 import { Button, DestructiveActionModal } from "@robomous/ui-core";
 import { useState } from "react";
 
-export function DeleteDataset() {
+export function DeleteProject() {
   const [open, setOpen] = useState(false);
   return (
     <DestructiveActionModal
       open={open}
       onOpenChange={setOpen}
-      trigger={<Button variant="destructive">Delete Dataset</Button>}
-      title="Delete Dataset"
+      trigger={<Button variant="destructive">Delete Project</Button>}
+      title="Delete Project"
       description={
         <>
-          <b>pallet-detection</b> and its frames will be permanently deleted.
+          <b>my-project</b> and everything in it will be permanently deleted.
         </>
       }
-      irreversibleDescription="Deleting pallet-detection cannot be undone."
-      verificationPhrase="pallet-detection"
-      verificationLabel="dataset name"
-      confirmLabel="Delete Dataset"
+      irreversibleDescription="Deleting my-project cannot be undone."
+      verificationPhrase="my-project"
+      verificationLabel="project name"
+      confirmLabel="Delete Project"
       onConfirm={() => setOpen(false)}
     />
   );
@@ -93,7 +93,7 @@ the caller set `open` to `false`.
 ### Reversible
 
 Leave out `irreversibleDescription` for an action that can be rolled back. The typed gate stays,
-because stopping a whole fleet still deserves a pause, but the red band goes. With no resource
+because pausing everything still deserves a pause, but the red band goes. With no resource
 name to type, fall back to a lowercase verb phrase.
 
 <Preview demo="destructive-action-modal/reversible">

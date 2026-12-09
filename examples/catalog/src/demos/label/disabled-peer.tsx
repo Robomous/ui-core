@@ -5,12 +5,12 @@ export default function DisabledPeer() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <div className="flex flex-col-reverse gap-2">
-        <Input id="lb-hostname" defaultValue="rb-12.mty-dc2" className="peer font-mono" />
-        <Label htmlFor="lb-hostname">Hostname</Label>
+        <Input id="lb-peer-enabled" defaultValue="Alex Morgan" className="peer" />
+        <Label htmlFor="lb-peer-enabled">Enabled</Label>
       </div>
       <div className="flex flex-col-reverse gap-2">
-        <Input id="lb-firmware" defaultValue="v2.14.1" disabled className="peer font-mono" />
-        <Label htmlFor="lb-firmware">Firmware version</Label>
+        <Input id="lb-peer-disabled" defaultValue="Alex Morgan" disabled className="peer" />
+        <Label htmlFor="lb-peer-disabled">Disabled</Label>
       </div>
     </div>
   );

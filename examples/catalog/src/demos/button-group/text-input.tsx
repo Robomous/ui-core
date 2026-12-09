@@ -3,7 +3,6 @@ import {
   ButtonGroup,
   ButtonGroupText,
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
   Input,
@@ -12,24 +11,23 @@ import {
 /** Text and a button flank an input; the group rounds only the first and the last segment. */
 export default function TextInput() {
   return (
-    <FieldGroup className="w-full max-w-md rounded-lg border p-4">
+    <FieldGroup className="w-full max-w-md">
       <Field>
-        <FieldLabel htmlFor="stream-address">Stream address</FieldLabel>
+        <FieldLabel htmlFor="url-address">Address</FieldLabel>
         <ButtonGroup className="w-full">
-          <ButtonGroupText asChild className="font-mono">
-            <label htmlFor="stream-address">rtsp://</label>
+          <ButtonGroupText asChild>
+            <label htmlFor="url-address">https://</label>
           </ButtonGroupText>
-          <Input id="stream-address" defaultValue="10.4.2.31:554/dock-a" className="font-mono" />
-          <Button variant="outline">Test stream</Button>
+          <Input id="url-address" defaultValue="example.com" />
+          <Button variant="outline">Check</Button>
         </ButtonGroup>
-        <FieldDescription>The camera must be reachable from the edge gateway.</FieldDescription>
       </Field>
       <Field>
-        <FieldLabel htmlFor="site-slug">Site address</FieldLabel>
+        <FieldLabel htmlFor="url-site">Site</FieldLabel>
         <ButtonGroup className="w-full">
-          <ButtonGroupText className="font-mono">https://</ButtonGroupText>
-          <Input id="site-slug" defaultValue="monterrey-dc2" className="font-mono" />
-          <ButtonGroupText className="font-mono">.robomous.ai</ButtonGroupText>
+          <ButtonGroupText>https://</ButtonGroupText>
+          <Input id="url-site" defaultValue="acme" />
+          <ButtonGroupText>.example.com</ButtonGroupText>
         </ButtonGroup>
       </Field>
     </FieldGroup>

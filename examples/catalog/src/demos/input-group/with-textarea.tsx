@@ -1,8 +1,5 @@
 import { useState } from "react";
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -12,40 +9,33 @@ import {
 
 const LIMIT = 200;
 
-/** `block-start` and `block-end` addons frame an `InputGroupTextarea`; the group grows with the text instead of around a fixed height. */
+/** `block-start` and `block-end` addons frame an `InputGroupTextarea`; the group grows with the text. */
 export default function WithTextarea() {
-  const [reason, setReason] = useState("");
+  const [comment, setComment] = useState("");
 
   return (
     <InputGroup className="w-full max-w-md">
       <InputGroupAddon align="block-start">
-        <InputGroupText>Rejection reason</InputGroupText>
-        <InputGroupText className="ml-auto">
-          <Avatar size="sm">
-            <AvatarImage src="/assets/people/mei-tanaka.svg" alt="" />
-            <AvatarFallback>MT</AvatarFallback>
-          </Avatar>
-          Mei Tanaka
-        </InputGroupText>
+        <InputGroupText>Comment</InputGroupText>
       </InputGroupAddon>
       <InputGroupTextarea
-        value={reason}
+        value={comment}
         maxLength={LIMIT}
-        onChange={(event) => setReason(event.target.value)}
-        placeholder="What should the annotator fix? Mention the box or class."
-        aria-label="Rejection reason"
+        onChange={(event) => setComment(event.target.value)}
+        placeholder="Write a comment."
+        aria-label="Comment"
       />
       <InputGroupAddon align="block-end">
         <InputGroupText className="tabular-nums">
-          {reason.length}/{LIMIT}
+          {comment.length}/{LIMIT}
         </InputGroupText>
         <InputGroupButton
           variant="default"
           size="sm"
           className="ml-auto"
-          disabled={reason.trim() === ""}
+          disabled={comment.trim() === ""}
         >
-          Reject frame
+          Post
         </InputGroupButton>
       </InputGroupAddon>
     </InputGroup>

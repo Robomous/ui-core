@@ -201,66 +201,50 @@ Demo `examples/catalog/src/demos/dropdown-menu/overview.tsx`:
 
 ```tsx
 import {
-  Badge,
   Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  toast,
 } from "@robomous/ui-core";
 import {
   ArchiveIcon,
   CopyIcon,
-  DownloadIcon,
   EllipsisIcon,
-  GitCompareIcon,
+  PencilIcon,
   Trash2Icon,
 } from "@robomous/ui-core/icons";
 
-/** A row's actions folded behind one icon: the primary action stays visible, the rest are a keystroke away. */
+/** A short list of actions folded behind one icon button. */
 export default function Overview() {
   return (
-    <div className="flex w-full max-w-md items-center justify-between gap-4 rounded-lg border py-3 pr-3 pl-4">
-      <div className="flex flex-col gap-0.5">
-        <span className="font-mono text-sm font-medium">detector-v3.2</span>
-        <span className="text-muted-foreground tabular-nums">mAP 0.71 · 2.3% over production</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <Badge variant="success">Live</Badge>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Actions for detector-v3.2">
-              <EllipsisIcon />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuItem>
-              <GitCompareIcon />
-              Compare with production
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => toast("Copied detector-v3.2")}>
-              <CopyIcon />
-              Copy model ID
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <DownloadIcon />
-              Download weights
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <ArchiveIcon />
-              Archive
-            </DropdownMenuItem>
-            <DropdownMenuItem variant="destructive">
-              <Trash2Icon />
-              Delete model
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="icon" aria-label="Actions">
+          <EllipsisIcon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-44">
+        <DropdownMenuItem>
+          <PencilIcon />
+          Rename
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+          <CopyIcon />
+          Duplicate
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem>
+          <ArchiveIcon />
+          Archive
+        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive">
+          <Trash2Icon />
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 ```
@@ -353,41 +337,38 @@ import {
 /** An account menu: a label over a group, a separator, and shortcut hints on the rows that have them. */
 export default function Basic() {
   return (
-    <div className="flex w-full max-w-md items-center justify-between gap-3 rounded-lg border p-2 pl-3">
-      <span className="text-sm font-medium">Robomous</span>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm">
-            María López
-            <ChevronDownIcon data-icon="inline-end" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-52" align="end">
-          <DropdownMenuLabel>maria@robomous.example</DropdownMenuLabel>
-          <DropdownMenuGroup>
-            <DropdownMenuItem>
-              <UserIcon />
-              Profile
-              <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <CreditCardIcon />
-              Billing
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <SettingsIcon />
-              Settings
-              <DropdownMenuShortcut>⌘,</DropdownMenuShortcut>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          Alex Morgan
+          <ChevronDownIcon data-icon="inline-end" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-52" align="start">
+        <DropdownMenuLabel>alex@example.com</DropdownMenuLabel>
+        <DropdownMenuGroup>
           <DropdownMenuItem>
-            <LogOutIcon />
-            Sign out
+            <UserIcon />
+            Profile
+            <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
           </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+          <DropdownMenuItem>
+            <CreditCardIcon />
+            Billing
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <SettingsIcon />
+            Settings
+            <DropdownMenuShortcut>⌘,</DropdownMenuShortcut>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem>
+          <LogOutIcon />
+          Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 ```
@@ -409,116 +390,67 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
 } from "@robomous/ui-core";
 import { Columns3Icon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-const labels = {
-  map: "mAP",
-  loss: "Validation loss",
-  gpu: "GPU node",
-  duration: "Duration",
-};
+const LABELS = { name: "Name", status: "Status", role: "Role", email: "Email" };
 
-type Column = keyof typeof labels;
+type Column = keyof typeof LABELS;
 
-const runs = [
-  { id: "run-0188", map: "0.71", loss: "0.214", gpu: "gpu-a100-01", duration: "2h 14m" },
-  { id: "run-0187", map: "0.68", loss: "0.251", gpu: "gpu-a100-02", duration: "3h 02m" },
-  { id: "run-0186", map: "0.12", loss: "1.482", gpu: "gpu-l4-01", duration: "0h 21m" },
-] satisfies ({ id: string } & Record<Column, string>)[];
+const COLUMNS = Object.keys(LABELS) as Column[];
 
 /** `onSelect` with `preventDefault` keeps the menu open, and "All columns" wears a dash when only some are on. */
 export default function CheckboxItems() {
   const [columns, setColumns] = useState<Record<Column, boolean>>({
-    map: true,
-    loss: false,
-    gpu: true,
-    duration: false,
+    name: true,
+    status: true,
+    role: false,
+    email: false,
   });
-  const values = Object.values(columns);
-  const all = values.every(Boolean);
-  const some = values.some(Boolean);
+  const all = COLUMNS.every((column) => columns[column]);
+  const some = COLUMNS.some((column) => columns[column]);
   const keepOpen = (event: Event) => event.preventDefault();
 
   return (
-    <div className="flex w-full max-w-lg flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-medium">Training runs</span>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
-              <Columns3Icon data-icon="inline-start" />
-              Columns
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-56" align="end">
-            <DropdownMenuLabel>Run columns</DropdownMenuLabel>
-            <DropdownMenuCheckboxItem
-              checked={all ? true : some ? "indeterminate" : false}
-              onCheckedChange={(checked) =>
-                setColumns({
-                  map: checked === true,
-                  loss: checked === true,
-                  gpu: checked === true,
-                  duration: checked === true,
-                })
-              }
-              onSelect={keepOpen}
-            >
-              All columns
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuSeparator />
-            {(Object.keys(labels) as Column[]).map((column) => (
-              <DropdownMenuCheckboxItem
-                key={column}
-                checked={columns[column]}
-                onCheckedChange={(checked) =>
-                  setColumns((current) => ({ ...current, [column]: checked }))
-                }
-                onSelect={keepOpen}
-              >
-                {labels[column]}
-              </DropdownMenuCheckboxItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Run</TableHead>
-            {(Object.keys(labels) as Column[])
-              .filter((column) => columns[column])
-              .map((column) => (
-                <TableHead key={column} className="text-right">
-                  {labels[column]}
-                </TableHead>
-              ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {runs.map((run) => (
-            <TableRow key={run.id}>
-              <TableCell className="font-mono">{run.id}</TableCell>
-              {(Object.keys(labels) as Column[])
-                .filter((column) => columns[column])
-                .map((column) => (
-                  <TableCell key={column} className="text-right tabular-nums">
-                    {run[column]}
-                  </TableCell>
-                ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          <Columns3Icon data-icon="inline-start" />
+          Columns
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-52" align="start">
+        <DropdownMenuLabel>Columns</DropdownMenuLabel>
+        <DropdownMenuCheckboxItem
+          checked={all ? true : some ? "indeterminate" : false}
+          onCheckedChange={(checked) =>
+            setColumns({
+              name: checked === true,
+              status: checked === true,
+              role: checked === true,
+              email: checked === true,
+            })
+          }
+          onSelect={keepOpen}
+        >
+          All columns
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuSeparator />
+        {COLUMNS.map((column) => (
+          <DropdownMenuCheckboxItem
+            key={column}
+            checked={columns[column]}
+            onCheckedChange={(checked) =>
+              setColumns((current) => ({ ...current, [column]: checked }))
+            }
+            onSelect={keepOpen}
+          >
+            {LABELS[column]}
+          </DropdownMenuCheckboxItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 ```
@@ -533,12 +465,6 @@ Demo `examples/catalog/src/demos/dropdown-menu/radio-group.tsx`:
 ```tsx
 import {
   Button,
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuLabel,
@@ -547,49 +473,31 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@robomous/ui-core";
-import { BotIcon, MapPinIcon } from "@robomous/ui-core/icons";
+import { ArrowUpDownIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
-
-const zones: Record<string, string> = {
-  "aisle-14": "Aisle 14",
-  "dock-b": "Dock B",
-  "charging-bay": "Charging bay",
-};
 
 /** One choice from a few: the check marks the current value and the arrow keys move between rows. */
 export default function RadioGroup() {
-  const [zone, setZone] = useState("aisle-14");
+  const [sort, setSort] = useState("name");
+
   return (
-    <Item variant="outline" className="w-full max-w-md">
-      <ItemMedia variant="icon">
-        <BotIcon />
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>
-          <span className="font-mono">rb-07</span> Atlas
-        </ItemTitle>
-        <ItemDescription>{zones[zone]}</ItemDescription>
-      </ItemContent>
-      <ItemActions>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
-              <MapPinIcon data-icon="inline-start" />
-              Assign zone
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-48" align="end">
-            <DropdownMenuLabel>rb-07 "Atlas"</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuRadioGroup value={zone} onValueChange={setZone}>
-              <DropdownMenuRadioItem value="aisle-14">Aisle 14</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="dock-b">Dock B</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="charging-bay">Charging bay</DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </ItemActions>
-    </Item>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          <ArrowUpDownIcon data-icon="inline-start" />
+          Sort by
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-44" align="start">
+        <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+          <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="date">Date</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="size">Size</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 ```
@@ -604,12 +512,6 @@ Demo `examples/catalog/src/demos/dropdown-menu/submenu.tsx`:
 ```tsx
 import {
   Button,
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -623,7 +525,6 @@ import {
   ArchiveIcon,
   ChevronDownIcon,
   CopyIcon,
-  DatabaseIcon,
   DownloadIcon,
   PencilIcon,
 } from "@robomous/ui-core/icons";
@@ -631,51 +532,40 @@ import {
 /** Related actions grouped behind one row: it opens on hover or the right arrow key. */
 export default function Submenu() {
   return (
-    <Item variant="outline" className="w-full max-w-md">
-      <ItemMedia variant="icon">
-        <DatabaseIcon />
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle className="font-mono">pallet-detection</ItemTitle>
-        <ItemDescription className="tabular-nums">18,204 frames · 41 batches</ItemDescription>
-      </ItemContent>
-      <ItemActions>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
-              Actions
-              <ChevronDownIcon data-icon="inline-end" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-52" align="end">
-            <DropdownMenuItem>
-              <PencilIcon />
-              Rename
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <CopyIcon />
-              Duplicate
-            </DropdownMenuItem>
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <DownloadIcon />
-                Export as
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                <DropdownMenuItem>COCO JSON</DropdownMenuItem>
-                <DropdownMenuItem>YOLO</DropdownMenuItem>
-                <DropdownMenuItem>Pascal VOC</DropdownMenuItem>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <ArchiveIcon />
-              Archive
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </ItemActions>
-    </Item>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          Actions
+          <ChevronDownIcon data-icon="inline-end" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-52" align="start">
+        <DropdownMenuItem>
+          <PencilIcon />
+          Rename
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+          <CopyIcon />
+          Duplicate
+        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <DownloadIcon />
+            Export as
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuItem>PDF</DropdownMenuItem>
+            <DropdownMenuItem>CSV</DropdownMenuItem>
+            <DropdownMenuItem>JSON</DropdownMenuItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem>
+          <ArchiveIcon />
+          Archive
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 ```
@@ -691,85 +581,55 @@ Demo `examples/catalog/src/demos/dropdown-menu/destructive.tsx`:
 ```tsx
 import {
   Button,
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
   DestructiveActionModal,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  toast,
 } from "@robomous/ui-core";
-import {
-  ChevronDownIcon,
-  DownloadIcon,
-  RotateCwIcon,
-  Trash2Icon,
-  VideoIcon,
-} from "@robomous/ui-core/icons";
+import { ChevronDownIcon, CopyIcon, Trash2Icon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
 /** A destructive item only opens the confirmation; the modal lives beside the menu, since the item unmounts on select. */
 export default function Destructive() {
   const [confirming, setConfirming] = useState(false);
+
   return (
     <>
-      <Item variant="outline" className="w-full max-w-md">
-        <ItemMedia variant="icon">
-          <VideoIcon />
-        </ItemMedia>
-        <ItemContent>
-          <ItemTitle className="font-mono">dock-cam-02</ItemTitle>
-          <ItemDescription>Monterrey DC-2 · streaming</ItemDescription>
-        </ItemContent>
-        <ItemActions>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
-                Camera actions
-                <ChevronDownIcon data-icon="inline-end" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-52" align="end">
-              <DropdownMenuItem>
-                <RotateCwIcon />
-                Restart stream
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <DownloadIcon />
-                Download last clip
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onSelect={() => setConfirming(true)}>
-                <Trash2Icon />
-                Remove camera
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </ItemActions>
-      </Item>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline">
+            Actions
+            <ChevronDownIcon data-icon="inline-end" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-44" align="start">
+          <DropdownMenuItem>
+            <CopyIcon />
+            Duplicate
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onSelect={() => setConfirming(true)}>
+            <Trash2Icon />
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <DestructiveActionModal
         open={confirming}
         onOpenChange={setConfirming}
-        title="Remove Camera"
+        title="Delete File"
         description={
           <>
-            <b>dock-cam-02</b> stops streaming and its 30 days of footage is deleted.
+            <b>report.pdf</b> will be permanently deleted.
           </>
         }
-        irreversibleDescription="Removing dock-cam-02 cannot be undone."
-        verificationPhrase="dock-cam-02"
-        verificationLabel="camera name"
-        confirmLabel="Remove Camera"
-        onConfirm={() => {
-          setConfirming(false);
-          toast.success("dock-cam-02 removed");
-        }}
+        irreversibleDescription="Deleting report.pdf cannot be undone."
+        verificationPhrase="report.pdf"
+        verificationLabel="file name"
+        confirmLabel="Delete File"
+        onConfirm={() => setConfirming(false)}
       />
     </>
   );
@@ -793,36 +653,33 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@robomous/ui-core";
-import { ChevronDownIcon, HouseIcon, PauseIcon } from "@robomous/ui-core/icons";
+import { ChevronDownIcon, CopyIcon, PencilIcon } from "@robomous/ui-core/icons";
 
 /** `inset` pads a row to the icon column, so plain rows line up with the iconed ones above. */
 export default function Inset() {
   return (
-    <div className="flex w-full max-w-sm items-center gap-3 rounded-lg border p-2 pl-3">
-      <span className="text-muted-foreground">Controlling</span>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" className="flex-1 justify-between">
-            rb-07 "Atlas"
-            <ChevronDownIcon data-icon="inline-end" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-52" align="end">
-          <DropdownMenuLabel inset>Mission controls</DropdownMenuLabel>
-          <DropdownMenuItem>
-            <PauseIcon />
-            Pause mission
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <HouseIcon />
-            Return to dock
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem inset>View telemetry</DropdownMenuItem>
-          <DropdownMenuItem inset>Copy robot ID</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          Options
+          <ChevronDownIcon data-icon="inline-end" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-52" align="start">
+        <DropdownMenuLabel inset>Edit</DropdownMenuLabel>
+        <DropdownMenuItem>
+          <PencilIcon />
+          Rename
+        </DropdownMenuItem>
+        <DropdownMenuItem>
+          <CopyIcon />
+          Duplicate
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem inset>View details</DropdownMenuItem>
+        <DropdownMenuItem inset>Copy link</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 ```

@@ -19,14 +19,14 @@ const MIN_CONTRAST = 3;
 const TOASTS = [
   {
     demo: "toast/with-action",
-    trigger: "Start run",
-    message: "Training run-0419 started",
-    buttons: ["View run", "Close toast"],
+    trigger: "Save changes",
+    message: "Changes saved",
+    buttons: ["View", "Close toast"],
   },
   {
     demo: "toast/undo",
     trigger: "Remove",
-    message: "Removed 12 frames from batch 0412.",
+    message: "Item removed.",
     // With a cancel button the X is hidden, so there is no close button to reach.
     buttons: ["Dismiss", "Undo"],
   },

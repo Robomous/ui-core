@@ -26,16 +26,16 @@ import Vertical from "@/demos/button-group/vertical";
 ```tsx
 import { Button, ButtonGroup, ButtonGroupText } from "@robomous/ui-core";
 
-export function FrameStepper({ frame, total }: { frame: number; total: number }) {
+export function Pager({ page, total }: { page: number; total: number }) {
   return (
     <ButtonGroup>
-      <Button variant="outline" size="icon" aria-label="Previous frame">
+      <Button variant="outline" size="icon" aria-label="Previous page">
         <ChevronLeftIcon />
       </Button>
       <ButtonGroupText>
-        Frame {frame} / {total}
+        Page {page} / {total}
       </ButtonGroupText>
-      <Button variant="outline" size="icon" aria-label="Next frame">
+      <Button variant="outline" size="icon" aria-label="Next page">
         <ChevronRightIcon />
       </Button>
     </ButtonGroup>

@@ -34,18 +34,18 @@ import {
   PopoverTrigger,
 } from "@robomous/ui-core";
 
-export function RenameRobot() {
+export function Rename() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline">Rename robot</Button>
+        <Button variant="outline">Rename</Button>
       </PopoverTrigger>
       <PopoverContent>
         <PopoverHeader>
-          <PopoverTitle>Rename</PopoverTitle>
-          <PopoverDescription>Shown in the fleet list and on mission logs.</PopoverDescription>
+          <PopoverTitle>Rename item</PopoverTitle>
+          <PopoverDescription>Choose a new name.</PopoverDescription>
         </PopoverHeader>
-        <Input defaultValue="Atlas" aria-label="Robot name" />
+        <Input defaultValue="Untitled" aria-label="Name" />
         <Button size="sm">Save</Button>
       </PopoverContent>
     </Popover>
@@ -106,7 +106,7 @@ inward. `side` and `sideOffset` work the same way.
 ### Anchored elsewhere
 
 `PopoverAnchor` positions the content against a different element than the one that opens it. Here
-the popover hangs from the camera's name rather than the info button beside it.
+the popover hangs from the label rather than the info button beside it.
 
 <Preview demo="popover/anchor">
   <Anchor client:load />

@@ -25,13 +25,13 @@ import Timing from "@/demos/hover-card/timing";
 ```tsx
 import { Button, HoverCard, HoverCardContent, HoverCardTrigger } from "@robomous/ui-core";
 
-export function Reviewer() {
+export function Profile() {
   return (
     <HoverCard>
       <HoverCardTrigger asChild>
-        <Button variant="link">@aisha.bello</Button>
+        <Button variant="link">@alex.morgan</Button>
       </HoverCardTrigger>
-      <HoverCardContent>Owns the review queue for Monterrey DC-2.</HoverCardContent>
+      <HoverCardContent>Admin since 2024.</HoverCardContent>
     </HoverCard>
   );
 }
@@ -52,11 +52,11 @@ HoverCard                    openDelay 700ms, closeDelay 300ms by default
 
 ## Examples
 
-### A resource in a sentence
+### A link in a sentence
 
-Any focusable control can open a card, and the content is free-form. Here a model name inside a
-sentence previews the live endpoint it points to, without a trip to the registry. The same pattern
-works for a person in a feed, as in the hero above.
+Any focusable control can open a card, and the content is free-form. Here a link inside a
+sentence previews its destination, without a trip to the page. The same pattern works for a
+person's name, as in the hero above.
 
 <Preview demo="hover-card/status">
   <Status client:load />
@@ -72,11 +72,10 @@ crosses it.
   <Frame client:load />
 </Preview>
 
-### A row in a table
+### Alignment
 
-When a row is already full, keep the identifier as the trigger and move the detail into the card.
-A ghost `Button` makes the id a real control, and `align="start"` anchors the card to its left edge
-instead of centring it over the narrow id.
+`align` is `start`, `center` (the default) or `end`. `align="start"` anchors the card to the left
+edge of a narrow trigger instead of centring it over the trigger.
 
 <Preview demo="hover-card/run">
   <Run client:load />
@@ -85,7 +84,7 @@ instead of centring it over the narrow id.
 ### Timing
 
 `openDelay` defaults to 700 ms and `closeDelay` to 300 ms, tuned so a passing pointer does not
-trigger the card. For a tight row of faces, shorten both on the `HoverCard` so the preview keeps
+trigger the card. For a dense row of triggers, shorten both on the `HoverCard` so the preview keeps
 up with the reader.
 
 <Preview demo="hover-card/timing">

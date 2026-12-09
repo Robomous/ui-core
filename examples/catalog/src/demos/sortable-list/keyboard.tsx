@@ -1,9 +1,4 @@
-import {
-  Kbd,
-  SortableList,
-  SortableListItem,
-  type SortableListAnnouncement,
-} from "@robomous/ui-core";
+import { SortableList, SortableListItem, type SortableListAnnouncement } from "@robomous/ui-core";
 import { useState } from "react";
 
 const SAY: Record<SortableListAnnouncement["type"], (a: SortableListAnnouncement) => string> = {
@@ -18,33 +13,22 @@ export default function Keyboard() {
   const [heard, setHeard] = useState("Focus an item and press Space.");
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3">
+    <div className="flex w-full max-w-xs flex-col gap-3">
       <SortableList
-        aria-label="Review queue"
+        aria-label="Items"
         announce={(announcement) => {
           const sentence = SAY[announcement.type](announcement);
           setHeard(sentence);
           return sentence;
         }}
       >
-        <SortableListItem value="b41">Batch 41 · dock A</SortableListItem>
-        <SortableListItem value="b42">Batch 42 · dock B</SortableListItem>
-        <SortableListItem value="b43">Batch 43 · yard</SortableListItem>
+        <SortableListItem value="1">Item 1</SortableListItem>
+        <SortableListItem value="2">Item 2</SortableListItem>
+        <SortableListItem value="3">Item 3</SortableListItem>
       </SortableList>
       <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground" aria-hidden>
         {heard}
       </p>
-      <ul className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-        <li>
-          <Kbd>Space</Kbd> picks the focused item up, and drops it.
-        </li>
-        <li>
-          <Kbd>↑</Kbd> <Kbd>↓</Kbd> move it; <Kbd>Home</Kbd> <Kbd>End</Kbd> send it to either end.
-        </li>
-        <li>
-          <Kbd>Esc</Kbd> puts it back where it was.
-        </li>
-      </ul>
     </div>
   );
 }

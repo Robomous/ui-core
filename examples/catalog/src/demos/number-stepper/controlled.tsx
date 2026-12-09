@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  Button,
   Field,
   FieldLabel,
   NumberStepper,
@@ -32,19 +31,9 @@ export default function Controlled() {
         </NumberStepper>
       </Field>
       <p className="text-muted-foreground tabular-nums">
-        Value: {value === null ? "empty" : value}. Applied:{" "}
+        Value: {value === null ? "empty" : value}. Committed:{" "}
         {committed === null ? "empty" : committed}.
       </p>
-      <Button
-        variant="outline"
-        className="self-start"
-        onClick={() => {
-          setValue(8);
-          setCommitted(8);
-        }}
-      >
-        Reset to 8
-      </Button>
     </div>
   );
 }

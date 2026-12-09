@@ -1,29 +1,23 @@
 import { Collapsible, CollapsibleContent, Input, Label, Switch } from "@robomous/ui-core";
 import { useState } from "react";
 
-/** Controlled with `open`, so any control can drive it: here a Switch reveals the fields it enables. */
+/** Controlled with `open`, so any control can drive it: here a Switch reveals the field it enables. */
 export default function SwitchDriven() {
-  const [scheduled, setScheduled] = useState(false);
+  const [enabled, setEnabled] = useState(false);
 
   return (
     <Collapsible
-      open={scheduled}
-      onOpenChange={setScheduled}
-      className="flex w-full max-w-sm flex-col gap-4 rounded-lg border p-4"
+      open={enabled}
+      onOpenChange={setEnabled}
+      className="flex w-full max-w-sm flex-col gap-3"
     >
       <div className="flex items-center justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <Label htmlFor="retrain">Scheduled retraining</Label>
-          <span className="text-muted-foreground">
-            Retrain detector-v3.2 on new annotations from pallet-detection.
-          </span>
-        </div>
-        <Switch id="retrain" checked={scheduled} onCheckedChange={setScheduled} />
+        <Label htmlFor="collapsible-notifications">Notifications</Label>
+        <Switch id="collapsible-notifications" checked={enabled} onCheckedChange={setEnabled} />
       </div>
       <CollapsibleContent className="flex flex-col gap-2">
-        <Label htmlFor="cron">Cron expression</Label>
-        <Input id="cron" defaultValue="0 3 * * 0" className="font-mono" />
-        <span className="text-muted-foreground">Every Sunday at 03:00 UTC.</span>
+        <Label htmlFor="collapsible-email">Email</Label>
+        <Input id="collapsible-email" type="email" placeholder="name@example.com" />
       </CollapsibleContent>
     </Collapsible>
   );

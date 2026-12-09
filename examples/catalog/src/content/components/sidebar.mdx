@@ -42,7 +42,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@robomous/ui-core";
-import { DatabaseIcon } from "@robomous/ui-core/icons";
+import { HouseIcon } from "@robomous/ui-core/icons";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -55,8 +55,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton isActive>
-                    <DatabaseIcon />
-                    <span>Datasets</span>
+                    <HouseIcon />
+                    <span>Dashboard</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 <Callout title="The panel is fixed to the viewport">
   `collapsible="offcanvas"` and `"icon"` render the panel `position: fixed`, which is right for a
-  real app shell. The demos on this page sit inside a card instead, so each wraps its shell in a
+  real app shell. The demos on this page sit inside a bordered box instead, so each wraps its shell in a
   box with `contain-layout` (a new containing block for the fixed panel) and gives `Sidebar`
   `className="h-full"`. In your app, leave both off.
 </Callout>

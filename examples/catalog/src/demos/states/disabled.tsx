@@ -14,42 +14,38 @@ import { useId } from "react";
 export default function Disabled() {
   const id = useId();
   return (
-    <div className="flex w-full max-w-sm flex-col gap-5 rounded-xl border p-5">
-      <div className="flex flex-col gap-0.5">
-        <span className="font-medium">Ingest from cam-02</span>
-        <span className="text-muted-foreground">Running · 1,204 of 3,000 frames · Aisle 14</span>
-      </div>
+    <div className="flex w-full max-w-sm flex-col gap-5">
       <FieldGroup className="gap-4">
         <Field>
-          <FieldLabel htmlFor={`${id}-camera`}>Camera</FieldLabel>
+          <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
           <Input
-            id={`${id}-camera`}
-            defaultValue="cam-02 · Aisle 14"
+            id={`${id}-name`}
+            defaultValue="Alex Morgan"
             disabled
-            aria-describedby={`${id}-camera-hint`}
+            aria-describedby={`${id}-name-hint`}
           />
-          <FieldDescription id={`${id}-camera-hint`}>
-            Locked while the ingest is running.
+          <FieldDescription id={`${id}-name-hint`}>
+            Locked while the task is running.
           </FieldDescription>
         </Field>
         <Field orientation="horizontal">
           <FieldContent>
-            <FieldLabel htmlFor={`${id}-retry`}>Auto-retry dropped frames</FieldLabel>
-            <FieldDescription id={`${id}-retry-hint`}>
+            <FieldLabel htmlFor={`${id}-notify`}>Notifications</FieldLabel>
+            <FieldDescription id={`${id}-notify-hint`}>
               Set by your workspace policy.
             </FieldDescription>
           </FieldContent>
           <Switch
-            id={`${id}-retry`}
+            id={`${id}-notify`}
             defaultChecked
             disabled
-            aria-describedby={`${id}-retry-hint`}
+            aria-describedby={`${id}-notify-hint`}
           />
         </Field>
       </FieldGroup>
-      <div className="flex justify-end gap-2 border-t pt-4">
-        <Button variant="outline">Stop ingest</Button>
-        <Button disabled>Start ingest</Button>
+      <div className="flex gap-2">
+        <Button variant="outline">Stop</Button>
+        <Button disabled>Start</Button>
       </div>
     </div>
   );

@@ -105,13 +105,13 @@ import {
 export default function Overview() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-images">Images per job</FieldLabel>
-      <NumberStepper id="ns-images" defaultValue={25} min={1} max={500} step={5} largeStep={25}>
-        <NumberStepperDecrement aria-label="Fewer images per job" />
-        <NumberStepperInput aria-describedby="ns-images-hint" />
-        <NumberStepperIncrement aria-label="More images per job" />
+      <FieldLabel htmlFor="ns-quantity">Quantity</FieldLabel>
+      <NumberStepper id="ns-quantity" defaultValue={25} min={1} max={500} step={5} largeStep={25}>
+        <NumberStepperDecrement aria-label="Decrease quantity" />
+        <NumberStepperInput aria-describedby="ns-quantity-hint" />
+        <NumberStepperIncrement aria-label="Increase quantity" />
       </NumberStepper>
-      <FieldDescription id="ns-images-hint">Between 1 and 500, in steps of 5.</FieldDescription>
+      <FieldDescription id="ns-quantity-hint">Between 1 and 500, in steps of 5.</FieldDescription>
     </Field>
   );
 }
@@ -195,14 +195,14 @@ import {
 export default function WithUnit() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-speed">Maximum speed</FieldLabel>
-      <NumberStepper id="ns-speed" defaultValue={1.2} min={0} max={3} step={0.1} largeStep={0.5}>
-        <NumberStepperDecrement aria-label="Slower" />
+      <FieldLabel htmlFor="ns-unit">Weight</FieldLabel>
+      <NumberStepper id="ns-unit" defaultValue={2.5} min={0} max={10} step={0.5} largeStep={1}>
+        <NumberStepperDecrement aria-label="Decrease weight" />
         <NumberStepperInput />
         <InputGroupAddon align="inline-end">
-          <InputGroupText>m/s</InputGroupText>
+          <InputGroupText>kg</InputGroupText>
         </InputGroupAddon>
-        <NumberStepperIncrement aria-label="Faster" />
+        <NumberStepperIncrement aria-label="Increase weight" />
       </NumberStepper>
     </Field>
   );
@@ -230,9 +230,9 @@ import {
 export default function Percentage() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-confidence">Confidence threshold</FieldLabel>
+      <FieldLabel htmlFor="ns-percent">Opacity</FieldLabel>
       <NumberStepper
-        id="ns-confidence"
+        id="ns-percent"
         defaultValue={0.8}
         min={0}
         max={1}
@@ -240,9 +240,9 @@ export default function Percentage() {
         largeStep={0.1}
         format={{ style: "percent" }}
       >
-        <NumberStepperDecrement aria-label="Lower the threshold" />
+        <NumberStepperDecrement aria-label="Decrease opacity" />
         <NumberStepperInput />
-        <NumberStepperIncrement aria-label="Raise the threshold" />
+        <NumberStepperIncrement aria-label="Increase opacity" />
       </NumberStepper>
     </Field>
   );
@@ -271,9 +271,9 @@ import {
 export default function Locale() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-payload">Nutzlast (kg)</FieldLabel>
+      <FieldLabel htmlFor="ns-locale">Gewicht (kg)</FieldLabel>
       <NumberStepper
-        id="ns-payload"
+        id="ns-locale"
         locale="de-DE"
         defaultValue={1250.5}
         min={0}
@@ -281,10 +281,10 @@ export default function Locale() {
         largeStep={50}
       >
         <NumberStepperDecrement aria-label="Weniger" />
-        <NumberStepperInput aria-describedby="ns-payload-hint" />
+        <NumberStepperInput aria-describedby="ns-locale-hint" />
         <NumberStepperIncrement aria-label="Mehr" />
       </NumberStepper>
-      <FieldDescription id="ns-payload-hint">Type 1.250,5 or 1250,5.</FieldDescription>
+      <FieldDescription id="ns-locale-hint">Type 1.250,5 or 1250,5.</FieldDescription>
     </Field>
   );
 }
@@ -301,7 +301,6 @@ Demo `examples/catalog/src/demos/number-stepper/controlled.tsx`:
 ```tsx
 import { useState } from "react";
 import {
-  Button,
   Field,
   FieldLabel,
   NumberStepper,
@@ -333,19 +332,9 @@ export default function Controlled() {
         </NumberStepper>
       </Field>
       <p className="text-muted-foreground tabular-nums">
-        Value: {value === null ? "empty" : value}. Applied:{" "}
+        Value: {value === null ? "empty" : value}. Committed:{" "}
         {committed === null ? "empty" : committed}.
       </p>
-      <Button
-        variant="outline"
-        className="self-start"
-        onClick={() => {
-          setValue(8);
-          setCommitted(8);
-        }}
-      >
-        Reset to 8
-      </Button>
     </div>
   );
 }
@@ -374,13 +363,13 @@ import {
 export default function AtBound() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-grippers">Grippers per cell</FieldLabel>
-      <NumberStepper id="ns-grippers" defaultValue={8} min={1} max={8}>
-        <NumberStepperDecrement aria-label="Fewer grippers" />
-        <NumberStepperInput aria-describedby="ns-grippers-hint" />
-        <NumberStepperIncrement aria-label="More grippers" />
+      <FieldLabel htmlFor="ns-bound">Quantity</FieldLabel>
+      <NumberStepper id="ns-bound" defaultValue={10} min={1} max={10}>
+        <NumberStepperDecrement aria-label="Decrease quantity" />
+        <NumberStepperInput aria-describedby="ns-bound-hint" />
+        <NumberStepperIncrement aria-label="Increase quantity" />
       </NumberStepper>
-      <FieldDescription id="ns-grippers-hint">A cell holds at most 8.</FieldDescription>
+      <FieldDescription id="ns-bound-hint">At most 10.</FieldDescription>
     </Field>
   );
 }
@@ -388,14 +377,14 @@ export default function AtBound() {
 
 #### Disabled
 
-Disabled dims the field and both buttons and takes the field out of the tab order. A unit beside it stays at full contrast, because it is text that still has to be read.
+Disabled dims the field and both buttons and takes the field out of the tab order. A unit beside it
+stays at full contrast, because it is text that still has to be read.
 
 Demo `examples/catalog/src/demos/number-stepper/disabled.tsx`:
 
 ```tsx
 import {
   Field,
-  FieldDescription,
   FieldLabel,
   InputGroupAddon,
   InputGroupText,
@@ -409,18 +398,15 @@ import {
 export default function Disabled() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-disabled">Sampling rate</FieldLabel>
+      <FieldLabel htmlFor="ns-disabled">Weight</FieldLabel>
       <NumberStepper id="ns-disabled" defaultValue={12} min={1} max={30} disabled>
-        <NumberStepperDecrement aria-label="Lower the sampling rate" />
-        <NumberStepperInput aria-describedby="ns-disabled-hint" />
+        <NumberStepperDecrement aria-label="Decrease weight" />
+        <NumberStepperInput />
         <InputGroupAddon align="inline-end">
-          <InputGroupText>fps</InputGroupText>
+          <InputGroupText>kg</InputGroupText>
         </InputGroupAddon>
-        <NumberStepperIncrement aria-label="Raise the sampling rate" />
+        <NumberStepperIncrement aria-label="Increase weight" />
       </NumberStepper>
-      <FieldDescription id="ns-disabled-hint">
-        Set by the camera profile on cam-02, Aisle 14.
-      </FieldDescription>
     </Field>
   );
 }
@@ -447,11 +433,11 @@ import {
 export default function ReadOnly() {
   return (
     <Field className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-read-only">Frames in this batch</FieldLabel>
+      <FieldLabel htmlFor="ns-read-only">Quantity</FieldLabel>
       <NumberStepper id="ns-read-only" defaultValue={248} readOnly>
-        <NumberStepperDecrement aria-label="Fewer frames" />
+        <NumberStepperDecrement aria-label="Decrease quantity" />
         <NumberStepperInput />
-        <NumberStepperIncrement aria-label="More frames" />
+        <NumberStepperIncrement aria-label="Increase quantity" />
       </NumberStepper>
     </Field>
   );
@@ -480,23 +466,21 @@ import {
 
 /** The call site sets `data-invalid`, `aria-invalid` and `aria-describedby`; the group draws the ring and the text carries the reason. */
 export default function Invalid() {
-  const [workers, setWorkers] = useState<number | null>(48);
-  const invalid = workers !== null && workers > 32;
+  const [quantity, setQuantity] = useState<number | null>(48);
+  const invalid = quantity !== null && quantity > 32;
 
   return (
     <Field data-invalid={invalid} className="w-full max-w-xs">
-      <FieldLabel htmlFor="ns-workers">Annotation workers</FieldLabel>
-      <NumberStepper id="ns-workers" value={workers} onValueChange={setWorkers} min={1} max={64}>
-        <NumberStepperDecrement aria-label="Fewer workers" />
+      <FieldLabel htmlFor="ns-invalid">Quantity</FieldLabel>
+      <NumberStepper id="ns-invalid" value={quantity} onValueChange={setQuantity} min={1} max={64}>
+        <NumberStepperDecrement aria-label="Decrease quantity" />
         <NumberStepperInput
           aria-invalid={invalid}
-          aria-describedby={invalid ? "ns-workers-error" : undefined}
+          aria-describedby={invalid ? "ns-invalid-error" : undefined}
         />
-        <NumberStepperIncrement aria-label="More workers" />
+        <NumberStepperIncrement aria-label="Increase quantity" />
       </NumberStepper>
-      {invalid && (
-        <FieldError id="ns-workers-error">The Starter plan allows up to 32 workers.</FieldError>
-      )}
+      {invalid && <FieldError id="ns-invalid-error">Enter a quantity of 32 or less.</FieldError>}
     </Field>
   );
 }

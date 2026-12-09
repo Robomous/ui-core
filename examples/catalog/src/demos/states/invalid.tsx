@@ -15,27 +15,24 @@ export default function Invalid() {
   return (
     <FieldGroup className="w-full max-w-sm gap-5">
       <Field>
-        <FieldLabel htmlFor={`${id}-name`}>Dataset name</FieldLabel>
-        <Input id={`${id}-name`} defaultValue="Shelf inspection 2026" />
+        <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
+        <Input id={`${id}-name`} defaultValue="Alex Morgan" />
       </Field>
       <Field data-invalid>
-        <FieldLabel htmlFor={`${id}-slug`}>Slug</FieldLabel>
+        <FieldLabel htmlFor={`${id}-email`}>Email</FieldLabel>
         <Input
-          id={`${id}-slug`}
-          defaultValue="Shelf Inspection 2026"
+          id={`${id}-email`}
+          defaultValue="alex.morgan"
           aria-invalid
-          aria-describedby={`${id}-slug-error`}
-          className="font-mono"
+          aria-describedby={`${id}-email-error`}
         />
-        <FieldError id={`${id}-slug-error`}>
-          Use lowercase letters, numbers and dashes, like shelf-inspection-2026.
-        </FieldError>
+        <FieldError id={`${id}-email-error`}>Enter a valid email address.</FieldError>
       </Field>
       <Field data-invalid orientation="horizontal">
         <Checkbox id={`${id}-terms`} aria-invalid aria-describedby={`${id}-terms-error`} />
         <FieldContent>
-          <FieldLabel htmlFor={`${id}-terms`}>Frames contain no personal data</FieldLabel>
-          <FieldError id={`${id}-terms-error`}>Confirm this before publishing.</FieldError>
+          <FieldLabel htmlFor={`${id}-terms`}>I accept the terms</FieldLabel>
+          <FieldError id={`${id}-terms-error`}>Accept the terms to continue.</FieldError>
         </FieldContent>
       </Field>
     </FieldGroup>

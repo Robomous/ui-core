@@ -83,15 +83,14 @@ Demo `examples/catalog/src/demos/alert/overview.tsx`:
 import { Alert, AlertDescription, AlertTitle } from "@robomous/ui-core";
 import { CircleAlertIcon } from "@robomous/ui-core/icons";
 
-/** A failed rollout at the top of a deployment page: what happened, why, and where to look. */
+/** An icon, a title that states the condition and a description with the next step. */
 export default function Overview() {
   return (
     <Alert variant="destructive" className="w-full max-w-lg">
       <CircleAlertIcon />
-      <AlertTitle>Rollout to Monterrey DC-2 stopped</AlertTitle>
+      <AlertTitle>Sync failed</AlertTitle>
       <AlertDescription>
-        detector-v3.2 failed its health check on 3 of 8 robots, so traffic stays on v3.1.{" "}
-        <a href="#rollout-log">Read the rollout log</a>
+        Your changes were not saved. Check your connection and try again.
       </AlertDescription>
     </Alert>
   );
@@ -142,13 +141,13 @@ that has to be read at a glance; the title says the rest in words. `default` kee
 Demo `examples/catalog/src/demos/alert/variants.tsx`:
 
 ```tsx
-import { Alert, AlertTitle, AlertDescription } from "@robomous/ui-core";
+import { Alert, AlertDescription, AlertTitle } from "@robomous/ui-core";
 import {
-  TriangleAlertIcon,
-  CircleAlertIcon,
-  InfoIcon,
-  CircleCheckIcon,
   CalendarClockIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  InfoIcon,
+  TriangleAlertIcon,
 } from "@robomous/ui-core/icons";
 
 /** A neutral default, then four status roles: each colours its icon and nothing else. */
@@ -157,34 +156,28 @@ export default function Variants() {
     <div className="flex w-full max-w-md flex-col gap-4">
       <Alert>
         <CalendarClockIcon />
-        <AlertTitle>Maintenance window on Saturday</AlertTitle>
-        <AlertDescription>
-          Robots at Monterrey DC-2 return to dock at 02:00 for firmware 4.2.1.
-        </AlertDescription>
+        <AlertTitle>Default</AlertTitle>
+        <AlertDescription>A neutral notice with a muted icon.</AlertDescription>
       </Alert>
       <Alert variant="info">
         <InfoIcon />
-        <AlertTitle>detector-v3.2 is serving traffic</AlertTitle>
-        <AlertDescription>The previous version stays available for rollback.</AlertDescription>
+        <AlertTitle>Info</AlertTitle>
+        <AlertDescription>Something worth knowing.</AlertDescription>
       </Alert>
       <Alert variant="success">
         <CircleCheckIcon />
-        <AlertTitle>Export finished</AlertTitle>
-        <AlertDescription>4,812 annotations are ready as COCO JSON.</AlertDescription>
+        <AlertTitle>Success</AlertTitle>
+        <AlertDescription>Something finished as expected.</AlertDescription>
       </Alert>
       <Alert variant="warning">
         <TriangleAlertIcon />
-        <AlertTitle>Battery low on rb-07 "Atlas"</AlertTitle>
-        <AlertDescription>
-          14% left. The robot will dock after its current mission.
-        </AlertDescription>
+        <AlertTitle>Warning</AlertTitle>
+        <AlertDescription>Something needs attention soon.</AlertDescription>
       </Alert>
       <Alert variant="destructive">
         <CircleAlertIcon />
-        <AlertTitle>Ingest paused</AlertTitle>
-        <AlertDescription>
-          The S3 bucket rejected our credentials. Rotate the access key to resume.
-        </AlertDescription>
+        <AlertTitle>Destructive</AlertTitle>
+        <AlertDescription>Something failed and needs action.</AlertDescription>
       </Alert>
     </div>
   );
@@ -203,16 +196,16 @@ Demo `examples/catalog/src/demos/alert/action.tsx`:
 import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from "@robomous/ui-core";
 import { TriangleAlertIcon } from "@robomous/ui-core/icons";
 
-/** AlertAction sits top-right; the alert gains the padding to clear it on its own. */
+/** `AlertAction` sits top-right; the alert gains the padding to clear it on its own. */
 export default function Action() {
   return (
     <Alert variant="warning" className="w-full max-w-md">
       <TriangleAlertIcon />
-      <AlertTitle>rb-12 “Kestrel” lost its docking signal</AlertTitle>
-      <AlertDescription>It has been holding in Aisle 14 for 3 minutes.</AlertDescription>
+      <AlertTitle>Connection lost</AlertTitle>
+      <AlertDescription>We could not reach the server.</AlertDescription>
       <AlertAction>
         <Button variant="outline" size="sm">
-          Retry dock
+          Retry
         </Button>
       </AlertAction>
     </Alert>
@@ -233,7 +226,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from "@robom
 import { InfoIcon, XIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-/** A notice the reader can put away: the close button lives in AlertAction, the state in your component. */
+/** A notice the reader can put away: the close button lives in `AlertAction`, the state in your component. */
 export default function Dismissible() {
   const [open, setOpen] = useState(true);
 
@@ -242,10 +235,8 @@ export default function Dismissible() {
       {open ? (
         <Alert variant="info">
           <InfoIcon />
-          <AlertTitle>New in v3.2: per-class thresholds</AlertTitle>
-          <AlertDescription>
-            Tune confidence for each class from the model's settings page.
-          </AlertDescription>
+          <AlertTitle>New feature</AlertTitle>
+          <AlertDescription>You can now pin items to the top of the list.</AlertDescription>
           <AlertAction>
             <Button
               variant="ghost"
@@ -278,18 +269,16 @@ Demo `examples/catalog/src/demos/alert/title-only.tsx`:
 import { Alert, AlertDescription, AlertTitle } from "@robomous/ui-core";
 import { CircleCheckIcon } from "@robomous/ui-core/icons";
 
-/** Not every part is required: a title alone for a one-line fact, a description alone for plain prose, no icon needed. */
+/** Not every part is required: a title alone for a one-line fact, a description alone for plain prose. */
 export default function TitleOnly() {
   return (
     <div className="flex w-full max-w-md flex-col gap-4">
       <Alert variant="success">
         <CircleCheckIcon />
-        <AlertTitle>Calibration saved for cam-02 (Aisle 14)</AlertTitle>
+        <AlertTitle>Changes saved</AlertTitle>
       </Alert>
       <Alert>
-        <AlertDescription>
-          Annotations are locked while a batch is being exported. Editing resumes when it finishes.
-        </AlertDescription>
+        <AlertDescription>A description alone reads as a plain note.</AlertDescription>
       </Alert>
     </div>
   );
@@ -305,22 +294,18 @@ Demo `examples/catalog/src/demos/alert/details.tsx`:
 
 ```tsx
 import { Alert, AlertDescription, AlertTitle } from "@robomous/ui-core";
-import { TriangleAlertIcon } from "@robomous/ui-core/icons";
+import { InfoIcon } from "@robomous/ui-core/icons";
 
 /** A description can hold paragraphs and links; the alert spaces the paragraphs and underlines the links. */
 export default function Details() {
   return (
-    <Alert variant="warning" className="w-full max-w-md">
-      <TriangleAlertIcon />
-      <AlertTitle>Your API key expires in 3 days</AlertTitle>
+    <Alert variant="info" className="w-full max-w-md">
+      <InfoIcon />
+      <AlertTitle>Your plan changes soon</AlertTitle>
       <AlertDescription>
+        <p>The new pricing applies from the next billing cycle.</p>
         <p>
-          Requests signed with <code className="font-mono">rk_live_4f2a</code> will start failing on
-          Nov 1.
-        </p>
-        <p>
-          Create a new key, update your deployments, then revoke this one.{" "}
-          <a href="#keys">Manage API keys</a>
+          Review what changes before then. <a href="#plans">Compare plans</a>
         </p>
       </AlertDescription>
     </Alert>

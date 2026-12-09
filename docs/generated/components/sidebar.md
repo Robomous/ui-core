@@ -302,114 +302,42 @@ Demo `examples/catalog/src/demos/sidebar/overview.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
-  Progress,
-  Separator,
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarInset,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
 } from "@robomous/ui-core";
-import {
-  ActivityIcon,
-  BotIcon,
-  BoxIcon,
-  ChevronsUpDownIcon,
-  DatabaseIcon,
-  RocketIcon,
-  RouteIcon,
-} from "@robomous/ui-core/icons";
+import { FolderIcon, HouseIcon, InboxIcon, SettingsIcon } from "@robomous/ui-core/icons";
 
-const platform = [
-  { label: "Datasets", icon: DatabaseIcon },
-  { label: "Models", icon: BoxIcon },
-  { label: "Training runs", icon: ActivityIcon, active: true },
-  { label: "Deployments", icon: RocketIcon },
+const items = [
+  { label: "Dashboard", icon: HouseIcon, active: true },
+  { label: "Projects", icon: FolderIcon },
+  { label: "Inbox", icon: InboxIcon },
+  { label: "Settings", icon: SettingsIcon },
 ];
 
-const fleet = [
-  { label: "Robots", icon: BotIcon },
-  { label: "Missions", icon: RouteIcon },
-];
-
-const samples = [
-  {
-    src: "/assets/frames/dock.svg",
-    caption: "cam-b07 · Dock A",
-    box: { left: 31.2, top: 46.2, width: 6.9, height: 30.1 },
-  },
-  {
-    src: "/assets/frames/aisle.svg",
-    caption: "cam-a12 · Aisle 14",
-    box: { left: 51, top: 36.2, width: 4.2, height: 15.1 },
-  },
-  {
-    src: "/assets/frames/yard.svg",
-    caption: "cam-y03 · Yard",
-    box: { left: 54.1, top: 73, width: 20.6, height: 7.3 },
-  },
-];
-
-/** An app shell: site switcher in the header, labelled groups with an active item and badges, the signed-in person in the footer, and the page beside it. */
+/** An app shell: a labelled group with an active item, the page beside it and a trigger to collapse the panel. */
 export default function Overview() {
   return (
-    <div className="h-[26rem] w-full max-w-3xl overflow-hidden rounded-lg border contain-layout">
+    <div className="h-[22rem] w-full max-w-3xl overflow-hidden rounded-lg border contain-layout">
       <SidebarProvider className="h-full min-h-0">
         <Sidebar collapsible="icon" className="h-full">
-          <SidebarHeader>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton size="lg" tooltip="Monterrey DC-2">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                    <BotIcon />
-                  </div>
-                  <div className="grid flex-1 text-left leading-tight">
-                    <span className="truncate font-medium">Robomous</span>
-                    <span className="truncate text-sidebar-foreground/70">Monterrey DC-2</span>
-                  </div>
-                  <ChevronsUpDownIcon className="ml-auto" />
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Platform</SidebarGroupLabel>
+              <SidebarGroupLabel>Menu</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {platform.map(({ label, icon: Icon, active }) => (
+                  {items.map(({ label, icon: Icon, active }) => (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton isActive={active} tooltip={label}>
-                        <Icon />
-                        <span>{label}</span>
-                      </SidebarMenuButton>
-                      {label === "Training runs" ? <SidebarMenuBadge>3</SidebarMenuBadge> : null}
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-            <SidebarGroup>
-              <SidebarGroupLabel>Fleet</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {fleet.map(({ label, icon: Icon }) => (
-                    <SidebarMenuItem key={label}>
-                      <SidebarMenuButton tooltip={label}>
                         <Icon />
                         <span>{label}</span>
                       </SidebarMenuButton>
@@ -419,83 +347,13 @@ export default function Overview() {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
-          <SidebarFooter>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton size="lg" tooltip="Sofia Brennan">
-                  <Avatar>
-                    <AvatarImage src="/assets/people/sofia-brennan.svg" alt="" />
-                    <AvatarFallback>SB</AvatarFallback>
-                  </Avatar>
-                  <div className="grid flex-1 text-left leading-tight">
-                    <span className="truncate font-medium">Sofia Brennan</span>
-                    <span className="truncate text-sidebar-foreground/70">Ops lead</span>
-                  </div>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarFooter>
           <SidebarRail />
         </Sidebar>
         <SidebarInset>
           <header className="flex h-12 items-center gap-2 border-b px-3">
             <SidebarTrigger />
-            <Separator orientation="vertical" className="h-4 data-vertical:self-center" />
-            <span className="text-sm font-medium">Training runs</span>
+            <span className="text-sm font-medium">Dashboard</span>
           </header>
-          <div className="flex flex-col gap-4 p-4">
-            <div className="flex items-start gap-3">
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate font-mono text-sm">detector-v3.2 · run-0419</span>
-                <span className="text-muted-foreground">
-                  pallet-detection · started 2h ago by Daniel Okafor
-                </span>
-              </div>
-              <Badge variant="info">running</Badge>
-            </div>
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between text-muted-foreground">
-                <span>Progress</span>
-                <span className="tabular-nums">Epoch 42 of 120</span>
-              </div>
-              <Progress value={35} aria-label="Run progress" />
-            </div>
-            <dl className="grid grid-cols-3 gap-3">
-              {[
-                ["mAP", "0.713"],
-                ["Loss", "0.241"],
-                ["GPU", "A100 · 87%"],
-              ].map(([label, value]) => (
-                <div key={label} className="flex flex-col gap-0.5 rounded-lg border p-3">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="text-sm font-medium tabular-nums">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="grid grid-cols-3 gap-3">
-              {samples.map(({ src, caption, box }) => (
-                <figure key={src} className="flex flex-col gap-1.5">
-                  <div className="relative overflow-hidden rounded-md">
-                    <img
-                      src={src}
-                      alt=""
-                      className="aspect-video w-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-                    />
-                    <div
-                      className="absolute rounded-xs border-2 border-info"
-                      style={{
-                        left: `${box.left}%`,
-                        top: `${box.top}%`,
-                        width: `${box.width}%`,
-                        height: `${box.height}%`,
-                      }}
-                    />
-                  </div>
-                  <figcaption className="truncate text-muted-foreground">{caption}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
         </SidebarInset>
       </SidebarProvider>
     </div>
@@ -519,7 +377,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@robomous/ui-core";
-import { DatabaseIcon } from "@robomous/ui-core/icons";
+import { HouseIcon } from "@robomous/ui-core/icons";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -532,8 +390,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton isActive>
-                    <DatabaseIcon />
-                    <span>Datasets</span>
+                    <HouseIcon />
+                    <span>Dashboard</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -553,7 +411,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 > **Note: The panel is fixed to the viewport**
 >
 > `collapsible="offcanvas"` and `"icon"` render the panel `position: fixed`, which is right for a
-> real app shell. The demos on this page sit inside a card instead, so each wraps its shell in a
+> real app shell. The demos on this page sit inside a bordered box instead, so each wraps its shell in a
 > box with `contain-layout` (a new containing block for the fixed panel) and gives `Sidebar`
 > `className="h-full"`. In your app, leave both off.
 
@@ -602,9 +460,6 @@ Demo `examples/catalog/src/demos/sidebar/anatomy.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -626,42 +481,41 @@ import {
   SidebarSeparator,
 } from "@robomous/ui-core";
 import {
-  BotIcon,
-  ChevronsUpDownIcon,
+  FolderIcon,
+  InboxIcon,
   MoreHorizontalIcon,
   PlusIcon,
-  RouteIcon,
-  WrenchIcon,
+  SettingsIcon,
 } from "@robomous/ui-core/icons";
 
-/** Header input, a group with an action, an active item with a badge, a hover action with a sub-menu, and the signed-in person in the footer. */
+/** Header input, a group with an action, an active item with a badge, a hover action with a sub-menu, and a footer. */
 export default function Anatomy() {
   return (
     <SidebarProvider persist={false} keyboardShortcut={false} className="min-h-0 w-auto">
       <Sidebar collapsible="none" className="h-[26rem] w-64 rounded-lg ring-1 ring-sidebar-border">
         <SidebarHeader>
-          <SidebarInput placeholder="Search robots, e.g. rb-07" aria-label="Search robots" />
+          <SidebarInput placeholder="Search" aria-label="Search" />
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Fleet</SidebarGroupLabel>
-            <SidebarGroupAction title="Add robot">
+            <SidebarGroupLabel>Menu</SidebarGroupLabel>
+            <SidebarGroupAction title="Add item">
               <PlusIcon />
-              <span className="sr-only">Add robot</span>
+              <span className="sr-only">Add item</span>
             </SidebarGroupAction>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton isActive>
-                    <RouteIcon />
-                    <span>Missions</span>
+                    <InboxIcon />
+                    <span>Inbox</span>
                   </SidebarMenuButton>
                   <SidebarMenuBadge>12</SidebarMenuBadge>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton>
-                    <BotIcon />
-                    <span>Robots</span>
+                    <FolderIcon />
+                    <span>Projects</span>
                   </SidebarMenuButton>
                   <SidebarMenuAction showOnHover title="More">
                     <MoreHorizontalIcon />
@@ -669,20 +523,14 @@ export default function Anatomy() {
                   </SidebarMenuAction>
                   <SidebarMenuSub>
                     <SidebarMenuSubItem>
-                      <SidebarMenuSubButton href="#on-mission" isActive>
-                        On mission · 9
+                      <SidebarMenuSubButton href="#active" isActive>
+                        Active
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>
                     <SidebarMenuSubItem>
-                      <SidebarMenuSubButton href="#charging">Charging · 3</SidebarMenuSubButton>
+                      <SidebarMenuSubButton href="#archived">Archived</SidebarMenuSubButton>
                     </SidebarMenuSubItem>
                   </SidebarMenuSub>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton>
-                    <WrenchIcon />
-                    <span>Maintenance</span>
-                  </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
@@ -692,16 +540,9 @@ export default function Anatomy() {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton size="lg">
-                <Avatar>
-                  <AvatarImage src="/assets/people/sofia-brennan.svg" alt="" />
-                  <AvatarFallback>SB</AvatarFallback>
-                </Avatar>
-                <div className="grid flex-1 text-left leading-tight">
-                  <span className="truncate font-medium">Sofia Brennan</span>
-                  <span className="truncate text-sidebar-foreground/70">Ops lead · Monterrey</span>
-                </div>
-                <ChevronsUpDownIcon className="ml-auto" />
+              <SidebarMenuButton>
+                <SettingsIcon />
+                <span>Settings</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -724,8 +565,6 @@ Demo `examples/catalog/src/demos/sidebar/collapsing.tsx`:
 
 ```tsx
 import {
-  Badge,
-  Separator,
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -738,21 +577,21 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "@robomous/ui-core";
-import { ActivityIcon, DatabaseIcon, RocketIcon } from "@robomous/ui-core/icons";
+import { FolderIcon, HouseIcon, InboxIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-const runs = [
-  { id: "run-0419", epoch: "42 / 120", map: "0.713", status: "running", tone: "info" },
-  { id: "run-0412", epoch: "120 / 120", map: "0.702", status: "finished", tone: "success" },
-  { id: "run-0405", epoch: "37 / 120", map: "0.488", status: "failed", tone: "destructive" },
-] as const;
+const items = [
+  { label: "Dashboard", icon: HouseIcon, active: true },
+  { label: "Projects", icon: FolderIcon },
+  { label: "Inbox", icon: InboxIcon },
+];
 
 /** `collapsible="icon"` keeps the icons; `tooltip` on each button names it while collapsed. The trigger and the rail toggle it. */
 export default function Collapsing() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="h-[18rem] w-full max-w-2xl overflow-hidden rounded-lg border contain-layout">
+    <div className="h-[16rem] w-full max-w-2xl overflow-hidden rounded-lg border contain-layout">
       <SidebarProvider
         persist={false}
         keyboardShortcut={false}
@@ -765,24 +604,14 @@ export default function Collapsing() {
             <SidebarGroup>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton isActive tooltip="Training runs">
-                      <ActivityIcon />
-                      <span>Training runs</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="Checkpoints">
-                      <DatabaseIcon />
-                      <span>Checkpoints</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="Endpoints">
-                      <RocketIcon />
-                      <span>Endpoints</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  {items.map(({ label, icon: Icon, active }) => (
+                    <SidebarMenuItem key={label}>
+                      <SidebarMenuButton isActive={active} tooltip={label}>
+                        <Icon />
+                        <span>{label}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -792,27 +621,9 @@ export default function Collapsing() {
         <SidebarInset>
           <div className="flex h-12 items-center gap-2 border-b px-3">
             <SidebarTrigger />
-            <Separator orientation="vertical" className="h-4 data-vertical:self-center" />
-            <span className="font-mono text-sm font-medium">detector-v3.2</span>
-            <Badge variant="quiet" className="ml-auto">
+            <span className="text-muted-foreground">
               {open ? "Expanded" : "Collapsed to icons"}
-            </Badge>
-          </div>
-          <div className="flex flex-col gap-3 p-4">
-            <span className="text-sm font-medium">Training runs</span>
-            <ul className="flex flex-col divide-y rounded-lg border">
-              {runs.map(({ id, epoch, map, status, tone }) => (
-                <li key={id} className="flex items-center gap-3 px-3 py-2">
-                  <span className="font-mono">{id}</span>
-                  <span className="ml-auto text-muted-foreground tabular-nums">
-                    epoch {epoch} · mAP {map}
-                  </span>
-                  <Badge variant={tone} className="w-[4.5rem] justify-center">
-                    {status}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
+            </span>
           </div>
         </SidebarInset>
       </SidebarProvider>
@@ -831,7 +642,6 @@ Demo `examples/catalog/src/demos/sidebar/inset.tsx`:
 
 ```tsx
 import {
-  Badge,
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -843,42 +653,32 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@robomous/ui-core";
-import { BoxIcon, DatabaseIcon, TagIcon } from "@robomous/ui-core/icons";
+import { FolderIcon, HouseIcon, InboxIcon } from "@robomous/ui-core/icons";
 
-const thumbnails = [
-  ["/assets/frames/dock.svg", "Loading dock A with pallets staged by the roll-up doors"],
-  ["/assets/frames/dock-2.svg", "Loading dock A from the far side, a pallet jack in the lane"],
-  ["/assets/frames/floor.svg", "Storage bay B11 seen from above, a forklift in the travel lane"],
+const items = [
+  { label: "Dashboard", icon: HouseIcon, active: true },
+  { label: "Projects", icon: FolderIcon },
+  { label: "Inbox", icon: InboxIcon },
 ];
 
 /** `variant="inset"` turns the page into a rounded card sitting on the sidebar's own surface. */
 export default function Inset() {
   return (
-    <div className="h-[20rem] w-full max-w-2xl overflow-hidden rounded-lg border contain-layout">
+    <div className="h-[16rem] w-full max-w-2xl overflow-hidden rounded-lg border contain-layout">
       <SidebarProvider persist={false} keyboardShortcut={false} className="h-full min-h-0 w-full">
         <Sidebar variant="inset" className="h-full">
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton isActive>
-                      <DatabaseIcon />
-                      <span>Datasets</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton>
-                      <TagIcon />
-                      <span>Annotations</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton>
-                      <BoxIcon />
-                      <span>Models</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  {items.map(({ label, icon: Icon, active }) => (
+                    <SidebarMenuItem key={label}>
+                      <SidebarMenuButton isActive={active}>
+                        <Icon />
+                        <span>{label}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -887,41 +687,7 @@ export default function Inset() {
         <SidebarInset>
           <div className="flex h-12 items-center gap-2 border-b px-3">
             <SidebarTrigger />
-            <span className="text-sm font-medium">Datasets</span>
-          </div>
-          <div className="flex flex-col gap-3 p-4">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex flex-col gap-0.5">
-                <span className="font-mono text-sm">pallet-detection</span>
-                <span className="text-muted-foreground">
-                  Monterrey DC-2 · updated Oct 28, 14:32
-                </span>
-              </div>
-              <Badge variant="success">approved</Badge>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {thumbnails.map(([src, alt]) => (
-                <img
-                  key={src}
-                  src={src}
-                  alt={alt}
-                  loading="lazy"
-                  className="aspect-video w-full rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-                />
-              ))}
-            </div>
-            <dl className="grid grid-cols-3 gap-2">
-              {[
-                ["Frames", "18,204"],
-                ["Batches", "41"],
-                ["Classes", "5"],
-              ].map(([label, value]) => (
-                <div key={label} className="flex items-baseline justify-between gap-2 px-0.5">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="font-medium tabular-nums">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <span className="text-sm font-medium">Dashboard</span>
           </div>
         </SidebarInset>
       </SidebarProvider>
@@ -940,83 +706,49 @@ Demo `examples/catalog/src/demos/sidebar/floating.tsx`:
 
 ```tsx
 import {
-  Badge,
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarInset,
   SidebarMenu,
-  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
 } from "@robomous/ui-core";
-import { CameraIcon, LayersIcon, TagIcon } from "@robomous/ui-core/icons";
+import { FolderIcon, HouseIcon, InboxIcon } from "@robomous/ui-core/icons";
 
-/** `variant="floating"` lifts the panel off the edge into its own ringed box; `side="right"` docks it opposite the content, as an inspector beside a canvas. */
+const items = [
+  { label: "Dashboard", icon: HouseIcon, active: true },
+  { label: "Projects", icon: FolderIcon },
+  { label: "Inbox", icon: InboxIcon },
+];
+
+/** `variant="floating"` lifts the panel off the edge into its own ringed box; `side="right"` docks it opposite the content. */
 export default function Floating() {
   return (
-    <div className="h-[19rem] w-full max-w-2xl overflow-hidden rounded-lg border contain-layout">
+    <div className="h-[16rem] w-full max-w-2xl overflow-hidden rounded-lg border contain-layout">
       <SidebarProvider persist={false} keyboardShortcut={false} className="h-full min-h-0 w-full">
         <SidebarInset>
           <div className="flex h-12 items-center justify-between gap-2 border-b px-3">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-sm font-medium">frame-0417.jpg</span>
-              <Badge variant="quiet">cam-b07</Badge>
-            </div>
+            <span className="text-sm font-medium">Dashboard</span>
             <SidebarTrigger />
-          </div>
-          <div className="relative m-3 aspect-video overflow-hidden rounded-lg bg-muted">
-            <img
-              src="/assets/frames/dock.svg"
-              alt="Loading dock A with two workers and pallets staged by the doors, annotated"
-              className="absolute inset-0 size-full object-cover"
-            />
-            <div className="absolute top-[42.6%] left-[12.9%] h-[29%] w-[15.1%] rounded-sm border-2 border-info">
-              <span className="absolute -top-5 -left-0.5 rounded-xs bg-info px-1 text-[0.625rem] text-background tabular-nums whitespace-nowrap">
-                pallet 0.97
-              </span>
-            </div>
-            <div className="absolute top-[46.2%] left-[31.2%] h-[30.1%] w-[6.9%] rounded-sm border-2 border-success">
-              <span className="absolute -top-5 -left-0.5 rounded-xs bg-success px-1 text-[0.625rem] text-background tabular-nums whitespace-nowrap">
-                person 0.94
-              </span>
-            </div>
-            <div className="absolute top-[46.6%] left-[79%] h-[36%] w-[21%] rounded-sm border-2 border-warning">
-              <span className="absolute -top-5 -left-0.5 rounded-xs bg-warning px-1 text-[0.625rem] text-background tabular-nums whitespace-nowrap">
-                pallet 0.78
-              </span>
-            </div>
           </div>
         </SidebarInset>
         <Sidebar side="right" variant="floating" className="h-full">
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Inspector</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton isActive>
-                      <TagIcon />
-                      <span>Annotations</span>
-                    </SidebarMenuButton>
-                    <SidebarMenuBadge>3</SidebarMenuBadge>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton>
-                      <LayersIcon />
-                      <span>Layers</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton>
-                      <CameraIcon />
-                      <span>Camera</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  {items.map(({ label, icon: Icon, active }) => (
+                    <SidebarMenuItem key={label}>
+                      <SidebarMenuButton isActive={active}>
+                        <Icon />
+                        <span>{label}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -1037,59 +769,45 @@ Demo `examples/catalog/src/demos/sidebar/sizes.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
 } from "@robomous/ui-core";
-import { ActivityIcon, ArchiveIcon } from "@robomous/ui-core/icons";
+import { FolderIcon } from "@robomous/ui-core/icons";
 
-/** Three heights, each tagged with its name: `sm` for dense lists, `default` for navigation, `lg` for a two-line row such as the signed-in person. */
+const sizes = ["sm", "default", "lg"] as const;
+
+/** Three heights, each tagged with its name: `sm` for dense lists, `default` for navigation, `lg` for a two-line row. */
 export default function Sizes() {
   return (
     <SidebarProvider persist={false} keyboardShortcut={false} className="min-h-0 w-auto">
       <Sidebar collapsible="none" className="w-64 rounded-lg ring-1 ring-sidebar-border">
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Menu button sizes</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton size="sm">
-                    <ArchiveIcon />
-                    <span>Archived runs</span>
-                  </SidebarMenuButton>
-                  <SidebarMenuBadge>sm</SidebarMenuBadge>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton size="default">
-                    <ActivityIcon />
-                    <span>Training runs</span>
-                  </SidebarMenuButton>
-                  <SidebarMenuBadge>default</SidebarMenuBadge>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton size="lg">
-                    <Avatar>
-                      <AvatarImage src="/assets/people/sofia-brennan.svg" alt="" />
-                      <AvatarFallback>SB</AvatarFallback>
-                    </Avatar>
-                    <div className="grid flex-1 text-left leading-tight">
-                      <span className="truncate font-medium">Sofia Brennan</span>
-                      <span className="truncate text-sidebar-foreground/70">Ops lead</span>
-                    </div>
-                  </SidebarMenuButton>
-                  <SidebarMenuBadge>lg</SidebarMenuBadge>
-                </SidebarMenuItem>
+                {sizes.map((size) => (
+                  <SidebarMenuItem key={size}>
+                    <SidebarMenuButton size={size}>
+                      <FolderIcon />
+                      {size === "lg" ? (
+                        <div className="grid flex-1 text-left leading-tight">
+                          <span className="truncate font-medium">Projects</span>
+                          <span className="truncate text-sidebar-foreground/70">Description</span>
+                        </div>
+                      ) : (
+                        <span>Projects</span>
+                      )}
+                    </SidebarMenuButton>
+                    <SidebarMenuBadge>{size}</SidebarMenuBadge>
+                  </SidebarMenuItem>
+                ))}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -1121,7 +839,7 @@ import {
   SidebarProvider,
   SidebarSeparator,
 } from "@robomous/ui-core";
-import { CloudIcon, DatabaseIcon, HardDriveIcon } from "@robomous/ui-core/icons";
+import { FolderIcon } from "@robomous/ui-core/icons";
 
 /** `variant="outline"` rings a menu button with `--sidebar-border` instead of filling it on hover, for an item that reads as a control. */
 export default function Outline() {
@@ -1135,20 +853,14 @@ export default function Outline() {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton variant="outline">
-                    <DatabaseIcon />
-                    <span className="font-mono">s3://vision-exports</span>
+                    <FolderIcon />
+                    <span>Option 1</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton variant="outline" isActive>
-                    <CloudIcon />
-                    <span className="font-mono">gcs://fleet-logs</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton variant="outline">
-                    <HardDriveIcon />
-                    <span className="font-mono">nas://lab-archive</span>
+                    <FolderIcon />
+                    <span>Option 2</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -1161,14 +873,14 @@ export default function Outline() {
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton>
-                    <DatabaseIcon />
-                    <span className="font-mono">s3://vision-exports</span>
+                    <FolderIcon />
+                    <span>Option 1</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton isActive>
-                    <CloudIcon />
-                    <span className="font-mono">gcs://fleet-logs</span>
+                    <FolderIcon />
+                    <span>Option 2</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -1210,7 +922,7 @@ export default function Loading() {
       <Sidebar collapsible="none" className="w-64 rounded-lg ring-1 ring-sidebar-border">
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Training runs</SidebarGroupLabel>
+            <SidebarGroupLabel>With icon</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {Array.from({ length: 3 }).map((_, i) => (
@@ -1223,7 +935,7 @@ export default function Loading() {
           </SidebarGroup>
           <SidebarSeparator />
           <SidebarGroup>
-            <SidebarGroupLabel>Endpoints</SidebarGroupLabel>
+            <SidebarGroupLabel>Without icon</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {Array.from({ length: 2 }).map((_, i) => (

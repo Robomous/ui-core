@@ -61,20 +61,16 @@ None.
 Demo `examples/catalog/src/demos/filter-params/overview.tsx`:
 
 ```tsx
-import {
-  Badge,
-  FilterParamsBar,
-  type FilterDefinition,
-  type FilterValues,
-} from "@robomous/ui-core";
+import { FilterParamsBar, type FilterDefinition, type FilterValues } from "@robomous/ui-core";
 import { useState } from "react";
 
-const RUNS = [
-  { id: "run-0419", model: "detector-v3.3-rc", status: "running", epoch: "42/60", map: "0.68" },
-  { id: "run-0412", model: "detector-v3.2", status: "finished", epoch: "60/60", map: "0.71" },
-  { id: "run-0408", model: "detector-v3.2", status: "diverged", epoch: "14/60", map: "0.12" },
-  { id: "run-0405", model: "segmenter-v1.4", status: "finished", epoch: "80/80", map: "0.59" },
-  { id: "run-0421", model: "detector-v3.1", status: "queued", epoch: "0/60", map: "n/a" },
+const ITEMS = [
+  { status: "active", priority: "high" },
+  { status: "active", priority: "medium" },
+  { status: "paused", priority: "medium" },
+  { status: "archived", priority: "low" },
+  { status: "draft", priority: "medium" },
+  { status: "draft", priority: "low" },
 ];
 
 const filters: FilterDefinition[] = [
@@ -82,74 +78,38 @@ const filters: FilterDefinition[] = [
     id: "status",
     label: "Status",
     options: [
-      { value: "running", label: "Running" },
-      { value: "finished", label: "Finished" },
-      { value: "diverged", label: "Diverged" },
-      { value: "queued", label: "Queued" },
+      { value: "active", label: "Active" },
+      { value: "paused", label: "Paused" },
+      { value: "archived", label: "Archived" },
+      { value: "draft", label: "Draft" },
     ],
-    suggestion: "diverged",
   },
   {
-    id: "model",
-    label: "Model",
+    id: "priority",
+    label: "Priority",
     options: [
-      { value: "detector-v3.3-rc", label: "detector-v3.3-rc" },
-      { value: "detector-v3.2", label: "detector-v3.2" },
-      { value: "detector-v3.1", label: "detector-v3.1" },
-      { value: "segmenter-v1.4", label: "segmenter-v1.4" },
+      { value: "high", label: "High" },
+      { value: "medium", label: "Medium" },
+      { value: "low", label: "Low" },
     ],
   },
 ];
 
-const tone = {
-  running: "info",
-  finished: "success",
-  diverged: "destructive",
-  queued: "quiet",
-} as const;
-
-/** The bar owns the constraints, the page owns the data: filter the rows from `values`. */
+/** The bar owns the constraints, the page owns the data: read `values` to filter it. */
 export default function Overview() {
-  const [values, setValues] = useState<FilterValues>({ model: "detector-v3.2" });
-  const shown = RUNS.filter(
-    (run) =>
-      (!values.status || run.status === values.status) &&
-      (!values.model || run.model === values.model),
+  const [values, setValues] = useState<FilterValues>({ priority: "medium" });
+  const shown = ITEMS.filter(
+    (item) =>
+      (!values.status || item.status === values.status) &&
+      (!values.priority || item.priority === values.priority),
   );
 
   return (
-    <div className="w-full max-w-lg overflow-hidden rounded-xl border">
-      <div className="flex flex-col gap-3 border-b p-4">
-        <div className="flex items-baseline justify-between">
-          <h3 className="text-sm font-medium">Training runs</h3>
-          <span className="text-muted-foreground tabular-nums">
-            {shown.length} of {RUNS.length}
-          </span>
-        </div>
-        <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />
-      </div>
-      <ul className="flex flex-col divide-y">
-        {shown.map((run) => (
-          <li key={run.id} className="flex items-center gap-3 px-4 py-2.5">
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="font-mono font-medium">{run.id}</span>
-              <span className="truncate text-muted-foreground">{run.model}</span>
-            </span>
-            <span className="ml-auto flex flex-col items-end gap-0.5 text-muted-foreground tabular-nums">
-              <span>mAP {run.map}</span>
-              <span>epoch {run.epoch}</span>
-            </span>
-            <Badge variant={tone[run.status as keyof typeof tone]} className="w-[4.5rem]">
-              {run.status}
-            </Badge>
-          </li>
-        ))}
-        {shown.length === 0 && (
-          <li className="px-4 py-8 text-center text-muted-foreground">
-            No runs match these filters.
-          </li>
-        )}
-      </ul>
+    <div className="flex w-full max-w-lg flex-col gap-3">
+      <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />
+      <p className="text-muted-foreground tabular-nums">
+        {shown.length} of {ITEMS.length} items
+      </p>
     </div>
   );
 }
@@ -211,28 +171,18 @@ const filters: FilterDefinition[] = [
     id: "status",
     label: "Status",
     options: [
-      { value: "running", label: "Running" },
-      { value: "finished", label: "Finished" },
-      { value: "diverged", label: "Diverged" },
-      { value: "queued", label: "Queued" },
+      { value: "active", label: "Active" },
+      { value: "paused", label: "Paused" },
+      { value: "archived", label: "Archived" },
     ],
   },
   {
-    id: "model",
-    label: "Model",
+    id: "priority",
+    label: "Priority",
     options: [
-      { value: "detector-v3.2", label: "detector-v3.2" },
-      { value: "detector-v3.1", label: "detector-v3.1" },
-      { value: "segmenter-v1.4", label: "segmenter-v1.4" },
-    ],
-  },
-  {
-    id: "node",
-    label: "GPU node",
-    options: [
-      { value: "gpu-a10g-01", label: "gpu-a10g-01" },
-      { value: "gpu-a10g-02", label: "gpu-a10g-02" },
-      { value: "gpu-h100-01", label: "gpu-h100-01" },
+      { value: "high", label: "High" },
+      { value: "medium", label: "Medium" },
+      { value: "low", label: "Low" },
     ],
   },
 ];
@@ -240,17 +190,11 @@ const filters: FilterDefinition[] = [
 /** Left to itself: `defaultValues` sets the starting pills and `addLabel` renames the button. */
 export default function Uncontrolled() {
   return (
-    <div className="flex w-full max-w-lg flex-col gap-3 rounded-xl border p-4">
-      <div className="flex items-baseline justify-between">
-        <h3 className="text-sm font-medium">Run history</h3>
-        <span className="text-muted-foreground">run-0405 to run-0421</span>
-      </div>
-      <FilterParamsBar
-        filters={filters}
-        defaultValues={{ model: "detector-v3.2", node: "gpu-a10g-01" }}
-        addLabel="Filter runs"
-      />
-    </div>
+    <FilterParamsBar
+      filters={filters}
+      defaultValues={{ status: "active", priority: "high" }}
+      addLabel="Filter items"
+    />
   );
 }
 ```
@@ -264,202 +208,75 @@ every filter.
 Demo `examples/catalog/src/demos/filter-params/suggestions.tsx`:
 
 ```tsx
-import {
-  Badge,
-  FilterParamsBar,
-  type FilterDefinition,
-  type FilterValues,
-} from "@robomous/ui-core";
+import { FilterParamsBar, type FilterDefinition, type FilterValues } from "@robomous/ui-core";
 import { useState } from "react";
-
-const FRAMES = [
-  {
-    id: "cam-b07",
-    where: "Dock A",
-    site: "mty",
-    state: "online",
-    image: "/assets/frames/dock.svg",
-  },
-  {
-    id: "cam-a12",
-    where: "Aisle 14",
-    site: "mty",
-    state: "online",
-    image: "/assets/frames/aisle.svg",
-  },
-  {
-    id: "cam-c03",
-    where: "Sorting line",
-    site: "mty",
-    state: "offline",
-    image: "/assets/frames/conveyor.svg",
-  },
-  {
-    id: "cam-g03",
-    where: "Rack row 6",
-    site: "gdl",
-    state: "online",
-    image: "/assets/frames/aisle-3.svg",
-  },
-  {
-    id: "cam-g05",
-    where: "Dock C",
-    site: "gdl",
-    state: "offline",
-    image: "/assets/frames/dock-2.svg",
-  },
-  {
-    id: "cam-q01",
-    where: "Truck yard",
-    site: "qro",
-    state: "online",
-    image: "/assets/frames/yard.svg",
-  },
-];
 
 const filters: FilterDefinition[] = [
   {
-    id: "site",
-    label: "Site",
+    id: "status",
+    label: "Status",
     options: [
-      { value: "mty", label: "Monterrey DC-2" },
-      { value: "gdl", label: "Guadalajara Hub" },
-      { value: "qro", label: "Querétaro Hub" },
+      { value: "active", label: "Active" },
+      { value: "paused", label: "Paused" },
+      { value: "archived", label: "Archived" },
     ],
+    suggestion: "archived",
   },
   {
-    id: "state",
-    label: "Stream",
+    id: "priority",
+    label: "Priority",
     options: [
-      { value: "online", label: "Online" },
-      { value: "offline", label: "Offline" },
+      { value: "high", label: "High" },
+      { value: "medium", label: "Medium" },
+      { value: "low", label: "Low" },
     ],
-    suggestion: "offline",
   },
 ];
 
 /** A `suggestion` draws a dashed pill for a useful starting value; it applies only when pressed. */
 export default function Suggestions() {
-  const [values, setValues] = useState<FilterValues>({ site: "mty" });
-  const shown = FRAMES.filter(
-    (frame) =>
-      (!values.site || frame.site === values.site) &&
-      (!values.state || frame.state === values.state),
-  );
+  const [values, setValues] = useState<FilterValues>({ priority: "medium" });
 
-  return (
-    <div className="w-full max-w-md overflow-hidden rounded-xl border">
-      <div className="border-b p-4">
-        <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />
-      </div>
-      {shown.length > 0 ? (
-        <ul className="grid grid-cols-3 gap-3 p-4">
-          {shown.map((frame) => (
-            <li key={frame.id} className="flex flex-col gap-1.5">
-              <img
-                src={frame.image}
-                alt={`Latest frame from ${frame.id}, ${frame.where}`}
-                loading="lazy"
-                className={`aspect-[3/2] w-full rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 ${frame.state === "offline" ? "opacity-50 grayscale" : ""}`}
-              />
-              <span className="flex items-center justify-between gap-1">
-                <span className="truncate font-mono">{frame.id}</span>
-                <Badge variant={frame.state === "online" ? "success" : "destructive"}>
-                  {frame.state}
-                </Badge>
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="px-4 py-8 text-center text-muted-foreground">No streams match.</p>
-      )}
-    </div>
-  );
+  return <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />;
 }
 ```
 
 #### Readonly filters
 
-A `readonly` filter shows page context that cannot be changed or removed, such as the site
+A `readonly` filter shows page context that cannot be changed or removed, such as the workspace
 a list is scoped to. `note` explains why in a hover card on the pill, so the reader knows where to
 change it.
 
 Demo `examples/catalog/src/demos/filter-params/readonly.tsx`:
 
 ```tsx
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  FilterParamsBar,
-  type FilterDefinition,
-  type FilterValues,
-} from "@robomous/ui-core";
+import { FilterParamsBar, type FilterDefinition, type FilterValues } from "@robomous/ui-core";
 import { useState } from "react";
-
-const portrait = (slug: string) => `/assets/people/${slug}.svg`;
-
-const PEOPLE = {
-  daniel: { name: "Daniel Okafor", initials: "DO", photo: portrait("daniel-okafor") },
-  mei: { name: "Mei Tanaka", initials: "MT", photo: portrait("mei-tanaka") },
-  hannah: { name: "Hannah Kim", initials: "HK", photo: portrait("hannah-kim") },
-};
-
-const RUNS = [
-  { id: "run-0419", author: "daniel", model: "detector-v3.3-rc", date: "Oct 28, 14:32" },
-  { id: "run-0412", author: "mei", model: "detector-v3.2", date: "Oct 21, 09:05" },
-  { id: "run-0408", author: "hannah", model: "segmenter-v1.4", date: "Oct 17, 18:47" },
-  { id: "run-0405", author: "daniel", model: "detector-v3.2", date: "Oct 14, 11:20" },
-] as const;
 
 const filters: FilterDefinition[] = [
   {
-    id: "site",
-    label: "Site",
-    options: [{ value: "mty", label: "Monterrey DC-2" }],
+    id: "workspace",
+    label: "Workspace",
+    options: [{ value: "main", label: "Main" }],
     readonly: true,
-    note: "This page lists the runs of the site you are in. Switch sites from the sidebar.",
+    note: "This page lists the items of the workspace you are in. Switch workspaces from the sidebar.",
   },
   {
-    id: "author",
-    label: "Started by",
-    options: Object.entries(PEOPLE).map(([value, person]) => ({ value, label: person.name })),
+    id: "status",
+    label: "Status",
+    options: [
+      { value: "active", label: "Active" },
+      { value: "paused", label: "Paused" },
+      { value: "archived", label: "Archived" },
+    ],
   },
 ];
 
 /** A `readonly` filter shows the page's context without letting it be removed; `note` explains it. */
 export default function Readonly() {
-  const [values, setValues] = useState<FilterValues>({ site: "mty" });
-  const shown = RUNS.filter((run) => !values.author || run.author === values.author);
+  const [values, setValues] = useState<FilterValues>({ workspace: "main" });
 
-  return (
-    <div className="w-full max-w-md overflow-hidden rounded-xl border">
-      <div className="border-b p-4">
-        <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />
-      </div>
-      <ul className="flex flex-col divide-y">
-        {shown.map((run) => {
-          const person = PEOPLE[run.author];
-          return (
-            <li key={run.id} className="flex items-center gap-3 px-4 py-2.5">
-              <Avatar size="sm">
-                <AvatarImage src={person.photo} alt="" />
-                <AvatarFallback>{person.initials}</AvatarFallback>
-              </Avatar>
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="font-medium">{person.name}</span>
-                <span className="truncate font-mono text-muted-foreground">
-                  {run.id} · {run.model}
-                </span>
-              </span>
-              <span className="ml-auto text-muted-foreground tabular-nums">{run.date}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
+  return <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />;
 }
 ```
 
@@ -473,73 +290,52 @@ filters until the client hydrates, then shows the address's, so the markup alway
 Demo `examples/catalog/src/demos/filter-params/url.tsx`:
 
 ```tsx
-import { Badge, FilterParamsBar, useFilterParams, type FilterDefinition } from "@robomous/ui-core";
+import { FilterParamsBar, useFilterParams, type FilterDefinition } from "@robomous/ui-core";
 
-const robots = [
-  { id: "rb-04", name: "Nova", site: "mty", state: "docked", battery: 100 },
-  { id: "rb-07", name: "Atlas", site: "mty", state: "on-mission", battery: 82 },
-  { id: "rb-12", name: "Kestrel", site: "gdl", state: "on-mission", battery: 64 },
-  { id: "rb-15", name: "Vega", site: "qro", state: "charging", battery: 38 },
-  { id: "rb-19", name: "Orca", site: "ldo", state: "docked", battery: 91 },
+const ITEMS = [
+  { status: "active", priority: "high" },
+  { status: "active", priority: "medium" },
+  { status: "paused", priority: "medium" },
+  { status: "paused", priority: "low" },
+  { status: "archived", priority: "low" },
 ];
 
 const filters: FilterDefinition[] = [
   {
-    id: "site",
-    label: "Site",
+    id: "status",
+    label: "Status",
     options: [
-      { value: "mty", label: "Monterrey DC-2" },
-      { value: "gdl", label: "Guadalajara DC-1" },
-      { value: "ldo", label: "Laredo Cross-dock" },
-      { value: "qro", label: "Querétaro Hub" },
+      { value: "active", label: "Active" },
+      { value: "paused", label: "Paused" },
+      { value: "archived", label: "Archived" },
     ],
   },
   {
-    id: "state",
-    label: "State",
+    id: "priority",
+    label: "Priority",
     options: [
-      { value: "docked", label: "Docked" },
-      { value: "on-mission", label: "On mission" },
-      { value: "charging", label: "Charging" },
+      { value: "high", label: "High" },
+      { value: "medium", label: "Medium" },
+      { value: "low", label: "Low" },
     ],
   },
 ];
 
 /** `useFilterParams` keeps the bar in the URL: refresh or share the page and the filters stay. */
 export default function Url() {
-  const [values, setValues] = useFilterParams(["site", "state"]);
-  const shown = robots.filter(
-    (robot) =>
-      (!values.site || robot.site === values.site) &&
-      (!values.state || robot.state === values.state),
+  const [values, setValues] = useFilterParams(["status", "priority"]);
+  const shown = ITEMS.filter(
+    (item) =>
+      (!values.status || item.status === values.status) &&
+      (!values.priority || item.priority === values.priority),
   );
 
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-xl border">
-      <div className="flex flex-col gap-3 border-b p-4">
-        <div className="flex items-baseline justify-between">
-          <h3 className="text-sm font-medium">Fleet</h3>
-          <span className="text-muted-foreground tabular-nums">
-            {shown.length} of {robots.length} robots
-          </span>
-        </div>
-        <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />
-      </div>
-      <ul className="flex flex-col divide-y">
-        {shown.map((robot) => (
-          <li key={robot.id} className="flex items-center gap-3 px-4 py-2.5">
-            <span className="font-mono text-muted-foreground">{robot.id}</span>
-            <span className="font-medium">{robot.name}</span>
-            <span className="ml-auto text-muted-foreground tabular-nums">{robot.battery}%</span>
-            <Badge variant={robot.state === "on-mission" ? "info" : "quiet"} className="w-20">
-              {robot.state}
-            </Badge>
-          </li>
-        ))}
-        {shown.length === 0 && (
-          <li className="px-4 py-8 text-center text-muted-foreground">No robots match.</li>
-        )}
-      </ul>
+    <div className="flex w-full max-w-lg flex-col gap-3">
+      <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />
+      <p className="text-muted-foreground tabular-nums">
+        {shown.length} of {ITEMS.length} items
+      </p>
     </div>
   );
 }

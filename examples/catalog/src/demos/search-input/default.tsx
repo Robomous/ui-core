@@ -4,8 +4,8 @@ import { Kbd, Label, SearchInput } from "@robomous/ui-core";
 export default function Default() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-2">
-      <Label htmlFor="si-datasets">Datasets</Label>
-      <SearchInput id="si-datasets" defaultValue="pallet" placeholder="Search datasets…" />
+      <Label htmlFor="si-search">Search</Label>
+      <SearchInput id="si-search" defaultValue="Report" placeholder="Search…" />
       <p className="flex items-center gap-1.5 text-muted-foreground">
         Press <Kbd>Esc</Kbd> to clear the search.
       </p>

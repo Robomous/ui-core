@@ -18,7 +18,7 @@ export default function Loading() {
       <Sidebar collapsible="none" className="w-64 rounded-lg ring-1 ring-sidebar-border">
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Training runs</SidebarGroupLabel>
+            <SidebarGroupLabel>With icon</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {Array.from({ length: 3 }).map((_, i) => (
@@ -31,7 +31,7 @@ export default function Loading() {
           </SidebarGroup>
           <SidebarSeparator />
           <SidebarGroup>
-            <SidebarGroupLabel>Endpoints</SidebarGroupLabel>
+            <SidebarGroupLabel>Without icon</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {Array.from({ length: 2 }).map((_, i) => (

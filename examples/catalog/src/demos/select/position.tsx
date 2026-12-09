@@ -1,25 +1,21 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@robomous/ui-core";
 
-const CAMERAS = [
-  { value: "b07", label: "cam-b07 · Dock A" },
-  { value: "02", label: "cam-02 · Aisle 14" },
-  { value: "11", label: "cam-11 · Loading bay" },
-];
+const OPTIONS = ["Option 1", "Option 2", "Option 3"];
 
-/** `item-aligned` (the default) lays the list over the trigger; `popper` opens it below, like a menu. */
+/** `item-aligned` (the default) lays the list over the trigger; `popper` opens it below. */
 export default function Position() {
   return (
-    <div className="grid w-full max-w-md grid-cols-2 gap-6">
+    <div className="grid w-full max-w-md grid-cols-2 gap-4">
       <div className="flex flex-col gap-2">
         <code className="text-muted-foreground">item-aligned</code>
-        <Select defaultValue="02">
-          <SelectTrigger className="w-full" aria-label="Camera, aligned to the selected item">
+        <Select defaultValue="Option 2">
+          <SelectTrigger className="w-full" aria-label="Item-aligned">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {CAMERAS.map(({ value, label }) => (
-              <SelectItem key={value} value={value}>
-                {label}
+            {OPTIONS.map((option) => (
+              <SelectItem key={option} value={option}>
+                {option}
               </SelectItem>
             ))}
           </SelectContent>
@@ -27,14 +23,14 @@ export default function Position() {
       </div>
       <div className="flex flex-col gap-2">
         <code className="text-muted-foreground">popper</code>
-        <Select defaultValue="02">
-          <SelectTrigger className="w-full" aria-label="Camera, opening below the trigger">
+        <Select defaultValue="Option 2">
+          <SelectTrigger className="w-full" aria-label="Popper">
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper" align="start">
-            {CAMERAS.map(({ value, label }) => (
-              <SelectItem key={value} value={value}>
-                {label}
+            {OPTIONS.map((option) => (
+              <SelectItem key={option} value={option}>
+                {option}
               </SelectItem>
             ))}
           </SelectContent>

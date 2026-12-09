@@ -55,125 +55,26 @@ None.
 Demo `examples/catalog/src/demos/slider/overview.tsx`:
 
 ```tsx
-import {
-  Button,
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Label,
-  Slider,
-} from "@robomous/ui-core";
+import { Label, Slider } from "@robomous/ui-core";
 import { useState } from "react";
 
-const DEFAULTS = { confidence: 60, iou: 45 };
-
-const DETECTIONS = [
-  {
-    label: "pallet",
-    score: 0.93,
-    box: "top-[42.6%] left-[12.9%] h-[29%] w-[15.1%] border-info",
-    tag: "bg-info-surface text-info",
-  },
-  {
-    label: "person",
-    score: 0.88,
-    box: "top-[46.2%] left-[31.2%] h-[30.1%] w-[6.9%] border-success",
-    tag: "bg-success-surface text-success",
-  },
-  {
-    label: "pallet jack",
-    score: 0.81,
-    box: "top-[52.4%] left-[46.2%] h-[40.6%] w-[14.5%] border-warning",
-    tag: "bg-warning-surface text-warning",
-  },
-  {
-    label: "pallet",
-    score: 0.67,
-    box: "top-[46.6%] left-[79%] h-[36%] w-[21%] border-info",
-    tag: "bg-info-surface text-info",
-  },
-  {
-    label: "person",
-    score: 0.41,
-    box: "top-[38.5%] left-[85%] h-[21.2%] w-[4.8%] border-destructive",
-    tag: "bg-destructive/10 text-destructive",
-  },
-];
-
-/** Two continuous knobs with a live readout each: the thumb is the control, the number is the exact value. */
+/** A continuous value with a live readout: the thumb is the control, the number is the exact value. */
 export default function Overview() {
-  const [confidence, setConfidence] = useState([DEFAULTS.confidence]);
-  const [iou, setIou] = useState([DEFAULTS.iou]);
-  const changed = confidence[0] !== DEFAULTS.confidence || iou[0] !== DEFAULTS.iou;
-  const shown = DETECTIONS.filter((detection) => detection.score * 100 >= confidence[0]);
+  const [volume, setVolume] = useState([60]);
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Inference settings</CardTitle>
-        <CardDescription>detector-v3.2 on cam-b07, Dock A.</CardDescription>
-        <CardAction>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={!changed}
-            onClick={() => {
-              setConfidence([DEFAULTS.confidence]);
-              setIou([DEFAULTS.iou]);
-            }}
-          >
-            Reset
-          </Button>
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-5">
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-muted">
-          <img
-            src="/assets/frames/dock.svg"
-            alt="Dock A seen by cam-b07, with detections drawn over the frame"
-            className="size-full object-cover"
-          />
-          <div className="absolute inset-0 rounded-lg outline outline-1 -outline-offset-1 outline-foreground/10" />
-          {shown.map((detection) => (
-            <div
-              key={`${detection.label}-${detection.score}`}
-              className={`absolute rounded-[3px] border-2 ${detection.box}`}
-            >
-              <span
-                className={`absolute -top-0.5 -left-0.5 rounded-br-[3px] px-1 text-[0.625rem] leading-4 whitespace-nowrap tabular-nums ${detection.tag}`}
-              >
-                {detection.label} {detection.score.toFixed(2)}
-              </span>
-            </div>
-          ))}
-          <span className="absolute right-2 bottom-2 rounded-full bg-background/85 px-2 py-0.5 text-[0.625rem] text-foreground tabular-nums backdrop-blur-sm">
-            {shown.length} {shown.length === 1 ? "detection" : "detections"}
-          </span>
-        </div>
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <Label id="confidence-label">Confidence threshold</Label>
-            <span className="text-muted-foreground tabular-nums">{confidence[0]}%</span>
-          </div>
-          <Slider
-            aria-labelledby="confidence-label"
-            value={confidence}
-            onValueChange={setConfidence}
-            step={5}
-          />
-        </div>
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <Label id="iou-label">NMS overlap (IoU)</Label>
-            <span className="text-muted-foreground tabular-nums">{(iou[0] / 100).toFixed(2)}</span>
-          </div>
-          <Slider aria-labelledby="iou-label" value={iou} onValueChange={setIou} step={5} />
-        </div>
-      </CardContent>
-    </Card>
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <Label id="slider-volume-label">Volume</Label>
+        <span className="text-muted-foreground tabular-nums">{volume[0]}%</span>
+      </div>
+      <Slider
+        aria-labelledby="slider-volume-label"
+        value={volume}
+        onValueChange={setVolume}
+        step={5}
+      />
+    </div>
   );
 }
 ```
@@ -217,32 +118,28 @@ Demo `examples/catalog/src/demos/slider/min-max.tsx`:
 import { Label, Slider } from "@robomous/ui-core";
 import { useState } from "react";
 
-/** `min`, `max` and `step` bound the track; labelling the ends says what the extremes cost. */
+/** `min`, `max` and `step` bound the track; labelling the ends says what the extremes mean. */
 export default function MinMax() {
-  const [fps, setFps] = useState([10]);
+  const [value, setValue] = useState([10]);
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 rounded-xl border p-5">
+    <div className="flex w-full max-w-sm flex-col gap-3">
       <div className="flex items-center justify-between">
-        <Label id="sampling-rate-label">Frame sampling</Label>
-        <span className="font-medium tabular-nums">{fps[0]} fps</span>
+        <Label id="slider-min-max-label">Quantity</Label>
+        <span className="font-medium tabular-nums">{value[0]}</span>
       </div>
       <Slider
-        aria-labelledby="sampling-rate-label"
-        value={fps}
-        onValueChange={setFps}
+        aria-labelledby="slider-min-max-label"
+        value={value}
+        onValueChange={setValue}
         min={1}
         max={30}
         step={1}
       />
       <div className="flex justify-between text-muted-foreground">
-        <span>1 fps, smaller dataset</span>
-        <span>30 fps, every frame</span>
+        <span>1 (min)</span>
+        <span>30 (max)</span>
       </div>
-      <p className="border-t pt-3 text-muted-foreground tabular-nums">
-        cam-b07 at Dock A adds about {(fps[0] * 3600).toLocaleString("en-US")} frames per hour to
-        pallet-detection.
-      </p>
     </div>
   );
 }
@@ -260,43 +157,25 @@ Demo `examples/catalog/src/demos/slider/commit.tsx`:
 import { Label, Slider } from "@robomous/ui-core";
 import { useState } from "react";
 
-const TOTAL = 1840;
-
 /** `onValueChange` fires on every step of a drag; `onValueCommit` fires once, on release, for work that is costly. */
 export default function Commit() {
   const [draft, setDraft] = useState([70]);
-  const [applied, setApplied] = useState(70);
-  // Stand-in for a server query: a stricter threshold keeps fewer detections.
-  const pending = Math.round(TOTAL * (1 - applied / 100) ** 1.4);
+  const [committed, setCommitted] = useState(70);
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4 rounded-xl border p-5">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <Label id="review-threshold-label">Auto-approve above</Label>
-          <span className="font-medium tabular-nums">{draft[0]}%</span>
-        </div>
-        <Slider
-          aria-labelledby="review-threshold-label"
-          value={draft}
-          onValueChange={setDraft}
-          onValueCommit={([value]) => setApplied(value)}
-          step={5}
-        />
-        <p className="text-muted-foreground">
-          Batch 41 of pallet-detection, scored by detector-v3.2. The counts update on release.
-        </p>
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <Label id="slider-commit-label">Threshold</Label>
+        <span className="font-medium tabular-nums">{draft[0]}%</span>
       </div>
-      <dl className="grid grid-cols-2 gap-3 border-t pt-4 tabular-nums">
-        <div className="flex flex-col gap-0.5">
-          <dt className="text-muted-foreground">Auto-approved</dt>
-          <dd className="text-sm font-medium">{(TOTAL - pending).toLocaleString("en-US")}</dd>
-        </div>
-        <div className="flex flex-col gap-0.5">
-          <dt className="text-muted-foreground">Needs a reviewer</dt>
-          <dd className="text-sm font-medium">{pending.toLocaleString("en-US")}</dd>
-        </div>
-      </dl>
+      <Slider
+        aria-labelledby="slider-commit-label"
+        value={draft}
+        onValueChange={setDraft}
+        onValueCommit={([value]) => setCommitted(value)}
+        step={5}
+      />
+      <p className="text-muted-foreground tabular-nums">Committed on release: {committed}%</p>
     </div>
   );
 }
@@ -318,26 +197,20 @@ export default function Range() {
   const [range, setRange] = useState([20, 80]);
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 rounded-xl border p-5">
-      <div className="flex items-baseline justify-between">
-        <span className="flex flex-col gap-0.5">
-          <Label id="charge-window-label">Charge window</Label>
-          <span className="text-muted-foreground">Atlas, rb-07</span>
-        </span>
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <Label id="slider-range-label">Range</Label>
         <span className="font-medium tabular-nums">
           {range[0]}–{range[1]}%
         </span>
       </div>
       <Slider
-        aria-labelledby="charge-window-label"
+        aria-labelledby="slider-range-label"
         value={range}
         onValueChange={setRange}
         step={5}
         minStepsBetweenThumbs={2}
       />
-      <p className="text-muted-foreground tabular-nums">
-        Atlas docks below {range[0]}% and leaves the dock at {range[1]}%.
-      </p>
     </div>
   );
 }
@@ -355,9 +228,9 @@ import { Label, Slider } from "@robomous/ui-core";
 import { useState } from "react";
 
 const CHANNELS = [
-  { id: "exposure", label: "Exposure", initial: 55 },
-  { id: "gain", label: "Gain", initial: 30 },
-  { id: "gamma", label: "Gamma", initial: 70 },
+  { id: "low", label: "Low", initial: 55 },
+  { id: "mid", label: "Mid", initial: 30 },
+  { id: "high", label: "High", initial: 70 },
 ];
 
 /** `orientation="vertical"` fills the height it is given, so the parent sets it; Up raises the value. */
@@ -365,42 +238,23 @@ export default function Vertical() {
   const [values, setValues] = useState(() =>
     Object.fromEntries(CHANNELS.map((channel) => [channel.id, [channel.initial]])),
   );
-  const [exposure, gain, gamma] = CHANNELS.map((channel) => values[channel.id][0]);
 
   return (
-    <div className="flex w-fit items-center gap-6 rounded-xl border p-4">
-      <div className="relative w-44 overflow-hidden rounded-lg">
-        <img
-          src="/assets/frames/aisle.svg"
-          alt="Racking aisle seen by cam-a12, adjusted by the sliders"
-          className="aspect-square size-full object-cover"
-          style={{
-            filter: `brightness(${0.5 + exposure / 100}) contrast(${0.7 + gamma / 150}) saturate(${0.6 + gain / 100})`,
-          }}
-        />
-        <div className="absolute inset-0 rounded-lg outline outline-1 -outline-offset-1 outline-foreground/10" />
-        <span className="absolute bottom-2 left-2 rounded-full bg-background/85 px-2 py-0.5 text-[0.625rem] text-foreground backdrop-blur-sm whitespace-nowrap">
-          cam-a12 · Aisle 14
-        </span>
-      </div>
-      <div className="flex gap-5">
-        {CHANNELS.map((channel) => (
-          <div key={channel.id} className="flex flex-col items-center gap-3">
-            <span className="font-medium tabular-nums">{values[channel.id][0]}</span>
-            <div className="h-40">
-              <Slider
-                aria-labelledby={`${channel.id}-label`}
-                orientation="vertical"
-                value={values[channel.id]}
-                onValueChange={(next) =>
-                  setValues((current) => ({ ...current, [channel.id]: next }))
-                }
-              />
-            </div>
-            <Label id={`${channel.id}-label`}>{channel.label}</Label>
+    <div className="flex gap-5">
+      {CHANNELS.map((channel) => (
+        <div key={channel.id} className="flex flex-col items-center gap-3">
+          <span className="font-medium tabular-nums">{values[channel.id][0]}</span>
+          <div className="h-40">
+            <Slider
+              aria-labelledby={`slider-${channel.id}-label`}
+              orientation="vertical"
+              value={values[channel.id]}
+              onValueChange={(next) => setValues((current) => ({ ...current, [channel.id]: next }))}
+            />
           </div>
-        ))}
-      </div>
+          <Label id={`slider-${channel.id}-label`}>{channel.label}</Label>
+        </div>
+      ))}
     </div>
   );
 }
@@ -419,13 +273,12 @@ import { Label, Slider } from "@robomous/ui-core";
 /** Disabled: the thumb leaves the tab order and the whole control dims. */
 export default function Disabled() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 rounded-xl border p-5">
+    <div className="flex w-full max-w-sm flex-col gap-3">
       <div className="flex items-center justify-between">
-        <Label id="sampling-label">Frame sampling</Label>
-        <span className="font-medium tabular-nums">12 fps</span>
+        <Label id="slider-disabled-label">Volume</Label>
+        <span className="font-medium tabular-nums">40%</span>
       </div>
-      <Slider aria-labelledby="sampling-label" defaultValue={[12]} min={1} max={30} disabled />
-      <p className="text-muted-foreground">Set by the camera profile on cam-02, Aisle 14.</p>
+      <Slider aria-labelledby="slider-disabled-label" defaultValue={[40]} disabled />
     </div>
   );
 }

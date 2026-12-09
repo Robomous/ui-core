@@ -1,30 +1,22 @@
 import { useState } from "react";
-import { Button, Field, FieldError, FieldLabel, Input } from "@robomous/ui-core";
+import { Field, FieldError, FieldLabel, Input } from "@robomous/ui-core";
 
-/** `aria-invalid` styles the invalid state, the error is tied back with `aria-describedby`, and it all clears as soon as the value is valid. */
+/** `aria-invalid` styles the invalid state, the error is tied back with `aria-describedby`, and both clear once the value is valid. */
 export default function Invalid() {
-  const [url, setUrl] = useState("http://hooks.robomous.ai/fleet-alerts");
+  const [url, setUrl] = useState("http://example.com");
   const invalid = url !== "" && !url.startsWith("https://");
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
-      <Field data-invalid={invalid}>
-        <FieldLabel htmlFor="in-webhook">Alert webhook URL</FieldLabel>
-        <Input
-          id="in-webhook"
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          aria-invalid={invalid}
-          aria-describedby={invalid ? "in-webhook-error" : undefined}
-          className="font-mono"
-        />
-        {invalid && (
-          <FieldError id="in-webhook-error">Webhook URLs must start with https://.</FieldError>
-        )}
-      </Field>
-      <Button disabled={invalid || url === ""} className="self-end">
-        Save webhook
-      </Button>
-    </div>
+    <Field data-invalid={invalid} className="w-full max-w-sm">
+      <FieldLabel htmlFor="in-url">Website</FieldLabel>
+      <Input
+        id="in-url"
+        value={url}
+        onChange={(event) => setUrl(event.target.value)}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? "in-url-error" : undefined}
+      />
+      {invalid && <FieldError id="in-url-error">The address must start with https://.</FieldError>}
+    </Field>
   );
 }

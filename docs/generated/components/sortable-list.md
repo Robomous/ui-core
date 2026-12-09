@@ -102,18 +102,12 @@ import { SortableList, SortableListItem } from "@robomous/ui-core";
 /** Each item is a SortableListItem with a stable `value`. Drag one, or focus it and press Space, an arrow and Space. */
 export default function Basic() {
   return (
-    <div className="flex w-full max-w-xs flex-col gap-2">
-      <p id="augmentation-order" className="font-medium">
-        Augmentation order
-      </p>
-      <SortableList aria-labelledby="augmentation-order">
-        <SortableListItem value="resize">Resize to 640 px</SortableListItem>
-        <SortableListItem value="flip">Horizontal flip</SortableListItem>
-        <SortableListItem value="jitter">Color jitter</SortableListItem>
-        <SortableListItem value="crop">Random crop</SortableListItem>
-        <SortableListItem value="normalize">Normalize</SortableListItem>
-      </SortableList>
-    </div>
+    <SortableList aria-label="Items" className="w-full max-w-xs">
+      <SortableListItem value="1">Item 1</SortableListItem>
+      <SortableListItem value="2">Item 2</SortableListItem>
+      <SortableListItem value="3">Item 3</SortableListItem>
+      <SortableListItem value="4">Item 4</SortableListItem>
+    </SortableList>
   );
 }
 ```
@@ -170,14 +164,7 @@ Demo `examples/catalog/src/demos/sortable-list/controlled.tsx`:
 import { Button, SortableList, SortableListItem } from "@robomous/ui-core";
 import { useState } from "react";
 
-const CLASSES: Record<string, string> = {
-  person: "person",
-  forklift: "forklift",
-  "pallet-jack": "pallet jack",
-  pallet: "pallet",
-  box: "box",
-};
-const INITIAL = ["person", "forklift", "pallet-jack", "pallet", "box"];
+const INITIAL = ["1", "2", "3", "4"];
 
 /** `value` and `onValueChange` put the order in your state, so the rest of the page can read it and reset it. */
 export default function Controlled() {
@@ -185,24 +172,18 @@ export default function Controlled() {
 
   return (
     <div className="flex w-full max-w-xs flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <p id="mask-precedence" className="font-medium">
-          Mask precedence
-        </p>
-        <Button variant="ghost" size="sm" onClick={() => setOrder(INITIAL)}>
-          Reset
-        </Button>
-      </div>
-      <SortableList aria-labelledby="mask-precedence" value={order} onValueChange={setOrder}>
+      <Button variant="outline" size="sm" className="self-start" onClick={() => setOrder(INITIAL)}>
+        Reset
+      </Button>
+      <SortableList aria-label="Items" value={order} onValueChange={setOrder}>
         {order.map((key) => (
           <SortableListItem key={key} value={key}>
-            {CLASSES[key]}
+            Item {key}
           </SortableListItem>
         ))}
       </SortableList>
       <p className="text-muted-foreground">
-        Where masks overlap, the export keeps{" "}
-        <span className="text-foreground">{order.map((key) => CLASSES[key]).join(" › ")}</span>.
+        Order: {order.map((key) => `Item ${key}`).join(" › ")}
       </p>
     </div>
   );
@@ -218,16 +199,13 @@ Demo `examples/catalog/src/demos/sortable-list/custom-content.tsx`:
 
 ```tsx
 import { Badge, SortableList, SortableListItem } from "@robomous/ui-core";
-import { CpuIcon } from "@robomous/ui-core/icons";
+import { FileIcon } from "@robomous/ui-core/icons";
 
-const STAGES = [
-  { id: "detector", name: "detector-v3.2", note: "boxes", latency: "18 ms", first: true },
-  { id: "tracker", name: "bytetrack", note: "track ids", latency: "4 ms" },
-  { id: "classifier", name: "damage-cls-v1", note: "box condition", latency: "9 ms" },
-  { id: "ocr", name: "label-ocr", note: "pallet tags", latency: "22 ms" },
+const ITEMS = [
+  { id: "1", name: "Item 1", badge: true },
+  { id: "2", name: "Item 2" },
+  { id: "3", name: "Item 3" },
 ];
-
-const NAMES = Object.fromEntries(STAGES.map(({ id, name }) => [id, name]));
 
 /**
  * An item holds whatever describes it, such as an icon, text and a Badge, but no control of its own.
@@ -236,19 +214,18 @@ const NAMES = Object.fromEntries(STAGES.map(({ id, name }) => [id, name]));
 export default function CustomContent() {
   return (
     <SortableList
-      aria-label="Inference stages"
-      itemLabel={(value) => NAMES[value]}
+      aria-label="Items"
+      itemLabel={(value) => `Item ${value}`}
       className="w-full max-w-sm"
     >
-      {STAGES.map(({ id, name, note, latency, first }) => (
+      {ITEMS.map(({ id, name, badge }) => (
         <SortableListItem key={id} value={id} className="py-2">
-          <CpuIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <FileIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate font-mono text-xs">{name}</span>
-            <span className="text-xs text-muted-foreground">{note}</span>
+            <span className="truncate">{name}</span>
+            <span className="text-xs text-muted-foreground">Description</span>
           </div>
-          {first ? <Badge variant="secondary">first pass</Badge> : null}
-          <span className="text-xs text-muted-foreground tabular-nums">{latency}</span>
+          {badge ? <Badge variant="secondary">New</Badge> : null}
         </SortableListItem>
       ))}
     </SortableList>
@@ -260,7 +237,7 @@ export default function CustomContent() {
 
 `handle` moves the grab to a `SortableListHandle` inside each item. The list becomes a plain
 list, the item can hold its own controls, and touch scrolling over the items works as usual. Name
-each handle after its item: `aria-label="Reorder Mosaic"`. When a control removes its own item,
+each handle after its item: `aria-label="Reorder Item 2"`. When a control removes its own item,
 move focus somewhere that remains, as this demo does with the next grip.
 
 Demo `examples/catalog/src/demos/sortable-list/handle.tsx`:
@@ -270,16 +247,9 @@ import { Button, SortableList, SortableListHandle, SortableListItem } from "@rob
 import { XIcon } from "@robomous/ui-core/icons";
 import { useEffect, useRef, useState } from "react";
 
-const STEPS: Record<string, string> = {
-  decode: "Decode JPEG",
-  resize: "Resize to 640 px",
-  mosaic: "Mosaic",
-  blur: "Motion blur",
-};
-
 /** With `handle`, the grip is what moves the item, so the item can hold its own buttons, like Remove. */
 export default function Handle() {
-  const [order, setOrder] = useState(Object.keys(STEPS));
+  const [order, setOrder] = useState(["1", "2", "3", "4"]);
   const list = useRef<HTMLUListElement>(null);
   // Removing an item takes the focused button with it: hand focus to the grip
   // now in its place, or the last one.
@@ -295,7 +265,7 @@ export default function Handle() {
     <SortableList
       ref={list}
       tabIndex={order.length ? undefined : -1}
-      aria-label="Preprocessing steps"
+      aria-label="Items"
       handle
       value={order}
       onValueChange={setOrder}
@@ -303,15 +273,15 @@ export default function Handle() {
     >
       {order.map((key) => (
         <SortableListItem key={key} value={key}>
-          <SortableListHandle aria-label={`Reorder ${STEPS[key]}`} />
-          <span className="flex-1">{STEPS[key]}</span>
+          <SortableListHandle aria-label={`Reorder Item ${key}`} />
+          <span className="flex-1">Item {key}</span>
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label={`Remove ${STEPS[key]}`}
+            aria-label={`Remove Item ${key}`}
             onClick={() => {
               setFocusAt(order.indexOf(key));
-              setOrder((current) => current.filter((step) => step !== key));
+              setOrder((current) => current.filter((item) => item !== key));
             }}
           >
             <XIcon />
@@ -332,18 +302,16 @@ Demo `examples/catalog/src/demos/sortable-list/disabled.tsx`:
 
 ```tsx
 import { SortableList, SortableListItem } from "@robomous/ui-core";
-import { LockIcon } from "@robomous/ui-core/icons";
 
 /** A disabled item stays where it is and the others move past it. `disabled` on the list holds every item. */
 export default function Disabled() {
   return (
-    <SortableList aria-label="Export steps" className="w-full max-w-xs">
-      <SortableListItem value="filter">Drop boxes under 0.5</SortableListItem>
-      <SortableListItem value="merge">Merge overlapping boxes</SortableListItem>
-      <SortableListItem value="rename">Rename classes</SortableListItem>
-      <SortableListItem value="write" disabled>
-        <span className="flex-1">Write COCO JSON</span>
-        <LockIcon aria-hidden className="size-3.5 text-muted-foreground" />
+    <SortableList aria-label="Items" className="w-full max-w-xs">
+      <SortableListItem value="1">Item 1</SortableListItem>
+      <SortableListItem value="2">Item 2</SortableListItem>
+      <SortableListItem value="3">Item 3</SortableListItem>
+      <SortableListItem value="4" disabled>
+        Disabled item
       </SortableListItem>
     </SortableList>
   );
@@ -361,23 +329,18 @@ Demo `examples/catalog/src/demos/sortable-list/horizontal.tsx`:
 ```tsx
 import { SortableList, SortableListItem } from "@robomous/ui-core";
 
-const CAMERAS = ["cam-01", "cam-02", "cam-07", "cam-11", "cam-14"];
+const ITEMS = ["1", "2", "3", "4", "5"];
 
 /** `orientation="horizontal"` lays the items in a row that wraps, and Left and Right move them. */
 export default function Horizontal() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-2">
-      <p id="camera-wall" className="font-medium">
-        Camera wall order
-      </p>
-      <SortableList aria-labelledby="camera-wall" orientation="horizontal">
-        {CAMERAS.map((camera) => (
-          <SortableListItem key={camera} value={camera} className="font-mono text-xs">
-            {camera}
-          </SortableListItem>
-        ))}
-      </SortableList>
-    </div>
+    <SortableList aria-label="Items" orientation="horizontal" className="w-full max-w-md">
+      {ITEMS.map((item) => (
+        <SortableListItem key={item} value={item}>
+          Item {item}
+        </SortableListItem>
+      ))}
+    </SortableList>
   );
 }
 ```
@@ -392,12 +355,7 @@ list" and "sortable item". This demo shows each sentence as well as speaking it.
 Demo `examples/catalog/src/demos/sortable-list/keyboard.tsx`:
 
 ```tsx
-import {
-  Kbd,
-  SortableList,
-  SortableListItem,
-  type SortableListAnnouncement,
-} from "@robomous/ui-core";
+import { SortableList, SortableListItem, type SortableListAnnouncement } from "@robomous/ui-core";
 import { useState } from "react";
 
 const SAY: Record<SortableListAnnouncement["type"], (a: SortableListAnnouncement) => string> = {
@@ -412,33 +370,22 @@ export default function Keyboard() {
   const [heard, setHeard] = useState("Focus an item and press Space.");
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3">
+    <div className="flex w-full max-w-xs flex-col gap-3">
       <SortableList
-        aria-label="Review queue"
+        aria-label="Items"
         announce={(announcement) => {
           const sentence = SAY[announcement.type](announcement);
           setHeard(sentence);
           return sentence;
         }}
       >
-        <SortableListItem value="b41">Batch 41 · dock A</SortableListItem>
-        <SortableListItem value="b42">Batch 42 · dock B</SortableListItem>
-        <SortableListItem value="b43">Batch 43 · yard</SortableListItem>
+        <SortableListItem value="1">Item 1</SortableListItem>
+        <SortableListItem value="2">Item 2</SortableListItem>
+        <SortableListItem value="3">Item 3</SortableListItem>
       </SortableList>
       <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground" aria-hidden>
         {heard}
       </p>
-      <ul className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-        <li>
-          <Kbd>Space</Kbd> picks the focused item up, and drops it.
-        </li>
-        <li>
-          <Kbd>↑</Kbd> <Kbd>↓</Kbd> move it; <Kbd>Home</Kbd> <Kbd>End</Kbd> send it to either end.
-        </li>
-        <li>
-          <Kbd>Esc</Kbd> puts it back where it was.
-        </li>
-      </ul>
     </div>
   );
 }
@@ -457,29 +404,24 @@ Demo `examples/catalog/src/demos/sortable-list/long-list.tsx`:
 ```tsx
 import { ScrollArea, SortableList, SortableListHandle, SortableListItem } from "@robomous/ui-core";
 
-const FRAMES = Array.from({ length: 24 }, (_, index) => {
-  const n = String(index * 30 + 120).padStart(5, "0");
-  return { id: `f${n}`, name: `dock-a_${n}.jpg` };
+const ITEMS = Array.from({ length: 24 }, (_, index) => {
+  const n = String(index + 1).padStart(2, "0");
+  return { id: n, name: `Item ${n}` };
 });
 
 /** Dragging near the top or bottom edge of a ScrollArea scrolls it. With `handle`, a finger on an item still scrolls the list. */
 export default function LongList() {
   return (
-    <div className="flex w-full max-w-xs flex-col gap-2">
-      <p id="frame-order" className="font-medium">
-        Annotation order · 24 frames
-      </p>
-      <ScrollArea aria-label="Frames" className="h-64 rounded-lg border">
-        <SortableList aria-labelledby="frame-order" handle className="p-2">
-          {FRAMES.map(({ id, name }) => (
-            <SortableListItem key={id} value={id} className="font-mono text-xs">
-              <SortableListHandle aria-label={`Reorder ${name}`} />
-              {name}
-            </SortableListItem>
-          ))}
-        </SortableList>
-      </ScrollArea>
-    </div>
+    <ScrollArea aria-label="Scrollable items" className="h-64 w-full max-w-xs rounded-lg border">
+      <SortableList aria-label="Items" handle className="p-2">
+        {ITEMS.map(({ id, name }) => (
+          <SortableListItem key={id} value={id}>
+            <SortableListHandle aria-label={`Reorder ${name}`} />
+            {name}
+          </SortableListItem>
+        ))}
+      </SortableList>
+    </ScrollArea>
   );
 }
 ```

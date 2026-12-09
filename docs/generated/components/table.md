@@ -189,114 +189,57 @@ import {
   TableHeader,
   TableRow,
 } from "@robomous/ui-core";
-import {
-  BatteryMediumIcon,
-  BotIcon,
-  CalendarCheckIcon,
-  TagIcon,
-  UserIcon,
-} from "@robomous/ui-core/icons";
+import { CalendarCheckIcon, MailIcon, TagIcon, UserIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-const robots = [
+const people = [
   {
-    id: "rb-07",
-    name: "Atlas",
+    id: "1",
+    name: "Alex Morgan",
+    email: "alex.morgan@example.com",
     state: "info",
-    label: "Running",
-    battery: 82,
-    technician: "Tom Becker",
-    seen: "4 min ago",
+    label: "Active",
   },
-  {
-    id: "rb-12",
-    name: "Kestrel",
-    state: "info",
-    label: "Running",
-    battery: 41,
-    technician: "Lucas Moreau",
-    seen: "1 min ago",
-  },
-  {
-    id: "rb-19",
-    name: "Orca",
-    state: "success",
-    label: "Completed",
-    battery: 96,
-    technician: "Mateo Ruiz",
-    seen: "12 min ago",
-  },
-  {
-    id: "rb-03",
-    name: "Nopal",
-    state: "quiet",
-    label: "Paused",
-    battery: 58,
-    technician: "Hannah Kim",
-    seen: "3 h ago",
-  },
-  {
-    id: "rb-22",
-    name: "Heron",
-    state: "info",
-    label: "Running",
-    battery: 67,
-    technician: "Sofia Brennan",
-    seen: "now",
-  },
-  {
-    id: "rb-15",
-    name: "Tule",
-    state: "quiet",
-    label: "Offline",
-    battery: 0,
-    technician: "Tom Becker",
-    seen: "2 days ago",
-  },
+  { id: "2", name: "Sam Rivera", email: "sam.rivera@example.com", state: "quiet", label: "Away" },
+  { id: "3", name: "Jordan Lee", email: "jordan.lee@example.com", state: "success", label: "Done" },
+  { id: "4", name: "Casey Kim", email: "casey.kim@example.com", state: "info", label: "Active" },
 ] as const;
 
-/** A fleet monitor: `TableFrame` holds the table on a muted tray under its title and a status line; the header labels lead with icons, and status reads as a tinted badge at the cell's size. */
+/** `TableFrame` seats the table on a muted tray under its title; header icons, a tinted `Badge` and a muted last column. */
 export default function Overview() {
   const [selected, setSelected] = useState<string[]>([]);
-  const all = selected.length === robots.length;
+  const all = selected.length === people.length;
 
   return (
     <TableFrame className="max-w-3xl">
       <TableFrameHeader>
-        <TableFrameTitle>Fleet monitor</TableFrameTitle>
-        <span className="flex items-center gap-2">
-          <span aria-hidden className="size-1.5 rounded-full bg-current" />2 robots need attention
-          today
-        </span>
+        <TableFrameTitle>Members</TableFrameTitle>
+        <span>{selected.length} selected</span>
       </TableFrameHeader>
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead className="w-10">
               <Checkbox
-                aria-label="Select all robots"
+                aria-label="Select all"
                 className="rounded-full"
                 checked={all ? true : selected.length > 0 ? "indeterminate" : false}
                 onCheckedChange={(checked) =>
-                  setSelected(checked === true ? robots.map((robot) => robot.id) : [])
+                  setSelected(checked === true ? people.map((person) => person.id) : [])
                 }
               />
             </TableHead>
             <TableHead>
-              <BotIcon />
-              Robot
+              <UserIcon />
+              Name
             </TableHead>
             <TableHead>
               <TagIcon />
               Status
             </TableHead>
             <TableHead>
-              <BatteryMediumIcon />
-              Battery
-            </TableHead>
-            <TableHead>
-              <UserIcon />
-              Technician
+              <MailIcon />
+              Email
             </TableHead>
             <TableHead>
               <CalendarCheckIcon />
@@ -305,35 +248,30 @@ export default function Overview() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {robots.map((robot) => {
-            const checked = selected.includes(robot.id);
+          {people.map((person) => {
+            const checked = selected.includes(person.id);
             return (
-              <TableRow key={robot.id} data-state={checked ? "selected" : undefined}>
+              <TableRow key={person.id} data-state={checked ? "selected" : undefined}>
                 <TableCell>
                   <Checkbox
-                    aria-label={`Select ${robot.name}`}
+                    aria-label={`Select ${person.name}`}
                     className="rounded-full"
                     checked={checked}
                     onCheckedChange={(value) =>
                       setSelected((current) =>
                         value === true
-                          ? [...current, robot.id]
-                          : current.filter((id) => id !== robot.id),
+                          ? [...current, person.id]
+                          : current.filter((id) => id !== person.id),
                       )
                     }
                   />
                 </TableCell>
+                <TableCell>{person.name}</TableCell>
                 <TableCell>
-                  {robot.name} <span className="font-mono text-muted-foreground">{robot.id}</span>
+                  <Badge variant={person.state}>{person.label}</Badge>
                 </TableCell>
-                <TableCell>
-                  <Badge variant={robot.state}>{robot.label}</Badge>
-                </TableCell>
-                <TableCell className="tabular-nums">
-                  {robot.battery > 0 ? `${robot.battery}%` : "n/a"}
-                </TableCell>
-                <TableCell>{robot.technician}</TableCell>
-                <TableCell className="text-muted-foreground">{robot.seen}</TableCell>
+                <TableCell>{person.email}</TableCell>
+                <TableCell className="text-muted-foreground">Today, 10:30 AM</TableCell>
               </TableRow>
             );
           })}
@@ -421,103 +359,38 @@ the fade lifts as you reach that end.
 Demo `examples/catalog/src/demos/table/dataset.tsx`:
 
 ```tsx
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@robomous/ui-core";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@robomous/ui-core";
 
-const person = (slug: string) => `/assets/people/${slug}.svg`;
+const rows = [
+  ["1", "Item 1", "alex.morgan@example.com", "Admin", "Team A", "Mexico City", "Jan 12", "Mar 3"],
+  ["2", "Item 2", "sam.rivera@example.com", "Editor", "Team B", "Monterrey", "Feb 4", "Mar 9"],
+  ["3", "Item 3", "jordan.lee@example.com", "Viewer", "Team A", "Guadalajara", "Feb 20", "Mar 14"],
+];
 
-const daniel = { name: "Daniel Okafor", initials: "DO", image: person("daniel-okafor") };
-const mei = { name: "Mei Tanaka", initials: "MT", image: person("mei-tanaka") };
-
-const runs = [
-  {
-    id: "run-0419",
-    model: "detector-v3.2",
-    epoch: "38 / 60",
-    map: "0.712",
-    loss: "0.241",
-    node: "gpu-node-03",
-    started: "Oct 28, 14:32",
-    owner: daniel,
-    state: "info",
-    label: "running",
-  },
-  {
-    id: "run-0412",
-    model: "detector-v3.1",
-    epoch: "60 / 60",
-    map: "0.694",
-    loss: "0.268",
-    node: "gpu-node-01",
-    started: "Oct 24, 09:10",
-    owner: daniel,
-    state: "success",
-    label: "completed",
-  },
-  {
-    id: "run-0409",
-    model: "segmenter-v1.4",
-    epoch: "12 / 40",
-    map: "0.634",
-    loss: "NaN",
-    node: "gpu-node-02",
-    started: "Oct 22, 16:45",
-    owner: mei,
-    state: "destructive",
-    label: "diverged",
-  },
-] as const;
-
-/** A realistic training-runs table: `Table` is its own bordered `overflow-x-auto` frame, so extra columns scroll inside it instead of squeezing the page. */
+/** `Table` is its own `overflow-x-auto` frame, so extra columns scroll inside it instead of squeezing the page. */
 export default function Dataset() {
   return (
     <div className="w-full max-w-xl">
-      <Table aria-label="Training runs">
+      <Table aria-label="Wide table">
         <TableHeader>
           <TableRow>
-            <TableHead>Run</TableHead>
-            <TableHead>Model</TableHead>
-            <TableHead className="text-right">Epoch</TableHead>
-            <TableHead className="text-right">mAP@50</TableHead>
-            <TableHead className="text-right">Val loss</TableHead>
-            <TableHead>GPU node</TableHead>
-            <TableHead>Started</TableHead>
-            <TableHead>Owner</TableHead>
-            <TableHead>State</TableHead>
+            <TableHead>ID</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Role</TableHead>
+            <TableHead>Team</TableHead>
+            <TableHead>Location</TableHead>
+            <TableHead>Created</TableHead>
+            <TableHead>Updated</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {runs.map((run) => (
-            <TableRow key={run.id}>
-              <TableCell className="font-mono">{run.id}</TableCell>
-              <TableCell className="font-mono">{run.model}</TableCell>
-              <TableCell className="text-right tabular-nums">{run.epoch}</TableCell>
-              <TableCell className="text-right tabular-nums">{run.map}</TableCell>
-              <TableCell className="text-right tabular-nums">{run.loss}</TableCell>
-              <TableCell className="font-mono">{run.node}</TableCell>
-              <TableCell className="tabular-nums">{run.started}</TableCell>
-              <TableCell>
-                <div className="flex items-center gap-2">
-                  <Avatar size="sm">
-                    <AvatarImage src={run.owner.image} alt="" />
-                    <AvatarFallback>{run.owner.initials}</AvatarFallback>
-                  </Avatar>
-                  {run.owner.name}
-                </div>
-              </TableCell>
-              <TableCell>
-                <Badge variant={run.state}>{run.label}</Badge>
-              </TableCell>
+          {rows.map(([id, ...cells]) => (
+            <TableRow key={id}>
+              <TableCell className="font-mono">{id}</TableCell>
+              {cells.map((cell) => (
+                <TableCell key={cell}>{cell}</TableCell>
+              ))}
             </TableRow>
           ))}
         </TableBody>
@@ -538,9 +411,6 @@ Demo `examples/catalog/src/demos/table/selectable.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   Button,
   Checkbox,
   Table,
@@ -550,95 +420,62 @@ import {
   TableHeader,
   TableRow,
 } from "@robomous/ui-core";
-import { DownloadIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-const person = (slug: string) => `/assets/people/${slug}.svg`;
-
-const hannah = { name: "Hannah Kim", initials: "HK", image: person("hannah-kim") };
-const sofia = { name: "Sofia Brennan", initials: "SB", image: person("sofia-brennan") };
-const jonas = { name: "Jonas Weber", initials: "JW", image: person("jonas-weber") };
-
-const batches = [
-  { id: "batch-0412", cover: "dock", frames: 2480, reviewer: hannah },
-  { id: "batch-0413", cover: "conveyor", frames: 3120, reviewer: sofia },
-  { id: "batch-0414", cover: "aisle-2", frames: 1904, reviewer: jonas },
-  { id: "batch-0415", cover: "floor", frames: 2776, reviewer: hannah },
+const rows = [
+  { id: "1", name: "Item 1", role: "Admin" },
+  { id: "2", name: "Item 2", role: "Editor" },
+  { id: "3", name: "Item 3", role: "Viewer" },
+  { id: "4", name: "Item 4", role: "Viewer" },
 ];
 
-/** Set `data-state="selected"` on the row and it takes the selected surface; the checkbox column drops its right padding on its own. */
+/** Set `data-state="selected"` on the row and it takes the selected surface; the header checkbox goes indeterminate. */
 export default function Selectable() {
-  const [selected, setSelected] = useState<string[]>(["batch-0413"]);
-  const all = selected.length === batches.length;
+  const [selected, setSelected] = useState<string[]>(["2"]);
+  const all = selected.length === rows.length;
 
   function toggle(id: string, checked: boolean) {
     setSelected((current) => (checked ? [...current, id] : current.filter((item) => item !== id)));
   }
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
+    <div className="flex w-full max-w-md flex-col gap-3">
       <div className="flex items-center justify-between">
         <p className="text-muted-foreground tabular-nums">
-          {selected.length} of {batches.length} selected
+          {selected.length} of {rows.length} selected
         </p>
         <Button variant="outline" size="sm" disabled={selected.length === 0}>
-          <DownloadIcon data-icon="inline-start" />
-          Export
+          Delete
         </Button>
       </div>
-      <Table>
+      <Table aria-label="Items">
         <TableHeader>
           <TableRow>
             <TableHead className="w-10">
               <Checkbox
-                aria-label="Select all batches"
+                aria-label="Select all"
                 checked={all ? true : selected.length > 0 ? "indeterminate" : false}
                 onCheckedChange={(checked) =>
-                  setSelected(checked === true ? batches.map((batch) => batch.id) : [])
+                  setSelected(checked === true ? rows.map((row) => row.id) : [])
                 }
               />
             </TableHead>
-            <TableHead>Batch</TableHead>
-            <TableHead className="text-right">Frames</TableHead>
-            <TableHead>Reviewer</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Role</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {batches.map((batch) => (
-            <TableRow
-              key={batch.id}
-              data-state={selected.includes(batch.id) ? "selected" : undefined}
-            >
+          {rows.map((row) => (
+            <TableRow key={row.id} data-state={selected.includes(row.id) ? "selected" : undefined}>
               <TableCell>
                 <Checkbox
-                  aria-label={`Select ${batch.id}`}
-                  checked={selected.includes(batch.id)}
-                  onCheckedChange={(checked) => toggle(batch.id, checked === true)}
+                  aria-label={`Select ${row.name}`}
+                  checked={selected.includes(row.id)}
+                  onCheckedChange={(checked) => toggle(row.id, checked === true)}
                 />
               </TableCell>
-              <TableCell>
-                <div className="flex items-center gap-3">
-                  <img
-                    src={`/assets/frames/${batch.cover}.svg`}
-                    alt=""
-                    loading="lazy"
-                    className="aspect-video h-8 rounded-sm object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-                  />
-                  <span className="font-mono">{batch.id}</span>
-                </div>
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
-                {batch.frames.toLocaleString("en-US")}
-              </TableCell>
-              <TableCell>
-                <div className="flex items-center gap-2">
-                  <Avatar size="sm">
-                    <AvatarImage src={batch.reviewer.image} alt="" />
-                    <AvatarFallback>{batch.reviewer.initials}</AvatarFallback>
-                  </Avatar>
-                  {batch.reviewer.name}
-                </div>
-              </TableCell>
+              <TableCell>{row.name}</TableCell>
+              <TableCell>{row.role}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -661,24 +498,24 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-type Key = "model" | "map50";
+type Key = "name" | "score";
 
-const models = [
-  { model: "detector-v3.2", map50: 0.712 },
-  { model: "detector-v3.1", map50: 0.694 },
-  { model: "segmenter-v1.4", map50: 0.634 },
-  { model: "tracker-v0.9", map50: 0.681 },
+const items = [
+  { name: "Item 1", score: 72 },
+  { name: "Item 2", score: 94 },
+  { name: "Item 3", score: 61 },
+  { name: "Item 4", score: 85 },
 ];
 
 /** The table doesn't sort for you: the header holds a button, and `aria-sort` on the `th` tells assistive technology which column is ordered. */
 export default function Sortable() {
   const [sort, setSort] = useState<{ key: Key; dir: "asc" | "desc" }>({
-    key: "map50",
+    key: "score",
     dir: "desc",
   });
 
-  const rows = [...models].sort((a, b) => {
-    const result = sort.key === "model" ? a.model.localeCompare(b.model) : a.map50 - b.map50;
+  const rows = [...items].sort((a, b) => {
+    const result = sort.key === "name" ? a.name.localeCompare(b.name) : a.score - b.score;
     return sort.dir === "asc" ? result : -result;
   });
 
@@ -712,18 +549,18 @@ export default function Sortable() {
 
   return (
     <div className="w-full max-w-md">
-      <Table>
+      <Table aria-label="Items">
         <TableHeader>
           <TableRow>
-            {header("model", "Model")}
-            {header("map50", "mAP@50", "text-right")}
+            {header("name", "Name")}
+            {header("score", "Score", "text-right")}
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((row) => (
-            <TableRow key={row.model}>
-              <TableCell className="font-mono">{row.model}</TableCell>
-              <TableCell className="text-right tabular-nums">{row.map50.toFixed(3)}</TableCell>
+            <TableRow key={row.name}>
+              <TableCell>{row.name}</TableCell>
+              <TableCell className="text-right tabular-nums">{row.score}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -759,35 +596,35 @@ export default function Footer() {
   return (
     <div className="w-full max-w-md">
       <Table>
-        <TableCaption>Usage for November, billed to the Monterrey workspace.</TableCaption>
+        <TableCaption>Items in the current order.</TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead>Resource</TableHead>
-            <TableHead className="text-right">Usage</TableHead>
-            <TableHead className="text-right">Cost</TableHead>
+            <TableHead>Item</TableHead>
+            <TableHead className="text-right">Qty</TableHead>
+            <TableHead className="text-right">Price</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow>
-            <TableCell>GPU hours</TableCell>
-            <TableCell className="text-right tabular-nums">412 h</TableCell>
-            <TableCell className="text-right tabular-nums">$1,236.00</TableCell>
+            <TableCell>Item 1</TableCell>
+            <TableCell className="text-right tabular-nums">2</TableCell>
+            <TableCell className="text-right tabular-nums">$20.00</TableCell>
           </TableRow>
           <TableRow>
-            <TableCell>Storage</TableCell>
-            <TableCell className="text-right tabular-nums">1.8 TB</TableCell>
-            <TableCell className="text-right tabular-nums">$41.40</TableCell>
+            <TableCell>Item 2</TableCell>
+            <TableCell className="text-right tabular-nums">1</TableCell>
+            <TableCell className="text-right tabular-nums">$15.50</TableCell>
           </TableRow>
           <TableRow>
-            <TableCell>Inference requests</TableCell>
-            <TableCell className="text-right tabular-nums">2.4M</TableCell>
-            <TableCell className="text-right tabular-nums">$96.00</TableCell>
+            <TableCell>Item 3</TableCell>
+            <TableCell className="text-right tabular-nums">4</TableCell>
+            <TableCell className="text-right tabular-nums">$32.00</TableCell>
           </TableRow>
         </TableBody>
         <TableFooter>
           <TableRow>
             <TableCell colSpan={2}>Total</TableCell>
-            <TableCell className="text-right tabular-nums">$1,373.40</TableCell>
+            <TableCell className="text-right tabular-nums">$67.50</TableCell>
           </TableRow>
         </TableFooter>
       </Table>
@@ -809,9 +646,6 @@ Demo `examples/catalog/src/demos/table/pagination.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   Table,
   TableBody,
   TableCell,
@@ -822,65 +656,38 @@ import {
 } from "@robomous/ui-core";
 import { useState } from "react";
 
-const person = (slug: string) => `/assets/people/${slug}.svg`;
-
-const ACTORS = [
-  { name: "Sofia Brennan", initials: "SB", image: person("sofia-brennan") },
-  { name: "Hannah Kim", initials: "HK", image: person("hannah-kim") },
-  { name: "Daniel Okafor", initials: "DO", image: person("daniel-okafor") },
-];
-const ACTIONS = [
-  "Exported batch to COCO",
-  "Rotated an API key",
-  "Approved a review",
-  "Invited a member",
-];
-const EVENTS = Array.from({ length: 125 }, (_, i) => ({
-  id: `evt-${4128 - i}`,
-  actor: ACTORS[i % ACTORS.length],
-  action: ACTIONS[i % ACTIONS.length],
-}));
+const ITEMS = Array.from({ length: 45 }, (_, i) => ({ id: i + 1, name: `Item ${i + 1}` }));
 
 /** `TablePagination` is a `<tfoot>`: the range on the left, the pager on the right. */
 export default function Pagination() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const pageCount = Math.ceil(EVENTS.length / pageSize);
-  const rows = EVENTS.slice((page - 1) * pageSize, page * pageSize);
+  const pageCount = Math.ceil(ITEMS.length / pageSize);
+  const rows = ITEMS.slice((page - 1) * pageSize, page * pageSize);
 
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full max-w-md">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Event</TableHead>
-            <TableHead>Actor</TableHead>
-            <TableHead>Action</TableHead>
+            <TableHead>ID</TableHead>
+            <TableHead>Name</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map((event) => (
-            <TableRow key={event.id}>
-              <TableCell className="font-mono">{event.id}</TableCell>
-              <TableCell>
-                <div className="flex items-center gap-2">
-                  <Avatar size="sm">
-                    <AvatarImage src={event.actor.image} alt="" />
-                    <AvatarFallback>{event.actor.initials}</AvatarFallback>
-                  </Avatar>
-                  {event.actor.name}
-                </div>
-              </TableCell>
-              <TableCell>{event.action}</TableCell>
+          {rows.map((item) => (
+            <TableRow key={item.id}>
+              <TableCell className="font-mono">{item.id}</TableCell>
+              <TableCell>{item.name}</TableCell>
             </TableRow>
           ))}
         </TableBody>
         <TablePagination
-          colSpan={3}
+          colSpan={2}
           page={page}
           pageCount={pageCount}
           pageSize={pageSize}
-          total={EVENTS.length}
+          total={ITEMS.length}
           onPageChange={setPage}
           onPageSizeChange={(size) => {
             setPageSize(size);
@@ -916,26 +723,26 @@ import {
 /** While rows load, keep the header and the frame and fill the body with skeletons; `loading` does the same for the pagination footer. */
 export default function Loading() {
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full max-w-md">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Run</TableHead>
-            <TableHead>Model</TableHead>
-            <TableHead className="text-right">mAP@50</TableHead>
+            <TableHead>ID</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Role</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {Array.from({ length: 4 }, (_, index) => (
+          {Array.from({ length: 3 }, (_, index) => (
             <TableRow key={index}>
               <TableCell>
-                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-4 w-8" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 w-24" />
               </TableCell>
               <TableCell>
-                <Skeleton className="ml-auto h-4 w-10" />
+                <Skeleton className="h-4 w-16" />
               </TableCell>
             </TableRow>
           ))}
@@ -965,29 +772,26 @@ import {
   TableHeader,
   TableRow,
 } from "@robomous/ui-core";
-import { CalendarPlusIcon } from "@robomous/ui-core/icons";
 
 /** An empty result set stays inside the table: one row, spanning every column, carries the message. */
 export default function EmptyState() {
   return (
-    <div className="w-full max-w-lg">
+    <div className="w-full max-w-md">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Mission</TableHead>
-            <TableHead>Robot</TableHead>
-            <TableHead>Zone</TableHead>
-            <TableHead>Starts</TableHead>
+            <TableHead>ID</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Role</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow>
-            <TableCell colSpan={4} className="py-8 text-center">
+            <TableCell colSpan={3} className="py-8 text-center">
               <div className="flex flex-col items-center gap-3">
-                <p className="text-muted-foreground">No missions are scheduled for this site.</p>
+                <p className="text-muted-foreground">No items yet.</p>
                 <Button variant="outline" size="sm">
-                  <CalendarPlusIcon data-icon="inline-start" />
-                  Schedule a mission
+                  Add item
                 </Button>
               </div>
             </TableCell>

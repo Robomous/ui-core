@@ -11,114 +11,57 @@ import {
   TableHeader,
   TableRow,
 } from "@robomous/ui-core";
-import {
-  BatteryMediumIcon,
-  BotIcon,
-  CalendarCheckIcon,
-  TagIcon,
-  UserIcon,
-} from "@robomous/ui-core/icons";
+import { CalendarCheckIcon, MailIcon, TagIcon, UserIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-const robots = [
+const people = [
   {
-    id: "rb-07",
-    name: "Atlas",
+    id: "1",
+    name: "Alex Morgan",
+    email: "alex.morgan@example.com",
     state: "info",
-    label: "Running",
-    battery: 82,
-    technician: "Tom Becker",
-    seen: "4 min ago",
+    label: "Active",
   },
-  {
-    id: "rb-12",
-    name: "Kestrel",
-    state: "info",
-    label: "Running",
-    battery: 41,
-    technician: "Lucas Moreau",
-    seen: "1 min ago",
-  },
-  {
-    id: "rb-19",
-    name: "Orca",
-    state: "success",
-    label: "Completed",
-    battery: 96,
-    technician: "Mateo Ruiz",
-    seen: "12 min ago",
-  },
-  {
-    id: "rb-03",
-    name: "Nopal",
-    state: "quiet",
-    label: "Paused",
-    battery: 58,
-    technician: "Hannah Kim",
-    seen: "3 h ago",
-  },
-  {
-    id: "rb-22",
-    name: "Heron",
-    state: "info",
-    label: "Running",
-    battery: 67,
-    technician: "Sofia Brennan",
-    seen: "now",
-  },
-  {
-    id: "rb-15",
-    name: "Tule",
-    state: "quiet",
-    label: "Offline",
-    battery: 0,
-    technician: "Tom Becker",
-    seen: "2 days ago",
-  },
+  { id: "2", name: "Sam Rivera", email: "sam.rivera@example.com", state: "quiet", label: "Away" },
+  { id: "3", name: "Jordan Lee", email: "jordan.lee@example.com", state: "success", label: "Done" },
+  { id: "4", name: "Casey Kim", email: "casey.kim@example.com", state: "info", label: "Active" },
 ] as const;
 
-/** A fleet monitor: `TableFrame` holds the table on a muted tray under its title and a status line; the header labels lead with icons, and status reads as a tinted badge at the cell's size. */
+/** `TableFrame` seats the table on a muted tray under its title; header icons, a tinted `Badge` and a muted last column. */
 export default function Overview() {
   const [selected, setSelected] = useState<string[]>([]);
-  const all = selected.length === robots.length;
+  const all = selected.length === people.length;
 
   return (
     <TableFrame className="max-w-3xl">
       <TableFrameHeader>
-        <TableFrameTitle>Fleet monitor</TableFrameTitle>
-        <span className="flex items-center gap-2">
-          <span aria-hidden className="size-1.5 rounded-full bg-current" />2 robots need attention
-          today
-        </span>
+        <TableFrameTitle>Members</TableFrameTitle>
+        <span>{selected.length} selected</span>
       </TableFrameHeader>
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead className="w-10">
               <Checkbox
-                aria-label="Select all robots"
+                aria-label="Select all"
                 className="rounded-full"
                 checked={all ? true : selected.length > 0 ? "indeterminate" : false}
                 onCheckedChange={(checked) =>
-                  setSelected(checked === true ? robots.map((robot) => robot.id) : [])
+                  setSelected(checked === true ? people.map((person) => person.id) : [])
                 }
               />
             </TableHead>
             <TableHead>
-              <BotIcon />
-              Robot
+              <UserIcon />
+              Name
             </TableHead>
             <TableHead>
               <TagIcon />
               Status
             </TableHead>
             <TableHead>
-              <BatteryMediumIcon />
-              Battery
-            </TableHead>
-            <TableHead>
-              <UserIcon />
-              Technician
+              <MailIcon />
+              Email
             </TableHead>
             <TableHead>
               <CalendarCheckIcon />
@@ -127,35 +70,30 @@ export default function Overview() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {robots.map((robot) => {
-            const checked = selected.includes(robot.id);
+          {people.map((person) => {
+            const checked = selected.includes(person.id);
             return (
-              <TableRow key={robot.id} data-state={checked ? "selected" : undefined}>
+              <TableRow key={person.id} data-state={checked ? "selected" : undefined}>
                 <TableCell>
                   <Checkbox
-                    aria-label={`Select ${robot.name}`}
+                    aria-label={`Select ${person.name}`}
                     className="rounded-full"
                     checked={checked}
                     onCheckedChange={(value) =>
                       setSelected((current) =>
                         value === true
-                          ? [...current, robot.id]
-                          : current.filter((id) => id !== robot.id),
+                          ? [...current, person.id]
+                          : current.filter((id) => id !== person.id),
                       )
                     }
                   />
                 </TableCell>
+                <TableCell>{person.name}</TableCell>
                 <TableCell>
-                  {robot.name} <span className="font-mono text-muted-foreground">{robot.id}</span>
+                  <Badge variant={person.state}>{person.label}</Badge>
                 </TableCell>
-                <TableCell>
-                  <Badge variant={robot.state}>{robot.label}</Badge>
-                </TableCell>
-                <TableCell className="tabular-nums">
-                  {robot.battery > 0 ? `${robot.battery}%` : "n/a"}
-                </TableCell>
-                <TableCell>{robot.technician}</TableCell>
-                <TableCell className="text-muted-foreground">{robot.seen}</TableCell>
+                <TableCell>{person.email}</TableCell>
+                <TableCell className="text-muted-foreground">Today, 10:30 AM</TableCell>
               </TableRow>
             );
           })}

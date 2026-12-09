@@ -10,28 +10,21 @@ import {
 } from "@robomous/ui-core";
 import { useState } from "react";
 
-const sites = ["Monterrey DC-2", "Guadalajara DC-1", "Laredo Cross-dock", "Tijuana Hub"];
+const items = ["Option 1", "Option 2", "Option 3", "Option 4"];
 
-/** A search in the page and another in a dialog, both on ⌘K. While the dialog is open its field owns the key; Escape clears typed text first, then closes the dialog. */
+/** A search in the page and another in a dialog, both on ⌘K; Escape clears typed text first, then closes the dialog. */
 export default function InDialog() {
   const [query, setQuery] = useState("");
-  const [site, setSite] = useState("");
   const [open, setOpen] = useState(false);
-  const shown = sites.filter((name) => name.toLowerCase().includes(site.trim().toLowerCase()));
+  const shown = items.filter((item) => item.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <SearchInput
-        shortcut
-        value={query}
-        onValueChange={setQuery}
-        aria-label="Search robots"
-        placeholder="Search robots…"
-      />
+      <SearchInput shortcut aria-label="Search page" placeholder="Search page…" />
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button variant="outline" className="self-start">
-            Choose a site
+            Open dialog
           </Button>
         </DialogTrigger>
         <DialogContent
@@ -43,25 +36,21 @@ export default function InDialog() {
           }}
         >
           <DialogHeader>
-            <DialogTitle>Choose a site</DialogTitle>
-            <DialogDescription>Robots are assigned to one site at a time.</DialogDescription>
+            <DialogTitle>Search dialog</DialogTitle>
+            <DialogDescription>Filter the options below.</DialogDescription>
           </DialogHeader>
           <SearchInput
             shortcut
-            value={site}
-            onValueChange={setSite}
-            aria-label="Search sites"
-            placeholder="Search sites…"
+            value={query}
+            onValueChange={setQuery}
+            aria-label="Search items"
+            placeholder="Search items…"
           />
-          <ul className="flex flex-col divide-y rounded-lg border">
-            {shown.map((name) => (
-              <li key={name} className="px-3 py-2">
-                {name}
-              </li>
+          <ul className="flex flex-col gap-1">
+            {shown.map((item) => (
+              <li key={item}>{item}</li>
             ))}
-            {shown.length === 0 && (
-              <li className="px-3 py-6 text-center text-muted-foreground">No sites match.</li>
-            )}
+            {shown.length === 0 && <li className="text-muted-foreground">No items match.</li>}
           </ul>
         </DialogContent>
       </Dialog>

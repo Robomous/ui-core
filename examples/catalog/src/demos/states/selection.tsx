@@ -13,7 +13,7 @@ function Head({ name, selector }: { name: string; selector: string }) {
 /** Checked, on and pressed are the primitive's attributes; each control here is live, so the state can be flipped and watched. */
 export default function Selection() {
   const id = useId();
-  const [view, setView] = useState("camera");
+  const [view, setView] = useState("list");
   return (
     <div className="grid w-full max-w-xl gap-8 sm:grid-cols-3">
       <section className="flex flex-col gap-3">
@@ -35,8 +35,8 @@ export default function Selection() {
         <Head name="Switch" selector="data-checked" />
         {(
           [
-            ["Headlights", false],
-            ["Obstacle stop", true],
+            ["Option 1", false],
+            ["Option 2", true],
           ] as const
         ).map(([label, checked]) => (
           <div key={label} className="flex items-center gap-2">
@@ -53,15 +53,15 @@ export default function Selection() {
           size="sm"
           value={view}
           onValueChange={(next) => next && setView(next)}
-          aria-label="Feed"
+          aria-label="View"
           className="w-fit"
         >
-          <ToggleGroupItem value="camera">Camera</ToggleGroupItem>
-          <ToggleGroupItem value="lidar">Lidar</ToggleGroupItem>
-          <ToggleGroupItem value="map">Map</ToggleGroupItem>
+          <ToggleGroupItem value="list">List</ToggleGroupItem>
+          <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+          <ToggleGroupItem value="board">Board</ToggleGroupItem>
         </ToggleGroup>
         <span className="text-muted-foreground">
-          Showing the <span className="text-foreground">{view}</span> feed.
+          Showing the <span className="text-foreground">{view}</span> view.
         </span>
       </section>
     </div>

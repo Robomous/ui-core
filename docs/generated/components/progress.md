@@ -54,67 +54,18 @@ No part takes a controlled/uncontrolled prop pair.
 Demo `examples/catalog/src/demos/progress/overview.tsx`:
 
 ```tsx
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Progress,
-} from "@robomous/ui-core";
-import { PauseIcon, PlayIcon } from "@robomous/ui-core/icons";
-import { useEffect, useState } from "react";
+import { Progress } from "@robomous/ui-core";
 
-const EPOCHS = 100;
-
-/** A training run: the bar and the counter share one number, and pausing stops both. */
+/** `value` fills the bar by its share of `max`: 42 of 120 is 35%. */
 export default function Overview() {
-  const [epoch, setEpoch] = useState(42);
-  const [running, setRunning] = useState(true);
-
-  useEffect(() => {
-    if (!running || epoch >= EPOCHS) return;
-    const timer = setTimeout(() => setEpoch((value) => value + 1), 700);
-    return () => clearTimeout(timer);
-  }, [running, epoch]);
-
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-mono">
-          run-0419
-          <Badge variant={epoch >= EPOCHS ? "success" : running ? "info" : "quiet"}>
-            {epoch >= EPOCHS ? "finished" : running ? "training" : "paused"}
-          </Badge>
-        </CardTitle>
-        <CardDescription>detector-v3.2 on pallet-detection · started Oct 28, 14:32</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between">
-          <span id="run-0419-label">Epoch</span>
-          <span className="text-muted-foreground tabular-nums">
-            {epoch} of {EPOCHS}
-          </span>
-        </div>
-        <Progress value={epoch} max={EPOCHS} aria-labelledby="run-0419-label" />
-        <div className="flex gap-4 text-muted-foreground tabular-nums">
-          <span>loss {(0.08 + 0.9 * Math.exp(-epoch / 28)).toFixed(3)}</span>
-          <span>mAP {(0.71 * (1 - Math.exp(-epoch / 22))).toFixed(2)}</span>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="self-start"
-          disabled={epoch >= EPOCHS}
-          onClick={() => setRunning((value) => !value)}
-        >
-          {running ? <PauseIcon data-icon="inline-start" /> : <PlayIcon data-icon="inline-start" />}
-          {running ? "Pause" : "Resume"}
-        </Button>
-      </CardContent>
-    </Card>
+    <div className="flex w-full max-w-sm flex-col gap-2">
+      <div className="flex items-baseline justify-between">
+        <span id="overview-label">Progress</span>
+        <span className="text-muted-foreground tabular-nums">42 of 120</span>
+      </div>
+      <Progress value={42} max={120} aria-labelledby="overview-label" />
+    </div>
   );
 }
 ```
@@ -164,25 +115,12 @@ import { Progress } from "@robomous/ui-core";
 /** A single bar with a visible label and value; Progress has no label of its own. */
 export default function Value() {
   return (
-    <div className="flex w-full max-w-sm items-start gap-3 rounded-xl border p-3">
-      <img
-        src="/assets/frames/conveyor.svg"
-        alt=""
-        loading="lazy"
-        className="size-12 shrink-0 rounded-lg object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-        <div className="flex items-baseline justify-between gap-3">
-          <span id="export-progress-label" className="font-medium">
-            Exporting batch 0412
-          </span>
-          <span className="text-muted-foreground tabular-nums">62%</span>
-        </div>
-        <Progress value={62} aria-labelledby="export-progress-label" />
-        <p className="text-muted-foreground tabular-nums">
-          583 of 940 frames written to COCO JSON.
-        </p>
+    <div className="flex w-full max-w-sm flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <span id="value-label">Uploading</span>
+        <span className="text-muted-foreground tabular-nums">62%</span>
       </div>
+      <Progress value={62} aria-labelledby="value-label" />
     </div>
   );
 }
@@ -201,69 +139,43 @@ import { Progress } from "@robomous/ui-core";
 /** The track is 4px by default; a `className` height thickens it where the bar is the main thing on screen. */
 export default function Thickness() {
   return (
-    <div className="grid w-full max-w-sm grid-cols-[4.5rem_1fr] items-center gap-x-4 gap-y-5">
-      <span className="text-muted-foreground">default</span>
+    <div className="flex w-full max-w-sm flex-col gap-4">
       <Progress value={64} aria-label="Default thickness" />
-      <span className="text-muted-foreground">h-2</span>
       <Progress value={64} className="h-2" aria-label="Medium thickness" />
-      <span className="text-muted-foreground">h-3</span>
       <Progress value={64} className="h-3" aria-label="Large thickness" />
     </div>
   );
 }
 ```
 
-#### Across a fleet
+#### Several bars
 
-Several bars stacked report one rollout independently, each with its own `value` and its own
+Several bars stacked report independently, each with its own `value` and its own
 accessible name. Align the labels and figures in a grid so the bars start and end together.
 
 Demo `examples/catalog/src/demos/progress/stages.tsx`:
 
 ```tsx
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Progress,
-} from "@robomous/ui-core";
+import { Progress } from "@robomous/ui-core";
 
-const robots = [
-  { id: "rb-07", name: "Atlas", value: 100 },
-  { id: "rb-12", name: "Kestrel", value: 64 },
-  { id: "rb-19", name: "Orca", value: 8 },
+const items = [
+  { name: "Step 1", value: 100 },
+  { name: "Step 2", value: 64 },
+  { name: "Step 3", value: 8 },
 ];
 
-/** Several bars stacked report one rollout independently, each with its own value and label. */
+/** Several bars stacked report independently, each with its own value and label. */
 export default function Stages() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Firmware 4.2.1</CardTitle>
-        <CardDescription>Rolling out to Monterrey DC-2 · 2 of 3 robots left</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3.5">
-        {robots.map(({ id, name, value }) => (
-          <div key={id} className="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-3">
-            <span className="flex flex-col leading-tight">
-              <span className="font-mono">{id}</span>
-              <span className="text-muted-foreground">{name}</span>
-            </span>
-            <Progress value={value} aria-label={`Firmware 4.2.1 on ${id}`} />
-            {value === 100 ? (
-              <Badge variant="success" className="justify-self-end">
-                done
-              </Badge>
-            ) : (
-              <span className="text-right text-muted-foreground tabular-nums">{value}%</span>
-            )}
-          </div>
-        ))}
-      </CardContent>
-    </Card>
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      {items.map(({ name, value }) => (
+        <div key={name} className="grid grid-cols-[4rem_1fr_2.5rem] items-center gap-3">
+          <span>{name}</span>
+          <Progress value={value} aria-label={name} />
+          <span className="text-right text-muted-foreground tabular-nums">{value}%</span>
+        </div>
+      ))}
+    </div>
   );
 }
 ```
@@ -277,10 +189,8 @@ Demo `examples/catalog/src/demos/progress/upload.tsx`:
 
 ```tsx
 import { Badge, Button, Progress } from "@robomous/ui-core";
-import { CircleCheckIcon, UploadIcon } from "@robomous/ui-core/icons";
+import { CircleCheckIcon } from "@robomous/ui-core/icons";
 import { useEffect, useState } from "react";
-
-const FRAMES = 940;
 
 /** The bar is for the wait; once the work is done, a status takes its place. */
 export default function Upload() {
@@ -295,48 +205,30 @@ export default function Upload() {
   }, [started, done, value]);
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 rounded-xl border p-3">
-      <div className="flex items-center gap-3">
-        <img
-          src="/assets/frames/aisle.svg"
-          alt=""
-          loading="lazy"
-          className="size-12 shrink-0 rounded-lg object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-        />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span id="upload-label" className="truncate font-mono font-medium">
-            frames-2026-10.zip
-          </span>
-          <span className="text-muted-foreground tabular-nums">
-            {FRAMES} frames · 38 MB · cam-02
-          </span>
-        </div>
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <span id="upload-label">Upload</span>
         {done ? (
           <Badge variant="success">
             <CircleCheckIcon data-icon="inline-start" />
-            Uploaded
+            Done
           </Badge>
         ) : (
           <span className="text-muted-foreground tabular-nums">{value}%</span>
         )}
       </div>
       <Progress value={value} aria-labelledby="upload-label" />
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-muted-foreground tabular-nums">
-          {Math.round((value / 100) * FRAMES)} of {FRAMES} frames
-        </span>
-        <Button
-          size="sm"
-          disabled={started && !done}
-          onClick={() => {
-            setValue(0);
-            setStarted(true);
-          }}
-        >
-          <UploadIcon data-icon="inline-start" />
-          {done ? "Upload again" : started ? "Uploading" : "Start upload"}
-        </Button>
-      </div>
+      <Button
+        size="sm"
+        className="self-start"
+        disabled={started && !done}
+        onClick={() => {
+          setValue(0);
+          setStarted(true);
+        }}
+      >
+        {done ? "Start again" : started ? "Uploading" : "Start"}
+      </Button>
     </div>
   );
 }

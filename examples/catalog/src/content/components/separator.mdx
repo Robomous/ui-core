@@ -26,12 +26,12 @@ import WithLabel from "@/demos/separator/with-label";
 ```tsx
 import { Separator } from "@robomous/ui-core";
 
-export function SiteList() {
+export function List() {
   return (
     <div className="flex flex-col gap-3">
-      <span>Monterrey DC-2</span>
+      <span>Item 1</span>
       <Separator />
-      <span>Querétaro DC-1</span>
+      <span>Item 2</span>
     </div>
   );
 }
@@ -62,7 +62,7 @@ pair, not after the last item, so the list does not end on a stray rule.
 
 ### Vertical
 
-`orientation="vertical"` divides inline items instead, such as the facts in a status strip. It
+`orientation="vertical"` divides inline items instead, such as a row of label and value pairs. It
 stretches to the row's height, so it always matches the tallest item beside it.
 
 <Preview demo="separator/vertical">
@@ -72,7 +72,7 @@ stretches to the row's height, so it always matches the tallest item beside it.
 ### With a label
 
 A rule has no slot for text, so compose it: two `Separator`s that flex to fill, with the label
-between them. This is the "or" between two sign-in methods.
+between them. This is the "or" between two alternatives.
 
 <Preview demo="separator/with-label">
   <WithLabel client:load />

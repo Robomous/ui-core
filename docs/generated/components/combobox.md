@@ -194,16 +194,6 @@ Demo `examples/catalog/src/demos/combobox/overview.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
@@ -211,101 +201,41 @@ import {
   ComboboxItem,
   ComboboxList,
   Field,
-  FieldDescription,
   FieldLabel,
 } from "@robomous/ui-core";
 
 interface Person {
   value: string;
   label: string;
-  role: string;
-  initials: string;
-  photo: string;
 }
 
-const person = (slug: string) => `/assets/people/${slug}.svg`;
-
 const PEOPLE: Person[] = [
-  {
-    value: "hannah",
-    label: "Hannah Kim",
-    role: "Ops lead",
-    initials: "HK",
-    photo: person("hannah-kim"),
-  },
-  {
-    value: "daniel",
-    label: "Daniel Okafor",
-    role: "ML engineer",
-    initials: "DO",
-    photo: person("daniel-okafor"),
-  },
-  {
-    value: "sofia",
-    label: "Sofia Brennan",
-    role: "Annotation lead",
-    initials: "SB",
-    photo: person("sofia-brennan"),
-  },
-  {
-    value: "lucas",
-    label: "Lucas Moreau",
-    role: "Robotics engineer",
-    initials: "LM",
-    photo: person("lucas-moreau"),
-  },
-  {
-    value: "mei",
-    label: "Mei Tanaka",
-    role: "Data scientist",
-    initials: "MT",
-    photo: person("mei-tanaka"),
-  },
+  { value: "alex", label: "Alex Morgan" },
+  { value: "sam", label: "Sam Rivera" },
+  { value: "jordan", label: "Jordan Lee" },
+  { value: "taylor", label: "Taylor Kim" },
+  { value: "casey", label: "Casey Nguyen" },
 ];
 
-/** Type to narrow a list too long to scan. Items are objects, so each row can carry an avatar and a role. */
+/** Type to narrow a list too long to scan; items can be objects with a `label`. */
 export default function Overview() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Assign a batch</CardTitle>
-        <CardDescription>Batch 42 of pallet-detection, 248 frames to annotate.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Field>
-          <FieldLabel htmlFor="assignee">Assignee</FieldLabel>
-          <Combobox items={PEOPLE}>
-            <ComboboxInput
-              id="assignee"
-              placeholder="Search by name"
-              aria-describedby="assignee-hint"
-            />
-            <ComboboxContent>
-              <ComboboxEmpty>No teammate matches that search.</ComboboxEmpty>
-              <ComboboxList>
-                {(item: Person) => (
-                  <ComboboxItem key={item.value} value={item}>
-                    <Avatar size="sm">
-                      <AvatarImage src={item.photo} alt="" />
-                      <AvatarFallback>{item.initials}</AvatarFallback>
-                    </Avatar>
-                    {item.label}
-                    <span className="ml-auto pr-5 text-muted-foreground">{item.role}</span>
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-          <FieldDescription id="assignee-hint">
-            They are notified by email and Slack.
-          </FieldDescription>
-        </Field>
-      </CardContent>
-      <CardFooter className="justify-end gap-2">
-        <Button variant="outline">Cancel</Button>
-        <Button>Assign</Button>
-      </CardFooter>
-    </Card>
+    <Field className="w-full max-w-xs">
+      <FieldLabel htmlFor="combobox-person">Person</FieldLabel>
+      <Combobox items={PEOPLE}>
+        <ComboboxInput id="combobox-person" placeholder="Search by name" />
+        <ComboboxContent>
+          <ComboboxEmpty>No matching people</ComboboxEmpty>
+          <ComboboxList>
+            {(item: Person) => (
+              <ComboboxItem key={item.value} value={item}>
+                {item.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </Field>
   );
 }
 ```
@@ -322,14 +252,14 @@ import {
   ComboboxList,
 } from "@robomous/ui-core";
 
-const CLASSES = ["vehicle", "pedestrian", "cyclist", "traffic-sign", "traffic-light"];
+const FRUITS = ["Apple", "Banana", "Cherry", "Grape"];
 
-export function ClassFilter() {
+export function FruitFilter() {
   return (
-    <Combobox items={CLASSES}>
-      <ComboboxInput placeholder="Filter by class" aria-label="Class" />
+    <Combobox items={FRUITS}>
+      <ComboboxInput placeholder="Filter by name" aria-label="Fruit" />
       <ComboboxContent>
-        <ComboboxEmpty>No matching classes</ComboboxEmpty>
+        <ComboboxEmpty>No matching fruit</ComboboxEmpty>
         <ComboboxList>
           {(item: string) => (
             <ComboboxItem key={item} value={item}>
@@ -379,11 +309,6 @@ Demo `examples/catalog/src/demos/combobox/single-select.tsx`:
 
 ```tsx
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
@@ -394,41 +319,27 @@ import {
   FieldLabel,
 } from "@robomous/ui-core";
 
-const MODELS = [
-  "detector-v3.2",
-  "detector-v3.1",
-  "detector-v2.9",
-  "segmenter-v1.4",
-  "tracker-v0.8",
-];
+const FRUITS = ["Apple", "Banana", "Blueberry", "Cherry", "Grape", "Raspberry", "Strawberry"];
 
 /** Filters as you type; `ComboboxList` takes a function child, one call per matching item. */
 export default function SingleSelect() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Set a base model</CardTitle>
-        <CardDescription>run-0419 fine-tunes from these weights.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Field>
-          <FieldLabel htmlFor="base-model">Base model</FieldLabel>
-          <Combobox items={MODELS}>
-            <ComboboxInput id="base-model" placeholder="Filter by name" />
-            <ComboboxContent>
-              <ComboboxEmpty>No matching models</ComboboxEmpty>
-              <ComboboxList>
-                {(item: string) => (
-                  <ComboboxItem key={item} value={item}>
-                    {item}
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-        </Field>
-      </CardContent>
-    </Card>
+    <Field className="w-full max-w-xs">
+      <FieldLabel htmlFor="combobox-fruit">Fruit</FieldLabel>
+      <Combobox items={FRUITS}>
+        <ComboboxInput id="combobox-fruit" placeholder="Filter by name" />
+        <ComboboxContent>
+          <ComboboxEmpty>No matching fruit</ComboboxEmpty>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </Field>
   );
 }
 ```
@@ -442,11 +353,6 @@ Demo `examples/catalog/src/demos/combobox/clearable.tsx`:
 
 ```tsx
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
@@ -457,37 +363,27 @@ import {
   FieldLabel,
 } from "@robomous/ui-core";
 
-const ROBOTS = ["rb-07 Atlas", "rb-12 Kestrel", "rb-19 Orca"];
+const FRUITS = ["Apple", "Banana", "Cherry"];
 
 /** `showClear` swaps the trigger chevron for a clear button once a value is picked. */
 export default function Clearable() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Assign inspection</CardTitle>
-        <CardDescription>
-          Aisle 14 sweep, Monterrey DC-2. Leave it empty to let the fleet pick.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Field>
-          <FieldLabel htmlFor="assign-robot">Assign to robot</FieldLabel>
-          <Combobox items={ROBOTS} defaultValue="rb-07 Atlas">
-            <ComboboxInput id="assign-robot" showClear placeholder="Pick a robot" />
-            <ComboboxContent>
-              <ComboboxEmpty>No matching robots</ComboboxEmpty>
-              <ComboboxList>
-                {(item: string) => (
-                  <ComboboxItem key={item} value={item}>
-                    {item}
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-        </Field>
-      </CardContent>
-    </Card>
+    <Field className="w-full max-w-xs">
+      <FieldLabel htmlFor="combobox-clearable">Fruit</FieldLabel>
+      <Combobox items={FRUITS} defaultValue="Apple">
+        <ComboboxInput id="combobox-clearable" showClear placeholder="Pick a fruit" />
+        <ComboboxContent>
+          <ComboboxEmpty>No matching fruit</ComboboxEmpty>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </Field>
   );
 }
 ```
@@ -502,11 +398,6 @@ Demo `examples/catalog/src/demos/combobox/grouped.tsx`:
 
 ```tsx
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Combobox,
   ComboboxCollection,
   ComboboxContent,
@@ -516,50 +407,36 @@ import {
   ComboboxItem,
   ComboboxLabel,
   ComboboxList,
-  Field,
-  FieldLabel,
 } from "@robomous/ui-core";
 
-const CLASSES = [
-  { value: "Equipment", items: ["forklift", "pallet-jack", "amr"] },
-  { value: "People", items: ["person", "hard-hat"] },
-  { value: "Cargo", items: ["pallet", "box", "damaged-box"] },
+const FOODS = [
+  { value: "Fruits", items: ["Apple", "Banana", "Cherry"] },
+  { value: "Vegetables", items: ["Carrot", "Spinach"] },
 ];
 
 /** Groups are objects with an `items` array; filtering hides a group once none of its items match. */
 export default function Grouped() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Add a label class</CardTitle>
-        <CardDescription>Classes are grouped by what they represent.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Field>
-          <FieldLabel htmlFor="grouped-class">Label class</FieldLabel>
-          <Combobox items={CLASSES}>
-            <ComboboxInput id="grouped-class" placeholder="Search classes" />
-            <ComboboxContent>
-              <ComboboxEmpty>No matching classes</ComboboxEmpty>
-              <ComboboxList>
-                {(group: (typeof CLASSES)[number]) => (
-                  <ComboboxGroup key={group.value} items={group.items}>
-                    <ComboboxLabel>{group.value}</ComboboxLabel>
-                    <ComboboxCollection>
-                      {(item: string) => (
-                        <ComboboxItem key={item} value={item}>
-                          {item}
-                        </ComboboxItem>
-                      )}
-                    </ComboboxCollection>
-                  </ComboboxGroup>
+    <Combobox items={FOODS}>
+      <ComboboxInput placeholder="Search foods" aria-label="Food" className="w-full max-w-xs" />
+      <ComboboxContent>
+        <ComboboxEmpty>No matching foods</ComboboxEmpty>
+        <ComboboxList>
+          {(group: (typeof FOODS)[number]) => (
+            <ComboboxGroup key={group.value} items={group.items}>
+              <ComboboxLabel>{group.value}</ComboboxLabel>
+              <ComboboxCollection>
+                {(item: string) => (
+                  <ComboboxItem key={item} value={item}>
+                    {item}
+                  </ComboboxItem>
                 )}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-        </Field>
-      </CardContent>
-    </Card>
+              </ComboboxCollection>
+            </ComboboxGroup>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
   );
 }
 ```
@@ -574,14 +451,6 @@ Demo `examples/catalog/src/demos/combobox/multi-select.tsx`:
 
 ```tsx
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Combobox,
   ComboboxChip,
   ComboboxChips,
@@ -599,93 +468,42 @@ import { useState } from "react";
 interface Person {
   value: string;
   label: string;
-  initials: string;
-  photo: string;
 }
 
-const portrait = (slug: string) => `/assets/people/${slug}.svg`;
-
-const REVIEWERS: Person[] = [
-  {
-    value: "hannah",
-    label: "Hannah Kim",
-    initials: "HK",
-    photo: portrait("hannah-kim"),
-  },
-  {
-    value: "sofia",
-    label: "Sofia Brennan",
-    initials: "SB",
-    photo: portrait("sofia-brennan"),
-  },
-  {
-    value: "jonas",
-    label: "Jonas Weber",
-    initials: "JW",
-    photo: portrait("jonas-weber"),
-  },
-  {
-    value: "mei",
-    label: "Mei Tanaka",
-    initials: "MT",
-    photo: portrait("mei-tanaka"),
-  },
-  {
-    value: "mateo",
-    label: "Mateo Ruiz",
-    initials: "MR",
-    photo: portrait("mateo-ruiz"),
-  },
+const PEOPLE: Person[] = [
+  { value: "alex", label: "Alex Morgan" },
+  { value: "sam", label: "Sam Rivera" },
+  { value: "jordan", label: "Jordan Lee" },
+  { value: "taylor", label: "Taylor Kim" },
 ];
-
-function PersonAvatar({ person }: { person: Person }) {
-  return (
-    <Avatar size="sm" className="size-4">
-      <AvatarImage src={person.photo} alt="" />
-      <AvatarFallback className="text-[0.5rem]">{person.initials}</AvatarFallback>
-    </Avatar>
-  );
-}
 
 /** `multiple` collects values into an array; `ComboboxChips` anchors the popup instead of an input. */
 export default function MultiSelect() {
   const anchor = useComboboxAnchor();
-  const [value, setValue] = useState<Person[]>([REVIEWERS[0], REVIEWERS[2]]);
+  const [value, setValue] = useState<Person[]>([PEOPLE[0], PEOPLE[2]]);
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Review request</CardTitle>
-        <CardDescription>Reviewers get an email with the first batch of frames.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Field>
-          <FieldLabel htmlFor="reviewers">Reviewers</FieldLabel>
-          <Combobox items={REVIEWERS} multiple value={value} onValueChange={setValue}>
-            <ComboboxChips ref={anchor}>
-              {value.map((person) => (
-                <ComboboxChip key={person.value}>
-                  <PersonAvatar person={person} />
-                  {person.label}
-                </ComboboxChip>
-              ))}
-              <ComboboxChipsInput id="reviewers" placeholder="Add a reviewer" />
-            </ComboboxChips>
-            <ComboboxContent anchor={anchor}>
-              <ComboboxEmpty>No matching members</ComboboxEmpty>
-              <ComboboxList>
-                {(person: Person) => (
-                  <ComboboxItem key={person.value} value={person}>
-                    <PersonAvatar person={person} />
-                    {person.label}
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-        </Field>
-      </CardContent>
-    </Card>
+    <Field className="w-full max-w-sm">
+      <FieldLabel htmlFor="combobox-multiple">People</FieldLabel>
+      <Combobox items={PEOPLE} multiple value={value} onValueChange={setValue}>
+        <ComboboxChips ref={anchor}>
+          {value.map((person) => (
+            <ComboboxChip key={person.value}>{person.label}</ComboboxChip>
+          ))}
+          <ComboboxChipsInput id="combobox-multiple" placeholder="Add a person" />
+        </ComboboxChips>
+        <ComboboxContent anchor={anchor}>
+          <ComboboxEmpty>No matching people</ComboboxEmpty>
+          <ComboboxList>
+            {(person: Person) => (
+              <ComboboxItem key={person.value} value={person}>
+                {person.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </Field>
   );
 }
 ```
@@ -693,14 +511,13 @@ export default function MultiSelect() {
 #### Controlled
 
 `value` and `onValueChange` hand the selection to your state. It is `null` when nothing is chosen,
-so type the state as `string | null`. Here it filters the list beside the field, which is the usual
-reason to control it.
+so type the state as `string | null`. Here the choice is echoed beside the field, which is the usual
+reason to control it: something else on the screen follows it.
 
 Demo `examples/catalog/src/demos/combobox/controlled.tsx`:
 
 ```tsx
 import {
-  Badge,
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
@@ -710,27 +527,18 @@ import {
 } from "@robomous/ui-core";
 import { useState } from "react";
 
-const SITES = ["Monterrey DC-2", "Guadalajara DC-1", "Laredo Cross-dock", "Querétaro Hub"];
+const FRUITS = ["Apple", "Banana", "Cherry"];
 
-const ROBOTS = [
-  { id: "rb-04", name: "Nova", site: "Monterrey DC-2", state: "docked", battery: 100 },
-  { id: "rb-07", name: "Atlas", site: "Monterrey DC-2", state: "on mission", battery: 82 },
-  { id: "rb-12", name: "Kestrel", site: "Guadalajara DC-1", state: "on mission", battery: 64 },
-  { id: "rb-15", name: "Vega", site: "Querétaro Hub", state: "charging", battery: 38 },
-  { id: "rb-19", name: "Orca", site: "Laredo Cross-dock", state: "docked", battery: 91 },
-];
-
-/** With `value` and `onValueChange` the selection lives in your state, and the list beside it follows. */
+/** With `value` and `onValueChange` the selection lives in your state; it is `null` when empty. */
 export default function Controlled() {
-  const [site, setSite] = useState<string | null>("Monterrey DC-2");
-  const shown = site ? ROBOTS.filter((robot) => robot.site === site) : ROBOTS;
+  const [value, setValue] = useState<string | null>("Apple");
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
-      <Combobox items={SITES} value={site} onValueChange={setSite}>
-        <ComboboxInput showClear placeholder="All sites" aria-label="Site" />
+    <div className="flex w-full max-w-xs flex-col gap-2">
+      <Combobox items={FRUITS} value={value} onValueChange={setValue}>
+        <ComboboxInput showClear placeholder="Pick a fruit" aria-label="Fruit" />
         <ComboboxContent>
-          <ComboboxEmpty>No matching sites</ComboboxEmpty>
+          <ComboboxEmpty>No matching fruit</ComboboxEmpty>
           <ComboboxList>
             {(item: string) => (
               <ComboboxItem key={item} value={item}>
@@ -740,22 +548,7 @@ export default function Controlled() {
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
-      <p className="text-muted-foreground tabular-nums">
-        {shown.length} {shown.length === 1 ? "robot" : "robots"}
-        {site ? ` at ${site}` : " across all sites"}
-      </p>
-      <ul className="flex flex-col divide-y rounded-lg border">
-        {shown.map((robot) => (
-          <li key={robot.id} className="flex items-center gap-3 px-3 py-2">
-            <span className="font-mono text-muted-foreground">{robot.id}</span>
-            <span className="font-medium">{robot.name}</span>
-            <span className="ml-auto text-muted-foreground tabular-nums">{robot.battery}%</span>
-            <Badge variant={robot.state === "on mission" ? "info" : "quiet"} className="w-20">
-              {robot.state}
-            </Badge>
-          </li>
-        ))}
-      </ul>
+      <p className="text-muted-foreground">Selected: {value ?? "none"}</p>
     </div>
   );
 }
@@ -763,18 +556,12 @@ export default function Controlled() {
 
 #### Disabled
 
-Disabled locks both the input and its trigger. Say why nearby, here because a training run holds
-the node.
+Disabled locks both the input and its trigger. Say nearby why the choice is locked.
 
 Demo `examples/catalog/src/demos/combobox/disabled.tsx`:
 
 ```tsx
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
@@ -785,35 +572,27 @@ import {
   FieldLabel,
 } from "@robomous/ui-core";
 
-const NODES = ["gpu-a100-01", "gpu-a100-02"];
+const FRUITS = ["Apple", "Banana", "Cherry"];
 
-/** Locked while a training run holds the node. */
+/** Disabled locks both the input and its trigger. */
 export default function Disabled() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>run-0419 in progress</CardTitle>
-        <CardDescription>gpu-a100-01 is held until epoch 60 finishes.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Field data-disabled>
-          <FieldLabel htmlFor="gpu-node">GPU node</FieldLabel>
-          <Combobox items={NODES} defaultValue="gpu-a100-01" disabled>
-            <ComboboxInput id="gpu-node" disabled placeholder="Pick a node" />
-            <ComboboxContent>
-              <ComboboxEmpty>No matching nodes</ComboboxEmpty>
-              <ComboboxList>
-                {(item: string) => (
-                  <ComboboxItem key={item} value={item}>
-                    {item}
-                  </ComboboxItem>
-                )}
-              </ComboboxList>
-            </ComboboxContent>
-          </Combobox>
-        </Field>
-      </CardContent>
-    </Card>
+    <Field data-disabled className="w-full max-w-xs">
+      <FieldLabel htmlFor="combobox-disabled">Fruit</FieldLabel>
+      <Combobox items={FRUITS} defaultValue="Apple" disabled>
+        <ComboboxInput id="combobox-disabled" disabled placeholder="Pick a fruit" />
+        <ComboboxContent>
+          <ComboboxEmpty>No matching fruit</ComboboxEmpty>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </Field>
   );
 }
 ```

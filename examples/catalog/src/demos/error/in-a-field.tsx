@@ -4,17 +4,9 @@ import { ErrorMessage, Field, FieldLabel, Input } from "@robomous/ui-core";
 export default function InAField() {
   return (
     <Field className="w-full max-w-sm">
-      <FieldLabel htmlFor="bucket">Export bucket</FieldLabel>
-      <Input
-        id="bucket"
-        defaultValue="s3://vision-exports-old"
-        aria-invalid
-        aria-describedby="bucket-error"
-        className="font-mono"
-      />
-      <ErrorMessage id="bucket-error">
-        Couldn't write to this bucket. Check its policy.
-      </ErrorMessage>
+      <FieldLabel htmlFor="email">Email</FieldLabel>
+      <Input id="email" defaultValue="alex.morgan" aria-invalid aria-describedby="email-error" />
+      <ErrorMessage id="email-error">Enter a valid email address.</ErrorMessage>
     </Field>
   );
 }

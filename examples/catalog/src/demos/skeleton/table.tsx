@@ -15,10 +15,10 @@ export default function TableSkeleton() {
       <Table aria-busy="true">
         <TableHeader>
           <TableRow>
-            <TableHead>Run</TableHead>
-            <TableHead>Model</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Email</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="text-right">mAP</TableHead>
+            <TableHead className="text-right">Amount</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

@@ -5,43 +5,31 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "@robomous/ui-core";
-import { ArrowUpIcon, DatabaseIcon, PlusIcon } from "@robomous/ui-core/icons";
+import { ArrowUpIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-/** A prompt box: the textarea fills the group, a `block-start` addon names the context, and the actions sit in a `block-end` addon underneath. */
+/** The textarea fills the group, a `block-start` addon labels it, and a `block-end` addon holds the action. */
 export default function Overview() {
-  const [question, setQuestion] = useState("");
+  const [message, setMessage] = useState("");
 
   return (
     <InputGroup className="w-full max-w-lg">
       <InputGroupAddon align="block-start">
-        <InputGroupText>
-          <DatabaseIcon />
-          pallet-detection
-        </InputGroupText>
+        <InputGroupText>Message</InputGroupText>
       </InputGroupAddon>
       <InputGroupTextarea
-        value={question}
-        onChange={(event) => setQuestion(event.target.value)}
-        placeholder="Which frames have a forklift near a person?"
-        aria-label="Ask about this dataset"
+        value={message}
+        onChange={(event) => setMessage(event.target.value)}
+        placeholder="Write a message."
+        aria-label="Message"
       />
       <InputGroupAddon align="block-end">
         <InputGroupButton
-          variant="outline"
-          size="icon-xs"
-          className="rounded-full"
-          aria-label="Attach a file"
-        >
-          <PlusIcon />
-        </InputGroupButton>
-        <InputGroupText className="ml-auto">detector-v3.2</InputGroupText>
-        <InputGroupButton
           variant="default"
           size="icon-xs"
-          className="rounded-full"
-          aria-label="Send question"
-          disabled={question.trim() === ""}
+          className="ml-auto rounded-full"
+          aria-label="Send"
+          disabled={message.trim() === ""}
         >
           <ArrowUpIcon />
         </InputGroupButton>

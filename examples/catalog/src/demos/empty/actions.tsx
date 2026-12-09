@@ -7,7 +7,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@robomous/ui-core";
-import { DatabaseIcon, UploadIcon } from "@robomous/ui-core/icons";
+import { FolderIcon, UploadIcon } from "@robomous/ui-core/icons";
 
 /** Two ways in: the primary action first, a quieter alternative beside it. */
 export default function Actions() {
@@ -15,19 +15,17 @@ export default function Actions() {
     <Empty className="w-full max-w-md border border-dashed">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <DatabaseIcon />
+          <FolderIcon />
         </EmptyMedia>
-        <EmptyTitle>No datasets yet</EmptyTitle>
-        <EmptyDescription>
-          Upload frames from this machine, or connect a bucket to import them in place.
-        </EmptyDescription>
+        <EmptyTitle>No files yet</EmptyTitle>
+        <EmptyDescription>Upload a file, or import one from another source.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent className="flex-row justify-center">
         <Button>
           <UploadIcon data-icon="inline-start" />
-          Upload frames
+          Upload
         </Button>
-        <Button variant="outline">Connect a bucket</Button>
+        <Button variant="outline">Import</Button>
       </EmptyContent>
     </Empty>
   );

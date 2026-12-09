@@ -1,46 +1,24 @@
-import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from "@robomous/ui-core";
+import { Avatar, AvatarBadge, AvatarFallback } from "@robomous/ui-core";
 
-const people = [
-  {
-    initials: "LM",
-    image: "/assets/people/lucas-moreau.svg",
-    name: "Lucas Moreau",
-    status: "Online, annotating batch 0413",
-    color: "bg-success",
-  },
-  {
-    initials: "TB",
-    image: "/assets/people/tom-becker.svg",
-    name: "Tom Becker",
-    status: "Reviewing batch 0412",
-    color: "bg-warning",
-  },
-  {
-    initials: "MR",
-    image: "/assets/people/mateo-ruiz.svg",
-    name: "Mateo Ruiz",
-    status: "Offline since 18:10",
-    color: "bg-muted-foreground",
-  },
+const statuses = [
+  { initials: "AM", label: "Online", color: "bg-success" },
+  { initials: "SR", label: "Busy", color: "bg-warning" },
+  { initials: "JL", label: "Offline", color: "bg-muted-foreground" },
 ];
 
-/** `AvatarBadge` sits over the corner and scales with the avatar's size; its colour says the status, and the visible text says it again. */
+/** `AvatarBadge` sits over the corner and scales with the avatar's size; its colour says the status, and the text says it again. */
 export default function Badge() {
   return (
-    <ul className="flex w-full max-w-xs flex-col divide-y rounded-lg border">
-      {people.map((person) => (
-        <li key={person.name} className="flex items-center gap-3 px-3 py-2.5">
+    <div className="flex flex-wrap items-center gap-6">
+      {statuses.map(({ initials, label, color }) => (
+        <div key={label} className="flex items-center gap-2">
           <Avatar>
-            <AvatarImage src={person.image} alt="" />
-            <AvatarFallback>{person.initials}</AvatarFallback>
-            <AvatarBadge className={person.color} />
+            <AvatarFallback>{initials}</AvatarFallback>
+            <AvatarBadge className={color} />
           </Avatar>
-          <div className="flex flex-col">
-            <span className="font-medium">{person.name}</span>
-            <span className="text-muted-foreground">{person.status}</span>
-          </div>
-        </li>
+          <span>{label}</span>
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }

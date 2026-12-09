@@ -1,6 +1,4 @@
 import {
-  Card,
-  CardContent,
   Field,
   FieldContent,
   FieldDescription,
@@ -11,44 +9,34 @@ import {
   RadioGroupItem,
 } from "@robomous/ui-core";
 
+const options = [
+  { value: "standard", label: "Standard", hint: "Arrives in 5 to 7 days." },
+  { value: "express", label: "Express", hint: "Arrives in 2 days." },
+  { value: "pickup", label: "Pickup", hint: "Ready in the store today." },
+];
+
 /** When each option needs an explanation, give it a `FieldDescription` and tie it to the item with `aria-describedby`; the `FieldSet` legend names the whole question. */
 export default function Default() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardContent>
-        <FieldSet>
-          <FieldLegend variant="label">When rb-07 Atlas is low on battery</FieldLegend>
-          <RadioGroup defaultValue="dock">
-            <Field orientation="horizontal">
-              <RadioGroupItem value="dock" id="low-dock" aria-describedby="low-dock-hint" />
-              <FieldContent>
-                <FieldLabel htmlFor="low-dock">Return to the nearest dock</FieldLabel>
-                <FieldDescription id="low-dock-hint">
-                  Recommended. The mission resumes after charging.
-                </FieldDescription>
-              </FieldContent>
-            </Field>
-            <Field orientation="horizontal">
-              <RadioGroupItem value="finish" id="low-finish" aria-describedby="low-finish-hint" />
-              <FieldContent>
-                <FieldLabel htmlFor="low-finish">Finish the current mission</FieldLabel>
-                <FieldDescription id="low-finish-hint">
-                  Docks only below 5% charge.
-                </FieldDescription>
-              </FieldContent>
-            </Field>
-            <Field orientation="horizontal">
-              <RadioGroupItem value="stop" id="low-stop" aria-describedby="low-stop-hint" />
-              <FieldContent>
-                <FieldLabel htmlFor="low-stop">Stop in place</FieldLabel>
-                <FieldDescription id="low-stop-hint">
-                  An operator has to move the robot.
-                </FieldDescription>
-              </FieldContent>
-            </Field>
-          </RadioGroup>
-        </FieldSet>
-      </CardContent>
-    </Card>
+    <FieldSet className="w-full max-w-sm">
+      <FieldLegend variant="label">Delivery</FieldLegend>
+      <RadioGroup defaultValue="standard">
+        {options.map((option) => (
+          <Field key={option.value} orientation="horizontal">
+            <RadioGroupItem
+              value={option.value}
+              id={`delivery-${option.value}`}
+              aria-describedby={`delivery-${option.value}-hint`}
+            />
+            <FieldContent>
+              <FieldLabel htmlFor={`delivery-${option.value}`}>{option.label}</FieldLabel>
+              <FieldDescription id={`delivery-${option.value}-hint`}>
+                {option.hint}
+              </FieldDescription>
+            </FieldContent>
+          </Field>
+        ))}
+      </RadioGroup>
+    </FieldSet>
   );
 }

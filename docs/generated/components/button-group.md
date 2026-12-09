@@ -82,68 +82,40 @@ No part takes a controlled/uncontrolled prop pair.
 Demo `examples/catalog/src/demos/button-group/overview.tsx`:
 
 ```tsx
-import { Badge, Button, ButtonGroup, ButtonGroupText } from "@robomous/ui-core";
-import { ChevronLeftIcon, ChevronRightIcon, VideoIcon } from "@robomous/ui-core/icons";
+import { Button, ButtonGroup, ButtonGroupText } from "@robomous/ui-core";
+import { ChevronLeftIcon, ChevronRightIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-const TOTAL_FRAMES = 480;
+const TOTAL = 12;
 
-/** A frame stepper for video review: two icon buttons welded around a read-only counter. */
+/** Two icon buttons welded around a read-only counter. */
 export default function Overview() {
-  const [frame, setFrame] = useState(142);
+  const [page, setPage] = useState(3);
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-2 rounded-xl border p-2">
-      <div className="relative aspect-video overflow-hidden rounded-lg bg-muted">
-        <img
-          src="/assets/frames/aisle.svg"
-          alt="Camera frame of a racking aisle with a forklift and a worker in a yellow vest"
-          className="size-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-        />
-        <div className="absolute top-[36.2%] left-[51%] h-[15.1%] w-[4.2%] rounded-sm border-2 border-warning">
-          <span className="absolute -top-px left-0 -translate-y-full rounded-t-sm bg-warning px-1 text-[0.625rem] whitespace-nowrap text-background tabular-nums">
-            forklift 0.94
-          </span>
-        </div>
-        <div className="absolute top-[40%] left-[56.5%] h-[17.2%] w-[3.9%] rounded-sm border-2 border-info">
-          <span className="absolute -bottom-px left-0 translate-y-full rounded-b-sm bg-info px-1 text-[0.625rem] whitespace-nowrap text-background tabular-nums">
-            person 0.88
-          </span>
-        </div>
-        <Badge variant="secondary" className="absolute bottom-2 left-2">
-          <VideoIcon data-icon="inline-start" />
-          cam-a12 · Aisle 14
-        </Badge>
-      </div>
-      <div className="flex items-center justify-between gap-3 px-1 pb-1">
-        <span className="text-muted-foreground tabular-nums">
-          {(frame / 30).toFixed(2).padStart(5, "0")} s
-        </span>
-        <ButtonGroup aria-label="Frame stepper">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Previous frame"
-            disabled={frame === 1}
-            onClick={() => setFrame((current) => current - 1)}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <ButtonGroupText className="tabular-nums">
-            Frame {frame} / {TOTAL_FRAMES}
-          </ButtonGroupText>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Next frame"
-            disabled={frame === TOTAL_FRAMES}
-            onClick={() => setFrame((current) => current + 1)}
-          >
-            <ChevronRightIcon />
-          </Button>
-        </ButtonGroup>
-      </div>
-    </div>
+    <ButtonGroup aria-label="Pagination">
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label="Previous page"
+        disabled={page === 1}
+        onClick={() => setPage((current) => current - 1)}
+      >
+        <ChevronLeftIcon />
+      </Button>
+      <ButtonGroupText className="tabular-nums">
+        Page {page} / {TOTAL}
+      </ButtonGroupText>
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label="Next page"
+        disabled={page === TOTAL}
+        onClick={() => setPage((current) => current + 1)}
+      >
+        <ChevronRightIcon />
+      </Button>
+    </ButtonGroup>
   );
 }
 ```
@@ -153,16 +125,16 @@ export default function Overview() {
 ```tsx
 import { Button, ButtonGroup, ButtonGroupText } from "@robomous/ui-core";
 
-export function FrameStepper({ frame, total }: { frame: number; total: number }) {
+export function Pager({ page, total }: { page: number; total: number }) {
   return (
     <ButtonGroup>
-      <Button variant="outline" size="icon" aria-label="Previous frame">
+      <Button variant="outline" size="icon" aria-label="Previous page">
         <ChevronLeftIcon />
       </Button>
       <ButtonGroupText>
-        Frame {frame} / {total}
+        Page {page} / {total}
       </ButtonGroupText>
-      <Button variant="outline" size="icon" aria-label="Next frame">
+      <Button variant="outline" size="icon" aria-label="Next page">
         <ChevronRightIcon />
       </Button>
     </ButtonGroup>
@@ -202,7 +174,6 @@ import {
   ButtonGroup,
   ButtonGroupText,
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
   Input,
@@ -211,24 +182,23 @@ import {
 /** Text and a button flank an input; the group rounds only the first and the last segment. */
 export default function TextInput() {
   return (
-    <FieldGroup className="w-full max-w-md rounded-lg border p-4">
+    <FieldGroup className="w-full max-w-md">
       <Field>
-        <FieldLabel htmlFor="stream-address">Stream address</FieldLabel>
+        <FieldLabel htmlFor="url-address">Address</FieldLabel>
         <ButtonGroup className="w-full">
-          <ButtonGroupText asChild className="font-mono">
-            <label htmlFor="stream-address">rtsp://</label>
+          <ButtonGroupText asChild>
+            <label htmlFor="url-address">https://</label>
           </ButtonGroupText>
-          <Input id="stream-address" defaultValue="10.4.2.31:554/dock-a" className="font-mono" />
-          <Button variant="outline">Test stream</Button>
+          <Input id="url-address" defaultValue="example.com" />
+          <Button variant="outline">Check</Button>
         </ButtonGroup>
-        <FieldDescription>The camera must be reachable from the edge gateway.</FieldDescription>
       </Field>
       <Field>
-        <FieldLabel htmlFor="site-slug">Site address</FieldLabel>
+        <FieldLabel htmlFor="url-site">Site</FieldLabel>
         <ButtonGroup className="w-full">
-          <ButtonGroupText className="font-mono">https://</ButtonGroupText>
-          <Input id="site-slug" defaultValue="monterrey-dc2" className="font-mono" />
-          <ButtonGroupText className="font-mono">.robomous.ai</ButtonGroupText>
+          <ButtonGroupText>https://</ButtonGroupText>
+          <Input id="url-site" defaultValue="acme" />
+          <ButtonGroupText>.example.com</ButtonGroupText>
         </ButtonGroup>
       </Field>
     </FieldGroup>
@@ -246,42 +216,19 @@ chevron that opens its options. For a ready-made version with the menu wired up,
 Demo `examples/catalog/src/demos/button-group/split.tsx`:
 
 ```tsx
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
-  Button,
-  ButtonGroup,
-  ButtonGroupSeparator,
-} from "@robomous/ui-core";
+import { Button, ButtonGroup, ButtonGroupSeparator } from "@robomous/ui-core";
 import { ChevronDownIcon } from "@robomous/ui-core/icons";
 
-/** A separator marks the seam between two segments; it takes its orientation from the group. */
+/** A separator marks the seam between two filled segments; it takes its orientation from the group. */
 export default function Split() {
   return (
-    <div className="flex w-full max-w-md items-center justify-between gap-4 rounded-lg border p-3">
-      <div className="flex items-center gap-3">
-        <Avatar>
-          <AvatarImage src="/assets/people/daniel-okafor.svg" alt="" />
-          <AvatarFallback>DO</AvatarFallback>
-        </Avatar>
-        <div className="flex flex-col gap-1">
-          <span className="font-medium">detector-v3.2</span>
-          <div className="flex items-center gap-2">
-            <Badge variant="success">Passed eval</Badge>
-            <span className="text-muted-foreground tabular-nums">mAP 0.71</span>
-          </div>
-        </div>
-      </div>
-      <ButtonGroup>
-        <Button variant="secondary">Deploy to staging</Button>
-        <ButtonGroupSeparator />
-        <Button variant="secondary" size="icon" aria-label="More deploy options">
-          <ChevronDownIcon />
-        </Button>
-      </ButtonGroup>
-    </div>
+    <ButtonGroup>
+      <Button variant="secondary">Save</Button>
+      <ButtonGroupSeparator />
+      <Button variant="secondary" size="icon" aria-label="More save options">
+        <ChevronDownIcon />
+      </Button>
+    </ButtonGroup>
   );
 }
 ```
@@ -295,53 +242,26 @@ group is wider than its content.
 Demo `examples/catalog/src/demos/button-group/vertical.tsx`:
 
 ```tsx
-import { Badge, Button, ButtonGroup } from "@robomous/ui-core";
-import { HouseIcon, PauseIcon, StethoscopeIcon } from "@robomous/ui-core/icons";
+import { Button, ButtonGroup } from "@robomous/ui-core";
+import { CopyIcon, PencilIcon, TrashIcon } from "@robomous/ui-core/icons";
 
 /** `orientation="vertical"` stacks the segments and rounds the top and bottom instead of the ends. */
 export default function Vertical() {
   return (
-    <div className="flex w-full max-w-xs flex-col gap-3 rounded-xl border p-1.5">
-      <div className="relative aspect-[16/7] overflow-hidden rounded-lg bg-muted">
-        <img
-          src="/assets/frames/aisle-3.svg"
-          alt="rb-07's camera: a racking aisle with a worker in a yellow vest ahead"
-          loading="lazy"
-          className="size-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-        />
-        <Badge variant="info" className="absolute top-2 right-2">
-          On mission
-        </Badge>
-      </div>
-      <div className="flex flex-col gap-3 px-1.5 pb-1.5">
-        <div className="flex items-center gap-3">
-          <img
-            src="/assets/robots/atlas.svg"
-            alt=""
-            loading="lazy"
-            className="size-10 shrink-0 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-          />
-          <div className="flex flex-col gap-0.5">
-            <span className="font-medium">rb-07 Atlas</span>
-            <span className="text-muted-foreground tabular-nums">Monterrey DC-2 · battery 82%</span>
-          </div>
-        </div>
-        <ButtonGroup orientation="vertical" className="w-full" aria-label="Robot controls">
-          <Button variant="outline" className="justify-start">
-            <PauseIcon data-icon="inline-start" />
-            Pause mission
-          </Button>
-          <Button variant="outline" className="justify-start">
-            <HouseIcon data-icon="inline-start" />
-            Return to dock
-          </Button>
-          <Button variant="outline" className="justify-start">
-            <StethoscopeIcon data-icon="inline-start" />
-            Run diagnostics
-          </Button>
-        </ButtonGroup>
-      </div>
-    </div>
+    <ButtonGroup orientation="vertical" className="w-48" aria-label="Actions">
+      <Button variant="outline" className="justify-start">
+        <PencilIcon data-icon="inline-start" />
+        Edit
+      </Button>
+      <Button variant="outline" className="justify-start">
+        <CopyIcon data-icon="inline-start" />
+        Duplicate
+      </Button>
+      <Button variant="outline" className="justify-start">
+        <TrashIcon data-icon="inline-start" />
+        Delete
+      </Button>
+    </ButtonGroup>
   );
 }
 ```
@@ -356,49 +276,25 @@ Demo `examples/catalog/src/demos/button-group/nested.tsx`:
 
 ```tsx
 import { Button, ButtonGroup } from "@robomous/ui-core";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, XIcon } from "@robomous/ui-core/icons";
+import { ArrowLeftIcon, ArrowRightIcon } from "@robomous/ui-core/icons";
 
 /** A group of groups: the outer group puts a gap between the two, each inner one stays welded. */
 export default function Nested() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-2 rounded-xl border p-2">
-      <div className="relative aspect-[2/1] overflow-hidden rounded-lg bg-muted">
-        <img
-          src="/assets/frames/conveyor.svg"
-          alt="Overhead view of two sorting belts carrying parcels under a scanner gantry"
-          loading="lazy"
-          className="size-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-        />
-        <div className="absolute top-[30.4%] left-[33.7%] h-[17.5%] w-[8.8%] rounded-sm border-2 border-warning">
-          <span className="absolute -top-px left-0 -translate-y-full rounded-t-sm bg-warning px-1 text-[0.625rem] whitespace-nowrap text-background tabular-nums">
-            damaged-parcel 0.81
-          </span>
-        </div>
-      </div>
-      <div className="flex items-center justify-between gap-4 pl-1">
-        <span className="pl-1 text-muted-foreground tabular-nums">Annotation 14 / 32</span>
-        <ButtonGroup>
-          <ButtonGroup>
-            <Button variant="outline" size="icon" aria-label="Previous annotation">
-              <ArrowLeftIcon />
-            </Button>
-            <Button variant="outline" size="icon" aria-label="Next annotation">
-              <ArrowRightIcon />
-            </Button>
-          </ButtonGroup>
-          <ButtonGroup>
-            <Button variant="outline">
-              <XIcon data-icon="inline-start" />
-              Reject
-            </Button>
-            <Button variant="outline">
-              <CheckIcon data-icon="inline-start" />
-              Accept
-            </Button>
-          </ButtonGroup>
-        </ButtonGroup>
-      </div>
-    </div>
+    <ButtonGroup>
+      <ButtonGroup>
+        <Button variant="outline" size="icon" aria-label="Previous">
+          <ArrowLeftIcon />
+        </Button>
+        <Button variant="outline" size="icon" aria-label="Next">
+          <ArrowRightIcon />
+        </Button>
+      </ButtonGroup>
+      <ButtonGroup>
+        <Button variant="outline">Reject</Button>
+        <Button variant="outline">Accept</Button>
+      </ButtonGroup>
+    </ButtonGroup>
   );
 }
 ```
@@ -417,46 +313,38 @@ import { MinusIcon, PlusIcon } from "@robomous/ui-core/icons";
 /** The group has no size of its own: every segment takes the `size` you give its Button. */
 export default function Sizes() {
   return (
-    <div className="grid w-fit grid-cols-[4rem_auto_auto] items-center gap-x-8 gap-y-4">
-      <span className="text-muted-foreground">sm</span>
+    <div className="flex flex-wrap items-center gap-4">
       <ButtonGroup aria-label="Zoom, small">
-        <Button variant="outline" size="icon-sm" aria-label="Zoom out">
+        <Button variant="outline" size="icon-sm" aria-label="Zoom out, small">
           <MinusIcon />
         </Button>
-        <Button variant="outline" size="sm" className="min-w-12 tabular-nums">
-          100%
+        <Button variant="outline" size="sm">
+          Small
         </Button>
-        <Button variant="outline" size="icon-sm" aria-label="Zoom in">
+        <Button variant="outline" size="icon-sm" aria-label="Zoom in, small">
           <PlusIcon />
         </Button>
       </ButtonGroup>
-      <span className="text-muted-foreground">icon-sm · sm · icon-sm</span>
-      <span className="text-muted-foreground">default</span>
       <ButtonGroup aria-label="Zoom, default">
         <Button variant="outline" size="icon" aria-label="Zoom out">
           <MinusIcon />
         </Button>
-        <Button variant="outline" className="min-w-12 tabular-nums">
-          100%
-        </Button>
+        <Button variant="outline">Default</Button>
         <Button variant="outline" size="icon" aria-label="Zoom in">
           <PlusIcon />
         </Button>
       </ButtonGroup>
-      <span className="text-muted-foreground">icon · default · icon</span>
-      <span className="text-muted-foreground">lg</span>
       <ButtonGroup aria-label="Zoom, large">
-        <Button variant="outline" size="icon-lg" aria-label="Zoom out">
+        <Button variant="outline" size="icon-lg" aria-label="Zoom out, large">
           <MinusIcon />
         </Button>
-        <Button variant="outline" size="lg" className="min-w-12 tabular-nums">
-          100%
+        <Button variant="outline" size="lg">
+          Large
         </Button>
-        <Button variant="outline" size="icon-lg" aria-label="Zoom in">
+        <Button variant="outline" size="icon-lg" aria-label="Zoom in, large">
           <PlusIcon />
         </Button>
       </ButtonGroup>
-      <span className="text-muted-foreground">icon-lg · lg · icon-lg</span>
     </div>
   );
 }

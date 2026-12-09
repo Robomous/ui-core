@@ -1,5 +1,4 @@
 import {
-  Badge,
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
@@ -9,27 +8,18 @@ import {
 } from "@robomous/ui-core";
 import { useState } from "react";
 
-const SITES = ["Monterrey DC-2", "Guadalajara DC-1", "Laredo Cross-dock", "Querétaro Hub"];
+const FRUITS = ["Apple", "Banana", "Cherry"];
 
-const ROBOTS = [
-  { id: "rb-04", name: "Nova", site: "Monterrey DC-2", state: "docked", battery: 100 },
-  { id: "rb-07", name: "Atlas", site: "Monterrey DC-2", state: "on mission", battery: 82 },
-  { id: "rb-12", name: "Kestrel", site: "Guadalajara DC-1", state: "on mission", battery: 64 },
-  { id: "rb-15", name: "Vega", site: "Querétaro Hub", state: "charging", battery: 38 },
-  { id: "rb-19", name: "Orca", site: "Laredo Cross-dock", state: "docked", battery: 91 },
-];
-
-/** With `value` and `onValueChange` the selection lives in your state, and the list beside it follows. */
+/** With `value` and `onValueChange` the selection lives in your state; it is `null` when empty. */
 export default function Controlled() {
-  const [site, setSite] = useState<string | null>("Monterrey DC-2");
-  const shown = site ? ROBOTS.filter((robot) => robot.site === site) : ROBOTS;
+  const [value, setValue] = useState<string | null>("Apple");
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
-      <Combobox items={SITES} value={site} onValueChange={setSite}>
-        <ComboboxInput showClear placeholder="All sites" aria-label="Site" />
+    <div className="flex w-full max-w-xs flex-col gap-2">
+      <Combobox items={FRUITS} value={value} onValueChange={setValue}>
+        <ComboboxInput showClear placeholder="Pick a fruit" aria-label="Fruit" />
         <ComboboxContent>
-          <ComboboxEmpty>No matching sites</ComboboxEmpty>
+          <ComboboxEmpty>No matching fruit</ComboboxEmpty>
           <ComboboxList>
             {(item: string) => (
               <ComboboxItem key={item} value={item}>
@@ -39,22 +29,7 @@ export default function Controlled() {
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
-      <p className="text-muted-foreground tabular-nums">
-        {shown.length} {shown.length === 1 ? "robot" : "robots"}
-        {site ? ` at ${site}` : " across all sites"}
-      </p>
-      <ul className="flex flex-col divide-y rounded-lg border">
-        {shown.map((robot) => (
-          <li key={robot.id} className="flex items-center gap-3 px-3 py-2">
-            <span className="font-mono text-muted-foreground">{robot.id}</span>
-            <span className="font-medium">{robot.name}</span>
-            <span className="ml-auto text-muted-foreground tabular-nums">{robot.battery}%</span>
-            <Badge variant={robot.state === "on mission" ? "info" : "quiet"} className="w-20">
-              {robot.state}
-            </Badge>
-          </li>
-        ))}
-      </ul>
+      <p className="text-muted-foreground">Selected: {value ?? "none"}</p>
     </div>
   );
 }

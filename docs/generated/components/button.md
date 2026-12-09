@@ -59,54 +59,14 @@ No part takes a controlled/uncontrolled prop pair.
 Demo `examples/catalog/src/demos/button/overview.tsx`:
 
 ```tsx
-import { Badge, Button } from "@robomous/ui-core";
-import { EllipsisIcon, GitCompareIcon, RocketIcon } from "@robomous/ui-core/icons";
+import { Button } from "@robomous/ui-core";
 
-/** A release bar: one primary action, a secondary one, and the rest behind an icon. */
+/** A secondary and a primary action side by side. */
 export default function Overview() {
   return (
-    <div className="flex w-full max-w-lg flex-col gap-3 rounded-xl border p-1.5">
-      <div className="relative aspect-[21/9] overflow-hidden rounded-lg bg-muted">
-        <img
-          src="/assets/frames/aisle.svg"
-          alt="Frame from cam-a12: a forklift and a worker in a yellow vest in a racking aisle"
-          className="size-full object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-        />
-        <div className="absolute top-[31.9%] left-[51%] h-[19.8%] w-[4.2%] rounded-sm border-2 border-warning">
-          <span className="absolute -top-px left-0 -translate-y-full rounded-t-sm bg-warning px-1 text-[0.625rem] whitespace-nowrap text-background tabular-nums">
-            forklift 0.93
-          </span>
-        </div>
-        <div className="absolute top-[36.9%] left-[56.5%] h-[22.6%] w-[3.9%] rounded-sm border-2 border-info">
-          <span className="absolute -bottom-px left-0 translate-y-full rounded-b-sm bg-info px-1 text-[0.625rem] whitespace-nowrap text-background tabular-nums">
-            person 0.97
-          </span>
-        </div>
-        <Badge variant="secondary" className="absolute bottom-2 left-2">
-          Validated on cam-a12 · Aisle 14
-        </Badge>
-      </div>
-      <div className="flex items-center justify-between gap-4 px-2 pb-1.5">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium">detector-v3.2</span>
-          <span className="text-muted-foreground tabular-nums">
-            mAP 0.71 · +2.3% over production
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Button variant="ghost" size="icon" aria-label="More actions">
-            <EllipsisIcon />
-          </Button>
-          <Button variant="outline">
-            <GitCompareIcon data-icon="inline-start" />
-            Compare
-          </Button>
-          <Button>
-            <RocketIcon data-icon="inline-start" />
-            Deploy
-          </Button>
-        </div>
-      </div>
+    <div className="flex items-center gap-2">
+      <Button variant="outline">Cancel</Button>
+      <Button>Save changes</Button>
     </div>
   );
 }
@@ -153,28 +113,16 @@ Demo `examples/catalog/src/demos/button/variants.tsx`:
 ```tsx
 import { Button } from "@robomous/ui-core";
 
-const rows = [
-  { variant: "default", label: "Deploy model", note: "The page's one primary action" },
-  { variant: "outline", label: "Compare runs", note: "Sits beside the primary" },
-  { variant: "secondary", label: "Duplicate run", note: "A quieter alternative" },
-  { variant: "ghost", label: "Rename", note: "Toolbars and dense rows" },
-  { variant: "destructive", label: "Stop training", note: "Ends or removes something" },
-  { variant: "link", label: "View metrics", note: "Navigation that reads as text" },
-] as const;
-
-/** Six variants, one intent each; `default` is the page's single primary action. */
+/** The six variants, one intent each. */
 export default function Variants() {
   return (
-    <div className="grid w-fit grid-cols-[4.5rem_auto_auto] items-center gap-x-8 gap-y-3">
-      {rows.map(({ variant, label, note }) => (
-        <div key={variant} className="contents">
-          <span className="text-muted-foreground">{variant}</span>
-          <Button variant={variant} className="justify-self-start">
-            {label}
-          </Button>
-          <span className="text-muted-foreground">{note}</span>
-        </div>
-      ))}
+    <div className="flex flex-wrap items-center gap-2">
+      <Button>Default</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="destructive">Destructive</Button>
+      <Button variant="link">Link</Button>
     </div>
   );
 }
@@ -191,26 +139,20 @@ Demo `examples/catalog/src/demos/button/sizes.tsx`:
 ```tsx
 import { Button } from "@robomous/ui-core";
 
-/** Four text heights on one baseline; the small sizes step down the radius scale with them. */
+/** Four text heights on one baseline. */
 export default function Sizes() {
   return (
-    <div className="flex w-fit items-end gap-8">
-      <div className="flex flex-col items-center gap-2">
-        <Button size="xs">Retry</Button>
-        <span className="text-muted-foreground">xs · 20px</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <Button size="sm">Export</Button>
-        <span className="text-muted-foreground">sm · 24px</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <Button>Save changes</Button>
-        <span className="text-muted-foreground">default · 28px</span>
-      </div>
-      <div className="flex flex-col items-center gap-2">
-        <Button size="lg">Start training</Button>
-        <span className="text-muted-foreground">lg · 32px</span>
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <Button variant="outline" size="xs">
+        Extra small
+      </Button>
+      <Button variant="outline" size="sm">
+        Small
+      </Button>
+      <Button variant="outline">Default</Button>
+      <Button variant="outline" size="lg">
+        Large
+      </Button>
     </div>
   );
 }
@@ -225,32 +167,24 @@ Demo `examples/catalog/src/demos/button/icon.tsx`:
 
 ```tsx
 import { Button } from "@robomous/ui-core";
-import { RefreshCwIcon } from "@robomous/ui-core/icons";
-
-const sizes = [
-  { text: "xs", icon: "icon-xs" },
-  { text: "sm", icon: "icon-sm" },
-  { text: "default", icon: "icon" },
-  { text: "lg", icon: "icon-lg" },
-] as const;
+import { SettingsIcon } from "@robomous/ui-core/icons";
 
 /** Square sizes for a bare icon, each as tall as its text sibling. The label moves to `aria-label`. */
 export default function Icon() {
   return (
-    <div className="flex w-fit items-end gap-8">
-      {sizes.map(({ text, icon }) => (
-        <div key={icon} className="flex flex-col items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            <Button variant="outline" size={text}>
-              Refresh
-            </Button>
-            <Button variant="outline" size={icon} aria-label={`Refresh telemetry, ${text}`}>
-              <RefreshCwIcon />
-            </Button>
-          </div>
-          <span className="text-muted-foreground">{icon}</span>
-        </div>
-      ))}
+    <div className="flex flex-wrap items-center gap-2">
+      <Button variant="outline" size="icon-xs" aria-label="Settings, extra small">
+        <SettingsIcon />
+      </Button>
+      <Button variant="outline" size="icon-sm" aria-label="Settings, small">
+        <SettingsIcon />
+      </Button>
+      <Button variant="outline" size="icon" aria-label="Settings">
+        <SettingsIcon />
+      </Button>
+      <Button variant="outline" size="icon-lg" aria-label="Settings, large">
+        <SettingsIcon />
+      </Button>
     </div>
   );
 }
@@ -264,40 +198,21 @@ which side to pad, so the optical spacing stays even on both sides of the text.
 Demo `examples/catalog/src/demos/button/with-icon.tsx`:
 
 ```tsx
-import { Badge, Button } from "@robomous/ui-core";
-import { ArrowLeftIcon, ArrowRightIcon, KeyRoundIcon } from "@robomous/ui-core/icons";
+import { Button } from "@robomous/ui-core";
+import { ArrowRightIcon, PlusIcon } from "@robomous/ui-core/icons";
 
-/** An icon reads as part of the label: `data-icon` tells the button which side to pad. */
+/** `data-icon` tells the button which side to pad. */
 export default function WithIcon() {
   return (
-    <div className="flex w-full max-w-sm flex-col rounded-lg border">
-      <div className="flex items-center justify-between gap-3 p-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-medium">API keys</span>
-          <span className="text-muted-foreground">3 active · last used 2 h ago</span>
-        </div>
-        <Button size="sm">
-          <KeyRoundIcon data-icon="inline-start" />
-          New key
-        </Button>
-      </div>
-      <div className="flex items-center justify-between gap-3 border-t px-4 py-3">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-mono">rk_live_…8f2a</span>
-          <span className="text-muted-foreground tabular-nums">Created Oct 28, 14:32</span>
-        </div>
-        <Badge variant="success">Active</Badge>
-      </div>
-      <div className="flex items-center justify-between gap-3 border-t bg-muted/40 p-3">
-        <Button variant="ghost">
-          <ArrowLeftIcon data-icon="inline-start" />
-          Back
-        </Button>
-        <Button variant="outline">
-          Next: permissions
-          <ArrowRightIcon data-icon="inline-end" />
-        </Button>
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <Button variant="outline">
+        <PlusIcon data-icon="inline-start" />
+        New file
+      </Button>
+      <Button variant="outline">
+        Continue
+        <ArrowRightIcon data-icon="inline-end" />
+      </Button>
     </div>
   );
 }
@@ -306,44 +221,62 @@ export default function WithIcon() {
 #### Loading
 
 While a request runs, disable the button, say what is happening in the label, and put a `Spinner`
-in the icon slot. The button keeps its width close to the original, so the row around it doesn't
-jump.
+in the icon slot.
 
 Demo `examples/catalog/src/demos/button/loading.tsx`:
 
 ```tsx
 import { Button, Spinner } from "@robomous/ui-core";
-import { useState } from "react";
 
-/** While the request runs the label says so, the spinner takes the icon's slot and the button holds still. */
+/** A loading button is disabled, says what is happening and puts a `Spinner` in the icon slot. */
 export default function Loading() {
-  const [pending, setPending] = useState(false);
   return (
-    <div className="flex w-full max-w-sm items-center gap-3 rounded-lg border p-3">
-      <img
-        src="/assets/frames/aisle.svg"
-        alt=""
-        loading="lazy"
-        className="size-10 shrink-0 rounded-md object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="font-medium">detector-v3.2</span>
-        <span className="truncate text-muted-foreground tabular-nums">
-          {pending ? "Converting weights…" : "ONNX · fp16 · 48 MB"}
-        </span>
-      </div>
-      <Button
-        className="min-w-28"
-        disabled={pending}
-        onClick={() => {
-          setPending(true);
-          setTimeout(() => setPending(false), 1800);
-        }}
-      >
-        {pending ? <Spinner data-icon="inline-start" /> : null}
-        {pending ? "Exporting…" : "Export ONNX"}
+    <div className="flex flex-wrap items-center gap-2">
+      <Button disabled>
+        <Spinner data-icon="inline-start" />
+        Saving…
+      </Button>
+      <Button variant="outline" disabled>
+        <Spinner data-icon="inline-start" />
+        Loading…
+      </Button>
+      <Button variant="secondary" disabled>
+        <Spinner data-icon="inline-start" />
+        Please wait
       </Button>
     </div>
+  );
+}
+```
+
+#### Loading on press
+
+Drive the same state from a request: set it when the press starts the work and clear it when the
+work ends. A `min-w` on the button keeps its width close to the original, so the row around it
+doesn't jump when the label changes.
+
+Demo `examples/catalog/src/demos/button/loading-action.tsx`:
+
+```tsx
+import { Button, Spinner } from "@robomous/ui-core";
+import { useState } from "react";
+
+/** The same state driven by a request: press to start it, the button settles when it ends. */
+export default function LoadingAction() {
+  const [pending, setPending] = useState(false);
+
+  return (
+    <Button
+      className="min-w-32"
+      disabled={pending}
+      onClick={() => {
+        setPending(true);
+        setTimeout(() => setPending(false), 1800);
+      }}
+    >
+      {pending ? <Spinner data-icon="inline-start" /> : null}
+      {pending ? "Saving…" : "Save changes"}
+    </Button>
   );
 }
 ```
@@ -360,35 +293,19 @@ Demo `examples/catalog/src/demos/button/as-child.tsx`:
 import { Button } from "@robomous/ui-core";
 import { ExternalLinkIcon } from "@robomous/ui-core/icons";
 
-/** `asChild` hands the classes to the child, so a link looks like a button and stays a link. */
+/** `asChild` hands the classes to the link, so it looks like a button and stays a link. */
 export default function AsChild() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 rounded-xl border p-1.5">
-      <img
-        src="/assets/frames/aisle-3.svg"
-        alt="A wide-angle camera view down a racking aisle, with a worker in the foreground"
-        loading="lazy"
-        className="aspect-[9/4] w-full rounded-lg object-cover outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-      />
-      <div className="flex flex-col gap-3 px-2 pb-2">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-medium text-balance">Calibrate your cameras</span>
-          <span className="text-pretty text-muted-foreground">
-            Intrinsics and extrinsics, step by step, with a checkerboard.
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button asChild size="sm">
-            <a href="/components">Open the guide</a>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <a href="https://robomous.ai" target="_blank" rel="noreferrer">
-              Read the docs
-              <ExternalLinkIcon data-icon="inline-end" />
-            </a>
-          </Button>
-        </div>
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <Button asChild>
+        <a href="#settings">Go to settings</a>
+      </Button>
+      <Button asChild variant="outline">
+        <a href="https://example.com" target="_blank" rel="noreferrer">
+          Documentation
+          <ExternalLinkIcon data-icon="inline-end" />
+        </a>
+      </Button>
     </div>
   );
 }
@@ -407,29 +324,14 @@ import { Button } from "@robomous/ui-core";
 /** Disabled keeps the arrow cursor: nothing will respond to a press. */
 export default function Disabled() {
   return (
-    <div className="flex w-full max-w-sm flex-col rounded-lg border">
-      <div className="flex flex-col gap-2 p-4">
-        <span className="font-medium">Site settings · Monterrey DC-2</span>
-        <div className="flex items-center gap-2">
-          <Button disabled>Save changes</Button>
-          <Button variant="outline" disabled>
-            Cancel
-          </Button>
-        </div>
-        <span className="text-muted-foreground">Nothing to save: no fields have changed.</span>
-      </div>
-      <div className="flex flex-col gap-2 border-t p-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-mono">rk_live_…8f2a</span>
-          <span className="text-muted-foreground">Last used 2 h ago</span>
-        </div>
-        <Button variant="destructive" className="self-start" disabled>
-          Revoke key
-        </Button>
-        <span className="text-muted-foreground text-pretty">
-          This key is used by 2 live deployments. Detach them first.
-        </span>
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <Button disabled>Default</Button>
+      <Button variant="outline" disabled>
+        Outline
+      </Button>
+      <Button variant="destructive" disabled>
+        Destructive
+      </Button>
     </div>
   );
 }

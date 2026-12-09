@@ -67,42 +67,15 @@ No part takes a controlled/uncontrolled prop pair.
 Demo `examples/catalog/src/demos/snippet/overview.tsx`:
 
 ```tsx
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Snippet,
-} from "@robomous/ui-core";
+import { Snippet } from "@robomous/ui-core";
 
-const steps = [
-  { label: "Install the CLI", command: "pnpm add -g @robomous/cli" },
-  { label: "Sign in to your workspace", command: "robomous login" },
-  { label: "Register the robot", command: "robomous robots register rb-07 --site monterrey-dc-2" },
-];
-
-/** Setup steps as a card: one command per snippet, so each is read, copied and run on its own. */
+/** One command per snippet: the `$` prompt is drawn, never copied, and the copy button confirms. */
 export default function Overview() {
   return (
-    <Card className="w-full max-w-lg">
-      <CardHeader>
-        <CardTitle>Connect a robot</CardTitle>
-        <CardDescription>Run these on the machine that will stream telemetry.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ol className="flex flex-col gap-4">
-          {steps.map((step, index) => (
-            <li key={step.command} className="flex flex-col gap-1.5">
-              <span className="text-muted-foreground">
-                <span className="tabular-nums">{index + 1}.</span> {step.label}
-              </span>
-              <Snippet className="w-full" text={step.command} />
-            </li>
-          ))}
-        </ol>
-      </CardContent>
-    </Card>
+    <Snippet
+      className="w-full max-w-lg"
+      text="pnpm add @robomous/ui-core --save-exact --filter ./packages/app"
+    />
   );
 }
 ```
@@ -134,7 +107,7 @@ Snippet
 
 The default is a bordered line on the page surface. `inverted` flips to the foreground colour for
 the one command a page is about. `info`, `success`, `warning` and `error` paint the snippet with
-that role's surface and ink, for a command with consequences: a dry run, a resume, a mass update, a
+that role's surface and ink, for a command with consequences: a dry run, a deploy, a mass update, a
 deletion. The colour only reinforces; say what the command does in the text around it.
 
 Demo `examples/catalog/src/demos/snippet/variants.tsx`:
@@ -143,15 +116,15 @@ Demo `examples/catalog/src/demos/snippet/variants.tsx`:
 import { Snippet } from "@robomous/ui-core";
 
 const rows = [
-  { variant: "default", text: "robomous models list --site monterrey-dc-2" },
-  { variant: "inverted", text: "robomous login" },
-  { variant: "info", text: "robomous models deploy detector-v3.2 --dry-run" },
-  { variant: "success", text: "robomous fleet resume monterrey-dc-2" },
-  { variant: "warning", text: "robomous fleet flash --all --firmware 4.2.1" },
-  { variant: "error", text: "robomous datasets delete pallet-detection --force" },
+  { variant: "default", text: "npm install" },
+  { variant: "inverted", text: "npm run build" },
+  { variant: "info", text: "npm run build --dry-run" },
+  { variant: "success", text: "npm run deploy" },
+  { variant: "warning", text: "npm update --latest" },
+  { variant: "error", text: "npm uninstall --save @robomous/ui-core" },
 ] as const;
 
-/** The default is a bordered line; `inverted` sets one command apart; status variants carry a role's colour for a command with a warning attached. */
+/** The default is a bordered line; `inverted` sets one command apart; status variants carry a role's colour. */
 export default function Variants() {
   return (
     <div className="grid w-full max-w-xl grid-cols-[4.5rem_1fr] items-center gap-x-4 gap-y-3">
@@ -184,18 +157,7 @@ import { Snippet } from "@robomous/ui-core";
 
 /** An array is a short block of commands that belong together: one prompt per line, copied joined by newlines. */
 export default function MultiLine() {
-  return (
-    <div className="flex w-full max-w-md flex-col gap-1.5">
-      <span className="text-muted-foreground">Flash firmware 4.2.1 to rb-07</span>
-      <Snippet
-        text={[
-          "robomous fleet use monterrey-dc-2",
-          "robomous fleet flash --firmware 4.2.1 --robot rb-07",
-        ]}
-        className="w-full"
-      />
-    </div>
-  );
+  return <Snippet className="w-full max-w-md" text={["npm install", "npm run build"]} />;
 }
 ```
 
@@ -211,26 +173,7 @@ import { Snippet } from "@robomous/ui-core";
 
 /** `prompt={false}` for what is not a shell command: a URL, an identifier, a token. */
 export default function NoPrompt() {
-  return (
-    <div className="flex w-full max-w-md flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <span className="text-muted-foreground">Inference endpoint</span>
-        <Snippet
-          className="w-full"
-          prompt={false}
-          text="https://api.robomous.ai/v1/models/detector-v3.2"
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <span className="text-muted-foreground">Export location</span>
-        <Snippet
-          className="w-full"
-          prompt={false}
-          text="s3://vision-exports/pallet-detection/0412/"
-        />
-      </div>
-    </div>
-  );
+  return <Snippet className="w-full max-w-md" prompt={false} text="https://example.com/api/v1" />;
 }
 ```
 
@@ -245,20 +188,14 @@ Demo `examples/catalog/src/demos/snippet/copy-text.tsx`:
 ```tsx
 import { Snippet } from "@robomous/ui-core";
 
-/** `copyText` puts something other than the visible text on the clipboard, so a long command can read short and still run complete. */
+/** `copyText` puts something other than the visible text on the clipboard. */
 export default function CopyText() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-1.5">
-      <span className="text-muted-foreground">Start the edge agent</span>
-      <Snippet
-        className="w-full"
-        text="docker run robomous/edge-agent"
-        copyText="docker run --rm -e ROBOMOUS_TOKEN -p 8080:8080 robomous/edge-agent:4.2.1"
-      />
-      <span className="text-xs text-muted-foreground">
-        Copying adds the cleanup, token and port flags.
-      </span>
-    </div>
+    <Snippet
+      className="w-full max-w-md"
+      text="npm run build"
+      copyText="npm run build --silent --production"
+    />
   );
 }
 ```
@@ -272,18 +209,17 @@ toast only when the reader's eyes are elsewhere.
 Demo `examples/catalog/src/demos/snippet/callback.tsx`:
 
 ```tsx
-import { Snippet, toast } from "@robomous/ui-core";
+import { Snippet } from "@robomous/ui-core";
+import { useState } from "react";
 
-/** `onCopy` runs after the copy, for a confirmation the reader cannot miss. */
+/** `onCopy` runs after the clipboard accepted the text. */
 export default function Callback() {
+  const [count, setCount] = useState(0);
+
   return (
-    <div className="flex w-full max-w-md flex-col gap-1.5">
-      <span className="text-muted-foreground">Pull the reviewed batch</span>
-      <Snippet
-        className="w-full"
-        text="robomous datasets pull pallet-detection --batch 0412"
-        onCopy={() => toast.success("Copied pull command")}
-      />
+    <div className="flex w-full max-w-md flex-col gap-2">
+      <Snippet className="w-full" text="npm install" onCopy={() => setCount((n) => n + 1)} />
+      <p className="text-muted-foreground tabular-nums">Copied {count} times</p>
     </div>
   );
 }
@@ -302,24 +238,24 @@ over plain HTTP. Then the button does not check, the live region says "Copy fail
 Demo `examples/catalog/src/demos/snippet/labels-and-errors.tsx`:
 
 ```tsx
-import { Snippet, toast } from "@robomous/ui-core";
+import { Snippet } from "@robomous/ui-core";
+import { useState } from "react";
 
-/** `copyLabel` names each button by what it copies; `onCopyError` runs when the clipboard refused, so the reader is told. */
+/** `copyLabel` names the button by what it copies; `onCopyError` runs when the clipboard refused. */
 export default function LabelsAndErrors() {
+  const [failed, setFailed] = useState(false);
+
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
+    <div className="flex w-full max-w-md flex-col gap-2">
       <Snippet
         className="w-full"
-        text="robomous login"
-        copyLabel="Copy the login command"
-        onCopyError={() => toast.error("Could not copy. Select the command and copy it by hand.")}
+        text="npm install"
+        copyLabel="Copy the install command"
+        onCopyError={() => setFailed(true)}
       />
-      <Snippet
-        className="w-full"
-        text="robomous fleet status --site monterrey-dc-2"
-        copyLabel="Copy the status command"
-        onCopyError={() => toast.error("Could not copy. Select the command and copy it by hand.")}
-      />
+      {failed ? (
+        <p className="text-destructive">Could not copy. Select the command and copy it by hand.</p>
+      ) : null}
     </div>
   );
 }
@@ -336,8 +272,6 @@ Demo `examples/catalog/src/demos/snippet/controlled.tsx`:
 import { Button, Snippet } from "@robomous/ui-core";
 import { useRef, useState } from "react";
 
-const token = "rk_live_4f9c2e71b0d8";
-
 /** `copied` drives the checkmark from outside, so a button that copies something else can borrow it; the parent owns the reset. */
 export default function Controlled() {
   const [copied, setCopied] = useState(false);
@@ -351,16 +285,19 @@ export default function Controlled() {
 
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <div className="flex flex-col gap-1.5">
-        <span className="text-muted-foreground">API token</span>
-        <Snippet className="w-full" prompt={false} text={token} copied={copied} onCopy={flash} />
-      </div>
+      <Snippet
+        className="w-full"
+        prompt={false}
+        text="example-token"
+        copied={copied}
+        onCopy={flash}
+      />
       <Button
         variant="outline"
         size="sm"
         className="self-start"
         onClick={() => {
-          void navigator.clipboard?.writeText(`ROBOMOUS_TOKEN=${token}`);
+          void navigator.clipboard?.writeText("TOKEN=example-token");
           flash();
         }}
       >
