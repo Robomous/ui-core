@@ -33,7 +33,7 @@ If two of these disagree, the code and its tests win; fix the document in the sa
 src/components/   one file per component, exported by name from src/index.ts
 src/behaviors/    interaction logic beyond a primitive, no classes (ADR 0001, section 4)
 src/theme/        styles.css (the contract) and shadcn.css (vendored, never edited)
-tests/            components/ (jsdom), theme/, docs/, browser/, visual/, package/
+tests/            components/ (jsdom), theme/, lint/, docs/, browser/, visual/, package/
 examples/catalog  the Astro docs site: a page, live demos and generated API tables per component
 ```
 
