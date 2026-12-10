@@ -238,7 +238,8 @@ test("the line brightens after a short hover delay, and the transition collapses
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await settled(page);
-  expect((await timing()).duration).toBe("1e-05s");
+  // The base layer sets 0.01ms; Chromium writes it "1e-05s", WebKit "0.00001s". Read the number.
+  expect(parseFloat((await timing()).duration)).toBe(0.00001);
   const background = await line.evaluate((el) => getComputedStyle(el).backgroundColor);
   const ring = await page.evaluate(() => {
     const probe = document.createElement("span");
