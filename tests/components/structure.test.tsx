@@ -7,7 +7,7 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Item, ItemGroup } from "../../src/components/item";
 import { Progress } from "../../src/components/progress";
@@ -47,6 +47,102 @@ describe("Progress", () => {
   it("reads value as a percentage when max is left alone", () => {
     render(<Progress value={40} aria-label="Upload" />);
     expect(indicator()).toBe("translateX(-60%)");
+  });
+
+  // The bar and the ARIA state must agree for every input (#105). `now` is what a screen
+  // reader announces (null: no `aria-valuenow`, so indeterminate); `fill` is how much is drawn.
+  const cases: Array<{
+    name: string;
+    props: { value?: number | null; max?: number };
+    now: string | null;
+    max: string;
+    fill: number;
+  }> = [
+    {
+      name: "a value above max is held at max",
+      props: { value: 150, max: 100 },
+      now: "100",
+      max: "100",
+      fill: 100,
+    },
+    {
+      name: "an infinite value is held at max",
+      props: { value: Infinity },
+      now: "100",
+      max: "100",
+      fill: 100,
+    },
+    { name: "a negative value is held at 0", props: { value: -10 }, now: "0", max: "100", fill: 0 },
+    {
+      name: "NaN is indeterminate and draws an empty bar",
+      props: { value: NaN },
+      now: null,
+      max: "100",
+      fill: 0,
+    },
+    {
+      name: "a missing value is indeterminate and draws an empty bar",
+      props: {},
+      now: null,
+      max: "100",
+      fill: 0,
+    },
+    {
+      name: "a null value is indeterminate and draws an empty bar",
+      props: { value: null },
+      now: null,
+      max: "100",
+      fill: 0,
+    },
+    {
+      name: "a zero max falls back to 100 in both",
+      props: { value: 5, max: 0 },
+      now: "5",
+      max: "100",
+      fill: 5,
+    },
+    {
+      name: "a negative max falls back to 100 in both",
+      props: { value: 50, max: -4 },
+      now: "50",
+      max: "100",
+      fill: 50,
+    },
+    {
+      name: "a NaN max falls back to 100 in both",
+      props: { value: 25, max: NaN },
+      now: "25",
+      max: "100",
+      fill: 25,
+    },
+    {
+      name: "a value is held to a custom max",
+      props: { value: 20, max: 12 },
+      now: "12",
+      max: "12",
+      fill: 100,
+    },
+  ];
+
+  it.each(cases)("$name", ({ props, now, max, fill }) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Progress aria-label="Work" {...props} />);
+    const bar = screen.getByRole("progressbar", { name: "Work" });
+    expect(bar.getAttribute("aria-valuenow")).toBe(now);
+    expect(bar.getAttribute("aria-valuemax")).toBe(max);
+    expect(indicator()).toBe(`translateX(-${100 - fill}%)`);
+    // Normalised before Radix sees it, so it has nothing to complain about.
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("reports a full bar as complete and a partial one as loading", () => {
+    const { rerender } = render(<Progress value={150} aria-label="Work" />);
+    expect(screen.getByRole("progressbar").getAttribute("data-state")).toBe("complete");
+    rerender(<Progress value={50} aria-label="Work" />);
+    expect(screen.getByRole("progressbar").getAttribute("data-state")).toBe("loading");
+    rerender(<Progress value={NaN} aria-label="Work" />);
+    expect(screen.getByRole("progressbar").getAttribute("data-state")).toBe("indeterminate");
   });
 });
 

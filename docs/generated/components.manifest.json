@@ -6593,7 +6593,7 @@
         "parts": [
           {
             "name": "Progress",
-            "description": "",
+            "description": "A determinate progress bar. `value` fills it by its share of `max`, and the bar and the ARIA state always agree: a `max` that is not a number above 0 counts as 100, a `value` above `max` or below 0 is held to the nearer end, and a `value` that is missing or not a number is indeterminate. This component draws no indeterminate motion, so an indeterminate bar is an empty track with no `aria-valuenow`; use `Spinner` or `LoadingDots` for work you cannot measure.",
             "extends": [
               "React.ComponentProps<typeof ProgressPrimitive.Root>"
             ],
