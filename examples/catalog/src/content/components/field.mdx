@@ -1,9 +1,9 @@
 ---
 title: Field
 description: Gives a control its structure (label, description, error and layout) while the accessible wiring stays with the call site that knows the ids.
-related: [label, input, radio-group, input-group]
+related: [label, input, error, radio-group, input-group]
 whenToUse: A form control needs its label, description and error laid out together, or related controls need one legend.
-whenNotToUse: For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup.
+whenNotToUse: For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup. For an operation's error, such as a failed upload or request, use ErrorMessage.
 builtOn:
   - name: native HTML
     docsUrl: https://developer.mozilla.org/docs/Web/HTML/Element/div
@@ -100,6 +100,14 @@ libraries produce. `children` win over `errors` when both are given.
   <Errors client:load />
 </Preview>
 
+### FieldError or ErrorMessage
+
+`FieldError` is the validation error of one field: it lives inside the `Field`, and the call site
+ties it to the control with `aria-describedby` and sets `aria-invalid` on it. A server rejecting
+that one field's value is still its error. `ErrorMessage` is for an operation that failed, such as
+a failed upload or a request that did not go through, and is tied to no field. Under a control, use
+`FieldError`; beside a button or a row that failed, use `ErrorMessage`.
+
 ### Horizontal
 
 `orientation="horizontal"` puts the label beside the control. Use it for short values like a speed
@@ -137,11 +145,13 @@ splits them into parts, with a label when the parts need a name.
   do={[
     "Wire `htmlFor`, `id` and `aria-describedby` at the call site, where the ids are known.",
     "Replace the description with the error while a field is invalid, and clear it when it isn't.",
+    "Use `FieldError` for one field's validation error; use `ErrorMessage` for a failed operation.",
     "Wrap related fields, like a radio group, in a `FieldSet` with a `FieldLegend`.",
     "Use `responsive` inside a `FieldGroup` that is reused at different widths.",
   ]}
   dont={[
     "Don't set `data-invalid` without `aria-invalid` on the control; one is only a style.",
+    "Don't use `ErrorMessage` under a control; it is not wired to it. That is a `FieldError`.",
     "Don't use `FieldDescription` for text the reader must see; it is supporting copy.",
     "Don't use a `FieldTitle` where a real `FieldLabel` and control are paired.",
     "Don't nest a `Field` in a `Field`, except a card-style choice inside a `FieldLabel`.",

@@ -300,7 +300,7 @@
           "native HTML"
         ],
         "whenToUse": "The reader needs to know about a condition on the page, such as a failed sync or a plan about to expire, and the notice should sit next to the content it concerns.",
-        "whenNotToUse": "For the result of something the reader just did, use Toast. For a problem with one field, use ErrorMessage."
+        "whenNotToUse": "For the result of something the reader just did, use Toast. For a problem with one field, use Field with its FieldError; for a failed operation, use ErrorMessage."
       }
     },
     {
@@ -4562,7 +4562,7 @@
         "parts": [
           {
             "name": "ErrorMessage",
-            "description": "An inline error: one sentence in the destructive ink behind an alert icon. Named `ErrorMessage` rather than `Error`, which would shadow the global constructor in every file that imports it. With no visible `label`, the word \"Error\" is still read out first, so the sentence never arrives without its status.",
+            "description": "An operation's error: one sentence in the destructive ink behind an alert icon, for a failed upload or a request that did not go through. It is tied to no field. The validation error of one field, under its control, is `FieldError` inside a `Field`, wired with `aria-describedby`. Named `ErrorMessage` rather than `Error`, which would shadow the global constructor in every file that imports it. With no visible `label`, the word \"Error\" is still read out first, so the sentence never arrives without its status.",
             "extends": [
               "React.ComponentProps<\"p\">"
             ],
@@ -4579,7 +4579,7 @@
                 "type": "React.ReactNode",
                 "default": "",
                 "required": false,
-                "description": "A visible lead-in: `Email error`. A colon and a space are added after it."
+                "description": "A visible lead-in: `Upload`. A colon and a space are added after it."
               },
               {
                 "name": "error",
@@ -4623,7 +4623,6 @@
         "demos": [
           "examples/catalog/src/demos/error/custom-label.tsx",
           "examples/catalog/src/demos/error/from-thrown.tsx",
-          "examples/catalog/src/demos/error/in-a-field.tsx",
           "examples/catalog/src/demos/error/in-a-row.tsx",
           "examples/catalog/src/demos/error/overview.tsx",
           "examples/catalog/src/demos/error/sizes.tsx",
@@ -4633,7 +4632,7 @@
       "authored": {
         "title": "Error",
         "category": "Feedback",
-        "summary": "An inline error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.",
+        "summary": "An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.",
         "related": [
           "alert",
           "toast",
@@ -4643,8 +4642,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "A field, a row or a control failed, and the message belongs next to it, saying what happened and what to do.",
-        "whenNotToUse": "For a page-level problem that needs a title, use Alert. For a transient failure of an action, use Toast."
+        "whenToUse": "An operation failed (an upload, a request, a row that would not update) and the message belongs next to it, saying what happened and what to do, tied to no single field.",
+        "whenNotToUse": "For the validation error of one field, use Field with its FieldError. For a page-level problem that needs a title, use Alert. For a transient failure of an action, use Toast."
       }
     },
     {
@@ -4751,7 +4750,7 @@
           },
           {
             "name": "FieldError",
-            "description": "",
+            "description": "The validation error of one field: it sits inside its `Field`, and the call site ties it to the control with `aria-describedby` and sets `aria-invalid` on that control. `errors` takes `{ message }` objects, drops duplicates, and renders one message as text and several as a list. An operation's error (a failed upload or request) is `ErrorMessage`, not this.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -4943,6 +4942,7 @@
         "related": [
           "label",
           "input",
+          "error",
           "radio-group",
           "input-group"
         ],
@@ -4950,7 +4950,7 @@
           "native HTML"
         ],
         "whenToUse": "A form control needs its label, description and error laid out together, or related controls need one legend.",
-        "whenNotToUse": "For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup."
+        "whenNotToUse": "For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup. For an operation's error, such as a failed upload or request, use ErrorMessage."
       }
     },
     {
@@ -10170,7 +10170,7 @@
           "sonner"
         ],
         "whenToUse": "The reader just did something and needs a short confirmation, such as \"Exported batch 0412\", that goes away after a moment.",
-        "whenNotToUse": "For a condition that stays on the page, use Alert. For an error the reader must fix, use ErrorMessage next to the field."
+        "whenNotToUse": "For a condition that stays on the page, use Alert. For an error the reader must fix, use Field with its FieldError under the control, or ErrorMessage beside a failed operation."
       }
     },
     {
