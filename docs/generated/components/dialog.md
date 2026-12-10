@@ -68,6 +68,7 @@ Accepts everything `React.ComponentProps<typeof DialogPrimitive.Content>` does, 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `showCloseButton` | `boolean` | `true` | — |
+| `fallbackFocus` | `React.RefObject<HTMLElement \| null> \| (() => HTMLElement \| null \| undefined)` | — | Where focus goes on close when the element that opened the dialog has left the page, as when a confirm removes the row whose button opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener (or the trigger of the menu it sat in) is still there, focus goes back to it. |
 | `className` | `string` | — | — |
 
 ### DialogDescription
@@ -584,8 +585,11 @@ export default function NoCloseButton() {
 Radix gives the content `role="dialog"`, labels it from `DialogTitle` and describes it from
 `DialogDescription`. While it is open, focus is trapped inside and the page behind is inert. On
 close, focus returns to whatever opened it: the trigger, or the control that set `open` when there
-is no `DialogTrigger`, or the button that opened the menu when a menu item set it. A caller's `onCloseAutoFocus` that calls `preventDefault()` keeps that
-choice.
+is no `DialogTrigger`, or the button that opened the menu when a menu item set it. When the dialog's
+own action removed all of those, such as the row whose button opened it, focus goes to
+`fallbackFocus` on `DialogContent`: a ref, or a function called as the dialog closes, naming the
+next element in the reader's work. Without it, focus is left to the browser. A caller's
+`onCloseAutoFocus` that calls `preventDefault()` keeps that choice.
 
 | Key | Action |
 | --- | --- |

@@ -234,6 +234,102 @@ describe("focus returns to the opener without a trigger", () => {
 });
 
 /**
+ * A confirm can remove the very row whose button opened the dialog. With the
+ * opener gone there is nothing to return to, and focus fell to <body>.
+ * `fallbackFocus` names where the reader goes on from there (#145).
+ */
+describe("fallbackFocus, when the opener has left the page", () => {
+  function Rows({
+    kind,
+    onCloseAutoFocus,
+  }: {
+    kind: "dialog" | "sheet";
+    onCloseAutoFocus?: (event: Event) => void;
+  }) {
+    const [rows, setRows] = React.useState(["alpha", "beta", "gamma"]);
+    const [target, setTarget] = React.useState<string | null>(null);
+    const list = React.useRef<HTMLUListElement>(null);
+    const Root = kind === "dialog" ? Dialog : Sheet;
+    const Content = kind === "dialog" ? DialogContent : SheetContent;
+    const Title = kind === "dialog" ? DialogTitle : SheetTitle;
+    const Close = kind === "dialog" ? DialogClose : SheetClose;
+    const removedAt = React.useRef(0);
+    return (
+      <>
+        <ul ref={list}>
+          {rows.map((row) => (
+            <li key={row}>
+              <button type="button" onClick={() => setTarget(row)}>
+                Remove {row}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <Root open={target !== null} onOpenChange={(open) => !open && setTarget(null)}>
+          <Content
+            onCloseAutoFocus={onCloseAutoFocus}
+            // Called at close time, so it sees the list without the removed row.
+            fallbackFocus={() => list.current?.querySelectorAll("button")[removedAt.current]}
+          >
+            <Title>Remove {target}?</Title>
+            <Close asChild>
+              <button type="button">Cancel</button>
+            </Close>
+            <button
+              type="button"
+              onClick={() => {
+                removedAt.current = rows.indexOf(target!);
+                setRows((current) => current.filter((row) => row !== target));
+                setTarget(null);
+              }}
+            >
+              Confirm
+            </button>
+          </Content>
+        </Root>
+      </>
+    );
+  }
+
+  for (const kind of ["dialog", "sheet"] as const) {
+    it(`${kind}: a confirm that removes the opener's row focuses the row that took its place`, async () => {
+      const user = userEvent.setup();
+      render(<Rows kind={kind} />);
+      await user.click(screen.getByRole("button", { name: "Remove beta" }));
+      await screen.findByRole("dialog");
+      await user.click(screen.getByRole("button", { name: "Confirm" }));
+
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(screen.queryByRole("button", { name: "Remove beta" })).toBeNull();
+      await waitFor(() =>
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "Remove gamma" })),
+      );
+    });
+
+    it(`${kind}: Cancel still returns focus to the opener, which is still there`, async () => {
+      const user = userEvent.setup();
+      render(<Rows kind={kind} />);
+      const opener = screen.getByRole("button", { name: "Remove beta" });
+      await user.click(opener);
+      await screen.findByRole("dialog");
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(opener));
+    });
+  }
+
+  it("gives way to the caller's onCloseAutoFocus that prevents it", async () => {
+    const user = userEvent.setup();
+    render(<Rows kind="dialog" onCloseAutoFocus={(event) => event.preventDefault()} />);
+    await user.click(screen.getByRole("button", { name: "Remove beta" }));
+    await screen.findByRole("dialog");
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).not.toBe(screen.getByRole("button", { name: "Remove gamma" }));
+  });
+});
+
+/**
  * #64's fix was only tested on Escape. A reader can also leave through the
  * corner X, a Cancel (`DialogClose` / `SheetClose`) or a confirm that sets
  * `open` to `false` itself (#140). Each is a different route into Radix's
@@ -312,10 +408,14 @@ describe("focus returns to the opener through every close path", () => {
  * dialog is rendered beside the menu and the item's `onSelect` sets `open`.
  */
 describe("a dialog opened from a menu item", () => {
-  function FromMenu() {
+  function FromMenu({ withFallback = false }: { withFallback?: boolean }) {
     const [open, setOpen] = React.useState(false);
+    const elsewhere = React.useRef<HTMLButtonElement>(null);
     return (
       <>
+        <button ref={elsewhere} type="button">
+          Elsewhere
+        </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button>Actions</Button>
@@ -325,7 +425,7 @@ describe("a dialog opened from a menu item", () => {
           </DropdownMenuContent>
         </DropdownMenu>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent>
+          <DialogContent fallbackFocus={withFallback ? elsewhere : undefined}>
             <DialogTitle>Rename</DialogTitle>
             <Input aria-label="Name" autoFocus />
             <DialogClose asChild>
@@ -358,4 +458,16 @@ describe("a dialog opened from a menu item", () => {
       await waitFor(() => expect(document.activeElement).toBe(trigger));
     });
   }
+
+  it("prefers the menu's trigger to fallbackFocus: the reader came from there", async () => {
+    const user = userEvent.setup();
+    render(<FromMenu withFallback />);
+    const trigger = screen.getByRole("button", { name: "Actions" });
+    await user.click(trigger);
+    await user.click(await screen.findByRole("menuitem", { name: "Rename" }));
+    await screen.findByRole("dialog");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
 });

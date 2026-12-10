@@ -82,8 +82,9 @@ button that sets `open`, a confirmation after a request, `DestructiveActionModal
 page. `DialogContent` and `SheetContent` now remember the element that held focus when the
 content opened, trigger or not, and focus it again on close. A caller's own `onCloseAutoFocus`
 runs first, and `event.preventDefault()` in it keeps working: a site that moves focus itself on
-close needs no edit. If the opener left the page while the dialog was open, Radix's default runs.
-The outcome that can differ: a site that relied on focus landing on `<body>` (a skip to the next
+close needs no edit. If the opener left the page while the dialog was open, focus goes to the
+trigger of the menu it sat in, if there was one, then to the new `fallbackFocus` (section 3), and
+otherwise Radix's default runs. The outcome that can differ: a site that relied on focus landing on `<body>` (a skip to the next
 section, a script that read `document.activeElement`) now finds it on the opener.
 
 ### Tabs: a vertical list uses Up and Down
@@ -240,7 +241,21 @@ elements keeps working and keeps its fainter ring; write `focus-visible:focus-ri
   is needed, unless a test of yours reads the filters from server-rendered markup.
 - **Props:** `Drawer` `autoFocus`; `aria-label` and `aria-labelledby` on `ScrollArea`,
   `AttachmentGroup` and `Snippet`; `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and
-  `copyFailedLabel`; and `CodeBlock` `copiedLabel` and `copyFailedLabel`.
+  `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; and `fallbackFocus` on
+  `DialogContent`, `SheetContent` and `DestructiveActionModal`.
+- **`fallbackFocus`** names where focus goes on close when the element that opened the dialog has
+  left the page, as when confirming removes the row whose button opened it. It takes a ref, or a
+  function called as the dialog closes that returns the element, and it is used only when neither
+  the opener nor the trigger of the menu it sat in is still there. Optional, so no call site needs
+  an edit; a site that removes its opener and moved focus itself in `onCloseAutoFocus` can keep
+  doing so or pass this instead:
+
+  ```tsx
+  <DestructiveActionModal
+    // …
+    fallbackFocus={() => listRef.current?.querySelector("button")}
+  />
+  ```
 - **Agent docs in the tarball.** `docs/generated/` ships: `llms.txt`, a Markdown reference per
   component and the component manifest, for the version installed. They also resolve as
   `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`; both are new

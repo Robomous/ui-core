@@ -50,12 +50,27 @@ function DialogContent({
   onOpenAutoFocus,
   onCloseAutoFocus,
   onFocusCapture,
+  fallbackFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  /**
+   * Where focus goes on close when the element that opened the dialog has left
+   * the page, as when a confirm removes the row whose button opened it. A ref,
+   * or a function called at close time that returns the element. Used only then:
+   * while the opener (or the trigger of the menu it sat in) is still there, focus
+   * goes back to it.
+   */
+  fallbackFocus?: React.RefObject<HTMLElement | null> | (() => HTMLElement | null | undefined);
 }) {
-  // Focus goes back to whatever opened the dialog, trigger or not (#64).
-  const returnFocus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus, onFocusCapture);
+  // Focus goes back to whatever opened the dialog, trigger or not (#64), or to
+  // the caller's fallback when the opener is gone (#145).
+  const returnFocus = useReturnFocus(
+    onOpenAutoFocus,
+    onCloseAutoFocus,
+    onFocusCapture,
+    fallbackFocus,
+  );
   return (
     <DialogPortal>
       <DialogOverlay />

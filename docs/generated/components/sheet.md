@@ -73,6 +73,7 @@ Accepts everything `React.ComponentProps<typeof SheetPrimitive.Content>` does, p
 | --- | --- | --- | --- |
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"right"` | — |
 | `showCloseButton` | `boolean` | `true` | — |
+| `fallbackFocus` | `React.RefObject<HTMLElement \| null> \| (() => HTMLElement \| null \| undefined)` | — | Where focus goes on close when the element that opened the sheet has left the page, as when an action inside it removes the row that opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener is still there, focus goes back to it. |
 | `className` | `string` | — | — |
 
 ### SheetHeader
@@ -464,7 +465,10 @@ export default function NoCloseButton() {
 
 It is a Radix Dialog underneath: `role="dialog"`, labelled by `SheetTitle` and described by
 `SheetDescription`, with focus trapped inside and returned on close to whatever opened it: the
-trigger, or the control that set `open` when there is no `SheetTrigger`.
+trigger, or the control that set `open` when there is no `SheetTrigger`. When an action in the
+sheet removed that control, such as deleting the row that opened it, `fallbackFocus` on
+`SheetContent` names where focus goes instead, as it does on
+[Dialog](/components/dialog#accessibility).
 
 | Key | Action |
 | --- | --- |

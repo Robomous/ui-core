@@ -139,7 +139,10 @@ Cancel and Export. Escape and a click on the overlay still dismiss it.
 
 It is a Radix Dialog underneath: `role="dialog"`, labelled by `SheetTitle` and described by
 `SheetDescription`, with focus trapped inside and returned on close to whatever opened it: the
-trigger, or the control that set `open` when there is no `SheetTrigger`.
+trigger, or the control that set `open` when there is no `SheetTrigger`. When an action in the
+sheet removed that control, such as deleting the row that opened it, `fallbackFocus` on
+`SheetContent` names where focus goes instead, as it does on
+[Dialog](/components/dialog#accessibility).
 
 <Keyboard
   keys={[

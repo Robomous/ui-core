@@ -6,7 +6,7 @@
  */
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState, type ComponentProps } from "react";
+import { useRef, useState, type ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { DestructiveActionModal } from "../../src/components/destructive-action-modal";
@@ -289,6 +289,76 @@ describe("DestructiveActionModal", () => {
       await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
       await waitFor(() => expect(document.activeElement).toBe(opener));
     });
+  });
+
+  // A confirm that removes the row whose button opened the modal leaves nothing
+  // to return to; without `fallbackFocus`, focus fell to <body> (#145).
+  describe("fallbackFocus, when the confirm removed the opener", () => {
+    function Rows() {
+      const [robots, setRobots] = useState(["rb-06", "rb-07", "rb-08"]);
+      const [target, setTarget] = useState("rb-07");
+      const [open, setOpen] = useState(false);
+      const heading = useRef<HTMLHeadingElement>(null);
+      return (
+        <>
+          <h2 ref={heading} tabIndex={-1}>
+            Robots
+          </h2>
+          {robots.map((robot) => (
+            <button
+              key={robot}
+              type="button"
+              onClick={() => {
+                setTarget(robot);
+                setOpen(true);
+              }}
+            >
+              Delete {robot}
+            </button>
+          ))}
+          <DestructiveActionModal
+            {...base}
+            verificationPhrase={target}
+            open={open}
+            onOpenChange={setOpen}
+            onConfirm={() => {
+              setRobots((current) => current.filter((robot) => robot !== target));
+              setOpen(false);
+            }}
+            fallbackFocus={heading}
+          />
+        </>
+      );
+    }
+
+    it("moves focus to the element the caller names", async () => {
+      const user = userEvent.setup();
+      render(<Rows />);
+      await user.click(screen.getByRole("button", { name: "Delete rb-07" }));
+      await screen.findByRole("alertdialog");
+      await user.type(gate(), "rb-07");
+      await user.click(confirmButton());
+
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+      expect(screen.queryByRole("button", { name: "Delete rb-07" })).toBeNull();
+      await waitFor(() =>
+        expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Robots" })),
+      );
+    });
+
+    it.each(Object.keys(closers) as (keyof typeof closers)[])(
+      "still returns focus to the opener after %s, which left it in place",
+      async (how) => {
+        const user = userEvent.setup();
+        render(<Rows />);
+        const opener = screen.getByRole("button", { name: "Delete rb-08" });
+        await user.click(opener);
+        await screen.findByRole("alertdialog");
+        await closers[how](user);
+        await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+        await waitFor(() => expect(document.activeElement).toBe(opener));
+      },
+    );
   });
 
   describe("reopening", () => {

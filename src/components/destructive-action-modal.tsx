@@ -46,6 +46,7 @@ function DestructiveActionModal({
   onConfirm,
   loading = false,
   error,
+  fallbackFocus,
   className,
 }: {
   open?: boolean;
@@ -78,6 +79,14 @@ function DestructiveActionModal({
    * stays open for a retry, and focus returns to the input when it arrives.
    */
   error?: string | globalThis.Error | null;
+  /**
+   * Where focus goes on close when the confirmed action removed the element that
+   * opened the modal, such as the row whose Revoke button opened it: usually the
+   * next row's action, or the list's heading once it is empty. A ref, or a
+   * function called at close time that returns the element. Cancel, Escape and an
+   * outside click still return focus to the opener, which is still there.
+   */
+  fallbackFocus?: React.RefObject<HTMLElement | null> | (() => HTMLElement | null | undefined);
   className?: string;
 }) {
   const message = error instanceof globalThis.Error ? error.message : error;
@@ -89,6 +98,7 @@ function DestructiveActionModal({
         data-slot="destructive-action-modal"
         role="alertdialog"
         showCloseButton={false}
+        fallbackFocus={fallbackFocus}
         // Loading is a commitment in flight: outside clicks and Escape wait.
         onEscapeKeyDown={(event) => loading && event.preventDefault()}
         onInteractOutside={(event) => loading && event.preventDefault()}
