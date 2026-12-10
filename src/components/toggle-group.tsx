@@ -21,6 +21,7 @@ const ToggleGroupContext = React.createContext<
 
 function ToggleGroup({
   className,
+  style,
   variant,
   size,
   spacing = 1.5,
@@ -40,7 +41,7 @@ function ToggleGroup({
       data-spacing={spacing}
       orientation={orientation}
       data-orientation={orientation}
-      style={{ "--gap": spacing } as React.CSSProperties}
+      style={{ "--gap": spacing, ...style } as React.CSSProperties}
       className={cn(
         "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-md data-[size=sm]:rounded-[min(var(--radius-md),8px)] data-vertical:flex-col data-vertical:items-stretch",
         className,
