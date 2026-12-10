@@ -138,8 +138,10 @@ A disabled handle keeps its line, takes no pointer and no focus, and is `aria-di
 - **The value is in pixels.** `aria-valuenow`, `aria-valuemin` and `aria-valuemax` are pixels, not
   a percentage, and `aria-valuetext` says so in words.
 - **Escape during a drag puts the size back** to where the drag started, reports it with
-  `reason: "cancel"` and commits nothing. Outside a drag, Escape is left alone, so a Dialog around
-  the handle still closes on it.
+  `reason: "cancel"` and commits nothing; a Dialog or Popover around the handle does not also close.
+  Outside a drag, Escape is left alone, so the Dialog closes on it as usual.
+- **Keys with Alt, Control or Meta are not claimed**, so a browser or page shortcut on an arrow
+  still works with the handle focused.
 - **A cancelled pointer keeps its size.** When the browser cancels the pointer (`pointercancel`),
   the drag ends where it was and is committed.
 - **The page keeps the resize cursor** while a drag is in progress, and no text is selected. The

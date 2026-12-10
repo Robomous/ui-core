@@ -53,6 +53,15 @@ interface DragSession {
   /** A value waiting for the next animation frame. */
   pending: number | null;
   frame: number | null;
+  /** The window's capture-phase Escape listener for the length of the drag. */
+  onEscape: (event: KeyboardEvent) => void;
+}
+
+/** Stops listening for the drag's Escape and drops any frame still waiting. */
+function releaseSession(current: DragSession) {
+  if (current.frame !== null) cancelAnimationFrame(current.frame);
+  current.frame = null;
+  window.removeEventListener("keydown", current.onEscape, true);
 }
 
 /**
@@ -203,7 +212,7 @@ function ResizeHandle({
     () => () => {
       const current = session.current;
       if (!current) return;
-      if (current.frame !== null) cancelAnimationFrame(current.frame);
+      releaseSession(current);
       session.current = null;
       endPageDrag();
     },
@@ -225,7 +234,9 @@ function ResizeHandle({
   /** A key press or a reset: one change and one commit, or nothing when the size stays. */
   const settle = (target: number, reason: ResizeHandleChangeReason) => {
     const next = Math.round(clampTo(target, refreshCeiling()));
-    if (next === value) return;
+    // End against a ceiling that is not a number (a function that returned Infinity or NaN) has
+    // nowhere to go.
+    if (!Number.isFinite(next) || next === value) return;
     change(next, { reason });
     onValueCommit?.(next, { reason });
   };
@@ -253,6 +264,7 @@ function ResizeHandle({
     if (!current) return;
     session.current = null;
     flush(current);
+    releaseSession(current);
     if (element.hasPointerCapture(current.pointerId)) {
       element.releasePointerCapture(current.pointerId);
     }
@@ -312,6 +324,15 @@ function ResizeHandle({
         if (event.defaultPrevented || disabled || session.current) return;
         if (event.pointerType === "mouse" && event.button !== 0) return;
         const element = event.currentTarget;
+        // Escape abandons the drag and puts the size back. It is heard on the window in the capture
+        // phase, before a Dialog or Popover around the handle (which listen on the document) can
+        // close on the same key, and wherever focus happens to be.
+        const onEscape = (key: KeyboardEvent) => {
+          if (key.key !== "Escape") return;
+          key.preventDefault();
+          key.stopPropagation();
+          endDrag(element, "restore");
+        };
         session.current = {
           pointerId: event.pointerId,
           origin: coordinate(event),
@@ -321,7 +342,9 @@ function ResizeHandle({
           reported: value,
           pending: null,
           frame: null,
+          onEscape,
         };
+        window.addEventListener("keydown", onEscape, true);
         try {
           element.setPointerCapture(event.pointerId);
         } catch {
@@ -365,16 +388,10 @@ function ResizeHandle({
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || disabled) return;
-        if (session.current) {
-          // Escape abandons the drag and puts the size back; other keys wait for the drag to end.
-          if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            endDrag(event.currentTarget, "restore");
-          }
-          return;
-        }
+        // Keys wait for a drag to end (its Escape is heard on the window), and a key held with Alt,
+        // Control or Meta is the browser's or the page's shortcut, not a resize.
+        if (event.defaultPrevented || disabled || session.current) return;
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
         const amount = event.shiftKey ? largeStep : step;
         const sign = growthSign(event.currentTarget);
         let target: number | undefined;

@@ -13,6 +13,7 @@ import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../../src/components/dialog";
 import { ResizeHandle } from "../../src/components/resize-handle";
 
 type HandleProps = Partial<React.ComponentProps<typeof ResizeHandle>>;
@@ -284,6 +285,30 @@ describe("ResizeHandle: keyboard", () => {
     expect(handle().getAttribute("aria-valuemax")).toBe("450");
   });
 
+  it("leaves a key held with Alt, Control or Meta to the browser", () => {
+    const onValueChange = vi.fn();
+    render(<Handle onValueChange={onValueChange} resetValue={600} />);
+    handle().focus();
+    for (const modifier of ["altKey", "ctrlKey", "metaKey"]) {
+      for (const key of ["ArrowLeft", "ArrowRight", "Home", "End", "Enter"]) {
+        const event = fireEvent.keyDown(handle(), { key, [modifier]: true });
+        expect(event, `${modifier} + ${key} is not claimed`).toBe(true);
+      }
+    }
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(now()).toBe(400);
+  });
+
+  it("End does nothing when the ceiling is not a number", () => {
+    const onValueChange = vi.fn();
+    render(<Handle max={() => Number.POSITIVE_INFINITY} onValueChange={onValueChange} />);
+    handle().focus();
+    fireEvent.keyDown(handle(), { key: "End" });
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(now()).toBe(400);
+    expect(handle().hasAttribute("aria-valuemax")).toBe(false);
+  });
+
   it("respects a caller's onKeyDown that prevents the default", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
@@ -474,7 +499,7 @@ describe("ResizeHandle: pointer", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(400, { reason: "cancel" });
     expect(onValueCommit).not.toHaveBeenCalled();
     expect(handle().hasAttribute("data-dragging")).toBe(false);
-    // The Escape belonged to the drag, so a surrounding dialog does not also close on it.
+    // The Escape belonged to the drag, so nothing around the handle hears it.
     expect(outer).not.toHaveBeenCalled();
 
     // The pointer is still down, but the drag is over.
@@ -538,6 +563,92 @@ describe("ResizeHandle: pointer", () => {
     expect(document.documentElement.hasAttribute("data-resize-handle-dragging")).toBe(false);
     expect(first.getAttribute("aria-valuenow")).toBe("310");
     expect(second.getAttribute("aria-valuenow")).toBe("320");
+  });
+
+  it("Escape during a drag inside a Dialog restores the size and leaves the Dialog open", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogTitle>Layout</DialogTitle>
+          <DialogDescription>Resize the details pane.</DialogDescription>
+          <Handle />
+        </DialogContent>
+      </Dialog>,
+    );
+    handle().focus();
+    fireEvent.pointerDown(handle(), { pointerId: 1, button: 0, clientX: 100 });
+    fireEvent.pointerMove(handle(), { pointerId: 1, clientX: 160 });
+    await nextFrame();
+    expect(now()).toBe(460);
+    fireEvent.keyDown(handle(), { key: "Escape" });
+    expect(now()).toBe(400);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    // Outside a drag, Escape is the Dialog's.
+    fireEvent.keyDown(handle(), { key: "Escape" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("a lost pointer capture ends the drag where it is, and commits it", () => {
+    const onValueCommit = vi.fn();
+    render(<Handle onValueCommit={onValueCommit} />);
+    fireEvent.pointerDown(handle(), { pointerId: 1, button: 0, clientX: 100 });
+    fireEvent.pointerMove(handle(), { pointerId: 1, clientX: 130 });
+    fireEvent(handle(), new PointerEvent("lostpointercapture", { bubbles: true, pointerId: 1 }));
+    expect(handle().hasAttribute("data-dragging")).toBe(false);
+    expect(onValueCommit).toHaveBeenCalledWith(430, { reason: "drag" });
+    expect(document.documentElement.hasAttribute("data-resize-handle-dragging")).toBe(false);
+  });
+
+  it("controlled: a drag reports each frame to the parent, which applies it, then commits once", async () => {
+    const onValueCommit = vi.fn();
+    function Parent() {
+      const [width, setWidth] = React.useState(300);
+      return (
+        <Handle
+          defaultValue={undefined}
+          value={width}
+          onValueChange={setWidth}
+          onValueCommit={onValueCommit}
+        />
+      );
+    }
+    render(<Parent />);
+    fireEvent.pointerDown(handle(), { pointerId: 1, button: 0, clientX: 100 });
+    fireEvent.pointerMove(handle(), { pointerId: 1, clientX: 150 });
+    await nextFrame();
+    expect(now()).toBe(350);
+    fireEvent.pointerMove(handle(), { pointerId: 1, clientX: 200 });
+    await nextFrame();
+    expect(now()).toBe(400);
+    expect(onValueCommit).not.toHaveBeenCalled();
+    fireEvent.pointerUp(handle(), { pointerId: 1, clientX: 210 });
+    expect(now()).toBe(410);
+    expect(onValueCommit).toHaveBeenCalledTimes(1);
+    expect(onValueCommit).toHaveBeenCalledWith(410, { reason: "drag" });
+  });
+
+  it("calls the caller's pointer, double click and focus handlers, and respects their preventDefault", () => {
+    const onFocus = vi.fn();
+    const onValueChange = vi.fn();
+    render(
+      <Handle
+        onFocus={onFocus}
+        onPointerDown={(event) => event.preventDefault()}
+        onDoubleClick={(event) => event.preventDefault()}
+        resetValue={600}
+        onValueChange={onValueChange}
+      />,
+    );
+    handle().focus();
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    fireEvent.pointerDown(handle(), { pointerId: 1, button: 0, clientX: 100 });
+    expect(handle().hasAttribute("data-dragging")).toBe(false);
+    fireEvent.pointerUp(handle(), { pointerId: 1, clientX: 200 });
+    fireEvent.doubleClick(handle());
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(now()).toBe(400);
   });
 });
 
