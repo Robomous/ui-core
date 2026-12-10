@@ -7814,7 +7814,7 @@
         "parts": [
           {
             "name": "Sidebar",
-            "description": "",
+            "description": "The navigable panel. On every breakpoint `className`, `dir`, `style` and the rest of the props land on the panel surface: the fixed container on a desktop, the `Sheet` content on a phone and the single box of `collapsible=\"none\"`. The generated `id` that the trigger's `aria-controls` names sits on the panel's root (the wrapper around the container on a desktop), so an `id` of yours goes to the container there; on a phone and with `collapsible=\"none\"` it replaces the generated one.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -8403,7 +8403,7 @@
                 "type": "string | false",
                 "default": "SIDEBAR_KEYBOARD_SHORTCUT",
                 "required": false,
-                "description": "The key that toggles the sidebar with ⌘ or Ctrl; `false` for none."
+                "description": "The key that toggles the sidebar with ⌘ or Ctrl; `false` for none. It is ignored in a text field, a `select` and an editable region, and when something already handled the key."
               },
               {
                 "name": "className",
@@ -8428,7 +8428,7 @@
           },
           {
             "name": "SidebarRail",
-            "description": "",
+            "description": "Toggles the sidebar after your `onClick`, unless that calls `preventDefault`.",
             "extends": [
               "React.ComponentProps<\"button\">"
             ],
@@ -8472,7 +8472,7 @@
           },
           {
             "name": "SidebarTrigger",
-            "description": "",
+            "description": "Toggles the sidebar after your `onClick`, unless that calls `preventDefault`.",
             "extends": [
               "React.ComponentProps<typeof Button>"
             ],
