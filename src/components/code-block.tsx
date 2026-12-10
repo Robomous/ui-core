@@ -33,6 +33,9 @@ type Token = {
   text: string;
 };
 
+// The one place a component names palette steps: syntax hues are categorical, not roles
+// (DESIGN, *The palette*, #113). Changing a step re-runs the contrast check in
+// tests/theme/tokens.test.ts; a second file that names a step fails the guard there.
 const TOKEN_CLASS: Record<Token["kind"], string> = {
   plain: "",
   comment: "text-muted-foreground italic",
