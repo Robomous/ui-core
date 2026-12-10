@@ -41,6 +41,7 @@ Accepts everything `Omit<React.ComponentProps<"div">, "onClick">` does, plus:
 | `variant` | `"default" \| "secondary" \| "outline"` | `"default"` | — |
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | — |
 | `disabled` | `boolean` | — | — |
+| `buttonProps` | `Omit< React.ComponentProps<"button">, "children" \| "className" \| "onClick" \| "disabled" >` | — | Native props for the primary button, which `...props` (the group's `<div>`) cannot reach: `type="submit"` to submit a form, `form`, `name`, `value` or `aria-*`. Like `Button`, it renders `type="button"` unless asked. |
 | `className` | `string` | — | — |
 
 ## Variants
@@ -92,6 +93,18 @@ export function DeployButton() {
     </SplitButton>
   );
 }
+```
+
+Props on the component itself reach the group's `<div>`. To give the primary button native props,
+pass `buttonProps`: `type="submit"` makes it submit the form it sits in (it renders `type="button"`
+otherwise), and `form`, `name`, `value` and `aria-*` work the same way.
+
+```tsx
+<form onSubmit={save}>
+  <SplitButton label="Save" menuLabel="More save options" buttonProps={{ type: "submit" }}>
+    <DropdownMenuItem onSelect={saveAsDraft}>Save as draft</DropdownMenuItem>
+  </SplitButton>
+</form>
 ```
 
 > **Note: Name the chevron**

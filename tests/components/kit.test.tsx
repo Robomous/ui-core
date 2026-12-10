@@ -382,6 +382,55 @@ describe("SplitButton", () => {
   });
 });
 
+describe("SplitButton in a form", () => {
+  it("submits from the primary button when asked to, and never by default", async () => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    const { rerender } = render(
+      <form onSubmit={onSubmit}>
+        <SplitButton label="Save" menuLabel="More save options">
+          <DropdownMenuItem>Save as draft</DropdownMenuItem>
+        </SplitButton>
+      </form>,
+    );
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(save.getAttribute("type")).toBe("button");
+    await userEvent.click(save);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    rerender(
+      <form onSubmit={onSubmit}>
+        <SplitButton label="Save" menuLabel="More save options" buttonProps={{ type: "submit" }}>
+          <DropdownMenuItem>Save as draft</DropdownMenuItem>
+        </SplitButton>
+      </form>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    // The chevron is a menu trigger, never a submit.
+    expect(screen.getByRole("button", { name: "More save options" }).getAttribute("type")).toBe(
+      "button",
+    );
+  });
+
+  it("passes other native props to the primary button only", () => {
+    render(
+      <SplitButton
+        label="Save"
+        menuLabel="More save options"
+        buttonProps={{ name: "intent", value: "save", "aria-describedby": "why" }}
+      >
+        <DropdownMenuItem>Save as draft</DropdownMenuItem>
+      </SplitButton>,
+    );
+    const save = screen.getByRole("button", { name: "Save" });
+    expect(save.getAttribute("name")).toBe("intent");
+    expect(save.getAttribute("aria-describedby")).toBe("why");
+    expect(screen.getByRole("button", { name: "More save options" }).hasAttribute("name")).toBe(
+      false,
+    );
+  });
+});
+
 describe("FilterParamsBar", () => {
   const filters = [
     {

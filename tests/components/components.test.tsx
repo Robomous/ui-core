@@ -661,6 +661,25 @@ describe("ButtonGroup, Item and Empty", () => {
     expect(screen.getByText("https://").getAttribute("data-slot")).toBe("button-group-text");
   });
 
+  it("always states its orientation, horizontal by default, like Field and ToggleGroup", () => {
+    render(
+      <>
+        <ButtonGroup aria-label="Row">
+          <Button>One</Button>
+        </ButtonGroup>
+        <ButtonGroup aria-label="Column" orientation="vertical">
+          <Button>Two</Button>
+        </ButtonGroup>
+      </>,
+    );
+    expect(screen.getByRole("group", { name: "Row" }).getAttribute("data-orientation")).toBe(
+      "horizontal",
+    );
+    expect(screen.getByRole("group", { name: "Column" }).getAttribute("data-orientation")).toBe(
+      "vertical",
+    );
+  });
+
   it("presents a row as a list entry with its own title, description and actions", () => {
     render(
       <ItemGroup>

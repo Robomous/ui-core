@@ -5,7 +5,7 @@ import { Slot } from "radix-ui";
 import { cn } from "cn";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring-soft focus-visible:focus-ring-soft active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 dark:aria-invalid:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring-soft focus-visible:focus-ring-soft active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 dark:aria-invalid:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -45,12 +45,20 @@ function Button({
   size = "default",
   asChild = false,
   type,
+  disabled,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
+    /**
+     * Render the child element (an `<a>`, a router link) instead of a `<button>`, handing it
+     * the classes. `disabled` stays meaningful: a link has no such attribute, so the child
+     * gets `aria-disabled`, leaves the tab order and ignores clicks.
+     */
     asChild?: boolean;
   }) {
   const Comp = asChild ? Slot.Root : "button";
+  // `disabled` means nothing on an `<a>`, so `asChild` makes it inert by hand.
+  const inert = asChild && disabled;
 
   return (
     <Comp
@@ -64,6 +72,17 @@ function Button({
       type={asChild ? type : (type ?? "button")}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
+      disabled={asChild ? undefined : disabled}
+      {...(inert && {
+        "aria-disabled": true,
+        tabIndex: -1,
+        // Capture, so the child's own `onClick` (which Slot runs before the
+        // Button's) is stopped too, along with a parent's.
+        onClickCapture: (event: React.MouseEvent<HTMLButtonElement>) => {
+          event.preventDefault();
+          event.stopPropagation();
+        },
+      })}
     />
   );
 }
