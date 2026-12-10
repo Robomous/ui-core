@@ -117,6 +117,10 @@ doesn't jump when the label changes.
 it can open in a new tab, shows its URL on hover and is announced as a link. Add an external-link
 icon when it leaves the app.
 
+A link cannot be `disabled` natively, so `asChild` with `disabled` makes the child inert by hand:
+it gets `aria-disabled="true"`, leaves the tab order, ignores clicks (its own `onClick` included)
+and takes the same dimmed look.
+
 <Preview demo="button/as-child">
   <AsChild client:load />
 </Preview>
@@ -155,6 +159,6 @@ platform. The focus ring is drawn on `:focus-visible` only, never on a mouse pre
 <Keyboard
   keys={[
     ["Enter / Space", "Activates the button."],
-    ["Tab", "Moves focus to the next control; a `disabled` button is skipped."],
+    ["Tab", "Moves focus to the next control; a disabled button or `asChild` link is skipped."],
   ]}
 />

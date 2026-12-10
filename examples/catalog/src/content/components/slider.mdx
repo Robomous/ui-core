@@ -1,6 +1,6 @@
 ---
 title: Slider
-description: A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries the name.
+description: A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.
 related: [input, progress, select]
 whenToUse: The reader sets a value or a range on a scale where an approximate position is fine.
 whenNotToUse: For an exact number the reader types, use Input. For a few named choices, use Select or RadioGroup.
@@ -33,9 +33,8 @@ export function ThresholdControl() {
 
 <Callout title="The value is always an array" tone="warning">
   Even for one thumb: `defaultValue={[60]}`, `onValueChange={([value]) => …}`. `aria-label` and
-  `aria-labelledby` are forwarded to every thumb, because the thumb is the element with
-  `role="slider"`. A `<label htmlFor>` names nothing here, so point `aria-labelledby` at the visible
-  label instead.
+  `aria-labelledby` name the thumbs, because the thumb is the element with `role="slider"`. A
+  `<label htmlFor>` names nothing here, so point `aria-labelledby` at the visible label instead.
 </Callout>
 
 ## Composition
@@ -72,6 +71,10 @@ fires once when the reader lets go.
 
 Two values render two thumbs, and the filled track between them is the selection. `minStepsBetweenThumbs`
 keeps them from meeting, here at least two steps (10%) apart.
+
+Each thumb of a range gets its own name, so a screen reader never announces the same slider twice:
+"Range minimum" and "Range maximum" for two values, "Range 1 of 3" and so on for more. To word them
+yourself, pass `thumbLabels`, one name per thumb in order: `thumbLabels={["Lowest price", "Highest price"]}`.
 
 <Preview demo="slider/range">
   <Range client:load />
@@ -115,7 +118,8 @@ readout visible so the reader still sees the value they cannot change.
 ## Accessibility
 
 Each thumb is a `role="slider"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`, so a screen
-reader announces the value as it changes. The thumbs of a range are independent tab stops.
+reader announces the value as it changes. The thumbs of a range are independent tab stops, and each has
+its own name: the slider's name followed by "minimum" and "maximum", or by "n of N" for more than two.
 
 <Keyboard
   keys={[

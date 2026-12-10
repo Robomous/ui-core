@@ -150,6 +150,46 @@ test.describe("DestructiveActionModal opened from state", () => {
     });
   }
 
+  /**
+   * Revoking removes the row, and the opener with it: left alone, focus fell to
+   * `<body>` (#145). The demo's `fallbackFocus` names the row that took its
+   * place, the row above when it was the last, and Restore keys once none is left.
+   */
+  async function revoke(page: Page, key: string) {
+    const surface = page.getByRole("alertdialog", { name: "Revoke API Key" });
+    await page.getByRole("button", { name: `Revoke ${key}` }).click();
+    await expect(surface).toBeVisible();
+    await expect.poll(() => focusIsWithin(page, '[role="alertdialog"]')).toBe(true);
+    await surface.getByRole("textbox").fill(key);
+    await surface.getByRole("button", { name: "Revoke API Key" }).click();
+    await expect(surface).toBeHidden();
+    await expect(page.getByRole("button", { name: `Revoke ${key}` })).toHaveCount(0);
+  }
+
+  test("from a row: a confirm that removes the row focuses the row that took its place", async ({
+    page,
+  }) => {
+    await openDemo(page, "destructive-action-modal/from-row");
+    await revoke(page, "staging");
+    await expect(page.getByRole("button", { name: "Revoke development" })).toBeFocused();
+  });
+
+  test("from a row: removing the last row focuses the row above it", async ({ page }) => {
+    await openDemo(page, "destructive-action-modal/from-row");
+    await revoke(page, "development");
+    await expect(page.getByRole("button", { name: "Revoke staging" })).toBeFocused();
+  });
+
+  test("from a row: removing every row focuses Restore keys, never the body", async ({ page }) => {
+    await openDemo(page, "destructive-action-modal/from-row");
+    await revoke(page, "production");
+    await expect(page.getByRole("button", { name: "Revoke staging" })).toBeFocused();
+    await revoke(page, "staging");
+    await expect(page.getByRole("button", { name: "Revoke development" })).toBeFocused();
+    await revoke(page, "development");
+    await expect(page.getByRole("button", { name: "Restore keys" })).toBeFocused();
+  });
+
   const BUTTON = "destructive-action-modal/from-button";
   const buttonClosers: Record<string, Close> = {
     ...closers,

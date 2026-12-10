@@ -524,7 +524,7 @@ ranking) are read from its docs and were not exercised.
 | Disabled options | `disabled` on an item: `aria-disabled`, never selected by Enter or click, **but reached by the arrow keys** | The keyboard skips them | Base UI's choice; documented below |
 | Dynamic (async) collections | Swapping `items` with `filter={null}` and `onInputValueChange` works; **no status or loading part is exported**, and no debounce or stale-response handling | `status`, `ComboboxStatus`, `useAsyncOptions` (debounce, stale results dropped, load more, retry), `onLoadMore` | Loading and result announcements |
 | Large collections | Every match is rendered; `limit` caps it; `virtualized` and `index` on an item allow external virtualization, and `useFilteredItems` supplies the matches, **which the wrapper does not export** | `items` as data, and a windowing recipe written by hand in its docs | A documented path |
-| Popup list name | `ComboboxList` has none unless the call site passes `aria-label`; no demo does | Named from the field | **Unnamed listbox** |
+| Popup list name | Base UI gives the list none; `ComboboxList` names it from the open field ([#86](https://github.com/Robomous/ui-core/issues/86)), and a call-site `aria-label` wins | Named from the field | None (was an unnamed listbox) |
 
 **Command**
 
@@ -554,7 +554,12 @@ ranking) are read from its docs and were not exercised.
 
 ### The axe exception on `command/`
 
-`tests/browser/a11y.spec.ts` excepts `aria-required-children` on every `command/` demo, tracked
+> **Resolved.** [#84](https://github.com/Robomous/ui-core/issues/84) added `aria-hidden="true"` to
+> `CommandSeparator`, and [#146](https://github.com/Robomous/ui-core/issues/146) took the listbox
+> role off `CommandList` while no item matches (the empty message alone is not a listbox's content).
+> Both axe exceptions are gone. What follows is the record of the finding.
+
+`tests/browser/a11y.spec.ts` excepted `aria-required-children` on every `command/` demo, tracked
 here. The cause is `CommandSeparator`: cmdk renders it as `role="separator"` inside its
 `role="listbox"`, which ARIA does not allow as a listbox child. It was reproduced in Chromium with
 axe, on the same Command with and without a separator:
@@ -587,7 +592,7 @@ and fails if another appears or a known one disappears.
 | Combobox, single | `combobox` | passes (`patterns.test.tsx`) |
 | Combobox, groups and a disabled option | `combobox` | passes |
 | Combobox, `multiple` with chips | `combobox` | passes |
-| Combobox, open popup list | `listbox` | 2 problems: no accessible name (**a gap**); Home does not move focus to the first option (the pattern does not apply: focus stays in the field) |
+| Combobox, open popup list | `listbox` | 1 problem: Home does not move focus to the first option (the pattern does not apply: focus stays in the field). It had a second, no accessible name, until [#86](https://github.com/Robomous/ui-core/issues/86) |
 | Combobox, popup list named by the call site | `listbox` | 1 problem, the Home one |
 | Command, inline | `combobox` | 1 problem: Escape has no popup to close (always-open list) |
 | Command with groups, a disabled item, a separator | `combobox` | the same one; `checkPattern` does not read separators, axe does |
@@ -741,7 +746,7 @@ None adds UI SDK. Each is a separate issue, linked from #38:
    `Command.Loading` as `CommandLoading`; a polite result-count region for Command from
    `useCommandState`; the async demo that uses them.
 3. **Name the popup listbox in Combobox** ([#86](https://github.com/Robomous/ui-core/issues/86)).
-   The call site names it today and no demo does.
+   Done: `ComboboxList` takes the open field's name; the call site can still override it.
 4. **Guidance for large and remote collections, and for cmdk's `value`**
    ([#87](https://github.com/Robomous/ui-core/issues/87)). Thresholds from this record, `limit`,
    `filter={null}`, `shouldFilter={false}`, accent folding for Command, the `value` trap, and a

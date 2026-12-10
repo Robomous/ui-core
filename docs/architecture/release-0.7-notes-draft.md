@@ -12,7 +12,11 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 
 - **The package is for client components only.** React Server Components are not supported in 0.7.0. Import it from a module that begins with `"use client"`. `readFilterParams` and `writeFilterParams` are pure and may be imported on the server.
 - **`className` on `Switch`, `Checkbox` and `RadioGroupItem`** now lands on a 24px button, with the drawn control inside it. A `className` that styled the colour, border or size of what is drawn targets `*:data-[slot=switch-track]`, `*:data-[slot=checkbox-box]` or `*:data-[slot=radio-group-circle]` instead.
-- **Focus rings are one recipe**: a 2px opaque ring of `--ring`, the `focus-ring` utility. `--ring` is neutral-500 in light. The colour is `!important`, so a `className` cannot recolour it, and `Button` and `Badge` status variants no longer draw their own faint ring.
+- **Focus is two recipes, chosen by whether the part has a border to darken.**
+  - Input, Textarea, Select, Combobox chips, InputGroup, NumberStepper, Field cards, Button, Toggle and Badge wear the **soft focus**: the border takes the new `--ring-soft` role and a 3px ring of it at 30% sits outside (`focus-ring-soft`). It follows the maintainer's design reference and is below the 3:1 WCAG 1.4.11 asks of a focus indicator, on purpose; DESIGN, *Surfaces, borders and focus*, records the measured values.
+  - Every other focusable part (Checkbox, Switch, Radio, Slider, Tabs, Accordion, Sidebar, Toast and the scrollers among them) wears the **opaque focus**: a 2px ring of `--ring`, neutral-500, the `focus-ring` utility. Its colour is `!important`, so a `className` cannot recolour it.
+  - `Button` and `Badge` status variants no longer draw their own faint ring.
+- **An invalid field is red and nothing else**: a destructive border with no ring at rest, and a soft destructive ring on focus, never a grey ring over a red border. Its label and value keep their own colour; only `FieldError` is red. A Checkbox, Switch or Radio has no border to carry this, so an invalid one keeps its destructive ring.
 - **Contrast.** In light, `--muted-foreground` is neutral-600 and `--destructive` is red-700; in dark, `--destructive` is red-300. Destructive hover on `Button` and `Badge` is `/15` in light and `/25` in dark. Muted text, destructive ink and destructive hover clear 4.5:1, and the dark invalid border clears 3:1. A screenshot test with a tight tolerance will notice. To keep the old dark value, declare `--destructive` after the import.
 - **`Tabs orientation="vertical"`** now uses ArrowUp and ArrowDown and announces `aria-orientation="vertical"`.
 - **`DestructiveActionModal`:**
@@ -37,6 +41,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 - **Agent docs in the package.** `llms.txt`, a Markdown reference for each of the 56 components and a machine-readable manifest, matched to the installed version. They also resolve as `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`. Every component page now says when to use it and when not to.
 - **Agent instructions and skills** in the repository: `AGENTS.md`, and skills for UI SDK, building a component and reviewing one.
 - **Verification.** Real-browser tests on the docs site in Chromium and WebKit, an axe audit of every demo in both themes, ARIA-pattern checks with UI SDK's `checkPattern`, visual regression, and CI that runs every suite before a release.
+- **`--ring-soft`** and **`focus-ring-soft`**: the colour role and the utility of the soft focus. `--ring` and `focus-ring` are unchanged.
 - New props:
   - `Drawer` `autoFocus`;
   - `ScrollArea`, `AttachmentGroup` and `Snippet` `aria-label` and `aria-labelledby`;
@@ -47,7 +52,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 
 - `Snippet`'s `onCopy` type compiles as documented.
 - `Toast` action, cancel and close buttons show a focus ring.
-- A focus ring of at least 3:1 on every focusable part, light and dark.
+- An opaque focus ring of at least 3:1, light and dark, on every focusable part that has no border to darken.
 - `Switch`, `Checkbox` and `RadioGroupItem` are 24px targets.
 - Keyboard users can scroll `ScrollArea`, `AttachmentGroup`, `Snippet` and `Table`.
 - The first Escape on the mobile `Sidebar` closes the Sheet, not an invisible tooltip.
@@ -63,3 +68,4 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
   - A new ADR records how a component chooses its foundation and when UI SDK is allowed.
   - The component audit and the advanced-component evaluation are under `docs/architecture/`.
   - `CONTRIBUTING.md` gains a policy for experimental components.
+  - The docs site's examples show each component's variants and a few simple uses, such as a form and a loading button, instead of product-specific scenarios.

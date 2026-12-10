@@ -86,9 +86,10 @@ adds `aria-current="page"`.
 
 ### First and last pages
 
-An anchor has no `disabled` attribute, so on the first page mute Previous by hand: `aria-disabled`, a dimmed
-`opacity-50` and `pointer-events-none` so it can't be pressed, and `tabIndex={-1}` to take it out of
-the tab order. Do the same to Next on the last page.
+An anchor has no `disabled` attribute, so `PaginationLink`, `PaginationPrevious` and `PaginationNext`
+take a `disabled` prop instead: the link is dimmed, can't be pressed or activated from the keyboard,
+leaves the tab order and is announced with `aria-disabled`. Set it on Previous on the first page and
+on Next on the last page.
 
 <Preview demo="pagination/at-the-start">
   <AtTheStart client:load />
@@ -133,15 +134,16 @@ row is the one that fits under a compact table.
 
 ## Accessibility
 
-`Pagination` is a `<nav aria-label="pagination">` landmark around a list of links. The current page
+`Pagination` is a `<nav aria-label="Pagination">` landmark around a list of links. Two pagers on one
+page need two names, so pass your own: `<Pagination aria-label="Results pages">`. The current page
 carries `aria-current="page"`, Previous and Next have explicit `aria-label`s that keep their names when
-the words hide on small screens, and the ellipsis is `aria-hidden`, so it is skipped.
+the words hide on small screens, and the ellipsis reads as "More pages" with only its icon hidden.
 
 <Keyboard
   keys={[
     [
       "Tab / Shift+Tab",
-      "Moves between the page links; a muted link with `tabIndex={-1}` is skipped.",
+      "Moves between the page links; a `disabled` link is skipped.",
     ],
     ["Enter", "Follows the focused link."],
   ]}

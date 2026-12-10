@@ -37,7 +37,7 @@ Accepts everything `React.ComponentProps<"button">` does, plus:
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| "link"` | `"default"` | — |
 | `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"default"` | — |
-| `asChild` | `boolean` | `false` | — |
+| `asChild` | `boolean` | `false` | Render the child element (an `<a>`, a router link) instead of a `<button>`, handing it the classes. `disabled` stays meaningful: a link has no such attribute, so the child gets `aria-disabled`, leaves the tab order and ignores clicks. |
 | `className` | `string` | — | — |
 
 ## Variants
@@ -287,6 +287,10 @@ export default function LoadingAction() {
 it can open in a new tab, shows its URL on hover and is announced as a link. Add an external-link
 icon when it leaves the app.
 
+A link cannot be `disabled` natively, so `asChild` with `disabled` makes the child inert by hand:
+it gets `aria-disabled="true"`, leaves the tab order, ignores clicks (its own `onClick` included)
+and takes the same dimmed look.
+
 Demo `examples/catalog/src/demos/button/as-child.tsx`:
 
 ```tsx
@@ -361,7 +365,7 @@ platform. The focus ring is drawn on `:focus-visible` only, never on a mouse pre
 | Key | Action |
 | --- | --- |
 | Enter / Space | Activates the button. |
-| Tab | Moves focus to the next control; a `disabled` button is skipped. |
+| Tab | Moves focus to the next control; a disabled button or `asChild` link is skipped. |
 
 ## Related
 

@@ -3,9 +3,13 @@ import { cn } from "cn";
 import { Slot } from "radix-ui";
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 
+/**
+ * The landmark is named "Breadcrumb". A page with two trails, or a trail beside another navigation
+ * with the same default, names each one with its own `aria-label`: `aria-label="Dataset path"`.
+ */
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   return (
-    <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn(className)} {...props} />
+    <nav aria-label="Breadcrumb" data-slot="breadcrumb" className={cn(className)} {...props} />
   );
 }
 
@@ -57,7 +61,6 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       data-slot="breadcrumb-page"
-      role="link"
       aria-disabled="true"
       aria-current="page"
       className={cn("font-medium text-foreground", className)}
@@ -84,12 +87,10 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span"
   return (
     <span
       data-slot="breadcrumb-ellipsis"
-      role="presentation"
-      aria-hidden="true"
       className={cn("flex size-4 items-center justify-center [&>svg]:size-3.5", className)}
       {...props}
     >
-      <MoreHorizontalIcon />
+      <MoreHorizontalIcon aria-hidden />
       <span className="sr-only">More</span>
     </span>
   );

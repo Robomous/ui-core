@@ -1,6 +1,6 @@
 # Slider
 
-> A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries the name.
+> A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.
 
 ```tsx
 import { Slider } from "@robomous/ui-core";
@@ -23,7 +23,7 @@ For an exact number the reader types, use Input. For a few named choices, use Se
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Slider` | `slider`, `slider-track`, `slider-range`, `slider-thumb` | A Radix thumb is the element with `role="slider"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to every thumb instead of the root. |
+| `Slider` | `slider`, `slider-track`, `slider-range`, `slider-thumb` | A Radix thumb is the element with `role="slider"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: "Price minimum" and "Price maximum", or "Price 1 of 3" for more than two values. |
 
 ## API
 
@@ -33,6 +33,7 @@ Accepts everything `React.ComponentProps<typeof SliderPrimitive.Root>` does, plu
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `thumbLabels` | `string[]` | — | An accessible name for each thumb of a range, in order, replacing the generated "minimum"/"maximum" or "n of N" names: `["Lowest price", "Highest price"]`. An entry that is left out keeps the generated name. |
 | `min` | `number` | `0` | — |
 | `max` | `number` | `100` | — |
 | `className` | `string` | — | — |
@@ -92,9 +93,8 @@ export function ThresholdControl() {
 > **Warning: The value is always an array**
 >
 > Even for one thumb: `defaultValue={[60]}`, `onValueChange={([value]) => …}`. `aria-label` and
-> `aria-labelledby` are forwarded to every thumb, because the thumb is the element with
-> `role="slider"`. A `<label htmlFor>` names nothing here, so point `aria-labelledby` at the visible
-> label instead.
+> `aria-labelledby` name the thumbs, because the thumb is the element with `role="slider"`. A
+> `<label htmlFor>` names nothing here, so point `aria-labelledby` at the visible label instead.
 
 ### Composition
 
@@ -185,6 +185,10 @@ export default function Commit() {
 
 Two values render two thumbs, and the filled track between them is the selection. `minStepsBetweenThumbs`
 keeps them from meeting, here at least two steps (10%) apart.
+
+Each thumb of a range gets its own name, so a screen reader never announces the same slider twice:
+"Range minimum" and "Range maximum" for two values, "Range 1 of 3" and so on for more. To word them
+yourself, pass `thumbLabels`, one name per thumb in order: `thumbLabels={["Lowest price", "Highest price"]}`.
 
 Demo `examples/catalog/src/demos/slider/range.tsx`:
 
@@ -303,7 +307,8 @@ export default function Disabled() {
 ### Accessibility
 
 Each thumb is a `role="slider"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`, so a screen
-reader announces the value as it changes. The thumbs of a range are independent tab stops.
+reader announces the value as it changes. The thumbs of a range are independent tab stops, and each has
+its own name: the slider's name followed by "minimum" and "maximum", or by "n of N" for more than two.
 
 | Key | Action |
 | --- | --- |

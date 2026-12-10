@@ -58,6 +58,36 @@ describe("close button", () => {
       expect(container.querySelector("[data-close-button]")).not.toBeNull();
     });
   });
+
+  // The X is drawn last, so it has to be last in the DOM for Tab to follow (WCAG 2.4.3).
+  it("is the last stop of a toast, after its action", async () => {
+    const { container } = render(<Toaster />);
+    toast("Queued", { action: { label: "Undo", onClick: () => {} } });
+    await waitFor(() => {
+      expect(container.querySelector("[data-close-button]")).not.toBeNull();
+    });
+    const buttons = Array.from(container.querySelectorAll("[data-sonner-toast] button"));
+    expect(buttons.map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
+      "Undo",
+      "Close toast",
+    ]);
+  });
+
+  it("stays last when the toast gains its button in an update", async () => {
+    const { container } = render(<Toaster />);
+    const id = toast("Queued");
+    await waitFor(() => {
+      expect(container.querySelector("[data-close-button]")).not.toBeNull();
+    });
+    toast("Queued", { id, action: { label: "Undo", onClick: () => {} } });
+    await waitFor(() => {
+      expect(container.querySelector("[data-button]")).not.toBeNull();
+    });
+    const close = container.querySelector("[data-close-button]");
+    await waitFor(() => {
+      expect(close?.parentElement?.lastElementChild).toBe(close);
+    });
+  });
 });
 
 describe("toaster theme", () => {

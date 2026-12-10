@@ -246,12 +246,100 @@ describe("Combobox", () => {
     expect(live[0]?.textContent).toBe("");
   });
 
-  it("leaves the popup list without an accessible name unless the call site gives one", async () => {
+  it("names the popup list after the field: aria-label", async () => {
     const user = userEvent.setup();
     render(fruit());
     await user.click(screen.getByRole("combobox", { name: "Fruit" }));
-    const list = await screen.findByRole("listbox");
-    expect(list.hasAttribute("aria-label") || list.hasAttribute("aria-labelledby")).toBe(false);
+    expect(await screen.findByRole("listbox", { name: "Fruit" })).toBeTruthy();
+  });
+
+  it("names the popup list after the field: a label element", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <label htmlFor="fruit-field">Favourite fruit</label>
+        <Combobox items={FRUIT}>
+          <ComboboxInput id="fruit-field" />
+          <ComboboxContent>
+            <ComboboxList>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </>,
+    );
+    await user.click(screen.getByRole("combobox", { name: "Favourite fruit" }));
+    expect(await screen.findByRole("listbox", { name: "Favourite fruit" })).toBeTruthy();
+  });
+
+  it("names the popup list after the field: aria-labelledby", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <span id="fruit-heading">Pick a fruit</span>
+        <Combobox items={FRUIT}>
+          <ComboboxInput aria-labelledby="fruit-heading" />
+          <ComboboxContent>
+            <ComboboxList>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </>,
+    );
+    await user.click(screen.getByRole("combobox", { name: "Pick a fruit" }));
+    expect(await screen.findByRole("listbox", { name: "Pick a fruit" })).toBeTruthy();
+  });
+
+  it("names the list of a multiple Combobox with chips after its input", async () => {
+    const user = userEvent.setup();
+    render(
+      <Combobox items={FRUIT} multiple>
+        <ComboboxChips>
+          <ComboboxValue />
+          <ComboboxChipsInput aria-label="Fruits" />
+        </ComboboxChips>
+        <ComboboxContent>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    await user.click(screen.getByRole("combobox", { name: "Fruits" }));
+    expect(await screen.findByRole("listbox", { name: "Fruits" })).toBeTruthy();
+  });
+
+  it("keeps a name the call site gives the list over the field's", async () => {
+    const user = userEvent.setup();
+    render(
+      <Combobox items={FRUIT}>
+        <ComboboxInput aria-label="Fruit" />
+        <ComboboxContent>
+          <ComboboxList aria-label="Suggestions">
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    await user.click(screen.getByRole("combobox", { name: "Fruit" }));
+    expect(await screen.findByRole("listbox", { name: "Suggestions" })).toBeTruthy();
   });
 });
 
@@ -364,14 +452,26 @@ describe("Command", () => {
     expect(shown).toHaveLength(1);
   });
 
-  it("renders the separator as role=separator inside the listbox, which axe rejects", () => {
+  it("hides the separator from the accessibility tree: a listbox cannot own a separator", () => {
     render(palette());
     const separator = screen.getByRole("listbox").querySelector("[data-slot=command-separator]");
-    expect(separator?.getAttribute("role")).toBe("separator");
-    // cmdk writes `role` after the props it spreads, so the call site cannot
-    // override it; `aria-hidden` is what takes it out of the tree (checked in
-    // Chromium with axe: tests/browser/a11y.spec.ts carries the exception).
-    expect(separator?.getAttribute("aria-hidden")).toBeNull();
+    expect(separator).not.toBeNull();
+    expect(separator?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.queryByRole("separator")).toBeNull();
+  });
+
+  it("is a listbox only while an item matches: the empty message is not an empty listbox", async () => {
+    const user = userEvent.setup();
+    render(palette());
+    const input = screen.getByRole("combobox");
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    await user.type(input, "zzz");
+    expect(await screen.findByText("Nothing")).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.queryAllByRole("option")).toEqual([]);
+    await user.clear(input);
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(screen.getAllByRole("option").length).toBeGreaterThan(0);
   });
 
   it("has no live region and no loading part: an empty list and a result count are silent", async () => {

@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 
 /** What Tab can land on inside a region. `[tabindex]` is filtered for `-1` below. */

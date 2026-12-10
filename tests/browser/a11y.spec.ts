@@ -67,29 +67,7 @@ interface Exception {
   because: string;
 }
 
-const issue = (n: number) => `https://github.com/Robomous/ui-core/issues/${n}`;
-
 const EXCEPTIONS: Exception[] = [
-  {
-    rule: "aria-required-children",
-    // Only a listbox that holds a CommandSeparator: cmdk draws it as role="separator", which ARIA
-    // forbids inside a listbox. cmdk removes the separators while a query is typed, so a filtered or
-    // empty list never matches this; a violation there needs its own exception.
-    matches: (f) =>
-      ["command/dialog", "command/inline"].includes(f.demo) &&
-      f.failure.includes("[role=separator]"),
-    because: issue(84),
-  },
-  {
-    rule: "aria-required-children",
-    // The empty state: a query that matches nothing leaves cmdk's listbox with no option or group,
-    // only the CommandEmpty message, and a listbox must own at least one.
-    matches: (f) =>
-      f.demo.startsWith("command/") &&
-      f.variant === "empty" &&
-      f.failure.includes("Required ARIA children role not present: group, option"),
-    because: issue(146), // CommandEmpty leaves an empty listbox
-  },
   {
     rule: "aria-hidden-focus",
     matches: (f) =>

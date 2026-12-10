@@ -31,7 +31,7 @@ For the main navigation of the app, use Sidebar. For stepping through the pages 
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Breadcrumb` | `breadcrumb` | — |
+| `Breadcrumb` | `breadcrumb` | The landmark is named "Breadcrumb". A page with two trails, or a trail beside another navigation with the same default, names each one with its own `aria-label`: `aria-label="Dataset path"`. |
 | `BreadcrumbList` | `breadcrumb-list` | — |
 | `BreadcrumbItem` | `breadcrumb-item` | — |
 | `BreadcrumbLink` | `breadcrumb-link` | — |
@@ -244,8 +244,8 @@ export default function Trail() {
 
 A trail too deep to show in full keeps its first and last crumbs and folds the middle into a
 `BreadcrumbEllipsis`. Make the ellipsis the trigger of a `DropdownMenu` that lists the hidden
-crumbs, so they stay reachable. The trigger needs an `aria-label`, because the ellipsis itself is
-hidden from assistive tech.
+crumbs, so they stay reachable. Give the trigger an `aria-label` that says what it opens: the
+ellipsis only says "More", and the trigger's own label takes its place.
 
 Demo `examples/catalog/src/demos/breadcrumb/ellipsis.tsx`:
 
@@ -450,9 +450,12 @@ export default function CustomSeparator() {
 
 ### Accessibility
 
-`Breadcrumb` renders a `<nav aria-label="breadcrumb">` around an ordered list, so screen readers
-announce a breadcrumb landmark and the position in the trail. `BreadcrumbPage` carries
-`aria-current="page"`, and the separators and ellipsis are `aria-hidden`.
+`Breadcrumb` renders a `<nav aria-label="Breadcrumb">` around an ordered list, so screen readers
+announce a breadcrumb landmark and the position in the trail. When a page has more than one landmark
+of the kind, or the default name is not what you want, pass your own `aria-label`:
+`<Breadcrumb aria-label="Dataset path">`. `BreadcrumbPage` is plain text with `aria-current="page"`,
+not a link, so a trail of one is announced as the current page and not as an unavailable link. The
+separators are `aria-hidden`, and `BreadcrumbEllipsis` reads as "More" with only its icon hidden.
 
 | Key | Action |
 | --- | --- |
