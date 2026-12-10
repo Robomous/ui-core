@@ -1,7 +1,7 @@
 /**
  * `@robomous/ui-core` — the Robomous design system, built on top of shadcn/ui.
  *
- * Fifty-six React components this package owns outright, over Radix, Base UI, cmdk,
+ * Fifty-seven React components this package owns outright, over Radix, Base UI, cmdk,
  * vaul, sonner and UI SDK behaviour, and the one stylesheet they resolve through. A consumer
  * imports exactly:
  *
@@ -286,6 +286,11 @@ export {
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/tooltip.js";
 export { Progress } from "./components/progress.js";
 export { Separator } from "./components/separator.js";
+export {
+  ResizeHandle,
+  type ResizeHandleChangeDetails,
+  type ResizeHandleChangeReason,
+} from "./components/resize-handle.js";
 export { ScrollArea, ScrollBar } from "./components/scroll-area.js";
 export { Skeleton } from "./components/skeleton.js";
 export { Toaster } from "./components/toast.js";

@@ -82,6 +82,13 @@ const TARGETS: Target[] = [
     soft: "neutral",
   },
   { name: "Slider thumb", demo: "slider/overview", focus: '[data-slot="slider-thumb"]' },
+  // The handle's box is an invisible 24px target; the ring is drawn around the 2px line inside it.
+  {
+    name: "ResizeHandle",
+    demo: "resize-handle/overview",
+    focus: '[data-slot="resize-handle"]',
+    ring: { inside: '[data-slot="resize-handle-line"]' },
+  },
   { name: "Toggle", demo: "toggle/overview", focus: '[data-slot="toggle"]', soft: "neutral" },
   {
     name: "ToggleGroupItem",

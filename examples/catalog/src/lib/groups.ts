@@ -55,6 +55,7 @@ export const GROUPS: Record<string, string[]> = {
   "Layout & shell": [
     "sidebar",
     "separator",
+    "resize-handle",
     "scroll-area",
     "accordion",
     "collapsible",

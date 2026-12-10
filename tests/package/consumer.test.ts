@@ -743,6 +743,7 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
         "NumberStepperDecrement",
         "NumberStepperIncrement",
         "NumberStepperInput",
+        "ResizeHandle",
         "SortableList",
         "SortableListHandle",
         "SortableListItem",
