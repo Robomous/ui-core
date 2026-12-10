@@ -39,9 +39,13 @@ const inputGroupAddonVariants = cva(
   },
 );
 
+/** What an addon click leaves alone instead of moving focus to the control. */
+const INTERACTIVE = "button, a[href], input, select, textarea, [role=button]";
+
 function InputGroupAddon({
   className,
   align = "inline-start",
+  onClick,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
   return (
@@ -50,13 +54,20 @@ function InputGroupAddon({
       data-slot="input-group-addon"
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
-      onClick={(e) => {
-        if ((e.target as HTMLElement).closest("button")) {
-          return;
-        }
-        e.currentTarget.parentElement?.querySelector("input")?.focus();
-      }}
       {...props}
+      onClick={(event) => {
+        onClick?.(event);
+        if (event.defaultPrevented) return;
+        // A press on a button, a link or a field inside the addon is that control's own.
+        if ((event.target as HTMLElement).closest(INTERACTIVE)) return;
+        // The control is an `InputGroupInput` or `InputGroupTextarea`; a bare `<input>`
+        // (Command's) has no such slot, so it is the fallback.
+        const group = event.currentTarget.parentElement;
+        const control =
+          group?.querySelector<HTMLElement>("[data-slot=input-group-control]") ??
+          group?.querySelector<HTMLElement>("input, textarea");
+        control?.focus();
+      }}
     />
   );
 }
@@ -78,6 +89,12 @@ const inputGroupButtonVariants = cva(
   },
 );
 
+/**
+ * A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs`
+ * and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step
+ * larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit
+ * in a 28px-tall group. An icon-only button needs an `aria-label`.
+ */
 function InputGroupButton({
   className,
   type = "button",
@@ -100,6 +117,7 @@ function InputGroupButton({
 function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
+      data-slot="input-group-text"
       className={cn(
         "flex items-center gap-2 text-xs/relaxed text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className,
