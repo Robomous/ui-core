@@ -8641,11 +8641,18 @@
         "parts": [
           {
             "name": "Slider",
-            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to every thumb instead of the root.",
+            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values.",
             "extends": [
               "React.ComponentProps<typeof SliderPrimitive.Root>"
             ],
             "props": [
+              {
+                "name": "thumbLabels",
+                "type": "string[]",
+                "default": "",
+                "required": false,
+                "description": "An accessible name for each thumb of a range, in order, replacing the generated \"minimum\"/\"maximum\" or \"n of N\" names: `[\"Lowest price\", \"Highest price\"]`. An entry that is left out keeps the generated name."
+              },
               {
                 "name": "min",
                 "type": "number",
@@ -8703,7 +8710,7 @@
       "authored": {
         "title": "Slider",
         "category": "Forms",
-        "summary": "A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries the name.",
+        "summary": "A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.",
         "related": [
           "input",
           "progress",

@@ -5,9 +5,20 @@ import { cn } from "cn";
 import { Slider as SliderPrimitive } from "radix-ui";
 
 /**
+ * What tells the thumbs of a range apart: "minimum" and "maximum" for two, "n of N" for more.
+ * A single thumb needs nothing beyond the slider's own name.
+ */
+function thumbSuffix(index: number, count: number) {
+  if (count < 2) return undefined;
+  if (count === 2) return index === 0 ? "minimum" : "maximum";
+  return `${index + 1} of ${count}`;
+}
+
+/**
  * A Radix thumb is the element with `role="slider"`, so that is where the accessible name has to
  * land; on the root it names nothing a screen reader announces. `aria-label` and
- * `aria-labelledby` are therefore forwarded to every thumb instead of the root.
+ * `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each
+ * thumb apart: "Price minimum" and "Price maximum", or "Price 1 of 3" for more than two values.
  */
 function Slider({
   className,
@@ -15,12 +26,37 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  thumbLabels,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: React.ComponentProps<typeof SliderPrimitive.Root> & {
+  /**
+   * An accessible name for each thumb of a range, in order, replacing the generated
+   * "minimum"/"maximum" or "n of N" names: `["Lowest price", "Highest price"]`. An entry that is
+   * left out keeps the generated name.
+   */
+  thumbLabels?: string[];
+}) {
   // One thumb per value. Without a value, Radix starts at `[min]`, so a single thumb.
   const thumbCount = (value ?? defaultValue ?? [min]).length;
+  const thumbId = React.useId();
+
+  function thumbNaming(index: number) {
+    const override = thumbLabels?.[index];
+    if (override) return { "aria-label": override };
+    // With no name of ours, Radix names the thumbs of a range "Minimum" and "Maximum" itself.
+    if (!ariaLabel && !ariaLabelledBy) return {};
+    const suffix = thumbSuffix(index, thumbCount);
+    if (!suffix) return { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy };
+    // A thumb that points `aria-labelledby` at itself is named by the visible label, then its own
+    // `aria-label`, the suffix.
+    if (ariaLabelledBy) {
+      const id = `${thumbId}-${index}`;
+      return { id, "aria-label": suffix, "aria-labelledby": `${ariaLabelledBy} ${id}` };
+    }
+    return { "aria-label": `${ariaLabel} ${suffix}` };
+  }
 
   return (
     <SliderPrimitive.Root
@@ -48,8 +84,7 @@ function Slider({
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          aria-label={ariaLabel}
-          aria-labelledby={ariaLabelledBy}
+          {...thumbNaming(index)}
           className="relative block size-3 shrink-0 rounded-md border border-ring bg-background ring-ring/30 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-2 focus-visible:focus-ring focus-visible:outline-hidden active:ring-2 disabled:pointer-events-none disabled:opacity-50"
         />
       ))}

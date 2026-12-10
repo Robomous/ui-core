@@ -28,7 +28,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [RadioGroup](components/radio-group.md): One tab stop for the whole group. The arrow keys move the selection, not just focus, and `aria-invalid` styles the invalid state.
 - [Checkbox](components/checkbox.md): A box the reader ticks, with an indeterminate state for select-all. Its state is `aria-checked`, and inside a form it still posts its value.
 - [Switch](components/switch.md): A setting that applies the moment it is flipped. `role="switch"` with `aria-checked`, not a pressed button, which says something else.
-- [Slider](components/slider.md): A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries the name.
+- [Slider](components/slider.md): A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.
 - [NumberStepper](components/number-stepper.md): A single-line number field with decrement and increment buttons, a step, bounds, and parsing that follows the locale. Base UI's NumberField drawn as an InputGroup.
 - [Select](components/select.md): A listbox behind a button, with two trigger heights and a `multiline` mode for a value too long to clamp to one line.
 - [Combobox](components/combobox.md): A filterable list behind a text input. State lives in bare `data-open` / `data-highlighted` attributes; the visuals are ours.
