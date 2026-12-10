@@ -3697,7 +3697,8 @@
             "variants": [],
             "dataSlots": [
               "drawer-portal",
-              "drawer-content"
+              "drawer-content",
+              "drawer-body"
             ],
             "state": [],
             "asChild": true

@@ -349,7 +349,8 @@ export default function Filters() {
 
 The panel is a full-height flex column, so a body with `flex-1 overflow-y-auto` scrolls on its own
 between a header and footer that stay put. Reach for it when the content is a log, a list or a
-long form.
+long form. A sheet is capped at the viewport height and scrolls as a whole when its content is
+taller, which is what a top or bottom sheet does on a short screen.
 
 Demo `examples/catalog/src/demos/sheet/scrolling.tsx`:
 
