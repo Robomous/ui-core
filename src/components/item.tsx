@@ -67,10 +67,10 @@ function Item({
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof itemVariants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : "div";
-  // An `asChild` link keeps its own role: `listitem` would replace `link`.
   const inGroup = React.useContext(ItemGroupContext);
-  return (
+  const item = (
     <Comp
+      // An `asChild` link keeps its own role: `listitem` would replace `link`.
       role={inGroup && !asChild ? "listitem" : undefined}
       data-slot="item"
       data-variant={variant}
@@ -78,6 +78,15 @@ function Item({
       className={cn(itemVariants({ variant, size, className }))}
       {...props}
     />
+  );
+  // A list owns only list items. An `asChild` row keeps its own element and role, so it sits in a
+  // `listitem` that draws nothing of its own.
+  return inGroup && asChild ? (
+    <div role="listitem" data-slot="item-list-item" className="contents">
+      {item}
+    </div>
+  ) : (
+    item
   );
 }
 

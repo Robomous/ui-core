@@ -4,11 +4,14 @@ import { cn } from "cn";
 import { Button } from "@/components/button";
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 
+/**
+ * The landmark is named "Pagination". A page with two pagers names each one with its own
+ * `aria-label`: `aria-label="Results pages"`.
+ */
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
-      role="navigation"
-      aria-label="pagination"
+      aria-label="Pagination"
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -32,16 +35,43 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = {
   isActive?: boolean;
+  /**
+   * The step is unavailable, as Previous on the first page: it is dimmed, takes no pointer or
+   * keyboard activation, leaves the tab order and is announced with `aria-disabled`. An anchor has
+   * no `disabled` attribute, so this is how a link is muted without losing its `href`.
+   */
+  disabled?: boolean;
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
   React.ComponentProps<"a">;
 
-function PaginationLink({ className, isActive, size = "icon", ...props }: PaginationLinkProps) {
+function PaginationLink({
+  className,
+  isActive,
+  disabled = false,
+  size = "icon",
+  onClick,
+  ...props
+}: PaginationLinkProps) {
   return (
-    <Button asChild variant={isActive ? "outline" : "ghost"} size={size} className={cn(className)}>
+    <Button
+      asChild
+      variant={isActive ? "outline" : "ghost"}
+      size={size}
+      className={cn(disabled && "pointer-events-none opacity-50", className)}
+    >
       <a
         aria-current={isActive ? "page" : undefined}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : undefined}
         data-slot="pagination-link"
         data-active={isActive}
+        onClick={(event) => {
+          if (disabled) {
+            event.preventDefault();
+            return;
+          }
+          onClick?.(event);
+        }}
         {...props}
       />
     </Button>
@@ -91,7 +121,6 @@ function PaginationNext({
 function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
-      aria-hidden
       data-slot="pagination-ellipsis"
       className={cn(
         "flex size-7 items-center justify-center [&_svg:not([class*='size-'])]:size-3.5",
@@ -99,7 +128,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
       )}
       {...props}
     >
-      <MoreHorizontalIcon />
+      <MoreHorizontalIcon aria-hidden />
       <span className="sr-only">More pages</span>
     </span>
   );

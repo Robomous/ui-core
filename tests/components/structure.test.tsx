@@ -187,6 +187,35 @@ describe("Item", () => {
     );
     expect(screen.getByRole("link", { name: "Run 418" })).toBeTruthy();
   });
+
+  it("gives an asChild row its own list item inside a group, so the list owns only list items", () => {
+    render(
+      <ItemGroup>
+        <Item>Plain</Item>
+        <Item asChild>
+          <a href="/runs/418">Run 418</a>
+        </Item>
+      </ItemGroup>,
+    );
+    const list = screen.getByRole("list");
+    expect(Array.from(list.children).map((child) => child.getAttribute("role"))).toEqual([
+      "listitem",
+      "listitem",
+    ]);
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    const link = screen.getByRole("link", { name: "Run 418" });
+    expect(link.parentElement?.getAttribute("role")).toBe("listitem");
+  });
+
+  it("adds no wrapper to an asChild row outside a group", () => {
+    const { container } = render(
+      <Item asChild>
+        <a href="/runs/418">Run 418</a>
+      </Item>,
+    );
+    expect(screen.queryByRole("listitem")).toBeNull();
+    expect(container.firstElementChild).toBe(screen.getByRole("link", { name: "Run 418" }));
+  });
 });
 
 describe("Table", () => {
