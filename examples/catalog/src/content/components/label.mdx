@@ -98,6 +98,10 @@ When the label comes first, put `group` and `data-disabled="true"` on the shared
 dims from there, and the order of the markup stays the natural one. The group without
 `data-disabled` stays at full strength.
 
+The `group` is deliberately unnamed, so `Label` dims under whichever disabled group you mark, and
+under any ancestor that happens to carry `group` and `data-disabled`: mark a group disabled only
+when everything in it is. Inside a `Field`, `FieldLabel` is tied to that `Field` instead.
+
 <Preview demo="label/disabled-group">
   <DisabledGroup client:load />
 </Preview>

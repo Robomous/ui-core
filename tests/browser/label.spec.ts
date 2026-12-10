@@ -1,8 +1,11 @@
 /**
  * Label dims beside a disabled control: the stylesheet reads `peer-disabled` (the control comes
- * first and carries `peer`) and `group-data-[disabled=true]` (a shared parent carries `group` and
- * `data-disabled`). jsdom has no stylesheet, so the dimming is read from the computed style of
- * the two demos that show each recipe. The label stays readable, only quieter, in both themes.
+ * first and carries `peer`) and `group-data-disabled` (a shared parent carries `group` and
+ * `data-disabled`). The group is unnamed on purpose (DESIGN, *State attributes*, #109): Label dims
+ * under any disabled group the caller marks, which is what the `label/disabled-group` demo does,
+ * so this test is what a named group would break. jsdom has no stylesheet, so the dimming is read
+ * from the computed style of the two demos that show each recipe. The label stays readable, only
+ * quieter, in both themes.
  */
 import { expect, test, type Locator } from "@playwright/test";
 

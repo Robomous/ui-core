@@ -23,7 +23,7 @@ For a label with a description and an error, or a legend over a group of control
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Label` | `label` | — |
+| `Label` | `label` | A native `<label>` that names the control it pairs with through `htmlFor`/`id`, or wraps it. It dims beside a disabled control in two ways: `peer-disabled` when a sibling marked `peer` comes first in the markup, and `group-data-disabled` when an ancestor carries `group` and `data-disabled`. The `group` is deliberately unnamed: `Label` dims under any disabled group the caller marks, not under one particular ancestor (`FieldLabel` is the one tied to `Field`, as `group-data-disabled/field`). Naming it would break the documented `label/disabled-group` usage. Any ancestor with `group` and `data-disabled` therefore dims the labels inside it. |
 
 ## API
 
@@ -240,6 +240,10 @@ export default function DisabledPeer() {
 When the label comes first, put `group` and `data-disabled="true"` on the shared parent. The label
 dims from there, and the order of the markup stays the natural one. The group without
 `data-disabled` stays at full strength.
+
+The `group` is deliberately unnamed, so `Label` dims under whichever disabled group you mark, and
+under any ancestor that happens to carry `group` and `data-disabled`: mark a group disabled only
+when everything in it is. Inside a `Field`, `FieldLabel` is tied to that `Field` instead.
 
 Demo `examples/catalog/src/demos/label/disabled-group.tsx`:
 
