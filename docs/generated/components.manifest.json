@@ -3216,6 +3216,13 @@
                 "description": "The failure, verbatim, under the input, announced as an alert. The modal stays open for a retry, and focus returns to the input when it arrives."
               },
               {
+                "name": "fallbackFocus",
+                "type": "React.RefObject<HTMLElement | null> | (() => HTMLElement | null | undefined)",
+                "default": "",
+                "required": false,
+                "description": "Where focus goes on close when the confirmed action removed the element that opened the modal, such as the row whose Revoke button opened it: usually the next row's action, or the list's heading once it is empty. A ref, or a function called at close time that returns the element. Cancel, Escape and an outside click still return focus to the opener, which is still there."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -3346,6 +3353,13 @@
                 "default": "true",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "fallbackFocus",
+                "type": "React.RefObject<HTMLElement | null> | (() => HTMLElement | null | undefined)",
+                "default": "",
+                "required": false,
+                "description": "Where focus goes on close when the element that opened the dialog has left the page, as when a confirm removes the row whose button opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener (or the trigger of the menu it sat in) is still there, focus goes back to it."
               },
               {
                 "name": "className",
@@ -7493,6 +7507,13 @@
                 "default": "true",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "fallbackFocus",
+                "type": "React.RefObject<HTMLElement | null> | (() => HTMLElement | null | undefined)",
+                "default": "",
+                "required": false,
+                "description": "Where focus goes on close when the element that opened the sheet has left the page, as when an action inside it removes the row that opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener is still there, focus goes back to it."
               },
               {
                 "name": "className",
