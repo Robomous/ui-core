@@ -10,6 +10,8 @@ interface ShowMoreState {
   open: boolean;
   setOpen: (open: boolean) => void;
   contentId: string;
+  /** The content reports an `id` of its own here, so the trigger points at it. */
+  setCustomContentId: (id: string | undefined) => void;
 }
 
 const ShowMoreContext = React.createContext<ShowMoreState | null>(null);
@@ -38,7 +40,9 @@ function ShowMore({
 }) {
   const [openState, setOpenState] = React.useState(defaultOpen);
   const open = openProp ?? openState;
-  const contentId = React.useId();
+  const generatedId = React.useId();
+  const [customContentId, setCustomContentId] = React.useState<string>();
+  const contentId = customContentId ?? generatedId;
   const setOpen = React.useCallback(
     (next: boolean) => {
       if (openProp === undefined) setOpenState(next);
@@ -48,7 +52,7 @@ function ShowMore({
   );
 
   return (
-    <ShowMoreContext.Provider value={{ open, setOpen, contentId }}>
+    <ShowMoreContext.Provider value={{ open, setOpen, contentId, setCustomContentId }}>
       <div
         data-slot="show-more"
         data-state={open ? "open" : "closed"}
@@ -67,15 +71,22 @@ function ShowMoreContent({
   className,
   collapsedHeight = "8rem",
   style,
+  id,
   ...props
 }: React.ComponentProps<"div"> & {
   /** Any CSS length. */
   collapsedHeight?: string;
 }) {
-  const { open, contentId } = useShowMore("ShowMoreContent");
+  const { open, contentId, setCustomContentId } = useShowMore("ShowMoreContent");
+  // A caller's `id` is kept, and the trigger's `aria-controls` follows it.
+  React.useLayoutEffect(() => {
+    if (id === undefined) return;
+    setCustomContentId(id);
+    return () => setCustomContentId(undefined);
+  }, [id, setCustomContentId]);
   return (
     <div
-      id={contentId}
+      id={id ?? contentId}
       data-slot="show-more-content"
       data-state={open ? "open" : "closed"}
       className={cn(

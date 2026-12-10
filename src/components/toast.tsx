@@ -4,6 +4,8 @@ import * as React from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { Loader2Icon, XIcon } from "lucide-react";
 
+import { cn } from "cn";
+
 // The theme this package runs on has one source: the `dark` class on <html>,
 // which is what `styles.css`'s `@custom-variant dark` keys off and therefore
 // what every other component in here already follows. A toast is portalled
@@ -129,7 +131,51 @@ const press =
 // outright rather than adding to it.
 const focus = "focus-visible:shadow-none! focus-visible:focus-ring!";
 
-const Toaster = ({ ...props }: ToasterProps) => {
+// Sonner's class slots for a toast, as this package styles them. A caller's
+// own `toastOptions.classNames` is merged into these slot by slot, never in
+// place of them.
+const toastClassNames = {
+  // One row: the icon, the text, then the buttons and the X trailing,
+  // all hung from the title's line. Every override is `!`: sonner's
+  // stylesheet is unlayered, so it beats any utility in Tailwind's
+  // layers whatever the specificity.
+  toast: `cn-toast items-start! gap-2.5! p-3! text-[13px]/5! shadow-[0_1px_2px_oklch(0_0_0/0.04),0_2px_6px_oklch(0_0_0/0.04)]! dark:shadow-[0_1px_2px_oklch(0_0_0/0.3),0_4px_12px_oklch(0_0_0/0.4)]! has-data-cancel:[&_[data-close-button]]:hidden! ${focus}`,
+  content: "gap-0.5!",
+  title: "font-semibold! text-pretty",
+  // A step darker than `muted-foreground`: on the lifted card the
+  // detail still has to read without squinting at 13px.
+  description: "text-[13px]/5! text-pretty text-foreground/75!",
+  // A fixed box one title line tall: the mark centres on the first line, and
+  // the text starts in the same place whichever mark, or spinner, it holds.
+  icon: "h-5! w-4.5! justify-center!",
+  // The buttons are 24px against a 20px line: lifted by half the
+  // difference, they centre on the title too. The action is a chip of
+  // the popover's white on the lifted card (bare in dark, where the
+  // popover sits below the card); the cancel stays bare.
+  actionButton: `-my-0.5! h-6! rounded-md! border! border-border! bg-popover! px-2! dark:bg-transparent! text-xs! font-medium! text-foreground! hover:bg-foreground/5! ${focus} ${press}`,
+  cancelButton: `-my-0.5! h-6! rounded-md! bg-transparent! px-2! text-xs! font-medium! text-foreground/75! hover:bg-foreground/5! hover:text-foreground! ${focus} ${press}`,
+  // The X is last in the row, and in the DOM too (`useCloseButtonLast`):
+  // a disc one title line tall that darkens on hover, its hit area grown past the
+  // 20px it draws. The ink is mixed opaque rather than given an alpha:
+  // the X's two strokes overlap, and a translucent stroke doubles up
+  // into a dark knot where they cross.
+  closeButton: `relative! inset-auto! size-5! shrink-0! rounded-full! border-0! bg-foreground/8! text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))]! after:absolute after:-inset-2 hover:bg-foreground/12! hover:text-foreground! ${focus} ${press}`,
+} satisfies NonNullable<NonNullable<ToasterProps["toastOptions"]>["classNames"]>;
+
+type ToastClassNames = NonNullable<NonNullable<ToasterProps["toastOptions"]>["classNames"]>;
+
+// Each slot the caller names is added after ours through `cn`, so both apply
+// and a conflicting utility of theirs wins (ours are `!`, so theirs must be
+// too to beat one of those); a slot they leave out stays as it is.
+function mergeClassNames(base: ToastClassNames, extra: ToastClassNames | undefined) {
+  const merged: ToastClassNames = { ...base };
+  for (const [slot, value] of Object.entries(extra ?? {}) as [keyof ToastClassNames, string][]) {
+    merged[slot] = cn(base[slot], value);
+  }
+  return merged;
+}
+
+const Toaster = ({ className, style, icons: iconsProp, toastOptions, ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
   const region = React.useRef<HTMLElement>(null);
   useCloseButtonLast(region);
@@ -138,8 +184,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       ref={region}
       theme={theme as ToasterProps["theme"]}
-      className="toaster group"
-      icons={icons}
+      className={cn("toaster group", className)}
+      icons={{ ...icons, ...iconsProp }}
       style={
         {
           // The card is lifted a half step off the page toward `muted`, so it
@@ -158,39 +204,16 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--toast-icon-margin-end": "0",
           "--toast-button-margin-start": "0",
           "--toast-button-margin-end": "0",
+          // The caller's own properties win key by key; the rest stay.
+          ...style,
         } as React.CSSProperties
       }
       // Every toast can be closed by hand. One that carries its own cancel
       // button (`Dismiss`) drops the X, so there is one way out, not two.
       closeButton
       toastOptions={{
-        classNames: {
-          // One row: the icon, the text, then the buttons and the X trailing,
-          // all hung from the title's line. Every override is `!`: sonner's
-          // stylesheet is unlayered, so it beats any utility in Tailwind's
-          // layers whatever the specificity.
-          toast: `cn-toast items-start! gap-2.5! p-3! text-[13px]/5! shadow-[0_1px_2px_oklch(0_0_0/0.04),0_2px_6px_oklch(0_0_0/0.04)]! dark:shadow-[0_1px_2px_oklch(0_0_0/0.3),0_4px_12px_oklch(0_0_0/0.4)]! has-data-cancel:[&_[data-close-button]]:hidden! ${focus}`,
-          content: "gap-0.5!",
-          title: "font-semibold! text-pretty",
-          // A step darker than `muted-foreground`: on the lifted card the
-          // detail still has to read without squinting at 13px.
-          description: "text-[13px]/5! text-pretty text-foreground/75!",
-          // A fixed box one title line tall: the mark centres on the first line, and
-          // the text starts in the same place whichever mark, or spinner, it holds.
-          icon: "h-5! w-4.5! justify-center!",
-          // The buttons are 24px against a 20px line: lifted by half the
-          // difference, they centre on the title too. The action is a chip of
-          // the popover's white on the lifted card (bare in dark, where the
-          // popover sits below the card); the cancel stays bare.
-          actionButton: `-my-0.5! h-6! rounded-md! border! border-border! bg-popover! px-2! dark:bg-transparent! text-xs! font-medium! text-foreground! hover:bg-foreground/5! ${focus} ${press}`,
-          cancelButton: `-my-0.5! h-6! rounded-md! bg-transparent! px-2! text-xs! font-medium! text-foreground/75! hover:bg-foreground/5! hover:text-foreground! ${focus} ${press}`,
-          // The X is last in the row, and in the DOM too (`useCloseButtonLast`):
-          // a disc one title line tall that darkens on hover, its hit area grown past the
-          // 20px it draws. The ink is mixed opaque rather than given an alpha:
-          // the X's two strokes overlap, and a translucent stroke doubles up
-          // into a dark knot where they cross.
-          closeButton: `relative! inset-auto! size-5! shrink-0! rounded-full! border-0! bg-foreground/8! text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))]! after:absolute after:-inset-2 hover:bg-foreground/12! hover:text-foreground! ${focus} ${press}`,
-        },
+        ...toastOptions,
+        classNames: mergeClassNames(toastClassNames, toastOptions?.classNames),
       }}
       {...props}
     />

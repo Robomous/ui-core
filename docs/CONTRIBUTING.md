@@ -67,6 +67,15 @@ yes n | pnpm dlx shadcn@latest add <names> --yes
 
 Then check that the files it offered to overwrite are unchanged before reading the diff.
 
+**Internal props merge, never overwrite.** A prop a component sets for itself and then also lets
+the caller pass (`style`, `className`, `id`, `icons`, a library's `*Options` object) is merged with
+the caller's, so passing one of them never removes what the component needs. Merge `style` and
+nested option objects key by key, with the caller's key winning; merge class names through `cn`;
+and when an `id` is referenced by ARIA (`aria-controls`, `aria-labelledby`), let the part that
+owns the reference follow whatever the id ends up as. A prop that is deliberately the caller's to
+decide (`type`, `variant`) can still be overridden whole. Each case gets a regression test that
+passes the prop and asserts the internal part survived.
+
 A component changes in one of three ways, and each has its own bar. A prop or variant that only
 adds is a normal change. A removal, a rename or a narrowed type needs the maintainer's approval and
 a migration guide (*Releasing*). A component marked experimental may change in a minor release

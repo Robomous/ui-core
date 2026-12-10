@@ -365,6 +365,40 @@ describe("ShowMore", () => {
     );
     expect(content.getAttribute("data-state")).toBe("open");
   });
+
+  // A caller's `id` must not orphan the trigger's `aria-controls` (#103).
+  it("keeps an id the caller gives the content, and the trigger follows it", () => {
+    const { rerender } = render(
+      <ShowMore>
+        <ShowMoreContent id="mine">Long notes</ShowMoreContent>
+        <ShowMoreTrigger />
+      </ShowMore>,
+    );
+    const trigger = screen.getByRole("button", { name: "Show more" });
+    const content = screen.getByText("Long notes");
+    expect(content.id).toBe("mine");
+    expect(trigger.getAttribute("aria-controls")).toBe("mine");
+    expect(document.getElementById(trigger.getAttribute("aria-controls")!)).toBe(content);
+
+    rerender(
+      <ShowMore>
+        <ShowMoreContent id="other">Long notes</ShowMoreContent>
+        <ShowMoreTrigger />
+      </ShowMore>,
+    );
+    expect(trigger.getAttribute("aria-controls")).toBe("other");
+
+    // Dropping the id falls back to the generated one, still referenced.
+    rerender(
+      <ShowMore>
+        <ShowMoreContent>Long notes</ShowMoreContent>
+        <ShowMoreTrigger />
+      </ShowMore>,
+    );
+    const fallback = trigger.getAttribute("aria-controls")!;
+    expect(fallback).not.toBe("other");
+    expect(document.getElementById(fallback)).toBe(content);
+  });
 });
 
 describe("SplitButton", () => {

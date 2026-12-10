@@ -5,6 +5,7 @@
  * scrolled from the keyboard.
  */
 
+import type * as React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -31,6 +32,34 @@ describe("ToggleGroup", () => {
     expect(document.activeElement).toBe(box);
     await user.keyboard("{ArrowDown}");
     expect(document.activeElement).toBe(polygon);
+  });
+
+  // A caller's `style` merges with the spacing the group sets for itself (#103).
+  it("keeps its spacing when the caller passes a style", () => {
+    render(
+      <ToggleGroup type="single" spacing={2} style={{ width: 200 }} aria-label="Tool">
+        <ToggleGroupItem value="box">Box</ToggleGroupItem>
+      </ToggleGroup>,
+    );
+    const group = screen.getByRole("radiogroup", { name: "Tool" });
+    expect(group.style.width).toBe("200px");
+    expect(group.style.getPropertyValue("--gap")).toBe("2");
+  });
+
+  it("lets a caller's own --gap win the key it names", () => {
+    render(
+      <ToggleGroup
+        type="single"
+        spacing={2}
+        style={{ "--gap": 4 } as React.CSSProperties}
+        aria-label="Tool"
+      >
+        <ToggleGroupItem value="box">Box</ToggleGroupItem>
+      </ToggleGroup>,
+    );
+    expect(screen.getByRole("radiogroup", { name: "Tool" }).style.getPropertyValue("--gap")).toBe(
+      "4",
+    );
   });
 });
 

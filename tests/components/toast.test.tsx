@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { toast } from "sonner";
@@ -123,5 +124,78 @@ describe("toaster theme", () => {
         container.querySelector("[data-sonner-toaster]")?.getAttribute("data-sonner-theme"),
       ).toBe("dark");
     });
+  });
+});
+
+// A caller's props merge with the toaster's own instead of replacing them (#103).
+describe("caller props", () => {
+  it("keeps the toast's classes when toastOptions brings its own, and adds the caller's", async () => {
+    const { container } = render(
+      <Toaster toastOptions={{ duration: 8000, classNames: { toast: "mine" } }} />,
+    );
+    toast("Queued");
+    await waitFor(() => {
+      expect(container.querySelector("[data-sonner-toast]")).not.toBeNull();
+    });
+    const toastClass = container.querySelector("[data-sonner-toast]")!.getAttribute("class")!;
+    expect(toastClass).toContain("cn-toast");
+    expect(toastClass).toContain("items-start!");
+    expect(toastClass).toContain("mine");
+    // A slot the caller did not name keeps ours.
+    expect(container.querySelector("[data-title]")!.getAttribute("class")).toContain(
+      "font-semibold!",
+    );
+  });
+
+  it("keeps the toast's classes when toastOptions carries only options", async () => {
+    const { container } = render(<Toaster toastOptions={{ duration: 8000 }} />);
+    toast("Saved");
+    await waitFor(() => {
+      expect(container.querySelector("[data-sonner-toast]")).not.toBeNull();
+    });
+    expect(container.querySelector("[data-sonner-toast]")!.getAttribute("class")).toContain(
+      "cn-toast",
+    );
+  });
+
+  it("keeps the --normal-bg the status glyphs are cut from when the caller passes a style", async () => {
+    const { container } = render(<Toaster style={{ width: 300 }} />);
+    toast.success("Saved");
+    await waitFor(() => {
+      expect(container.querySelector("[data-sonner-toaster]")).not.toBeNull();
+    });
+    const toaster = container.querySelector<HTMLElement>("[data-sonner-toaster]")!;
+    expect(toaster.style.width).toBe("300px");
+    expect(toaster.style.getPropertyValue("--normal-bg")).not.toBe("");
+  });
+
+  it("lets a caller's style win a property it names", async () => {
+    const { container } = render(<Toaster style={{ "--width": "320px" } as React.CSSProperties} />);
+    toast("Saved");
+    await waitFor(() => {
+      expect(container.querySelector("[data-sonner-toaster]")).not.toBeNull();
+    });
+    const toaster = container.querySelector<HTMLElement>("[data-sonner-toaster]")!;
+    expect(toaster.style.getPropertyValue("--width")).toBe("320px");
+  });
+
+  it("keeps the status marks when the caller replaces one icon, and the toaster's own classes", async () => {
+    const { container } = render(
+      <Toaster className="mine" icons={{ info: <span data-testid="custom-info" /> }} />,
+    );
+    toast.success("Saved");
+    toast.info("Queued");
+    await waitFor(() => {
+      expect(container.querySelector('[data-type="info"]')).not.toBeNull();
+    });
+    expect(
+      container.querySelector('[data-type="success"] [data-icon] svg')?.getAttribute("class"),
+    ).toContain("text-success");
+    expect(
+      container.querySelector('[data-type="info"] [data-testid="custom-info"]'),
+    ).not.toBeNull();
+    const toasterClass = container.querySelector("[data-sonner-toaster]")!.getAttribute("class")!;
+    expect(toasterClass).toContain("toaster");
+    expect(toasterClass).toContain("mine");
   });
 });
