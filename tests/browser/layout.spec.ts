@@ -52,6 +52,20 @@ test("Sidebar is a panel on a desktop and a Sheet on a phone", async ({ page }) 
   await expect(sheet).toBeHidden();
 });
 
+test("an open Sidebar's trigger announces it without looking pressed", async ({ page }) => {
+  await openDemo(page, "sidebar/overview");
+  // The rail shares the name, so take the trigger by its slot.
+  const toggle = page.locator('[data-slot="sidebar-trigger"]').first();
+  await expect(toggle).toHaveAccessibleName("Toggle Sidebar");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const background = () => toggle.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await page.mouse.move(0, 0);
+  expect(await background()).toBe("rgba(0, 0, 0, 0)");
+  // Hover still fills it, as on any ghost button.
+  await toggle.hover();
+  await expect.poll(background).not.toBe("rgba(0, 0, 0, 0)");
+});
+
 test.describe("reduced motion", () => {
   async function dialogAnimation(page: import("@playwright/test").Page) {
     await openDemo(page, "dialog/default");
