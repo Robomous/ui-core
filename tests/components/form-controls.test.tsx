@@ -122,9 +122,49 @@ describe("Slider", () => {
     expect(thumbs[0]?.getAttribute("aria-valuenow")).toBe("0");
   });
 
-  it("renders one named thumb per value for a range", () => {
+  it("gives each thumb of a range its own name", () => {
     render(<Slider aria-label="Score range" defaultValue={[20, 80]} />);
-    const thumbs = screen.getAllByRole("slider", { name: "Score range" });
+    const thumbs = screen.getAllByRole("slider");
     expect(thumbs.map((thumb) => thumb.getAttribute("aria-valuenow"))).toEqual(["20", "80"]);
+    expect(thumbs.map((thumb) => thumb.getAttribute("aria-label"))).toEqual([
+      "Score range minimum",
+      "Score range maximum",
+    ]);
+    expect(screen.getByRole("slider", { name: "Score range maximum" })).toBe(thumbs[1]);
+  });
+
+  it("names the thumbs of a range through aria-labelledby and the thumb's own suffix", () => {
+    render(
+      <>
+        <span id="price-label">Price</span>
+        <Slider aria-labelledby="price-label" defaultValue={[20, 80]} />
+      </>,
+    );
+    expect(screen.getByRole("slider", { name: "Price minimum" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Price maximum" })).toBeTruthy();
+  });
+
+  it("numbers the thumbs when there are more than two values", () => {
+    render(<Slider aria-label="Stops" defaultValue={[10, 50, 90]} />);
+    const names = screen.getAllByRole("slider").map((thumb) => thumb.getAttribute("aria-label"));
+    expect(names).toEqual(["Stops 1 of 3", "Stops 2 of 3", "Stops 3 of 3"]);
+  });
+
+  it("takes a name for each thumb from thumbLabels", () => {
+    render(
+      <Slider
+        aria-label="Price"
+        thumbLabels={["Lowest price", "Highest price"]}
+        defaultValue={[20, 80]}
+      />,
+    );
+    expect(screen.getByRole("slider", { name: "Lowest price" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Highest price" })).toBeTruthy();
+  });
+
+  it("leaves Radix's own names on a range that is given none", () => {
+    render(<Slider defaultValue={[20, 80]} />);
+    expect(screen.getByRole("slider", { name: "Minimum" })).toBeTruthy();
+    expect(screen.getByRole("slider", { name: "Maximum" })).toBeTruthy();
   });
 });
