@@ -346,7 +346,11 @@ export default function InPopover() {
             <ChevronsUpDownIcon data-icon="inline-end" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-(--radix-popover-trigger-width) p-0">
+        <PopoverContent
+          align="start"
+          aria-label="Fruit"
+          className="w-(--radix-popover-trigger-width) p-0"
+        >
           <Command>
             <CommandInput placeholder="Search fruit" aria-label="Search fruit" />
             <CommandList>
