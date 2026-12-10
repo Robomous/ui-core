@@ -6,8 +6,8 @@
  * fetched, so the test is fast and offline.
  *
  * Checked: the root Markdown files, everything under `docs/`, and the skills
- * of this repository. Not checked: `docs/generated/` (the pages' links are routes of the docs site;
- * `agent-docs.test.ts` holds the links of `llms.txt`), the `ui-sdk` skill
+ * of this repository. Not checked: `docs/generated/` (the pages' links are routes of the
+ * docs site; `agent-docs.test.ts` holds the links of `llms.txt`), the `ui-sdk` skill
  * (linked into `node_modules`, owned by UI SDK), and the docs site's MDX pages,
  * whose links are routes of the site, not paths.
  */
