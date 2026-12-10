@@ -66,6 +66,9 @@ const AT_REST = [
   "number-stepper/invalid",
   "number-stepper/at-bound",
   "number-stepper/read-only",
+  "resize-handle/overview",
+  "resize-handle/horizontal",
+  "resize-handle/disabled",
 ];
 
 for (const demo of AT_REST) {
@@ -109,6 +112,14 @@ const OPENED: { demo: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
+    demo: "combobox/virtualized",
+    open: async (page) => {
+      await page.getByRole("combobox", { name: "Frame" }).click();
+      const list = page.getByRole("listbox", { name: "Frame" });
+      await expect(list.getByRole("option", { name: "Frame 1", exact: true })).toBeVisible();
+    },
+  },
+  {
     demo: "dialog/default",
     open: async (page) => {
       await page.getByRole("button", { name: "Open dialog" }).click();
@@ -128,7 +139,7 @@ for (const { demo, open } of OPENED) {
   }
 }
 
-/** SortableList mid-interaction: focused from the keyboard, picked up, and mid-drag. */
+/** Mid-interaction: SortableList focused from the keyboard, picked up and mid-drag, and a ResizeHandle focused. */
 const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void> }[] = [
   {
     demo: "sortable-list/basic",
@@ -136,6 +147,14 @@ const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void>
     act: async (page) => {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("option").first()).toBeFocused();
+    },
+  },
+  {
+    demo: "resize-handle/overview",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("separator", { name: "Resize details" })).toBeFocused();
     },
   },
   {
