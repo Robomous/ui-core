@@ -214,7 +214,10 @@ import { CopyIcon, EyeIcon, SendIcon, Trash2Icon } from "@robomous/ui-core/icons
 export default function Overview() {
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex h-36 w-full max-w-xs items-center justify-center rounded-lg border border-dashed text-muted-foreground select-none">
+      <ContextMenuTrigger
+        tabIndex={0}
+        className="flex h-36 w-full max-w-xs items-center justify-center rounded-lg border border-dashed text-muted-foreground outline-none select-none focus-visible:focus-ring"
+      >
         Right-click here
       </ContextMenuTrigger>
       <ContextMenuContent className="w-52">
@@ -270,7 +273,8 @@ export function FileTile() {
 > **Warning: Mirror every action elsewhere**
 >
 > Nothing signals that a right-click menu exists, and not every reader can open one. Anything it
-> offers should also be reachable from a visible control, such as a row's action menu.
+> offers should also be reachable from a visible control, such as a row's action menu or a toolbar
+> button.
 
 ### Composition
 
@@ -298,7 +302,9 @@ ContextMenu
 
 The trigger is whatever area should answer a right-click, so it wraps real content rather than a
 button. A label names the object, a group holds the common actions with their shortcuts, and the
-destructive one comes last behind a separator.
+destructive one comes last behind a separator. A small target like this one takes `tabIndex={0}`
+and a `focus-visible:focus-ring`, so the keyboard reaches it and focus has somewhere to return to
+after Escape.
 
 Demo `examples/catalog/src/demos/context-menu/basic.tsx`:
 
@@ -319,7 +325,10 @@ import { CopyIcon, DownloadIcon, FileIcon, Trash2Icon } from "@robomous/ui-core/
 export default function Basic() {
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex h-36 w-full max-w-xs flex-col items-center justify-center gap-2 rounded-lg border border-dashed select-none">
+      <ContextMenuTrigger
+        tabIndex={0}
+        className="flex h-36 w-full max-w-xs flex-col items-center justify-center gap-2 rounded-lg border border-dashed outline-none select-none focus-visible:focus-ring"
+      >
         <FileIcon className="size-6 text-muted-foreground" />
         <span>report.pdf</span>
       </ContextMenuTrigger>
@@ -353,12 +362,14 @@ export default function Basic() {
 
 When the action depends on where the reader clicked, record the position in the trigger's own
 `onContextMenu` and read it back from the item. Radix still opens the menu; your handler only
-runs first.
+runs first. A large area like this one is left out of the tab order, so the button beside it
+reaches the same action.
 
 Demo `examples/catalog/src/demos/context-menu/canvas.tsx`:
 
 ```tsx
 import {
+  Button,
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
@@ -367,15 +378,20 @@ import {
 import { MapPinIcon } from "@robomous/ui-core/icons";
 import { useRef, useState } from "react";
 
-/** The menu opens where the pointer was, so the trigger records that point first and the item reads it back. */
+/**
+ * The menu opens where the pointer was, so the trigger records that point first and the item reads
+ * it back. A large area is not a tab stop; the button beside it reaches the same action.
+ */
 export default function Canvas() {
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
   const point = useRef({ x: 0, y: 0 });
+  const area = useRef<HTMLSpanElement>(null);
 
   return (
     <div className="flex w-full max-w-xs flex-col gap-2">
       <ContextMenu>
         <ContextMenuTrigger
+          ref={area}
           className="flex h-36 items-center justify-center rounded-lg border border-dashed text-muted-foreground select-none"
           onContextMenu={(event) => {
             const rect = event.currentTarget.getBoundingClientRect();
@@ -394,9 +410,25 @@ export default function Canvas() {
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
-      <p className="text-muted-foreground tabular-nums">
-        {position ? `Clicked at ${position.x}, ${position.y}` : "No position yet"}
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-muted-foreground tabular-nums">
+          {position ? `Position ${position.x}, ${position.y}` : "No position yet"}
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            const rect = area.current?.getBoundingClientRect();
+            setPosition({
+              x: Math.round((rect?.width ?? 0) / 2),
+              y: Math.round((rect?.height ?? 0) / 2),
+            });
+          }}
+        >
+          <MapPinIcon />
+          Show center
+        </Button>
+      </div>
     </div>
   );
 }
@@ -427,7 +459,10 @@ export default function CheckboxItems() {
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex h-36 w-full max-w-xs items-center justify-center rounded-lg border border-dashed text-muted-foreground select-none">
+      <ContextMenuTrigger
+        tabIndex={0}
+        className="flex h-36 w-full max-w-xs items-center justify-center rounded-lg border border-dashed text-muted-foreground outline-none select-none focus-visible:focus-ring"
+      >
         Right-click here
       </ContextMenuTrigger>
       <ContextMenuContent className="w-56">
@@ -475,7 +510,10 @@ export default function Submenu() {
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex h-36 w-full max-w-xs items-center justify-center rounded-lg border border-dashed text-muted-foreground select-none">
+      <ContextMenuTrigger
+        tabIndex={0}
+        className="flex h-36 w-full max-w-xs items-center justify-center rounded-lg border border-dashed text-muted-foreground outline-none select-none focus-visible:focus-ring"
+      >
         Right-click here
       </ContextMenuTrigger>
       <ContextMenuContent className="w-52">
@@ -508,13 +546,15 @@ export default function Submenu() {
 **Do**
 
 - Use it as a shortcut to actions on the object under the pointer.
-- Offer the same actions from a visible control, like a row's action menu.
+- Offer the same actions from a visible control, like a row's action menu or a toolbar button.
+- Give a small trigger `tabIndex={0}` and a visible focus ring.
 - Keep the menu short and put the destructive item last, behind a separator.
 - Label the object with a `ContextMenuLabel` when the menu covers more than one thing.
 
 **Don't**
 
 - Don't make it the only way to reach an action.
+- Don't make a large area, like a canvas, a tab stop; give it an alternative path instead.
 - Don't use it for a menu opened from a button; that is a DropdownMenu.
 - Don't put it on text the reader may want to select or copy, since it replaces the browser's menu.
 - Don't put forms or long content inside it.
@@ -524,6 +564,19 @@ export default function Submenu() {
 Radix gives the surface `role="menu"` and its items `menuitem`, `menuitemcheckbox` or
 `menuitemradio`, and moves focus into the menu when it opens. Touch devices open it with a
 long-press, and the browser's own menu is suppressed only over the trigger.
+
+A context menu is never the only way to an action. `ContextMenuTrigger` renders a `span` that is
+not focusable, and it stays that way by default, since a canvas or a long list would otherwise
+become a tab stop. Choose per target:
+
+- **A small target** (a tile, a chip, a row): pass `tabIndex={0}` and a focus ring such as
+  `outline-none focus-visible:focus-ring`. The keyboard reaches it, and when the menu closes with
+  Escape focus returns to the trigger. Enter and Space do nothing on it. Whether the Menu key or
+  Shift+F10 opens the menu depends on the platform (Chromium on macOS does not send `contextmenu`
+  for a key), so never rely on it.
+- **A large area** (a canvas, a map, a document): leave it out of the tab order and give the same
+  actions an alternative path, such as a toolbar button or a "More" `DropdownMenu`. Without a
+  trigger to return to, focus after Escape falls to the page.
 
 | Key | Action |
 | --- | --- |

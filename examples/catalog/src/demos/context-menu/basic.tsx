@@ -14,7 +14,10 @@ import { CopyIcon, DownloadIcon, FileIcon, Trash2Icon } from "@robomous/ui-core/
 export default function Basic() {
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex h-36 w-full max-w-xs flex-col items-center justify-center gap-2 rounded-lg border border-dashed select-none">
+      <ContextMenuTrigger
+        tabIndex={0}
+        className="flex h-36 w-full max-w-xs flex-col items-center justify-center gap-2 rounded-lg border border-dashed outline-none select-none focus-visible:focus-ring"
+      >
         <FileIcon className="size-6 text-muted-foreground" />
         <span>report.pdf</span>
       </ContextMenuTrigger>
