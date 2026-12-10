@@ -166,6 +166,12 @@ function FieldSeparator({
   );
 }
 
+/**
+ * The validation error of one field: it sits inside its `Field`, and the call site ties it to the
+ * control with `aria-describedby` and sets `aria-invalid` on that control. `errors` takes
+ * `{ message }` objects, drops duplicates, and renders one message as text and several as a list.
+ * An operation's error (a failed upload or request) is `ErrorMessage`, not this.
+ */
 function FieldError({
   className,
   children,

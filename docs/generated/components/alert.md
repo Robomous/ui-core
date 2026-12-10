@@ -17,7 +17,7 @@ The reader needs to know about a condition on the page, such as a failed sync or
 
 ## When not to use
 
-For the result of something the reader just did, use Toast. For a problem with one field, use ErrorMessage.
+For the result of something the reader just did, use Toast. For a problem with one field, use Field with its FieldError; for a failed operation, use ErrorMessage.
 
 ## Anatomy
 
@@ -327,7 +327,7 @@ export default function Details() {
 - Don't use an alert for a result of something the reader just did; that is a toast.
 - Don't stack several alerts on one view; merge them or keep the most severe.
 - Don't rely on colour alone. The title must say what is wrong.
-- Don't use `destructive` for a field-level problem; use an inline `ErrorMessage`.
+- Don't use `destructive` for a field-level problem; use the field's `FieldError`.
 
 ### Accessibility
 
@@ -338,7 +338,7 @@ normal button in the tab order, so an icon-only one needs an `aria-label`.
 
 ## Related
 
-- [Error](error.md): An inline error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
+- [Error](error.md): An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 - [Toast](toast.md): A short message about something the reader just did, shown for a moment. `Toaster` follows the `dark` class on `<html>`, and typed toasts carry their status in the icon alone.
 - [Badge](badge.md): A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.
 - [Empty](empty.md): The panel that says what is missing and what to do about it, in place of a blank list.

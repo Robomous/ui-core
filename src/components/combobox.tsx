@@ -244,6 +244,26 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   );
 }
 
+/**
+ * A polite live region for the state of an asynchronous list: "Searching...", "3 results", "No
+ * results". Base UI keeps it mounted and announces when its text changes, so render it always and
+ * change its children, never mount it only while it has something to say. Empty, it takes no
+ * space; pass `className="sr-only"` to keep the text for screen readers only. Update the text once
+ * the results settle, not on every keystroke.
+ */
+function ComboboxStatus({ className, ...props }: ComboboxPrimitive.Status.Props) {
+  return (
+    <ComboboxPrimitive.Status
+      data-slot="combobox-status"
+      className={cn(
+        "px-2 py-2 text-center text-xs/relaxed text-muted-foreground empty:p-0",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 function ComboboxSeparator({ className, ...props }: ComboboxPrimitive.Separator.Props) {
   return (
     <ComboboxPrimitive.Separator
@@ -326,6 +346,7 @@ export {
   ComboboxLabel,
   ComboboxCollection,
   ComboboxEmpty,
+  ComboboxStatus,
   ComboboxSeparator,
   ComboboxChips,
   ComboboxChip,

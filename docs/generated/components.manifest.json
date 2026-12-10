@@ -70,11 +70,18 @@
           },
           {
             "name": "AccordionTrigger",
-            "description": "",
+            "description": "The button that opens and closes its item, inside a heading (`<h3>` unless `headingLevel` says otherwise). The heading carries `data-slot=\"accordion-header\"`.",
             "extends": [
               "React.ComponentProps<typeof AccordionPrimitive.Trigger>"
             ],
             "props": [
+              {
+                "name": "headingLevel",
+                "type": "1 | 2 | 3 | 4 | 5 | 6",
+                "default": "3",
+                "required": false,
+                "description": "The level of the heading that wraps the button, 1 to 6. Pick the one that follows the heading above the accordion, so the page outline has no gap: under an `<h2>` section, use 3 (the default); under an `<h3>`, use 4."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -85,6 +92,7 @@
             ],
             "variants": [],
             "dataSlots": [
+              "accordion-header",
               "accordion-trigger",
               "accordion-trigger-icon"
             ],
@@ -125,6 +133,7 @@
         "demos": [
           "examples/catalog/src/demos/accordion/controlled.tsx",
           "examples/catalog/src/demos/accordion/default.tsx",
+          "examples/catalog/src/demos/accordion/heading-level.tsx",
           "examples/catalog/src/demos/accordion/multiple.tsx",
           "examples/catalog/src/demos/accordion/overview.tsx",
           "examples/catalog/src/demos/accordion/with-status.tsx"
@@ -299,7 +308,7 @@
           "native HTML"
         ],
         "whenToUse": "The reader needs to know about a condition on the page, such as a failed sync or a plan about to expire, and the notice should sit next to the content it concerns.",
-        "whenNotToUse": "For the result of something the reader just did, use Toast. For a problem with one field, use ErrorMessage."
+        "whenNotToUse": "For the result of something the reader just did, use Toast. For a problem with one field, use Field with its FieldError; for a failed operation, use ErrorMessage."
       }
     },
     {
@@ -2025,6 +2034,7 @@
           "ComboboxLabel",
           "ComboboxCollection",
           "ComboboxEmpty",
+          "ComboboxStatus",
           "ComboboxSeparator",
           "ComboboxChips",
           "ComboboxChip",
@@ -2262,6 +2272,29 @@
             "asChild": false
           },
           {
+            "name": "ComboboxStatus",
+            "description": "A polite live region for the state of an asynchronous list: \"Searching...\", \"3 results\", \"No results\". Base UI keeps it mounted and announces when its text changes, so render it always and change its children, never mount it only while it has something to say. Empty, it takes no space; pass `className=\"sr-only\"` to keep the text for screen readers only. Update the text once the results settle, not on every keystroke.",
+            "extends": [
+              "ComboboxPrimitive.Status.Props"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": ""
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "combobox-status"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
             "name": "ComboboxSeparator",
             "description": "",
             "extends": [
@@ -2414,10 +2447,12 @@
           "InputGroup"
         ],
         "demos": [
+          "examples/catalog/src/demos/combobox/async-search.tsx",
           "examples/catalog/src/demos/combobox/clearable.tsx",
           "examples/catalog/src/demos/combobox/controlled.tsx",
           "examples/catalog/src/demos/combobox/disabled.tsx",
           "examples/catalog/src/demos/combobox/grouped.tsx",
+          "examples/catalog/src/demos/combobox/large-collection.tsx",
           "examples/catalog/src/demos/combobox/multi-select.tsx",
           "examples/catalog/src/demos/combobox/overview.tsx",
           "examples/catalog/src/demos/combobox/single-select.tsx"
@@ -2452,6 +2487,7 @@
           "CommandInput",
           "CommandList",
           "CommandEmpty",
+          "CommandLoading",
           "CommandGroup",
           "CommandItem",
           "CommandShortcut",
@@ -2465,6 +2501,20 @@
               "React.ComponentProps<typeof CommandPrimitive>"
             ],
             "props": [
+              {
+                "name": "resultsLabel",
+                "type": "(count: number) => string",
+                "default": "",
+                "required": false,
+                "description": "The sentence the status region speaks for a result count, for another language or another word than \"results\". Receives the number of matching items, which is `0` when none match. Defaults to \"No results\", \"1 result\" and \"N results\"."
+              },
+              {
+                "name": "loadingLabel",
+                "type": "string",
+                "default": "\"Loading results\"",
+                "required": false,
+                "description": "What the status region says while a `CommandLoading` is mounted."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -2567,7 +2617,7 @@
           },
           {
             "name": "CommandList",
-            "description": "cmdk writes `role=\"listbox\"` after the props it spreads, so a caller cannot override it. A listbox must own an option or a group, and while no item matches it owns only the `CommandEmpty` message, so the role is taken off the element for as long as the list is empty (axe `aria-required-children`).",
+            "description": "cmdk writes `role=\"listbox\"` after the props it spreads, so a caller cannot override it. A listbox must own an option or a group, and while no item matches it owns only the `CommandEmpty` message, so the role is taken off the element for as long as the list is empty (axe `aria-required-children`). Its `aria-label` goes with the role, because a name is not allowed on an element with none (axe `aria-prohibited-attr`), which a list that starts empty, like one fed by a search, would show.",
             "extends": [
               "React.ComponentProps<typeof CommandPrimitive.List>"
             ],
@@ -2606,6 +2656,29 @@
             "variants": [],
             "dataSlots": [
               "command-empty"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": true
+          },
+          {
+            "name": "CommandLoading",
+            "description": "Shown while asynchronous items are on their way: mount it while loading and unmount it when the items arrive. The status region of the enclosing `Command` says `loadingLabel` for as long as it is mounted, so a screen reader hears that results are coming. Its children are the visible message; cmdk hides them from assistive technology and names the `progressbar` with `label`.",
+            "extends": [
+              "React.ComponentProps<typeof CommandPrimitive.Loading>"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": ""
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "command-loading"
             ],
             "virtualSlots": [],
             "state": [],
@@ -2714,8 +2787,10 @@
           "InputGroup"
         ],
         "demos": [
+          "examples/catalog/src/demos/command/async-search.tsx",
           "examples/catalog/src/demos/command/dialog.tsx",
           "examples/catalog/src/demos/command/inline.tsx",
+          "examples/catalog/src/demos/command/large-collection.tsx",
           "examples/catalog/src/demos/command/overview.tsx",
           "examples/catalog/src/demos/command/popover.tsx"
         ]
@@ -4616,7 +4691,7 @@
         "parts": [
           {
             "name": "ErrorMessage",
-            "description": "An inline error: one sentence in the destructive ink behind an alert icon. Named `ErrorMessage` rather than `Error`, which would shadow the global constructor in every file that imports it. With no visible `label`, the word \"Error\" is still read out first, so the sentence never arrives without its status.",
+            "description": "An operation's error: one sentence in the destructive ink behind an alert icon, for a failed upload or a request that did not go through. It is tied to no field. The validation error of one field, under its control, is `FieldError` inside a `Field`, wired with `aria-describedby`. Named `ErrorMessage` rather than `Error`, which would shadow the global constructor in every file that imports it. With no visible `label`, the word \"Error\" is still read out first, so the sentence never arrives without its status.",
             "extends": [
               "React.ComponentProps<\"p\">"
             ],
@@ -4633,7 +4708,7 @@
                 "type": "React.ReactNode",
                 "default": "",
                 "required": false,
-                "description": "A visible lead-in: `Email error`. A colon and a space are added after it."
+                "description": "A visible lead-in: `Upload`. A colon and a space are added after it."
               },
               {
                 "name": "error",
@@ -4678,7 +4753,6 @@
         "demos": [
           "examples/catalog/src/demos/error/custom-label.tsx",
           "examples/catalog/src/demos/error/from-thrown.tsx",
-          "examples/catalog/src/demos/error/in-a-field.tsx",
           "examples/catalog/src/demos/error/in-a-row.tsx",
           "examples/catalog/src/demos/error/overview.tsx",
           "examples/catalog/src/demos/error/sizes.tsx",
@@ -4688,7 +4762,7 @@
       "authored": {
         "title": "Error",
         "category": "Feedback",
-        "summary": "An inline error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.",
+        "summary": "An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.",
         "related": [
           "alert",
           "toast",
@@ -4698,8 +4772,8 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "A field, a row or a control failed, and the message belongs next to it, saying what happened and what to do.",
-        "whenNotToUse": "For a page-level problem that needs a title, use Alert. For a transient failure of an action, use Toast."
+        "whenToUse": "An operation failed (an upload, a request, a row that would not update) and the message belongs next to it, saying what happened and what to do, tied to no single field.",
+        "whenNotToUse": "For the validation error of one field, use Field with its FieldError. For a page-level problem that needs a title, use Alert. For a transient failure of an action, use Toast."
       }
     },
     {
@@ -4809,7 +4883,7 @@
           },
           {
             "name": "FieldError",
-            "description": "",
+            "description": "The validation error of one field: it sits inside its `Field`, and the call site ties it to the control with `aria-describedby` and sets `aria-invalid` on that control. `errors` takes `{ message }` objects, drops duplicates, and renders one message as text and several as a list. An operation's error (a failed upload or request) is `ErrorMessage`, not this.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -5008,6 +5082,7 @@
         "related": [
           "label",
           "input",
+          "error",
           "radio-group",
           "input-group"
         ],
@@ -5015,7 +5090,7 @@
           "native HTML"
         ],
         "whenToUse": "A form control needs its label, description and error laid out together, or related controls need one legend.",
-        "whenNotToUse": "For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup."
+        "whenNotToUse": "For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup. For an operation's error, such as a failed upload or request, use ErrorMessage."
       }
     },
     {
@@ -6971,7 +7046,7 @@
         "parts": [
           {
             "name": "ScrollArea",
-            "description": "A scroll region with a styled scrollbar. The viewport fades the edge that still has content behind it (`fade`, vertical by default; `\"x\"` for a horizontal strip, `\"none\"` to keep hard edges), and only once the content overflows. The focus ring sits on the root, because the fade's mask would erase one drawn on the viewport. A keyboard can scroll it: while the content overflows and holds nothing Tab already reaches, the viewport takes a tab stop of its own, and the arrow, Page and Home/End keys scroll it. Name it with `aria-label` or `aria-labelledby`, which land on the viewport and make it a `region`.",
+            "description": "A scroll region with a styled scrollbar. The viewport fades the edge that still has content behind it (`fade`, vertical by default; `\"x\"` for a horizontal strip, `\"none\"` to keep hard edges), and only once the content overflows. The focus ring sits on the root, because the fade's mask would erase one drawn on the viewport. A keyboard can scroll it: while the content overflows and holds nothing Tab already reaches, the viewport takes a tab stop of its own, and the arrow, Page and Home/End keys scroll it. Name it with `aria-label` or `aria-labelledby`, which land on the viewport and make it a `region`. The viewport is the element that scrolls, and the root is not: `ref` and the rest of the props (including `onScroll`, which never fires from the viewport) go to the root. To reach the scroller, for scroll-to-bottom, infinite scroll or position logic, use `viewportRef` and `onViewportScroll`.",
             "extends": [
               "React.ComponentProps<typeof ScrollAreaPrimitive.Root>"
             ],
@@ -6982,6 +7057,20 @@
                 "default": "\"y\"",
                 "required": false,
                 "description": "Which axis fades at the edge that can still scroll."
+              },
+              {
+                "name": "viewportRef",
+                "type": "React.Ref<HTMLDivElement>",
+                "default": "",
+                "required": false,
+                "description": "A ref to the viewport, the element that actually scrolls (`scrollTop`, `scrollTo`, `scrollIntoView` on a child). `ref` points at the root, which does not scroll."
+              },
+              {
+                "name": "onViewportScroll",
+                "type": "React.UIEventHandler<HTMLDivElement>",
+                "default": "",
+                "required": false,
+                "description": "Called when the viewport scrolls. `onScroll` on the root never fires, because scroll events do not bubble from the viewport."
               },
               {
                 "name": "\"aria-label\"",
@@ -7058,7 +7147,8 @@
           "examples/catalog/src/demos/scroll-area/horizontal.tsx",
           "examples/catalog/src/demos/scroll-area/no-fade.tsx",
           "examples/catalog/src/demos/scroll-area/overview.tsx",
-          "examples/catalog/src/demos/scroll-area/vertical-list.tsx"
+          "examples/catalog/src/demos/scroll-area/vertical-list.tsx",
+          "examples/catalog/src/demos/scroll-area/viewport.tsx"
         ]
       },
       "authored": {
@@ -10341,7 +10431,7 @@
           "sonner"
         ],
         "whenToUse": "The reader just did something and needs a short confirmation, such as \"Exported batch 0412\", that goes away after a moment.",
-        "whenNotToUse": "For a condition that stays on the page, use Alert. For an error the reader must fix, use ErrorMessage next to the field."
+        "whenNotToUse": "For a condition that stays on the page, use Alert. For an error the reader must fix, use Field with its FieldError under the control, or ErrorMessage beside a failed operation."
       }
     },
     {

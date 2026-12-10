@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { FormEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -79,6 +80,120 @@ describe("InputGroupAddon", () => {
     await userEvent.click(screen.getByRole("button", { name: "Go" }));
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Go" }));
+  });
+});
+
+describe("InputGroupButton", () => {
+  it("never submits the form it sits in unless it is told to", async () => {
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <InputGroup>
+          <InputGroupInput aria-label="Search" />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton>Clear</InputGroupButton>
+            <InputGroupButton type="submit">Go</InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      </form>,
+    );
+    const clear = screen.getByRole("button", { name: "Clear" });
+    expect(clear.getAttribute("type")).toBe("button");
+    await userEvent.click(clear);
+    expect(onSubmit).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("is the xs size unless asked, and states its size in data", () => {
+    render(
+      <InputGroup>
+        <InputGroupInput aria-label="Search" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton>Go</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+    expect(screen.getByRole("button", { name: "Go" }).getAttribute("data-size")).toBe("xs");
+  });
+
+  it.each(["xs", "sm", "icon-xs", "icon-sm"] as const)(
+    "takes the %s size and keeps its accessible name",
+    (size) => {
+      render(
+        <InputGroup>
+          <InputGroupInput aria-label="Search" />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton size={size} aria-label="Go">
+              <svg aria-hidden="true" />
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>,
+      );
+      expect(screen.getByRole("button", { name: "Go" }).getAttribute("data-size")).toBe(size);
+    },
+  );
+
+  it("is inert when disabled, and the input beside it stays usable", async () => {
+    const onClick = vi.fn();
+    render(
+      <InputGroup>
+        <InputGroupInput aria-label="Search" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton disabled onClick={onClick}>
+            Go
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(onClick).not.toHaveBeenCalled();
+    await userEvent.type(screen.getByRole("textbox", { name: "Search" }), "a");
+    expect((screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement).value).toBe("a");
+  });
+});
+
+describe("InputGroupInput and InputGroupTextarea", () => {
+  it("take typing, and report it to the caller, like the bare controls", async () => {
+    const onInput = vi.fn();
+    const onNote = vi.fn();
+    render(
+      <InputGroup>
+        <InputGroupInput aria-label="Amount" onChange={onInput} />
+        <InputGroupTextarea aria-label="Note" onChange={onNote} />
+      </InputGroup>,
+    );
+    await userEvent.type(screen.getByRole("textbox", { name: "Amount" }), "12");
+    await userEvent.type(screen.getByRole("textbox", { name: "Note" }), "ok");
+    expect(onInput).toHaveBeenCalledTimes(2);
+    expect(onNote).toHaveBeenCalledTimes(2);
+  });
+
+  it("carry the caller's aria-invalid and description to the control itself", () => {
+    render(
+      <>
+        <InputGroup>
+          <InputGroupInput aria-label="Amount" aria-invalid aria-describedby="why" />
+        </InputGroup>
+        <p id="why">Enter a number.</p>
+      </>,
+    );
+    const input = screen.getByRole("textbox", { name: "Amount" });
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe("why");
+  });
+
+  it("are one tab stop each, with an addon text between them left out", async () => {
+    render(
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>USD</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Amount" />
+      </InputGroup>,
+    );
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Amount" }));
   });
 });
 
