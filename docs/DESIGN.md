@@ -251,10 +251,11 @@ reports itself with a toast or a Badge while its button stays `default`.
 
 `background` is the page; `card` holds content that sits in place; `popover` holds anything that
 floats and closes; `muted` recesses. Elevation is a ring plus a resting shadow, never a coloured
-border. A menu, select or combobox paints on `popover` and follows the page from light to dark
-(today their content forces the `dark` class instead; whether that stays is
-[#100](https://github.com/Robomous/ui-core/issues/100)); the tooltip is
-`bg-foreground text-background`, which flips by construction.
+border. A menu, select or combobox paints on `popover` and follows the page from light to dark,
+like Popover: no popup carries a `dark` class of its own. Until 0.7 their content forced one; the
+maintainer chose to drop it ([#100](https://github.com/Robomous/ui-core/issues/100)), and
+`tests/browser/popup-theme.spec.ts` holds every popup to the page's `popover` in both themes. The
+tooltip is `bg-foreground text-background`, which flips by construction.
 
 The base layer applies `border-border` and `outline-ring/50` to every element — the outline's
 **colour only**. Focus geometry belongs to the component, and the stylesheet declares no
