@@ -275,6 +275,17 @@ const OPEN_STATES: OpenState[] = [
     },
   },
   {
+    // The virtual list's options sit in positioned rows inside the listbox, and only some of them
+    // are in the DOM; the highlight is moved so an option carries `aria-activedescendant` too.
+    demo: "combobox/virtualized",
+    open: async (page) => {
+      await page.getByRole("combobox", { name: "Frame" }).click();
+      await expect(page.getByRole("listbox")).toBeVisible();
+      await page.keyboard.press("ArrowUp");
+      await expect(page.getByRole("option", { name: "Frame 10000", exact: true })).toBeVisible();
+    },
+  },
+  {
     demo: "popover/rename",
     open: async (page) => {
       await page.getByRole("button", { name: "Rename" }).click();

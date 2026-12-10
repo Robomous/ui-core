@@ -1973,6 +1973,7 @@
           "ComboboxInput",
           "ComboboxContent",
           "ComboboxList",
+          "ComboboxVirtualList",
           "ComboboxItem",
           "ComboboxGroup",
           "ComboboxLabel",
@@ -2100,6 +2101,36 @@
             "variants": [],
             "dataSlots": [
               "combobox-list"
+            ],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "ComboboxVirtualList",
+            "description": "Experimental. It places rows with UI SDK's `createVirtualizer`, a beta held at an exact version, so a minor release may change its props or `data-slot`s; the release's migration guide names any such change. A `ComboboxList` that renders only the options in view, for a collection too large to render whole (thousands of items) that the reader must still be able to scroll through. Give `Combobox` a flat `items` array and `virtualized`, and give this part a function child that returns one `ComboboxItem` per item, as `ComboboxList` takes. Each option is told its index and says where it sits in the whole (`aria-posinset` of `aria-setsize`); the arrow keys reach every match, and the highlighted one is scrolled into view and kept in the DOM. Rows are measured as they render, so they may differ in height; a row not measured yet is guessed as tall as the last one measured. When the reader narrows the list by typing, `limit` on a plain `ComboboxList` is simpler and needs no virtualization. Groups are not supported here.",
+            "extends": [
+              "Omit<ComboboxPrimitive.List.Props, \"children\">"
+            ],
+            "props": [
+              {
+                "name": "estimateSize",
+                "type": "number",
+                "default": "",
+                "required": false,
+                "description": "The height of a row before it is measured, in pixels. By default the height of the last row measured. Pass it when the rows differ in height: a close guess keeps the scrollbar steady."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": ""
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "combobox-virtual-list",
+              "combobox-virtual-list-viewport"
             ],
             "state": [],
             "asChild": false
@@ -2346,7 +2377,8 @@
         ],
         "types": [],
         "foundation": [
-          "@base-ui/react"
+          "@base-ui/react",
+          "@ui-sdk/core"
         ],
         "composes": [
           "Button",
@@ -2359,7 +2391,8 @@
           "examples/catalog/src/demos/combobox/grouped.tsx",
           "examples/catalog/src/demos/combobox/multi-select.tsx",
           "examples/catalog/src/demos/combobox/overview.tsx",
-          "examples/catalog/src/demos/combobox/single-select.tsx"
+          "examples/catalog/src/demos/combobox/single-select.tsx",
+          "examples/catalog/src/demos/combobox/virtualized.tsx"
         ]
       },
       "authored": {

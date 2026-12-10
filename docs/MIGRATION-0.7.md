@@ -234,6 +234,15 @@ elements keeps working and keeps its fainter ring. To match, write
   **Experimental:** it rests on a UI SDK beta, so a minor release may change its parts, props or
   `data-slot`s
   ([CONTRIBUTING, *Experimental components*](CONTRIBUTING.md#experimental-components)).
+- **`ComboboxVirtualList`**: a `ComboboxList` that renders only the options in view, for a
+  collection of thousands that the reader must be able to scroll through whole. Put `virtualized`
+  and a flat `items` on `Combobox`; the arrow keys still reach every match, the highlighted option
+  is scrolled into view and kept rendered, and each option carries `aria-posinset` and
+  `aria-setsize`. Its rows are placed by UI SDK's `createVirtualizer`. **Experimental:** it rests on
+  a UI SDK beta, so a minor release may change its props or `data-slot`s
+  ([CONTRIBUTING, *Experimental components*](CONTRIBUTING.md#experimental-components)). The rest
+  of `Combobox` is stable and unchanged; outside a virtual list, `ComboboxItem` renders as before.
+  When the reader narrows the list by typing, `limit` on `Combobox` remains the simpler answer.
 - **`NumberStepper`**, **`NumberStepperInput`**, **`NumberStepperDecrement`** and
   **`NumberStepperIncrement`**: a number field with minus and plus buttons over Base UI's
   `NumberField`, drawn as an `InputGroup`. It replaces a hand-rolled stepper made of two buttons
@@ -287,8 +296,9 @@ elements keeps working and keeps its fainter ring. To match, write
   `exports` entries, and the tarball grows from 125,047 B to 448,299 B (179 files to 256).
 - **Dependencies.** `@ui-sdk/core` and `@ui-sdk/react` are runtime dependencies, pinned to the same
   exact version (`0.1.0-beta.24`; a beta, so a bump is a deliberate change here). Both are ESM-only,
-  like this package. Only `SortableList` imports them: a bundle that imports `Button` carries no
-  UI SDK and no `SortableList` (section 4). No router, data-fetching or state library was added,
+  like this package. Only `SortableList` imports them, and `ComboboxVirtualList` imports
+  `@ui-sdk/core`'s `createVirtualizer`: a bundle that imports `Button` carries no UI SDK and no
+  `SortableList`, and one that imports the rest of `Combobox` carries no UI SDK (section 4). No router, data-fetching or state library was added,
   and none will be.
 
 ## 4. How "nothing removed" is checked
@@ -296,11 +306,11 @@ elements keeps working and keeps its fainter ring. To match, write
 - **Exports.** `tests/docs/public-api.test.ts` compares `src/index.ts` with
   `docs/architecture/public-api-0.6.json`, and `pnpm test:package` compares the *packed* package
   with it: every 0.6 name still exported at runtime, and every name, as the same kind (value or
-  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 12 added, 289
+  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 13 added, 290
   in all (`SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListAnnouncement`,
   `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`,
   `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement`, `readFilterParams`,
-  `writeFilterParams`). `./icons` still re-exports all of lucide-react.
+  `writeFilterParams`, `ComboboxVirtualList`). `./icons` still re-exports all of lucide-react.
 - **Props.** `tests/docs/props-compat.test.ts` compares the props every part declares (name, type,
   required, default), each `cva` variant, what each part extends and the `data-slot`s it renders
   with `docs/architecture/props-0.6.json`, written from the `v0.6.0` tag. Any removed prop, narrowed
@@ -308,12 +318,13 @@ elements keeps working and keeps its fainter ring. To match, write
   default or a dropped `data-slot` must be named too. Result: no part, prop, variant value or base
   type removed; no type narrowed (one widened: `Snippet` `onCopy`, section 1); none became
   required; no default changed. Added: the `Drawer`, `ScrollArea`, `AttachmentGroup` and `Snippet`
-  props above, the three `data-slot`s of section 1, the three `SortableList` parts and the four
-  `NumberStepper` parts: 21 additions in all.
+  props above, the three `data-slot`s of section 1, the three `SortableList` parts, the four
+  `NumberStepper` parts and `ComboboxVirtualList`: 22 additions in all.
   `node scripts/props-compat.ts --against v0.6.0` reproduces it, and also compares every prop a
   part inherits (260 components), with the same result.
 - **Package.** The packed consumer compiles `./styles.css` with Tailwind 4, finds no `@/` import in
   `dist/`, keeps `sideEffects` at `["**/*.css"]`, resolves UI SDK at its pin as ESM, and builds and
   renders a Vite + React Router Data Mode app that keeps a `FilterParamsBar` in `useSearchParams`.
   The Button-only bundle is 52,589 B minified (17,638 B gzip) with esbuild 0.28.2, against 53,831 B
-  (17,609 B) in 0.6.
+  (17,609 B) in 0.6. A Combobox bundle carries no UI SDK; adding `ComboboxVirtualList` to it adds
+  11,904 B minified (4,865 B gzip), the virtualizer and the part.

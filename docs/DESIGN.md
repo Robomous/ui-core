@@ -4,8 +4,8 @@
 
 `@robomous/ui-core` is fifty-six React components this repository owns outright, over behaviour from
 Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster` and
-UI SDK under `SortableList` — and the one stylesheet they resolve through. The package is **built on
-top of shadcn/ui**: a component starts as an item of the shadcn registry, installed through
+UI SDK under `SortableList` and `ComboboxVirtualList` — and the one stylesheet they resolve through.
+The package is **built on top of shadcn/ui**: a component starts as an item of the shadcn registry, installed through
 `components.json`, and from that moment it is ordinary source here — edited with a reason, a test
 and a review like any other file, never regenerated and never compared back to upstream. It is not
 an extension of shadcn. shadcn supplies the starting point and the utility and variant layer the
@@ -517,7 +517,7 @@ Each rule above is held by the cheapest check that can see it. The scripts that 
 | Each composite checked against its WAI-ARIA APG pattern (roles, names, states, references, keys) with UI SDK's `checkPattern`; every known deviation listed with its reason or issue | `tests/components/patterns.test.tsx` |
 | Nothing removed or narrowed since 0.6: every export (`public-api-0.6.json`), and every part's props, variants, defaults and `data-slot`s (`props-0.6.json`), unless the migration guide names it | `tests/docs/public-api.test.ts`, `tests/docs/props-compat.test.ts` |
 | The docs pipeline: every component has a page and an API, the manifest and `docs/generated/` are current, every Markdown link and heading anchor resolves, the component count in prose is right | `tests/docs/*.test.ts`, `pnpm docs:check` |
-| The packed tarball installs, its stylesheet compiles under a real Tailwind with the components' utilities, shadcn's layer and no physical palette, its entry imports and renders, `dist/` carries no `@/` import, `shadcn` is not a runtime dependency, UI SDK is an exact-pinned dependency that only `SortableList` pulls in, a Button-only bundle stays small, `./icons` re-exports lucide, the agent docs ship, the 0.6 exports are all there, and a Vite + React Router app builds and renders from it | `tests/package/consumer.test.ts` (`pnpm test:package`) |
+| The packed tarball installs, its stylesheet compiles under a real Tailwind with the components' utilities, shadcn's layer and no physical palette, its entry imports and renders, `dist/` carries no `@/` import, `shadcn` is not a runtime dependency, UI SDK is an exact-pinned dependency that only `SortableList` and `ComboboxVirtualList` pull in, a Button-only bundle stays small, `./icons` re-exports lucide, the agent docs ship, the 0.6 exports are all there, and a Vite + React Router app builds and renders from it | `tests/package/consumer.test.ts` (`pnpm test:package`) |
 | In a real browser: focus moves in, is trapped, returns to the trigger; menus, Select, Combobox, Popover, Tooltip and HoverCard open by keyboard and pointer and stay inside the viewport; scroll regions are reachable by keyboard; compact controls are 24px targets; Table and ScrollArea scroll inside themselves at a phone width; the Sidebar becomes a Sheet below 768px; reduced motion collapses animations | `tests/browser/*.spec.ts` (`pnpm test:browser`) |
 | axe-core WCAG 2.2 A/AA over every demo in light and dark, and each overlay open; exceptions only per rule and element, each with its issue or its evidence of a false positive | `tests/browser/a11y.spec.ts` (`pnpm test:browser`) |
 | The look of representative states (variants, sizes, disabled, invalid, checked, open overlays, phone layouts) in light and dark, against reviewed baselines taken in one pinned container | `tests/visual/components.spec.ts` (`pnpm test:visual`) |

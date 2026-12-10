@@ -118,6 +118,7 @@ export {
   ComboboxSeparator,
   ComboboxTrigger,
   ComboboxValue,
+  ComboboxVirtualList,
   useComboboxAnchor,
 } from "./components/combobox.js";
 export {
