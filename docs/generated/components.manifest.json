@@ -2084,7 +2084,7 @@
           },
           {
             "name": "ComboboxList",
-            "description": "",
+            "description": "Named after the field that opens it, so a screen reader announces \"Fruit, list\" and not just \"list\". Pass `aria-label` or `aria-labelledby` to name it otherwise.",
             "extends": [
               "ComboboxPrimitive.List.Props"
             ],

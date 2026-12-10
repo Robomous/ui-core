@@ -85,8 +85,6 @@ interface Case {
   known?: { problem: RegExp; because: string }[];
 }
 
-const ADR = "ADR 0001, Combobox and Command evaluation";
-
 /** The listbox pattern wants focus on the options; a combobox keeps it in the field. */
 const FOCUS_STAYS_IN_FIELD = {
   problem: /Home should move focus to the first option/,
@@ -207,16 +205,7 @@ const CASES: Case[] = [
     ),
     open: openCombobox,
     root: () => screen.getByRole("listbox"),
-    known: [
-      {
-        problem: /has no accessible name/,
-        because:
-          "a gap: Base UI does not name the popup list, not even from a Combobox.Label; the " +
-          "call site has to pass aria-label to ComboboxList, and no demo does. UI SDK names it " +
-          `from the field. Proposed follow-up in ${ADR}`,
-      },
-      FOCUS_STAYS_IN_FIELD,
-    ],
+    known: [FOCUS_STAYS_IN_FIELD],
   },
   {
     name: "Combobox, open popup list named by the call site",

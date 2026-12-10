@@ -246,12 +246,100 @@ describe("Combobox", () => {
     expect(live[0]?.textContent).toBe("");
   });
 
-  it("leaves the popup list without an accessible name unless the call site gives one", async () => {
+  it("names the popup list after the field: aria-label", async () => {
     const user = userEvent.setup();
     render(fruit());
     await user.click(screen.getByRole("combobox", { name: "Fruit" }));
-    const list = await screen.findByRole("listbox");
-    expect(list.hasAttribute("aria-label") || list.hasAttribute("aria-labelledby")).toBe(false);
+    expect(await screen.findByRole("listbox", { name: "Fruit" })).toBeTruthy();
+  });
+
+  it("names the popup list after the field: a label element", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <label htmlFor="fruit-field">Favourite fruit</label>
+        <Combobox items={FRUIT}>
+          <ComboboxInput id="fruit-field" />
+          <ComboboxContent>
+            <ComboboxList>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </>,
+    );
+    await user.click(screen.getByRole("combobox", { name: "Favourite fruit" }));
+    expect(await screen.findByRole("listbox", { name: "Favourite fruit" })).toBeTruthy();
+  });
+
+  it("names the popup list after the field: aria-labelledby", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <span id="fruit-heading">Pick a fruit</span>
+        <Combobox items={FRUIT}>
+          <ComboboxInput aria-labelledby="fruit-heading" />
+          <ComboboxContent>
+            <ComboboxList>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </>,
+    );
+    await user.click(screen.getByRole("combobox", { name: "Pick a fruit" }));
+    expect(await screen.findByRole("listbox", { name: "Pick a fruit" })).toBeTruthy();
+  });
+
+  it("names the list of a multiple Combobox with chips after its input", async () => {
+    const user = userEvent.setup();
+    render(
+      <Combobox items={FRUIT} multiple>
+        <ComboboxChips>
+          <ComboboxValue />
+          <ComboboxChipsInput aria-label="Fruits" />
+        </ComboboxChips>
+        <ComboboxContent>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    await user.click(screen.getByRole("combobox", { name: "Fruits" }));
+    expect(await screen.findByRole("listbox", { name: "Fruits" })).toBeTruthy();
+  });
+
+  it("keeps a name the call site gives the list over the field's", async () => {
+    const user = userEvent.setup();
+    render(
+      <Combobox items={FRUIT}>
+        <ComboboxInput aria-label="Fruit" />
+        <ComboboxContent>
+          <ComboboxList aria-label="Suggestions">
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    await user.click(screen.getByRole("combobox", { name: "Fruit" }));
+    expect(await screen.findByRole("listbox", { name: "Suggestions" })).toBeTruthy();
   });
 });
 
