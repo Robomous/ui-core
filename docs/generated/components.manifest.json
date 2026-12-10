@@ -5193,7 +5193,7 @@
           },
           {
             "name": "InputGroupButton",
-            "description": "",
+            "description": "A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs` and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit in a 28px-tall group. An icon-only button needs an `aria-label`.",
             "extends": [
               "Omit<React.ComponentProps<typeof Button>, \"size\">"
             ],
@@ -5259,7 +5259,9 @@
               }
             ],
             "variants": [],
-            "dataSlots": [],
+            "dataSlots": [
+              "input-group-text"
+            ],
             "state": [],
             "asChild": false
           },

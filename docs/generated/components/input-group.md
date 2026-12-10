@@ -32,8 +32,8 @@ For a plain text field, use Input. For a search field, use SearchInput.
 | --- | --- | --- |
 | `InputGroup` | `input-group` | — |
 | `InputGroupAddon` | `input-group-addon` | — |
-| `InputGroupButton` | — | — |
-| `InputGroupText` | — | — |
+| `InputGroupButton` | — | A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs` and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit in a 28px-tall group. An icon-only button needs an `aria-label`. |
+| `InputGroupText` | `input-group-text` | — |
 | `InputGroupInput` | `input-group-control` | — |
 | `InputGroupTextarea` | `input-group-control` | — |
 
@@ -177,7 +177,9 @@ export function FrameSearch() {
 >
 > Use `InputGroupInput` and `InputGroupTextarea`, not a bare `Input`: they drop their own border
 > and ring, so the group draws one border, and one focus ring when the control inside has focus.
-> Clicking an addon that isn't a button focuses the `InputGroupInput` next to it.
+> Clicking an addon that isn't a button, a link or a field focuses the `InputGroupInput` or
+> `InputGroupTextarea` next to it, after running the addon's own `onClick`. Call
+> `event.preventDefault()` there to keep focus where it is.
 
 ### Composition
 
@@ -407,7 +409,9 @@ export default function Reveal() {
 
 `InputGroupButton` defaults to `xs`, the size that fits inside the group's own height without
 enlarging it. `sm`, `icon-xs` and `icon-sm` cover the rest; the icon sizes are square and need an
-`aria-label`. Each row is labelled with its `size` value.
+`aria-label`. They are this component's own scale, one step larger than `Button`'s sizes of the
+same name (`icon-xs` is 24px here and 20px on a `Button`; `icon-sm` is 28px and 24px). Each row is
+labelled with its `size` value.
 
 Demo `examples/catalog/src/demos/input-group/button-sizes.tsx`:
 
