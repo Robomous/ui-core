@@ -39,7 +39,7 @@ For a menu opened from a button, use DropdownMenu. For a form or long content, u
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `ContextMenu` | `context-menu` | — |
+| `ContextMenu` | — | The root: holds the open state of a context menu. Renders no element; `context-menu` is not in the page. |
 | `ContextMenuTrigger` | `context-menu-trigger` | — |
 | `ContextMenuContent` | `context-menu-content` | — |
 | `ContextMenuItem` | `context-menu-item` | — |
@@ -49,8 +49,8 @@ For a menu opened from a button, use DropdownMenu. For a form or long content, u
 | `ContextMenuSeparator` | `context-menu-separator` | — |
 | `ContextMenuShortcut` | `context-menu-shortcut` | — |
 | `ContextMenuGroup` | `context-menu-group` | — |
-| `ContextMenuPortal` | `context-menu-portal` | — |
-| `ContextMenuSub` | `context-menu-sub` | — |
+| `ContextMenuPortal` | — | Moves the menu's content to the end of the body. Renders no element; `context-menu-portal` is not in the page. |
+| `ContextMenuSub` | — | The root of a submenu: holds its open state. Renders no element; `context-menu-sub` is not in the page. |
 | `ContextMenuSubContent` | `context-menu-sub-content` | — |
 | `ContextMenuSubTrigger` | `context-menu-sub-trigger` | — |
 | `ContextMenuRadioGroup` | `context-menu-radio-group` | — |

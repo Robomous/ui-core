@@ -23,6 +23,10 @@ function useRegisterId(id: string, register: ((id: string | undefined) => void) 
   }, [id, register]);
 }
 
+/**
+ * The root: holds the open state of a popover.
+ * @virtual
+ */
 function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }

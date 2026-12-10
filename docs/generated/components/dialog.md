@@ -34,14 +34,14 @@ For a small task done in place, such as renaming one field, use Popover. For lon
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Dialog` | `dialog` | — |
+| `Dialog` | — | The root: holds the open state of a dialog. Renders no element; `dialog` is not in the page. |
 | `DialogClose` | `dialog-close` | — |
 | `DialogContent` | `dialog-content`, `dialog-close` | — |
 | `DialogDescription` | `dialog-description` | — |
 | `DialogFooter` | `dialog-footer` | — |
 | `DialogHeader` | `dialog-header` | — |
 | `DialogOverlay` | `dialog-overlay` | — |
-| `DialogPortal` | `dialog-portal` | — |
+| `DialogPortal` | — | Moves the dialog's overlay and content to the end of the body. Renders no element; `dialog-portal` is not in the page. |
 | `DialogTitle` | `dialog-title` | — |
 | `DialogTrigger` | `dialog-trigger` | — |
 

@@ -136,7 +136,8 @@ The API tables are generated into `examples/catalog/src/generated/api/` (gitigno
 `pnpm docs:check` run it, and `tests/docs/api-extractor.test.ts` holds its shape and fails once a
 component has no page.
 Beside the tables, each JSON also records what agents read: each part's JSDoc, its `cva` variants
-as lists, the `data-slot` values it renders, its controlled/uncontrolled props and whether it takes
+as lists, the `data-slot` values it renders (and, apart, the ones it writes but never renders: a part
+tagged `@virtual`), its controlled/uncontrolled props and whether it takes
 `asChild`, plus the file's behaviour libraries (`foundation`), the Robomous components it composes
 and its exported types. All of it comes from the source, so write a part's purpose as JSDoc on the
 part. The output is deterministic: the same source gives the same bytes.

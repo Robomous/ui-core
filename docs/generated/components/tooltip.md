@@ -23,9 +23,9 @@ For links, buttons or other interactive content, use Popover. For a richer previ
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Tooltip` | `tooltip` | — |
+| `Tooltip` | — | The root: holds the open state of a tooltip. Renders no element; `tooltip` is not in the page. |
 | `TooltipContent` | `tooltip-content` | — |
-| `TooltipProvider` | `tooltip-provider` | — |
+| `TooltipProvider` | — | Shares the open delay between the tooltips below it. Renders no element; `tooltip-provider` is not in the page. |
 | `TooltipTrigger` | `tooltip-trigger` | — |
 
 ## API

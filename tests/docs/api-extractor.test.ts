@@ -128,6 +128,16 @@ describe("extract-api: metadata for agents", () => {
     expect(part("button", "Button").variants.map((v) => v.name)).toEqual(["variant", "size"]);
   });
 
+  it("lists a @virtual part's slot apart from the slots that reach the page (Select, Dialog)", () => {
+    // A Radix root renders no element: its slot is written in the source and never in the DOM.
+    expect(part("select", "Select").dataSlots).toEqual([]);
+    expect(part("select", "Select").virtualSlots).toEqual(["select"]);
+    expect(part("select", "SelectContent").dataSlots).toEqual(["select-content"]);
+    expect(part("select", "SelectContent").virtualSlots).toEqual([]);
+    expect(part("dialog", "DialogPortal").virtualSlots).toEqual(["dialog-portal"]);
+    expect(part("button", "Button").virtualSlots).toEqual([]);
+  });
+
   it("records the data-slot a part renders (Button, Checkbox)", () => {
     expect(part("button", "Button").dataSlots).toEqual(["button"]);
     expect(part("checkbox", "Checkbox").dataSlots).toEqual([

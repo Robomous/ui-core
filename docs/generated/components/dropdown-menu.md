@@ -39,8 +39,8 @@ For choosing a value in a form, use Select. For a form or long content, use Popo
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `DropdownMenu` | `dropdown-menu` | — |
-| `DropdownMenuPortal` | `dropdown-menu-portal` | — |
+| `DropdownMenu` | — | The root: holds the open state of a dropdown menu. Renders no element; `dropdown-menu` is not in the page. |
+| `DropdownMenuPortal` | — | Moves the menu's content to the end of the body. Renders no element; `dropdown-menu-portal` is not in the page. |
 | `DropdownMenuTrigger` | `dropdown-menu-trigger` | — |
 | `DropdownMenuContent` | `dropdown-menu-content` | — |
 | `DropdownMenuGroup` | `dropdown-menu-group` | — |
@@ -51,7 +51,7 @@ For choosing a value in a form, use Select. For a form or long content, use Popo
 | `DropdownMenuRadioItem` | `dropdown-menu-radio-item`, `dropdown-menu-radio-item-indicator` | — |
 | `DropdownMenuSeparator` | `dropdown-menu-separator` | — |
 | `DropdownMenuShortcut` | `dropdown-menu-shortcut` | — |
-| `DropdownMenuSub` | `dropdown-menu-sub` | — |
+| `DropdownMenuSub` | — | The root of a submenu: holds its open state. Renders no element; `dropdown-menu-sub` is not in the page. |
 | `DropdownMenuSubTrigger` | `dropdown-menu-sub-trigger` | — |
 | `DropdownMenuSubContent` | `dropdown-menu-sub-content` | — |
 

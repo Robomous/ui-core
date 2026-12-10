@@ -23,7 +23,7 @@ For a short label that also opens on focus, use Tooltip. For content with contro
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `HoverCard` | `hover-card` | — |
+| `HoverCard` | — | The root: holds the open state of a hover card. Renders no element; `hover-card` is not in the page. |
 | `HoverCardTrigger` | `hover-card-trigger` | — |
 | `HoverCardContent` | `hover-card-portal`, `hover-card-content` | — |
 

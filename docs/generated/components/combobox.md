@@ -46,14 +46,14 @@ For five options or fewer, use Select. For running commands, use Command.
 | `ComboboxItem` | `combobox-item` | — |
 | `ComboboxGroup` | `combobox-group` | — |
 | `ComboboxLabel` | `combobox-label` | — |
-| `ComboboxCollection` | `combobox-collection` | — |
+| `ComboboxCollection` | — | The items of one group, read by a render function. Renders no element; `combobox-collection` is not in the page. |
 | `ComboboxEmpty` | `combobox-empty` | — |
 | `ComboboxSeparator` | `combobox-separator` | — |
 | `ComboboxChips` | `combobox-chips` | — |
 | `ComboboxChip` | `combobox-chip`, `combobox-chip-remove` | — |
 | `ComboboxChipsInput` | `combobox-chip-input` | — |
 | `ComboboxTrigger` | `combobox-trigger` | — |
-| `ComboboxValue` | `combobox-value` | — |
+| `ComboboxValue` | — | The value the combobox holds, read by a render function. Renders no element; `combobox-value` is not in the page. |
 
 Also exported: `Combobox`, `useComboboxAnchor`.
 

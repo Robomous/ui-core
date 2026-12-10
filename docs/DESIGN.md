@@ -377,6 +377,12 @@ over an unqualified utility, which Tailwind emits earlier in the layer, and it s
 now win on a property they share with it — which is the order a control wants: the pointer and the
 focus ring are about the here and now, and the state is the background they play against.
 
+ESLint holds this too: a state written in brackets for a name the layer declares
+(`data-[state=open]`, `group-data-[disabled=true]`, `data-[orientation=vertical]`) fails
+`pnpm lint` (`tests/lint/state-variants.test.ts`). The variant is also the more forgiving spelling:
+`group-data-disabled/field:` dims a label under a bare `data-disabled=""` and under
+`data-disabled="true"`, where the bracketed form needed the exact value.
+
 `shadcn.css` is never edited. Anything of ours — `cn-rtl-flip`, which the registry's components
 name and shadcn defines nowhere — is declared in `styles.css` after the import.
 `tests/theme/shadcn.test.ts` holds the copy identical to the installed package.
@@ -476,7 +482,11 @@ Then the component is adapted, whichever road it came by:
 3. **Put the geometry in the component**, on the radius scale and Tailwind's spacing scale.
 4. **Draw from `lucide-react`**, sized by the component that contains the icon. A component
    imports lucide directly; `@robomous/ui-core/icons` is the consumer's door to the same set.
-5. **Give it `data-slot`**, and a `className` that merges last through `cn`.
+5. **Give it `data-slot`**, unique to the part, and a `className` that merges last through `cn`. A
+   part whose primitive renders no element (a Radix or Base UI root, portal or provider: Dialog,
+   Select, DropdownMenuSub) still names its slot and is tagged `@virtual` in its JSDoc; the docs
+   then list the slot as one that never reaches the page, and `tests/components/virtual-slots.test.tsx`
+   renders it to prove that. Never select on it.
 6. **Hold it to the rules above**: a button renders `type="button"` unless asked (*Action
    hierarchy*), a menu surface carries no exit animation (*Motion*), status is never a stroke on a
    container (*Status vocabulary*).
@@ -511,6 +521,7 @@ Each rule above is held by the cheapest check that can see it. The scripts that 
 | What | Where |
 | --- | --- |
 | No literal colour in a class (an arbitrary value that hides one later in the string is a known gap, [#114](https://github.com/Robomous/ui-core/issues/114)); types | `eslint.config.js`, `tsc`: `pnpm lint` |
+| No state written in brackets where shadcn's layer has a variant | `eslint.config.js`, `tests/lint/state-variants.test.ts`: `pnpm lint` |
 | Both themes declare every role and nothing else, and `.dark` repoints rather than repeats; the palette keeps its eighteen scales and closes the rest; the grey roles resolve through `neutral`; every ink role reaches 4.5:1 on its surfaces; the fonts and every radius step are declared; no `:focus-visible` rule | `tests/theme/tokens.test.ts` |
 | The vendored shadcn layer is identical to the installed package, committed, imported, and a dev dependency only | `tests/theme/shadcn.test.ts` |
 | What a screen would lose, per component, in jsdom: roles, names, focus, `aria-*`, the outcome of a key or a click, controlled and uncontrolled state, menu and popover dismissal, Dialog/Sheet/Drawer focus, Field's explicit contract, the Sidebar and its mobile Sheet | `tests/components/*.test.tsx` (`pnpm test`) |

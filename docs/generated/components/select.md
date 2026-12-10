@@ -34,7 +34,7 @@ For two or three options to compare, use RadioGroup. For a long list the reader 
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Select` | `select` | — |
+| `Select` | — | The root: holds the value and the open state of a select. Renders no element; `select` is not in the page. |
 | `SelectContent` | `select-content` | — |
 | `SelectGroup` | `select-group` | — |
 | `SelectItem` | `select-item` | — |
