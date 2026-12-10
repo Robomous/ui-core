@@ -384,6 +384,67 @@ describe("the published files", () => {
     );
     expect(aliased, "tsc-alias left an @/ import a consumer cannot resolve").toEqual([]);
   });
+
+  it('keep "use client" in dist on every module that calls a hook or creates a context', () => {
+    const dist = path.join(installed, "dist");
+    // Both facts are read from the shipped JavaScript, not from src: a build step
+    // that drops a directive fails here, and so does a source module that gains a
+    // hook without one. Comments and strings cannot match, because this reads the AST.
+    const missing: string[] = [];
+    const checked: string[] = [];
+    for (const file of filesUnder(dist).filter((name) => name.endsWith(".js"))) {
+      const sourceFile = ts.createSourceFile(
+        file,
+        readFileSync(path.join(dist, file), "utf8"),
+        ts.ScriptTarget.Latest,
+        true,
+      );
+      const first = sourceFile.statements[0];
+      const hasDirective =
+        first !== undefined &&
+        ts.isExpressionStatement(first) &&
+        ts.isStringLiteral(first.expression) &&
+        first.expression.text === "use client";
+
+      let needsDirective = false;
+      const visit = (node: ts.Node) => {
+        if (ts.isCallExpression(node)) {
+          const callee = node.expression;
+          const name = ts.isPropertyAccessExpression(callee)
+            ? callee.name.text
+            : ts.isIdentifier(callee)
+              ? callee.text
+              : "";
+          if (/^use[A-Z]/.test(name) || name === "createContext") needsDirective = true;
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(sourceFile);
+
+      if (needsDirective) {
+        checked.push(file);
+        if (!hasDirective) missing.push(file);
+      }
+    }
+    // Guard the guard: the scan has to see the modules it is about.
+    expect(checked, "the scan found no hook-calling module in dist").toEqual(
+      expect.arrayContaining([
+        "components/item.js",
+        "components/show-more.js",
+        "components/dialog.js",
+        "hooks/use-mobile.js",
+        "lib/clipboard.js",
+      ]),
+    );
+    expect(
+      missing,
+      'these dist modules call a hook or createContext without a "use client" directive, so a server component that imports them fails',
+    ).toEqual([]);
+
+    // The one deliberate exception: the pure URL helpers run in a loader or an action.
+    const urlHelpers = readFileSync(path.join(dist, "lib", "filter-params-url.js"), "utf8");
+    expect(urlHelpers).not.toMatch(/^\s*["']use client["']/m);
+  });
 });
 
 describe("a real Tailwind compile of the consumer's stylesheet", () => {
