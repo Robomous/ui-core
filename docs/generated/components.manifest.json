@@ -932,7 +932,7 @@
         "parts": [
           {
             "name": "Breadcrumb",
-            "description": "",
+            "description": "The landmark is named \"Breadcrumb\". A page with two trails, or a trail beside another navigation with the same default, names each one with its own `aria-label`: `aria-label=\"Dataset path\"`.",
             "extends": [
               "React.ComponentProps<\"nav\">"
             ],
@@ -5483,7 +5483,8 @@
               }
             ],
             "dataSlots": [
-              "item"
+              "item",
+              "item-list-item"
             ],
             "state": [],
             "asChild": true
@@ -6166,7 +6167,7 @@
         "parts": [
           {
             "name": "Pagination",
-            "description": "",
+            "description": "The landmark is named \"Pagination\". A page with two pagers names each one with its own `aria-label`: `aria-label=\"Results pages\"`.",
             "extends": [
               "React.ComponentProps<\"nav\">"
             ],
@@ -6259,6 +6260,13 @@
               "PaginationLinkProps"
             ],
             "props": [
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "The step is unavailable, as Previous on the first page: it is dimmed, takes no pointer or keyboard activation, leaves the tab order and is announced with `aria-disabled`. An anchor has no `disabled` attribute, so this is how a link is muted without losing its `href`."
+              },
               {
                 "name": "size",
                 "type": "\"default\" | \"sm\" | \"xs\" | \"icon\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\"",
