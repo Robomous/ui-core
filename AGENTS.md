@@ -106,7 +106,8 @@ Skills live in `.agents/skills/` (Codex); `.claude/skills/` links to them for Cl
 ([CONTRIBUTING, *Agent skills*](docs/CONTRIBUTING.md#agent-skills)). Use
 `robomous-component-development` to add or change a component, and run `robomous-component-review`
 on your own change before the PR is ready and for any audit. `ui-sdk` is UI SDK's official skill,
-linked to the copy in the installed `@ui-sdk/core`; `pnpm skills:sync` re-links it.
+linked to the copy in the installed `@ui-sdk/core`. The links are not tracked: run
+`pnpm skills:sync` after `pnpm install` to create them, and again after upgrading `@ui-sdk/core`.
 
 When you follow the `ui-sdk` skill here, these rules of this repository win over it:
 
