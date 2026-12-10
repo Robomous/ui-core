@@ -94,10 +94,27 @@ or a menu item lights up with, never what a button fills with. `overlay` is the 
 Dialog or a Sheet: a purpose, not a pigment.
 
 **Never a colour inside a class string.** Outside the roles and the kept scales, the one road left
-for a literal is an arbitrary value — `bg-[#eb5a47]`, `ring-[var(--x)]`. ESLint refuses it
-(`no-restricted-syntax` in [`eslint.config.js`](../eslint.config.js)); a consumer copies the two
-selectors. The Button's hover step, a `color-mix` of two roles, names no colour of its own and
-stays legal.
+for a literal is an arbitrary value — `bg-[#eb5a47]`, `ring-[var(--x)]`, or a colour later in the
+value, `shadow-[inset_2px_0_0_#eb5a47]`. ESLint refuses it (`no-restricted-syntax` in
+[`eslint.config.js`](../eslint.config.js), held by `tests/lint/colour-literal.test.ts`); a consumer
+copies the two selectors. What it refuses, anywhere inside the brackets: a hex, a colour function
+(`rgb`, `hsl`, `hwb`, `lab`, `lch`, `oklab`, `oklch`, `color`) and a palette step
+(`var(--color-red-500)`); and, right after the bracket, any `var(--…)` too, because a value that is
+only a colour is a utility waiting to be written (`bg-primary`). What stays legal, later in a
+value:
+
+- **A role variable**, `var(--color-info)` or `var(--info)`. A shadow, a gradient or a `color-mix`
+  has no utility that spells it, and the variable still points at the role, so the colour has one
+  home and follows both themes. CodeBlock's gutter bar is `shadow-[inset_2px_0_0_var(--color-info)]`.
+  A whole-value `bg-[var(--color-info)]` is still refused: write `bg-info`.
+- **Black or white at an alpha**, `oklch(0_0_0/0.06)`, `oklch(1_0_0/0.1)`: the ink of a shadow and
+  of the hairline a dark surface takes. It is no role's business, and Tailwind's own shadows are
+  the same ink. Any other colour function stays refused, and so does this one right after the
+  bracket.
+
+The Button's hover step, a `color-mix` of two roles, names no colour of its own and stays legal.
+The rule reads class strings in `.ts` and `.tsx`; an arbitrary property (`[color:#fff]`) is not a
+class with a bracketed value and is not covered.
 
 There is no TypeScript copy of these values. A caller that needs one as a string reads it from the
 document with `getComputedStyle(element).getPropertyValue("--foreground")`, or writes
@@ -510,7 +527,7 @@ Each rule above is held by the cheapest check that can see it. The scripts that 
 
 | What | Where |
 | --- | --- |
-| No literal colour in a class (an arbitrary value that hides one later in the string is a known gap, [#114](https://github.com/Robomous/ui-core/issues/114)); types | `eslint.config.js`, `tsc`: `pnpm lint` |
+| No literal colour in a class, anywhere inside an arbitrary value; types | `eslint.config.js`, `tests/lint/colour-literal.test.ts`, `tsc`: `pnpm lint` |
 | Both themes declare every role and nothing else, and `.dark` repoints rather than repeats; the palette keeps its eighteen scales and closes the rest; the grey roles resolve through `neutral`; every ink role reaches 4.5:1 on its surfaces; the fonts and every radius step are declared; no `:focus-visible` rule | `tests/theme/tokens.test.ts` |
 | The vendored shadcn layer is identical to the installed package, committed, imported, and a dev dependency only | `tests/theme/shadcn.test.ts` |
 | What a screen would lose, per component, in jsdom: roles, names, focus, `aria-*`, the outcome of a key or a click, controlled and uncontrolled state, menu and popover dismissal, Dialog/Sheet/Drawer focus, Field's explicit contract, the Sidebar and its mobile Sheet | `tests/components/*.test.tsx` (`pnpm test`) |
