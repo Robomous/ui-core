@@ -170,6 +170,9 @@ close, focus returns to whatever opened it: the trigger, or the control that set
 is no `DialogTrigger`, or the button that opened the menu when a menu item set it. A caller's `onCloseAutoFocus` that calls `preventDefault()` keeps that
 choice.
 
+The content is capped at the height of the viewport and scrolls as a whole when it is taller, so on
+a short screen the title, the last control and the footer can still be reached (WCAG 1.4.10).
+
 <Keyboard
   keys={[
     ["Enter / Space", "Opens the dialog from its trigger."],
