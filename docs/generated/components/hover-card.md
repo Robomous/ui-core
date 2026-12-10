@@ -41,7 +41,7 @@ Accepts everything `React.ComponentProps<typeof HoverCardPrimitive.Trigger>` doe
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### HoverCardContent
 
@@ -49,9 +49,9 @@ Accepts everything `React.ComponentProps<typeof HoverCardPrimitive.Content>` doe
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `align` | `"center" \| "start" \| "end"` | `"center"` | — |
-| `sideOffset` | `number` | `4` | — |
-| `className` | `string` | — | — |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | How the surface lines up with its trigger along the edge it opens from. |
+| `sideOffset` | `number` | `4` | The gap, in px, between the trigger and the surface. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

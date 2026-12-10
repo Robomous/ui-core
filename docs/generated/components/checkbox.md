@@ -33,7 +33,7 @@ Accepts everything `React.ComponentProps<typeof CheckboxPrimitive.Root>` does, p
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

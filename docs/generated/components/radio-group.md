@@ -34,7 +34,7 @@ Accepts everything `React.ComponentProps<typeof RadioGroupPrimitive.Root>` does,
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### RadioGroupItem
 
@@ -42,7 +42,7 @@ Accepts everything `React.ComponentProps<typeof RadioGroupPrimitive.Item>` does,
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

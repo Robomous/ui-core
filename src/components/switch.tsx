@@ -14,6 +14,7 @@ function Switch({
   size = "default",
   ...props
 }: React.ComponentProps<typeof SwitchPrimitive.Root> & {
+  /** The switch's size: `sm` draws a smaller track and thumb. */
   size?: "sm" | "default";
 }) {
   // Off, the track has to read against the page on its own: the input hairline

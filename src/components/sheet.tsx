@@ -59,7 +59,9 @@ function SheetContent({
   fallbackFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
+  /** The edge the sheet slides in from. */
   side?: "top" | "right" | "bottom" | "left";
+  /** Shows the close button in the corner. */
   showCloseButton?: boolean;
   /**
    * Where focus goes on close when the element that opened the sheet has left

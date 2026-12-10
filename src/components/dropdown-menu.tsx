@@ -43,7 +43,12 @@ function DropdownMenuContent({
   align = "start",
   sideOffset = 4,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Content> & {
+  /** How the surface lines up with its trigger along the edge it opens from. */
+  align?: "start" | "center" | "end";
+  /** The gap, in px, between the trigger and the surface. */
+  sideOffset?: number;
+}) {
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
@@ -70,7 +75,14 @@ function DropdownMenuItem({
   variant = "default",
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
+  /**
+   * Adds the left padding of an entry that has an icon or a check, so entries without one line up
+   * with those that do.
+   */
   inset?: boolean;
+  /**
+   * `destructive` draws the item in the destructive colour, for an action that removes something.
+   */
   variant?: "default" | "destructive";
 }) {
   return (
@@ -94,6 +106,10 @@ function DropdownMenuCheckboxItem({
   inset,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & {
+  /**
+   * Adds the left padding of an entry that has an icon or a check, so entries without one line up
+   * with those that do.
+   */
   inset?: boolean;
 }) {
   return (
@@ -141,6 +157,10 @@ function DropdownMenuRadioItem({
   inset,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
+  /**
+   * Adds the left padding of an entry that has an icon or a check, so entries without one line up
+   * with those that do.
+   */
   inset?: boolean;
 }) {
   return (
@@ -171,6 +191,10 @@ function DropdownMenuLabel({
   inset,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Label> & {
+  /**
+   * Adds the left padding of an entry that has an icon or a check, so entries without one line up
+   * with those that do.
+   */
   inset?: boolean;
 }) {
   return (
@@ -223,6 +247,10 @@ function DropdownMenuSubTrigger({
   children,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & {
+  /**
+   * Adds the left padding of an entry that has an icon or a check, so entries without one line up
+   * with those that do.
+   */
   inset?: boolean;
 }) {
   return (

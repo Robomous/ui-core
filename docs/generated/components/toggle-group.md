@@ -34,11 +34,11 @@ Accepts everything `React.ComponentProps<typeof ToggleGroupPrimitive.Root>` does
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "outline"` | `"default"` | — |
-| `size` | `"default" \| "sm" \| "lg"` | `"default"` | — |
-| `spacing` | `number` | `1.5` | — |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | — |
-| `className` | `string` | — | — |
+| `variant` | `"default" \| "outline"` | `"default"` | `default` has no border; `outline` draws one. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | The toggle's height and padding: `default`, `sm` or `lg`. |
+| `spacing` | `number` | `1.5` | The gap between the items in steps of the spacing scale. `0` joins them into one bar with shared borders. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | The direction the items run, and the one the arrow keys follow. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ToggleGroupItem
 
@@ -46,9 +46,9 @@ Accepts everything `React.ComponentProps<typeof ToggleGroupPrimitive.Item>` does
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "outline"` | `"default"` | — |
-| `size` | `"default" \| "sm" \| "lg"` | `"default"` | — |
-| `className` | `string` | — | — |
+| `variant` | `"default" \| "outline"` | `"default"` | `default` has no border; `outline` draws one. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | The toggle's height and padding: `default`, `sm` or `lg`. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

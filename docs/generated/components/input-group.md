@@ -45,7 +45,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### InputGroupAddon
 
@@ -53,19 +53,19 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | — |
-| `className` | `string` | — | — |
+| `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Where the addon sits: before or after the control on its row (`inline-start`, `inline-end`), or on a row of its own above or below it (`block-start`, `block-end`). |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### InputGroupButton
 
-Accepts everything `Omit<React.ComponentProps<typeof Button>, "size">` does, plus:
+Accepts everything `Omit<React.ComponentProps<typeof Button>, "size" | "type">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` | `"xs"` | — |
-| `type` | `"button" \| "submit" \| "reset"` | `"button"` | — |
-| `variant` | `"link" \| "default" \| "destructive" \| "outline" \| "secondary" \| "ghost"` | `"ghost"` | — |
-| `className` | `string` | — | — |
+| `size` | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` | `"xs"` | The button's own scale, not `Button`'s. `xs` and `sm` are text sizes; `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s icon sizes so the target stays easy to hit in the group. |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | `button` unless asked, so a button inside a form does not submit it. |
+| `variant` | `"link" \| "default" \| "destructive" \| "outline" \| "secondary" \| "ghost"` | `"ghost"` | The button's emphasis. `default` is the one high-emphasis action; `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something, and `link` reads as text. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### InputGroupText
 
@@ -73,7 +73,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### InputGroupInput
 
@@ -81,7 +81,7 @@ Accepts everything `React.ComponentProps<"input">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### InputGroupTextarea
 
@@ -89,7 +89,7 @@ Accepts everything `React.ComponentProps<"textarea">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

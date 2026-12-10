@@ -58,14 +58,20 @@ function SearchInput({
   placeholder = "Search…",
   ...props
 }: Omit<React.ComponentProps<"input">, "type" | "value" | "defaultValue"> & {
+  /** The text in the field, to control it. Pair it with `onValueChange`. */
   value?: string;
+  /** The text a field that is not controlled starts with. */
   defaultValue?: string;
+  /** Runs with the new text on every change, including the clear button and Escape. */
   onValueChange?: (value: string) => void;
   /** Called after the clear button or Escape empties the field. */
   onClear?: () => void;
   /** Bind ⌘K / Ctrl+K to focus the field, and show the keys while it is empty. */
   shortcut?: boolean;
+  /** Swaps the magnifier for a spinner while results are on their way. */
   loading?: boolean;
+  /** The hint shown while the field is empty. */
+  placeholder?: string;
   /** Replaces the magnifier: a scope icon, a sparkle for an assistant search. */
   icon?: React.ReactNode;
 }) {

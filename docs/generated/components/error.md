@@ -35,10 +35,10 @@ Accepts everything `React.ComponentProps<"p">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `"sm" \| "default" \| "lg"` | `"default"` | — |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | The text size of the message, with its icon scaled to match: `sm`, `default` or `lg`. |
 | `label` | `React.ReactNode` | — | A visible lead-in: `Upload`. A colon and a space are added after it. |
 | `error` | `string \| globalThis.Error \| ErrorDetail` | — | A message string, a thrown `Error`, or a message with a follow-up link. Children win. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

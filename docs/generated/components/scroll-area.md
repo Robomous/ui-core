@@ -39,7 +39,7 @@ Accepts everything `React.ComponentProps<typeof ScrollAreaPrimitive.Root>` does,
 | `onViewportScroll` | `React.UIEventHandler<HTMLDivElement>` | — | Called when the viewport scrolls. `onScroll` on the root never fires, because scroll events do not bubble from the viewport. |
 | `"aria-label"` | `string` | — | Names the scrolling region for assistive technology, and turns it into a `region`. Pass it here rather than on a wrapper: the viewport is the element that takes focus. Name every region whose content can overflow; without a name the viewport is focusable but announces nothing about what it holds. |
 | `"aria-labelledby"` | `string` | — | The id of the element that names the scrolling region. Use it instead of `aria-label`. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ScrollBar
 
@@ -47,8 +47,8 @@ Accepts everything `React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaSc
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `"horizontal" \| "vertical"` | `"vertical"` | — |
-| `className` | `string` | — | — |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | The edge the bar sits on: `vertical` scrolls up and down, `horizontal` scrolls sideways. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

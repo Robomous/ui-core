@@ -39,7 +39,10 @@ function TooltipContent({
   sideOffset = 0,
   children,
   ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+}: React.ComponentProps<typeof TooltipPrimitive.Content> & {
+  /** The gap, in px, between the trigger and the surface. */
+  sideOffset?: number;
+}) {
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Content

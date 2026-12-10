@@ -21,7 +21,12 @@ function HoverCardContent({
   align = "center",
   sideOffset = 4,
   ...props
-}: React.ComponentProps<typeof HoverCardPrimitive.Content>) {
+}: React.ComponentProps<typeof HoverCardPrimitive.Content> & {
+  /** How the surface lines up with its trigger along the edge it opens from. */
+  align?: "start" | "center" | "end";
+  /** The gap, in px, between the trigger and the surface. */
+  sideOffset?: number;
+}) {
   return (
     <HoverCardPrimitive.Portal data-slot="hover-card-portal">
       <HoverCardPrimitive.Content

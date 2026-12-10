@@ -8,6 +8,7 @@ const errorMessageVariants = cva(
   "flex items-start gap-1.5 font-normal text-destructive [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-3 [&_a:hover]:text-foreground",
   {
     variants: {
+      /** The text size of the message, with its icon scaled to match: `sm`, `default` or `lg`. */
       size: {
         sm: "text-[0.6875rem]/4 [&>svg]:mt-0.5 [&>svg]:size-3",
         default: "text-xs/relaxed [&>svg]:mt-[0.2rem] [&>svg]:size-3.5",

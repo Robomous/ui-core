@@ -42,8 +42,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | — |
-| `className` | `string` | — | — |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Whether the buttons sit in a row (`horizontal`) or a column (`vertical`); the shared border and the corners follow. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ButtonGroupSeparator
 
@@ -52,7 +52,7 @@ Accepts everything `React.ComponentProps<typeof Separator>` does, plus:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `orientation` | `"horizontal" \| "vertical"` | `"vertical"` | Either `vertical` or `horizontal`. Defaults to `horizontal`. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ButtonGroupText
 
@@ -60,8 +60,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `asChild` | `boolean` | `false` | — |
-| `className` | `string` | — | — |
+| `asChild` | `boolean` | `false` | Renders the child element in place of the `<div>`, merging the part's props onto it, so it can be a link or any other element. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

@@ -47,7 +47,7 @@ Accepts everything `React.ComponentProps<"nav">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PaginationContent
 
@@ -55,7 +55,7 @@ Accepts everything `React.ComponentProps<"ul">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PaginationEllipsis
 
@@ -63,7 +63,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PaginationItem
 
@@ -71,7 +71,7 @@ Accepts everything `React.ComponentProps<"li">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PaginationLink
 
@@ -79,9 +79,10 @@ Accepts everything `PaginationLinkProps` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `isActive` | `boolean` | — | Marks the link for the current page: it is outlined and carries `aria-current="page"`. |
 | `disabled` | `boolean` | `false` | The step is unavailable, as Previous on the first page: it is dimmed, takes no pointer or keyboard activation, leaves the tab order and is announced with `aria-disabled`. An anchor has no `disabled` attribute, so this is how a link is muted without losing its `href`. |
-| `size` | `"default" \| "sm" \| "xs" \| "icon" \| "lg" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"icon"` | — |
-| `className` | `string` | — | — |
+| `size` | `"default" \| "sm" \| "xs" \| "icon" \| "lg" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"icon"` | The button's height and padding. `icon` and the `icon-*` steps are square, for a button that holds only an icon and needs an `aria-label`. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PaginationNext
 
@@ -89,8 +90,8 @@ Accepts everything `React.ComponentProps<typeof PaginationLink>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `text` | `string` | `"Next"` | — |
-| `className` | `string` | — | — |
+| `text` | `string` | `"Next"` | The visible label. The default is named "Go to previous page" or "Go to next page"; a custom one is its own name. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PaginationPrevious
 
@@ -98,8 +99,8 @@ Accepts everything `React.ComponentProps<typeof PaginationLink>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `text` | `string` | `"Previous"` | — |
-| `className` | `string` | — | — |
+| `text` | `string` | `"Previous"` | The visible label. The default is named "Go to previous page" or "Go to next page"; a custom one is its own name. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

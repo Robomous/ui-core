@@ -33,8 +33,8 @@ Accepts everything `React.ComponentProps<typeof ProgressPrimitive.Root>` does, p
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `max` | `number` | `100` | — |
-| `className` | `string` | — | — |
+| `max` | `number` | `100` | The value that counts as full. Anything that is not a number above 0 counts as 100. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

@@ -51,8 +51,16 @@ function DestructiveActionModal({
   fallbackFocus,
   className,
 }: {
+  /**
+   * Whether the modal is open, when you control it. Pair it with `onOpenChange`; the caller closes
+   * it after `onConfirm`.
+   */
   open?: boolean;
+  /** Whether the modal starts open, when you do not control it. */
   defaultOpen?: boolean;
+  /**
+   * Runs when the modal asks to open or close: from its trigger, Escape, a click outside or Cancel.
+   */
   onOpenChange?: (open: boolean) => void;
   /** The element that opens the modal, usually a destructive Button. */
   trigger?: React.ReactNode;
@@ -68,7 +76,12 @@ function DestructiveActionModal({
   verificationLabel?: string;
   /** Matches the title: `Delete Project`. Never `Confirm` or `OK`. */
   confirmLabel: React.ReactNode;
+  /** The cancel button's label. */
   cancelLabel?: React.ReactNode;
+  /**
+   * Runs when the reader confirms with the phrase typed right. It does not close the modal: do that
+   * when the action is done.
+   */
   onConfirm: () => void;
   /**
    * Blocks the action while it is in flight: both buttons and the input go

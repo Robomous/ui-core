@@ -81,6 +81,10 @@ An `Alert` does not manage its own visibility. For a notice the reader can put a
 yourself and put a ghost icon button in `AlertAction`. Reserve this for information; a warning that
 still applies should stay on the page.
 
+Dismissing unmounts the button that was pressed, and focus falls back to the page. Move it
+somewhere meaningful once the alert is gone, as the demo does: to the control that takes the
+alert's place, or to the next item the reader was working on.
+
 <Preview demo="alert/dismissible">
   <Dismissible client:load />
 </Preview>

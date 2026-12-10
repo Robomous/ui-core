@@ -67,7 +67,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Overlay>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerTrigger
 
@@ -75,7 +75,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Trigger>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerClose
 
@@ -83,7 +83,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Close>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerContent
 
@@ -91,7 +91,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Content>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerHeader
 
@@ -99,7 +99,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerFooter
 
@@ -107,7 +107,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerTitle
 
@@ -115,7 +115,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Title>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerDescription
 
@@ -123,7 +123,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Description>` do
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

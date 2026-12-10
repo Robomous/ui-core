@@ -293,8 +293,12 @@ elements keeps working and keeps its fainter ring. To match, write
   whose text you write, for an asynchronous list; it takes no space while empty).
 - **Props:** `Drawer` `autoFocus`; `aria-label` and `aria-labelledby` on `ScrollArea`,
   `AttachmentGroup` and `Snippet`; `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and
-  `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; and `fallbackFocus` on
-  `DialogContent`, `SheetContent` and `DestructiveActionModal`.
+  `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; `fallbackFocus` on
+  `DialogContent`, `SheetContent` and `DestructiveActionModal`; and the words a part draws, each
+  defaulting to the English it had: `TablePagination` `rowsPerPageLabel`, `pageLabel`, `ofLabel`,
+  `paginationLabel`, `firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`;
+  `Sidebar` `mobileTitle` and `mobileDescription`; and `label` on `SidebarTrigger` and
+  `SidebarRail`.
 - **`ScrollArea` `viewportRef` and `onViewportScroll`; `AccordionTrigger` `headingLevel`.**
   `ref` and `onScroll` on `ScrollArea` still go to the root, which does not scroll, and scroll
   events do not bubble from the viewport, so use `viewportRef` (a ref to the viewport, the

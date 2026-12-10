@@ -42,8 +42,8 @@ Accepts everything `React.ComponentProps<typeof TooltipPrimitive.Content>` does,
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `sideOffset` | `number` | `0` | — |
-| `className` | `string` | — | — |
+| `sideOffset` | `number` | `0` | The gap, in px, between the trigger and the surface. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TooltipProvider
 
@@ -59,7 +59,7 @@ Accepts everything `React.ComponentProps<typeof TooltipPrimitive.Trigger>` does,
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

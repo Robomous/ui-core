@@ -140,21 +140,30 @@ function CodeBlock({
   id: idProp,
   ...props
 }: Omit<React.ComponentProps<"figure">, "children"> & {
+  /** The source to show; with `variants`, each entry carries its own. */
   code?: string;
   /** Picks the comment syntax for the highlighter: `tsx`, `py`, `bash`, `json`… */
   language?: string;
+  /** The name shown in the header. Each entry of `variants` can carry its own. */
   filename?: string;
   /** One entry per language. An empty list renders the block with no switcher. */
   variants?: CodeBlockVariant[];
   /** `select` puts a picker in the header; `tabs` puts every variant in a row above the block. */
   switcher?: "select" | "tabs";
+  /** Draws a gutter of line numbers, which `referenceable` and the line props refer to. */
   showLineNumbers?: boolean;
   /** 1-based line numbers. Highlight only what is under discussion. */
   highlightLines?: number[];
+  /** 1-based line numbers drawn as added, for a diff. They stay in the copy. */
   addedLines?: number[];
+  /**
+   * 1-based line numbers drawn as removed, for a diff. They are left out of what is copied, so a
+   * pasted diff runs.
+   */
   removedLines?: number[];
   /** Every line number becomes a link to `#<id>-L<n>`; the targeted line highlights. */
   referenceable?: boolean;
+  /** Colours the code by token. Turn it off for plain text, or when `renderLine` does it. */
   highlight?: boolean;
   /** Renders a line yourself — for output from a real highlighter. */
   renderLine?: (line: string, index: number) => React.ReactNode;

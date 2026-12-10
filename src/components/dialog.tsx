@@ -63,6 +63,7 @@ function DialogContent({
   fallbackFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
+  /** Shows the close button in the corner. Turn it off when the dialog's own buttons close it. */
   showCloseButton?: boolean;
   /**
    * Where focus goes on close when the element that opened the dialog has left
@@ -131,6 +132,7 @@ function DialogFooter({
   children,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** Adds a Close button ahead of the footer's actions. */
   showCloseButton?: boolean;
 }) {
   return (

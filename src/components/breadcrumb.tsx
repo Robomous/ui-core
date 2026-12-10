@@ -41,6 +41,10 @@ function BreadcrumbLink({
   className,
   ...props
 }: React.ComponentProps<"a"> & {
+  /**
+   * Renders the child element in place of the `<a>`, merging the part's props onto it, so it can be
+   * a link or any other element.
+   */
   asChild?: boolean;
 }) {
   const Comp = asChild ? Slot.Root : "a";

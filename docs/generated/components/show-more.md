@@ -35,10 +35,10 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `open` | `boolean` | — | — |
-| `defaultOpen` | `boolean` | `false` | — |
-| `onOpenChange` | `(open: boolean) => void` | — | — |
-| `className` | `string` | — | — |
+| `open` | `boolean` | — | Whether the rest is shown, to control it. Pair it with `onOpenChange`. |
+| `defaultOpen` | `boolean` | `false` | Whether the rest starts shown, when not controlled. |
+| `onOpenChange` | `(open: boolean) => void` | — | Runs with the new state when the reader presses the control. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ShowMoreContent
 
@@ -47,7 +47,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `collapsedHeight` | `string` | `"8rem"` | Any CSS length. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ShowMoreTrigger
 
@@ -55,9 +55,9 @@ Accepts everything `Omit<React.ComponentProps<"button">, "children">` does, plus
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `moreLabel` | `React.ReactNode` | `"Show more"` | — |
-| `lessLabel` | `React.ReactNode` | `"Show less"` | — |
-| `className` | `string` | — | — |
+| `moreLabel` | `React.ReactNode` | `"Show more"` | The control's label while the rest is hidden. |
+| `lessLabel` | `React.ReactNode` | `"Show less"` | The control's label while the rest is shown. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

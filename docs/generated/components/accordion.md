@@ -36,7 +36,7 @@ Accepts everything `React.ComponentProps<typeof AccordionPrimitive.Root>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AccordionItem
 
@@ -44,7 +44,7 @@ Accepts everything `React.ComponentProps<typeof AccordionPrimitive.Item>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AccordionTrigger
 
@@ -53,7 +53,7 @@ Accepts everything `React.ComponentProps<typeof AccordionPrimitive.Trigger>` doe
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `3` | The level of the heading that wraps the button, 1 to 6. Pick the one that follows the heading above the accordion, so the page outline has no gap: under an `<h2>` section, use 3 (the default); under an `<h3>`, use 4. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AccordionContent
 
@@ -61,7 +61,7 @@ Accepts everything `React.ComponentProps<typeof AccordionPrimitive.Content>` doe
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 
