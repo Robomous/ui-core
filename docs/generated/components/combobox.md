@@ -65,10 +65,10 @@ Accepts everything `ComboboxPrimitive.Input.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `showTrigger` | `boolean` | `true` | — |
-| `showClear` | `boolean` | `false` | — |
+| `showTrigger` | `boolean` | `true` | Shows the chevron button that opens the list. |
+| `showClear` | `boolean` | `false` | Shows a clear button once there is a value; it replaces the chevron while it is there. |
 | `disabled` | `boolean` | `false` | Whether the component should ignore user interaction. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxContent
 
@@ -76,11 +76,11 @@ Accepts everything `ComboboxPrimitive.Popup.Props` & `Pick< ComboboxPrimitive.Po
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `side` | `import("@base-ui/react/internals/useAnchorPositioning").Side` | `"bottom"` | — |
-| `sideOffset` | `number \| import("@base-ui/react/internals/useAnchorPositioning").OffsetFunction` | `6` | — |
-| `align` | `import("@base-ui/react/internals/useAnchorPositioning").Align` | `"start"` | — |
-| `alignOffset` | `number \| import("@base-ui/react/internals/useAnchorPositioning").OffsetFunction` | `0` | — |
-| `className` | `string` | — | — |
+| `side` | `import("@base-ui/react/internals/useAnchorPositioning").Side` | `"bottom"` | Which side of the anchor element to align the popup against. May automatically change to avoid collisions. |
+| `sideOffset` | `number \| import("@base-ui/react/internals/useAnchorPositioning").OffsetFunction` | `6` | Distance between the anchor and the popup in pixels. Also accepts a function that returns the distance to read the dimensions of the anchor and positioner elements, along with its side and alignment. The function takes a `data` object parameter with the following properties: - `data.anchor`: the dimensions of the anchor element with properties `width` and `height`. - `data.positioner`: the dimensions of the positioner element with properties `width` and `height`. - `data.side`: which side of the anchor element the positioner is aligned against. - `data.align`: how the positioner is aligned relative to the specified side. |
+| `align` | `import("@base-ui/react/internals/useAnchorPositioning").Align` | `"start"` | How to align the popup relative to the specified side. |
+| `alignOffset` | `number \| import("@base-ui/react/internals/useAnchorPositioning").OffsetFunction` | `0` | Additional offset along the alignment axis in pixels. Also accepts a function that returns the offset to read the dimensions of the anchor and positioner elements, along with its side and alignment. The function takes a `data` object parameter with the following properties: - `data.anchor`: the dimensions of the anchor element with properties `width` and `height`. - `data.positioner`: the dimensions of the positioner element with properties `width` and `height`. - `data.side`: which side of the anchor element the positioner is aligned against. - `data.align`: how the positioner is aligned relative to the specified side. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxList
 
@@ -88,7 +88,7 @@ Accepts everything `ComboboxPrimitive.List.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxItem
 
@@ -96,7 +96,7 @@ Accepts everything `ComboboxPrimitive.Item.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxGroup
 
@@ -104,7 +104,7 @@ Accepts everything `ComboboxPrimitive.Group.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxLabel
 
@@ -112,7 +112,7 @@ Accepts everything `ComboboxPrimitive.GroupLabel.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxCollection
 
@@ -126,7 +126,7 @@ Accepts everything `ComboboxPrimitive.Empty.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxSeparator
 
@@ -134,7 +134,7 @@ Accepts everything `ComboboxPrimitive.Separator.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxChips
 
@@ -142,7 +142,7 @@ Accepts everything `React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips>`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxChip
 
@@ -150,8 +150,8 @@ Accepts everything `ComboboxPrimitive.Chip.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `showRemove` | `boolean` | `true` | — |
-| `className` | `string` | — | — |
+| `showRemove` | `boolean` | `true` | Shows the button that removes the chip from the selection. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxChipsInput
 
@@ -159,7 +159,7 @@ Accepts everything `ComboboxPrimitive.Input.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxTrigger
 
@@ -167,7 +167,7 @@ Accepts everything `ComboboxPrimitive.Trigger.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxValue
 

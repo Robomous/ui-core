@@ -39,7 +39,7 @@ Accepts everything `React.ComponentProps<typeof TabsPrimitive.Root>` does, plus:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | How the list and its panels are laid out. Radix also announces it as `aria-orientation` on the list and uses it to pick the keys: ArrowLeft and ArrowRight when horizontal, ArrowUp and ArrowDown when vertical. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TabsList
 
@@ -47,8 +47,8 @@ Accepts everything `React.ComponentProps<typeof TabsPrimitive.List>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "line"` | `"default"` | — |
-| `className` | `string` | — | — |
+| `variant` | `"default" \| "line"` | `"default"` | `default` sets the triggers on a muted track; `line` removes the track and underlines the active trigger. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TabsTrigger
 
@@ -56,7 +56,7 @@ Accepts everything `React.ComponentProps<typeof TabsPrimitive.Trigger>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TabsContent
 
@@ -64,7 +64,7 @@ Accepts everything `React.ComponentProps<typeof TabsPrimitive.Content>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

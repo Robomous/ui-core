@@ -263,6 +263,37 @@ describe("extract-api: coverage", () => {
     }
   });
 
+  it("reads through a props type declared in the same file (PaginationLink's isActive)", () => {
+    expect(prop("pagination", "PaginationLink", "isActive")).toMatchObject({
+      type: "boolean",
+      required: false,
+    });
+    expect(prop("pagination", "PaginationLink", "disabled").default).toBe("false");
+    // The local type stays the part's named base, as the 0.6 baseline records it.
+    expect(part("pagination", "PaginationLink").extends).toEqual(["PaginationLinkProps"]);
+  });
+
+  it("takes a variant's description from the JSDoc on its axis, and an inherited prop's from there too", () => {
+    expect(prop("button", "Button", "variant").description).toContain("high-emphasis");
+    // PaginationLink and AttachmentAction take `size` from Button and show Button's description.
+    expect(prop("pagination", "PaginationLink", "size").description).toBe(
+      prop("button", "Button", "size").description,
+    );
+    expect(prop("attachment", "AttachmentAction", "size").description).not.toBe("");
+  });
+
+  it("describes every prop of every part: no table row ends in a dash", () => {
+    const bare: string[] = [];
+    for (const component of apis) {
+      for (const p of component.parts) {
+        for (const row of p.props) {
+          if (!row.description) bare.push(`${component.slug}.${p.name}.${row.name}`);
+        }
+      }
+    }
+    expect(bare).toEqual([]);
+  });
+
   it("has an API for every component page, and a page for every component file", () => {
     const pagesDir = path.join(REPO, "examples", "catalog", "src", "content", "components");
     const pages = fs.existsSync(pagesDir)

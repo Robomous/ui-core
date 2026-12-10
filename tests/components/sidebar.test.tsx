@@ -333,6 +333,35 @@ describe("Sidebar: forms, announced state, shortcut and events (#101)", () => {
     expect(document.getElementById(open.getAttribute("aria-controls")!)).toBe(sheet);
   });
 
+  it("takes the names of the trigger, the rail and the phone's Sheet from props, for another language", async () => {
+    const user = userEvent.setup();
+    render(
+      <SidebarProvider>
+        <Sidebar mobileTitle="Navigation" mobileDescription="Le menu du site">
+          <SidebarRail label="Basculer le menu" />
+        </Sidebar>
+        <SidebarTrigger label="Afficher le menu" />
+      </SidebarProvider>,
+    );
+    expect(screen.queryByRole("button", { name: "Toggle Sidebar" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Basculer le menu" }).getAttribute("title")).toBe(
+      "Basculer le menu",
+    );
+    expect(screen.getByRole("button", { name: "Afficher le menu" })).toBeTruthy();
+
+    window.innerWidth = PHONE;
+    render(
+      <SidebarProvider>
+        <Sidebar mobileTitle="Navigation" mobileDescription="Le menu du site" />
+        <SidebarTrigger label="Ouvrir" />
+      </SidebarProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Ouvrir" }));
+    const sheet = await screen.findByRole("dialog", { name: "Navigation" });
+    expect(sheet.getAttribute("aria-describedby")).toBeTruthy();
+    expect(screen.getByText("Le menu du site")).toBeTruthy();
+  });
+
   it("marks the active sub-item as the current page", () => {
     render(
       <SidebarProvider>

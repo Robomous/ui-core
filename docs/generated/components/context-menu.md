@@ -69,7 +69,7 @@ Accepts everything `React.ComponentProps<typeof ContextMenuPrimitive.Trigger>` d
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ContextMenuContent
 
@@ -77,8 +77,8 @@ Accepts everything `React.ComponentProps<typeof ContextMenuPrimitive.Content>` d
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `side` | `"top" \| "right" \| "bottom" \| "left"` | — | — |
-| `className` | `string` | — | — |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | — | Which side of the pointer the menu prefers. It moves to the other side when it does not fit. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ContextMenuItem
 
@@ -86,9 +86,9 @@ Accepts everything `React.ComponentProps<typeof ContextMenuPrimitive.Item>` does
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inset` | `boolean` | — | — |
-| `variant` | `"default" \| "destructive"` | `"default"` | — |
-| `className` | `string` | — | — |
+| `inset` | `boolean` | — | Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do. |
+| `variant` | `"default" \| "destructive"` | `"default"` | `destructive` draws the item in the destructive colour, for an action that removes something. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ContextMenuCheckboxItem
 
@@ -96,8 +96,8 @@ Accepts everything `React.ComponentProps<typeof ContextMenuPrimitive.CheckboxIte
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inset` | `boolean` | — | — |
-| `className` | `string` | — | — |
+| `inset` | `boolean` | — | Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ContextMenuRadioItem
 
@@ -105,8 +105,8 @@ Accepts everything `React.ComponentProps<typeof ContextMenuPrimitive.RadioItem>`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inset` | `boolean` | — | — |
-| `className` | `string` | — | — |
+| `inset` | `boolean` | — | Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ContextMenuLabel
 
@@ -114,8 +114,8 @@ Accepts everything `React.ComponentProps<typeof ContextMenuPrimitive.Label>` doe
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inset` | `boolean` | — | — |
-| `className` | `string` | — | — |
+| `inset` | `boolean` | — | Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ContextMenuSeparator
 
@@ -123,7 +123,7 @@ Accepts everything `React.ComponentProps<typeof ContextMenuPrimitive.Separator>`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ContextMenuShortcut
 
@@ -131,7 +131,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ContextMenuGroup
 
@@ -139,7 +139,7 @@ Accepts everything `React.ComponentProps<typeof ContextMenuPrimitive.Group>` doe
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ContextMenuPortal
 
@@ -159,7 +159,7 @@ Accepts everything `React.ComponentProps<typeof ContextMenuPrimitive.SubContent>
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ContextMenuSubTrigger
 
@@ -167,8 +167,8 @@ Accepts everything `React.ComponentProps<typeof ContextMenuPrimitive.SubTrigger>
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inset` | `boolean` | — | — |
-| `className` | `string` | — | — |
+| `inset` | `boolean` | — | Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ContextMenuRadioGroup
 
@@ -176,7 +176,7 @@ Accepts everything `React.ComponentProps<typeof ContextMenuPrimitive.RadioGroup>
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

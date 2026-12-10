@@ -35,9 +35,18 @@ function CommandDialog({
   showCloseButton = false,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
+  /**
+   * The dialog's title. It is `sr-only`: nobody sees it, but it names the dialog for assistive
+   * technology.
+   */
   title?: string;
+  /** The dialog's description, `sr-only` like the title. */
   description?: string;
   className?: string;
+  /**
+   * Shows the dialog's close button; a palette closes with Escape or a choice, so it is off by
+   * default.
+   */
   showCloseButton?: boolean;
 }) {
   return (

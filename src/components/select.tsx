@@ -31,6 +31,7 @@ function SelectTrigger({
   children,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
+  /** The trigger's height: `sm` is shorter than `default`. */
   size?: "sm" | "default";
   /**
    * Let the closed trigger wrap and grow to its value instead of clamping it to one line.
@@ -65,7 +66,15 @@ function SelectContent({
   position = "item-aligned",
   align = "center",
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Content>) {
+}: React.ComponentProps<typeof SelectPrimitive.Content> & {
+  /**
+   * `item-aligned` opens the list over the trigger so the selected option sits on it, as a native
+   * select does; `popper` opens it beside the trigger like a popover.
+   */
+  position?: "item-aligned" | "popper";
+  /** How the list lines up with the trigger. It applies to `popper`; `item-aligned` ignores it. */
+  align?: "start" | "center" | "end";
+}) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content

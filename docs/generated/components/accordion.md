@@ -36,7 +36,7 @@ Accepts everything `React.ComponentProps<typeof AccordionPrimitive.Root>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AccordionItem
 
@@ -44,7 +44,7 @@ Accepts everything `React.ComponentProps<typeof AccordionPrimitive.Item>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AccordionTrigger
 
@@ -52,7 +52,7 @@ Accepts everything `React.ComponentProps<typeof AccordionPrimitive.Trigger>` doe
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AccordionContent
 
@@ -60,7 +60,7 @@ Accepts everything `React.ComponentProps<typeof AccordionPrimitive.Content>` doe
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

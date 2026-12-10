@@ -50,7 +50,9 @@ function ComboboxInput({
   showClear = false,
   ...props
 }: ComboboxPrimitive.Input.Props & {
+  /** Shows the chevron button that opens the list. */
   showTrigger?: boolean;
+  /** Shows a clear button once there is a value; it replaces the chevron while it is there. */
   showClear?: boolean;
 }) {
   return (
@@ -268,6 +270,7 @@ function ComboboxChip({
   showRemove = true,
   ...props
 }: ComboboxPrimitive.Chip.Props & {
+  /** Shows the button that removes the chip from the selection. */
   showRemove?: boolean;
 }) {
   return (

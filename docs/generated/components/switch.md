@@ -33,8 +33,8 @@ Accepts everything `React.ComponentProps<typeof SwitchPrimitive.Root>` does, plu
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `"sm" \| "default"` | `"default"` | — |
-| `className` | `string` | — | — |
+| `size` | `"sm" \| "default"` | `"default"` | The switch's size: `sm` draws a smaller track and thumb. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

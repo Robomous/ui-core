@@ -53,8 +53,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `"vertical" \| "horizontal" \| "responsive"` | `"vertical"` | — |
-| `className` | `string` | — | — |
+| `orientation` | `"vertical" \| "horizontal" \| "responsive"` | `"vertical"` | How the label, control and text sit. `vertical` stacks them, `horizontal` puts them on one row, and `responsive` stacks them in a narrow `FieldGroup` and switches to a row when it is wide. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### FieldLabel
 
@@ -62,7 +62,7 @@ Accepts everything `React.ComponentProps<typeof Label>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### FieldDescription
 
@@ -70,7 +70,7 @@ Accepts everything `React.ComponentProps<"p">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### FieldError
 
@@ -78,8 +78,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `errors` | `Array<{ message?: string } \| undefined>` | — | — |
-| `className` | `string` | — | — |
+| `errors` | `Array<{ message?: string } \| undefined>` | — | Validation errors, each with a `message`, as a form library reports them. One message is shown as text, several as a list, and equal ones once. Children take their place. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### FieldGroup
 
@@ -87,7 +87,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### FieldLegend
 
@@ -95,8 +95,8 @@ Accepts everything `React.ComponentProps<"legend">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"legend" \| "label"` | `"legend"` | — |
-| `className` | `string` | — | — |
+| `variant` | `"legend" \| "label"` | `"legend"` | `legend` is the larger heading of a set; `label` sets it at the size of a field's label. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### FieldSeparator
 
@@ -104,7 +104,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### FieldSet
 
@@ -112,7 +112,7 @@ Accepts everything `React.ComponentProps<"fieldset">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### FieldContent
 
@@ -120,7 +120,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### FieldTitle
 
@@ -128,7 +128,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

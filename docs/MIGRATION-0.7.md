@@ -266,8 +266,12 @@ elements keeps working and keeps its fainter ring. To match, write
   `--ring` and `focus-ring` are unchanged.
 - **Props:** `Drawer` `autoFocus`; `aria-label` and `aria-labelledby` on `ScrollArea`,
   `AttachmentGroup` and `Snippet`; `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and
-  `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; and `fallbackFocus` on
-  `DialogContent`, `SheetContent` and `DestructiveActionModal`.
+  `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; `fallbackFocus` on
+  `DialogContent`, `SheetContent` and `DestructiveActionModal`; and the words a part draws, each
+  defaulting to the English it had: `TablePagination` `rowsPerPageLabel`, `pageLabel`, `ofLabel`,
+  `paginationLabel`, `firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`;
+  `Sidebar` `mobileTitle` and `mobileDescription`; and `label` on `SidebarTrigger` and
+  `SidebarRail`.
 - **`fallbackFocus`** names where focus goes on close when the element that opened the dialog has
   left the page, as when confirming removes the row whose button opened it. It takes a ref, or a
   function called as the dialog closes that returns the element, and it is used only when neither

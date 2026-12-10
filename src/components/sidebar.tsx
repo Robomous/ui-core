@@ -86,7 +86,12 @@ function SidebarProvider({
 }: React.ComponentProps<"div"> & {
   /** The first state. Left unset, the provider restores the last one from its cookie. */
   defaultOpen?: boolean;
+  /** Whether the sidebar is expanded, to control it. Pair it with `onOpenChange`. */
   open?: boolean;
+  /**
+   * Runs with the new state when the reader toggles the sidebar, by the trigger, the rail or the
+   * keyboard shortcut.
+   */
   onOpenChange?: (open: boolean) => void;
   /** Remembers the state in the `sidebar_state` cookie. `false` for a sidebar that should not. */
   persist?: boolean;
@@ -197,15 +202,30 @@ function Sidebar({
   side = "left",
   variant = "sidebar",
   collapsible = "offcanvas",
+  mobileTitle = "Sidebar",
+  mobileDescription = "Displays the mobile sidebar.",
   className,
   style,
   children,
   id,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** The edge the sidebar sits on, and the edge a phone's sheet slides in from. */
   side?: "left" | "right";
+  /**
+   * `sidebar` is attached to its edge and bordered; `floating` is detached, with a ring and a
+   * shadow; `inset` is detached and sits behind a `SidebarInset`.
+   */
   variant?: "sidebar" | "floating" | "inset";
+  /**
+   * What collapsing does. `offcanvas` slides the sidebar out of view, `icon` shrinks it to a rail
+   * of icons, and `none` is never collapsible.
+   */
   collapsible?: "offcanvas" | "icon" | "none";
+  /** The title that names the sheet on a phone. It is `sr-only`, read by assistive technology. */
+  mobileTitle?: string;
+  /** The description of the sheet on a phone, `sr-only` like the title. */
+  mobileDescription?: string;
 }) {
   const { isMobile, state, openMobile, setOpenMobile, panelId } = useSidebar();
   if (collapsible === "none") {
@@ -246,8 +266,8 @@ function Sidebar({
           {...props}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>{mobileTitle}</SheetTitle>
+            <SheetDescription>{mobileDescription}</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -303,7 +323,15 @@ function Sidebar({
   );
 }
 /** Toggles the sidebar after your `onClick`, unless that calls `preventDefault`. */
-function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
+function SidebarTrigger({
+  className,
+  onClick,
+  label = "Toggle Sidebar",
+  ...props
+}: React.ComponentProps<typeof Button> & {
+  /** The button's accessible name, as `sr-only` text: the button holds only an icon. */
+  label?: string;
+}) {
   const { toggleSidebar, isMobile, open, openMobile, panelId } = useSidebar();
   const expanded = isMobile ? openMobile : open;
   return (
@@ -322,12 +350,20 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       {...props}
     >
       <PanelLeftIcon className="cn-rtl-flip" />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">{label}</span>
     </Button>
   );
 }
 /** Toggles the sidebar after your `onClick`, unless that calls `preventDefault`. */
-function SidebarRail({ className, onClick, ...props }: React.ComponentProps<"button">) {
+function SidebarRail({
+  className,
+  onClick,
+  label = "Toggle Sidebar",
+  ...props
+}: React.ComponentProps<"button"> & {
+  /** The rail's accessible name and tooltip. */
+  label?: string;
+}) {
   const { toggleSidebar, isMobile, open, openMobile, panelId } = useSidebar();
   const expanded = isMobile ? openMobile : open;
   return (
@@ -335,7 +371,7 @@ function SidebarRail({ className, onClick, ...props }: React.ComponentProps<"but
       type="button"
       data-sidebar="rail"
       data-slot="sidebar-rail"
-      aria-label="Toggle Sidebar"
+      aria-label={label}
       aria-expanded={expanded}
       aria-controls={!isMobile || openMobile ? panelId : undefined}
       tabIndex={-1}
@@ -343,7 +379,7 @@ function SidebarRail({ className, onClick, ...props }: React.ComponentProps<"but
         onClick?.(event);
         if (!event.defaultPrevented) toggleSidebar();
       }}
-      title="Toggle Sidebar"
+      title={label}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",
@@ -436,7 +472,10 @@ function SidebarGroupLabel({
   className,
   asChild = false,
   ...props
-}: React.ComponentProps<"div"> & { asChild?: boolean }) {
+}: React.ComponentProps<"div"> & {
+  /** Renders the child element in place of the `<div>`, so the label can be a heading or a link. */
+  asChild?: boolean;
+}) {
   const Comp = asChild ? Slot.Root : "div";
   return (
     <Comp
@@ -454,7 +493,10 @@ function SidebarGroupAction({
   className,
   asChild = false,
   ...props
-}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+}: React.ComponentProps<"button"> & {
+  /** Renders the child element in place of the `<button>`, so the action can be a link. */
+  asChild?: boolean;
+}) {
   const Comp = asChild ? Slot.Root : "button";
   return (
     <Comp
@@ -503,11 +545,13 @@ const sidebarMenuButtonVariants = cva(
   "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-[calc(var(--radius-sm)+2px)] p-2 text-left text-xs outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate",
   {
     variants: {
+      /** `default` is plain; `outline` draws a hairline around the button. */
       variant: {
         default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
         outline:
           "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
       },
+      /** The button's height: `default`, `sm` or `lg`. */
       size: {
         default: "h-8 text-xs",
         sm: "h-7 text-xs",
@@ -529,8 +573,20 @@ function SidebarMenuButton({
   className,
   ...props
 }: React.ComponentProps<"button"> & {
+  /**
+   * Renders the child element in place of the `<button>`, so the entry can be a link: the usual way
+   * to make it navigate.
+   */
   asChild?: boolean;
+  /**
+   * Marks the entry for the current page: it takes the active style and, with `asChild`,
+   * `aria-current="page"`.
+   */
   isActive?: boolean;
+  /**
+   * Names the button in a tooltip while the sidebar is collapsed to icons: a string, or the props
+   * of a `TooltipContent`. It is never shown on a phone.
+   */
   tooltip?: string | React.ComponentProps<typeof TooltipContent>;
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const Comp = asChild ? Slot.Root : "button";
@@ -580,7 +636,9 @@ function SidebarMenuAction({
   showOnHover = false,
   ...props
 }: React.ComponentProps<"button"> & {
+  /** Renders the child element in place of the `<button>`, so the action can be a link. */
   asChild?: boolean;
+  /** Hides the action until the row is hovered or has focus inside it. */
   showOnHover?: boolean;
 }) {
   const Comp = asChild ? Slot.Root : "button";
@@ -627,6 +685,7 @@ function SidebarMenuSkeleton({
   showIcon = false,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** Draws a square placeholder for an icon ahead of the text bar. */
   showIcon?: boolean;
 }) {
   // A width between 50 and 90%, taken from the instance's id: it differs from row to row, and the
@@ -683,8 +742,11 @@ function SidebarMenuSubButton({
   className,
   ...props
 }: React.ComponentProps<"a"> & {
+  /** Renders the child element in place of the `<a>`, so a router link can be the entry. */
   asChild?: boolean;
+  /** The link's text size: `md` or the smaller `sm`. */
   size?: "sm" | "md";
+  /** Marks the link for the current page: it takes the active style and `aria-current="page"`. */
   isActive?: boolean;
 }) {
   const Comp = asChild ? Slot.Root : "a";

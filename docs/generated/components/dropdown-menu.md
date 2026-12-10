@@ -75,7 +75,7 @@ Accepts everything `React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>` 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DropdownMenuContent
 
@@ -83,9 +83,9 @@ Accepts everything `React.ComponentProps<typeof DropdownMenuPrimitive.Content>` 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `align` | `"center" \| "start" \| "end"` | `"start"` | — |
-| `sideOffset` | `number` | `4` | — |
-| `className` | `string` | — | — |
+| `align` | `"start" \| "center" \| "end"` | `"start"` | How the surface lines up with its trigger along the edge it opens from. |
+| `sideOffset` | `number` | `4` | The gap, in px, between the trigger and the surface. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DropdownMenuGroup
 
@@ -93,7 +93,7 @@ Accepts everything `React.ComponentProps<typeof DropdownMenuPrimitive.Group>` do
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DropdownMenuLabel
 
@@ -101,8 +101,8 @@ Accepts everything `React.ComponentProps<typeof DropdownMenuPrimitive.Label>` do
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inset` | `boolean` | — | — |
-| `className` | `string` | — | — |
+| `inset` | `boolean` | — | Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DropdownMenuItem
 
@@ -110,9 +110,9 @@ Accepts everything `React.ComponentProps<typeof DropdownMenuPrimitive.Item>` doe
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inset` | `boolean` | — | — |
-| `variant` | `"default" \| "destructive"` | `"default"` | — |
-| `className` | `string` | — | — |
+| `inset` | `boolean` | — | Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do. |
+| `variant` | `"default" \| "destructive"` | `"default"` | `destructive` draws the item in the destructive colour, for an action that removes something. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DropdownMenuCheckboxItem
 
@@ -120,8 +120,8 @@ Accepts everything `React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxIt
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inset` | `boolean` | — | — |
-| `className` | `string` | — | — |
+| `inset` | `boolean` | — | Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DropdownMenuRadioGroup
 
@@ -129,7 +129,7 @@ Accepts everything `React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DropdownMenuRadioItem
 
@@ -137,8 +137,8 @@ Accepts everything `React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inset` | `boolean` | — | — |
-| `className` | `string` | — | — |
+| `inset` | `boolean` | — | Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DropdownMenuSeparator
 
@@ -146,7 +146,7 @@ Accepts everything `React.ComponentProps<typeof DropdownMenuPrimitive.Separator>
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DropdownMenuShortcut
 
@@ -154,7 +154,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DropdownMenuSub
 
@@ -168,8 +168,8 @@ Accepts everything `React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inset` | `boolean` | — | — |
-| `className` | `string` | — | — |
+| `inset` | `boolean` | — | Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DropdownMenuSubContent
 
@@ -177,7 +177,7 @@ Accepts everything `React.ComponentProps<typeof DropdownMenuPrimitive.SubContent
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

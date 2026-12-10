@@ -76,6 +76,35 @@ owns the reference follow whatever the id ends up as. A prop that is deliberatel
 decide (`type`, `variant`) can still be overridden whole. Each case gets a regression test that
 passes the prop and asserts the internal part survived.
 
+**The `size` prop.** A `size` is a name on a scale, not a measurement: `default` plus the steps
+around it, `xs`, `sm` and `lg` (`Button` also has the square `icon`, `icon-xs`, `icon-sm` and
+`icon-lg` for a part that holds only an icon). A new part takes its names from that list, with
+`default` as the default, and declares them as a `cva` axis (or an inline union, where there is
+no variant to style) with a JSDoc on the axis, which the docs table shows. A part with no use for
+`xs` does not add it, so the scales differ in how many steps they have, and a name means the same
+position in every one: `sm` is smaller than `default` wherever it appears. Some parts differ for a
+reason, and each is documented where it lives and listed here, so the next one does not copy it
+by accident:
+
+| Part | `size` | Why |
+| --- | --- | --- |
+| `LoadingDots` | a pixel number, default `4` | The dots sit inline after words of any size and must match them. A scale would need a step for every font size, so the caller passes the diameter. |
+| `Spinner` | no prop; a `size-*` class, default `size-4` | It is a `lucide-react` icon, and an icon takes its size from the component that holds it ([DESIGN, *Adding a component*](DESIGN.md#adding-a-component)). A `size` prop is an addition a maintainer can approve; it is not made here. |
+| `ErrorMessage` | `sm`, `default`, `lg` | A text size, with its icon scaled to match. Three steps, with no `xs`. |
+| `InputGroupButton` | `xs`, `sm`, `icon-xs`, `icon-sm` | Its own scale, sized for a 28px-tall group: its `icon-xs` (24px) and `icon-sm` (28px) are one step larger than `Button`'s (20px and 24px) so the target stays easy to hit. |
+| `SidebarMenuSubButton` | `sm`, `md` | Inherited from the vendored shadcn sidebar. `md` is its default, the step other parts call `default`. |
+
+Renaming one of these, or adding `size` to `Spinner`, changes a public prop and needs the
+maintainer's approval and a migration guide (*Releasing*).
+
+**Words a component draws.** A string the component writes for the reader or for assistive
+technology (an accessible name, a tooltip, an `sr-only` title or description, a button's label) is
+a prop named for what it says (`copyLabel`, `moreLabel`, `firstPageLabel`, `mobileTitle`), with
+the English text as its default and a JSDoc, so another language needs no fork. `Snippet`,
+`ShowMore`, `TablePagination`, `SidebarTrigger`, `SidebarRail`, `Sidebar` and `CommandDialog`
+follow it. Not every part does yet (the close buttons of `Dialog` and `Sheet` still say "Close");
+add the prop when you change such a part.
+
 A component changes in one of three ways, and each has its own bar. A prop or variant that only
 adds is a normal change. A removal, a rename or a narrowed type needs the maintainer's approval and
 a migration guide (*Releasing*). A component marked experimental may change in a minor release

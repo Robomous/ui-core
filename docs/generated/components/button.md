@@ -35,10 +35,10 @@ Accepts everything `React.ComponentProps<"button">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| "link"` | `"default"` | — |
-| `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"default"` | — |
+| `variant` | `"default" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| "link"` | `"default"` | The button's emphasis. `default` is the one high-emphasis action; `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something, and `link` reads as text. |
+| `size` | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"default"` | The button's height and padding. `icon` and the `icon-*` steps are square, for a button that holds only an icon and needs an `aria-label`. |
 | `asChild` | `boolean` | `false` | Render the child element (an `<a>`, a router link) instead of a `<button>`, handing it the classes. `disabled` stays meaningful: a link has no such attribute, so the child gets `aria-disabled`, leaves the tab order and ignores clicks. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

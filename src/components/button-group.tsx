@@ -9,6 +9,10 @@ const buttonGroupVariants = cva(
   "group/button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
   {
     variants: {
+      /**
+       * Whether the buttons sit in a row (`horizontal`) or a column (`vertical`); the shared border
+       * and the corners follow.
+       */
       orientation: {
         horizontal:
           "[&>*:not(:first-child)]:rounded-l-none [&>*:not(:first-child)]:border-l-0 [&>*:not(:last-child)]:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-md!",
@@ -43,6 +47,10 @@ function ButtonGroupText({
   asChild = false,
   ...props
 }: React.ComponentProps<"div"> & {
+  /**
+   * Renders the child element in place of the `<div>`, merging the part's props onto it, so it can
+   * be a link or any other element.
+   */
   asChild?: boolean;
 }) {
   const Comp = asChild ? Slot.Root : "div";

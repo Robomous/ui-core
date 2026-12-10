@@ -9,6 +9,9 @@ function Avatar({
   size = "default",
   ...props
 }: React.ComponentProps<typeof AvatarPrimitive.Root> & {
+  /**
+   * The avatar's diameter: `sm` (24px), `default` (32px) or `lg` (40px). Its status badge follows.
+   */
   size?: "default" | "sm" | "lg";
 }) {
   return (

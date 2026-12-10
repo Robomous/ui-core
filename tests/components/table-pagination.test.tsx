@@ -58,3 +58,32 @@ describe("TablePagination", () => {
     expect(screen.queryByText("1–10")).toBeNull();
   });
 });
+
+describe("TablePagination, in another language", () => {
+  it("takes every word it draws from props", async () => {
+    const onPageChange = vi.fn();
+    pager({
+      page: 2,
+      onPageChange,
+      rowsPerPageLabel: "Lignes par page",
+      pageLabel: "Page",
+      ofLabel: "sur",
+      paginationLabel: "Pagination des résultats",
+      firstPageLabel: "Première page",
+      previousPageLabel: "Page précédente",
+      nextPageLabel: "Page suivante",
+      lastPageLabel: "Dernière page",
+    });
+    expect(screen.getByRole("group", { name: "Pagination des résultats" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Lignes par page" })).toBeTruthy();
+    expect(screen.getByText("Lignes par page")).toBeTruthy();
+    expect(screen.getByText("11–20").parentElement?.textContent).toContain("sur");
+    expect(screen.queryByRole("button", { name: "Next page" })).toBeNull();
+    for (const name of ["Première page", "Page précédente", "Page suivante", "Dernière page"]) {
+      expect(screen.getByRole("button", { name })).toBeTruthy();
+    }
+    await userEvent.click(screen.getByRole("button", { name: "Page suivante" }));
+    expect(onPageChange).toHaveBeenCalledWith(3);
+    expect(screen.queryByText("of")).toBeNull();
+  });
+});

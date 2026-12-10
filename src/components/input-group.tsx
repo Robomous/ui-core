@@ -24,6 +24,10 @@ const inputGroupAddonVariants = cva(
   "flex h-auto cursor-text items-center justify-center gap-1 py-2 text-xs/relaxed font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 **:data-[slot=kbd]:rounded-[calc(var(--radius-sm)-2px)] **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:text-[0.625rem] [&>svg:not([class*='size-'])]:size-3.5",
   {
     variants: {
+      /**
+       * Where the addon sits: before or after the control on its row (`inline-start`,
+       * `inline-end`), or on a row of its own above or below it (`block-start`, `block-end`).
+       */
       align: {
         "inline-start": "order-first pl-2 has-[>button]:ml-[-0.275rem] has-[>kbd]:ml-[-0.275rem]",
         "inline-end": "order-last pr-2 has-[>button]:mr-[-0.275rem] has-[>kbd]:mr-[-0.275rem]",
@@ -76,6 +80,11 @@ const inputGroupButtonVariants = cva(
   "flex items-center gap-2 rounded-md text-xs/relaxed shadow-none",
   {
     variants: {
+      /**
+       * The button's own scale, not `Button`'s. `xs` and `sm` are text sizes; `icon-xs` (24px) and
+       * `icon-sm` (28px) are square, one step larger than `Button`'s icon sizes so the target stays
+       * easy to hit in the group.
+       */
       size: {
         xs: "h-5 gap-1 rounded-[calc(var(--radius-sm)-2px)] px-1 [&>svg:not([class*='size-'])]:size-3",
         sm: "gap-1",
@@ -101,8 +110,11 @@ function InputGroupButton({
   variant = "ghost",
   size = "xs",
   ...props
-}: Omit<React.ComponentProps<typeof Button>, "size"> &
-  VariantProps<typeof inputGroupButtonVariants>) {
+}: Omit<React.ComponentProps<typeof Button>, "size" | "type"> &
+  VariantProps<typeof inputGroupButtonVariants> & {
+    /** `button` unless asked, so a button inside a form does not submit it. */
+    type?: "button" | "submit" | "reset";
+  }) {
   return (
     <Button
       type={type}

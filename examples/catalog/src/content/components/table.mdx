@@ -186,7 +186,9 @@ obvious next step.
 
 A real `<table>`, so row and column headers, the caption and cell relationships come from the
 platform. Sorting, selection and `aria-sort` are the call site's to add. The pager's buttons are named
-(First page, Previous page…) and disabled at either end.
+(First page, Previous page…) and disabled at either end. Every word the footer draws is a prop for
+another language: `rowsPerPageLabel`, `pageLabel`, `ofLabel`, `paginationLabel` and the four
+`firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`.
 
 The frame that scrolls a wide table is a `region`, named like the table: by its `aria-label` or
 `aria-labelledby`, the title of its `TableFrame`, or its `TableCaption`. While the table is wider

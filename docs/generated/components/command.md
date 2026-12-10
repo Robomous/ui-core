@@ -51,7 +51,7 @@ Accepts everything `React.ComponentProps<typeof CommandPrimitive>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### CommandDialog
 
@@ -59,10 +59,10 @@ Accepts everything `React.ComponentProps<typeof Dialog>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` | `"Command Palette"` | — |
-| `description` | `string` | `"Search for a command to run..."` | — |
-| `className` | `string` | — | — |
-| `showCloseButton` | `boolean` | `false` | — |
+| `title` | `string` | `"Command Palette"` | The dialog's title. It is `sr-only`: nobody sees it, but it names the dialog for assistive technology. |
+| `description` | `string` | `"Search for a command to run..."` | The dialog's description, `sr-only` like the title. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+| `showCloseButton` | `boolean` | `false` | Shows the dialog's close button; a palette closes with Escape or a choice, so it is off by default. |
 
 ### CommandInput
 
@@ -70,7 +70,7 @@ Accepts everything `React.ComponentProps<typeof CommandPrimitive.Input>` does, p
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### CommandList
 
@@ -78,7 +78,7 @@ Accepts everything `React.ComponentProps<typeof CommandPrimitive.List>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### CommandEmpty
 
@@ -86,7 +86,7 @@ Accepts everything `React.ComponentProps<typeof CommandPrimitive.Empty>` does, p
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### CommandGroup
 
@@ -94,7 +94,7 @@ Accepts everything `React.ComponentProps<typeof CommandPrimitive.Group>` does, p
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### CommandItem
 
@@ -102,7 +102,7 @@ Accepts everything `React.ComponentProps<typeof CommandPrimitive.Item>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### CommandShortcut
 
@@ -110,7 +110,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### CommandSeparator
 
@@ -118,7 +118,7 @@ Accepts everything `React.ComponentProps<typeof CommandPrimitive.Separator>` doe
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

@@ -37,6 +37,10 @@ function Slider({
    * left out keeps the generated name.
    */
   thumbLabels?: string[];
+  /** The lowest value the slider can take. */
+  min?: number;
+  /** The highest value the slider can take. */
+  max?: number;
 }) {
   // One thumb per value. Without a value, Radix starts at `[min]`, so a single thumb.
   const thumbCount = (value ?? defaultValue ?? [min]).length;

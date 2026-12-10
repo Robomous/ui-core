@@ -28,7 +28,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -56,7 +56,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -78,7 +78,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -101,7 +101,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -168,14 +168,14 @@
                 "type": "\"default\" | \"info\" | \"success\" | \"warning\" | \"destructive\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The kind of message. `default` is neutral; `info`, `success`, `warning` and `destructive` tint the icon with their status role. `default`, `warning` and `destructive` are announced at once (`role=\"alert\"`), `info` and `success` politely (`role=\"status\"`)."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -209,7 +209,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -231,7 +231,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -253,7 +253,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -324,28 +324,28 @@
                 "type": "\"default\" | \"sm\" | \"xs\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "How much room the attachment takes: the padding and gap tighten from `default` to `sm` to `xs`."
               },
               {
                 "name": "orientation",
                 "type": "\"horizontal\" | \"vertical\"",
                 "default": "\"horizontal\"",
                 "required": false,
-                "description": ""
+                "description": "`horizontal` puts the media beside the text; `vertical` stacks them in a narrow column."
               },
               {
                 "name": "state",
                 "type": "\"idle\" | \"uploading\" | \"processing\" | \"error\" | \"done\"",
                 "default": "\"done\"",
                 "required": false,
-                "description": ""
+                "description": "Where the file is in its life. It sets `data-state` and the look: the text shimmers while `uploading` or `processing`, and the description turns destructive in `error`. It is not announced by itself, so say the status in words as well."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -399,7 +399,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -421,14 +421,14 @@
                 "type": "\"icon\" | \"image\"",
                 "default": "\"icon\"",
                 "required": false,
-                "description": ""
+                "description": "What the media holds. `icon` is a glyph on a tile; `image` fills the tile with a picture, dimmed while the attachment is uploading, processing or in error."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -459,7 +459,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -481,7 +481,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -503,7 +503,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -525,7 +525,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -547,14 +547,14 @@
                 "type": "\"default\" | \"sm\" | \"xs\" | \"icon\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\"",
                 "default": "\"icon-sm\"",
                 "required": false,
-                "description": ""
+                "description": "The button's height and padding. `icon` and the `icon-*` steps are square, for a button that holds only an icon and needs an `aria-label`."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -576,14 +576,14 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Renders the child element in place of the `<button>`, merging the part's props onto it, so it can be a link or any other element."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -656,14 +656,14 @@
                 "type": "\"default\" | \"sm\" | \"lg\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The avatar's diameter: `sm` (24px), `default` (32px) or `lg` (40px). Its status badge follows."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -685,7 +685,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -707,7 +707,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -729,7 +729,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -751,7 +751,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -773,7 +773,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -838,21 +838,21 @@
                 "type": "\"default\" | \"secondary\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"quiet\" | \"outline\" | \"ghost\" | \"link\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The badge's emphasis. `default` is the primary colour; `secondary`, `quiet`, `outline`, `ghost` and `link` are quieter; `destructive` marks a negative state; `success`, `warning` and `info` use their status roles."
               },
               {
                 "name": "asChild",
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Renders the child element in place of the `<span>`, merging the badge's props onto it, so a badge can be a link."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -942,7 +942,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -964,7 +964,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -986,7 +986,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1008,14 +1008,14 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Renders the child element in place of the `<a>`, merging the part's props onto it, so it can be a link or any other element."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1037,7 +1037,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1059,7 +1059,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1081,7 +1081,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1149,14 +1149,14 @@
                 "type": "\"horizontal\" | \"vertical\"",
                 "default": "\"horizontal\"",
                 "required": false,
-                "description": ""
+                "description": "Whether the buttons sit in a row (`horizontal`) or a column (`vertical`); the shared border and the corners follow."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -1194,7 +1194,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1216,14 +1216,14 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Renders the child element in place of the `<div>`, merging the part's props onto it, so it can be a link or any other element."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1293,14 +1293,14 @@
                 "type": "\"default\" | \"outline\" | \"secondary\" | \"ghost\" | \"destructive\" | \"link\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The button's emphasis. `default` is the one high-emphasis action; `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something, and `link` reads as text."
               },
               {
                 "name": "size",
                 "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The button's height and padding. `icon` and the `icon-*` steps are square, for a button that holds only an icon and needs an `aria-label`."
               },
               {
                 "name": "asChild",
@@ -1314,7 +1314,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -1416,14 +1416,14 @@
                 "type": "\"default\" | \"sm\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The spacing inside the card: `sm` tightens the padding and the gap between its parts."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1445,7 +1445,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1467,7 +1467,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1489,7 +1489,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1511,7 +1511,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1533,7 +1533,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1555,7 +1555,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1618,7 +1618,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1692,7 +1692,7 @@
                 "type": "string",
                 "default": "\"\"",
                 "required": false,
-                "description": ""
+                "description": "The source to show; with `variants`, each entry carries its own."
               },
               {
                 "name": "language",
@@ -1706,7 +1706,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "The name shown in the header. Each entry of `variants` can carry its own."
               },
               {
                 "name": "variants",
@@ -1727,7 +1727,7 @@
                 "type": "boolean",
                 "default": "true",
                 "required": false,
-                "description": ""
+                "description": "Draws a gutter of line numbers, which `referenceable` and the line props refer to."
               },
               {
                 "name": "highlightLines",
@@ -1741,14 +1741,14 @@
                 "type": "number[]",
                 "default": "[]",
                 "required": false,
-                "description": ""
+                "description": "1-based line numbers drawn as added, for a diff. They stay in the copy."
               },
               {
                 "name": "removedLines",
                 "type": "number[]",
                 "default": "[]",
                 "required": false,
-                "description": ""
+                "description": "1-based line numbers drawn as removed, for a diff. They are left out of what is copied, so a pasted diff runs."
               },
               {
                 "name": "referenceable",
@@ -1762,7 +1762,7 @@
                 "type": "boolean",
                 "default": "true",
                 "required": false,
-                "description": ""
+                "description": "Colours the code by token. Turn it off for plain text, or when `renderLine` does it."
               },
               {
                 "name": "renderLine",
@@ -1797,7 +1797,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1871,7 +1871,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1899,7 +1899,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -1921,7 +1921,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2000,14 +2000,14 @@
                 "type": "boolean",
                 "default": "true",
                 "required": false,
-                "description": ""
+                "description": "Shows the chevron button that opens the list."
               },
               {
                 "name": "showClear",
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Shows a clear button once there is a value; it replaces the chevron while it is there."
               },
               {
                 "name": "disabled",
@@ -2021,7 +2021,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2044,35 +2044,35 @@
                 "type": "import(\"@base-ui/react/internals/useAnchorPositioning\").Side",
                 "default": "\"bottom\"",
                 "required": false,
-                "description": ""
+                "description": "Which side of the anchor element to align the popup against. May automatically change to avoid collisions."
               },
               {
                 "name": "sideOffset",
                 "type": "number | import(\"@base-ui/react/internals/useAnchorPositioning\").OffsetFunction",
                 "default": "6",
                 "required": false,
-                "description": ""
+                "description": "Distance between the anchor and the popup in pixels. Also accepts a function that returns the distance to read the dimensions of the anchor and positioner elements, along with its side and alignment. The function takes a `data` object parameter with the following properties: - `data.anchor`: the dimensions of the anchor element with properties `width` and `height`. - `data.positioner`: the dimensions of the positioner element with properties `width` and `height`. - `data.side`: which side of the anchor element the positioner is aligned against. - `data.align`: how the positioner is aligned relative to the specified side."
               },
               {
                 "name": "align",
                 "type": "import(\"@base-ui/react/internals/useAnchorPositioning\").Align",
                 "default": "\"start\"",
                 "required": false,
-                "description": ""
+                "description": "How to align the popup relative to the specified side."
               },
               {
                 "name": "alignOffset",
                 "type": "number | import(\"@base-ui/react/internals/useAnchorPositioning\").OffsetFunction",
                 "default": "0",
                 "required": false,
-                "description": ""
+                "description": "Additional offset along the alignment axis in pixels. Also accepts a function that returns the offset to read the dimensions of the anchor and positioner elements, along with its side and alignment. The function takes a `data` object parameter with the following properties: - `data.anchor`: the dimensions of the anchor element with properties `width` and `height`. - `data.positioner`: the dimensions of the positioner element with properties `width` and `height`. - `data.side`: which side of the anchor element the positioner is aligned against. - `data.align`: how the positioner is aligned relative to the specified side."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2094,7 +2094,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2116,7 +2116,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2138,7 +2138,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2160,7 +2160,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2196,7 +2196,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2218,7 +2218,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2241,7 +2241,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2263,14 +2263,14 @@
                 "type": "boolean",
                 "default": "true",
                 "required": false,
-                "description": ""
+                "description": "Shows the button that removes the chip from the selection."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2293,7 +2293,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2315,7 +2315,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2409,7 +2409,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2437,28 +2437,28 @@
                 "type": "string",
                 "default": "\"Command Palette\"",
                 "required": false,
-                "description": ""
+                "description": "The dialog's title. It is `sr-only`: nobody sees it, but it names the dialog for assistive technology."
               },
               {
                 "name": "description",
                 "type": "string",
                 "default": "\"Search for a command to run...\"",
                 "required": false,
-                "description": ""
+                "description": "The dialog's description, `sr-only` like the title."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               },
               {
                 "name": "showCloseButton",
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Shows the dialog's close button; a palette closes with Escape or a choice, so it is off by default."
               }
             ],
             "variants": [],
@@ -2484,7 +2484,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2513,7 +2513,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2535,7 +2535,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2557,7 +2557,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2579,7 +2579,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2601,7 +2601,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2623,7 +2623,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2724,7 +2724,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2746,14 +2746,14 @@
                 "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Which side of the pointer the menu prefers. It moves to the other side when it does not fit."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2775,21 +2775,21 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do."
               },
               {
                 "name": "variant",
                 "type": "\"default\" | \"destructive\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "`destructive` draws the item in the destructive colour, for an action that removes something."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2811,14 +2811,14 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2846,14 +2846,14 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2875,14 +2875,14 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2904,7 +2904,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2926,7 +2926,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -2948,7 +2948,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3004,7 +3004,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3026,14 +3026,14 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3055,7 +3055,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3122,21 +3122,21 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Whether the modal is open, when you control it. Pair it with `onOpenChange`; the caller closes it after `onConfirm`."
               },
               {
                 "name": "defaultOpen",
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Whether the modal starts open, when you do not control it."
               },
               {
                 "name": "onOpenChange",
                 "type": "(open: boolean) => void",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Runs when the modal asks to open or close: from its trigger, Escape, a click outside or Cancel."
               },
               {
                 "name": "trigger",
@@ -3192,14 +3192,14 @@
                 "type": "React.ReactNode",
                 "default": "\"Cancel\"",
                 "required": false,
-                "description": ""
+                "description": "The cancel button's label."
               },
               {
                 "name": "onConfirm",
                 "type": "() => void",
                 "default": "",
                 "required": true,
-                "description": ""
+                "description": "Runs when the reader confirms with the phrase typed right. It does not close the modal: do that when the action is done."
               },
               {
                 "name": "loading",
@@ -3227,7 +3227,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3330,7 +3330,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3352,7 +3352,7 @@
                 "type": "boolean",
                 "default": "true",
                 "required": false,
-                "description": ""
+                "description": "Shows the close button in the corner. Turn it off when the dialog's own buttons close it."
               },
               {
                 "name": "fallbackFocus",
@@ -3366,7 +3366,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3389,7 +3389,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3411,14 +3411,14 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Adds a Close button ahead of the footer's actions."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3440,7 +3440,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3462,7 +3462,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3498,7 +3498,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3520,7 +3520,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3639,7 +3639,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3661,7 +3661,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3683,7 +3683,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3705,7 +3705,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3729,7 +3729,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3751,7 +3751,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3773,7 +3773,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3795,7 +3795,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3906,7 +3906,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3925,24 +3925,24 @@
             "props": [
               {
                 "name": "align",
-                "type": "\"center\" | \"start\" | \"end\"",
+                "type": "\"start\" | \"center\" | \"end\"",
                 "default": "\"start\"",
                 "required": false,
-                "description": ""
+                "description": "How the surface lines up with its trigger along the edge it opens from."
               },
               {
                 "name": "sideOffset",
                 "type": "number",
                 "default": "4",
                 "required": false,
-                "description": ""
+                "description": "The gap, in px, between the trigger and the surface."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3964,7 +3964,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -3986,14 +3986,14 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4015,21 +4015,21 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do."
               },
               {
                 "name": "variant",
                 "type": "\"default\" | \"destructive\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "`destructive` draws the item in the destructive colour, for an action that removes something."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4051,14 +4051,14 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4087,7 +4087,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4115,14 +4115,14 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4145,7 +4145,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4167,7 +4167,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4209,14 +4209,14 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Adds the left padding of an entry that has an icon or a check, so entries without one line up with those that do."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4238,7 +4238,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4309,7 +4309,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4331,7 +4331,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4353,7 +4353,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4375,7 +4375,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4397,7 +4397,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4419,14 +4419,14 @@
                 "type": "\"default\" | \"icon\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "`default` leaves the media bare, for an illustration; `icon` sets a glyph on a muted tile."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -4499,7 +4499,7 @@
                 "type": "\"sm\" | \"default\" | \"lg\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The text size of the message, with its icon scaled to match: `sm`, `default` or `lg`."
               },
               {
                 "name": "label",
@@ -4520,7 +4520,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -4605,14 +4605,14 @@
                 "type": "\"vertical\" | \"horizontal\" | \"responsive\"",
                 "default": "\"vertical\"",
                 "required": false,
-                "description": ""
+                "description": "How the label, control and text sit. `vertical` stacks them, `horizontal` puts them on one row, and `responsive` stacks them in a narrow `FieldGroup` and switches to a row when it is wide."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -4644,7 +4644,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4666,7 +4666,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4688,14 +4688,14 @@
                 "type": "Array<{ message?: string } | undefined>",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Validation errors, each with a `message`, as a form library reports them. One message is shown as text, several as a list, and equal ones once. Children take their place."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4717,7 +4717,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4739,14 +4739,14 @@
                 "type": "\"legend\" | \"label\"",
                 "default": "\"legend\"",
                 "required": false,
-                "description": ""
+                "description": "`legend` is the larger heading of a set; `label` sets it at the size of a field's label."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4768,7 +4768,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4791,7 +4791,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4813,7 +4813,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4835,7 +4835,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -4906,42 +4906,42 @@
                 "type": "FilterDefinition[]",
                 "default": "",
                 "required": true,
-                "description": ""
+                "description": "The filters the reader can add: each has an `id` (its URL parameter), a `label` and `options`."
               },
               {
                 "name": "values",
                 "type": "FilterValues",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "The chosen options by filter key, to control the bar. Pair it with `onValuesChange`."
               },
               {
                 "name": "defaultValues",
                 "type": "FilterValues",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "The chosen options a bar that is not controlled starts with."
               },
               {
                 "name": "onValuesChange",
                 "type": "(values: FilterValues) => void",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Runs with the new values whenever the reader adds, changes or removes a filter."
               },
               {
                 "name": "addLabel",
                 "type": "string",
                 "default": "\"Add filter\"",
                 "required": false,
-                "description": ""
+                "description": "The label of the button that adds a filter."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5051,7 +5051,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5070,24 +5070,24 @@
             "props": [
               {
                 "name": "align",
-                "type": "\"center\" | \"start\" | \"end\"",
+                "type": "\"start\" | \"center\" | \"end\"",
                 "default": "\"center\"",
                 "required": false,
-                "description": ""
+                "description": "How the surface lines up with its trigger along the edge it opens from."
               },
               {
                 "name": "sideOffset",
                 "type": "number",
                 "default": "4",
                 "required": false,
-                "description": ""
+                "description": "The gap, in px, between the trigger and the surface."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5156,7 +5156,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5178,14 +5178,14 @@
                 "type": "\"inline-start\" | \"inline-end\" | \"block-start\" | \"block-end\"",
                 "default": "\"inline-start\"",
                 "required": false,
-                "description": ""
+                "description": "Where the addon sits: before or after the control on its row (`inline-start`, `inline-end`), or on a row of its own above or below it (`block-start`, `block-end`)."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -5210,7 +5210,7 @@
             "name": "InputGroupButton",
             "description": "A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs` and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit in a 28px-tall group. An icon-only button needs an `aria-label`.",
             "extends": [
-              "Omit<React.ComponentProps<typeof Button>, \"size\">"
+              "Omit<React.ComponentProps<typeof Button>, \"size\" | \"type\">"
             ],
             "props": [
               {
@@ -5218,28 +5218,28 @@
                 "type": "\"xs\" | \"sm\" | \"icon-xs\" | \"icon-sm\"",
                 "default": "\"xs\"",
                 "required": false,
-                "description": ""
+                "description": "The button's own scale, not `Button`'s. `xs` and `sm` are text sizes; `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s icon sizes so the target stays easy to hit in the group."
               },
               {
                 "name": "type",
                 "type": "\"button\" | \"submit\" | \"reset\"",
                 "default": "\"button\"",
                 "required": false,
-                "description": ""
+                "description": "`button` unless asked, so a button inside a form does not submit it."
               },
               {
                 "name": "variant",
                 "type": "\"link\" | \"default\" | \"destructive\" | \"outline\" | \"secondary\" | \"ghost\"",
                 "default": "\"ghost\"",
                 "required": false,
-                "description": ""
+                "description": "The button's emphasis. `default` is the one high-emphasis action; `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something, and `link` reads as text."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -5270,7 +5270,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5292,7 +5292,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5314,7 +5314,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5382,7 +5382,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5455,28 +5455,28 @@
                 "type": "\"default\" | \"outline\" | \"muted\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The row's surface: `default` has no border, `outline` draws one, and `muted` fills it faintly."
               },
               {
                 "name": "size",
                 "type": "\"default\" | \"sm\" | \"xs\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "How much padding the row has: `default`, `sm` or `xs`."
               },
               {
                 "name": "asChild",
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Renders the child element in place of the `<div>`, merging the row's props onto it, so a row can be a link."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -5518,14 +5518,14 @@
                 "type": "\"default\" | \"icon\" | \"image\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The media's shape. `default` is bare, `icon` is a glyph on a muted tile and `image` is a small rounded picture."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -5557,7 +5557,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5579,7 +5579,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5601,7 +5601,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5623,7 +5623,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5645,7 +5645,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5667,7 +5667,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5689,7 +5689,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5711,7 +5711,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5780,7 +5780,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5802,7 +5802,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5865,7 +5865,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -5937,7 +5937,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6045,7 +6045,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6073,7 +6073,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6095,7 +6095,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6117,7 +6117,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6194,7 +6194,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6216,7 +6216,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6238,7 +6238,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6260,7 +6260,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6278,6 +6278,13 @@
             ],
             "props": [
               {
+                "name": "isActive",
+                "type": "boolean",
+                "default": "",
+                "required": false,
+                "description": "Marks the link for the current page: it is outlined and carries `aria-current=\"page\"`."
+              },
+              {
                 "name": "disabled",
                 "type": "boolean",
                 "default": "false",
@@ -6289,14 +6296,14 @@
                 "type": "\"default\" | \"sm\" | \"xs\" | \"icon\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\"",
                 "default": "\"icon\"",
                 "required": false,
-                "description": ""
+                "description": "The button's height and padding. `icon` and the `icon-*` steps are square, for a button that holds only an icon and needs an `aria-label`."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6318,14 +6325,14 @@
                 "type": "string",
                 "default": "\"Next\"",
                 "required": false,
-                "description": ""
+                "description": "The visible label. The default is named \"Go to previous page\" or \"Go to next page\"; a custom one is its own name."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6345,14 +6352,14 @@
                 "type": "string",
                 "default": "\"Previous\"",
                 "required": false,
-                "description": ""
+                "description": "The visible label. The default is named \"Go to previous page\" or \"Go to next page\"; a custom one is its own name."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6440,7 +6447,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6459,24 +6466,24 @@
             "props": [
               {
                 "name": "align",
-                "type": "\"center\" | \"start\" | \"end\"",
+                "type": "\"start\" | \"center\" | \"end\"",
                 "default": "\"center\"",
                 "required": false,
-                "description": ""
+                "description": "How the surface lines up with its trigger along the edge it opens from."
               },
               {
                 "name": "sideOffset",
                 "type": "number",
                 "default": "4",
                 "required": false,
-                "description": ""
+                "description": "The gap, in px, between the trigger and the surface."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6498,7 +6505,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6520,7 +6527,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6542,7 +6549,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6564,7 +6571,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6628,14 +6635,14 @@
                 "type": "number",
                 "default": "100",
                 "required": false,
-                "description": ""
+                "description": "The value that counts as full. Anything that is not a number above 0 counts as 100."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6701,7 +6708,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6729,7 +6736,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6818,7 +6825,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6838,17 +6845,17 @@
             "props": [
               {
                 "name": "orientation",
-                "type": "\"horizontal\" | \"vertical\"",
+                "type": "\"vertical\" | \"horizontal\"",
                 "default": "\"vertical\"",
                 "required": false,
-                "description": ""
+                "description": "The edge the bar sits on: `vertical` scrolls up and down, `horizontal` scrolls sideways."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -6914,21 +6921,21 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "The text in the field, to control it. Pair it with `onValueChange`."
               },
               {
                 "name": "defaultValue",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "The text a field that is not controlled starts with."
               },
               {
                 "name": "onValueChange",
                 "type": "(value: string) => void",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Runs with the new text on every change, including the clear button and Escape."
               },
               {
                 "name": "onClear",
@@ -6949,7 +6956,14 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Swaps the magnifier for a spinner while results are on their way."
+              },
+              {
+                "name": "placeholder",
+                "type": "string",
+                "default": "\"Search…\"",
+                "required": false,
+                "description": "The hint shown while the field is empty."
               },
               {
                 "name": "icon",
@@ -6959,18 +6973,11 @@
                 "description": "Replaces the magnifier: a scope icon, a sparkle for an assistant search."
               },
               {
-                "name": "placeholder",
-                "type": "string",
-                "default": "\"Search…\"",
-                "required": false,
-                "description": ""
-              },
-              {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7080,21 +7087,21 @@
                 "type": "\"item-aligned\" | \"popper\"",
                 "default": "\"item-aligned\"",
                 "required": false,
-                "description": ""
+                "description": "`item-aligned` opens the list over the trigger so the selected option sits on it, as a native select does; `popper` opens it beside the trigger like a popover."
               },
               {
                 "name": "align",
-                "type": "\"center\" | \"start\" | \"end\"",
+                "type": "\"start\" | \"center\" | \"end\"",
                 "default": "\"center\"",
                 "required": false,
-                "description": ""
+                "description": "How the list lines up with the trigger. It applies to `popper`; `item-aligned` ignores it."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7116,7 +7123,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7138,7 +7145,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7160,7 +7167,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7182,7 +7189,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7204,7 +7211,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7226,7 +7233,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7248,7 +7255,7 @@
                 "type": "\"sm\" | \"default\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The trigger's height: `sm` is shorter than `default`."
               },
               {
                 "name": "multiline",
@@ -7262,7 +7269,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7284,7 +7291,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7365,7 +7372,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7457,7 +7464,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7479,7 +7486,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7501,14 +7508,14 @@
                 "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
                 "default": "\"right\"",
                 "required": false,
-                "description": ""
+                "description": "The edge the sheet slides in from."
               },
               {
                 "name": "showCloseButton",
                 "type": "boolean",
                 "default": "true",
                 "required": false,
-                "description": ""
+                "description": "Shows the close button in the corner."
               },
               {
                 "name": "fallbackFocus",
@@ -7522,7 +7529,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7545,7 +7552,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7567,7 +7574,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7589,7 +7596,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7611,7 +7618,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7678,28 +7685,28 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Whether the rest is shown, to control it. Pair it with `onOpenChange`."
               },
               {
                 "name": "defaultOpen",
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Whether the rest starts shown, when not controlled."
               },
               {
                 "name": "onOpenChange",
                 "type": "(open: boolean) => void",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Runs with the new state when the reader presses the control."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7734,7 +7741,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7756,21 +7763,21 @@
                 "type": "React.ReactNode",
                 "default": "\"Show more\"",
                 "required": false,
-                "description": ""
+                "description": "The control's label while the rest is hidden."
               },
               {
                 "name": "lessLabel",
                 "type": "React.ReactNode",
                 "default": "\"Show less\"",
                 "required": false,
-                "description": ""
+                "description": "The control's label while the rest is shown."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7856,28 +7863,42 @@
                 "type": "\"left\" | \"right\"",
                 "default": "\"left\"",
                 "required": false,
-                "description": ""
+                "description": "The edge the sidebar sits on, and the edge a phone's sheet slides in from."
               },
               {
                 "name": "variant",
                 "type": "\"sidebar\" | \"floating\" | \"inset\"",
                 "default": "\"sidebar\"",
                 "required": false,
-                "description": ""
+                "description": "`sidebar` is attached to its edge and bordered; `floating` is detached, with a ring and a shadow; `inset` is detached and sits behind a `SidebarInset`."
               },
               {
                 "name": "collapsible",
                 "type": "\"offcanvas\" | \"icon\" | \"none\"",
                 "default": "\"offcanvas\"",
                 "required": false,
-                "description": ""
+                "description": "What collapsing does. `offcanvas` slides the sidebar out of view, `icon` shrinks it to a rail of icons, and `none` is never collapsible."
+              },
+              {
+                "name": "mobileTitle",
+                "type": "string",
+                "default": "\"Sidebar\"",
+                "required": false,
+                "description": "The title that names the sheet on a phone. It is `sr-only`, read by assistive technology."
+              },
+              {
+                "name": "mobileDescription",
+                "type": "string",
+                "default": "\"Displays the mobile sidebar.\"",
+                "required": false,
+                "description": "The description of the sheet on a phone, `sr-only` like the title."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7902,7 +7923,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7924,7 +7945,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7946,7 +7967,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7968,14 +7989,14 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Renders the child element in place of the `<button>`, so the action can be a link."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -7997,7 +8018,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8019,14 +8040,14 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Renders the child element in place of the `<div>`, so the label can be a heading or a link."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8048,7 +8069,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8070,7 +8091,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8092,7 +8113,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8114,7 +8135,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8136,21 +8157,21 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Renders the child element in place of the `<button>`, so the action can be a link."
               },
               {
                 "name": "showOnHover",
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Hides the action until the row is hovered or has focus inside it."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8172,7 +8193,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8194,42 +8215,42 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Renders the child element in place of the `<button>`, so the entry can be a link: the usual way to make it navigate."
               },
               {
                 "name": "isActive",
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Marks the entry for the current page: it takes the active style and, with `asChild`, `aria-current=\"page\"`."
               },
               {
                 "name": "tooltip",
                 "type": "string | React.ComponentProps<typeof TooltipContent>",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Names the button in a tooltip while the sidebar is collapsed to icons: a string, or the props of a `TooltipContent`. It is never shown on a phone."
               },
               {
                 "name": "variant",
                 "type": "\"default\" | \"outline\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "`default` is plain; `outline` draws a hairline around the button."
               },
               {
                 "name": "size",
                 "type": "\"default\" | \"sm\" | \"lg\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The button's height: `default`, `sm` or `lg`."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -8269,7 +8290,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8291,14 +8312,14 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Draws a square placeholder for an icon ahead of the text bar."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8320,7 +8341,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8342,28 +8363,28 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Renders the child element in place of the `<a>`, so a router link can be the entry."
               },
               {
                 "name": "size",
                 "type": "\"sm\" | \"md\"",
                 "default": "\"md\"",
                 "required": false,
-                "description": ""
+                "description": "The link's text size: `md` or the smaller `sm`."
               },
               {
                 "name": "isActive",
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Marks the link for the current page: it takes the active style and `aria-current=\"page\"`."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8385,7 +8406,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8414,14 +8435,14 @@
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Whether the sidebar is expanded, to control it. Pair it with `onOpenChange`."
               },
               {
                 "name": "onOpenChange",
                 "type": "(open: boolean) => void",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Runs with the new state when the reader toggles the sidebar, by the trigger, the rail or the keyboard shortcut."
               },
               {
                 "name": "persist",
@@ -8442,7 +8463,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8466,11 +8487,18 @@
             ],
             "props": [
               {
+                "name": "label",
+                "type": "string",
+                "default": "\"Toggle Sidebar\"",
+                "required": false,
+                "description": "The rail's accessible name and tooltip."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8492,7 +8520,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8510,11 +8538,18 @@
             ],
             "props": [
               {
+                "name": "label",
+                "type": "string",
+                "default": "\"Toggle Sidebar\"",
+                "required": false,
+                "description": "The button's accessible name, as `sr-only` text: the button holds only an icon."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8591,7 +8626,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8660,21 +8695,21 @@
                 "type": "number",
                 "default": "0",
                 "required": false,
-                "description": ""
+                "description": "The lowest value the slider can take."
               },
               {
                 "name": "max",
                 "type": "number",
                 "default": "100",
                 "required": false,
-                "description": ""
+                "description": "The highest value the slider can take."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -8748,14 +8783,14 @@
                 "type": "\"default\" | \"inverted\" | \"info\" | \"success\" | \"warning\" | \"error\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The snippet's colours. `default` is bordered, `inverted` swaps foreground and background, and `info`, `success`, `warning` and `error` use their status roles."
               },
               {
                 "name": "text",
                 "type": "string | string[]",
                 "default": "",
                 "required": true,
-                "description": ""
+                "description": "The command to show and copy: a string, or an array of lines for a short block."
               },
               {
                 "name": "\"aria-label\"",
@@ -8832,7 +8867,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -8989,7 +9024,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9024,7 +9059,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9060,7 +9095,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9136,7 +9171,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9205,14 +9240,14 @@
                 "type": "React.ReactNode",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "An icon ahead of the label."
               },
               {
                 "name": "onClick",
                 "type": "React.MouseEventHandler<HTMLButtonElement>",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Runs when the primary action is pressed. The menu has its own items."
               },
               {
                 "name": "menuLabel",
@@ -9233,21 +9268,21 @@
                 "type": "\"default\" | \"secondary\" | \"outline\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The look of both buttons."
               },
               {
                 "name": "size",
                 "type": "\"sm\" | \"default\" | \"lg\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The height of both buttons; the menu trigger is the matching square button."
               },
               {
                 "name": "disabled",
                 "type": "boolean",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Disables the primary action and the menu trigger together."
               },
               {
                 "name": "buttonProps",
@@ -9261,7 +9296,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9327,14 +9362,14 @@
                 "type": "\"sm\" | \"default\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The switch's size: `sm` draws a smaller track and thumb."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9417,7 +9452,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9439,7 +9474,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9461,7 +9496,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9483,7 +9518,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9507,7 +9542,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9529,7 +9564,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9551,7 +9586,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9573,7 +9608,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9595,7 +9630,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9617,7 +9652,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9639,7 +9674,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9661,7 +9696,7 @@
                 "type": "number",
                 "default": "100",
                 "required": false,
-                "description": ""
+                "description": "How many columns the footer cell spans; it should cover every column of the table."
               },
               {
                 "name": "page",
@@ -9675,21 +9710,21 @@
                 "type": "number",
                 "default": "",
                 "required": true,
-                "description": ""
+                "description": "How many pages there are. With one or none the footer is a count only, with no pager."
               },
               {
                 "name": "pageSize",
                 "type": "number",
                 "default": "",
                 "required": true,
-                "description": ""
+                "description": "How many rows a page holds; it is the selected value of the rows-per-page select."
               },
               {
                 "name": "total",
                 "type": "number",
                 "default": "",
                 "required": true,
-                "description": ""
+                "description": "How many rows there are across every page, for the range (`11–20 of 125`) and the count."
               },
               {
                 "name": "unit",
@@ -9703,35 +9738,91 @@
                 "type": "number[]",
                 "default": "[10, 20, 50, 100]",
                 "required": false,
-                "description": ""
+                "description": "The choices in the rows-per-page select; `pageSize` should be one of them."
               },
               {
                 "name": "onPageChange",
                 "type": "(page: number) => void",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Runs with the page the reader asked for (from 1) when a pager button is pressed."
               },
               {
                 "name": "onPageSizeChange",
                 "type": "(pageSize: number) => void",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Runs with the new page size when the reader picks one. The page it lands on is yours to set."
               },
               {
                 "name": "loading",
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "The count is still loading: the range and the page number become skeletons and the pager is disabled, so the reader cannot page toward a total that is not known yet."
+              },
+              {
+                "name": "rowsPerPageLabel",
+                "type": "string",
+                "default": "\"Rows per page\"",
+                "required": false,
+                "description": "The words beside the rows-per-page select, and its accessible name."
+              },
+              {
+                "name": "pageLabel",
+                "type": "string",
+                "default": "\"Page\"",
+                "required": false,
+                "description": "The word before the page position (`Page 2 of 13`)."
+              },
+              {
+                "name": "ofLabel",
+                "type": "string",
+                "default": "\"of\"",
+                "required": false,
+                "description": "The word between a position and its total, in the range and in the page position."
+              },
+              {
+                "name": "paginationLabel",
+                "type": "string",
+                "default": "\"Pagination\"",
+                "required": false,
+                "description": "The accessible name of the group of four pager buttons."
+              },
+              {
+                "name": "firstPageLabel",
+                "type": "string",
+                "default": "\"First page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the first page."
+              },
+              {
+                "name": "previousPageLabel",
+                "type": "string",
+                "default": "\"Previous page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the previous page."
+              },
+              {
+                "name": "nextPageLabel",
+                "type": "string",
+                "default": "\"Next page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the next page."
+              },
+              {
+                "name": "lastPageLabel",
+                "type": "string",
+                "default": "\"Last page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the last page."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9823,7 +9914,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9851,14 +9942,14 @@
                 "type": "\"default\" | \"line\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "`default` sets the triggers on a muted track; `line` removes the track and underlines the active trigger."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -9889,7 +9980,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9911,7 +10002,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -9979,7 +10070,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -10042,7 +10133,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -10108,35 +10199,35 @@
                 "type": "\"default\" | \"outline\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "`default` has no border; `outline` draws one."
               },
               {
                 "name": "size",
                 "type": "\"default\" | \"sm\" | \"lg\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The toggle's height and padding: `default`, `sm` or `lg`."
               },
               {
                 "name": "spacing",
                 "type": "number",
                 "default": "1.5",
                 "required": false,
-                "description": ""
+                "description": "The gap between the items in steps of the spacing scale. `0` joins them into one bar with shared borders."
               },
               {
                 "name": "orientation",
                 "type": "\"horizontal\" | \"vertical\"",
                 "default": "\"horizontal\"",
                 "required": false,
-                "description": ""
+                "description": "The direction the items run, and the one the arrow keys follow."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -10182,21 +10273,21 @@
                 "type": "\"default\" | \"outline\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "`default` has no border; `outline` draws one."
               },
               {
                 "name": "size",
                 "type": "\"default\" | \"sm\" | \"lg\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The toggle's height and padding: `default`, `sm` or `lg`."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -10282,21 +10373,21 @@
                 "type": "\"default\" | \"outline\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "`default` has no border; `outline` draws one."
               },
               {
                 "name": "size",
                 "type": "\"default\" | \"sm\" | \"lg\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": ""
+                "description": "The toggle's height and padding: `default`, `sm` or `lg`."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [
@@ -10410,14 +10501,14 @@
                 "type": "number",
                 "default": "0",
                 "required": false,
-                "description": ""
+                "description": "The gap, in px, between the trigger and the surface."
               },
               {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],
@@ -10461,7 +10552,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": ""
+                "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
             "variants": [],

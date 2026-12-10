@@ -24,7 +24,10 @@ function FieldLegend({
   className,
   variant = "legend",
   ...props
-}: React.ComponentProps<"legend"> & { variant?: "legend" | "label" }) {
+}: React.ComponentProps<"legend"> & {
+  /** `legend` is the larger heading of a set; `label` sets it at the size of a field's label. */
+  variant?: "legend" | "label";
+}) {
   return (
     <legend
       data-slot="field-legend"
@@ -53,6 +56,11 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
 
 const fieldVariants = cva("group/field flex w-full gap-2", {
   variants: {
+    /**
+     * How the label, control and text sit. `vertical` stacks them, `horizontal` puts them on one
+     * row, and `responsive` stacks them in a narrow `FieldGroup` and switches to a row when it is
+     * wide.
+     */
     orientation: {
       vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
       horizontal:
@@ -172,6 +180,10 @@ function FieldError({
   errors,
   ...props
 }: React.ComponentProps<"div"> & {
+  /**
+   * Validation errors, each with a `message`, as a form library reports them. One message is shown
+   * as text, several as a list, and equal ones once. Children take their place.
+   */
   errors?: Array<{ message?: string } | undefined>;
 }) {
   const content = useMemo(() => {

@@ -287,20 +287,55 @@ function TablePagination({
   onPageChange,
   onPageSizeChange,
   loading = false,
+  rowsPerPageLabel = "Rows per page",
+  pageLabel = "Page",
+  ofLabel = "of",
+  paginationLabel = "Pagination",
+  firstPageLabel = "First page",
+  previousPageLabel = "Previous page",
+  nextPageLabel = "Next page",
+  lastPageLabel = "Last page",
   ...props
 }: Omit<React.ComponentProps<"tfoot">, "children"> & {
+  /** How many columns the footer cell spans; it should cover every column of the table. */
   colSpan?: number;
   /** The current page, from 1. */
   page: number;
+  /** How many pages there are. With one or none the footer is a count only, with no pager. */
   pageCount: number;
+  /** How many rows a page holds; it is the selected value of the rows-per-page select. */
   pageSize: number;
+  /** How many rows there are across every page, for the range (`11–20 of 125`) and the count. */
   total: number;
   /** The noun after the count when there is no pager: `3 runs`. */
   unit?: string;
+  /** The choices in the rows-per-page select; `pageSize` should be one of them. */
   pageSizeOptions?: number[];
+  /** Runs with the page the reader asked for (from 1) when a pager button is pressed. */
   onPageChange?: (page: number) => void;
+  /** Runs with the new page size when the reader picks one. The page it lands on is yours to set. */
   onPageSizeChange?: (pageSize: number) => void;
+  /**
+   * The count is still loading: the range and the page number become skeletons and the pager is
+   * disabled, so the reader cannot page toward a total that is not known yet.
+   */
   loading?: boolean;
+  /** The words beside the rows-per-page select, and its accessible name. */
+  rowsPerPageLabel?: string;
+  /** The word before the page position (`Page 2 of 13`). */
+  pageLabel?: string;
+  /** The word between a position and its total, in the range and in the page position. */
+  ofLabel?: string;
+  /** The accessible name of the group of four pager buttons. */
+  paginationLabel?: string;
+  /** The name, and tooltip, of the button that goes to the first page. */
+  firstPageLabel?: string;
+  /** The name, and tooltip, of the button that goes to the previous page. */
+  previousPageLabel?: string;
+  /** The name, and tooltip, of the button that goes to the next page. */
+  nextPageLabel?: string;
+  /** The name, and tooltip, of the button that goes to the last page. */
+  lastPageLabel?: string;
 }) {
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
@@ -325,7 +360,7 @@ function TablePagination({
                   <span className="text-foreground">
                     {from}–{to}
                   </span>
-                  of
+                  {ofLabel}
                   <span className="text-foreground">{total}</span>
                 </>
               ) : (
@@ -339,12 +374,12 @@ function TablePagination({
               <TooltipProvider>
                 <div className="flex items-center gap-5 text-muted-foreground">
                   <div className="flex items-center gap-2">
-                    <span>Rows per page</span>
+                    <span>{rowsPerPageLabel}</span>
                     <Select
                       value={String(pageSize)}
                       onValueChange={(value) => onPageSizeChange?.(Number(value))}
                     >
-                      <SelectTrigger aria-label="Rows per page" className="text-foreground">
+                      <SelectTrigger aria-label={rowsPerPageLabel} className="text-foreground">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent align="end">
@@ -358,41 +393,41 @@ function TablePagination({
                   </div>
                   {/* A fixed lane, so the pager doesn't shift as the page number grows a digit. */}
                   <div className="flex w-24 shrink-0 items-center justify-end gap-1">
-                    Page
+                    {pageLabel}
                     {loading ? (
                       <Skeleton className="h-3.5 w-12 shrink-0 rounded-sm bg-muted-foreground/20" />
                     ) : (
                       <>
                         <span className="text-foreground">{page}</span>
-                        of
+                        {ofLabel}
                         <span className="text-foreground">{pageCount}</span>
                       </>
                     )}
                   </div>
-                  <ButtonGroup aria-label="Pagination">
+                  <ButtonGroup aria-label={paginationLabel}>
                     <PagerButton
-                      label="First page"
+                      label={firstPageLabel}
                       disabled={loading || first}
                       onClick={() => onPageChange?.(1)}
                     >
                       <ChevronsLeftIcon />
                     </PagerButton>
                     <PagerButton
-                      label="Previous page"
+                      label={previousPageLabel}
                       disabled={loading || first}
                       onClick={() => onPageChange?.(page - 1)}
                     >
                       <ChevronLeftIcon />
                     </PagerButton>
                     <PagerButton
-                      label="Next page"
+                      label={nextPageLabel}
                       disabled={loading || last}
                       onClick={() => onPageChange?.(page + 1)}
                     >
                       <ChevronRightIcon />
                     </PagerButton>
                     <PagerButton
-                      label="Last page"
+                      label={lastPageLabel}
                       disabled={loading || last}
                       onClick={() => onPageChange?.(pageCount)}
                     >

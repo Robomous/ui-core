@@ -130,10 +130,15 @@ function FilterParamsBar({
   addLabel = "Add filter",
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
+  /** The filters the reader can add: each has an `id` (its URL parameter), a `label` and `options`. */
   filters: FilterDefinition[];
+  /** The chosen options by filter key, to control the bar. Pair it with `onValuesChange`. */
   values?: FilterValues;
+  /** The chosen options a bar that is not controlled starts with. */
   defaultValues?: FilterValues;
+  /** Runs with the new values whenever the reader adds, changes or removes a filter. */
   onValuesChange?: (values: FilterValues) => void;
+  /** The label of the button that adds a filter. */
   addLabel?: string;
 }) {
   const [valuesState, setValuesState] = React.useState<FilterValues>(defaultValues ?? {});

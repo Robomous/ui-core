@@ -59,9 +59,9 @@ Accepts everything `React.ComponentProps<typeof SelectPrimitive.Content>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `position` | `"item-aligned" \| "popper"` | `"item-aligned"` | — |
-| `align` | `"center" \| "start" \| "end"` | `"center"` | — |
-| `className` | `string` | — | — |
+| `position` | `"item-aligned" \| "popper"` | `"item-aligned"` | `item-aligned` opens the list over the trigger so the selected option sits on it, as a native select does; `popper` opens it beside the trigger like a popover. |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | How the list lines up with the trigger. It applies to `popper`; `item-aligned` ignores it. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SelectGroup
 
@@ -69,7 +69,7 @@ Accepts everything `React.ComponentProps<typeof SelectPrimitive.Group>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SelectItem
 
@@ -77,7 +77,7 @@ Accepts everything `React.ComponentProps<typeof SelectPrimitive.Item>` does, plu
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SelectLabel
 
@@ -85,7 +85,7 @@ Accepts everything `React.ComponentProps<typeof SelectPrimitive.Label>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SelectScrollDownButton
 
@@ -93,7 +93,7 @@ Accepts everything `React.ComponentProps<typeof SelectPrimitive.ScrollDownButton
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SelectScrollUpButton
 
@@ -101,7 +101,7 @@ Accepts everything `React.ComponentProps<typeof SelectPrimitive.ScrollUpButton>`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SelectSeparator
 
@@ -109,7 +109,7 @@ Accepts everything `React.ComponentProps<typeof SelectPrimitive.Separator>` does
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SelectTrigger
 
@@ -117,9 +117,9 @@ Accepts everything `React.ComponentProps<typeof SelectPrimitive.Trigger>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `"sm" \| "default"` | `"default"` | — |
+| `size` | `"sm" \| "default"` | `"default"` | The trigger's height: `sm` is shorter than `default`. |
 | `multiline` | `boolean` | `false` | Let the closed trigger wrap and grow to its value instead of clamping it to one line. The trigger is `whitespace-nowrap` by default — lifting that is part of the prop's job, because `line-clamp-none` alone leaves a long value on one line, overflowing the box. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SelectValue
 
@@ -127,7 +127,7 @@ Accepts everything `React.ComponentProps<typeof SelectPrimitive.Value>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 
