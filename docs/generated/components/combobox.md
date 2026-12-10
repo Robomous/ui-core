@@ -597,6 +597,122 @@ export default function Disabled() {
 }
 ```
 
+### Large and remote collections
+
+Every match is rendered, so the cost of the list grows with the collection. Measured in Chromium
+with `{ value, label }` items (ADR 0001, *Combobox and Command evaluation*;
+`scripts/bench-combobox-command.ts`, compare runs on one machine):
+
+| Items | Opens in | A key that keeps every match | All items back | Frames over 50 ms |
+| --- | --- | --- | --- | --- |
+| 1,000 | about 44 ms | about 22 ms | about 40 ms | 0 |
+| 10,000 | about 300 ms | about 105 ms | about 375 ms | 7 |
+
+Up to about 2,000 items nothing needs doing. Past 2,000–3,000, cap what renders or stop sending the
+whole collection to the browser.
+
+#### Cap the results with `limit`
+
+`limit` on `Combobox` renders at most that many matches. The filter still sees every item, so the
+reader reaches the rest by typing more. With `limit={100}` every step stays under about 36 ms at
+10,000 items, the same as at 1,000, and nothing is added to the bundle. Say near the field that the
+list is capped, so a short list is not read as a short collection.
+
+Demo `examples/catalog/src/demos/combobox/large-collection.tsx`:
+
+```tsx
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@robomous/ui-core";
+
+const ITEMS = Array.from({ length: 10_000 }, (_, index) => `Item ${index + 1}`);
+
+/** 10,000 items, with `limit` capping what is rendered; typing narrows the matches, as usual. */
+export default function LargeCollection() {
+  return (
+    <Field className="w-full max-w-xs">
+      <FieldLabel htmlFor="combobox-large">Item</FieldLabel>
+      <Combobox items={ITEMS} limit={100}>
+        <ComboboxInput
+          id="combobox-large"
+          placeholder="Search 10,000 items"
+          aria-describedby="combobox-large-hint"
+        />
+        <ComboboxContent>
+          <ComboboxEmpty>No matching item</ComboboxEmpty>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+      <FieldDescription id="combobox-large-hint">
+        The list shows 100 matches at most; keep typing to narrow it.
+      </FieldDescription>
+    </Field>
+  );
+}
+```
+
+#### Filter on the server
+
+For a collection that should not reach the browser at all, turn the built-in filter off with
+`filter={null}` and replace `items` as the reader types, through `onInputValueChange`. Base UI then
+shows exactly the items you give it, whatever they contain, so the server's idea of a match (a
+prefix, a typo, a synonym) is the one the reader sees.
+
+```tsx
+function CitySearch() {
+  const [query, setQuery] = React.useState("");
+  const [items, setItems] = React.useState<string[]>([]);
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/cities?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+      .then((response) => response.json())
+      .then(setItems, () => {});
+    return () => controller.abort();
+  }, [query]);
+
+  return (
+    <Combobox items={items} filter={null} onInputValueChange={setQuery}>
+      <ComboboxInput aria-label="City" />
+      <ComboboxContent>
+        <ComboboxEmpty>No matching city</ComboboxEmpty>
+        <ComboboxList>
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+```
+
+The component does not debounce or drop a stale response for you: aborting the previous request in
+the effect's cleanup does the second, and a debounced `query` is yours to add. It exports no
+loading or result-count part yet either, so a request in flight and a changed count are not
+announced unless you add a live region of your own.
+
+#### Show the whole collection
+
+A list that must stay scrollable through all 10,000 rows needs virtualization. Base UI supports it,
+but this package does not wire it in. Cap the results, or filter on the server.
+
 ### Guidelines
 
 **Do**
@@ -604,6 +720,7 @@ export default function Disabled() {
 - Use a combobox when the list is long enough that typing beats scrolling.
 - Write a specific `ComboboxEmpty` message that names what was searched.
 - Pass objects with `value` and `label` when an item carries more than a string.
+- Cap a very large list with `limit`, or filter it on the server with `filter={null}`.
 - Give the input an `aria-label` or a `FieldLabel` pointing at its `id`; the open list takes its name from it.
 
 **Don't**
@@ -618,6 +735,10 @@ export default function Disabled() {
 The input is a `combobox` with `aria-expanded` and `aria-controls`, and the popup is a `listbox` of
 `option`s. Focus stays in the input while the highlighted option is announced through
 `aria-activedescendant`.
+
+A `disabled` item has `aria-disabled` and is never chosen by Enter or a click, but the arrow keys
+still stop on it. That is Base UI's behaviour, and the opposite of `Command`, whose arrow keys skip
+disabled items. Say nearby why an option is unavailable, since the reader can land on it.
 
 | Key | Action |
 | --- | --- |
