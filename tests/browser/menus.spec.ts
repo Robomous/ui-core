@@ -60,7 +60,7 @@ test("DropdownMenu: a click outside closes it, and the trigger opens it again at
   await expect(page.getByRole("menu")).toBeVisible();
 });
 
-test("DropdownMenu and Select keep Tab inside while open", async ({ page }) => {
+test("DropdownMenu, ContextMenu and Select keep Tab inside while open", async ({ page }) => {
   // The page behind them is aria-hidden while they are open; this is what
   // makes that safe (and the matching exception in a11y.spec.ts true).
   for (const [demo, open, surface] of [
@@ -69,6 +69,7 @@ test("DropdownMenu and Select keep Tab inside while open", async ({ page }) => {
       () => page.getByRole("button", { name: "Alex Morgan" }).click(),
       "menu",
     ],
+    ["context-menu/basic", () => page.getByText("report.pdf").click({ button: "right" }), "menu"],
     ["select/overview", () => page.getByRole("combobox", { name: "Fruit" }).click(), "listbox"],
   ] as const) {
     await openDemo(page, demo);
@@ -91,6 +92,37 @@ test("ContextMenu opens on right-click, inside the viewport, and closes on Escap
   await expectInViewport(page, menu);
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
+});
+
+test("ContextMenu: a tile trigger takes a tab stop, and Escape returns focus to it", async ({
+  page,
+}) => {
+  for (const demo of ["overview", "basic", "checkbox-items", "submenu"]) {
+    await openDemo(page, `context-menu/${demo}`);
+    const trigger = page.locator('[data-slot="context-menu-trigger"]');
+    await page.keyboard.press("Tab");
+    await expect(trigger, `${demo}: Tab reaches the trigger`).toBeFocused();
+
+    await trigger.click({ button: "right" });
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    await expect.poll(() => focusIsWithin(page, '[role="menu"]')).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(trigger, `${demo}: focus returns after Escape`).toBeFocused();
+  }
+});
+
+test("ContextMenu: a large area is not a tab stop, and a button reaches the same action", async ({
+  page,
+}) => {
+  await openDemo(page, "context-menu/canvas");
+  await expect(page.getByText("No position yet")).toBeVisible();
+  const button = page.getByRole("button", { name: "Show center" });
+  await page.keyboard.press("Tab");
+  await expect(button).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/^Position \d+, \d+$/)).toBeVisible();
 });
 
 test("Select: keyboard picks an option and focus returns to the trigger", async ({ page }) => {

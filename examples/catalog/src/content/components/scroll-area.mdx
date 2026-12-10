@@ -16,6 +16,7 @@ import Horizontal from "@/demos/scroll-area/horizontal";
 import NoFade from "@/demos/scroll-area/no-fade";
 import Overview from "@/demos/scroll-area/overview";
 import VerticalList from "@/demos/scroll-area/vertical-list";
+import Viewport from "@/demos/scroll-area/viewport";
 
 <Preview demo="scroll-area/overview" hero>
   <Overview client:load />
@@ -108,6 +109,17 @@ and the border and radius stay on the outer wrapper.
 
 <Preview demo="scroll-area/fixed-header">
   <FixedHeader client:load />
+</Preview>
+
+### Reaching the viewport
+
+`ref` and `onScroll` go to the root, which does not scroll, and scroll events do not bubble from
+the viewport to it, so `onScroll` on the root never fires. For scroll-to-bottom, infinite scroll
+or position logic, pass `viewportRef` (the element that scrolls: `scrollTop`, `scrollTo`) and
+`onViewportScroll` (called as it scrolls). Both are optional.
+
+<Preview demo="scroll-area/viewport">
+  <Viewport client:load />
 </Preview>
 
 ## Guidelines

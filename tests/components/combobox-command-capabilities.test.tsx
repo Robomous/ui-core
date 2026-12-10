@@ -233,14 +233,14 @@ describe("Combobox", () => {
     expect(screen.getAllByRole("option")).toHaveLength(25);
   });
 
-  it("has no status part, so it does not announce how many results there are", async () => {
+  it("announces nothing by itself: the one live region is the empty message, and ComboboxStatus is the caller's", async () => {
     const user = userEvent.setup();
     render(fruit());
     await user.type(screen.getByRole("combobox", { name: "Fruit" }), "a");
     await screen.findAllByRole("option");
-    // UI SDK's Combobox says "3 results". Here the one live region is the empty
-    // message, and it stays empty while there are results.
-    expect(Object.keys(api)).not.toContain("ComboboxStatus");
+    // UI SDK's Combobox says "3 results" by itself. Here the caller renders a ComboboxStatus
+    // and writes the text (tests/components/result-announcements.test.tsx).
+    expect(Object.keys(api)).toContain("ComboboxStatus");
     const live = [...document.querySelectorAll("[aria-live]")];
     expect(live.map((region) => region.getAttribute("data-slot"))).toEqual(["combobox-empty"]);
     expect(live[0]?.textContent).toBe("");
@@ -474,14 +474,16 @@ describe("Command", () => {
     expect(screen.getAllByRole("option").length).toBeGreaterThan(0);
   });
 
-  it("has no live region and no loading part: an empty list and a result count are silent", async () => {
+  it("announces the result count in a live region of its own; the empty message stays silent", async () => {
     const user = userEvent.setup();
     render(palette());
     await user.type(screen.getByRole("combobox"), "zzz");
     const empty = await screen.findByText("Nothing");
+    // cmdk's empty message is not a live region; the status region says "No results" instead.
     expect(empty.closest("[aria-live]")).toBeNull();
-    expect(document.querySelectorAll("[aria-live]")).toHaveLength(0);
-    expect(Object.keys(api)).not.toContain("CommandLoading");
+    const live = [...document.querySelectorAll("[aria-live]")];
+    expect(live.map((region) => region.getAttribute("data-slot"))).toEqual(["command-status"]);
+    expect(Object.keys(api)).toContain("CommandLoading");
   });
 
   it("takes results loaded elsewhere with shouldFilter={false}", async () => {

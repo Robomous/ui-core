@@ -23,7 +23,7 @@ For the whole page, leave the browser's own scrollbar. To reveal the rest of a r
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `ScrollArea` | `scroll-area`, `scroll-area-viewport` | A scroll region with a styled scrollbar. The viewport fades the edge that still has content behind it (`fade`, vertical by default; `"x"` for a horizontal strip, `"none"` to keep hard edges), and only once the content overflows. The focus ring sits on the root, because the fade's mask would erase one drawn on the viewport. A keyboard can scroll it: while the content overflows and holds nothing Tab already reaches, the viewport takes a tab stop of its own, and the arrow, Page and Home/End keys scroll it. Name it with `aria-label` or `aria-labelledby`, which land on the viewport and make it a `region`. |
+| `ScrollArea` | `scroll-area`, `scroll-area-viewport` | A scroll region with a styled scrollbar. The viewport fades the edge that still has content behind it (`fade`, vertical by default; `"x"` for a horizontal strip, `"none"` to keep hard edges), and only once the content overflows. The focus ring sits on the root, because the fade's mask would erase one drawn on the viewport. A keyboard can scroll it: while the content overflows and holds nothing Tab already reaches, the viewport takes a tab stop of its own, and the arrow, Page and Home/End keys scroll it. Name it with `aria-label` or `aria-labelledby`, which land on the viewport and make it a `region`. The viewport is the element that scrolls, and the root is not: `ref` and the rest of the props (including `onScroll`, which never fires from the viewport) go to the root. To reach the scroller, for scroll-to-bottom, infinite scroll or position logic, use `viewportRef` and `onViewportScroll`. |
 | `ScrollBar` | `scroll-area-scrollbar`, `scroll-area-thumb` | — |
 
 ## API
@@ -35,6 +35,8 @@ Accepts everything `React.ComponentProps<typeof ScrollAreaPrimitive.Root>` does,
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `fade` | `"y" \| "x" \| "none"` | `"y"` | Which axis fades at the edge that can still scroll. |
+| `viewportRef` | `React.Ref<HTMLDivElement>` | — | A ref to the viewport, the element that actually scrolls (`scrollTop`, `scrollTo`, `scrollIntoView` on a child). `ref` points at the root, which does not scroll. |
+| `onViewportScroll` | `React.UIEventHandler<HTMLDivElement>` | — | Called when the viewport scrolls. `onScroll` on the root never fires, because scroll events do not bubble from the viewport. |
 | `"aria-label"` | `string` | — | Names the scrolling region for assistive technology, and turns it into a `region`. Pass it here rather than on a wrapper: the viewport is the element that takes focus. Name every region whose content can overflow; without a name the viewport is focusable but announces nothing about what it holds. |
 | `"aria-labelledby"` | `string` | — | The id of the element that names the scrolling region. Use it instead of `aria-label`. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
@@ -271,6 +273,61 @@ export default function FixedHeader() {
           ))}
         </ul>
       </ScrollArea>
+    </div>
+  );
+}
+```
+
+#### Reaching the viewport
+
+`ref` and `onScroll` go to the root, which does not scroll, and scroll events do not bubble from
+the viewport to it, so `onScroll` on the root never fires. For scroll-to-bottom, infinite scroll
+or position logic, pass `viewportRef` (the element that scrolls: `scrollTop`, `scrollTo`) and
+`onViewportScroll` (called as it scrolls). Both are optional.
+
+Demo `examples/catalog/src/demos/scroll-area/viewport.tsx`:
+
+```tsx
+import { Button, ScrollArea } from "@robomous/ui-core";
+import { useRef, useState } from "react";
+
+const lines = Array.from({ length: 30 }, (_, index) => `Build step ${index + 1} finished`);
+
+/**
+ * `viewportRef` reaches the element that scrolls, and `onViewportScroll` hears it. `ref` and
+ * `onScroll` stay on the root, which never scrolls.
+ */
+export default function Viewport() {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [atBottom, setAtBottom] = useState(false);
+
+  return (
+    <div className="flex w-64 flex-col gap-2">
+      <ScrollArea
+        aria-label="Build log"
+        className="h-40 rounded-lg border"
+        viewportRef={viewport}
+        onViewportScroll={(event) => {
+          const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
+          setAtBottom(scrollHeight - scrollTop - clientHeight < 1);
+        }}
+      >
+        <ul className="flex flex-col gap-1 p-2">
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </ScrollArea>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={atBottom}
+        onClick={() =>
+          viewport.current?.scrollTo({ top: viewport.current.scrollHeight, behavior: "smooth" })
+        }
+      >
+        Jump to latest
+      </Button>
     </div>
   );
 }

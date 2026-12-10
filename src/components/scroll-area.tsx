@@ -15,17 +15,34 @@ import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
  * A keyboard can scroll it: while the content overflows and holds nothing Tab already reaches, the
  * viewport takes a tab stop of its own, and the arrow, Page and Home/End keys scroll it. Name it
  * with `aria-label` or `aria-labelledby`, which land on the viewport and make it a `region`.
+ *
+ * The viewport is the element that scrolls, and the root is not: `ref` and the rest of the props
+ * (including `onScroll`, which never fires from the viewport) go to the root. To reach the
+ * scroller, for scroll-to-bottom, infinite scroll or position logic, use `viewportRef` and
+ * `onViewportScroll`.
  */
 function ScrollArea({
   className,
   children,
   fade = "y",
+  viewportRef: viewportRefProp,
+  onViewportScroll,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   ...props
 }: React.ComponentProps<typeof ScrollAreaPrimitive.Root> & {
   /** Which axis fades at the edge that can still scroll. */
   fade?: "y" | "x" | "none";
+  /**
+   * A ref to the viewport, the element that actually scrolls (`scrollTop`, `scrollTo`,
+   * `scrollIntoView` on a child). `ref` points at the root, which does not scroll.
+   */
+  viewportRef?: React.Ref<HTMLDivElement>;
+  /**
+   * Called when the viewport scrolls. `onScroll` on the root never fires, because scroll events do
+   * not bubble from the viewport.
+   */
+  onViewportScroll?: React.UIEventHandler<HTMLDivElement>;
   /**
    * Names the scrolling region for assistive technology, and turns it into a `region`. Pass it
    * here rather than on a wrapper: the viewport is the element that takes focus. Name every
@@ -38,6 +55,14 @@ function ScrollArea({
 }) {
   const viewportRef = React.useRef<HTMLDivElement>(null);
   const needsStop = useKeyboardScrollStop(viewportRef);
+  const setViewport = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      viewportRef.current = node;
+      if (typeof viewportRefProp === "function") viewportRefProp(node);
+      else if (viewportRefProp) viewportRefProp.current = node;
+    },
+    [viewportRefProp],
+  );
   const named = Boolean(ariaLabel || ariaLabelledby);
 
   return (
@@ -50,7 +75,8 @@ function ScrollArea({
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
-        ref={viewportRef}
+        ref={setViewport}
+        onScroll={onViewportScroll}
         data-slot="scroll-area-viewport"
         role={named ? "region" : undefined}
         aria-label={ariaLabel}

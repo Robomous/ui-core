@@ -87,8 +87,7 @@ jobs:
 
   # The same fixture-page specs in WebKit, for what Chromium cannot say about another engine
   # (focus, overlays, typeahead, reduced motion, layout). Linux only: WebKit on macOS does not Tab
-  # onto buttons. The axe audit stays Chromium's. Firefox is not here; CONTRIBUTING, *Continuous
-  # integration*, has the evidence.
+  # onto buttons. The axe audit stays Chromium's.
   browser-webkit:
     runs-on: ubuntu-latest
     name: browser (webkit)
@@ -115,6 +114,40 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: browser-webkit-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  # The same specs in Firefox, native amd64 Linux (under emulation on an Apple Silicon host the
+  # engine crashes, and on macOS it does not launch; neither says anything about the components).
+  # The axe audit stays Chromium's. CONTRIBUTING, *Continuous integration*, has the evidence.
+  browser-firefox:
+    runs-on: ubuntu-latest
+    name: browser (firefox)
+    env:
+      PW_ENGINES: firefox
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-firefox-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - run: pnpm exec playwright install --with-deps firefox
+      - run: pnpm test:browser
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-firefox-report
           path: |
             playwright-report/
             test-results/

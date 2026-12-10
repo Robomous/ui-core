@@ -534,3 +534,93 @@ describe("destructive border", () => {
     });
   }
 });
+
+/**
+ * A component never names a palette step: colour reaches it through a role. CodeBlock's syntax
+ * highlighter is the one exception (#113, DESIGN.md, *The palette*): syntax hues are categorical,
+ * they tell token kinds apart and say nothing a role could. So the guard is a list of one file, and
+ * a second component that copies the pattern fails here rather than slipping past a lint that
+ * cannot tell a kept scale from a role.
+ */
+describe("palette steps in components", () => {
+  const ALLOWED = ["code-block.tsx"];
+  const SCALE = KEPT_SCALES.join("|");
+  // `text-emerald-700`, `dark:hover:bg-red-50/40`, `from-sky-500`, `var(--color-pink-400)`.
+  const STEP = new RegExp(
+    `(?<![\\w-])(?:[a-z]+-)?(?:${SCALE})-\\d{2,3}(?![\\w-])|--color-(?:${SCALE})-\\d{2,3}`,
+  );
+  const sources = ["components", "lib", "hooks", "behaviors"].flatMap((folder) => {
+    const dir = fileURLToPath(new URL(`../../src/${folder}/`, import.meta.url));
+    return readdirSync(dir)
+      .filter((name) => /\.tsx?$/.test(name))
+      .map((name) => ({ name, source: readFileSync(dir + name, "utf8") }));
+  });
+  const withoutComments = (source: string) => source.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "");
+
+  it("appears only in the files the exception names", () => {
+    const offenders = sources
+      .filter(({ name, source }) => !ALLOWED.includes(name) && STEP.test(withoutComments(source)))
+      .map(({ name }) => name);
+    expect(offenders).toEqual([]);
+  });
+
+  it("still appears in the exception, so a stale entry fails instead of lingering", () => {
+    for (const name of ALLOWED) {
+      expect(sources.find((file) => file.name === name)?.source).toMatch(STEP);
+    }
+  });
+
+  describe("CodeBlock's syntax colours", () => {
+    // `string: "text-emerald-700 dark:text-emerald-400"`: a light step and a dark step per kind.
+    const recipes = [
+      ...component("code-block").matchAll(/(\w+): "text-([a-z]+-\d+) dark:text-([a-z]+-\d+)"/g),
+    ].map(([, kind, light, dark]) => ({ kind, light, dark }));
+
+    it("spells every kind with a light step and a dark step", () => {
+      expect(recipes.map(({ kind }) => kind).sort()).toEqual(
+        ["fn", "keyword", "number", "string", "tag"].sort(),
+      );
+    });
+
+    // The code surface is `bg-background`; a line mark tints it with a status role.
+    const tints: [string, number][] = [
+      ["info", 0.1], // highlightLines
+      ["success", 0.1], // addedLines
+      ["destructive", 0.1], // removedLines
+      ["warning", 0.15], // the line a `#<id>-L<n>` link targets
+    ];
+
+    for (const [theme, header] of [
+      ["light", ":root {"],
+      ["dark", ".dark {"],
+    ] as const) {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const page = resolve(role.get("background") ?? "");
+      const step = (recipe: (typeof recipes)[number]) =>
+        resolve(`var(--color-${theme === "light" ? recipe.light : recipe.dark})`);
+
+      // 4.5:1 (WCAG 1.4.3) on the code surface, the ground every token sits on.
+      it.each(recipes.map((recipe) => [recipe.kind, recipe] as const))(
+        `%s is at least 4.5:1 on the code surface in ${theme}`,
+        (_, recipe) => {
+          expect(contrast(step(recipe), page)).toBeGreaterThanOrEqual(4.5);
+        },
+      );
+
+      // On a marked line the pair is tighter. Light `emerald-700` falls just under 4.5:1 on a
+      // removed line (4.45) and on a targeted one (4.34); DESIGN.md records the gap, and this
+      // floor keeps it from widening.
+      it.each(recipes.map((recipe) => [recipe.kind, recipe] as const))(
+        `%s stays at 4.3:1 or more on a marked line in ${theme}`,
+        (_, recipe) => {
+          for (const [name, alpha] of tints) {
+            const row = over(resolve(role.get(name) ?? ""), alpha, page);
+            expect(contrast(step(recipe), row), `${recipe.kind} on ${name}`).toBeGreaterThanOrEqual(
+              4.3,
+            );
+          }
+        },
+      );
+    }
+  });
+});

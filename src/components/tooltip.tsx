@@ -5,6 +5,10 @@ import { Tooltip as TooltipPrimitive } from "radix-ui";
 
 import { cn } from "cn";
 
+/**
+ * Shares the open delay between the tooltips below it.
+ * @virtual
+ */
 function TooltipProvider({
   delayDuration = 0,
   ...props
@@ -18,6 +22,10 @@ function TooltipProvider({
   );
 }
 
+/**
+ * The root: holds the open state of a tooltip.
+ * @virtual
+ */
 function Tooltip({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
 }

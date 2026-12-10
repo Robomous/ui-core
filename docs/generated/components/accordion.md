@@ -25,7 +25,7 @@ For one optional region, use Collapsible. For panels that share one area and sho
 | --- | --- | --- |
 | `Accordion` | `accordion` | — |
 | `AccordionItem` | `accordion-item` | — |
-| `AccordionTrigger` | `accordion-trigger`, `accordion-trigger-icon` | — |
+| `AccordionTrigger` | `accordion-header`, `accordion-trigger`, `accordion-trigger-icon` | The button that opens and closes its item, inside a heading (`<h3>` unless `headingLevel` says otherwise). The heading carries `data-slot="accordion-header"`. |
 | `AccordionContent` | `accordion-content` | — |
 
 ## API
@@ -52,6 +52,7 @@ Accepts everything `React.ComponentProps<typeof AccordionPrimitive.Trigger>` doe
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `3` | The level of the heading that wraps the button, 1 to 6. Pick the one that follows the heading above the accordion, so the page outline has no gap: under an `<h2>` section, use 3 (the default); under an `<h3>`, use 4. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AccordionContent
@@ -352,6 +353,41 @@ export default function WithStatus() {
 }
 ```
 
+#### Heading level
+
+Each trigger sits in an `<h3>` (with `data-slot="accordion-header"`), which is right under an
+`<h2>` section. Under another heading, pass `headingLevel` (1 to 6) to `AccordionTrigger` so the
+outline has no gap: under an `<h3>`, use `4`. Set it on every trigger of the accordion, so they
+stay at one level.
+
+Demo `examples/catalog/src/demos/accordion/heading-level.tsx`:
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@robomous/ui-core";
+
+/**
+ * `headingLevel` follows the heading above the accordion. Under this `<h3>` the triggers are
+ * `<h4>`, so the outline has no gap and none repeats a level.
+ */
+export default function HeadingLevel() {
+  return (
+    <section className="flex w-full max-w-md flex-col gap-2">
+      <h3 className="text-sm font-medium">Project settings</h3>
+      <Accordion type="single" collapsible>
+        <AccordionItem value="general">
+          <AccordionTrigger headingLevel={4}>General</AccordionTrigger>
+          <AccordionContent>Project name and description.</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="export">
+          <AccordionTrigger headingLevel={4}>Export</AccordionTrigger>
+          <AccordionContent>Formats and splits.</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </section>
+  );
+}
+```
+
 ### Guidelines
 
 **Do**
@@ -360,6 +396,7 @@ export default function WithStatus() {
 - Pick `single` when sections compete for space and `multiple` when they get compared.
 - Open the one section most readers need with `defaultValue`.
 - Keep triggers as plain headings, and let one wrapper element carry any badge.
+- Set `headingLevel` to follow the heading above the accordion; the default is 3.
 
 **Don't**
 
@@ -370,7 +407,7 @@ export default function WithStatus() {
 
 ### Accessibility
 
-Each trigger is a `button` inside an `h3`, with `aria-expanded` and `aria-controls`; each content
+Each trigger is a `button` inside a heading (`h3` unless `headingLevel` says otherwise), with `aria-expanded` and `aria-controls`; each content
 is a `region` labelled by its trigger. Items with `disabled` are skipped by arrow-key movement. The
 height animation plays both ways: the Motion rule removes exit animations only from floating
 surfaces, and a region in the page's flow has no dismissable layer to swallow the next press.

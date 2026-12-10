@@ -56,14 +56,21 @@
     "part": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "description", "extends", "props", "variants", "dataSlots", "state", "asChild"],
+      "required": ["name", "description", "extends", "props", "variants", "dataSlots", "virtualSlots", "state", "asChild"],
       "properties": {
         "name": { "type": "string" },
         "description": { "type": "string" },
         "extends": { "$ref": "#/$defs/strings" },
         "props": { "type": "array", "items": { "$ref": "#/$defs/prop" } },
         "variants": { "type": "array", "items": { "$ref": "#/$defs/variant" } },
-        "dataSlots": { "$ref": "#/$defs/strings" },
+        "dataSlots": {
+          "$ref": "#/$defs/strings",
+          "description": "The data-slot values the part renders into the page, so a selector can match them."
+        },
+        "virtualSlots": {
+          "$ref": "#/$defs/strings",
+          "description": "The data-slot values the part writes that never reach the page: a root, portal or provider that renders no element. Do not select on them."
+        },
         "state": { "type": "array", "items": { "$ref": "#/$defs/stateProp" } },
         "asChild": { "type": "boolean" }
       }

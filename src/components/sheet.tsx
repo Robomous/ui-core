@@ -8,6 +8,10 @@ import { useReturnFocus } from "../hooks/use-return-focus.js";
 import { Button } from "./button.js";
 import { XIcon } from "lucide-react";
 
+/**
+ * The root: holds the open state of a sheet.
+ * @virtual
+ */
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
@@ -20,6 +24,10 @@ function SheetClose({ ...props }: React.ComponentProps<typeof SheetPrimitive.Clo
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
 }
 
+/**
+ * Moves the sheet's overlay and content to the end of the body.
+ * @virtual
+ */
 function SheetPortal({ ...props }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }

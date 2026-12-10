@@ -60,8 +60,16 @@ export interface ApiPart {
   extends: string[];
   props: ApiProp[];
   variants: ApiVariant[];
-  /** Every literal `data-slot` the part renders, in source order. */
+  /** Every literal `data-slot` the part renders into the page, in source order. */
   dataSlots: string[];
+  /**
+   * The `data-slot`s the part writes that never reach the page, because the part is tagged
+   * `@virtual` in its JSDoc: a Radix or Base UI root, portal or provider renders no element, so
+   * the attribute has nothing to sit on. Kept in the source (every part names its slot, and a
+   * primitive that starts rendering one needs no edit here) but not listed as something a
+   * selector can match.
+   */
+  virtualSlots: string[];
   state: ApiStateProp[];
   asChild: boolean;
 }
@@ -292,8 +300,12 @@ function extractPart(
   sourceFile: ts.SourceFile,
   checker: ts.TypeChecker,
 ): ApiPart {
-  const description = docComment(ts.isFunctionDeclaration(fn) ? fn : fn.parent.parent.parent);
-  const dataSlots = slotsRendered(fn, sourceFile);
+  const declaration = ts.isFunctionDeclaration(fn) ? fn : fn.parent.parent.parent;
+  const description = docComment(declaration);
+  const written = slotsRendered(fn, sourceFile);
+  const virtual = ts.getJSDocTags(declaration).some((tag) => tag.tagName.text === "virtual");
+  const dataSlots = virtual ? [] : written;
+  const virtualSlots = virtual ? written : [];
   const param = fn.parameters[0];
   if (!param) {
     return {
@@ -303,6 +315,7 @@ function extractPart(
       props: [],
       variants: [],
       dataSlots,
+      virtualSlots,
       state: [],
       asChild: false,
     };
@@ -397,6 +410,7 @@ function extractPart(
     props,
     variants,
     dataSlots,
+    virtualSlots,
     state: stateProps(paramType, checker),
     asChild: Boolean(paramType.getProperty("asChild")),
   };

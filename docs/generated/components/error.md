@@ -1,6 +1,6 @@
 # Error
 
-> An inline error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
+> An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 
 ```tsx
 import { ErrorMessage, errorMessageVariants } from "@robomous/ui-core";
@@ -13,17 +13,17 @@ import { ErrorMessage, errorMessageVariants } from "@robomous/ui-core";
 
 ## When to use
 
-A field, a row or a control failed, and the message belongs next to it, saying what happened and what to do.
+An operation failed (an upload, a request, a row that would not update) and the message belongs next to it, saying what happened and what to do, tied to no single field.
 
 ## When not to use
 
-For a page-level problem that needs a title, use Alert. For a transient failure of an action, use Toast.
+For the validation error of one field, use Field with its FieldError. For a page-level problem that needs a title, use Alert. For a transient failure of an action, use Toast.
 
 ## Anatomy
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `ErrorMessage` | `error-message` | An inline error: one sentence in the destructive ink behind an alert icon. Named `ErrorMessage` rather than `Error`, which would shadow the global constructor in every file that imports it. With no visible `label`, the word "Error" is still read out first, so the sentence never arrives without its status. |
+| `ErrorMessage` | `error-message` | An operation's error: one sentence in the destructive ink behind an alert icon, for a failed upload or a request that did not go through. It is tied to no field. The validation error of one field, under its control, is `FieldError` inside a `Field`, wired with `aria-describedby`. Named `ErrorMessage` rather than `Error`, which would shadow the global constructor in every file that imports it. With no visible `label`, the word "Error" is still read out first, so the sentence never arrives without its status. |
 
 Also exported: `errorMessageVariants`.
 
@@ -36,7 +36,7 @@ Accepts everything `React.ComponentProps<"p">` does, plus:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | The text size of the message, with its icon scaled to match: `sm`, `default` or `lg`. |
-| `label` | `React.ReactNode` | — | A visible lead-in: `Email error`. A colon and a space are added after it. |
+| `label` | `React.ReactNode` | — | A visible lead-in: `Upload`. A colon and a space are added after it. |
 | `error` | `string \| globalThis.Error \| ErrorDetail` | — | A message string, a thrown `Error`, or a message with a follow-up link. Children win. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
@@ -105,12 +105,12 @@ Demo `examples/catalog/src/demos/error/custom-label.tsx`:
 ```tsx
 import { ErrorMessage } from "@robomous/ui-core";
 
-/** `label` adds a visible lead-in, for a page with more than one error on it. */
+/** `label` adds a visible lead-in, for a page where more than one operation can fail. */
 export default function CustomLabel() {
   return (
     <div className="flex flex-col gap-3">
-      <ErrorMessage label="Email">This address is already in use.</ErrorMessage>
-      <ErrorMessage label="Password">Use at least 8 characters.</ErrorMessage>
+      <ErrorMessage label="Upload">report.pdf is larger than 10 MB.</ErrorMessage>
+      <ErrorMessage label="Export">The batch is still running. Try again in a minute.</ErrorMessage>
     </div>
   );
 }
@@ -203,27 +203,18 @@ export default function FromThrown() {
 }
 ```
 
-#### In a field
+#### Not for a field
 
-Under a control, give the message an `id` and point the control's `aria-describedby` at it. Mark the
-input `aria-invalid` too, so the input and its message agree about what is wrong.
+`ErrorMessage` reports an operation that failed, and nothing ties it to a control: it carries no
+`aria-describedby` target and marks no input invalid. The validation error of one field belongs to
+`FieldError`, inside its `Field`, where the call site wires `aria-describedby` on the control and
+`aria-invalid` with it. A server rejecting one field's value ("That email is taken") is still that
+field's error.
 
-Demo `examples/catalog/src/demos/error/in-a-field.tsx`:
-
-```tsx
-import { ErrorMessage, Field, FieldLabel, Input } from "@robomous/ui-core";
-
-/** Under a control, tied to it with `aria-describedby` so the input announces it on focus. */
-export default function InAField() {
-  return (
-    <Field className="w-full max-w-sm">
-      <FieldLabel htmlFor="email">Email</FieldLabel>
-      <Input id="email" defaultValue="alex.morgan" aria-invalid aria-describedby="email-error" />
-      <ErrorMessage id="email-error">Enter a valid email address.</ErrorMessage>
-    </Field>
-  );
-}
-```
+| The message is about | Use |
+| --- | --- |
+| One field's value, shown under its control | `FieldError` in a `Field` |
+| An operation: a failed upload, a request that did not go through | `ErrorMessage` |
 
 #### In a row
 
@@ -261,12 +252,14 @@ export default function InARow() {
 **Do**
 
 - Say what happened, then what to do: "Couldn't write to this bucket. Check its policy."
-- Name the thing that failed, such as the bucket, camera or field.
-- Place the message next to the control or row that failed.
+- Name the thing that failed, such as the bucket, the camera or the upload.
+- Place the message next to the operation or row that failed.
+- Use `FieldError` for the validation error of one field, inside its `Field`.
 - Offer a next step with `error={{ message, action, link }}` when one exists.
 
 **Don't**
 
+- Don't use it under a control to explain that control's value; that is a `FieldError`.
 - Don't write "Oops" or "Something went wrong"; it tells the reader nothing.
 - Don't use it for a transient failure of an action. Use `toast.error` instead.
 - Don't use it for a page-level problem that needs a title; that is an `Alert`.
@@ -276,8 +269,9 @@ export default function InARow() {
 
 The message is a `<p role="alert">`: an error that appears after a request is announced without moving
 focus. The icon is hidden from assistive technology, and when there is no visible `label` a
-screen-reader-only "Error:" is read first so the sentence never arrives without its status. Under a
-control, link it with `aria-describedby` so the input announces the problem when it gets focus.
+screen-reader-only "Error:" is read first so the sentence never arrives without its status. It is
+not tied to a control. A message that must be announced when an input gets focus is a `FieldError`,
+linked with `aria-describedby`.
 
 ## Related
 

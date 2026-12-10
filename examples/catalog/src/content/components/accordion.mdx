@@ -12,6 +12,7 @@ builtOn:
 
 import Controlled from "@/demos/accordion/controlled";
 import Default from "@/demos/accordion/default";
+import HeadingLevel from "@/demos/accordion/heading-level";
 import Multiple from "@/demos/accordion/multiple";
 import Overview from "@/demos/accordion/overview";
 import WithStatus from "@/demos/accordion/with-status";
@@ -97,6 +98,17 @@ sections that need attention by default.
   <WithStatus client:load />
 </Preview>
 
+### Heading level
+
+Each trigger sits in an `<h3>` (with `data-slot="accordion-header"`), which is right under an
+`<h2>` section. Under another heading, pass `headingLevel` (1 to 6) to `AccordionTrigger` so the
+outline has no gap: under an `<h3>`, use `4`. Set it on every trigger of the accordion, so they
+stay at one level.
+
+<Preview demo="accordion/heading-level">
+  <HeadingLevel client:load />
+</Preview>
+
 ## Guidelines
 
 <Guidelines
@@ -105,6 +117,7 @@ sections that need attention by default.
     "Pick `single` when sections compete for space and `multiple` when they get compared.",
     "Open the one section most readers need with `defaultValue`.",
     "Keep triggers as plain headings, and let one wrapper element carry any badge.",
+    "Set `headingLevel` to follow the heading above the accordion; the default is 3.",
   ]}
   dont={[
     "Don't hide content everyone needs to complete a task; show it.",
@@ -116,7 +129,7 @@ sections that need attention by default.
 
 ## Accessibility
 
-Each trigger is a `button` inside an `h3`, with `aria-expanded` and `aria-controls`; each content
+Each trigger is a `button` inside a heading (`h3` unless `headingLevel` says otherwise), with `aria-expanded` and `aria-controls`; each content
 is a `region` labelled by its trigger. Items with `disabled` are skipped by arrow-key movement. The
 height animation plays both ways: the Motion rule removes exit animations only from floating
 surfaces, and a region in the page's flow has no dismissable layer to swallow the next press.

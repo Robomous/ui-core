@@ -34,8 +34,8 @@ For a desktop-first screen, use Sheet or Dialog. For a long scrolling form, use 
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Drawer` | `drawer` | A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. |
-| `DrawerPortal` | `drawer-portal` | — |
+| `Drawer` | — | A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. The root renders no element: it holds the open state of the drawer. Renders no element; `drawer` is not in the page. |
+| `DrawerPortal` | — | Moves the drawer's overlay and content to the end of the body. Renders no element; `drawer-portal` is not in the page. |
 | `DrawerOverlay` | `drawer-overlay` | — |
 | `DrawerTrigger` | `drawer-trigger` | — |
 | `DrawerClose` | `drawer-close` | — |

@@ -28,7 +28,7 @@ A form control needs its label, description and error laid out together, or rela
 
 ## When not to use
 
-For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup.
+For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup. For an operation's error, such as a failed upload or request, use ErrorMessage.
 
 ## Anatomy
 
@@ -37,13 +37,13 @@ For a label on its own, use Label. For an icon, a unit or a button inside the co
 | `Field` | `field` | — |
 | `FieldLabel` | `field-label` | — |
 | `FieldDescription` | `field-description` | — |
-| `FieldError` | `field-error` | — |
+| `FieldError` | `field-error` | The validation error of one field: it sits inside its `Field`, and the call site ties it to the control with `aria-describedby` and sets `aria-invalid` on that control. `errors` takes `{ message }` objects, drops duplicates, and renders one message as text and several as a list. An operation's error (a failed upload or request) is `ErrorMessage`, not this. |
 | `FieldGroup` | `field-group` | — |
 | `FieldLegend` | `field-legend` | — |
 | `FieldSeparator` | `field-separator`, `field-separator-content` | — |
 | `FieldSet` | `field-set` | — |
 | `FieldContent` | `field-content` | — |
-| `FieldTitle` | `field-label` | — |
+| `FieldTitle` | `field-title` | — |
 
 ## API
 
@@ -337,6 +337,14 @@ export default function Errors() {
 }
 ```
 
+#### FieldError or ErrorMessage
+
+`FieldError` is the validation error of one field: it lives inside the `Field`, and the call site
+ties it to the control with `aria-describedby` and sets `aria-invalid` on it. A server rejecting
+that one field's value is still its error. `ErrorMessage` is for an operation that failed, such as
+a failed upload or a request that did not go through, and is tied to no field. Under a control, use
+`FieldError`; beside a button or a row that failed, use `ErrorMessage`.
+
 #### Horizontal
 
 `orientation="horizontal"` puts the label beside the control. Use it for short values like a speed
@@ -473,12 +481,14 @@ export default function FieldSetComposition() {
 
 - Wire `htmlFor`, `id` and `aria-describedby` at the call site, where the ids are known.
 - Replace the description with the error while a field is invalid, and clear it when it isn't.
+- Use `FieldError` for one field's validation error; use `ErrorMessage` for a failed operation.
 - Wrap related fields, like a radio group, in a `FieldSet` with a `FieldLegend`.
 - Use `responsive` inside a `FieldGroup` that is reused at different widths.
 
 **Don't**
 
 - Don't set `data-invalid` without `aria-invalid` on the control; one is only a style.
+- Don't use `ErrorMessage` under a control; it is not wired to it. That is a `FieldError`.
 - Don't use `FieldDescription` for text the reader must see; it is supporting copy.
 - Don't use a `FieldTitle` where a real `FieldLabel` and control are paired.
 - Don't nest a `Field` in a `Field`, except a card-style choice inside a `FieldLabel`.
@@ -493,5 +503,6 @@ Field adds no keyboard behaviour of its own; focus stays with the controls insid
 
 - [Label](label.md): Names the control it pairs with through `htmlFor`/`id`, and dims when that control is disabled, through `peer-disabled` or a `group`.
 - [Input](input.md): A native text input, 28px tall, with a focus ring on keyboard focus only. `aria-invalid` reads as the invalid state, never a class of its own.
+- [Error](error.md): An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 - [RadioGroup](radio-group.md): One tab stop for the whole group. The arrow keys move the selection, not just focus, and `aria-invalid` styles the invalid state.
 - [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in a single bordered box with one focus ring.

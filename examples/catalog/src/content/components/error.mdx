@@ -1,9 +1,9 @@
 ---
 title: Error
-description: An inline error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
+description: An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 related: [alert, toast, field, input]
-whenToUse: A field, a row or a control failed, and the message belongs next to it, saying what happened and what to do.
-whenNotToUse: For a page-level problem that needs a title, use Alert. For a transient failure of an action, use Toast.
+whenToUse: An operation failed (an upload, a request, a row that would not update) and the message belongs next to it, saying what happened and what to do, tied to no single field.
+whenNotToUse: For the validation error of one field, use Field with its FieldError. For a page-level problem that needs a title, use Alert. For a transient failure of an action, use Toast.
 builtOn:
   - name: native HTML
     docsUrl: https://developer.mozilla.org/docs/Web/HTML/Element/p
@@ -11,7 +11,6 @@ builtOn:
 
 import CustomLabel from "@/demos/error/custom-label";
 import FromThrown from "@/demos/error/from-thrown";
-import InAField from "@/demos/error/in-a-field";
 import InARow from "@/demos/error/in-a-row";
 import Overview from "@/demos/error/overview";
 import Sizes from "@/demos/error/sizes";
@@ -88,14 +87,18 @@ as `/settings` stays in the same tab.
   <FromThrown client:load />
 </Preview>
 
-### In a field
+### Not for a field
 
-Under a control, give the message an `id` and point the control's `aria-describedby` at it. Mark the
-input `aria-invalid` too, so the input and its message agree about what is wrong.
+`ErrorMessage` reports an operation that failed, and nothing ties it to a control: it carries no
+`aria-describedby` target and marks no input invalid. The validation error of one field belongs to
+`FieldError`, inside its `Field`, where the call site wires `aria-describedby` on the control and
+`aria-invalid` with it. A server rejecting one field's value ("That email is taken") is still that
+field's error.
 
-<Preview demo="error/in-a-field">
-  <InAField client:load />
-</Preview>
+| The message is about | Use |
+| --- | --- |
+| One field's value, shown under its control | `FieldError` in a `Field` |
+| An operation: a failed upload, a request that did not go through | `ErrorMessage` |
 
 ### In a row
 
@@ -111,11 +114,13 @@ whole list with a banner. The failure stays attached to what failed.
 <Guidelines
   do={[
     "Say what happened, then what to do: \"Couldn't write to this bucket. Check its policy.\"",
-    "Name the thing that failed, such as the bucket, camera or field.",
-    "Place the message next to the control or row that failed.",
+    "Name the thing that failed, such as the bucket, the camera or the upload.",
+    "Place the message next to the operation or row that failed.",
+    "Use `FieldError` for the validation error of one field, inside its `Field`.",
     "Offer a next step with `error={{ message, action, link }}` when one exists.",
   ]}
   dont={[
+    "Don't use it under a control to explain that control's value; that is a `FieldError`.",
     "Don't write \"Oops\" or \"Something went wrong\"; it tells the reader nothing.",
     "Don't use it for a transient failure of an action. Use `toast.error` instead.",
     "Don't use it for a page-level problem that needs a title; that is an `Alert`.",
@@ -127,5 +132,6 @@ whole list with a banner. The failure stays attached to what failed.
 
 The message is a `<p role="alert">`: an error that appears after a request is announced without moving
 focus. The icon is hidden from assistive technology, and when there is no visible `label` a
-screen-reader-only "Error:" is read first so the sentence never arrives without its status. Under a
-control, link it with `aria-describedby` so the input announces the problem when it gets focus.
+screen-reader-only "Error:" is read first so the sentence never arrives without its status. It is
+not tied to a control. A message that must be announced when an input gets focus is a `FieldError`,
+linked with `aria-describedby`.

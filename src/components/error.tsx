@@ -37,7 +37,9 @@ interface ErrorDetail {
 const isExternalUrl = (url: string) => /^(?:https?:)?\/\//i.test(url);
 
 /**
- * An inline error: one sentence in the destructive ink behind an alert icon.
+ * An operation's error: one sentence in the destructive ink behind an alert icon, for a failed
+ * upload or a request that did not go through. It is tied to no field. The validation error of one
+ * field, under its control, is `FieldError` inside a `Field`, wired with `aria-describedby`.
  * Named `ErrorMessage` rather than `Error`, which would shadow the global
  * constructor in every file that imports it. With no visible `label`, the
  * word "Error" is still read out first, so the sentence never arrives without
@@ -52,7 +54,7 @@ function ErrorMessage({
   ...props
 }: React.ComponentProps<"p"> &
   VariantProps<typeof errorMessageVariants> & {
-    /** A visible lead-in: `Email error`. A colon and a space are added after it. */
+    /** A visible lead-in: `Upload`. A colon and a space are added after it. */
     label?: React.ReactNode;
     /** A message string, a thrown `Error`, or a message with a follow-up link. Children win. */
     error?: string | globalThis.Error | ErrorDetail;

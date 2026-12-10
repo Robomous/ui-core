@@ -16,7 +16,7 @@ The repository is a pnpm workspace: the package at the root, and the documentati
 | Script | What it does |
 | --- | --- |
 | `pnpm test` | The unit suite under jsdom (vitest project `unit`): component behaviour, ARIA-pattern checks, the token and shadcn-layer contracts, and the docs tests (the API extractor, the manifest, the agent docs, the 0.6 compatibility baselines, the skills, the Markdown links). Fast. |
-| `pnpm test:package` | Builds, packs, installs the tarball into a temporary consumer, compiles it with a real Tailwind, imports it under Node and bundles it. It also holds the packed package to the 0.6 baseline (every export still there, Button-only bundle size) and builds and renders a Vite + React Router app from the tarball. Slow; touches the registry. |
+| `pnpm test:package` | Builds, packs, installs the tarball into a temporary consumer, compiles it with a real Tailwind, imports it under Node and bundles it. It also holds the packed package to the 0.6 baseline (every export still there, Button-only bundle size) and builds and renders a Vite + React Router app from the tarball. It imports every `dist` module under the `react-server` condition, with `"use client"` modules replaced by client references the way a server bundle does, so a hook-calling module without the directive fails. Slow; touches the registry. |
 | `pnpm test:visual` | Screenshot comparisons of representative components and states, light and dark, inside the pinned Playwright container (Docker required). Builds the site on the host first; `--no-build` skips that. |
 | `pnpm test:visual:update` | Rewrites the visual baselines from the current build, in the same container. Review the image diff before committing. |
 | `pnpm test:browser` | Playwright in Chromium against the docs site's fixture pages: focus, portals, positioning, overflow, responsive layout, reduced motion, and the axe audit of every demo. Builds the package and the site first, and reuses a server already on port 4329. `PW_ENGINES=webkit` (or `firefox`) runs the same specs in that engine instead; see [*Continuous integration*](#continuous-integration). |
@@ -165,7 +165,8 @@ The API tables are generated into `examples/catalog/src/generated/api/` (gitigno
 `pnpm docs:check` run it, and `tests/docs/api-extractor.test.ts` holds its shape and fails once a
 component has no page.
 Beside the tables, each JSON also records what agents read: each part's JSDoc, its `cva` variants
-as lists, the `data-slot` values it renders, its controlled/uncontrolled props and whether it takes
+as lists, the `data-slot` values it renders (and, apart, the ones it writes but never renders: a part
+tagged `@virtual`), its controlled/uncontrolled props and whether it takes
 `asChild`, plus the file's behaviour libraries (`foundation`), the Robomous components it composes
 and its exported types. All of it comes from the source, so write a part's purpose as JSDoc on the
 part. The output is deterministic: the same source gives the same bytes.
@@ -364,10 +365,11 @@ jobs, each failing on its own:
 | `package` | `test:package`: pack, install into a fresh consumer, real Tailwind, Node import, bundle |
 | `browser (1/4)` … `(4/4)` | `test:browser` in Chromium, in four shards: focus, overlays, layout, reduced motion, and the axe audit of every demo in both themes. A failure uploads that shard's Playwright report and traces (`browser-report-<n>`) |
 | `browser (webkit)` | The browser specs in WebKit on Linux (`PW_ENGINES=webkit`), without the axe audit. A failure uploads `browser-webkit-report` |
+| `browser (firefox)` | The browser specs in Firefox on Linux (`PW_ENGINES=firefox`), without the axe audit. A failure uploads `browser-firefox-report` |
 | `visual` | The screenshot comparisons, inside `mcr.microsoft.com/playwright:v1.65.2-noble`, the image the baselines come from. A failure uploads `expected`/`actual`/`diff` images (`visual-diff`) |
 
 Recommended branch protection for `main` (a maintainer sets it in the repository settings):
-require the `checks`, `package`, `browser (1/4)` to `browser (4/4)`, `browser (webkit)` and `visual` checks to pass, and require branches to be
+require the `checks`, `package`, `browser (1/4)` to `browser (4/4)`, `browser (webkit)`, `browser (firefox)` and `visual` checks to pass, and require branches to be
 up to date before merging.
 
 **Engines.** Chromium is the gate and the default. The other two engines were run on the whole
@@ -377,15 +379,25 @@ suite (#134), and what they said decides what CI does:
 | --- | --- | --- |
 | WebKit | Linux, `mcr.microsoft.com/playwright:v1.65.2-noble` | Every spec but the axe audit passes (146 of 146, and the four files it surfaced races in, repeated four times: 164 of 164). The run found two test races, fixed in the same change: a key pressed while a smooth scroll was still going, and a stepper test that advanced page time in one step. **In CI.** |
 | WebKit | macOS | 37 failures, nearly all `Tab` not landing on a button: macOS WebKit only tabs to buttons with the system keyboard-navigation setting on. Not a component bug, so macOS is not a place to run it. |
-| Firefox | macOS (Playwright `firefox-1572`) | Does not launch: `Could not find profile folder`, exit 1, on every test. |
-| Firefox | the same Linux image, amd64 under emulation on an Apple Silicon host | Launches. 6 `SortableList` specs end in `Page crashed`, which is the emulated Firefox, not the page. 2 `scroll-regions` specs differ for real: a `ScrollArea`'s `scrollTop` is `28.72` where the spec expects `29`, and a region of focusable items takes a different Tab stop. **Not in CI.** |
+| Firefox | macOS (Playwright `firefox-1572`) | Does not launch: `Could not find profile folder`, exit 1, on every test. Not a place to run it. |
+| Firefox | the Linux image, amd64 under emulation on an Apple Silicon host | Launches. 6 `SortableList` specs end in `Page crashed`, and a `ScrollArea`'s `scrollTop` reads `28.72` for `29`: the emulated Firefox, not the page. On the native arm64 image the same specs pass. Not a place to run it. |
+| Firefox | Linux, native (`mcr.microsoft.com/playwright:v1.65.2-noble`, arm64 here, amd64 on the CI runner) | Every spec but the axe audit passes, three times over (198 specs, 594 runs), after two differences, both in specs and recorded below. **In CI.** |
 
-Firefox is left out until it can be run natively on amd64 Linux, where the crash may not happen,
-and the two `scroll-regions` differences have an issue each (an engine difference in
-`ScrollArea`, or a spec too strict about sub-pixel scroll). `PW_ENGINES=firefox pnpm test:browser`
-runs it for anyone who wants to look. WebKit runs on every pull request and push to `main`, in one
-job with no shards. The axe audit stays in Chromium: it reads the DOM, not the engine, and visits
-about 700 pages.
+The two Firefox differences, neither a component bug:
+
+- **Tab after a click.** `focus-ring.spec.ts` clicked the page's corner and pressed Tab until the
+  part under test had focus. Firefox starts Tab from the caret that click leaves in the nearest
+  text, and starts from it again after the end of the page, so a part drawn before that text (the
+  first `TabsTrigger`) was never reached. The helper now clears the selection after the click, which
+  changes nothing in Chromium or WebKit.
+- **A scroll container is a Tab stop.** Firefox makes every scrollable region keyboard-focusable,
+  even one that holds focusable content, where Chromium and WebKit skip it. The `ScrollArea` markup
+  is the same in every engine (no `tabindex`, asserted by the same spec), so `scroll-regions.spec.ts`
+  accepts the extra stop in Firefox only and checks that the next Tab reaches the first handle.
+
+WebKit and Firefox run on every pull request and push to `main`, one job each with no shards. The
+axe audit stays in Chromium: it reads the DOM, not the engine, and visits about 700 pages.
+Run `PW_ENGINES=firefox pnpm test:browser` where Playwright's Firefox launches (Linux, not macOS).
 
 To reproduce a Linux run from macOS, serve the built site on an address the container can reach
 (`pnpm --filter @robomous/ui-core-docs preview --host 0.0.0.0 --port 4341`), then run the

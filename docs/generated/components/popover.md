@@ -31,7 +31,7 @@ For a decision that blocks the page, use Dialog. For a list of actions, use Drop
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Popover` | `popover` | — |
+| `Popover` | — | The root: holds the open state of a popover. Renders no element; `popover` is not in the page. |
 | `PopoverAnchor` | `popover-anchor` | — |
 | `PopoverContent` | `popover-content` | — |
 | `PopoverDescription` | `popover-description` | — |

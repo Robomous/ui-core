@@ -201,6 +201,23 @@ elements keeps working and keeps its fainter ring. To match, write
   desktop. On a phone the first Escape closes the Sheet instead of an invisible tooltip. A
   `tooltip` prop can no longer override `hidden` on the tooltip: `hidden` is gone. Nothing in this
   repository used it.
+- **`FieldTitle` has its own `data-slot`, and a bare `data-disabled` dims.** `FieldTitle` rendered
+  `data-slot="field-label"`, the slot of `FieldLabel`, so a selector written for one matched the
+  other. It now renders `field-title` (`` `FieldTitle.field-label` `` is gone, `field-title` is
+  new). A selector that relied on a `FieldTitle` being a `field-label`, such as
+  `[data-slot="field-label"]` in a stylesheet or a test, adds `[data-slot="field-title"]`. Inside a
+  horizontal or responsive `Field` it keeps the `flex-auto` it had. `Label`, `FieldLabel`,
+  `FieldTitle`, `InputGroupAddon`, `CommandItem` and `Attachment` now read their state through
+  shadcn's variants (`group-data-disabled/…`), so `data-disabled=""` dims them as well as
+  `data-disabled="true"`, and a `CommandItem` with a bare `data-checked` shows its check. Nothing
+  that dimmed before stops dimming.
+- **Root, portal and provider parts list no slot.** `Select`, `Dialog`, `DialogPortal`, `Sheet`,
+  `Drawer`, `DrawerPortal`, `DropdownMenu`, `DropdownMenuPortal`, `DropdownMenuSub`, `ContextMenu`,
+  `ContextMenuPortal`, `ContextMenuSub`, `Popover`, `HoverCard`, `Tooltip`, `TooltipProvider`,
+  `ComboboxValue` and `ComboboxCollection` render no element, so their `data-slot` never reached the
+  page and `[data-slot="dialog"]` never matched anything. The source still writes it; the manifest
+  and the agent docs list it as `virtualSlots`, apart from the slots that render. Nothing changes
+  for a caller.
 - **`FilterParamsBar`.** Focus lands in the search box when the popover opens and after another
   filter is picked, not on the "Filter by" select, where a letter changed the filter. Options
   carry `aria-checked`; applying or removing a filter is announced; Enter on a filter in the
@@ -264,6 +281,16 @@ elements keeps working and keeps its fainter ring. To match, write
 - **`--ring-soft`**, with its Tailwind colour `ring-soft`, and the **`focus-ring-soft`** utility:
   the role and the recipe of the soft focus (section 1, *Two focus recipes*). Both are additive;
   `--ring` and `focus-ring` are unchanged.
+- **Result announcements in `Command` and `Combobox`.** `Command` now renders a visually hidden,
+  polite status region (`data-slot="command-status"`, `role="status"`) that says how many items
+  match, "No results", or that results are loading. It stays empty until the reader types or a
+  `CommandLoading` mounts, and it speaks once the text has held still for half a second. No call
+  site needs an edit; it takes no space, and a test that counts `[aria-live]` regions or
+  `role="status"` elements inside a `Command` will see one more. New: **`CommandLoading`** (cmdk's
+  `Command.Loading`: mount it while asynchronous items load, and the region says so), the optional
+  `Command` props `resultsLabel` (`(count: number) => string`) and `loadingLabel` (`string`) to
+  translate the words, and **`ComboboxStatus`** (Base UI's `Combobox.Status`: a polite live region
+  whose text you write, for an asynchronous list; it takes no space while empty).
 - **Props:** `Drawer` `autoFocus`; `aria-label` and `aria-labelledby` on `ScrollArea`,
   `AttachmentGroup` and `Snippet`; `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and
   `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; `fallbackFocus` on
@@ -272,6 +299,14 @@ elements keeps working and keeps its fainter ring. To match, write
   `paginationLabel`, `firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`;
   `Sidebar` `mobileTitle` and `mobileDescription`; and `label` on `SidebarTrigger` and
   `SidebarRail`.
+- **`ScrollArea` `viewportRef` and `onViewportScroll`; `AccordionTrigger` `headingLevel`.**
+  `ref` and `onScroll` on `ScrollArea` still go to the root, which does not scroll, and scroll
+  events do not bubble from the viewport, so use `viewportRef` (a ref to the viewport, the
+  element with `scrollTop`) and `onViewportScroll` for scroll-to-bottom, infinite scroll and
+  position logic. `headingLevel` (1 to 6, default 3) sets the heading that wraps a trigger, so an
+  accordion under an `<h3>` can use `4` and leave no gap in the outline. Both are optional and
+  change nothing for existing call sites; the accordion's heading gains
+  `data-slot="accordion-header"`.
 - **`fallbackFocus`** names where focus goes on close when the element that opened the dialog has
   left the page, as when confirming removes the row whose button opened it. It takes a ref, or a
   function called as the dialog closes that returns the element, and it is used only when neither

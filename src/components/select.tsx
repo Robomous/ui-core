@@ -6,6 +6,10 @@ import { Select as SelectPrimitive } from "radix-ui";
 import { cn } from "cn";
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
 
+/**
+ * The root: holds the value and the open state of a select.
+ * @virtual
+ */
 function Select({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
 }

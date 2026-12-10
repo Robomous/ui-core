@@ -340,7 +340,12 @@ function SidebarTrigger({
       data-slot="sidebar-trigger"
       variant="ghost"
       size="icon-sm"
-      className={cn(className)}
+      // The ghost variant fills an expanded button, as a menu's trigger wants. The sidebar is
+      // open most of the time, so the trigger announces it but is drawn at rest, hover kept.
+      className={cn(
+        "aria-expanded:bg-transparent aria-expanded:hover:bg-muted dark:aria-expanded:hover:bg-muted/50",
+        className,
+      )}
       aria-expanded={expanded}
       aria-controls={!isMobile || openMobile ? panelId : undefined}
       onClick={(event) => {
