@@ -240,6 +240,11 @@ elements keeps working and keeps its fainter ring. To match, write
   it was `/20` and `/30`), so the hovered Button and Badge link read at least 4.5:1. An app that
   wants the old values declares `--destructive` itself after the import. `muted-foreground` is
   unchanged in dark.
+- **Popups follow the page.** The content of `Select`, `Combobox`, `DropdownMenu` and `ContextMenu`
+  (and their submenus) carried a literal `dark` class in 0.6, so on a light page they painted dark.
+  They now paint on `popover` like `Popover`: light on a light page, dark on a dark one (#100). A
+  screenshot test of an open menu on a light page will notice. An app that wants a dark menu adds
+  `className="dark"` to the content part.
 - **Drawer, SearchInput, ScrollArea, CodeBlock, FilterParamsBar and the three compact controls**
   behave as section 1 describes, and none of them changes how it looks.
 
