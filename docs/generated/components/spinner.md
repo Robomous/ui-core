@@ -33,6 +33,7 @@ Accepts everything `React.ComponentProps<"svg">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `label` | `string` | `"Loading"` | The accessible name of the spinner, read by assistive technology: what is loading. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
@@ -238,7 +239,8 @@ export default function Panel() {
 ### Accessibility
 
 `Spinner` renders the lucide `Loader2` glyph with `role="status"` and `aria-label="Loading"` already
-set, so mounting one is announced politely. Override `aria-label` to name what is loading. The
+set, so mounting one is announced politely. Pass `label` to name what is loading, or to say it in
+another language. The
 spin is plain CSS animation, which the stylesheet collapses under `prefers-reduced-motion`, so the
 text beside it should always say what is going on.
 

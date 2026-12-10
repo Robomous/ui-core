@@ -105,11 +105,17 @@ const pill =
  * none do. cmdk's own empty message is `role="presentation"`, and text that
  * appears is not announced, so the count lives in a region that is always there.
  */
-function MatchStatus() {
+function MatchStatus({
+  noMatchesLabel,
+  matchCountLabel,
+}: {
+  noMatchesLabel: string;
+  matchCountLabel: (count: number) => string;
+}) {
   const count = useCommandState((state) => state.filtered.count);
   return (
     <div role="status" className="sr-only">
-      {count === 0 ? "No matches." : `${count} ${count === 1 ? "option" : "options"}`}
+      {count === 0 ? noMatchesLabel : matchCountLabel(count)}
     </div>
   );
 }
@@ -128,6 +134,17 @@ function FilterParamsBar({
   defaultValues,
   onValuesChange,
   addLabel = "Add filter",
+  filterByLabel = "Filter by",
+  searchPlaceholder = "Filter to…",
+  searchLabel = (filter) => `Search ${filter} options`,
+  optionsLabel = (filter) => `${filter} options`,
+  noMatchesLabel = "No matches.",
+  matchCountLabel = (count) => `${count} ${count === 1 ? "option" : "options"}`,
+  applyLabel = "Apply",
+  removeLabel = (filter) => `Remove ${filter} filter`,
+  fixedLabel = (filter) => `Why ${filter} is fixed`,
+  filterSetLabel = (filter, option) => `${filter} filter set to ${option}.`,
+  filterRemovedLabel = (filter) => `${filter} filter removed.`,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   /** The filters the reader can add: each has an `id` (its URL parameter), a `label` and `options`. */
@@ -140,6 +157,28 @@ function FilterParamsBar({
   onValuesChange?: (values: FilterValues) => void;
   /** The label of the button that adds a filter. */
   addLabel?: string;
+  /** The accessible name of the picker that switches between filters in the popover. */
+  filterByLabel?: string;
+  /** The placeholder of the field that narrows a filter's options. */
+  searchPlaceholder?: string;
+  /** The accessible name of the options search, from the label of the filter being edited. */
+  searchLabel?: (filter: string) => string;
+  /** The accessible name of the list of options, from the label of the filter being edited. */
+  optionsLabel?: (filter: string) => string;
+  /** What the status region says when no option matches the text typed. */
+  noMatchesLabel?: string;
+  /** What the status region says when some options match, from how many. */
+  matchCountLabel?: (count: number) => string;
+  /** The `sr-only` word ahead of a suggestion's text: the button applies that filter. */
+  applyLabel?: string;
+  /** The accessible name of a pill's remove button, from the filter's label. */
+  removeLabel?: (filter: string) => string;
+  /** The accessible name of the button of a fixed pill that shows its note, from the filter's label. */
+  fixedLabel?: (filter: string) => string;
+  /** What the bar announces after a filter is set, from the filter's label and the option's. */
+  filterSetLabel?: (filter: string, option: string) => string;
+  /** What the bar announces after a filter is removed, from the filter's label. */
+  filterRemovedLabel?: (filter: string) => string;
 }) {
   const [valuesState, setValuesState] = React.useState<FilterValues>(defaultValues ?? {});
   const values = valuesProp ?? valuesState;
@@ -165,8 +204,8 @@ function FilterParamsBar({
     onValuesChange?.(next);
     setAnnouncement(
       value
-        ? `${filter.label} filter set to ${labelOf(filter, value)}.`
-        : `${filter.label} filter removed.`,
+        ? filterSetLabel(filter.label, labelOf(filter, value))
+        : filterRemovedLabel(filter.label),
     );
   };
 
@@ -209,7 +248,7 @@ function FilterParamsBar({
           >
             <CommandPrimitive
               className="flex flex-col"
-              label={`Search ${active?.label ?? ""} options`}
+              label={searchLabel(active?.label ?? "")}
               loop
             >
               <div className="flex h-9 items-center border-b">
@@ -222,7 +261,7 @@ function FilterParamsBar({
                   }}
                 >
                   <SelectTrigger
-                    aria-label="Filter by"
+                    aria-label={filterByLabel}
                     className="h-full! shrink-0 rounded-none border-0 border-r bg-transparent px-3 shadow-none focus-visible:ring-0 dark:bg-transparent"
                   >
                     <SelectValue />
@@ -253,13 +292,13 @@ function FilterParamsBar({
                   ref={searchRef}
                   value={search}
                   onValueChange={setSearch}
-                  placeholder="Filter to…"
+                  placeholder={searchPlaceholder}
                   className="h-full min-w-0 flex-1 bg-transparent px-3 text-xs/relaxed outline-hidden placeholder:text-muted-foreground"
                 />
               </div>
-              <MatchStatus />
-              <CommandList className="max-h-64 p-1" label={`${active?.label ?? ""} options`}>
-                <CommandEmpty aria-hidden>No matches.</CommandEmpty>
+              <MatchStatus noMatchesLabel={noMatchesLabel} matchCountLabel={matchCountLabel} />
+              <CommandList className="max-h-64 p-1" label={optionsLabel(active?.label ?? "")}>
+                <CommandEmpty aria-hidden>{noMatchesLabel}</CommandEmpty>
                 <CommandGroup className="p-0">
                   {active?.options.map((option) => {
                     const checked = values[active.id] === option.value;
@@ -298,7 +337,7 @@ function FilterParamsBar({
                     <HoverCardTrigger asChild>
                       <button
                         type="button"
-                        aria-label={`Why ${filter.label} is fixed`}
+                        aria-label={fixedLabel(filter.label)}
                         aria-describedby={`${noteId}-${filter.id}`}
                         className="-mr-1 grid size-5 place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring"
                       >
@@ -320,7 +359,7 @@ function FilterParamsBar({
               ) : (
                 <button
                   type="button"
-                  aria-label={`Remove ${filter.label} filter`}
+                  aria-label={removeLabel(filter.label)}
                   onClick={(event) => {
                     keepFocusInBar(event.currentTarget);
                     setValue(filter, undefined);
@@ -348,7 +387,7 @@ function FilterParamsBar({
                 "border-dashed text-muted-foreground transition-colors duration-150 ease-out outline-none hover:border-solid hover:text-foreground focus-visible:focus-ring",
               )}
             >
-              <span className="sr-only">Apply</span> {filter.label}{" "}
+              <span className="sr-only">{applyLabel}</span> {filter.label}{" "}
               <span className="font-medium">{labelOf(filter, filter.suggestion)}</span>
             </button>
           );

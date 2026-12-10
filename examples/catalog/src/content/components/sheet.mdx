@@ -145,6 +145,9 @@ sheet removed that control, such as deleting the row that opened it, `fallbackFo
 `SheetContent` names where focus goes instead, as it does on
 [Dialog](/components/dialog#accessibility).
 
+The corner button holds only an icon, so it is named "Close" by `sr-only` text. `closeLabel` on
+`SheetContent` changes that word for another language.
+
 <Keyboard
   keys={[
     ["Enter / Space", "Opens the sheet from its trigger."],

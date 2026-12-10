@@ -131,7 +131,14 @@ function PaginationNext({
   );
 }
 
-function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">) {
+function PaginationEllipsis({
+  className,
+  label = "More pages",
+  ...props
+}: React.ComponentProps<"span"> & {
+  /** The `sr-only` text that names the ellipsis: the pages it stands for. */
+  label?: string;
+}) {
   return (
     <span
       data-slot="pagination-ellipsis"
@@ -142,7 +149,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
       {...props}
     >
       <MoreHorizontalIcon aria-hidden />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">{label}</span>
     </span>
   );
 }

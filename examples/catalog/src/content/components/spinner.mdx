@@ -103,6 +103,7 @@ nothing shifts when it arrives. When you know the shape of the content, prefer a
 ## Accessibility
 
 `Spinner` renders the lucide `Loader2` glyph with `role="status"` and `aria-label="Loading"` already
-set, so mounting one is announced politely. Override `aria-label` to name what is loading. The
+set, so mounting one is announced politely. Pass `label` to name what is loading, or to say it in
+another language. The
 spin is plain CSS animation, which the stylesheet collapses under `prefers-reduced-motion`, so the
 text beside it should always say what is going on.

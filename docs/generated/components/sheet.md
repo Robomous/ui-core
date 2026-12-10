@@ -73,6 +73,7 @@ Accepts everything `React.ComponentProps<typeof SheetPrimitive.Content>` does, p
 | --- | --- | --- | --- |
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"right"` | The edge the sheet slides in from. |
 | `showCloseButton` | `boolean` | `true` | Shows the close button in the corner. |
+| `closeLabel` | `string` | `"Close"` | The accessible name of the corner close button: its text is `sr-only`, the button holds only an icon. |
 | `fallbackFocus` | `React.RefObject<HTMLElement \| null> \| (() => HTMLElement \| null \| undefined)` | — | Where focus goes on close when the element that opened the sheet has left the page, as when an action inside it removes the row that opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener is still there, focus goes back to it. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
@@ -470,6 +471,9 @@ trigger, or the control that set `open` when there is no `SheetTrigger`. When an
 sheet removed that control, such as deleting the row that opened it, `fallbackFocus` on
 `SheetContent` names where focus goes instead, as it does on
 [Dialog](/components/dialog#accessibility).
+
+The corner button holds only an icon, so it is named "Close" by `sr-only` text. `closeLabel` on
+`SheetContent` changes that word for another language.
 
 | Key | Action |
 | --- | --- |

@@ -302,6 +302,11 @@ A `disabled` item has `aria-disabled` and is never chosen by Enter or a click, b
 still stop on it. That is Base UI's behaviour, and the opposite of `Command`, whose arrow keys skip
 disabled items. Say nearby why an option is unavailable, since the reader can land on it.
 
+The chevron and clear buttons hold only an icon, so they are named "Show options" and "Clear". For
+another language, pass `triggerLabel` and `clearLabel` to `ComboboxInput`, or `label` to a
+`ComboboxTrigger` used on its own. A chip's remove button is named "Remove" and the chip's text;
+`removeLabel` on `ComboboxChip` replaces the whole name.
+
 <Keyboard
   keys={[
     ["Arrow Down", "Opens the list, then moves the highlight down."],

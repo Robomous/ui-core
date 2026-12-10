@@ -41,6 +41,17 @@ Accepts everything `Omit<React.ComponentProps<"div">, "children">` does, plus:
 | `defaultValues` | `FilterValues` | — | The chosen options a bar that is not controlled starts with. |
 | `onValuesChange` | `(values: FilterValues) => void` | — | Runs with the new values whenever the reader adds, changes or removes a filter. |
 | `addLabel` | `string` | `"Add filter"` | The label of the button that adds a filter. |
+| `filterByLabel` | `string` | `"Filter by"` | The accessible name of the picker that switches between filters in the popover. |
+| `searchPlaceholder` | `string` | `"Filter to…"` | The placeholder of the field that narrows a filter's options. |
+| `searchLabel` | `(filter: string) => string` | `(filter) => `Search ${filter} options`` | The accessible name of the options search, from the label of the filter being edited. |
+| `optionsLabel` | `(filter: string) => string` | `(filter) => `${filter} options`` | The accessible name of the list of options, from the label of the filter being edited. |
+| `noMatchesLabel` | `string` | `"No matches."` | What the status region says when no option matches the text typed. |
+| `matchCountLabel` | `(count: number) => string` | `(count) => `${count} ${count === 1 ? "option" : "options"}`` | What the status region says when some options match, from how many. |
+| `applyLabel` | `string` | `"Apply"` | The `sr-only` word ahead of a suggestion's text: the button applies that filter. |
+| `removeLabel` | `(filter: string) => string` | `(filter) => `Remove ${filter} filter`` | The accessible name of a pill's remove button, from the filter's label. |
+| `fixedLabel` | `(filter: string) => string` | `(filter) => `Why ${filter} is fixed`` | The accessible name of the button of a fixed pill that shows its note, from the filter's label. |
+| `filterSetLabel` | `(filter: string, option: string) => string` | `(filter, option) => `${filter} filter set to ${option}.`` | What the bar announces after a filter is set, from the filter's label and the option's. |
+| `filterRemovedLabel` | `(filter: string) => string` | `(filter) => `${filter} filter removed.`` | What the bar announces after a filter is removed, from the filter's label. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
@@ -431,6 +442,12 @@ reports which option is applied, and how many match or that none do. Choosing or
 is announced ("Status filter set to Running."), and when a pill's own button goes away, focus
 moves to Add filter instead of falling to the page. Escape closes the popover without changing
 anything and returns focus to Add filter.
+
+Every word the bar draws is a prop, for another language: `addLabel`, `filterByLabel` (the picker),
+`searchPlaceholder`, `noMatchesLabel`, `applyLabel` (the `sr-only` word on a suggestion), and the
+functions `searchLabel`, `optionsLabel`, `removeLabel` and `fixedLabel`, which take the filter's
+label, `matchCountLabel`, which takes the count, `filterSetLabel`, which takes the filter's label
+and the option's, and `filterRemovedLabel`. Each defaults to the English above.
 
 | Key | Action |
 | --- | --- |

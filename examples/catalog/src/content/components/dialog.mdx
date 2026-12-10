@@ -173,6 +173,10 @@ own action removed all of those, such as the row whose button opened it, focus g
 next element in the reader's work. Without it, focus is left to the browser. A caller's
 `onCloseAutoFocus` that calls `preventDefault()` keeps that choice.
 
+The corner button holds only an icon, so it is named "Close" by `sr-only` text. `closeLabel` on
+`DialogContent` changes that word for another language, and on `DialogFooter` it changes the text of
+the Close action that `showCloseButton` adds.
+
 The content is capped at the height of the viewport and scrolls as a whole when it is taller, so on
 a short screen the title, the last control and the footer can still be reached (WCAG 1.4.10).
 

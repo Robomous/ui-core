@@ -63,6 +63,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `label` | `string` | `"More pages"` | The `sr-only` text that names the ellipsis: the pages it stands for. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PaginationItem
@@ -460,6 +461,7 @@ export default function Sizes() {
 page need two names, so pass your own: `<Pagination aria-label="Results pages">`. The current page
 carries `aria-current="page"`, Previous and Next have explicit `aria-label`s that keep their names when
 the words hide on small screens, and the ellipsis reads as "More pages" with only its icon hidden.
+`label` on `PaginationEllipsis` changes those words for another language.
 
 | Key | Action |
 | --- | --- |
