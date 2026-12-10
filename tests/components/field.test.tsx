@@ -11,7 +11,13 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Field, FieldDescription, FieldError, FieldLabel } from "../../src/components/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldTitle,
+} from "../../src/components/field";
 import { Input } from "../../src/components/input";
 import { Label } from "../../src/components/label";
 
@@ -59,6 +65,20 @@ describe("Field", () => {
       </>,
     );
     expect(screen.getByLabelText("Tag")).toHaveProperty("value", "v1");
+  });
+});
+
+describe("FieldTitle", () => {
+  // It shared FieldLabel's slot, so a selector written for a label also matched a title (#109).
+  it("has a slot of its own, apart from FieldLabel's", () => {
+    render(
+      <Field>
+        <FieldTitle>Plan</FieldTitle>
+        <FieldLabel htmlFor="plan">Name</FieldLabel>
+      </Field>,
+    );
+    expect(screen.getByText("Plan").getAttribute("data-slot")).toBe("field-title");
+    expect(screen.getByText("Name").getAttribute("data-slot")).toBe("field-label");
   });
 });
 

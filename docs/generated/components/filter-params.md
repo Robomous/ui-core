@@ -36,12 +36,12 @@ Accepts everything `Omit<React.ComponentProps<"div">, "children">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `filters` (required) | `FilterDefinition[]` | — | — |
-| `values` | `FilterValues` | — | — |
-| `defaultValues` | `FilterValues` | — | — |
-| `onValuesChange` | `(values: FilterValues) => void` | — | — |
-| `addLabel` | `string` | `"Add filter"` | — |
-| `className` | `string` | — | — |
+| `filters` (required) | `FilterDefinition[]` | — | The filters the reader can add: each has an `id` (its URL parameter), a `label` and `options`. |
+| `values` | `FilterValues` | — | The chosen options by filter key, to control the bar. Pair it with `onValuesChange`. |
+| `defaultValues` | `FilterValues` | — | The chosen options a bar that is not controlled starts with. |
+| `onValuesChange` | `(values: FilterValues) => void` | — | Runs with the new values whenever the reader adds, changes or removes a filter. |
+| `addLabel` | `string` | `"Add filter"` | The label of the button that adds a filter. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

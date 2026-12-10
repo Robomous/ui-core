@@ -3,6 +3,10 @@ import { cn } from "cn";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
 
+/**
+ * The root: holds the open state of a context menu.
+ * @virtual
+ */
 function ContextMenu({ ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
   return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />;
 }
@@ -24,10 +28,18 @@ function ContextMenuGroup({ ...props }: React.ComponentProps<typeof ContextMenuP
   return <ContextMenuPrimitive.Group data-slot="context-menu-group" {...props} />;
 }
 
+/**
+ * Moves the menu's content to the end of the body.
+ * @virtual
+ */
 function ContextMenuPortal({ ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Portal>) {
   return <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props} />;
 }
 
+/**
+ * The root of a submenu: holds its open state.
+ * @virtual
+ */
 function ContextMenuSub({ ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Sub>) {
   return <ContextMenuPrimitive.Sub data-slot="context-menu-sub" {...props} />;
 }
@@ -49,6 +61,9 @@ function ContextMenuContent({
   className,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Content> & {
+  /**
+   * Which side of the pointer the menu prefers. It moves to the other side when it does not fit.
+   */
   side?: "top" | "right" | "bottom" | "left";
 }) {
   return (
@@ -71,7 +86,14 @@ function ContextMenuItem({
   variant = "default",
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Item> & {
+  /**
+   * Adds the left padding of an entry that has an icon or a check, so entries without one line up
+   * with those that do.
+   */
   inset?: boolean;
+  /**
+   * `destructive` draws the item in the destructive colour, for an action that removes something.
+   */
   variant?: "default" | "destructive";
 }) {
   return (
@@ -94,6 +116,10 @@ function ContextMenuSubTrigger({
   children,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.SubTrigger> & {
+  /**
+   * Adds the left padding of an entry that has an icon or a check, so entries without one line up
+   * with those that do.
+   */
   inset?: boolean;
 }) {
   return (
@@ -135,6 +161,10 @@ function ContextMenuCheckboxItem({
   inset,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.CheckboxItem> & {
+  /**
+   * Adds the left padding of an entry that has an icon or a check, so entries without one line up
+   * with those that do.
+   */
   inset?: boolean;
 }) {
   return (
@@ -164,6 +194,10 @@ function ContextMenuRadioItem({
   inset,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.RadioItem> & {
+  /**
+   * Adds the left padding of an entry that has an icon or a check, so entries without one line up
+   * with those that do.
+   */
   inset?: boolean;
 }) {
   return (
@@ -191,6 +225,10 @@ function ContextMenuLabel({
   inset,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Label> & {
+  /**
+   * Adds the left padding of an entry that has an icon or a check, so entries without one line up
+   * with those that do.
+   */
   inset?: boolean;
 }) {
   return (

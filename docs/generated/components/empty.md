@@ -45,7 +45,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### EmptyHeader
 
@@ -53,7 +53,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### EmptyTitle
 
@@ -61,7 +61,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### EmptyDescription
 
@@ -69,7 +69,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### EmptyContent
 
@@ -77,7 +77,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### EmptyMedia
 
@@ -85,8 +85,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "icon"` | `"default"` | — |
-| `className` | `string` | — | — |
+| `variant` | `"default" \| "icon"` | `"default"` | `default` leaves the media bare, for an illustration; `icon` sets a glyph on a muted tile. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

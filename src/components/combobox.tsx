@@ -10,6 +10,10 @@ import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react";
 
 const Combobox = ComboboxPrimitive.Root;
 
+/**
+ * The value the combobox holds, read by a render function.
+ * @virtual
+ */
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
 }
@@ -50,7 +54,9 @@ function ComboboxInput({
   showClear = false,
   ...props
 }: ComboboxPrimitive.Input.Props & {
+  /** Shows the chevron button that opens the list. */
   showTrigger?: boolean;
+  /** Shows a clear button once there is a value; it replaces the chevron while it is there. */
   showClear?: boolean;
 }) {
   return (
@@ -219,6 +225,10 @@ function ComboboxLabel({ className, ...props }: ComboboxPrimitive.GroupLabel.Pro
   );
 }
 
+/**
+ * The items of one group, read by a render function.
+ * @virtual
+ */
 function ComboboxCollection({ ...props }: ComboboxPrimitive.Collection.Props) {
   return <ComboboxPrimitive.Collection data-slot="combobox-collection" {...props} />;
 }
@@ -229,6 +239,26 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
       data-slot="combobox-empty"
       className={cn(
         "hidden w-full justify-center py-2 text-center text-xs/relaxed text-muted-foreground group-data-empty/combobox-content:flex",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * A polite live region for the state of an asynchronous list: "Searching...", "3 results", "No
+ * results". Base UI keeps it mounted and announces when its text changes, so render it always and
+ * change its children, never mount it only while it has something to say. Empty, it takes no
+ * space; pass `className="sr-only"` to keep the text for screen readers only. Update the text once
+ * the results settle, not on every keystroke.
+ */
+function ComboboxStatus({ className, ...props }: ComboboxPrimitive.Status.Props) {
+  return (
+    <ComboboxPrimitive.Status
+      data-slot="combobox-status"
+      className={cn(
+        "px-2 py-2 text-center text-xs/relaxed text-muted-foreground empty:p-0",
         className,
       )}
       {...props}
@@ -268,6 +298,7 @@ function ComboboxChip({
   showRemove = true,
   ...props
 }: ComboboxPrimitive.Chip.Props & {
+  /** Shows the button that removes the chip from the selection. */
   showRemove?: boolean;
 }) {
   return (
@@ -318,6 +349,7 @@ export {
   ComboboxLabel,
   ComboboxCollection,
   ComboboxEmpty,
+  ComboboxStatus,
   ComboboxSeparator,
   ComboboxChips,
   ComboboxChip,

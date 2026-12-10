@@ -33,15 +33,15 @@ Accepts everything `Omit<React.ComponentProps<"input">, "type" | "value" | "defa
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string` | — | — |
-| `defaultValue` | `string` | — | — |
-| `onValueChange` | `(value: string) => void` | — | — |
+| `value` | `string` | — | The text in the field, to control it. Pair it with `onValueChange`. |
+| `defaultValue` | `string` | — | The text a field that is not controlled starts with. |
+| `onValueChange` | `(value: string) => void` | — | Runs with the new text on every change, including the clear button and Escape. |
 | `onClear` | `() => void` | — | Called after the clear button or Escape empties the field. |
 | `shortcut` | `boolean` | `false` | Bind ⌘K / Ctrl+K to focus the field, and show the keys while it is empty. |
-| `loading` | `boolean` | `false` | — |
+| `loading` | `boolean` | `false` | Swaps the magnifier for a spinner while results are on their way. |
+| `placeholder` | `string` | `"Search…"` | The hint shown while the field is empty. |
 | `icon` | `React.ReactNode` | — | Replaces the magnifier: a scope icon, a sparkle for an assistant search. |
-| `placeholder` | `string` | `"Search…"` | — |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

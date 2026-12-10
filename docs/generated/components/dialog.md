@@ -34,14 +34,14 @@ For a small task done in place, such as renaming one field, use Popover. For lon
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Dialog` | `dialog` | — |
+| `Dialog` | — | The root: holds the open state of a dialog. Renders no element; `dialog` is not in the page. |
 | `DialogClose` | `dialog-close` | — |
 | `DialogContent` | `dialog-content`, `dialog-close` | — |
 | `DialogDescription` | `dialog-description` | — |
 | `DialogFooter` | `dialog-footer` | — |
 | `DialogHeader` | `dialog-header` | — |
 | `DialogOverlay` | `dialog-overlay` | — |
-| `DialogPortal` | `dialog-portal` | — |
+| `DialogPortal` | — | Moves the dialog's overlay and content to the end of the body. Renders no element; `dialog-portal` is not in the page. |
 | `DialogTitle` | `dialog-title` | — |
 | `DialogTrigger` | `dialog-trigger` | — |
 
@@ -59,7 +59,7 @@ Accepts everything `React.ComponentProps<typeof DialogPrimitive.Close>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DialogContent
 
@@ -67,9 +67,9 @@ Accepts everything `React.ComponentProps<typeof DialogPrimitive.Content>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `showCloseButton` | `boolean` | `true` | — |
+| `showCloseButton` | `boolean` | `true` | Shows the close button in the corner. Turn it off when the dialog's own buttons close it. |
 | `fallbackFocus` | `React.RefObject<HTMLElement \| null> \| (() => HTMLElement \| null \| undefined)` | — | Where focus goes on close when the element that opened the dialog has left the page, as when a confirm removes the row whose button opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener (or the trigger of the menu it sat in) is still there, focus goes back to it. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DialogDescription
 
@@ -77,7 +77,7 @@ Accepts everything `React.ComponentProps<typeof DialogPrimitive.Description>` do
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DialogFooter
 
@@ -85,8 +85,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `showCloseButton` | `boolean` | `false` | — |
-| `className` | `string` | — | — |
+| `showCloseButton` | `boolean` | `false` | Adds a Close button ahead of the footer's actions. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DialogHeader
 
@@ -94,7 +94,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DialogOverlay
 
@@ -102,7 +102,7 @@ Accepts everything `React.ComponentProps<typeof DialogPrimitive.Overlay>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DialogPortal
 
@@ -116,7 +116,7 @@ Accepts everything `React.ComponentProps<typeof DialogPrimitive.Title>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DialogTrigger
 
@@ -124,7 +124,7 @@ Accepts everything `React.ComponentProps<typeof DialogPrimitive.Trigger>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

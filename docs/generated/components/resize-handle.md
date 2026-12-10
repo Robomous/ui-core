@@ -51,7 +51,7 @@ Accepts everything `Omit<React.ComponentProps<"div">, "defaultValue" | "onChange
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `"vertical"` for an upright handle that resizes a width (Left and Right arrows), `"horizontal"` for a lying one that resizes a height (Up and Down arrows). |
 | `getValueText` | `(value: number) => string` | — | The text a screen reader reads for a size. Defaults to "N pixels". |
 | `disabled` | `boolean` | `false` | Stops the handle from responding to pointer and keys and takes it out of the tab order. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

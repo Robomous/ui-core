@@ -35,9 +35,9 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "secondary" \| "destructive" \| "success" \| "warning" \| "info" \| "quiet" \| "outline" \| "ghost" \| "link"` | `"default"` | — |
-| `asChild` | `boolean` | `false` | — |
-| `className` | `string` | — | — |
+| `variant` | `"default" \| "secondary" \| "destructive" \| "success" \| "warning" \| "info" \| "quiet" \| "outline" \| "ghost" \| "link"` | `"default"` | The badge's emphasis. `default` is the primary colour; `secondary`, `quiet`, `outline`, `ghost` and `link` are quieter; `destructive` marks a negative state; `success`, `warning` and `info` use their status roles. |
+| `asChild` | `boolean` | `false` | Renders the child element in place of the `<span>`, merging the badge's props onto it, so a badge can be a link. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

@@ -82,10 +82,12 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `side` | `"left" \| "right"` | `"left"` | — |
-| `variant` | `"sidebar" \| "floating" \| "inset"` | `"sidebar"` | — |
-| `collapsible` | `"offcanvas" \| "icon" \| "none"` | `"offcanvas"` | — |
-| `className` | `string` | — | — |
+| `side` | `"left" \| "right"` | `"left"` | The edge the sidebar sits on, and the edge a phone's sheet slides in from. |
+| `variant` | `"sidebar" \| "floating" \| "inset"` | `"sidebar"` | `sidebar` is attached to its edge and bordered; `floating` is detached, with a ring and a shadow; `inset` is detached and sits behind a `SidebarInset`. |
+| `collapsible` | `"offcanvas" \| "icon" \| "none"` | `"offcanvas"` | What collapsing does. `offcanvas` slides the sidebar out of view, `icon` shrinks it to a rail of icons, and `none` is never collapsible. |
+| `mobileTitle` | `string` | `"Sidebar"` | The title that names the sheet on a phone. It is `sr-only`, read by assistive technology. |
+| `mobileDescription` | `string` | `"Displays the mobile sidebar."` | The description of the sheet on a phone, `sr-only` like the title. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarContent
 
@@ -93,7 +95,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarFooter
 
@@ -101,7 +103,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarGroup
 
@@ -109,7 +111,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarGroupAction
 
@@ -117,8 +119,8 @@ Accepts everything `React.ComponentProps<"button">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `asChild` | `boolean` | `false` | — |
-| `className` | `string` | — | — |
+| `asChild` | `boolean` | `false` | Renders the child element in place of the `<button>`, so the action can be a link. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarGroupContent
 
@@ -126,7 +128,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarGroupLabel
 
@@ -134,8 +136,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `asChild` | `boolean` | `false` | — |
-| `className` | `string` | — | — |
+| `asChild` | `boolean` | `false` | Renders the child element in place of the `<div>`, so the label can be a heading or a link. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarHeader
 
@@ -143,7 +145,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarInput
 
@@ -151,7 +153,7 @@ Accepts everything `React.ComponentProps<typeof Input>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarInset
 
@@ -159,7 +161,7 @@ Accepts everything `React.ComponentProps<"main">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarMenu
 
@@ -167,7 +169,7 @@ Accepts everything `React.ComponentProps<"ul">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarMenuAction
 
@@ -175,9 +177,9 @@ Accepts everything `React.ComponentProps<"button">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `asChild` | `boolean` | `false` | — |
-| `showOnHover` | `boolean` | `false` | — |
-| `className` | `string` | — | — |
+| `asChild` | `boolean` | `false` | Renders the child element in place of the `<button>`, so the action can be a link. |
+| `showOnHover` | `boolean` | `false` | Hides the action until the row is hovered or has focus inside it. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarMenuBadge
 
@@ -185,7 +187,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarMenuButton
 
@@ -193,12 +195,12 @@ Accepts everything `React.ComponentProps<"button">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `asChild` | `boolean` | `false` | — |
-| `isActive` | `boolean` | `false` | — |
-| `tooltip` | `string \| React.ComponentProps<typeof TooltipContent>` | — | — |
-| `variant` | `"default" \| "outline"` | `"default"` | — |
-| `size` | `"default" \| "sm" \| "lg"` | `"default"` | — |
-| `className` | `string` | — | — |
+| `asChild` | `boolean` | `false` | Renders the child element in place of the `<button>`, so the entry can be a link: the usual way to make it navigate. |
+| `isActive` | `boolean` | `false` | Marks the entry for the current page: it takes the active style and, with `asChild`, `aria-current="page"`. |
+| `tooltip` | `string \| React.ComponentProps<typeof TooltipContent>` | — | Names the button in a tooltip while the sidebar is collapsed to icons: a string, or the props of a `TooltipContent`. It is never shown on a phone. |
+| `variant` | `"default" \| "outline"` | `"default"` | `default` is plain; `outline` draws a hairline around the button. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | The button's height: `default`, `sm` or `lg`. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarMenuItem
 
@@ -206,7 +208,7 @@ Accepts everything `React.ComponentProps<"li">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarMenuSkeleton
 
@@ -214,8 +216,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `showIcon` | `boolean` | `false` | — |
-| `className` | `string` | — | — |
+| `showIcon` | `boolean` | `false` | Draws a square placeholder for an icon ahead of the text bar. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarMenuSub
 
@@ -223,7 +225,7 @@ Accepts everything `React.ComponentProps<"ul">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarMenuSubButton
 
@@ -231,10 +233,10 @@ Accepts everything `React.ComponentProps<"a">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `asChild` | `boolean` | `false` | — |
-| `size` | `"sm" \| "md"` | `"md"` | — |
-| `isActive` | `boolean` | `false` | — |
-| `className` | `string` | — | — |
+| `asChild` | `boolean` | `false` | Renders the child element in place of the `<a>`, so a router link can be the entry. |
+| `size` | `"sm" \| "md"` | `"md"` | The link's text size: `md` or the smaller `sm`. |
+| `isActive` | `boolean` | `false` | Marks the link for the current page: it takes the active style and `aria-current="page"`. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarMenuSubItem
 
@@ -242,7 +244,7 @@ Accepts everything `React.ComponentProps<"li">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarProvider
 
@@ -251,11 +253,11 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `defaultOpen` | `boolean` | — | The first state. Left unset, the provider restores the last one from its cookie. |
-| `open` | `boolean` | — | — |
-| `onOpenChange` | `(open: boolean) => void` | — | — |
+| `open` | `boolean` | — | Whether the sidebar is expanded, to control it. Pair it with `onOpenChange`. |
+| `onOpenChange` | `(open: boolean) => void` | — | Runs with the new state when the reader toggles the sidebar, by the trigger, the rail or the keyboard shortcut. |
 | `persist` | `boolean` | `true` | Remembers the state in the `sidebar_state` cookie. `false` for a sidebar that should not. |
 | `keyboardShortcut` | `string \| false` | `SIDEBAR_KEYBOARD_SHORTCUT` | The key that toggles the sidebar with ⌘ or Ctrl; `false` for none. It is ignored in a text field, a `select` and an editable region, and when something already handled the key. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarRail
 
@@ -263,7 +265,8 @@ Accepts everything `React.ComponentProps<"button">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `label` | `string` | `"Toggle Sidebar"` | The rail's accessible name and tooltip. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarSeparator
 
@@ -271,7 +274,7 @@ Accepts everything `React.ComponentProps<typeof Separator>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarTrigger
 
@@ -279,7 +282,8 @@ Accepts everything `React.ComponentProps<typeof Button>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `label` | `string` | `"Toggle Sidebar"` | The button's accessible name, as `sr-only` text: the button holds only an icon. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 
@@ -978,7 +982,9 @@ button, not always a page, so its selected state is yours to word: pass `aria-cu
 `aria-pressed` yourself. Every raw button renders `type="button"`, so none submits a surrounding
 form. Below 768px the panel becomes a modal `Sheet`, with a visually hidden title, focus trapping
 and Escape to close. `SidebarTrigger` and `SidebarRail` carry a "Toggle Sidebar" name, and announce
-the state with `aria-expanded` and the panel they control with `aria-controls`.
+the state with `aria-expanded` and the panel they control with `aria-controls`. Those words are
+props, for another language: `label` on the trigger and the rail, `mobileTitle` and
+`mobileDescription` on `Sidebar` for the Sheet.
 
 | Key | Action |
 | --- | --- |

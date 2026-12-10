@@ -31,7 +31,7 @@ For a decision that blocks the page, use Dialog. For a list of actions, use Drop
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Popover` | `popover` | — |
+| `Popover` | — | The root: holds the open state of a popover. Renders no element; `popover` is not in the page. |
 | `PopoverAnchor` | `popover-anchor` | — |
 | `PopoverContent` | `popover-content` | — |
 | `PopoverDescription` | `popover-description` | — |
@@ -53,7 +53,7 @@ Accepts everything `React.ComponentProps<typeof PopoverPrimitive.Anchor>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PopoverContent
 
@@ -61,9 +61,9 @@ Accepts everything `React.ComponentProps<typeof PopoverPrimitive.Content>` does,
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `align` | `"center" \| "start" \| "end"` | `"center"` | — |
-| `sideOffset` | `number` | `4` | — |
-| `className` | `string` | — | — |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | How the surface lines up with its trigger along the edge it opens from. |
+| `sideOffset` | `number` | `4` | The gap, in px, between the trigger and the surface. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PopoverDescription
 
@@ -71,7 +71,7 @@ Accepts everything `React.ComponentProps<"p">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PopoverHeader
 
@@ -79,7 +79,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PopoverTitle
 
@@ -87,7 +87,7 @@ Accepts everything `React.ComponentProps<"h2">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### PopoverTrigger
 
@@ -95,7 +95,7 @@ Accepts everything `React.ComponentProps<typeof PopoverPrimitive.Trigger>` does,
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

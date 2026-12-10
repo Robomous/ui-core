@@ -35,9 +35,9 @@ Accepts everything `React.ComponentProps<typeof TogglePrimitive.Root>` does, plu
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "outline"` | `"default"` | — |
-| `size` | `"default" \| "sm" \| "lg"` | `"default"` | — |
-| `className` | `string` | — | — |
+| `variant` | `"default" \| "outline"` | `"default"` | `default` has no border; `outline` draws one. |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | The toggle's height and padding: `default`, `sm` or `lg`. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

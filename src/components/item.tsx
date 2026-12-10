@@ -41,11 +41,16 @@ const itemVariants = cva(
   "group/item flex w-full flex-wrap items-center rounded-md border text-xs/relaxed transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:focus-ring [a]:transition-colors [a]:hover:bg-muted",
   {
     variants: {
+      /**
+       * The row's surface: `default` has no border, `outline` draws one, and `muted` fills it
+       * faintly.
+       */
       variant: {
         default: "border-transparent",
         outline: "border-border",
         muted: "border-transparent bg-muted/50",
       },
+      /** How much padding the row has: `default`, `sm` or `xs`. */
       size: {
         default: "gap-2.5 px-3 py-2.5",
         sm: "gap-2 px-3 py-2",
@@ -65,7 +70,14 @@ function Item({
   size = "default",
   asChild = false,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof itemVariants> & { asChild?: boolean }) {
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof itemVariants> & {
+    /**
+     * Renders the child element in place of the `<div>`, merging the row's props onto it, so a row
+     * can be a link.
+     */
+    asChild?: boolean;
+  }) {
   const Comp = asChild ? Slot.Root : "div";
   const inGroup = React.useContext(ItemGroupContext);
   const item = (
@@ -94,6 +106,10 @@ const itemMediaVariants = cva(
   "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none",
   {
     variants: {
+      /**
+       * The media's shape. `default` is bare, `icon` is a glyph on a muted tile and `image` is a
+       * small rounded picture.
+       */
       variant: {
         default: "bg-transparent",
         icon: "size-10 rounded-sm bg-muted group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 group-data-[variant=muted]/item:bg-background [&_svg:not([class*='size-'])]:size-4 group-data-[size=xs]/item:[&_svg:not([class*='size-'])]:size-3.5",

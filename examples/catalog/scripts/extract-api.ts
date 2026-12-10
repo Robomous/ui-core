@@ -60,8 +60,16 @@ export interface ApiPart {
   extends: string[];
   props: ApiProp[];
   variants: ApiVariant[];
-  /** Every literal `data-slot` the part renders, in source order. */
+  /** Every literal `data-slot` the part renders into the page, in source order. */
   dataSlots: string[];
+  /**
+   * The `data-slot`s the part writes that never reach the page, because the part is tagged
+   * `@virtual` in its JSDoc: a Radix or Base UI root, portal or provider renders no element, so
+   * the attribute has nothing to sit on. Kept in the source (every part names its slot, and a
+   * primitive that starts rendering one needs no edit here) but not listed as something a
+   * selector can match.
+   */
+  virtualSlots: string[];
   state: ApiStateProp[];
   asChild: boolean;
 }
@@ -83,6 +91,12 @@ export interface ComponentApi {
   /** The Robomous components the file imports, by their primary part's name. */
   composes: string[];
 }
+
+/**
+ * What `className` does on every part: AGENTS.md has each part merge it last through `cn`. Used when
+ * the source does not describe the prop itself, so the table never shows a dash for it.
+ */
+const CLASS_NAME_DESCRIPTION = "Classes added to the part, merged after its own through `cn`.";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "..", "..", "..");
@@ -286,8 +300,12 @@ function extractPart(
   sourceFile: ts.SourceFile,
   checker: ts.TypeChecker,
 ): ApiPart {
-  const description = docComment(ts.isFunctionDeclaration(fn) ? fn : fn.parent.parent.parent);
-  const dataSlots = slotsRendered(fn, sourceFile);
+  const declaration = ts.isFunctionDeclaration(fn) ? fn : fn.parent.parent.parent;
+  const description = docComment(declaration);
+  const written = slotsRendered(fn, sourceFile);
+  const virtual = ts.getJSDocTags(declaration).some((tag) => tag.tagName.text === "virtual");
+  const dataSlots = virtual ? [] : written;
+  const virtualSlots = virtual ? written : [];
   const param = fn.parameters[0];
   if (!param) {
     return {
@@ -297,6 +315,7 @@ function extractPart(
       props: [],
       variants: [],
       dataSlots,
+      virtualSlots,
       state: [],
       asChild: false,
     };
@@ -310,10 +329,25 @@ function extractPart(
   const add = (prop: ApiProp) => {
     if (seen.has(prop.name)) return;
     seen.add(prop.name);
-    props.push(prop);
+    props.push(
+      prop.name === "className" && !prop.description
+        ? { ...prop, description: CLASS_NAME_DESCRIPTION }
+        : prop,
+    );
   };
 
-  for (const member of flattenType(param.type)) {
+  /**
+   * One member of the props type. A local `type XProps = { … } & …` stays named in `extends`, as
+   * the part's base, and what it declares itself (its type literals and `VariantProps`) is read
+   * too, so those props get rows; what it extends from a library is already named by the alias.
+   */
+  const visit = (member: ts.TypeNode, viaLocalType: boolean) => {
+    const local = localTypeAlias(member, sourceFile, checker);
+    if (local) {
+      extended.push(text(member, sourceFile));
+      for (const inner of flattenType(local.type)) visit(inner, true);
+      return;
+    }
     if (ts.isTypeReferenceNode(member) && member.typeName.getText(sourceFile) === "VariantProps") {
       for (const prop of variantProps(member, defaults, sourceFile, checker)) {
         add(prop);
@@ -337,10 +371,11 @@ function extractPart(
           description: docComment(signature),
         });
       }
-    } else {
+    } else if (!viaLocalType) {
       extended.push(text(member, sourceFile));
     }
-  }
+  };
+  for (const member of flattenType(param.type)) visit(member, false);
 
   // A default on a prop the component inherits documents it as well as a
   // declaration would: Tabs' `orientation`, Separator's `decorative`.
@@ -355,12 +390,18 @@ function extractPart(
       type: checker.typeToString(propType, param, ts.TypeFormatFlags.NoTruncation),
       default: value,
       required: false,
-      description: docComment(symbol.valueDeclaration),
+      description: symbolDoc(symbol, checker),
     });
   }
 
   if (!seen.has("className") && paramType.getProperty("className")) {
-    add({ name: "className", type: "string", default: "", required: false, description: "" });
+    add({
+      name: "className",
+      type: "string",
+      default: "",
+      required: false,
+      description: CLASS_NAME_DESCRIPTION,
+    });
   }
   return {
     name,
@@ -369,6 +410,7 @@ function extractPart(
     props,
     variants,
     dataSlots,
+    virtualSlots,
     state: stateProps(paramType, checker),
     asChild: Boolean(paramType.getProperty("asChild")),
   };
@@ -436,6 +478,22 @@ function flattenType(type: ts.TypeNode | undefined): ts.TypeNode[] {
   return [type];
 }
 
+/** The `type X = …` a reference names, when it is declared in this file and takes no parameters. */
+function localTypeAlias(
+  type: ts.TypeNode,
+  sourceFile: ts.SourceFile,
+  checker: ts.TypeChecker,
+): ts.TypeAliasDeclaration | undefined {
+  if (!ts.isTypeReferenceNode(type) || type.typeArguments) return undefined;
+  const declaration = checker.getSymbolAtLocation(type.typeName)?.declarations?.[0];
+  return declaration &&
+    ts.isTypeAliasDeclaration(declaration) &&
+    !declaration.typeParameters &&
+    declaration.getSourceFile() === sourceFile
+    ? declaration
+    : undefined;
+}
+
 /** The variant keys of the `cva(…)` call a `VariantProps<typeof x>` points at. */
 function variantProps(
   reference: ts.TypeReferenceNode,
@@ -476,7 +534,8 @@ function variantProps(
       type: values.join(" | "),
       default: fromCva ? text(fromCva.initializer, declaredIn) : (defaults.get(key) ?? ""),
       required: false,
-      description: "",
+      // The JSDoc on the axis in the `variants` object: `/** … */ size: { … }`.
+      description: docComment(property),
     });
   }
   // The same props a call site reads from `VariantProps`, wherever the cva lives.
@@ -513,6 +572,18 @@ function docComment(node: ts.Node | undefined): string {
     .filter(ts.isJSDoc)
     .map((doc) => ts.getTextOfJSDocComment(doc.comment) ?? "")
     .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * The documentation of a prop the part inherits, wherever the library wrote it: TypeScript follows
+ * a `Pick`, a mapped type and a merged declaration to the comment, which a lookup on the one
+ * declaration does not.
+ */
+function symbolDoc(symbol: ts.Symbol, checker: ts.TypeChecker): string {
+  return ts
+    .displayPartsToString(symbol.getDocumentationComment(checker))
     .replace(/\s+/g, " ")
     .trim();
 }

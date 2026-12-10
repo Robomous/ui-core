@@ -34,8 +34,8 @@ For a desktop-first screen, use Sheet or Dialog. For a long scrolling form, use 
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Drawer` | `drawer` | A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. |
-| `DrawerPortal` | `drawer-portal` | — |
+| `Drawer` | — | A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. The root renders no element: it holds the open state of the drawer. Renders no element; `drawer` is not in the page. |
+| `DrawerPortal` | — | Moves the drawer's overlay and content to the end of the body. Renders no element; `drawer-portal` is not in the page. |
 | `DrawerOverlay` | `drawer-overlay` | — |
 | `DrawerTrigger` | `drawer-trigger` | — |
 | `DrawerClose` | `drawer-close` | — |
@@ -67,7 +67,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Overlay>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerTrigger
 
@@ -75,7 +75,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Trigger>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerClose
 
@@ -83,7 +83,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Close>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerContent
 
@@ -91,7 +91,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Content>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerHeader
 
@@ -99,7 +99,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerFooter
 
@@ -107,7 +107,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerTitle
 
@@ -115,7 +115,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Title>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerDescription
 
@@ -123,7 +123,7 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Description>` do
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

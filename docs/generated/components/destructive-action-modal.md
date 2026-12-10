@@ -31,9 +31,9 @@ For a routine confirmation, such as discarding a draft, use Dialog.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `open` | `boolean` | — | — |
-| `defaultOpen` | `boolean` | — | — |
-| `onOpenChange` | `(open: boolean) => void` | — | — |
+| `open` | `boolean` | — | Whether the modal is open, when you control it. Pair it with `onOpenChange`; the caller closes it after `onConfirm`. |
+| `defaultOpen` | `boolean` | — | Whether the modal starts open, when you do not control it. |
+| `onOpenChange` | `(open: boolean) => void` | — | Runs when the modal asks to open or close: from its trigger, Escape, a click outside or Cancel. |
 | `trigger` | `React.ReactNode` | — | The element that opens the modal, usually a destructive Button. |
 | `title` (required) | `React.ReactNode` | — | Title Case, Verb + Noun, a statement: `Delete Project`, never a question. |
 | `description` (required) | `React.ReactNode` | — | The consequence, naming the resource: `<b>atlas-07</b> and its telemetry will be deleted.` |
@@ -41,12 +41,12 @@ For a routine confirmation, such as discarding a draft, use Dialog.
 | `verificationPhrase` (required) | `string` | — | The exact text that unlocks submit: the resource's own name when there is one. |
 | `verificationLabel` | `string` | — | What the phrase is, for the prompt: `project name` reads `type the project name "…"`. |
 | `confirmLabel` (required) | `React.ReactNode` | — | Matches the title: `Delete Project`. Never `Confirm` or `OK`. |
-| `cancelLabel` | `React.ReactNode` | `"Cancel"` | — |
-| `onConfirm` (required) | `() => void` | — | — |
+| `cancelLabel` | `React.ReactNode` | `"Cancel"` | The cancel button's label. |
+| `onConfirm` (required) | `() => void` | — | Runs when the reader confirms with the phrase typed right. It does not close the modal: do that when the action is done. |
 | `loading` | `boolean` | `false` | Blocks the action while it is in flight: both buttons and the input go `aria-disabled` (still focusable, so focus never leaves the modal), the primary spins, and Escape and an outside click wait. |
 | `error` | `string \| globalThis.Error \| null` | — | The failure, verbatim, under the input, announced as an alert. The modal stays open for a retry, and focus returns to the input when it arrives. |
 | `fallbackFocus` | `React.RefObject<HTMLElement \| null> \| (() => HTMLElement \| null \| undefined)` | — | Where focus goes on close when the confirmed action removed the element that opened the modal, such as the row whose Revoke button opened it: usually the next row's action, or the list's heading once it is empty. A ref, or a function called at close time that returns the element. Cancel, Escape and an outside click still return focus to the opener, which is still there. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

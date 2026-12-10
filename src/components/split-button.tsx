@@ -29,14 +29,19 @@ function SplitButton({
 }: Omit<React.ComponentProps<"div">, "onClick"> & {
   /** The primary action's visible label. */
   label: React.ReactNode;
+  /** An icon ahead of the label. */
   icon?: React.ReactNode;
+  /** Runs when the primary action is pressed. The menu has its own items. */
   onClick?: React.MouseEventHandler<HTMLButtonElement>;
   /** The trigger's accessible name, a sentence naming the set: `More deploy options`. */
   menuLabel: string;
   /** `end` when the button sits flush with its container's right edge. */
   menuAlign?: "start" | "end";
+  /** The look of both buttons. */
   variant?: "default" | "secondary" | "outline";
+  /** The height of both buttons; the menu trigger is the matching square button. */
   size?: "sm" | "default" | "lg";
+  /** Disables the primary action and the menu trigger together. */
   disabled?: boolean;
   /**
    * Native props for the primary button, which `...props` (the group's `<div>`) cannot

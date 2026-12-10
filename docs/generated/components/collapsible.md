@@ -35,7 +35,7 @@ Accepts everything `React.ComponentProps<typeof CollapsiblePrimitive.Root>` does
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### CollapsibleTrigger
 
@@ -43,7 +43,7 @@ Accepts everything `React.ComponentProps<typeof CollapsiblePrimitive.Collapsible
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### CollapsibleContent
 
@@ -51,7 +51,7 @@ Accepts everything `React.ComponentProps<typeof CollapsiblePrimitive.Collapsible
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

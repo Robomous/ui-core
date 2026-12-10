@@ -8,6 +8,10 @@ import { useReturnFocus } from "../hooks/use-return-focus.js";
 import { Button } from "./button.js";
 import { XIcon } from "lucide-react";
 
+/**
+ * The root: holds the open state of a dialog.
+ * @virtual
+ */
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
@@ -16,6 +20,10 @@ function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
+/**
+ * Moves the dialog's overlay and content to the end of the body.
+ * @virtual
+ */
 function DialogPortal({ ...props }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
 }
@@ -55,6 +63,7 @@ function DialogContent({
   fallbackFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
+  /** Shows the close button in the corner. Turn it off when the dialog's own buttons close it. */
   showCloseButton?: boolean;
   /**
    * Where focus goes on close when the element that opened the dialog has left
@@ -123,6 +132,7 @@ function DialogFooter({
   children,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** Adds a Close button ahead of the footer's actions. */
   showCloseButton?: boolean;
 }) {
   return (

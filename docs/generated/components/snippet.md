@@ -35,8 +35,8 @@ Accepts everything `Omit<React.ComponentProps<"div">, "children" | "onCopy">` do
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "inverted" \| "info" \| "success" \| "warning" \| "error"` | `"default"` | — |
-| `text` (required) | `string \| string[]` | — | — |
+| `variant` | `"default" \| "inverted" \| "info" \| "success" \| "warning" \| "error"` | `"default"` | The snippet's colours. `default` is bordered, `inverted` swaps foreground and background, and `info`, `success`, `warning` and `error` use their status roles. |
+| `text` (required) | `string \| string[]` | — | The command to show and copy: a string, or an array of lines for a short block. |
 | `"aria-label"` | `string` | — | Names the command for assistive technology while it overflows and takes a tab stop (a `region`). Defaults to "Command", or "Snippet" without the prompt. Pass it to tell several snippets on a page apart; it names the scrolling text, not the container. |
 | `"aria-labelledby"` | `string` | — | The id of the element that names the scrolling text. Use it instead of `aria-label`. |
 | `prompt` | `boolean` | `true` | The `$` before each line. Turn it off for anything that is not a shell command. |
@@ -47,7 +47,7 @@ Accepts everything `Omit<React.ComponentProps<"div">, "children" | "onCopy">` do
 | `copyLabel` | `string` | `"Copy to clipboard"` | The copy button's accessible name. Name it by what it copies when a page has several. |
 | `copiedLabel` | `string` | `"Copied"` | What the polite live region announces after a successful copy. |
 | `copyFailedLabel` | `string` | `"Copy failed"` | What the polite live region announces when the copy failed. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

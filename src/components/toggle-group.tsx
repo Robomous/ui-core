@@ -30,7 +30,12 @@ function ToggleGroup({
   ...props
 }: React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
   VariantProps<typeof toggleVariants> & {
+    /**
+     * The gap between the items in steps of the spacing scale. `0` joins them into one bar with
+     * shared borders.
+     */
     spacing?: number;
+    /** The direction the items run, and the one the arrow keys follow. */
     orientation?: "horizontal" | "vertical";
   }) {
   return (

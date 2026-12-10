@@ -34,8 +34,11 @@ function ShowMore({
   onOpenChange,
   ...props
 }: React.ComponentProps<"div"> & {
+  /** Whether the rest is shown, to control it. Pair it with `onOpenChange`. */
   open?: boolean;
+  /** Whether the rest starts shown, when not controlled. */
   defaultOpen?: boolean;
+  /** Runs with the new state when the reader presses the control. */
   onOpenChange?: (open: boolean) => void;
 }) {
   const [openState, setOpenState] = React.useState(defaultOpen);
@@ -110,7 +113,9 @@ function ShowMoreTrigger({
   onClick,
   ...props
 }: Omit<React.ComponentProps<"button">, "children"> & {
+  /** The control's label while the rest is hidden. */
   moreLabel?: React.ReactNode;
+  /** The control's label while the rest is shown. */
   lessLabel?: React.ReactNode;
 }) {
   const { open, setOpen, contentId } = useShowMore("ShowMoreTrigger");

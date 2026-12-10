@@ -12,6 +12,11 @@ const alertVariants = cva(
   "group/alert grid w-full grid-cols-[minmax(0,1fr)] gap-x-2.5 gap-y-1 rounded-lg border bg-transparent px-3 py-2.5 text-left text-xs/relaxed text-foreground has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-data-[slot=alert-action]:grid-cols-[minmax(0,1fr)_auto] has-[>svg]:has-data-[slot=alert-action]:grid-cols-[auto_minmax(0,1fr)_auto] *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:stroke-[1.75] *:[svg:not([class*='size-'])]:size-4",
   {
     variants: {
+      /**
+       * The kind of message. `default` is neutral; `info`, `success`, `warning` and `destructive`
+       * tint the icon with their status role. `default`, `warning` and `destructive` are announced
+       * at once (`role="alert"`), `info` and `success` politely (`role="status"`).
+       */
       variant: {
         default: "*:[svg]:text-muted-foreground",
         info: "*:[svg]:text-info",

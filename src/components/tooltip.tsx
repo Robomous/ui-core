@@ -5,6 +5,10 @@ import { Tooltip as TooltipPrimitive } from "radix-ui";
 
 import { cn } from "cn";
 
+/**
+ * Shares the open delay between the tooltips below it.
+ * @virtual
+ */
 function TooltipProvider({
   delayDuration = 0,
   ...props
@@ -18,6 +22,10 @@ function TooltipProvider({
   );
 }
 
+/**
+ * The root: holds the open state of a tooltip.
+ * @virtual
+ */
 function Tooltip({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
 }
@@ -31,7 +39,10 @@ function TooltipContent({
   sideOffset = 0,
   children,
   ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+}: React.ComponentProps<typeof TooltipPrimitive.Content> & {
+  /** The gap, in px, between the trigger and the surface. */
+  sideOffset?: number;
+}) {
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Content

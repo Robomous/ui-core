@@ -12,6 +12,7 @@ import {
   ComboboxLabel,
   ComboboxCollection,
   ComboboxEmpty,
+  ComboboxStatus,
   ComboboxSeparator,
   ComboboxChips,
   ComboboxChip,
@@ -46,14 +47,15 @@ For five options or fewer, use Select. For running commands, use Command.
 | `ComboboxItem` | `combobox-item` | — |
 | `ComboboxGroup` | `combobox-group` | — |
 | `ComboboxLabel` | `combobox-label` | — |
-| `ComboboxCollection` | `combobox-collection` | — |
+| `ComboboxCollection` | — | The items of one group, read by a render function. Renders no element; `combobox-collection` is not in the page. |
 | `ComboboxEmpty` | `combobox-empty` | — |
+| `ComboboxStatus` | `combobox-status` | A polite live region for the state of an asynchronous list: "Searching...", "3 results", "No results". Base UI keeps it mounted and announces when its text changes, so render it always and change its children, never mount it only while it has something to say. Empty, it takes no space; pass `className="sr-only"` to keep the text for screen readers only. Update the text once the results settle, not on every keystroke. |
 | `ComboboxSeparator` | `combobox-separator` | — |
 | `ComboboxChips` | `combobox-chips` | — |
 | `ComboboxChip` | `combobox-chip`, `combobox-chip-remove` | — |
 | `ComboboxChipsInput` | `combobox-chip-input` | — |
 | `ComboboxTrigger` | `combobox-trigger` | — |
-| `ComboboxValue` | `combobox-value` | — |
+| `ComboboxValue` | — | The value the combobox holds, read by a render function. Renders no element; `combobox-value` is not in the page. |
 
 Also exported: `Combobox`, `useComboboxAnchor`.
 
@@ -65,10 +67,10 @@ Accepts everything `ComboboxPrimitive.Input.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `showTrigger` | `boolean` | `true` | — |
-| `showClear` | `boolean` | `false` | — |
+| `showTrigger` | `boolean` | `true` | Shows the chevron button that opens the list. |
+| `showClear` | `boolean` | `false` | Shows a clear button once there is a value; it replaces the chevron while it is there. |
 | `disabled` | `boolean` | `false` | Whether the component should ignore user interaction. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxContent
 
@@ -76,11 +78,11 @@ Accepts everything `ComboboxPrimitive.Popup.Props` & `Pick< ComboboxPrimitive.Po
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `side` | `import("@base-ui/react/internals/useAnchorPositioning").Side` | `"bottom"` | — |
-| `sideOffset` | `number \| import("@base-ui/react/internals/useAnchorPositioning").OffsetFunction` | `6` | — |
-| `align` | `import("@base-ui/react/internals/useAnchorPositioning").Align` | `"start"` | — |
-| `alignOffset` | `number \| import("@base-ui/react/internals/useAnchorPositioning").OffsetFunction` | `0` | — |
-| `className` | `string` | — | — |
+| `side` | `import("@base-ui/react/internals/useAnchorPositioning").Side` | `"bottom"` | Which side of the anchor element to align the popup against. May automatically change to avoid collisions. |
+| `sideOffset` | `number \| import("@base-ui/react/internals/useAnchorPositioning").OffsetFunction` | `6` | Distance between the anchor and the popup in pixels. Also accepts a function that returns the distance to read the dimensions of the anchor and positioner elements, along with its side and alignment. The function takes a `data` object parameter with the following properties: - `data.anchor`: the dimensions of the anchor element with properties `width` and `height`. - `data.positioner`: the dimensions of the positioner element with properties `width` and `height`. - `data.side`: which side of the anchor element the positioner is aligned against. - `data.align`: how the positioner is aligned relative to the specified side. |
+| `align` | `import("@base-ui/react/internals/useAnchorPositioning").Align` | `"start"` | How to align the popup relative to the specified side. |
+| `alignOffset` | `number \| import("@base-ui/react/internals/useAnchorPositioning").OffsetFunction` | `0` | Additional offset along the alignment axis in pixels. Also accepts a function that returns the offset to read the dimensions of the anchor and positioner elements, along with its side and alignment. The function takes a `data` object parameter with the following properties: - `data.anchor`: the dimensions of the anchor element with properties `width` and `height`. - `data.positioner`: the dimensions of the positioner element with properties `width` and `height`. - `data.side`: which side of the anchor element the positioner is aligned against. - `data.align`: how the positioner is aligned relative to the specified side. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxList
 
@@ -88,7 +90,7 @@ Accepts everything `ComboboxPrimitive.List.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxItem
 
@@ -96,7 +98,7 @@ Accepts everything `ComboboxPrimitive.Item.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxGroup
 
@@ -104,7 +106,7 @@ Accepts everything `ComboboxPrimitive.Group.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxLabel
 
@@ -112,7 +114,7 @@ Accepts everything `ComboboxPrimitive.GroupLabel.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxCollection
 
@@ -126,7 +128,15 @@ Accepts everything `ComboboxPrimitive.Empty.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+
+### ComboboxStatus
+
+Accepts everything `ComboboxPrimitive.Status.Props` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxSeparator
 
@@ -134,7 +144,7 @@ Accepts everything `ComboboxPrimitive.Separator.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxChips
 
@@ -142,7 +152,7 @@ Accepts everything `React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips>`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxChip
 
@@ -150,8 +160,8 @@ Accepts everything `ComboboxPrimitive.Chip.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `showRemove` | `boolean` | `true` | — |
-| `className` | `string` | — | — |
+| `showRemove` | `boolean` | `true` | Shows the button that removes the chip from the selection. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxChipsInput
 
@@ -159,7 +169,7 @@ Accepts everything `ComboboxPrimitive.Input.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxTrigger
 
@@ -167,7 +177,7 @@ Accepts everything `ComboboxPrimitive.Trigger.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxValue
 
@@ -288,6 +298,7 @@ Combobox
 │  ├─ ComboboxChip
 │  └─ ComboboxChipsInput
 └─ ComboboxContent
+   ├─ ComboboxStatus
    └─ ComboboxList
       ├─ ComboboxGroup
       │  ├─ ComboboxLabel
@@ -554,6 +565,99 @@ export default function Controlled() {
 }
 ```
 
+#### Loaded as you type
+
+For a list fetched from a server, give `Combobox` `filter={null}` so it does not filter what you
+fetched, and keep the items in your state. Render a `ComboboxStatus` in `ComboboxContent` and write
+its text: "Searching…" while the request runs, then the count or "No results". It is a polite live
+region that stays mounted, so only its children change, and a screen reader speaks each new text.
+Write it when the request starts and when it returns, not on every key; a stale response should
+never reach it. Empty, it takes no space, and `className="sr-only"` keeps the text for screen
+readers only.
+
+Demo `examples/catalog/src/demos/combobox/async-search.tsx`:
+
+```tsx
+import * as React from "react";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxStatus,
+  Field,
+  FieldLabel,
+} from "@robomous/ui-core";
+
+const PEOPLE = ["Ada Lovelace", "Alan Turing", "Annie Easley", "Grace Hopper", "Margaret Hamilton"];
+
+/** A stand-in for a request: resolves with the people whose name contains the query. */
+const search = (query: string) =>
+  new Promise<string[]>((resolve) =>
+    setTimeout(
+      () => resolve(PEOPLE.filter((p) => p.toLowerCase().includes(query.toLowerCase()))),
+      600,
+    ),
+  );
+
+/**
+ * A search that loads its items. `filter={null}` hands the filtering to the server, and the
+ * `ComboboxStatus` says "Searching" and then how many people came back. It stays mounted and only
+ * its text changes, which is what makes a screen reader speak it; the text is written when the
+ * request starts and when the results arrive, not on every key.
+ */
+export default function AsyncSearch() {
+  const [query, setQuery] = React.useState("");
+  const [items, setItems] = React.useState<string[]>([]);
+  const [loading, setLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!query) return;
+    let current = true;
+    const timer = setTimeout(() => {
+      setLoading(true);
+      search(query).then((found) => {
+        if (!current) return;
+        setItems(found);
+        setLoading(false);
+      });
+    }, 250);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [query]);
+
+  const message = !query
+    ? ""
+    : loading
+      ? "Searching…"
+      : items.length === 0
+        ? "No people found"
+        : `${items.length} ${items.length === 1 ? "person" : "people"} found`;
+
+  return (
+    <Field className="w-full max-w-xs">
+      <FieldLabel htmlFor="combobox-async">Person</FieldLabel>
+      <Combobox items={items} filter={null} onInputValueChange={setQuery}>
+        <ComboboxInput id="combobox-async" placeholder="Search by name" />
+        <ComboboxContent>
+          <ComboboxStatus>{message}</ComboboxStatus>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </Field>
+  );
+}
+```
+
 #### Disabled
 
 Disabled locks both the input and its trigger. Say nearby why the choice is locked.
@@ -597,13 +701,130 @@ export default function Disabled() {
 }
 ```
 
+### Large and remote collections
+
+Every match is rendered, so the cost of the list grows with the collection. Measured in Chromium
+with `{ value, label }` items (ADR 0001, *Combobox and Command evaluation*;
+`scripts/bench-combobox-command.ts`, compare runs on one machine):
+
+| Items | Opens in | A key that keeps every match | All items back | Frames over 50 ms |
+| --- | --- | --- | --- | --- |
+| 1,000 | about 44 ms | about 22 ms | about 40 ms | 0 |
+| 10,000 | about 300 ms | about 105 ms | about 375 ms | 7 |
+
+Up to about 2,000 items nothing needs doing. Past 2,000–3,000, cap what renders or stop sending the
+whole collection to the browser.
+
+#### Cap the results with `limit`
+
+`limit` on `Combobox` renders at most that many matches. The filter still sees every item, so the
+reader reaches the rest by typing more. With `limit={100}` every step stays under about 36 ms at
+10,000 items, the same as at 1,000, and nothing is added to the bundle. Say near the field that the
+list is capped, so a short list is not read as a short collection.
+
+Demo `examples/catalog/src/demos/combobox/large-collection.tsx`:
+
+```tsx
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@robomous/ui-core";
+
+const ITEMS = Array.from({ length: 10_000 }, (_, index) => `Item ${index + 1}`);
+
+/** 10,000 items, with `limit` capping what is rendered; typing narrows the matches, as usual. */
+export default function LargeCollection() {
+  return (
+    <Field className="w-full max-w-xs">
+      <FieldLabel htmlFor="combobox-large">Item</FieldLabel>
+      <Combobox items={ITEMS} limit={100}>
+        <ComboboxInput
+          id="combobox-large"
+          placeholder="Search 10,000 items"
+          aria-describedby="combobox-large-hint"
+        />
+        <ComboboxContent>
+          <ComboboxEmpty>No matching item</ComboboxEmpty>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+      <FieldDescription id="combobox-large-hint">
+        The list shows 100 matches at most; keep typing to narrow it.
+      </FieldDescription>
+    </Field>
+  );
+}
+```
+
+#### Filter on the server
+
+For a collection that should not reach the browser at all, turn the built-in filter off with
+`filter={null}` and replace `items` as the reader types, through `onInputValueChange`. Base UI then
+shows exactly the items you give it, whatever they contain, so the server's idea of a match (a
+prefix, a typo, a synonym) is the one the reader sees.
+
+```tsx
+function CitySearch() {
+  const [query, setQuery] = React.useState("");
+  const [items, setItems] = React.useState<string[]>([]);
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/cities?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+      .then((response) => response.json())
+      .then(setItems, () => {});
+    return () => controller.abort();
+  }, [query]);
+
+  return (
+    <Combobox items={items} filter={null} onInputValueChange={setQuery}>
+      <ComboboxInput aria-label="City" />
+      <ComboboxContent>
+        <ComboboxEmpty>No matching city</ComboboxEmpty>
+        <ComboboxList>
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+```
+
+The component does not debounce or drop a stale response for you: aborting the previous request in
+the effect's cleanup does the second, and a debounced `query` is yours to add. To announce the
+request and the count, put the words in `ComboboxStatus`, as in *Loaded as you type*.
+
+#### Show the whole collection
+
+A list that must stay scrollable through all 10,000 rows needs virtualization. Base UI supports it,
+but this package does not wire it in. Cap the results, or filter on the server.
+
 ### Guidelines
 
 **Do**
 
 - Use a combobox when the list is long enough that typing beats scrolling.
 - Write a specific `ComboboxEmpty` message that names what was searched.
+- Render a `ComboboxStatus` for an asynchronous list, and keep it mounted; change its text, not its presence.
 - Pass objects with `value` and `label` when an item carries more than a string.
+- Cap a very large list with `limit`, or filter it on the server with `filter={null}`.
 - Give the input an `aria-label` or a `FieldLabel` pointing at its `id`; the open list takes its name from it.
 
 **Don't**
@@ -618,6 +839,13 @@ export default function Disabled() {
 The input is a `combobox` with `aria-expanded` and `aria-controls`, and the popup is a `listbox` of
 `option`s. Focus stays in the input while the highlighted option is announced through
 `aria-activedescendant`.
+
+`ComboboxEmpty` and `ComboboxStatus` are polite live regions. `ComboboxEmpty` speaks when no item
+matches; a count or a loading message is the text you give `ComboboxStatus`.
+
+A `disabled` item has `aria-disabled` and is never chosen by Enter or a click, but the arrow keys
+still stop on it. That is Base UI's behaviour, and the opposite of `Command`, whose arrow keys skip
+disabled items. Say nearby why an option is unavailable, since the reader can land on it.
 
 | Key | Action |
 | --- | --- |
