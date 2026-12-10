@@ -38,6 +38,7 @@ The files in `scripts/` run under Node's type stripping (`node scripts/<name>.ts
 | `scripts/public-api.ts` | Prints, or with `--out <file>` writes, the package's export surface. `docs/architecture/public-api-0.6.json` is its 0.6 output. See *Releasing*. |
 | `scripts/props-compat.ts` | The props, variants and `data-slot`s of every part, and their diff against a baseline or a git ref. See *Releasing*. |
 | `scripts/bench-sortable-list.ts`, `scripts/bench-combobox-command.ts` | Timings in Chromium of a large `SortableList`, and of Combobox and Command with a very large collection. `pnpm build` first. They produced the numbers in ADR 0001, are not part of any gate, and are compared on one machine. Rerun them for [section 6 of the ADR](adr/0001-ui-sdk-adoption.md#6-how-adoption-is-judged) when a change adds or upgrades UI SDK. |
+| `scripts/bench-resize-handle.ts` | Frames over 50 ms while a `ResizeHandle` drags a panel of 1,000 rows, with the width applied through state and through the panel's style. `pnpm build` first. Not part of any gate. |
 | `scripts/visual.ts` | The Docker run behind `pnpm test:visual`. See *Tests*. |
 
 ## Adding or changing a component

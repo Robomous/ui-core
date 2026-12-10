@@ -240,6 +240,15 @@ elements keeps working and keeps its fainter ring. To match, write
   and a native `<input type="number">`: the step, the bounds, the clamp, press-and-hold and a
   locale-aware parse come with it. The input is a text field, not `role="spinbutton"`, and the
   buttons are not tab stops; the arrow keys step.
+- **`ResizeHandle`**, and the types `ResizeHandleChangeDetails` and `ResizeHandleChangeReason`: a
+  window splitter for one edge of one panel, a focusable `role="separator"` dragged or moved with
+  the arrow keys, sized in pixels (`value` / `defaultValue`, `onValueChange` per frame,
+  `onValueCommit` once per drag or key, `min`, `max` as a number or a function, `resetValue`).
+  It replaces a hand-rolled handle; the panel, its size style and its storage stay the caller's.
+  A product that exports a `ResizeHandle` of its own resolves the name clash when it upgrades,
+  for example by importing this one under another name. Enter resets instead of collapsing, and
+  there is no panel group. While a drag runs, the stylesheet keeps the page's cursor through a
+  `data-resize-handle-dragging` attribute on the root element.
 - **`readFilterParams`** and **`writeFilterParams`**: pure functions on `URLSearchParams` that read
   and write only the named filter ids. With a router, keep the state in the router's search params
   and pass the result to `FilterParamsBar` as `values` and `onValuesChange`:
@@ -296,10 +305,11 @@ elements keeps working and keeps its fainter ring. To match, write
 - **Exports.** `tests/docs/public-api.test.ts` compares `src/index.ts` with
   `docs/architecture/public-api-0.6.json`, and `pnpm test:package` compares the *packed* package
   with it: every 0.6 name still exported at runtime, and every name, as the same kind (value or
-  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 12 added, 289
+  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 15 added, 292
   in all (`SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListAnnouncement`,
   `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`,
-  `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement`, `readFilterParams`,
+  `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement`, `ResizeHandle`,
+  `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`, `readFilterParams`,
   `writeFilterParams`). `./icons` still re-exports all of lucide-react.
 - **Props.** `tests/docs/props-compat.test.ts` compares the props every part declares (name, type,
   required, default), each `cva` variant, what each part extends and the `data-slot`s it renders
@@ -308,8 +318,8 @@ elements keeps working and keeps its fainter ring. To match, write
   default or a dropped `data-slot` must be named too. Result: no part, prop, variant value or base
   type removed; no type narrowed (one widened: `Snippet` `onCopy`, section 1); none became
   required; no default changed. Added: the `Drawer`, `ScrollArea`, `AttachmentGroup` and `Snippet`
-  props above, the three `data-slot`s of section 1, the three `SortableList` parts and the four
-  `NumberStepper` parts: 21 additions in all.
+  props above, the three `data-slot`s of section 1, the three `SortableList` parts, the four
+  `NumberStepper` parts and `ResizeHandle`: 22 additions in all.
   `node scripts/props-compat.ts --against v0.6.0` reproduces it, and also compares every prop a
   part inherits (260 components), with the same result.
 - **Package.** The packed consumer compiles `./styles.css` with Tailwind 4, finds no `@/` import in

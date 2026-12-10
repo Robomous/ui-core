@@ -1,6 +1,6 @@
 # Components
 
-Fifty-six components, one file each in `src/components/`, exported by name from `src/index.ts`.
+Fifty-seven components, one file each in `src/components/`, exported by name from `src/index.ts`.
 The package is built on top of shadcn/ui: a component enters from the shadcn registry through
 `components.json` (`pnpm dlx shadcn@latest add <name>`), is adapted to the rules in
 [DESIGN.md](../DESIGN.md), and is owned here from then on.
@@ -59,6 +59,7 @@ fade.
 | Popover | `Popover`, `PopoverTrigger`, `PopoverAnchor`, `PopoverContent`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription` | Radix Popover | No exit animation: its trigger is a button the reader can press again on the next frame. |
 | Progress | `Progress` | Radix Progress | Fills by `value` over `max` (default 100); `aria-valuenow`/`aria-valuemax` announced; an out-of-range `value` is held to 0 or `max`, an invalid `max` counts as 100, and a missing or `NaN` `value` is an empty bar announced as indeterminate. No variant. |
 | RadioGroup | `RadioGroup`, `RadioGroupItem` | Radix RadioGroup | One tab stop; the arrows move the selection, not just the focus. `aria-invalid` styles the invalid state. Each item is a real 24px button with the circle (`radio-group-circle`) drawn inside. |
+| ResizeHandle | `ResizeHandle` | none (custom, APG Window Splitter) | A focusable `role="separator"` on one edge of one panel, sized in pixels: `value`/`defaultValue`, `onValueChange` (per frame while dragging, per key) and `onValueCommit` (once per drag or key), `min`, `max` (a number or a function read at drag start and per key), `step`, `largeStep`, `resetValue` (Enter and double click), `side`, `orientation`, `getValueText`. `controls` and `aria-label` are required. Not a panel group: the caller owns the panel, its size and its storage. |
 | ScrollArea | `ScrollArea`, `ScrollBar` | Radix ScrollArea | The viewport is the scroll container, not the root. `ScrollBar` `orientation`. `fade`: `y` (default), `x`, `none`; the focus ring is drawn on the root, where the mask can't reach it. |
 | SearchInput | `SearchInput` | native `input[type=search]` over InputGroup | Clear button and Escape clear (`onClear`); `shortcut` binds ⌘K/Ctrl+K and shows the keys while empty; `loading` swaps in a Spinner; `icon` replaces the magnifier. `value`/`onValueChange` or uncontrolled. With several `shortcut` fields mounted, the newest visible one owns ⌘K. A `readOnly` field has no clear button. |
 | Select | `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectGroup`, `SelectLabel`, `SelectItem`, `SelectSeparator`, `SelectScrollUpButton`, `SelectScrollDownButton` | Radix Select | `SelectTrigger` `size` (`sm`, `default`) and `multiline`. |

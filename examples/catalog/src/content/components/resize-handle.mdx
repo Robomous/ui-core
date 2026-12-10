@@ -1,0 +1,192 @@
+---
+title: ResizeHandle
+description: A window splitter for one edge of one panel. A focusable separator the reader drags, or moves with the arrow keys, to set the panel's size in pixels.
+related: [separator, sidebar, scroll-area, slider]
+whenToUse: A detail pane, an inspector or a console beside or below the main content, whose width or height the reader sets and the product may remember.
+whenNotToUse: For the app's navigation, use Sidebar, which has its own rail. For a choice of a value on a scale, use Slider. A multi-pane, IDE-style layout is not what it is for, and a textarea has the native resize.
+builtOn:
+  - name: WAI-ARIA Window Splitter pattern (custom)
+    docsUrl: https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/
+---
+
+import Disabled from "@/demos/resize-handle/disabled";
+import Horizontal from "@/demos/resize-handle/horizontal";
+import Overview from "@/demos/resize-handle/overview";
+import PersistWidth from "@/demos/resize-handle/persist-width";
+import SideEnd from "@/demos/resize-handle/side-end";
+
+<Preview demo="resize-handle/overview" hero>
+  <Overview client:load />
+</Preview>
+
+## Usage
+
+```tsx
+import { ResizeHandle } from "@robomous/ui-core";
+
+export function DetailLayout() {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(560);
+
+  return (
+    <div ref={rowRef} className="flex">
+      <main className="min-w-0 flex-1">…</main>
+      <ResizeHandle
+        controls="details"
+        aria-label="Resize details"
+        side="start"
+        value={width}
+        onValueChange={setWidth}
+        onValueCommit={(next) => savePreference("details-width", next)}
+        min={320}
+        max={() => (rowRef.current?.clientWidth ?? Infinity) - 460}
+        resetValue={560}
+      />
+      <aside id="details" style={{ width }}>
+        …
+      </aside>
+    </div>
+  );
+}
+```
+
+<Callout title="The panel is yours" tone="note">
+  The handle owns the interaction and the announcement, nothing else. The panel, its `width` or
+  `height` style, where the size is stored and any open or close animation stay with the caller.
+  `controls` is the panel's `id`, and `aria-label` is required: the handle has no text of its own.
+</Callout>
+
+## Composition
+
+```text
+row (flex)
+├── region before the handle
+├── ResizeHandle              role="separator"
+│   └── line                  data-slot="resize-handle-line", aria-hidden
+└── region after the handle
+```
+
+`ResizeHandle` is one part with no children. Put it between the panel and its neighbour, and say
+which edge of the panel it sits on with `side`: `"start"` when the panel comes after it, `"end"`
+when the panel comes before it. Dragging and the arrow keys move the edge the way they point, so
+the panel grows or shrinks to match, mirrored in a right-to-left page.
+
+The handle's box is 24 pixels across the axis, the minimum target size, and takes no room in the
+layout: it reaches 4 pixels over the edge before it and 20 pixels into the region after it. That
+keeps the scrollbar of a scrolling region before the handle, which sits on that edge, reachable.
+Give the content of the region after it 20 pixels of padding on that side (`p-5`), so the handle
+covers none of it. It draws the dividing line itself, so neither panel needs a border on that edge.
+
+- **Size:** `value` or `defaultValue`, in pixels. Without either, the handle measures the panel
+  named by `controls` when it mounts.
+- **Callbacks:** `onValueChange(value, { reason })` once per animation frame while dragging and
+  once per key press; `onValueCommit(value, { reason })` once at the end of a drag, after each key
+  press and after a reset. `reason` is `"drag"`, `"keyboard"`, `"reset"` or `"cancel"` (Escape
+  during a drag).
+- **Range:** `min`, and `max` as a number or a function. A function is read when a drag starts, on
+  every key press, on focus and when the window resizes, so a ceiling that depends on the layout
+  stays current. Without `max`, the ceiling is the viewport. A ceiling below `min` gives way to it.
+- **Keys:** `step` (16) and `largeStep` (64), and `resetValue` for Enter and double click, which
+  defaults to `defaultValue`.
+- **Axis and text:** `orientation` (`"vertical"` resizes a width, `"horizontal"` a height) and
+  `getValueText`, which defaults to "N pixels".
+
+## Examples
+
+### Persisting the width
+
+Save the size in `onValueCommit`, which fires once per drag or key press rather than on every
+frame, and read it back after the page mounts so the server and the first client render agree.
+
+<Preview demo="resize-handle/persist-width">
+  <PersistWidth client:load />
+</Preview>
+
+### A panel before the handle, and a heavy panel
+
+With the panel first, the handle sits on its end edge: `side="end"`. This one is uncontrolled, and
+`onValueChange` writes the width to the panel's style directly. A panel that is costly to render
+does the same, so a drag does not re-render it on every frame; keep the size in state only from
+`onValueCommit` if anything else needs it.
+
+<Preview demo="resize-handle/side-end">
+  <SideEnd client:load />
+</Preview>
+
+### Height
+
+`orientation="horizontal"` lays the handle down to resize a height, with Up and Down. A horizontal
+handle does not mirror in a right-to-left page. `getValueText` says what the number means.
+
+<Preview demo="resize-handle/horizontal">
+  <Horizontal client:load />
+</Preview>
+
+### Disabled
+
+A disabled handle keeps its line, takes no pointer and no focus, and is `aria-disabled`.
+
+<Preview demo="resize-handle/disabled">
+  <Disabled client:load />
+</Preview>
+
+## Behaviour that differs from what you might expect
+
+- **Enter resets, it does not collapse.** The APG's splitter collapses the pane on Enter. Both
+  products that asked for this resize a pane they never collapse, so Enter and a double click go
+  back to `resetValue`, and do nothing without one.
+- **The value is in pixels.** `aria-valuenow`, `aria-valuemin` and `aria-valuemax` are pixels, not
+  a percentage, and `aria-valuetext` says so in words.
+- **Escape during a drag puts the size back** to where the drag started, reports it with
+  `reason: "cancel"` and commits nothing. Outside a drag, Escape is left alone, so a Dialog around
+  the handle still closes on it.
+- **A cancelled pointer keeps its size.** When the browser cancels the pointer (`pointercancel`),
+  the drag ends where it was and is committed.
+- **The page keeps the resize cursor** while a drag is in progress, and no text is selected. The
+  handle marks the root element with `data-resize-handle-dragging` for that time, and the package
+  stylesheet does the rest.
+- **The window can shrink below the value.** The handle does not change the size on its own when
+  the ceiling drops; it reports the clamped size in `aria-valuenow`, and the next key or drag moves
+  from there. Cap the panel with a `max-width` if it must never overflow.
+
+## Guidelines
+
+<Guidelines
+  do={[
+    "Give the panel an `id` and pass it as `controls`, and name the handle after what it resizes.",
+    "Compute `max` from the row, so the neighbour always keeps a readable width.",
+    "Persist the size in `onValueCommit`, never in `onValueChange`.",
+    "Write the size to a heavy panel's style directly, so dragging does not re-render it.",
+  ]}
+  dont={[
+    "Don't use it for the app's navigation; Sidebar has its own rail.",
+    "Don't build a multi-pane, IDE-style layout from several handles; it has no panel group.",
+    "Don't give the panel a border on the handle's edge; the handle draws the line.",
+    "Don't put a control within 20 pixels of the handle in the region after it.",
+  ]}
+/>
+
+## Accessibility
+
+The pattern is the WAI-ARIA Window Splitter: a focusable `role="separator"` with
+`aria-orientation`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, an `aria-valuetext` from
+`getValueText`, `aria-controls` pointing at the panel, and the name from `aria-label`. Two
+deviations are decisions, above: Enter resets rather than collapses, and the value is in pixels.
+
+The handle is one tab stop. Focus draws the opaque ring around the line and brightens it, so
+the change is a shape as well as a colour. The line also brightens on hover, after a short delay so
+that passing over it does not flash it, and at once while dragging. Under reduced motion the
+transition collapses. The target is 24 pixels across, and the pointer can leave it during a drag:
+the handle captures the pointer, so the drag follows it anywhere on the page.
+
+<Keyboard
+  keys={[
+    ["Arrow Left / Arrow Right", "Moves a vertical handle by one step, the way the arrow points."],
+    ["Arrow Up / Arrow Down", "Moves a horizontal handle by one step."],
+    ["Shift + Arrow", "Moves by the large step."],
+    ["Home", "Gives the panel its smallest size."],
+    ["End", "Gives the panel its largest size, the ceiling read at that moment."],
+    ["Enter", "Resets the size to resetValue."],
+    ["Escape", "During a drag, puts the size back to where the drag started."],
+  ]}
+/>

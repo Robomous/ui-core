@@ -2,7 +2,7 @@
 
 ## Purpose and ownership
 
-`@robomous/ui-core` is fifty-six React components this repository owns outright, over behaviour from
+`@robomous/ui-core` is fifty-seven React components this repository owns outright, over behaviour from
 Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster` and
 UI SDK under `SortableList` — and the one stylesheet they resolve through. The package is **built on
 top of shadcn/ui**: a component starts as an item of the shadcn registry, installed through
@@ -271,13 +271,15 @@ once in `styles.css`. Never `ring-*` by hand.
   together, and `tokens.test.ts` fails when one appears without the other. `--ring-soft` is
   `neutral-400` in light and `neutral-500` in dark.
 - **A part with no border to darken** (Checkbox, Switch, RadioGroup, Slider, Tabs, Accordion,
-  Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast) wears
-  the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes), the `focus-ring`
-  utility (`ring-2 ring-ring!`). It is `!important`, so nothing recolours it while it is focused.
+  Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
+  ResizeHandle) wears the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes),
+  the `focus-ring` utility (`ring-2 ring-ring!`). It is `!important`, so nothing recolours it while
+  it is focused.
 
 Where focus lands on one element and the ring is drawn on another, the same utility rides the
-variant that carries it: `group-focus-visible/checkbox:focus-ring` (Checkbox, Switch, RadioGroup),
-`has-[:focus-visible]:focus-ring` (Attachment, ScrollArea, Table, CodeBlock),
+variant that carries it: `group-focus-visible/checkbox:focus-ring` (Checkbox, Switch, RadioGroup,
+and the line inside ResizeHandle), `has-[:focus-visible]:focus-ring` (Attachment, ScrollArea,
+Table, CodeBlock),
 `has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft` (InputGroup) and
 `focus-within:focus-ring-soft` (Combobox chips). A part that must not draw it (an `Input` inside an
 `InputGroup`, whose group draws it) writes `focus-visible:ring-0`.
