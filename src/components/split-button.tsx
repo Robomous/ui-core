@@ -23,6 +23,7 @@ function SplitButton({
   variant = "default",
   size = "default",
   disabled,
+  buttonProps,
   children,
   ...props
 }: Omit<React.ComponentProps<"div">, "onClick"> & {
@@ -37,12 +38,21 @@ function SplitButton({
   variant?: "default" | "secondary" | "outline";
   size?: "sm" | "default" | "lg";
   disabled?: boolean;
+  /**
+   * Native props for the primary button, which `...props` (the group's `<div>`) cannot
+   * reach: `type="submit"` to submit a form, `form`, `name`, `value` or `aria-*`. Like
+   * `Button`, it renders `type="button"` unless asked.
+   */
+  buttonProps?: Omit<
+    React.ComponentProps<"button">,
+    "children" | "className" | "onClick" | "disabled"
+  >;
 }) {
   const square = { sm: "icon-sm", default: "icon", lg: "icon-lg" } as const;
 
   return (
     <ButtonGroup data-slot="split-button" className={className} {...props}>
-      <Button variant={variant} size={size} disabled={disabled} onClick={onClick}>
+      <Button {...buttonProps} variant={variant} size={size} disabled={disabled} onClick={onClick}>
         {icon}
         {label}
       </Button>

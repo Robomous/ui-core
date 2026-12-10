@@ -235,6 +235,7 @@ export default function Split() {
 
 #### Vertical
 
+`orientation` is `"horizontal"` by default and always rendered as `data-orientation`.
 `orientation="vertical"` stacks the segments and rounds the top and the bottom instead of the
 ends. Use it for a short list of peer actions in a narrow panel; left-align the labels when the
 group is wider than its content.

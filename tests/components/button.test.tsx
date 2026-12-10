@@ -59,6 +59,46 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it("is inert with asChild and disabled: aria-disabled, out of the tab order, no click", async () => {
+    const onClick = vi.fn();
+    const onChildClick = vi.fn();
+    const onParentClick = vi.fn();
+    render(
+      <div onClick={onParentClick}>
+        <Button asChild disabled onClick={onClick}>
+          <a href="/x" onClick={onChildClick}>
+            Go
+          </a>
+        </Button>
+        <button type="button">After</button>
+      </div>,
+    );
+    const link = screen.getByRole("link", { name: "Go" });
+    expect(link.getAttribute("aria-disabled")).toBe("true");
+    expect(link.getAttribute("tabindex")).toBe("-1");
+    expect(link.hasAttribute("disabled")).toBe(false);
+    await userEvent.click(link);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onChildClick).not.toHaveBeenCalled();
+    expect(onParentClick).not.toHaveBeenCalled();
+    // Tab skips it, so the next stop is the button after it.
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "After" }));
+  });
+
+  it("leaves an enabled asChild link live", async () => {
+    const onClick = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+    render(
+      <Button asChild onClick={onClick}>
+        <a href="/x">Go</a>
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Go" });
+    expect(link.hasAttribute("aria-disabled")).toBe(false);
+    await userEvent.click(link);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it("lets a caller's className win a conflicting utility rather than emitting both", () => {
     // Without a Tailwind-aware merge both `px-2.5` and `px-6` survive and which
     // one wins is decided by stylesheet order — a rule nobody can see from the

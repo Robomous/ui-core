@@ -1307,7 +1307,7 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": ""
+                "description": "Render the child element (an `<a>`, a router link) instead of a `<button>`, handing it the classes. `disabled` stays meaningful: a link has no such attribute, so the child gets `aria-disabled`, leaves the tab order and ignores clicks."
               },
               {
                 "name": "className",
@@ -9209,6 +9209,13 @@
                 "default": "",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "buttonProps",
+                "type": "Omit< React.ComponentProps<\"button\">, \"children\" | \"className\" | \"onClick\" | \"disabled\" >",
+                "default": "",
+                "required": false,
+                "description": "Native props for the primary button, which `...props` (the group's `<div>`) cannot reach: `type=\"submit\"` to submit a form, `form`, `name`, `value` or `aria-*`. Like `Button`, it renders `type=\"button\"` unless asked."
               },
               {
                 "name": "className",
