@@ -33,6 +33,9 @@ jobs:
       - run: pnpm skills:sync
         env:
           DISABLE_TELEMETRY: 1
+      # skills:sync rewrites the lock from what is installed, so a bumped @ui-sdk/core
+      # that was never re-synced shows up as a diff here.
+      - run: git diff --exit-code skills-lock.json
       - run: pnpm test
       - run: pnpm build
       - run: pnpm docs:check

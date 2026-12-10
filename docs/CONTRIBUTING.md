@@ -6,7 +6,11 @@ Node 24 (`.nvmrc`) and the pnpm named in `package.json#packageManager`.
 
 ```
 pnpm install
+pnpm skills:sync
 ```
+
+`skills:sync` links the `ui-sdk` agent skill into `.agents/skills/` and `.claude/skills/`. Run it
+after `pnpm install` on a fresh clone or worktree; `pnpm verify` needs the links.
 
 The repository is a pnpm workspace: the package at the root, and the documentation site (Astro) at
 `examples/catalog` as a second member that depends on it as `workspace:*`.
