@@ -168,7 +168,8 @@ field.
 ## Accessibility
 
 An `<input type="search">` inside an `InputGroup`, so it is exposed as a search box. The icon
-addons are decorative, the clear button is labelled "Clear search", and `loading` sets `aria-busy`.
+addons are decorative, the clear button is labelled "Clear search" (`clearLabel` changes it for
+another language), and `loading` sets `aria-busy`.
 
 The field adds no name of its own, and a placeholder is not one: pass `aria-label` or
 `aria-labelledby`, or point a `<label>` at it with `id`. `ref` is the `<input>`, so a consumer can

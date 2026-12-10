@@ -68,6 +68,7 @@ Accepts everything `React.ComponentProps<typeof DialogPrimitive.Content>` does, 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `showCloseButton` | `boolean` | `true` | Shows the close button in the corner. Turn it off when the dialog's own buttons close it. |
+| `closeLabel` | `string` | `"Close"` | The accessible name of the corner close button: its text is `sr-only`, the button holds only an icon. |
 | `fallbackFocus` | `React.RefObject<HTMLElement \| null> \| (() => HTMLElement \| null \| undefined)` | — | Where focus goes on close when the element that opened the dialog has left the page, as when a confirm removes the row whose button opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener (or the trigger of the menu it sat in) is still there, focus goes back to it. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
@@ -86,6 +87,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `showCloseButton` | `boolean` | `false` | Adds a Close button ahead of the footer's actions. |
+| `closeLabel` | `string` | `"Close"` | The text of that Close button. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DialogHeader
@@ -590,6 +592,10 @@ own action removed all of those, such as the row whose button opened it, focus g
 `fallbackFocus` on `DialogContent`: a ref, or a function called as the dialog closes, naming the
 next element in the reader's work. Without it, focus is left to the browser. A caller's
 `onCloseAutoFocus` that calls `preventDefault()` keeps that choice.
+
+The corner button holds only an icon, so it is named "Close" by `sr-only` text. `closeLabel` on
+`DialogContent` changes that word for another language, and on `DialogFooter` it changes the text of
+the Close action that `showCloseButton` adds.
 
 The content is capped at the height of the viewport and scrolls as a whole when it is taller, so on
 a short screen the title, the last control and the footer can still be reached (WCAG 1.4.10).

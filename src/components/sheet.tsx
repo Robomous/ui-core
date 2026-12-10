@@ -53,6 +53,7 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  closeLabel = "Close",
   onOpenAutoFocus,
   onCloseAutoFocus,
   onFocusCapture,
@@ -63,6 +64,8 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left";
   /** Shows the close button in the corner. */
   showCloseButton?: boolean;
+  /** The accessible name of the corner close button: its text is `sr-only`, the button holds only an icon. */
+  closeLabel?: string;
   /**
    * Where focus goes on close when the element that opened the sheet has left
    * the page, as when an action inside it removes the row that opened it. A ref,
@@ -97,7 +100,7 @@ function SheetContent({
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button variant="ghost" className="absolute top-4 right-4" size="icon-sm">
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{closeLabel}</span>
             </Button>
           </SheetPrimitive.Close>
         )}

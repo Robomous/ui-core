@@ -19,11 +19,19 @@ function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
 }
 
-function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Trigger.Props) {
+function ComboboxTrigger({
+  className,
+  children,
+  label = "Show options",
+  ...props
+}: ComboboxPrimitive.Trigger.Props & {
+  /** The accessible name of the chevron button, which holds only an icon. */
+  label?: string;
+}) {
   return (
     <ComboboxPrimitive.Trigger
       data-slot="combobox-trigger"
-      aria-label="Show options"
+      aria-label={label}
       className={cn("[&_svg:not([class*='size-'])]:size-3.5", className)}
       {...props}
     >
@@ -33,11 +41,18 @@ function ComboboxTrigger({ className, children, ...props }: ComboboxPrimitive.Tr
   );
 }
 
-function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
+function ComboboxClear({
+  className,
+  label = "Clear",
+  ...props
+}: ComboboxPrimitive.Clear.Props & {
+  /** The accessible name of the clear button, which holds only an icon. */
+  label?: string;
+}) {
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
-      aria-label="Clear"
+      aria-label={label}
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
       className={cn(className)}
       {...props}
@@ -53,12 +68,18 @@ function ComboboxInput({
   disabled = false,
   showTrigger = true,
   showClear = false,
+  triggerLabel,
+  clearLabel,
   ...props
 }: ComboboxPrimitive.Input.Props & {
   /** Shows the chevron button that opens the list. */
   showTrigger?: boolean;
   /** Shows a clear button once there is a value; it replaces the chevron while it is there. */
   showClear?: boolean;
+  /** The accessible name of the chevron button, which holds only an icon. */
+  triggerLabel?: string;
+  /** The accessible name of the clear button, which holds only an icon. */
+  clearLabel?: string;
 }) {
   return (
     <InputGroup className={cn("w-auto", className)}>
@@ -73,10 +94,10 @@ function ComboboxInput({
             className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
             disabled={disabled}
           >
-            <ComboboxTrigger />
+            <ComboboxTrigger label={triggerLabel} />
           </InputGroupButton>
         )}
-        {showClear && <ComboboxClear disabled={disabled} />}
+        {showClear && <ComboboxClear disabled={disabled} label={clearLabel} />}
       </InputGroupAddon>
       {children}
     </InputGroup>
@@ -602,10 +623,16 @@ function ComboboxChip({
   className,
   children,
   showRemove = true,
+  removeLabel,
   ...props
 }: ComboboxPrimitive.Chip.Props & {
   /** Shows the button that removes the chip from the selection. */
   showRemove?: boolean;
+  /**
+   * The accessible name of the remove button. It defaults to "Remove" followed by the chip's
+   * text when that is a string; write the whole name to translate it: `Quitar Manzana`.
+   */
+  removeLabel?: string;
 }) {
   return (
     <ComboboxPrimitive.Chip
@@ -622,7 +649,9 @@ function ComboboxChip({
           render={<Button variant="ghost" size="icon-xs" />}
           className="-ml-1 opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"
-          aria-label={typeof children === "string" ? `Remove ${children}` : "Remove"}
+          aria-label={
+            removeLabel ?? (typeof children === "string" ? `Remove ${children}` : "Remove")
+          }
         >
           <XIcon className="pointer-events-none" />
         </ComboboxPrimitive.ChipRemove>

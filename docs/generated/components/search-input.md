@@ -41,6 +41,7 @@ Accepts everything `Omit<React.ComponentProps<"input">, "type" | "value" | "defa
 | `loading` | `boolean` | `false` | Swaps the magnifier for a spinner while results are on their way. |
 | `placeholder` | `string` | `"Search…"` | The hint shown while the field is empty. |
 | `icon` | `React.ReactNode` | — | Replaces the magnifier: a scope icon, a sparkle for an assistant search. |
+| `clearLabel` | `string` | `"Clear search"` | The accessible name of the clear button, which holds only an icon. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
@@ -392,7 +393,8 @@ export default function ReadOnly() {
 ### Accessibility
 
 An `<input type="search">` inside an `InputGroup`, so it is exposed as a search box. The icon
-addons are decorative, the clear button is labelled "Clear search", and `loading` sets `aria-busy`.
+addons are decorative, the clear button is labelled "Clear search" (`clearLabel` changes it for
+another language), and `loading` sets `aria-busy`.
 
 The field adds no name of its own, and a placeholder is not one: pass `aria-label` or
 `aria-labelledby`, or point a `<label>` at it with `id`. `ref` is the `<input>`, so a consumer can

@@ -102,9 +102,12 @@ maintainer's approval and a migration guide (*Releasing*).
 technology (an accessible name, a tooltip, an `sr-only` title or description, a button's label) is
 a prop named for what it says (`copyLabel`, `moreLabel`, `firstPageLabel`, `mobileTitle`), with
 the English text as its default and a JSDoc, so another language needs no fork. `Snippet`,
-`ShowMore`, `TablePagination`, `SidebarTrigger`, `SidebarRail`, `Sidebar` and `CommandDialog`
-follow it. Not every part does yet (the close buttons of `Dialog` and `Sheet` still say "Close");
-add the prop when you change such a part.
+`ShowMore`, `TablePagination`, `SidebarTrigger`, `SidebarRail`, `Sidebar`, `CommandDialog`,
+`DialogContent`, `SheetContent`, `Combobox`, the ellipses of `Pagination` and `Breadcrumb`,
+`Spinner`, `SearchInput`, `ErrorMessage`, `CodeBlock` and `FilterParamsBar` follow it. A name that
+depends on data is a function of it (`lineLabel`, `searchLabel`), and a `sr-only` lead-in carries
+its own punctuation (`removedLabel="Removed:"`). A part that adds a literal word is not done until
+it has the prop.
 
 A component changes in one of three ways, and each has its own bar. A prop or variant that only
 adds is a normal change. A removal, a rename or a narrowed type needs the maintainer's approval and

@@ -57,6 +57,7 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel = "Close",
   onOpenAutoFocus,
   onCloseAutoFocus,
   onFocusCapture,
@@ -65,6 +66,8 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   /** Shows the close button in the corner. Turn it off when the dialog's own buttons close it. */
   showCloseButton?: boolean;
+  /** The accessible name of the corner close button: its text is `sr-only`, the button holds only an icon. */
+  closeLabel?: string;
   /**
    * Where focus goes on close when the element that opened the dialog has left
    * the page, as when a confirm removes the row whose button opened it. A ref,
@@ -103,7 +106,7 @@ function DialogContent({
               size="icon-sm"
             >
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{closeLabel}</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -129,11 +132,14 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 function DialogFooter({
   className,
   showCloseButton = false,
+  closeLabel = "Close",
   children,
   ...props
 }: React.ComponentProps<"div"> & {
   /** Adds a Close button ahead of the footer's actions. */
   showCloseButton?: boolean;
+  /** The text of that Close button. */
+  closeLabel?: string;
 }) {
   return (
     <div
@@ -148,7 +154,7 @@ function DialogFooter({
           trailing edge in a row and the top of the stack under sm. */}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline">{closeLabel}</Button>
         </DialogPrimitive.Close>
       )}
       {children}

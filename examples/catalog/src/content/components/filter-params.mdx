@@ -195,6 +195,12 @@ is announced ("Status filter set to Running."), and when a pill's own button goe
 moves to Add filter instead of falling to the page. Escape closes the popover without changing
 anything and returns focus to Add filter.
 
+Every word the bar draws is a prop, for another language: `addLabel`, `filterByLabel` (the picker),
+`searchPlaceholder`, `noMatchesLabel`, `applyLabel` (the `sr-only` word on a suggestion), and the
+functions `searchLabel`, `optionsLabel`, `removeLabel` and `fixedLabel`, which take the filter's
+label, `matchCountLabel`, which takes the count, `filterSetLabel`, which takes the filter's label
+and the option's, and `filterRemovedLabel`. Each defaults to the English above.
+
 <Keyboard
   keys={[
     ["Enter / Space", "Opens Add filter, or presses a pill's remove or suggestion button."],

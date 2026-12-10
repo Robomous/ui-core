@@ -49,6 +49,9 @@ function ErrorMessage({
   className,
   size = "default",
   label,
+  errorLabel = "Error:",
+  learnMoreLabel = "Learn more",
+  newTabLabel = "(opens in a new tab)",
   error,
   children,
   ...props
@@ -56,6 +59,12 @@ function ErrorMessage({
   VariantProps<typeof errorMessageVariants> & {
     /** A visible lead-in: `Upload`. A colon and a space are added after it. */
     label?: React.ReactNode;
+    /** The `sr-only` word read ahead of the message when there is no visible `label`. */
+    errorLabel?: string;
+    /** The link's words when the `error` detail gives no `action`. */
+    learnMoreLabel?: string;
+    /** The `sr-only` note after a link that opens in a new tab. */
+    newTabLabel?: string;
     /** A message string, a thrown `Error`, or a message with a follow-up link. Children win. */
     error?: string | globalThis.Error | ErrorDetail;
   }) {
@@ -80,7 +89,7 @@ function ErrorMessage({
         {label ? (
           <span className="font-medium">{label}: </span>
         ) : (
-          <span className="sr-only">Error: </span>
+          <span className="sr-only">{errorLabel} </span>
         )}
         {children ?? detail?.message}
         {!children && detail?.link && (
@@ -92,11 +101,11 @@ function ErrorMessage({
               className="inline-flex items-center gap-0.5"
             >
               <span>
-                {detail.action ?? "Learn more"}
+                {detail.action ?? learnMoreLabel}
                 {external && (
                   <>
                     {" "}
-                    <span className="sr-only">(opens in a new tab)</span>
+                    <span className="sr-only">{newTabLabel}</span>
                   </>
                 )}
               </span>

@@ -37,6 +37,9 @@ Accepts everything `React.ComponentProps<"p">` does, plus:
 | --- | --- | --- | --- |
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | The text size of the message, with its icon scaled to match: `sm`, `default` or `lg`. |
 | `label` | `React.ReactNode` | — | A visible lead-in: `Upload`. A colon and a space are added after it. |
+| `errorLabel` | `string` | `"Error:"` | The `sr-only` word read ahead of the message when there is no visible `label`. |
+| `learnMoreLabel` | `string` | `"Learn more"` | The link's words when the `error` detail gives no `action`. |
+| `newTabLabel` | `string` | `"(opens in a new tab)"` | The `sr-only` note after a link that opens in a new tab. |
 | `error` | `string \| globalThis.Error \| ErrorDetail` | — | A message string, a thrown `Error`, or a message with a follow-up link. Children win. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
@@ -272,6 +275,10 @@ focus. The icon is hidden from assistive technology, and when there is no visibl
 screen-reader-only "Error:" is read first so the sentence never arrives without its status. It is
 not tied to a control. A message that must be announced when an input gets focus is a `FieldError`,
 linked with `aria-describedby`.
+
+The words the message adds are props, for another language: `errorLabel` (the `sr-only` "Error:"),
+`learnMoreLabel` (the link's text when the detail gives no `action`) and `newTabLabel` (the
+`sr-only` "(opens in a new tab)" after an external link).
 
 ## Related
 

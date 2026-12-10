@@ -96,6 +96,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `label` | `string` | `"More"` | The `sr-only` text that names the ellipsis: the links it stands for. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
@@ -455,7 +456,8 @@ announce a breadcrumb landmark and the position in the trail. When a page has mo
 of the kind, or the default name is not what you want, pass your own `aria-label`:
 `<Breadcrumb aria-label="Dataset path">`. `BreadcrumbPage` is plain text with `aria-current="page"`,
 not a link, so a trail of one is announced as the current page and not as an unavailable link. The
-separators are `aria-hidden`, and `BreadcrumbEllipsis` reads as "More" with only its icon hidden.
+separators are `aria-hidden`, and `BreadcrumbEllipsis` reads as "More" with only its icon hidden;
+`label` on it changes that word for another language.
 
 | Key | Action |
 | --- | --- |

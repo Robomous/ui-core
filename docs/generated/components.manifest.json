@@ -1116,6 +1116,13 @@
             ],
             "props": [
               {
+                "name": "label",
+                "type": "string",
+                "default": "\"More\"",
+                "required": false,
+                "description": "The `sr-only` text that names the ellipsis: the links it stands for."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -1831,6 +1838,13 @@
                 "description": "Extra controls at the header's trailing edge, ahead of the copy button."
               },
               {
+                "name": "copyLabel",
+                "type": "string",
+                "default": "\"Copy code\"",
+                "required": false,
+                "description": "The accessible name of the copy button, which holds only an icon."
+              },
+              {
                 "name": "copiedLabel",
                 "type": "string",
                 "default": "\"Copied\"",
@@ -1843,6 +1857,41 @@
                 "default": "\"Copy failed\"",
                 "required": false,
                 "description": "What the polite live region announces when the copy failed (a rejected write, no clipboard)."
+              },
+              {
+                "name": "languageLabel",
+                "type": "string",
+                "default": "\"Language\"",
+                "required": false,
+                "description": "The accessible name of the language picker or the tab row of `variants`."
+              },
+              {
+                "name": "sourceLabel",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The accessible name of the code while it overflows and becomes a scroll region. It defaults to the filename followed by \"source\", or \"Code\" without a filename."
+              },
+              {
+                "name": "lineLabel",
+                "type": "(line: number) => string",
+                "default": "(line) => `Line ${line}`",
+                "required": false,
+                "description": "The accessible name of a line number's link in a `referenceable` block, from the line number."
+              },
+              {
+                "name": "addedLabel",
+                "type": "string",
+                "default": "\"Added:\"",
+                "required": false,
+                "description": "The `sr-only` text ahead of an added line, with its punctuation: `Added:`."
+              },
+              {
+                "name": "removedLabel",
+                "type": "string",
+                "default": "\"Removed:\"",
+                "required": false,
+                "description": "The `sr-only` text ahead of a removed line, with its punctuation: `Removed:`."
               },
               {
                 "name": "className",
@@ -2066,6 +2115,20 @@
                 "default": "false",
                 "required": false,
                 "description": "Shows a clear button once there is a value; it replaces the chevron while it is there."
+              },
+              {
+                "name": "triggerLabel",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The accessible name of the chevron button, which holds only an icon."
+              },
+              {
+                "name": "clearLabel",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The accessible name of the clear button, which holds only an icon."
               },
               {
                 "name": "disabled",
@@ -2388,6 +2451,13 @@
                 "description": "Shows the button that removes the chip from the selection."
               },
               {
+                "name": "removeLabel",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The accessible name of the remove button. It defaults to \"Remove\" followed by the chip's text when that is a string; write the whole name to translate it: `Quitar Manzana`."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -2434,6 +2504,13 @@
               "ComboboxPrimitive.Trigger.Props"
             ],
             "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Show options\"",
+                "required": false,
+                "description": "The accessible name of the chevron button, which holds only an icon."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -3552,6 +3629,13 @@
                 "description": "Shows the close button in the corner. Turn it off when the dialog's own buttons close it."
               },
               {
+                "name": "closeLabel",
+                "type": "string",
+                "default": "\"Close\"",
+                "required": false,
+                "description": "The accessible name of the corner close button: its text is `sr-only`, the button holds only an icon."
+              },
+              {
                 "name": "fallbackFocus",
                 "type": "React.RefObject<HTMLElement | null> | (() => HTMLElement | null | undefined)",
                 "default": "",
@@ -3611,6 +3695,13 @@
                 "default": "false",
                 "required": false,
                 "description": "Adds a Close button ahead of the footer's actions."
+              },
+              {
+                "name": "closeLabel",
+                "type": "string",
+                "default": "\"Close\"",
+                "required": false,
+                "description": "The text of that Close button."
               },
               {
                 "name": "className",
@@ -4745,6 +4836,27 @@
                 "description": "A visible lead-in: `Upload`. A colon and a space are added after it."
               },
               {
+                "name": "errorLabel",
+                "type": "string",
+                "default": "\"Error:\"",
+                "required": false,
+                "description": "The `sr-only` word read ahead of the message when there is no visible `label`."
+              },
+              {
+                "name": "learnMoreLabel",
+                "type": "string",
+                "default": "\"Learn more\"",
+                "required": false,
+                "description": "The link's words when the `error` detail gives no `action`."
+              },
+              {
+                "name": "newTabLabel",
+                "type": "string",
+                "default": "\"(opens in a new tab)\"",
+                "required": false,
+                "description": "The `sr-only` note after a link that opens in a new tab."
+              },
+              {
                 "name": "error",
                 "type": "string | globalThis.Error | ErrorDetail",
                 "default": "",
@@ -5182,6 +5294,83 @@
                 "default": "\"Add filter\"",
                 "required": false,
                 "description": "The label of the button that adds a filter."
+              },
+              {
+                "name": "filterByLabel",
+                "type": "string",
+                "default": "\"Filter by\"",
+                "required": false,
+                "description": "The accessible name of the picker that switches between filters in the popover."
+              },
+              {
+                "name": "searchPlaceholder",
+                "type": "string",
+                "default": "\"Filter to…\"",
+                "required": false,
+                "description": "The placeholder of the field that narrows a filter's options."
+              },
+              {
+                "name": "searchLabel",
+                "type": "(filter: string) => string",
+                "default": "(filter) => `Search ${filter} options`",
+                "required": false,
+                "description": "The accessible name of the options search, from the label of the filter being edited."
+              },
+              {
+                "name": "optionsLabel",
+                "type": "(filter: string) => string",
+                "default": "(filter) => `${filter} options`",
+                "required": false,
+                "description": "The accessible name of the list of options, from the label of the filter being edited."
+              },
+              {
+                "name": "noMatchesLabel",
+                "type": "string",
+                "default": "\"No matches.\"",
+                "required": false,
+                "description": "What the status region says when no option matches the text typed."
+              },
+              {
+                "name": "matchCountLabel",
+                "type": "(count: number) => string",
+                "default": "(count) => `${count} ${count === 1 ? \"option\" : \"options\"}`",
+                "required": false,
+                "description": "What the status region says when some options match, from how many."
+              },
+              {
+                "name": "applyLabel",
+                "type": "string",
+                "default": "\"Apply\"",
+                "required": false,
+                "description": "The `sr-only` word ahead of a suggestion's text: the button applies that filter."
+              },
+              {
+                "name": "removeLabel",
+                "type": "(filter: string) => string",
+                "default": "(filter) => `Remove ${filter} filter`",
+                "required": false,
+                "description": "The accessible name of a pill's remove button, from the filter's label."
+              },
+              {
+                "name": "fixedLabel",
+                "type": "(filter: string) => string",
+                "default": "(filter) => `Why ${filter} is fixed`",
+                "required": false,
+                "description": "The accessible name of the button of a fixed pill that shows its note, from the filter's label."
+              },
+              {
+                "name": "filterSetLabel",
+                "type": "(filter: string, option: string) => string",
+                "default": "(filter, option) => `${filter} filter set to ${option}.`",
+                "required": false,
+                "description": "What the bar announces after a filter is set, from the filter's label and the option's."
+              },
+              {
+                "name": "filterRemovedLabel",
+                "type": "(filter: string) => string",
+                "default": "(filter) => `${filter} filter removed.`",
+                "required": false,
+                "description": "What the bar announces after a filter is removed, from the filter's label."
               },
               {
                 "name": "className",
@@ -6512,6 +6701,13 @@
             ],
             "props": [
               {
+                "name": "label",
+                "type": "string",
+                "default": "\"More pages\"",
+                "required": false,
+                "description": "The `sr-only` text that names the ellipsis: the pages it stands for."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -7466,6 +7662,13 @@
                 "description": "Replaces the magnifier: a scope icon, a sparkle for an assistant search."
               },
               {
+                "name": "clearLabel",
+                "type": "string",
+                "default": "\"Clear search\"",
+                "required": false,
+                "description": "The accessible name of the clear button, which holds only an icon."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -8024,6 +8227,13 @@
                 "default": "true",
                 "required": false,
                 "description": "Shows the close button in the corner."
+              },
+              {
+                "name": "closeLabel",
+                "type": "string",
+                "default": "\"Close\"",
+                "required": false,
+                "description": "The accessible name of the corner close button: its text is `sr-only`, the button holds only an icon."
               },
               {
                 "name": "fallbackFocus",
@@ -9711,6 +9921,13 @@
               "React.ComponentProps<\"svg\">"
             ],
             "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Loading\"",
+                "required": false,
+                "description": "The accessible name of the spinner, read by assistive technology: what is loading."
+              },
               {
                 "name": "className",
                 "type": "string",

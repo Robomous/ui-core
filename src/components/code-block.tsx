@@ -135,8 +135,14 @@ function CodeBlock({
   highlight = true,
   renderLine,
   actions,
+  copyLabel = "Copy code",
   copiedLabel = "Copied",
   copyFailedLabel = "Copy failed",
+  languageLabel = "Language",
+  sourceLabel,
+  lineLabel = (line) => `Line ${line}`,
+  addedLabel = "Added:",
+  removedLabel = "Removed:",
   id: idProp,
   ...props
 }: Omit<React.ComponentProps<"figure">, "children"> & {
@@ -169,10 +175,25 @@ function CodeBlock({
   renderLine?: (line: string, index: number) => React.ReactNode;
   /** Extra controls at the header's trailing edge, ahead of the copy button. */
   actions?: React.ReactNode;
+  /** The accessible name of the copy button, which holds only an icon. */
+  copyLabel?: string;
   /** What the polite live region announces after a successful copy. */
   copiedLabel?: string;
   /** What the polite live region announces when the copy failed (a rejected write, no clipboard). */
   copyFailedLabel?: string;
+  /** The accessible name of the language picker or the tab row of `variants`. */
+  languageLabel?: string;
+  /**
+   * The accessible name of the code while it overflows and becomes a scroll region. It defaults to
+   * the filename followed by "source", or "Code" without a filename.
+   */
+  sourceLabel?: string;
+  /** The accessible name of a line number's link in a `referenceable` block, from the line number. */
+  lineLabel?: (line: number) => string;
+  /** The `sr-only` text ahead of an added line, with its punctuation: `Added:`. */
+  addedLabel?: string;
+  /** The `sr-only` text ahead of a removed line, with its punctuation: `Removed:`. */
+  removedLabel?: string;
 }) {
   const reactId = React.useId();
   const id = idProp ?? `code${reactId.replace(/[^\w-]/g, "")}`;
@@ -197,7 +218,7 @@ function CodeBlock({
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Copy code"
+      aria-label={copyLabel}
       data-copied={copy.copied || undefined}
       className="text-muted-foreground data-copied:text-success"
       onClick={() => copy.copy(copyText)}
@@ -215,7 +236,7 @@ function CodeBlock({
   const tablist = tabs && (
     <div
       role="tablist"
-      aria-label="Language"
+      aria-label={languageLabel}
       className="flex items-center gap-1 border-b p-1"
       onKeyDown={(event) => {
         // A shortcut that holds a modifier (Alt+ArrowLeft is "back") is not ours.
@@ -286,7 +307,7 @@ function CodeBlock({
                 >
                   <SelectTrigger
                     size="sm"
-                    aria-label="Language"
+                    aria-label={languageLabel}
                     className="border-0 bg-transparent shadow-none hover:bg-muted dark:bg-transparent"
                   >
                     <SelectValue />
@@ -322,7 +343,7 @@ function CodeBlock({
               "aria-labelledby": `${id}-tab-${variantIndex}`,
             }
           : needsStop
-            ? { role: "region", "aria-label": name ? `${name} source` : "Code" }
+            ? { role: "region", "aria-label": sourceLabel ?? (name ? `${name} source` : "Code") }
             : {})}
         // Stated inline so the overflow the hook reads does not depend on the stylesheet.
         style={{ overflowX: "auto" }}
@@ -360,7 +381,7 @@ function CodeBlock({
                   (referenceable ? (
                     <a
                       href={`#${id}-L${n}`}
-                      aria-label={`Line ${n}`}
+                      aria-label={lineLabel(n)}
                       className="w-8 shrink-0 pr-4 text-right text-muted-foreground tabular-nums select-none hover:text-foreground"
                     >
                       {n}
@@ -385,8 +406,8 @@ function CodeBlock({
                     {added ? "+" : removed ? "-" : " "}
                   </span>
                 )}
-                {removed && <span className="sr-only">Removed: </span>}
-                {added && <span className="sr-only">Added: </span>}
+                {removed && <span className="sr-only">{removedLabel} </span>}
+                {added && <span className="sr-only">{addedLabel} </span>}
                 <span className="whitespace-pre">
                   {renderLine
                     ? renderLine(line, index)

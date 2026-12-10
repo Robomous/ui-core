@@ -49,8 +49,14 @@ Accepts everything `Omit<React.ComponentProps<"figure">, "children">` does, plus
 | `highlight` | `boolean` | `true` | Colours the code by token. Turn it off for plain text, or when `renderLine` does it. |
 | `renderLine` | `(line: string, index: number) => React.ReactNode` | — | Renders a line yourself — for output from a real highlighter. |
 | `actions` | `React.ReactNode` | — | Extra controls at the header's trailing edge, ahead of the copy button. |
+| `copyLabel` | `string` | `"Copy code"` | The accessible name of the copy button, which holds only an icon. |
 | `copiedLabel` | `string` | `"Copied"` | What the polite live region announces after a successful copy. |
 | `copyFailedLabel` | `string` | `"Copy failed"` | What the polite live region announces when the copy failed (a rejected write, no clipboard). |
+| `languageLabel` | `string` | `"Language"` | The accessible name of the language picker or the tab row of `variants`. |
+| `sourceLabel` | `string` | — | The accessible name of the code while it overflows and becomes a scroll region. It defaults to the filename followed by "source", or "Code" without a filename. |
+| `lineLabel` | `(line: number) => string` | `(line) => `Line ${line}`` | The accessible name of a line number's link in a `referenceable` block, from the line number. |
+| `addedLabel` | `string` | `"Added:"` | The `sr-only` text ahead of an added line, with its punctuation: `Added:`. |
+| `removedLabel` | `string` | `"Removed:"` | The `sr-only` text ahead of a removed line, with its punctuation: `Removed:`. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
@@ -362,7 +368,12 @@ the arrow keys. While the code fits it is plain text with no role, name or tab s
 with `referenceable` never takes a stop of its own, because its line-number links already are tab
 stops. The copy button is named "Copy code" and swaps to a check for a moment after copying; a
 polite live region says "Copied", or "Copy failed" when the browser refused the write or has no
-clipboard. `copiedLabel` and `copyFailedLabel` change those words. With `switcher="tabs"` the row is
+clipboard. `copiedLabel` and `copyFailedLabel` change those words. The other words the block draws
+are props too, for another language: `copyLabel` (the copy button's name), `languageLabel` (the
+picker or tab row, "Language"), `sourceLabel` (the scroll region, in place of `<filename> source`
+or "Code"), `lineLabel` (a function from a line number to the name of its link, "Line 3") and
+`addedLabel` and `removedLabel` (the `sr-only` "Added:" and "Removed:" ahead of a diff line, with
+their punctuation). With `switcher="tabs"` the row is
 a `tablist`: one tab stop, the arrow keys select as they move (a key held with Alt, Ctrl, Cmd or
 Shift is left to the browser), and the code becomes the `tabpanel` labelled by, and controlled only
 by, the selected tab; a tab panel is always a tab stop. The labels need not be unique, and an empty

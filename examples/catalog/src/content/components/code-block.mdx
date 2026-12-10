@@ -145,7 +145,12 @@ the arrow keys. While the code fits it is plain text with no role, name or tab s
 with `referenceable` never takes a stop of its own, because its line-number links already are tab
 stops. The copy button is named "Copy code" and swaps to a check for a moment after copying; a
 polite live region says "Copied", or "Copy failed" when the browser refused the write or has no
-clipboard. `copiedLabel` and `copyFailedLabel` change those words. With `switcher="tabs"` the row is
+clipboard. `copiedLabel` and `copyFailedLabel` change those words. The other words the block draws
+are props too, for another language: `copyLabel` (the copy button's name), `languageLabel` (the
+picker or tab row, "Language"), `sourceLabel` (the scroll region, in place of `<filename> source`
+or "Code"), `lineLabel` (a function from a line number to the name of its link, "Line 3") and
+`addedLabel` and `removedLabel` (the `sr-only` "Added:" and "Removed:" ahead of a diff line, with
+their punctuation). With `switcher="tabs"` the row is
 a `tablist`: one tab stop, the arrow keys select as they move (a key held with Alt, Ctrl, Cmd or
 Shift is left to the browser), and the code becomes the `tabpanel` labelled by, and controlled only
 by, the selected tab; a tab panel is always a tab stop. The labels need not be unique, and an empty

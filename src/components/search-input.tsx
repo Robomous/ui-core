@@ -56,6 +56,7 @@ function SearchInput({
   readOnly,
   ref: forwardedRef,
   placeholder = "Search…",
+  clearLabel = "Clear search",
   ...props
 }: Omit<React.ComponentProps<"input">, "type" | "value" | "defaultValue"> & {
   /** The text in the field, to control it. Pair it with `onValueChange`. */
@@ -74,6 +75,8 @@ function SearchInput({
   placeholder?: string;
   /** Replaces the magnifier: a scope icon, a sparkle for an assistant search. */
   icon?: React.ReactNode;
+  /** The accessible name of the clear button, which holds only an icon. */
+  clearLabel?: string;
 }) {
   const [valueState, setValueState] = React.useState(defaultValue ?? "");
   const value = valueProp ?? valueState;
@@ -160,7 +163,7 @@ function SearchInput({
       />
       {value && !disabled && !readOnly ? (
         <InputGroupAddon align="inline-end">
-          <InputGroupButton size="icon-xs" aria-label="Clear search" onClick={clear}>
+          <InputGroupButton size="icon-xs" aria-label={clearLabel} onClick={clear}>
             <XIcon />
           </InputGroupButton>
         </InputGroupAddon>

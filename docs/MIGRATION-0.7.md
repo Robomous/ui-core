@@ -321,7 +321,15 @@ elements keeps working and keeps its fainter ring. To match, write
   defaulting to the English it had: `TablePagination` `rowsPerPageLabel`, `pageLabel`, `ofLabel`,
   `paginationLabel`, `firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`;
   `Sidebar` `mobileTitle` and `mobileDescription`; and `label` on `SidebarTrigger` and
-  `SidebarRail`.
+  `SidebarRail`. The same for the strings that remained: `closeLabel` on `DialogContent`,
+  `DialogFooter` and `SheetContent` ("Close"); `triggerLabel` and `clearLabel` on `ComboboxInput`,
+  `label` on `ComboboxTrigger` ("Show options"), and `removeLabel` on `ComboboxChip`;
+  `label` on `PaginationEllipsis` ("More pages"), `BreadcrumbEllipsis` ("More") and `Spinner`
+  ("Loading"); `clearLabel` on `SearchInput` ("Clear search"); `errorLabel`, `learnMoreLabel` and
+  `newTabLabel` on `ErrorMessage`; `copyLabel`, `languageLabel`, `sourceLabel`, `lineLabel`,
+  `addedLabel` and `removedLabel` on `CodeBlock`; and on `FilterParamsBar` `filterByLabel`,
+  `searchPlaceholder`, `searchLabel`, `optionsLabel`, `noMatchesLabel`, `matchCountLabel`,
+  `applyLabel`, `removeLabel`, `fixedLabel`, `filterSetLabel` and `filterRemovedLabel`.
 - **`ScrollArea` `viewportRef` and `onViewportScroll`; `AccordionTrigger` `headingLevel`.**
   `ref` and `onScroll` on `ScrollArea` still go to the root, which does not scroll, and scroll
   events do not bubble from the viewport, so use `viewportRef` (a ref to the viewport, the

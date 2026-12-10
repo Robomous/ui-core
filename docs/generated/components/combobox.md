@@ -71,6 +71,8 @@ Accepts everything `ComboboxPrimitive.Input.Props` does, plus:
 | --- | --- | --- | --- |
 | `showTrigger` | `boolean` | `true` | Shows the chevron button that opens the list. |
 | `showClear` | `boolean` | `false` | Shows a clear button once there is a value; it replaces the chevron while it is there. |
+| `triggerLabel` | `string` | — | The accessible name of the chevron button, which holds only an icon. |
+| `clearLabel` | `string` | — | The accessible name of the clear button, which holds only an icon. |
 | `disabled` | `boolean` | `false` | Whether the component should ignore user interaction. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
@@ -172,6 +174,7 @@ Accepts everything `ComboboxPrimitive.Chip.Props` does, plus:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `showRemove` | `boolean` | `true` | Shows the button that removes the chip from the selection. |
+| `removeLabel` | `string` | — | The accessible name of the remove button. It defaults to "Remove" followed by the chip's text when that is a string; write the whole name to translate it: `Quitar Manzana`. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxChipsInput
@@ -188,6 +191,7 @@ Accepts everything `ComboboxPrimitive.Trigger.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `label` | `string` | `"Show options"` | The accessible name of the chevron button, which holds only an icon. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ComboboxValue
@@ -942,6 +946,11 @@ matches; a count or a loading message is the text you give `ComboboxStatus`.
 A `disabled` item has `aria-disabled` and is never chosen by Enter or a click, but the arrow keys
 still stop on it. That is Base UI's behaviour, and the opposite of `Command`, whose arrow keys skip
 disabled items. Say nearby why an option is unavailable, since the reader can land on it.
+
+The chevron and clear buttons hold only an icon, so they are named "Show options" and "Clear". For
+another language, pass `triggerLabel` and `clearLabel` to `ComboboxInput`, or `label` to a
+`ComboboxTrigger` used on its own. A chip's remove button is named "Remove" and the chip's text;
+`removeLabel` on `ComboboxChip` replaces the whole name.
 
 | Key | Action |
 | --- | --- |

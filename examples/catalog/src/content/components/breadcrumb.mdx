@@ -144,7 +144,8 @@ announce a breadcrumb landmark and the position in the trail. When a page has mo
 of the kind, or the default name is not what you want, pass your own `aria-label`:
 `<Breadcrumb aria-label="Dataset path">`. `BreadcrumbPage` is plain text with `aria-current="page"`,
 not a link, so a trail of one is announced as the current page and not as an unavailable link. The
-separators are `aria-hidden`, and `BreadcrumbEllipsis` reads as "More" with only its icon hidden.
+separators are `aria-hidden`, and `BreadcrumbEllipsis` reads as "More" with only its icon hidden;
+`label` on it changes that word for another language.
 
 <Keyboard
   keys={[
