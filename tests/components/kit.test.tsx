@@ -310,11 +310,36 @@ describe("ErrorMessage", () => {
 
   it("takes a thrown Error and a message with a follow-up link", () => {
     const { rerender } = render(<ErrorMessage label="Upload" error={new Error("Too large.")} />);
-    expect(screen.getByRole("alert").textContent).toBe("Upload:Too large.");
+    expect(screen.getByRole("alert").textContent).toBe("Upload: Too large.");
     rerender(
       <ErrorMessage error={{ message: "The request failed.", action: "Contact us", link: "/s" }} />,
     );
     expect(screen.getByRole("link", { name: "Contact us" }).getAttribute("href")).toBe("/s");
+  });
+
+  it("separates a visible label from the message with a space", () => {
+    render(<ErrorMessage label="Upload" error="Too large." />);
+    expect(screen.getByRole("alert").textContent).toBe("Upload: Too large.");
+  });
+
+  it("keeps an in-app link in the same tab", () => {
+    render(
+      <ErrorMessage error={{ message: "Failed.", action: "Open settings", link: "/settings" }} />,
+    );
+    const link = screen.getByRole("link", { name: "Open settings" });
+    expect(link.getAttribute("target")).toBeNull();
+    expect(link.getAttribute("rel")).toBeNull();
+  });
+
+  it("opens an external link in a new tab and says so", () => {
+    render(
+      <ErrorMessage
+        error={{ message: "Failed.", action: "Status page", link: "https://example.com/status" }}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Status page (opens in a new tab)" });
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toContain("noopener");
   });
 });
 

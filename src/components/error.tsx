@@ -25,8 +25,15 @@ interface ErrorDetail {
   message: string;
   /** The link's words, a named next step: `Contact support`, `Reconnect GitHub`. */
   action?: string;
+  /**
+   * Where the link goes. An absolute `http(s)` URL opens in a new tab, announced as such; a path
+   * such as `/settings` opens in the same tab.
+   */
   link?: string;
 }
+
+/** Only an absolute `http(s)` or protocol-relative URL leaves the app; a path stays in it. */
+const isExternalUrl = (url: string) => /^(?:https?:)?\/\//i.test(url);
 
 /**
  * An inline error: one sentence in the destructive ink behind an alert icon.
@@ -44,7 +51,7 @@ function ErrorMessage({
   ...props
 }: React.ComponentProps<"p"> &
   VariantProps<typeof errorMessageVariants> & {
-    /** A visible lead-in: `Email error`. A colon is added after it. */
+    /** A visible lead-in: `Email error`. A colon and a space are added after it. */
     label?: React.ReactNode;
     /** A message string, a thrown `Error`, or a message with a follow-up link. Children win. */
     error?: string | globalThis.Error | ErrorDetail;
@@ -54,6 +61,8 @@ function ErrorMessage({
     typeof error === "string" || error instanceof globalThis.Error
       ? { message: typeof error === "string" ? error : error.message }
       : error;
+
+  const external = detail?.link ? isExternalUrl(detail.link) : false;
 
   return (
     <p
@@ -66,7 +75,7 @@ function ErrorMessage({
       <CircleAlertIcon aria-hidden className="shrink-0" />
       <span className="min-w-0 text-pretty">
         {label ? (
-          <span className="mr-1 font-medium">{label}:</span>
+          <span className="font-medium">{label}: </span>
         ) : (
           <span className="sr-only">Error: </span>
         )}
@@ -76,12 +85,19 @@ function ErrorMessage({
             {" "}
             <a
               href={detail.link}
-              target="_blank"
-              rel="noreferrer"
+              {...(external && { target: "_blank", rel: "noopener noreferrer" })}
               className="inline-flex items-center gap-0.5"
             >
-              {detail.action ?? "Learn more"}
-              <ExternalLinkIcon aria-hidden className="size-[0.9em]" />
+              <span>
+                {detail.action ?? "Learn more"}
+                {external && (
+                  <>
+                    {" "}
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </>
+                )}
+              </span>
+              {external && <ExternalLinkIcon aria-hidden className="size-[0.9em]" />}
             </a>
           </>
         )}

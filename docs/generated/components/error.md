@@ -36,7 +36,7 @@ Accepts everything `React.ComponentProps<"p">` does, plus:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | — |
-| `label` | `React.ReactNode` | — | A visible lead-in: `Email error`. A colon is added after it. |
+| `label` | `React.ReactNode` | — | A visible lead-in: `Email error`. A colon and a space are added after it. |
 | `error` | `string \| globalThis.Error \| ErrorDetail` | — | A message string, a thrown `Error`, or a message with a follow-up link. Children win. |
 | `className` | `string` | — | — |
 
@@ -97,7 +97,8 @@ ErrorMessage
 #### Label
 
 Without a label, a screen reader still hears "Error:" first. `label` makes that lead-in visible, which
-helps on a page where several things can fail and the reader has to tell them apart.
+helps on a page where several things can fail and the reader has to tell them apart. A colon and a
+space follow it.
 
 Demo `examples/catalog/src/demos/error/custom-label.tsx`:
 
@@ -140,8 +141,9 @@ export default function Sizes() {
 #### With a link
 
 `error` can be an object: `message` is the sentence, `action` the words of the link and `link` its
-URL. Use it when the failure has a clear next step elsewhere. The link opens in a new tab, so the
-reader keeps their place.
+URL. Use it when the failure has a clear next step elsewhere. An absolute `http(s)` URL opens in a
+new tab, so the reader keeps their place, and is announced as "(opens in a new tab)". A path such
+as `/settings` stays in the same tab.
 
 Demo `examples/catalog/src/demos/error/with-error-property.tsx`:
 

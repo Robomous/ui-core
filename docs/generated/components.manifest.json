@@ -4506,7 +4506,7 @@
                 "type": "React.ReactNode",
                 "default": "",
                 "required": false,
-                "description": "A visible lead-in: `Email error`. A colon is added after it."
+                "description": "A visible lead-in: `Email error`. A colon and a space are added after it."
               },
               {
                 "name": "error",
