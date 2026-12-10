@@ -143,6 +143,30 @@ for an annotation class — which is where a role has nothing to say. They compi
 (`bg-red-500`, `text-emerald-700`) in every consumer. A component in this package never uses
 one: it paints with the role, so a status is `text-destructive`, never `text-red-600`.
 
+**One exception: CodeBlock's syntax highlighter** (`src/components/code-block.tsx`, `TOKEN_CLASS`),
+decided by the maintainer in [#113](https://github.com/Robomous/ui-core/issues/113). A syntax hue
+is categorical: it tells a string from a keyword and says nothing a role could, since no purpose
+("success", "warning") is behind it, and a role such as `--syntax-string` would be a pigment under
+a purpose's name (*Adding a token* refuses that). So the highlighter spells five kinds with a
+light and a dark step:
+
+| Kind | Light | Dark |
+| --- | --- | --- |
+| `string` | `text-emerald-700` | `dark:text-emerald-400` |
+| `number`, `tag` | `text-sky-700` | `dark:text-sky-400` |
+| `keyword` | `text-pink-700` | `dark:text-pink-400` |
+| `fn` | `text-violet-700` | `dark:text-violet-400` |
+
+`comment` is `text-muted-foreground`, a role. Contrast was measured against the code surface
+(`bg-background`, so white in light and `neutral-950` in dark), WCAG 2 ratios computed as in
+`tests/theme/contrast.ts`: emerald 5.37:1 and 10.24:1, sky 5.85:1 and 9.07:1, pink 5.89:1 and
+7.17:1, violet 7.29:1 and 6.94:1, light and dark. All reach 4.5:1. A marked line tints the surface
+with `info`, `success`, `destructive` (at 10%) or `warning` (at 15%, the targeted line of a
+referenceable block), and there the pairs are tighter: in light, `emerald-700` reads 4.45:1 on a
+removed line and 4.34:1 on a targeted one, the one gap, held at 4.3:1 by the test rather than
+hidden. The exception is a list of one file in `tests/theme/tokens.test.ts`, so a second component
+that names a step fails there, and a change to the five steps above is re-measured there.
+
 Tailwind emits a scale's variable only when something uses it, so `--color-neutral-*` reaches
 every consumer's `:root` through the roles, and `--color-rose-500` appears once a class or a
 `var()` names it.
@@ -487,9 +511,10 @@ Then the component is adapted, whichever road it came by:
    the first that fits. A primitive is wrapped, not copied: hand-rolling a floating surface from a
    `<div>` will be wrong in ways that only show up on a keyboard or a screen reader. When UI SDK
    is allowed is in the same ADR, section 2.
-2. **Spell colour only through the roles.** A component never names a palette step; a closed
-   scale produces nothing, and a literal in a class fails lint. A registry item that names a Tailwind palette colour
-   is rewritten to a role.
+2. **Spell colour only through the roles.** A component never names a palette step, except
+   CodeBlock's syntax highlighter (*The palette*); a closed scale produces nothing, and a literal in
+   a class fails lint. A registry item that names a Tailwind palette colour is rewritten to a
+   role.
 3. **Put the geometry in the component**, on the radius scale and Tailwind's spacing scale.
 4. **Draw from `lucide-react`**, sized by the component that contains the icon. A component
    imports lucide directly; `@robomous/ui-core/icons` is the consumer's door to the same set.
@@ -528,7 +553,7 @@ Each rule above is held by the cheapest check that can see it. The scripts that 
 | What | Where |
 | --- | --- |
 | No literal colour in a class, anywhere inside an arbitrary value; types | `eslint.config.js`, `tests/lint/colour-literal.test.ts`, `tsc`: `pnpm lint` |
-| Both themes declare every role and nothing else, and `.dark` repoints rather than repeats; the palette keeps its eighteen scales and closes the rest; the grey roles resolve through `neutral`; every ink role reaches 4.5:1 on its surfaces; the fonts and every radius step are declared; no `:focus-visible` rule | `tests/theme/tokens.test.ts` |
+| Both themes declare every role and nothing else, and `.dark` repoints rather than repeats; the palette keeps its eighteen scales and closes the rest; the grey roles resolve through `neutral`; every ink role reaches 4.5:1 on its surfaces; no component but CodeBlock names a palette step, and its syntax colours reach 4.5:1 on the code surface; the fonts and every radius step are declared; no `:focus-visible` rule | `tests/theme/tokens.test.ts` |
 | The vendored shadcn layer is identical to the installed package, committed, imported, and a dev dependency only | `tests/theme/shadcn.test.ts` |
 | What a screen would lose, per component, in jsdom: roles, names, focus, `aria-*`, the outcome of a key or a click, controlled and uncontrolled state, menu and popover dismissal, Dialog/Sheet/Drawer focus, Field's explicit contract, the Sidebar and its mobile Sheet | `tests/components/*.test.tsx` (`pnpm test`) |
 | Each composite checked against its WAI-ARIA APG pattern (roles, names, states, references, keys) with UI SDK's `checkPattern`; every known deviation listed with its reason or issue | `tests/components/patterns.test.tsx` |
