@@ -51,7 +51,8 @@ ErrorMessage
 ### Label
 
 Without a label, a screen reader still hears "Error:" first. `label` makes that lead-in visible, which
-helps on a page where several things can fail and the reader has to tell them apart.
+helps on a page where several things can fail and the reader has to tell them apart. A colon and a
+space follow it.
 
 <Preview demo="error/custom-label">
   <CustomLabel client:load />
@@ -69,8 +70,9 @@ field, `lg` in a panel. The icon scales with the text so the two stay aligned.
 ### With a link
 
 `error` can be an object: `message` is the sentence, `action` the words of the link and `link` its
-URL. Use it when the failure has a clear next step elsewhere. The link opens in a new tab, so the
-reader keeps their place.
+URL. Use it when the failure has a clear next step elsewhere. An absolute `http(s)` URL opens in a
+new tab, so the reader keeps their place, and is announced as "(opens in a new tab)". A path such
+as `/settings` stays in the same tab.
 
 <Preview demo="error/with-error-property">
   <WithErrorProperty client:load />
