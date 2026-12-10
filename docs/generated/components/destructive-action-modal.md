@@ -45,6 +45,7 @@ For a routine confirmation, such as discarding a draft, use Dialog.
 | `onConfirm` (required) | `() => void` | — | — |
 | `loading` | `boolean` | `false` | Blocks the action while it is in flight: both buttons and the input go `aria-disabled` (still focusable, so focus never leaves the modal), the primary spins, and Escape and an outside click wait. |
 | `error` | `string \| globalThis.Error \| null` | — | The failure, verbatim, under the input, announced as an alert. The modal stays open for a retry, and focus returns to the input when it arrives. |
+| `fallbackFocus` | `React.RefObject<HTMLElement \| null> \| (() => HTMLElement \| null \| undefined)` | — | Where focus goes on close when the confirmed action removed the element that opened the modal, such as the row whose Revoke button opened it: usually the next row's action, or the list's heading once it is empty. A ref, or a function called at close time that returns the element. Cancel, Escape and an outside click still return focus to the opener, which is still there. |
 | `className` | `string` | — | — |
 
 ## Variants
@@ -148,29 +149,62 @@ When every row in a list has its own destructive action, render one modal and dr
 Leave out `trigger`, remember which row was chosen, and let `verificationPhrase` follow it, so the
 reader types the name of the key in front of them.
 
+Confirming removes the row, and with it the button that opened the modal, so there is nothing for
+focus to go back to. Name where the reader goes on from there with `fallbackFocus`: the next row's
+action, the row above when the last one went, and something that stays, like the empty state's
+action or the list's heading (with `tabIndex={-1}`), when none is left. Pass a ref, or a function;
+the function runs as the modal closes, after the row has gone, so it can look at the list as it is
+now. Cancel, Escape and an outside click remove nothing, and still return focus to the row's own
+button.
+
+```tsx
+const listRef = useRef<HTMLUListElement>(null);
+const removedAt = useRef(0);
+
+<DestructiveActionModal
+  // …
+  onConfirm={() => {
+    removedAt.current = keys.indexOf(target);
+    setKeys((current) => current.filter((key) => key !== target));
+    setOpen(false);
+  }}
+  fallbackFocus={() => {
+    const buttons = listRef.current?.querySelectorAll("button");
+    return buttons?.[Math.min(removedAt.current, buttons.length - 1)];
+  }}
+/>;
+```
+
 Demo `examples/catalog/src/demos/destructive-action-modal/from-row.tsx`:
 
 ```tsx
 import { Button, DestructiveActionModal } from "@robomous/ui-core";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const initialKeys = ["production", "staging", "development"];
 
-/** One modal serves every row: no `trigger`, `open` in state, and the phrase follows the chosen key. */
+/**
+ * One modal serves every row: no `trigger`, `open` in state, and the phrase follows the chosen key.
+ * Revoking removes the row that opened it, so `fallbackFocus` sends focus to the row that took its
+ * place, the one above when it was the last, or Restore keys once the list is empty.
+ */
 export default function FromRow() {
   const [keys, setKeys] = useState(initialKeys);
   const [target, setTarget] = useState(initialKeys[0]);
   const [open, setOpen] = useState(false);
+  const listRef = useRef<HTMLUListElement>(null);
+  const removedAt = useRef(0);
 
   return (
     <>
-      <ul className="w-full max-w-sm divide-y rounded-lg border">
+      <ul ref={listRef} className="w-full max-w-sm divide-y rounded-lg border">
         {keys.map((key) => (
           <li key={key} className="flex items-center justify-between gap-3 py-2 pr-2 pl-3">
             <span className="font-mono text-sm">{key}</span>
             <Button
               variant="outline"
               size="sm"
+              aria-label={`Revoke ${key}`}
               onClick={() => {
                 setTarget(key);
                 setOpen(true);
@@ -203,8 +237,13 @@ export default function FromRow() {
         verificationLabel="key name"
         confirmLabel="Revoke API Key"
         onConfirm={() => {
+          removedAt.current = keys.indexOf(target);
           setKeys((current) => current.filter((key) => key !== target));
           setOpen(false);
+        }}
+        fallbackFocus={() => {
+          const buttons = listRef.current?.querySelectorAll("button");
+          return buttons?.[Math.min(removedAt.current, buttons.length - 1)];
         }}
       />
     </>
@@ -396,6 +435,7 @@ export default function WithError() {
 - Write `title` as Title Case, Verb + Noun (`Delete Dataset`) and repeat it as `confirmLabel`.
 - Make the phrase the resource's own name, and bold that name in `description`.
 - End `irreversibleDescription` with "cannot be undone." and name the action and the resource.
+- Pass `fallbackFocus` when the confirm removes the control that opened the modal.
 
 **Don't**
 
@@ -408,7 +448,10 @@ export default function WithError() {
 
 Built on Dialog with `role="alertdialog"`, the pattern for a confirmation that interrupts the
 reader and wants an answer. It is labelled by its title and described by its description, traps
-focus and restores it to the trigger. Unlike the APG's default of focusing the least destructive
+focus and restores it on close to the trigger or the control that set `open`. When the confirmed
+action removed that control, focus goes to `fallbackFocus`, as the APG asks of a dialog whose
+invoker no longer exists: the next element in the reader's work, never the top of the page.
+Unlike the APG's default of focusing the least destructive
 button, the typed input takes focus on open: the gate is the first thing to do, and Cancel is one
 Tab away. An outside click still dismisses it, except while `loading`. The input is labelled by the
 prompt, which along with the input is marked `translate="no"` so browser translation never rewrites

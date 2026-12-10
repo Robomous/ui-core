@@ -7,18 +7,13 @@ import {
   PaginationPrevious,
 } from "@robomous/ui-core";
 
-/** An anchor has no `disabled` attribute, so mute Previous by hand: `aria-disabled` and an inert, dimmed style. */
+/** An anchor has no `disabled` attribute, so `disabled` mutes Previous: `aria-disabled`, out of the tab order and inert. */
 export default function AtTheStart() {
   return (
     <Pagination>
       <PaginationContent>
         <PaginationItem>
-          <PaginationPrevious
-            href="?page=1"
-            aria-disabled="true"
-            tabIndex={-1}
-            className="pointer-events-none opacity-50"
-          />
+          <PaginationPrevious href="?page=1" disabled />
         </PaginationItem>
         <PaginationItem>
           <PaginationLink href="?page=1" isActive>

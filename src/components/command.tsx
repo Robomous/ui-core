@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Command as CommandPrimitive } from "cmdk";
+import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import { cn } from "cn";
 
 import {
@@ -79,9 +79,35 @@ function CommandInput({
   );
 }
 
-function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
+/**
+ * cmdk writes `role="listbox"` after the props it spreads, so a caller cannot override it. A listbox
+ * must own an option or a group, and while no item matches it owns only the `CommandEmpty` message,
+ * so the role is taken off the element for as long as the list is empty (axe `aria-required-children`).
+ */
+function CommandList({
+  className,
+  ref,
+  ...props
+}: React.ComponentProps<typeof CommandPrimitive.List>) {
+  const empty = useCommandState((state) => state.filtered.count === 0);
+  const listRef = React.useRef<HTMLDivElement | null>(null);
+  React.useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    if (empty) list.removeAttribute("role");
+    else list.setAttribute("role", "listbox");
+  }, [empty]);
+  const setRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      listRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
   return (
     <CommandPrimitive.List
+      ref={setRef}
       data-slot="command-list"
       className={cn(
         "no-scrollbar max-h-72 supports-[animation-timeline:scroll()]:scroll-fade-y scroll-py-1 overflow-x-hidden py-0.5 overflow-y-auto outline-none",
@@ -128,6 +154,8 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
+      // cmdk renders role="separator", which ARIA forbids inside a listbox (axe aria-required-children)
+      aria-hidden="true"
       className={cn("-mx-1 my-1 h-px bg-border/50", className)}
       {...props}
     />

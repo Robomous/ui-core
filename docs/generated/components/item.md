@@ -34,7 +34,7 @@ For a bounded surface with a header and a footer, use Card. For data the reader 
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Item` | `item` | — |
+| `Item` | `item`, `item-list-item` | — |
 | `ItemMedia` | `item-media` | — |
 | `ItemContent` | `item-content` | — |
 | `ItemActions` | `item-actions` | — |
@@ -430,8 +430,9 @@ export default function Group() {
 #### As a link
 
 `asChild` hands the row's classes to an anchor, so the whole item is one link and one tab stop,
-and the row tints on hover. A linked item keeps its link role — it never becomes a `listitem` —
-so put a set of linked rows in a `nav` rather than an `ItemGroup`.
+and the row tints on hover. A linked item keeps its link role. Inside an `ItemGroup` it is wrapped in
+a layout-less `listitem`, so the list still holds only list items; for a set of linked rows,
+a `nav` is usually the better container.
 
 Demo `examples/catalog/src/demos/item/as-child.tsx`:
 
@@ -493,7 +494,8 @@ export default function AsChild() {
 
 `ItemGroup` renders `role="list"` and each `Item` inside it `role="listitem"`; outside a group an
 `Item` is a plain row with no role. An `Item` with `asChild` keeps the semantics of the element you
-give it, and its focus ring shows on `:focus-visible` only.
+give it: inside a group a `listitem` wraps it, so the list stays valid, and outside one nothing is
+added. Its focus ring shows on `:focus-visible` only.
 
 ## Related
 

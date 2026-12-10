@@ -39,7 +39,7 @@ For a desktop-first screen, use Sheet or Dialog. For a long scrolling form, use 
 | `DrawerOverlay` | `drawer-overlay` | — |
 | `DrawerTrigger` | `drawer-trigger` | — |
 | `DrawerClose` | `drawer-close` | — |
-| `DrawerContent` | `drawer-portal`, `drawer-content` | — |
+| `DrawerContent` | `drawer-portal`, `drawer-content`, `drawer-body` | — |
 | `DrawerHeader` | `drawer-header` | — |
 | `DrawerFooter` | `drawer-footer` | — |
 | `DrawerTitle` | `drawer-title` | — |
@@ -474,6 +474,10 @@ export default function Required() {
 vaul builds on the Radix Dialog, so the drawer has `role="dialog"`, is labelled by `DrawerTitle`
 and described by `DrawerDescription`, traps focus and restores it on close. Dragging is an
 enhancement; every drawer needs a button or Escape as well.
+
+The content is capped at 80% of the viewport height for a drawer from the top or bottom, and what
+it holds scrolls inside it. The scroller opts out of dragging (`data-vaul-no-drag`), so a swipe on
+the body scrolls it and the handle is what drags the drawer.
 
 Opening the drawer moves focus to its first focusable control, or to the content itself when it has
 none, as a Dialog and a Sheet do. vaul leaves this off by default; `Drawer` turns it on. Pass

@@ -10,8 +10,8 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { JSX } from "react";
-import { describe, expect, it } from "vitest";
+import type { JSX, MouseEvent } from "react";
+import { describe, expect, it, vi } from "vitest";
 
 import { Alert, AlertDescription, AlertTitle } from "../../src/components/alert";
 import {
@@ -32,6 +32,7 @@ import {
 import { Badge } from "../../src/components/badge";
 import {
   Breadcrumb,
+  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
@@ -61,6 +62,7 @@ import { Kbd, KbdGroup } from "../../src/components/kbd";
 import {
   Pagination,
   PaginationContent,
+  PaginationEllipsis,
   PaginationItem,
   PaginationLink,
   PaginationNext,
@@ -469,7 +471,7 @@ describe("Breadcrumb and Pagination", () => {
       </Breadcrumb>,
     );
 
-    expect(screen.getByRole("navigation", { name: "breadcrumb" })).not.toBeNull();
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).not.toBeNull();
     expect(screen.getByRole("link", { name: "Datasets" }).getAttribute("href")).toBe("/datasets");
     // The last crumb is where the reader already is: announced as current, and
     // not offered as somewhere to go.
@@ -478,6 +480,88 @@ describe("Breadcrumb and Pagination", () => {
     expect(current.getAttribute("aria-disabled")).toBe("true");
     const separator = document.querySelector("[data-slot=breadcrumb-separator]");
     expect(separator?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("does not announce the current page as an unavailable link", () => {
+    render(
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbPage>Batch 12</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>,
+    );
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.getByText("Batch 12").getAttribute("role")).toBeNull();
+  });
+
+  it("lets a caller rename the landmark, so two of them stay apart", () => {
+    render(
+      <>
+        <Breadcrumb aria-label="Dataset path" />
+        <Pagination aria-label="Results pages" />
+        <Pagination aria-label="Comments pages" />
+      </>,
+    );
+    expect(screen.getByRole("navigation", { name: "Dataset path" })).not.toBeNull();
+    expect(screen.getByRole("navigation", { name: "Results pages" })).not.toBeNull();
+    expect(screen.getByRole("navigation", { name: "Comments pages" })).not.toBeNull();
+  });
+
+  it("leaves the pager's navigation role to its element", () => {
+    render(<Pagination />);
+    expect(screen.getByRole("navigation").getAttribute("role")).toBeNull();
+  });
+
+  it("announces what each ellipsis stands for and hides only its icon", () => {
+    render(
+      <>
+        <BreadcrumbEllipsis />
+        <PaginationEllipsis />
+      </>,
+    );
+    for (const [text, slot] of [
+      ["More", "breadcrumb-ellipsis"],
+      ["More pages", "pagination-ellipsis"],
+    ] as const) {
+      const label = screen.getByText(text);
+      expect(label.closest("[aria-hidden]")).toBeNull();
+      expect(document.querySelector(`[data-slot=${slot}] svg`)?.getAttribute("aria-hidden")).toBe(
+        "true",
+      );
+    }
+  });
+
+  it("mutes an unavailable step without taking its href away", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    render(
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious href="?page=0" disabled onClick={onClick} />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext href="?page=2" onClick={onClick} />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>,
+    );
+    const previous = screen.getByRole("link", { name: "Go to previous page" });
+    expect(previous.getAttribute("aria-disabled")).toBe("true");
+    expect(previous.getAttribute("tabindex")).toBe("-1");
+    expect(previous.getAttribute("href")).toBe("?page=0");
+    const next = screen.getByRole("link", { name: "Go to next page" });
+    expect(next.getAttribute("aria-disabled")).toBeNull();
+    expect(next.getAttribute("tabindex")).toBeNull();
+
+    // Activating the muted link does nothing; the live one still reports its click.
+    previous.focus();
+    await user.keyboard("{Enter}");
+    expect(onClick).not.toHaveBeenCalled();
+    await user.click(next);
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it("names the pager, marks the current page, and keeps every step a real link", () => {
@@ -504,7 +588,7 @@ describe("Breadcrumb and Pagination", () => {
       </Pagination>,
     );
 
-    expect(screen.getByRole("navigation", { name: "pagination" })).not.toBeNull();
+    expect(screen.getByRole("navigation", { name: "Pagination" })).not.toBeNull();
     expect(screen.getByRole("link", { name: "Go to previous page" })).not.toBeNull();
     expect(screen.getByRole("link", { name: "Go to next page" })).not.toBeNull();
 

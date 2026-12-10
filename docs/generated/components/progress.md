@@ -23,7 +23,7 @@ For work you cannot measure, use Spinner or LoadingDots. For a value the reader 
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Progress` | `progress`, `progress-indicator` | — |
+| `Progress` | `progress`, `progress-indicator` | A determinate progress bar. `value` fills it by its share of `max`, and the bar and the ARIA state always agree: a `max` that is not a number above 0 counts as 100, a `value` above `max` or below 0 is held to the nearer end, and a `value` that is missing or not a number is indeterminate. This component draws no indeterminate motion, so an indeterminate bar is an empty track with no `aria-valuenow`; use `Spinner` or `LoadingDots` for work you cannot measure. |
 
 ## API
 
@@ -234,6 +234,22 @@ export default function Upload() {
 }
 ```
 
+#### Values that are out of range
+
+`Progress` normalises `value` and `max` once, with Radix's rule, and gives the result to both the
+bar and `aria-valuenow`, so what a reader sees and what a screen reader announces never differ.
+
+| You pass | The bar | `aria-valuenow` |
+| --- | --- | --- |
+| `value` above `max` (`150` of `100`) | full | `max`, state `complete` |
+| `value` below 0 | empty | `0` |
+| `value` of `NaN`, `null` or none | empty | none (indeterminate) |
+| `max` of 0, below 0 or `NaN` | counts as `max` of 100 | `aria-valuemax` 100 |
+
+`NaN` is easy to reach: `(done / total) * 100` with `total = 0`. There is no indeterminate motion,
+by design: an unmeasurable value draws an empty track and announces nothing, so use `Spinner` or
+`LoadingDots` for work you cannot measure instead of passing a missing `value`.
+
 ### Guidelines
 
 **Do**
@@ -253,7 +269,8 @@ export default function Upload() {
 ### Accessibility
 
 Built on the Radix primitive, so the root is `role="progressbar"` with `aria-valuenow` taken from
-`value`, `aria-valuemin` 0 and `aria-valuemax` from `max`. There is no visible label, so the name is
+`value`, `aria-valuemin` 0 and `aria-valuemax` from `max`, both normalised as in *Values that are
+out of range*, so a missing or invalid `value` is announced as indeterminate. There is no visible label, so the name is
 yours to give with `aria-label` or `aria-labelledby`. The bar is not focusable and has no keyboard
 interaction.
 

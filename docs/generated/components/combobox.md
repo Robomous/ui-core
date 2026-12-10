@@ -42,7 +42,7 @@ For five options or fewer, use Select. For running commands, use Command.
 | --- | --- | --- |
 | `ComboboxInput` | `input-group-button` | — |
 | `ComboboxContent` | `combobox-content` | — |
-| `ComboboxList` | `combobox-list` | — |
+| `ComboboxList` | `combobox-list` | Named after the field that opens it, so a screen reader announces "Fruit, list" and not just "list". Pass `aria-label` or `aria-labelledby` to name it otherwise. |
 | `ComboboxItem` | `combobox-item` | — |
 | `ComboboxGroup` | `combobox-group` | — |
 | `ComboboxLabel` | `combobox-label` | — |
@@ -604,7 +604,7 @@ export default function Disabled() {
 - Use a combobox when the list is long enough that typing beats scrolling.
 - Write a specific `ComboboxEmpty` message that names what was searched.
 - Pass objects with `value` and `label` when an item carries more than a string.
-- Give the input an `aria-label` or a `FieldLabel` pointing at its `id`.
+- Give the input an `aria-label` or a `FieldLabel` pointing at its `id`; the open list takes its name from it.
 
 **Don't**
 

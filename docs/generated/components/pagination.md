@@ -31,7 +31,7 @@ For a list that fits on one screen, show it whole. To reveal the rest of one reg
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Pagination` | `pagination` | — |
+| `Pagination` | `pagination` | The landmark is named "Pagination". A page with two pagers names each one with its own `aria-label`: `aria-label="Results pages"`. |
 | `PaginationContent` | `pagination-content` | — |
 | `PaginationEllipsis` | `pagination-ellipsis` | — |
 | `PaginationItem` | `pagination-item` | — |
@@ -79,6 +79,7 @@ Accepts everything `PaginationLinkProps` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `disabled` | `boolean` | `false` | The step is unavailable, as Previous on the first page: it is dimmed, takes no pointer or keyboard activation, leaves the tab order and is announced with `aria-disabled`. An anchor has no `disabled` attribute, so this is how a link is muted without losing its `href`. |
 | `size` | `"default" \| "sm" \| "xs" \| "icon" \| "lg" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"icon"` | — |
 | `className` | `string` | — | — |
 
@@ -284,9 +285,10 @@ export default function Default() {
 
 #### First and last pages
 
-An anchor has no `disabled` attribute, so on the first page mute Previous by hand: `aria-disabled`, a dimmed
-`opacity-50` and `pointer-events-none` so it can't be pressed, and `tabIndex={-1}` to take it out of
-the tab order. Do the same to Next on the last page.
+An anchor has no `disabled` attribute, so `PaginationLink`, `PaginationPrevious` and `PaginationNext`
+take a `disabled` prop instead: the link is dimmed, can't be pressed or activated from the keyboard,
+leaves the tab order and is announced with `aria-disabled`. Set it on Previous on the first page and
+on Next on the last page.
 
 Demo `examples/catalog/src/demos/pagination/at-the-start.tsx`:
 
@@ -300,18 +302,13 @@ import {
   PaginationPrevious,
 } from "@robomous/ui-core";
 
-/** An anchor has no `disabled` attribute, so mute Previous by hand: `aria-disabled` and an inert, dimmed style. */
+/** An anchor has no `disabled` attribute, so `disabled` mutes Previous: `aria-disabled`, out of the tab order and inert. */
 export default function AtTheStart() {
   return (
     <Pagination>
       <PaginationContent>
         <PaginationItem>
-          <PaginationPrevious
-            href="?page=1"
-            aria-disabled="true"
-            tabIndex={-1}
-            className="pointer-events-none opacity-50"
-          />
+          <PaginationPrevious href="?page=1" disabled />
         </PaginationItem>
         <PaginationItem>
           <PaginationLink href="?page=1" isActive>
@@ -458,13 +455,14 @@ export default function Sizes() {
 
 ### Accessibility
 
-`Pagination` is a `<nav aria-label="pagination">` landmark around a list of links. The current page
+`Pagination` is a `<nav aria-label="Pagination">` landmark around a list of links. Two pagers on one
+page need two names, so pass your own: `<Pagination aria-label="Results pages">`. The current page
 carries `aria-current="page"`, Previous and Next have explicit `aria-label`s that keep their names when
-the words hide on small screens, and the ellipsis is `aria-hidden`, so it is skipped.
+the words hide on small screens, and the ellipsis reads as "More pages" with only its icon hidden.
 
 | Key | Action |
 | --- | --- |
-| Tab / Shift+Tab | Moves between the page links; a muted link with `tabIndex={-1}` is skipped. |
+| Tab / Shift+Tab | Moves between the page links; a `disabled` link is skipped. |
 | Enter | Follows the focused link. |
 
 ## Related

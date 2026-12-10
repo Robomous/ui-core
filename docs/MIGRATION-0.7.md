@@ -82,8 +82,9 @@ button that sets `open`, a confirmation after a request, `DestructiveActionModal
 page. `DialogContent` and `SheetContent` now remember the element that held focus when the
 content opened, trigger or not, and focus it again on close. A caller's own `onCloseAutoFocus`
 runs first, and `event.preventDefault()` in it keeps working: a site that moves focus itself on
-close needs no edit. If the opener left the page while the dialog was open, Radix's default runs.
-The outcome that can differ: a site that relied on focus landing on `<body>` (a skip to the next
+close needs no edit. If the opener left the page while the dialog was open, focus goes to the
+trigger of the menu it sat in, if there was one, then to the new `fallbackFocus` (section 3), and
+otherwise Radix's default runs. The outcome that can differ: a site that relied on focus landing on `<body>` (a skip to the next
 section, a script that read `document.activeElement`) now finds it on the opener.
 
 ### Tabs: a vertical list uses Up and Down
@@ -94,28 +95,50 @@ ArrowLeft and ArrowRight, as the WAI-ARIA tabs pattern asks. Home and End are un
 a test that drove a vertical list with the horizontal arrows now uses the vertical ones. A
 horizontal list is unchanged.
 
-### One focus ring
+### Two focus recipes
 
-Every focusable part now draws the same indicator: the `focus-ring` utility, a 2px opaque band of
-`--ring`, which `styles.css` defines once as `ring-2 ring-ring!` (DESIGN, *Accessibility*). It
-replaces the earlier mix of `ring-2 ring-ring/30`, `ring-[3px] ring-ring/50` and `ring-1`, none of
-which reached the 3:1 that WCAG 1.4.11 asks of a focus indicator. What changes for an app:
+Every focusable part now draws one of two indicators, chosen by whether it has a border to darken
+(DESIGN, *Surfaces, borders and focus*). Both are utilities that `styles.css` defines once, and
+they replace the earlier mix of `ring-2 ring-ring/30`, `ring-[3px] ring-ring/50` and `ring-1`.
+
+- **The soft focus**, on Input, Textarea, Select, Combobox chips, InputGroup, NumberStepper, Field
+  cards, Button, Toggle and Badge: the border takes the new `--ring-soft` role (neutral-400 in
+  light, neutral-500 in dark) and a 3px ring of it at 30% sits outside. It is
+  `focus-visible:border-ring-soft` beside the `focus-ring-soft` utility
+  (`ring-3 ring-ring-soft/30`), always written together. It follows the maintainer's design
+  reference and is below the 3:1 that WCAG 1.4.11 asks of a focus indicator, on purpose: the
+  border is about 2.5:1 on the page in light. DESIGN records the measured values.
+- **The opaque focus**, on every other focusable part (Checkbox, Switch, Radio, Slider, Tabs,
+  Accordion, Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams,
+  Toast): a 2px band of `--ring`, the `focus-ring` utility, `ring-2 ring-ring!`. These parts have
+  no border to carry focus, so the ring alone does, at 3:1 or more.
+
+What changes for an app:
 
 - **`--ring` and `--sidebar-ring` are neutral-500 in the light theme**, from neutral-400. The dark
-  theme already used neutral-500. An app that declares its own `--ring` after the import keeps it.
-- **The ring colour is `!important`.** A `className` such as `focus-visible:ring-primary` on a
-  part can no longer recolour the ring, and a status variant cannot dim it. To remove a ring on a
-  part you own, write `focus-visible:ring-0` under the same variant. `Button`'s destructive
-  variant and the `Badge` status variants lost their own faint `ring-destructive/20`-style rings
-  and focus with the common one. An `aria-invalid` control keeps its destructive border and swaps
-  its destructive ring for the common one while focused.
-- **`Toast`.** The card and its action, cancel and close buttons show the ring. Sonner's own
+  theme already used neutral-500. An app that declares its own `--ring` or `--ring-soft` after the
+  import keeps it.
+- **The opaque ring's colour is `!important`.** A `className` such as
+  `focus-visible:ring-primary` on one of those parts can no longer recolour the ring, and a status
+  variant cannot dim it. To remove a ring on a part you own, write `focus-visible:ring-0` under
+  the same variant. `Button`'s destructive variant and the `Badge` status variants lost their own
+  faint `ring-destructive/20`-style rings and focus with the soft one.
+- **An invalid field is red and nothing else.** An `aria-invalid` field draws its destructive
+  border and no ring at rest; on focus its soft ring turns destructive
+  (`aria-invalid:focus-visible:ring-destructive/30`), so a red border is never framed by a grey
+  ring. `FieldLabel` no longer turns red inside an invalid `Field`: the label and the value keep
+  their own colour, and only `FieldError` is red. An invalid Checkbox, Switch or Radio, which has
+  no border to carry this, keeps its destructive ring at rest and the opaque ring on focus. A
+  screenshot test of an invalid field will notice.
+- **`Toast`.** The card and its action, cancel and close buttons show the opaque ring. Sonner's own
   translucent shadow, 1.03:1 in dark, is gone.
 - **`Attachment`** draws the ring only while its trigger has keyboard focus
   (`:focus-visible`), where 0.6 drew it on any focus within, a mouse click included.
 
 A site that copied the old `focus-visible:ring-2 focus-visible:ring-ring/30` recipe onto its own
-elements keeps working and keeps its fainter ring; write `focus-visible:focus-ring` to match.
+elements keeps working and keeps its fainter ring. To match, write
+`focus-visible:border-ring-soft focus-visible:focus-ring-soft` on a bordered control and
+`focus-visible:focus-ring` on anything else.
 
 ### DestructiveActionModal: `alertdialog`, `aria-disabled` while loading, a gate that reopens empty
 
@@ -238,9 +261,26 @@ elements keeps working and keeps its fainter ring; write `focus-visible:focus-ri
   hydration, so a page that renders it with `renderToString` no longer risks a hydration mismatch.
   A client-only render is unchanged and shows the address's filters from its first render. No edit
   is needed, unless a test of yours reads the filters from server-rendered markup.
+- **`--ring-soft`**, with its Tailwind colour `ring-soft`, and the **`focus-ring-soft`** utility:
+  the role and the recipe of the soft focus (section 1, *Two focus recipes*). Both are additive;
+  `--ring` and `focus-ring` are unchanged.
 - **Props:** `Drawer` `autoFocus`; `aria-label` and `aria-labelledby` on `ScrollArea`,
   `AttachmentGroup` and `Snippet`; `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and
-  `copyFailedLabel`; and `CodeBlock` `copiedLabel` and `copyFailedLabel`.
+  `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; and `fallbackFocus` on
+  `DialogContent`, `SheetContent` and `DestructiveActionModal`.
+- **`fallbackFocus`** names where focus goes on close when the element that opened the dialog has
+  left the page, as when confirming removes the row whose button opened it. It takes a ref, or a
+  function called as the dialog closes that returns the element, and it is used only when neither
+  the opener nor the trigger of the menu it sat in is still there. Optional, so no call site needs
+  an edit; a site that removes its opener and moved focus itself in `onCloseAutoFocus` can keep
+  doing so or pass this instead:
+
+  ```tsx
+  <DestructiveActionModal
+    // …
+    fallbackFocus={() => listRef.current?.querySelector("button")}
+  />
+  ```
 - **Agent docs in the tarball.** `docs/generated/` ships: `llms.txt`, a Markdown reference per
   component and the component manifest, for the version installed. They also resolve as
   `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`; both are new

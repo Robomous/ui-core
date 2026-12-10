@@ -932,7 +932,7 @@
         "parts": [
           {
             "name": "Breadcrumb",
-            "description": "",
+            "description": "The landmark is named \"Breadcrumb\". A page with two trails, or a trail beside another navigation with the same default, names each one with its own `aria-label`: `aria-label=\"Dataset path\"`.",
             "extends": [
               "React.ComponentProps<\"nav\">"
             ],
@@ -2084,7 +2084,7 @@
           },
           {
             "name": "ComboboxList",
-            "description": "",
+            "description": "Named after the field that opens it, so a screen reader announces \"Fruit, list\" and not just \"list\". Pass `aria-label` or `aria-labelledby` to name it otherwise.",
             "extends": [
               "ComboboxPrimitive.List.Props"
             ],
@@ -2503,7 +2503,7 @@
           },
           {
             "name": "CommandList",
-            "description": "",
+            "description": "cmdk writes `role=\"listbox\"` after the props it spreads, so a caller cannot override it. A listbox must own an option or a group, and while no item matches it owns only the `CommandEmpty` message, so the role is taken off the element for as long as the list is empty (axe `aria-required-children`).",
             "extends": [
               "React.ComponentProps<typeof CommandPrimitive.List>"
             ],
@@ -3216,6 +3216,13 @@
                 "description": "The failure, verbatim, under the input, announced as an alert. The modal stays open for a retry, and focus returns to the input when it arrives."
               },
               {
+                "name": "fallbackFocus",
+                "type": "React.RefObject<HTMLElement | null> | (() => HTMLElement | null | undefined)",
+                "default": "",
+                "required": false,
+                "description": "Where focus goes on close when the confirmed action removed the element that opened the modal, such as the row whose Revoke button opened it: usually the next row's action, or the list's heading once it is empty. A ref, or a function called at close time that returns the element. Cancel, Escape and an outside click still return focus to the opener, which is still there."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -3346,6 +3353,13 @@
                 "default": "true",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "fallbackFocus",
+                "type": "React.RefObject<HTMLElement | null> | (() => HTMLElement | null | undefined)",
+                "default": "",
+                "required": false,
+                "description": "Where focus goes on close when the element that opened the dialog has left the page, as when a confirm removes the row whose button opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener (or the trigger of the menu it sat in) is still there, focus goes back to it."
               },
               {
                 "name": "className",
@@ -3697,7 +3711,8 @@
             "variants": [],
             "dataSlots": [
               "drawer-portal",
-              "drawer-content"
+              "drawer-content",
+              "drawer-body"
             ],
             "state": [],
             "asChild": true
@@ -5483,7 +5498,8 @@
               }
             ],
             "dataSlots": [
-              "item"
+              "item",
+              "item-list-item"
             ],
             "state": [],
             "asChild": true
@@ -6166,7 +6182,7 @@
         "parts": [
           {
             "name": "Pagination",
-            "description": "",
+            "description": "The landmark is named \"Pagination\". A page with two pagers names each one with its own `aria-label`: `aria-label=\"Results pages\"`.",
             "extends": [
               "React.ComponentProps<\"nav\">"
             ],
@@ -6259,6 +6275,13 @@
               "PaginationLinkProps"
             ],
             "props": [
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "The step is unavailable, as Previous on the first page: it is dimmed, takes no pointer or keyboard activation, leaves the tab order and is announced with `aria-disabled`. An anchor has no `disabled` attribute, so this is how a link is muted without losing its `href`."
+              },
               {
                 "name": "size",
                 "type": "\"default\" | \"sm\" | \"xs\" | \"icon\" | \"lg\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\"",
@@ -6593,7 +6616,7 @@
         "parts": [
           {
             "name": "Progress",
-            "description": "",
+            "description": "A determinate progress bar. `value` fills it by its share of `max`, and the bar and the ARIA state always agree: a `max` that is not a number above 0 counts as 100, a `value` above `max` or below 0 is held to the nearer end, and a `value` that is missing or not a number is indeterminate. This component draws no indeterminate motion, so an indeterminate bar is an empty track with no `aria-valuenow`; use `Spinner` or `LoadingDots` for work you cannot measure.",
             "extends": [
               "React.ComponentProps<typeof ProgressPrimitive.Root>"
             ],
@@ -7486,6 +7509,13 @@
                 "description": ""
               },
               {
+                "name": "fallbackFocus",
+                "type": "React.RefObject<HTMLElement | null> | (() => HTMLElement | null | undefined)",
+                "default": "",
+                "required": false,
+                "description": "Where focus goes on close when the element that opened the sheet has left the page, as when an action inside it removes the row that opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener is still there, focus goes back to it."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -7814,7 +7844,7 @@
         "parts": [
           {
             "name": "Sidebar",
-            "description": "",
+            "description": "The navigable panel. On every breakpoint `className`, `dir`, `style` and the rest of the props land on the panel surface: the fixed container on a desktop, the `Sheet` content on a phone and the single box of `collapsible=\"none\"`. The generated `id` that the trigger's `aria-controls` names sits on the panel's root (the wrapper around the container on a desktop), so an `id` of yours goes to the container there; on a phone and with `collapsible=\"none\"` it replaces the generated one.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -8403,7 +8433,7 @@
                 "type": "string | false",
                 "default": "SIDEBAR_KEYBOARD_SHORTCUT",
                 "required": false,
-                "description": "The key that toggles the sidebar with ⌘ or Ctrl; `false` for none."
+                "description": "The key that toggles the sidebar with ⌘ or Ctrl; `false` for none. It is ignored in a text field, a `select` and an editable region, and when something already handled the key."
               },
               {
                 "name": "className",
@@ -8428,7 +8458,7 @@
           },
           {
             "name": "SidebarRail",
-            "description": "",
+            "description": "Toggles the sidebar after your `onClick`, unless that calls `preventDefault`.",
             "extends": [
               "React.ComponentProps<\"button\">"
             ],
@@ -8472,7 +8502,7 @@
           },
           {
             "name": "SidebarTrigger",
-            "description": "",
+            "description": "Toggles the sidebar after your `onClick`, unless that calls `preventDefault`.",
             "extends": [
               "React.ComponentProps<typeof Button>"
             ],

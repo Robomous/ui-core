@@ -113,10 +113,65 @@ function ComboboxContent({
   );
 }
 
-function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
+/**
+ * The accessible name of a field, read from the DOM: its `aria-label`, the text of the elements its
+ * `aria-labelledby` names, or its `<label>`s. Base UI hands the popup list no name, so
+ * `ComboboxList` borrows the field's.
+ */
+function fieldName(field: Element): string | undefined {
+  const text = (nodes: Iterable<Element | null>) =>
+    [...nodes]
+      .map((node) => node?.textContent?.trim())
+      .filter(Boolean)
+      .join(" ");
+  const label = field.getAttribute("aria-label")?.trim();
+  if (label) return label;
+  const labelledBy = field.getAttribute("aria-labelledby")?.trim();
+  if (labelledBy) {
+    const named = text(labelledBy.split(/\s+/).map((id) => field.ownerDocument.getElementById(id)));
+    if (named) return named;
+  }
+  const labels = (field as HTMLInputElement).labels;
+  return (labels && text(labels)) || undefined;
+}
+
+/** The open combobox field that owns `list`: the one that controls it, else the one input open. */
+function fieldOf(list: HTMLElement): Element | undefined {
+  const open = [...list.ownerDocument.querySelectorAll('[role="combobox"][aria-expanded="true"]')];
+  return (
+    open.find((field) => field.getAttribute("aria-controls") === list.id) ??
+    open.find((field) => field.tagName === "INPUT") ??
+    open[0]
+  );
+}
+
+/**
+ * Named after the field that opens it, so a screen reader announces "Fruit, list" and not just
+ * "list". Pass `aria-label` or `aria-labelledby` to name it otherwise.
+ */
+function ComboboxList({ className, ref, ...props }: ComboboxPrimitive.List.Props) {
+  const listRef = React.useRef<HTMLDivElement | null>(null);
+  const [name, setName] = React.useState<string>();
+  // The field and the list are siblings under the root, so the name is read from the DOM when the
+  // list mounts, which is when the popup opens: the field is already expanded by then.
+  React.useLayoutEffect(() => {
+    const list = listRef.current;
+    const field = list && fieldOf(list);
+    setName(field ? fieldName(field) : undefined);
+  }, []);
+  const setRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      listRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
   return (
     <ComboboxPrimitive.List
+      ref={setRef}
       data-slot="combobox-list"
+      aria-label={name}
       className={cn(
         "no-scrollbar supports-[animation-timeline:scroll()]:scroll-fade-y max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
         className,

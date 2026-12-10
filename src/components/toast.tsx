@@ -26,6 +26,34 @@ function useTheme(): { theme: "light" | "dark" } {
   return { theme };
 }
 
+// Sonner renders a toast's close button first in the DOM and hangs it off the
+// corner; here it is the last thing in the row. Tab follows the DOM, not the
+// paint, so left alone it would reach the X before the action it is drawn
+// after (WCAG 2.4.3). Sonner has no option to place it, and `order` only moves
+// the paint, so the node itself is moved: the last child of its toast, which
+// is where the row draws it. The observer runs before the browser paints, and
+// settles again whenever React adds a part (an action arriving in an update, a
+// loading toast turning into a result). A node already last is left alone, so
+// it cannot loop.
+function useCloseButtonLast(ref: React.RefObject<HTMLElement | null>) {
+  React.useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const settle = () => {
+      for (const toast of root.querySelectorAll("[data-sonner-toast]")) {
+        const close = Array.from(toast.children).find((child) =>
+          child.hasAttribute("data-close-button"),
+        );
+        if (close && toast.lastElementChild !== close) toast.append(close);
+      }
+    };
+    settle();
+    const observer = new MutationObserver(settle);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [ref]);
+}
+
 // A toast wears its status the way an Alert does: in the icon alone, on a
 // neutral card. The marks are solid here rather than outlined, because a toast
 // is read in passing, over whatever the page is showing; a filled shape is
@@ -103,9 +131,12 @@ const focus = "focus-visible:shadow-none! focus-visible:focus-ring!";
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
+  const region = React.useRef<HTMLElement>(null);
+  useCloseButtonLast(region);
 
   return (
     <Sonner
+      ref={region}
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       icons={icons}
@@ -153,12 +184,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
           // popover sits below the card); the cancel stays bare.
           actionButton: `-my-0.5! h-6! rounded-md! border! border-border! bg-popover! px-2! dark:bg-transparent! text-xs! font-medium! text-foreground! hover:bg-foreground/5! ${focus} ${press}`,
           cancelButton: `-my-0.5! h-6! rounded-md! bg-transparent! px-2! text-xs! font-medium! text-foreground/75! hover:bg-foreground/5! hover:text-foreground! ${focus} ${press}`,
-          // The X is last in the row whatever sonner's DOM order: a disc one
-          // title line tall that darkens on hover, its hit area grown past the
+          // The X is last in the row, and in the DOM too (`useCloseButtonLast`):
+          // a disc one title line tall that darkens on hover, its hit area grown past the
           // 20px it draws. The ink is mixed opaque rather than given an alpha:
           // the X's two strokes overlap, and a translucent stroke doubles up
           // into a dark knot where they cross.
-          closeButton: `relative! inset-auto! order-last size-5! shrink-0! rounded-full! border-0! bg-foreground/8! text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))]! after:absolute after:-inset-2 hover:bg-foreground/12! hover:text-foreground! ${focus} ${press}`,
+          closeButton: `relative! inset-auto! size-5! shrink-0! rounded-full! border-0! bg-foreground/8! text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))]! after:absolute after:-inset-2 hover:bg-foreground/12! hover:text-foreground! ${focus} ${press}`,
         },
       }}
       {...props}

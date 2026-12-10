@@ -48,7 +48,7 @@ For sections inside one page, use Tabs. For showing where the current page sits,
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Sidebar` | `sidebar`, `sidebar-gap`, `sidebar-container`, `sidebar-inner` | — |
+| `Sidebar` | `sidebar`, `sidebar-gap`, `sidebar-container`, `sidebar-inner` | The navigable panel. On every breakpoint `className`, `dir`, `style` and the rest of the props land on the panel surface: the fixed container on a desktop, the `Sheet` content on a phone and the single box of `collapsible="none"`. The generated `id` that the trigger's `aria-controls` names sits on the panel's root (the wrapper around the container on a desktop), so an `id` of yours goes to the container there; on a phone and with `collapsible="none"` it replaces the generated one. |
 | `SidebarContent` | `sidebar-content` | — |
 | `SidebarFooter` | `sidebar-footer` | — |
 | `SidebarGroup` | `sidebar-group` | — |
@@ -68,9 +68,9 @@ For sections inside one page, use Tabs. For showing where the current page sits,
 | `SidebarMenuSubButton` | `sidebar-menu-sub-button` | — |
 | `SidebarMenuSubItem` | `sidebar-menu-sub-item` | — |
 | `SidebarProvider` | `sidebar-wrapper` | — |
-| `SidebarRail` | `sidebar-rail` | — |
+| `SidebarRail` | `sidebar-rail` | Toggles the sidebar after your `onClick`, unless that calls `preventDefault`. |
 | `SidebarSeparator` | `sidebar-separator` | — |
-| `SidebarTrigger` | `sidebar-trigger` | — |
+| `SidebarTrigger` | `sidebar-trigger` | Toggles the sidebar after your `onClick`, unless that calls `preventDefault`. |
 
 Also exported: `useSidebar`.
 
@@ -254,7 +254,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 | `open` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `persist` | `boolean` | `true` | Remembers the state in the `sidebar_state` cookie. `false` for a sidebar that should not. |
-| `keyboardShortcut` | `string \| false` | `SIDEBAR_KEYBOARD_SHORTCUT` | The key that toggles the sidebar with ⌘ or Ctrl; `false` for none. |
+| `keyboardShortcut` | `string \| false` | `SIDEBAR_KEYBOARD_SHORTCUT` | The key that toggles the sidebar with ⌘ or Ctrl; `false` for none. It is ignored in a text field, a `select` and an editable region, and when something already handled the key. |
 | `className` | `string` | — | — |
 
 ### SidebarRail
@@ -896,8 +896,8 @@ export default function Outline() {
 #### Loading
 
 `SidebarMenuSkeleton` stands in for a row before its label is known; `showIcon` reserves the space
-the icon will take once it lands. Each skeleton picks its own width between 50% and 90%, so the
-placeholder doesn't read as a table.
+the icon will take once it lands. Each skeleton takes its own width between 50% and 90%, fixed by its place in the tree so the server
+and the browser agree on it and the placeholder doesn't read as a table.
 
 Demo `examples/catalog/src/demos/sidebar/loading.tsx`:
 
@@ -971,14 +971,18 @@ export default function Loading() {
 
 ### Accessibility
 
-Navigation links belong in a list: `SidebarMenu` renders a `ul` and each `SidebarMenuItem` an `li`,
-and `isActive` sets `data-active` for styling, so also pass `aria-current="page"` on the link that
-is current. Below 768px the panel becomes a modal `Sheet`, with a visually hidden title, focus
-trapping and Escape to close. `SidebarTrigger` carries an `sr-only` "Toggle Sidebar" label.
+Navigation links belong in a list: `SidebarMenu` renders a `ul` and each `SidebarMenuItem` an `li`.
+`isActive` sets `data-active` for styling and, on a link (`SidebarMenuSubButton`, or
+`SidebarMenuButton` with `asChild`), `aria-current="page"` too. A plain `SidebarMenuButton` is a
+button, not always a page, so its selected state is yours to word: pass `aria-current` or
+`aria-pressed` yourself. Every raw button renders `type="button"`, so none submits a surrounding
+form. Below 768px the panel becomes a modal `Sheet`, with a visually hidden title, focus trapping
+and Escape to close. `SidebarTrigger` and `SidebarRail` carry a "Toggle Sidebar" name, and announce
+the state with `aria-expanded` and the panel they control with `aria-controls`.
 
 | Key | Action |
 | --- | --- |
-| ⌘+B / Ctrl+B | Toggles the sidebar from anywhere on the page. `keyboardShortcut` picks another key, or `false` for none. |
+| ⌘+B / Ctrl+B | Toggles the sidebar from anywhere on the page except a text field, a select or an editable region, where it belongs to the writer. `keyboardShortcut` picks another key, or `false` for none. |
 | Tab / Shift+Tab | Moves through the menu buttons and links in order. |
 | Enter / Space | Activates the focused button or trigger. |
 | Esc | Closes the mobile sheet. |
