@@ -2366,6 +2366,7 @@
           "examples/catalog/src/demos/combobox/controlled.tsx",
           "examples/catalog/src/demos/combobox/disabled.tsx",
           "examples/catalog/src/demos/combobox/grouped.tsx",
+          "examples/catalog/src/demos/combobox/large-collection.tsx",
           "examples/catalog/src/demos/combobox/multi-select.tsx",
           "examples/catalog/src/demos/combobox/overview.tsx",
           "examples/catalog/src/demos/combobox/single-select.tsx"
@@ -2655,6 +2656,7 @@
         "demos": [
           "examples/catalog/src/demos/command/dialog.tsx",
           "examples/catalog/src/demos/command/inline.tsx",
+          "examples/catalog/src/demos/command/large-collection.tsx",
           "examples/catalog/src/demos/command/overview.tsx",
           "examples/catalog/src/demos/command/popover.tsx"
         ]

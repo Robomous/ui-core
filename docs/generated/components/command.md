@@ -483,6 +483,134 @@ export default function Dialog() {
 }
 ```
 
+### Large and remote collections
+
+cmdk mounts every item, and it cannot be windowed: its arrow keys walk the mounted nodes, so
+virtualizing from outside would break the keyboard. Measured in Chromium with one group of items
+(ADR 0001, *Combobox and Command evaluation*; `scripts/bench-combobox-command.ts`, compare runs on
+one machine):
+
+| Items | Mounts in | A key that keeps every match | All items back | Frames over 50 ms |
+| --- | --- | --- | --- | --- |
+| 1,000 | about 36 ms | about 19 ms | about 30 ms | 0 |
+| 10,000 | about 235 ms | about 110 ms | about 175 ms | 10 |
+
+cmdk's README puts the ceiling at 2,000–3,000 items. Past it, filter and cap the list yourself, or
+filter on the server. A palette rarely has that many commands; a list of records does.
+
+#### Cap the results
+
+Pass `shouldFilter={false}` and cmdk renders exactly what you give it. Hold the search in state
+with `value` and `onValueChange` on `CommandInput`, filter the collection yourself and mount the
+first 100 matches. Every step then stays under about 36 ms at 10,000 items, and nothing is added to
+the bundle. Say that the list is capped, so a short list is not read as a short collection.
+
+Demo `examples/catalog/src/demos/command/large-collection.tsx`:
+
+```tsx
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@robomous/ui-core";
+import { useMemo, useState } from "react";
+
+const WORDS = ["Café", "Crème", "Jalapeño", "Pâté", "Tomato"];
+const ITEMS = Array.from(
+  { length: 10_000 },
+  (_, index) => `${WORDS[index % WORDS.length]} ${index + 1}`,
+);
+const LIMIT = 100;
+
+/** Lowercases and drops accents, so "cafe" finds "Café". */
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+
+/**
+ * With `shouldFilter={false}` cmdk renders what it is given, so the demo filters 10,000 items itself
+ * and mounts only the first 100 matches.
+ */
+export default function LargeCollection() {
+  const [search, setSearch] = useState("");
+  const matches = useMemo(() => {
+    const query = fold(search.trim());
+    return ITEMS.filter((item) => fold(item).includes(query));
+  }, [search]);
+
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-2">
+      <Command shouldFilter={false} className="ring-1 ring-foreground/10">
+        <CommandInput
+          value={search}
+          onValueChange={setSearch}
+          placeholder="Search 10,000 items"
+          aria-label="Search 10,000 items"
+        />
+        <CommandList>
+          <CommandEmpty>Nothing matches.</CommandEmpty>
+          <CommandGroup>
+            {matches.slice(0, LIMIT).map((item) => (
+              <CommandItem key={item} value={item}>
+                {item}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        </CommandList>
+      </Command>
+      <p className="text-muted-foreground tabular-nums">
+        {matches.length > LIMIT
+          ? `Showing the first ${LIMIT} of ${matches.length.toLocaleString("en-US")} matches.`
+          : `${matches.length.toLocaleString("en-US")} matches.`}
+      </p>
+    </div>
+  );
+}
+```
+
+For a collection on a server, replace `matches` with the response to a request keyed by the
+search, and abort the previous request in the effect's cleanup, as in
+[Combobox, *Filter on the server*](/components/combobox#filter-on-the-server). `Command` exports
+no loading part yet, so a request in flight is not announced unless you add a live region.
+
+#### `value` or `keywords`
+
+The filter reads an item's `value` and its `keywords`, never the text you render. An item
+`<CommandItem value="rb-04">Nova</CommandItem>` is not found by "nova". Choose one of two:
+
+- Make `value` the words a reader types, and keep the identifier in a closure:
+  `<CommandItem value={robot.name} onSelect={() => open(robot.id)}>`.
+- Keep an identifier as `value` and put the label, and any synonym, in `keywords`:
+  `<CommandItem value={robot.id} keywords={[robot.name, robot.site]}>`.
+
+`value` is also what `onSelect` receives.
+
+#### Fold accents
+
+cmdk's filter does not fold accents: "cafe" does not find "Café". Pass a `filter` that does. It
+receives the item's `value`, the search and the item's `keywords`, and returns a score, where 0
+hides the item and anything above it shows it, best first.
+
+```tsx
+const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+function foldedFilter(value: string, search: string, keywords?: string[]) {
+  const haystack = fold([value, ...(keywords ?? [])].join(" "));
+  return haystack.includes(fold(search.trim())) ? 1 : 0;
+}
+
+<Command filter={foldedFilter}>{/* … */}</Command>;
+```
+
+It matches a contiguous substring, not cmdk's fuzzy score (`ubc` finds "Upload a batch"), and every
+match scores the same, so items stay in the order you wrote them. The large-collection demo above
+folds the same way for its own filter.
+
 ### Guidelines
 
 **Do**
@@ -490,6 +618,7 @@ export default function Dialog() {
 - Group commands under short headings, and put the most-used group first.
 - Write `value` in the words people type, and use `keywords` for aliases.
 - Always render a `CommandEmpty`, so a search with no results says so.
+- Past 2,000 items, filter and cap the list yourself with `shouldFilter={false}`.
 - Close the dialog or popover in `onSelect` once the command has run.
 
 **Don't**
