@@ -554,7 +554,12 @@ ranking) are read from its docs and were not exercised.
 
 ### The axe exception on `command/`
 
-`tests/browser/a11y.spec.ts` excepts `aria-required-children` on every `command/` demo, tracked
+> **Resolved.** [#84](https://github.com/Robomous/ui-core/issues/84) added `aria-hidden="true"` to
+> `CommandSeparator`, and [#146](https://github.com/Robomous/ui-core/issues/146) took the listbox
+> role off `CommandList` while no item matches (the empty message alone is not a listbox's content).
+> Both axe exceptions are gone. What follows is the record of the finding.
+
+`tests/browser/a11y.spec.ts` excepted `aria-required-children` on every `command/` demo, tracked
 here. The cause is `CommandSeparator`: cmdk renders it as `role="separator"` inside its
 `role="listbox"`, which ARIA does not allow as a listbox child. It was reproduced in Chromium with
 axe, on the same Command with and without a separator:

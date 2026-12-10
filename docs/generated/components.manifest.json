@@ -2503,7 +2503,7 @@
           },
           {
             "name": "CommandList",
-            "description": "",
+            "description": "cmdk writes `role=\"listbox\"` after the props it spreads, so a caller cannot override it. A listbox must own an option or a group, and while no item matches it owns only the `CommandEmpty` message, so the role is taken off the element for as long as the list is empty (axe `aria-required-children`).",
             "extends": [
               "React.ComponentProps<typeof CommandPrimitive.List>"
             ],

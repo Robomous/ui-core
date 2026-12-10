@@ -364,14 +364,26 @@ describe("Command", () => {
     expect(shown).toHaveLength(1);
   });
 
-  it("renders the separator as role=separator inside the listbox, which axe rejects", () => {
+  it("hides the separator from the accessibility tree: a listbox cannot own a separator", () => {
     render(palette());
     const separator = screen.getByRole("listbox").querySelector("[data-slot=command-separator]");
-    expect(separator?.getAttribute("role")).toBe("separator");
-    // cmdk writes `role` after the props it spreads, so the call site cannot
-    // override it; `aria-hidden` is what takes it out of the tree (checked in
-    // Chromium with axe: tests/browser/a11y.spec.ts carries the exception).
-    expect(separator?.getAttribute("aria-hidden")).toBeNull();
+    expect(separator).not.toBeNull();
+    expect(separator?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.queryByRole("separator")).toBeNull();
+  });
+
+  it("is a listbox only while an item matches: the empty message is not an empty listbox", async () => {
+    const user = userEvent.setup();
+    render(palette());
+    const input = screen.getByRole("combobox");
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    await user.type(input, "zzz");
+    expect(await screen.findByText("Nothing")).toBeTruthy();
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.queryAllByRole("option")).toEqual([]);
+    await user.clear(input);
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(screen.getAllByRole("option").length).toBeGreaterThan(0);
   });
 
   it("has no live region and no loading part: an empty list and a result count are silent", async () => {

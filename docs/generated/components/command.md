@@ -36,7 +36,7 @@ For choosing a value in a form, use Combobox or Select. For a short list of acti
 | `Command` | `command` | — |
 | `CommandDialog` | — | — |
 | `CommandInput` | `command-input-wrapper`, `command-input` | — |
-| `CommandList` | `command-list` | — |
+| `CommandList` | `command-list` | cmdk writes `role="listbox"` after the props it spreads, so a caller cannot override it. A listbox must own an option or a group, and while no item matches it owns only the `CommandEmpty` message, so the role is taken off the element for as long as the list is empty (axe `aria-required-children`). |
 | `CommandEmpty` | `command-empty` | — |
 | `CommandGroup` | `command-group` | — |
 | `CommandItem` | `command-item` | — |
