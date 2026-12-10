@@ -428,6 +428,16 @@ ESLint holds this too: a state written in brackets for a name the layer declares
 `group-data-disabled/field:` dims a label under a bare `data-disabled=""` and under
 `data-disabled="true"`, where the bracketed form needed the exact value.
 
+**`Label` keeps an unnamed `group-`.** `Label` dims through `group-data-disabled:`, a group with
+no name, where `FieldLabel` and `FieldTitle` read `group-data-disabled/field:`. That is a decision
+(#109), not an oversight. `FieldLabel` is anatomy of `Field` and answers to that one parent.
+`Label` is the bare label for a control with no `Field` around it, and it is meant to dim under
+whatever disabled group the caller marks: `className="group"` plus `data-disabled` on the shared
+parent, the recipe of the Label page and the `label/disabled-group` demo. A name would tie it to
+one ancestor and stop that recipe from working. The cost is that any ancestor carrying `group` and
+`data-disabled` dims the label, so mark a group disabled only when everything in it is. It is the
+one place an unnamed `group-` is written on purpose; `tests/browser/label.spec.ts` holds it.
+
 `shadcn.css` is never edited. Anything of ours — `cn-rtl-flip`, which the registry's components
 name and shadcn defines nowhere — is declared in `styles.css` after the import.
 `tests/theme/shadcn.test.ts` holds the copy identical to the installed package.
