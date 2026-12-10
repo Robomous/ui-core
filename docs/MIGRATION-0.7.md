@@ -298,8 +298,8 @@ elements keeps working and keeps its fainter ring. To match, write
   exact version (`0.1.0-beta.24`; a beta, so a bump is a deliberate change here). Both are ESM-only,
   like this package. Only `SortableList` imports them, and `ComboboxVirtualList` imports
   `@ui-sdk/core`'s `createVirtualizer`: a bundle that imports `Button` carries no UI SDK and no
-  `SortableList`, and one that imports the rest of `Combobox` carries no UI SDK (section 4). No router, data-fetching or state library was added,
-  and none will be.
+  `SortableList`, and one that imports the rest of `Combobox` carries no UI SDK (section 4). No
+  router, data-fetching or state library was added, and none will be.
 
 ## 4. How "nothing removed" is checked
 
@@ -327,4 +327,4 @@ elements keeps working and keeps its fainter ring. To match, write
   renders a Vite + React Router Data Mode app that keeps a `FilterParamsBar` in `useSearchParams`.
   The Button-only bundle is 52,589 B minified (17,638 B gzip) with esbuild 0.28.2, against 53,831 B
   (17,609 B) in 0.6. A Combobox bundle carries no UI SDK; adding `ComboboxVirtualList` to it adds
-  11,904 B minified (4,865 B gzip), the virtualizer and the part.
+  12,239 B minified (4,968 B gzip), the virtualizer and the part.

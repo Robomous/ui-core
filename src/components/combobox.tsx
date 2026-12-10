@@ -212,11 +212,15 @@ const VIRTUAL_ROW = 28;
  * a flat `items` array and `virtualized`, and give this part a function child that returns one
  * `ComboboxItem` per item, as `ComboboxList` takes. Each option is told its index and says where it
  * sits in the whole (`aria-posinset` of `aria-setsize`); the arrow keys reach every match, and the
- * highlighted one is scrolled into view and kept in the DOM. Rows are measured as they render, so
- * they may differ in height; a row not measured yet is guessed as tall as the last one measured.
+ * highlighted one is scrolled into view and kept in the DOM. Each option sits in a positioned
+ * `combobox-virtual-row` inside a `combobox-virtual-list-viewport` as tall as every row together.
+ * Rows are measured as they render, so they may differ in height; a row not measured yet is guessed
+ * as tall as the last one measured.
  *
  * When the reader narrows the list by typing, `limit` on a plain `ComboboxList` is simpler and
- * needs no virtualization. Groups are not supported here.
+ * needs no virtualization. Groups are not supported here. Without `virtualized` on `Combobox`, the
+ * arrow keys reach only the rows in the DOM. The highlight is read from the field's
+ * `aria-activedescendant`, which Base UI writes as `<root id>-<index>`.
  *
  * @experimental
  */
@@ -246,7 +250,8 @@ function ComboboxVirtualList<Item = unknown>({
   const heightsRef = React.useRef(new Map<number, number>());
   const givenRef = React.useRef(estimateSize);
   const learnedRef = React.useRef<number | undefined>(undefined);
-  const rowIndexRef = React.useRef(new WeakMap<Element, number>());
+  // The rows in the DOM, and the index each one shows.
+  const mountedRef = React.useRef(new Map<Element, number>());
   // The list's top padding, which sits in the scroller before the first row.
   const marginRef = React.useRef(0);
   // The highlighted option, kept rendered wherever the list scrolls, so `aria-activedescendant`
@@ -280,42 +285,75 @@ function ComboboxVirtualList<Item = unknown>({
     typeof ResizeObserver === "undefined"
       ? undefined
       : new ResizeObserver((entries) => {
+          const list = listRef.current;
           let changed = false;
+          let shift = 0;
           for (const entry of entries) {
-            const index = rowIndexRef.current.get(entry.target);
+            const index = mountedRef.current.get(entry.target);
             const height =
               entry.borderBoxSize?.[0]?.blockSize ?? (entry.target as HTMLElement).offsetHeight;
-            if (index === undefined || !height || heightsRef.current.get(index) === height)
+            if (index === undefined || !height || heightsRef.current.get(index) === height) {
               continue;
+            }
+            const before = virtual.items().find((row) => row.index === index);
+            // A row above the view that changes height would move what the reader is looking at;
+            // the scroll moves with it instead.
+            if (before && list && before.start + marginRef.current < list.scrollTop) {
+              shift += height - before.size;
+            }
             heightsRef.current.set(index, height);
             learnedRef.current = height;
             changed = true;
           }
-          if (changed) virtual.refresh();
+          if (!changed) return;
+          virtual.refresh();
+          if (shift && list) list.scrollTop += shift;
         }),
   );
   React.useEffect(() => () => resizes?.disconnect(), [resizes]);
   const measure = React.useCallback(
     (index: number, el: HTMLElement | null) => {
       if (!el) return;
-      rowIndexRef.current.set(el, index);
+      mountedRef.current.set(el, index);
       resizes?.observe(el);
-      return () => resizes?.unobserve(el);
+      return () => {
+        mountedRef.current.delete(el);
+        resizes?.unobserve(el);
+      };
     },
     [resizes],
   );
 
-  // New matches: a new count, and, as Base UI does for a list it renders whole, the scroller back
-  // at the top. Not on the first render, where the highlight below decides where it is.
-  const shown = React.useRef(false);
+  // New matches: a new count, the heights measured for the old ones forgotten, and, as Base UI does
+  // for a list it renders whole, the scroller back at the top. Not on the first render, where the
+  // highlight below decides where it is. Base UI can hand over a new array holding the same matches
+  // (an inline `itemToStringLabel` and a re-render), which changes nothing here.
+  const shownRef = React.useRef<readonly Item[] | undefined>(undefined);
   React.useLayoutEffect(() => {
+    const previous = shownRef.current;
+    shownRef.current = items;
+    if (
+      previous &&
+      previous.length === items.length &&
+      previous.every((item, index) => item === items[index])
+    ) {
+      return;
+    }
     countRef.current = items.length;
     heightsRef.current.clear();
     const list = listRef.current;
-    if (shown.current && list) list.scrollTop = 0;
-    shown.current = true;
+    if (list) {
+      // `ComboboxList` drops its padding while it is empty.
+      marginRef.current = Number.parseFloat(getComputedStyle(list).paddingTop) || 0;
+      if (previous) list.scrollTop = 0;
+    }
+    // A row kept in the DOM now shows another match; observing it again measures it afresh.
+    for (const el of mountedRef.current.keys()) {
+      resizes?.unobserve(el);
+      resizes?.observe(el);
+    }
     virtual.refresh();
-  }, [items, virtual]);
+  }, [items, resizes, virtual]);
 
   // Follow the highlight. Base UI moves it over every match, mounted or not, and says which through
   // the field's `aria-activedescendant`; a highlight the keyboard moved is scrolled into view, as

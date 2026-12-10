@@ -269,4 +269,135 @@ describe("ComboboxVirtualList", () => {
     expect(list.classList.contains("overflow-y-auto")).toBe(true);
     expect(list.dataset.slot).toBe("combobox-virtual-list");
   });
+
+  it("does not scroll to a highlight the pointer moved, even one partly out of view", async () => {
+    const user = userEvent.setup();
+    render(<Cities />);
+    const input = screen.getByRole("combobox", { name: "City" });
+    await user.click(input);
+    const list = await screen.findByRole("listbox");
+    // The list shows 10 rows of 28px; the 13th is rendered past the edge.
+    const below = within(list).getByRole("option", { name: "City 13" });
+    vi.mocked(Element.prototype.scrollTo).mockClear();
+    await user.hover(below);
+    expect(input.getAttribute("aria-activedescendant")).toBe(below.id);
+    expect(Element.prototype.scrollTo).not.toHaveBeenCalled();
+    // The keyboard from there does scroll.
+    await user.keyboard("{ArrowDown}");
+    expect(Element.prototype.scrollTo).toHaveBeenCalled();
+  });
+
+  it("sizes the rows not measured yet by estimateSize", async () => {
+    const user = userEvent.setup();
+    render(
+      <Combobox items={CITIES} virtualized>
+        <ComboboxInput aria-label="City" />
+        <ComboboxContent>
+          <ComboboxVirtualList estimateSize={40}>
+            {(item: City) => (
+              <ComboboxItem key={item.value} value={item}>
+                {item.label}
+              </ComboboxItem>
+            )}
+          </ComboboxVirtualList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    await user.click(screen.getByRole("combobox", { name: "City" }));
+    const list = await screen.findByRole("listbox");
+    const viewport = list.querySelector<HTMLElement>("[data-slot=combobox-virtual-list-viewport]")!;
+    expect(viewport.style.height).toBe("400000px");
+    // 280px of 40px rows is 7, and 6 more past the bottom edge.
+    expect(within(list).getAllByRole("option")).toHaveLength(13);
+  });
+
+  describe("with rows of different heights", () => {
+    /** A ResizeObserver that reports a row 56px tall when it shows a "Tall" city, else 28px. */
+    class Rows {
+      constructor(private callback: ResizeObserverCallback) {}
+      observe(target: Element) {
+        const blockSize = target.textContent?.startsWith("Tall") ? 56 : 28;
+        const entry = { target, borderBoxSize: [{ blockSize, inlineSize: 300 }] };
+        queueMicrotask(() =>
+          act(() => this.callback([entry as unknown as ResizeObserverEntry], this as never)),
+        );
+      }
+      unobserve() {}
+      disconnect() {}
+    }
+    beforeEach(() => vi.stubGlobal("ResizeObserver", Rows));
+    afterEach(() => vi.unstubAllGlobals());
+
+    const MIXED: City[] = Array.from({ length: 300 }, (_, i) => ({
+      value: `city-${i + 1}`,
+      label: i % 3 === 1 ? `Tall city ${i + 1}` : `City ${i + 1}`,
+    }));
+
+    /** Each rendered row starts where the one before it ends. */
+    function expectStacked(list: HTMLElement) {
+      const rows = [...list.querySelectorAll<HTMLElement>("[data-slot=combobox-virtual-row]")].map(
+        (row) => ({
+          start: Number(/translateY\(([\d.]+)px\)/.exec(row.style.transform)![1]),
+          height: row.textContent!.startsWith("Tall") ? 56 : 28,
+        }),
+      );
+      expect(rows.length).toBeGreaterThan(3);
+      for (let i = 1; i < rows.length; i++) {
+        expect(rows[i]!.start).toBe(rows[i - 1]!.start + rows[i - 1]!.height);
+      }
+    }
+
+    it("places each row after the one before it, and again after the matches change", async () => {
+      const user = userEvent.setup();
+      render(<Cities items={MIXED} />);
+      const input = screen.getByRole("combobox", { name: "City" });
+      await user.click(input);
+      const list = await screen.findByRole("listbox");
+      await screen.findByRole("option", { name: "Tall city 2" });
+      await act(async () => {});
+      expectStacked(list);
+
+      // The first rows now show other matches: "City 1" is short and is followed by "Tall city 11".
+      await user.type(input, "1");
+      await screen.findByRole("option", { name: "Tall city 11" });
+      await act(async () => {});
+      expectStacked(list);
+    });
+  });
+
+  it("keeps the scroll where it was when a re-render hands over the same matches", async () => {
+    const user = userEvent.setup();
+    // An inline itemToStringLabel is a new function on every render, so with a query typed Base UI
+    // derives a new array of the same matches whenever the parent re-renders.
+    function Labelled({ tick }: { tick: number }) {
+      return (
+        <Combobox
+          items={CITIES}
+          virtualized
+          itemToStringLabel={(city: City) => `${city.label}${tick < 0 ? "?" : ""}`}
+        >
+          <ComboboxInput aria-label="City" />
+          <ComboboxContent>
+            <ComboboxVirtualList>
+              {(item: City) => (
+                <ComboboxItem key={item.value} value={item}>
+                  {item.label}
+                </ComboboxItem>
+              )}
+            </ComboboxVirtualList>
+          </ComboboxContent>
+        </Combobox>
+      );
+    }
+    const { rerender } = render(<Labelled tick={0} />);
+    await user.type(screen.getByRole("combobox", { name: "City" }), "city");
+    const list = await screen.findByRole("listbox");
+    act(() => {
+      list.scrollTop = 28_000;
+      fireEvent.scroll(list);
+    });
+    rerender(<Labelled tick={1} />);
+    expect(list.scrollTop).toBe(28_000);
+    expect(within(list).getByRole("option", { name: "City 1001" })).toBeTruthy();
+  });
 });

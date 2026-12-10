@@ -4,15 +4,16 @@
 
 `@robomous/ui-core` is fifty-six React components this repository owns outright, over behaviour from
 Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster` and
-UI SDK under `SortableList` and `ComboboxVirtualList` — and the one stylesheet they resolve through.
-The package is **built on top of shadcn/ui**: a component starts as an item of the shadcn registry, installed through
-`components.json`, and from that moment it is ordinary source here — edited with a reason, a test
-and a review like any other file, never regenerated and never compared back to upstream. It is not
-an extension of shadcn. shadcn supplies the starting point and the utility and variant layer the
-stylesheet vendors; Radix, Base UI, cmdk and vaul supply focus management, keyboard interaction,
-dismissal, `aria-*` relationships and the `data-*` state attributes, and UI SDK the reordering
-behaviour no primitive has (ADR 0001 decides where it may be used); Robomous owns the API, the
-styling, the semantic variants, the geometry and the public contract.
+UI SDK under `SortableList` and `ComboboxVirtualList` — and the one stylesheet they resolve
+through. The package is **built on top of shadcn/ui**: a component starts as an item of the shadcn
+registry, installed through `components.json`, and from that moment it is ordinary source here —
+edited with a reason, a test and a review like any other file, never regenerated and never compared
+back to upstream. It is not an extension of shadcn. shadcn supplies the starting point and the
+utility and variant layer the stylesheet vendors; Radix, Base UI, cmdk and vaul supply focus
+management, keyboard interaction, dismissal, `aria-*` relationships and the `data-*` state
+attributes, and UI SDK the reordering and virtualization no primitive has (ADR 0001 decides where
+it may be used); Robomous owns the API, the styling, the semantic variants, the geometry and the
+public contract.
 
 The package is product-agnostic. Shells, navigation, domain cards, model selectors, user menus,
 billing screens and the like stay in the product that needs them until the *same composition* is
