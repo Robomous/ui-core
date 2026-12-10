@@ -443,6 +443,10 @@ transition to a single frame under that query, so no component opts in.
   `data-invalid`. Nothing generates `aria-describedby` or `aria-invalid` for you. A form library
   integration that does is a higher-level pattern for a product to write, and to promote here only
   when two products share it.
+- **`FieldError` is a field's error; `ErrorMessage` is an operation's.** `FieldError` is the
+  validation error of one field, inside its `Field`, tied by the `aria-describedby` on the control
+  that also carries `aria-invalid`. `ErrorMessage` reports a failed operation (an upload, a
+  request) and is tied to no field. Under a control, use `FieldError`, whoever found the error.
 
 **What the automated checks cannot see.** `tests/browser/a11y.spec.ts` runs axe-core's WCAG 2.2
 A/AA rules over every demo in both themes and over each overlay open. It catches missing names,
