@@ -198,7 +198,7 @@ se documenta y se decide con el usuario; no se cambia la decisión 1 en silencio
 
 ### 6. Registro del plan
 
-Copiar este plan a `docs/superpowers/plans/2026-09-09-ui-core-on-shadcn.md` (Prettier lo ignora)
+Copiar este plan a `docs/architecture/history/2026-09-09-ui-core-on-shadcn.md` (Prettier lo ignora)
 y commitearlo con la tarea 1.
 
 ### 7. Verificación end-to-end

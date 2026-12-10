@@ -354,7 +354,7 @@ the evidence true. A new demo is audited automatically.
 
 **Documentation tests** (`tests/docs/`) hold the docs pipeline and the documents themselves:
 `links.test.ts` fails on a repository-relative Markdown link, or a `#section` anchor, that does not
-resolve (external links are not fetched; `docs/superpowers/` and `docs/generated/` are skipped);
+resolve (external links are not fetched; `docs/generated/` is skipped);
 `counts.test.ts` fails when the number of components written in prose is not the number of files
 in `src/components/`. Both are fast and run in `pnpm test`.
 

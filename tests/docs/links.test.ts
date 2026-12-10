@@ -6,8 +6,7 @@
  * fetched, so the test is fast and offline.
  *
  * Checked: the root Markdown files, everything under `docs/`, and the skills
- * of this repository. Not checked: `docs/superpowers/` (historical plans, kept
- * as written), `docs/generated/` (the pages' links are routes of the docs site;
+ * of this repository. Not checked: `docs/generated/` (the pages' links are routes of the docs site;
  * `agent-docs.test.ts` holds the links of `llms.txt`), the `ui-sdk` skill
  * (linked into `node_modules`, owned by UI SDK), and the docs site's MDX pages,
  * whose links are routes of the site, not paths.
@@ -19,7 +18,7 @@ import { describe, expect, it } from "vitest";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 
-const SKIPPED_DIRECTORIES = new Set(["superpowers", "generated"]);
+const SKIPPED_DIRECTORIES = new Set(["generated"]);
 
 function markdownIn(directory: string): string[] {
   const found: string[] = [];
@@ -151,7 +150,7 @@ describe("links: every Markdown file", () => {
         ".agents/skills/robomous-component-review/SKILL.md",
       ]),
     );
-    expect(relative.some((file) => /^docs\/(superpowers|generated)\//.test(file))).toBe(false);
+    expect(relative.some((file) => /^docs\/generated\//.test(file))).toBe(false);
   });
 
   it.each(FILES.map((file) => [path.relative(REPO, file), file] as const))(

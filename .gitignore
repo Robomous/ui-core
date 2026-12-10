@@ -14,3 +14,4 @@ ds-bundle/
 # Playwright's run output: traces, screenshots and the HTML report.
 test-results/
 playwright-report/
+.superpowers/
