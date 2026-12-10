@@ -30,6 +30,20 @@ const COLOUR_MESSAGE =
   "Colour belongs to the token contract: add a role to src/theme/styles.css and use its " +
   "utility (bg-primary, text-warning), never a literal inside a class.";
 
+/**
+ * A state written in the attribute a library emits, in brackets: `data-[state=open]:`,
+ * `group-data-[disabled=true]/field:`, `data-[orientation=vertical]:`. shadcn's variant layer
+ * (`src/theme/shadcn.css`) declares one name for each of these states that matches the Radix
+ * spelling, the Base UI one and a bare attribute alike: `data-open:`, `group-data-disabled/field:`,
+ * `data-vertical:`. A state the layer has no variant for (`data-[state=delayed-open]:`,
+ * `data-[state=indeterminate]:`) and an attribute that is not a state (`data-[slot=…]:`) keep the
+ * bracket. DESIGN, *State attributes*. `\x3d` is `=`, which a selector's regex cannot hold bare.
+ */
+const BRACKETED_STATE = String.raw`data-\[(?:state\x3d(?:open|closed|checked|unchecked|active)|orientation\x3d(?:horizontal|vertical)|(?:open|closed|checked|unchecked|selected|active|disabled)(?:\x3dtrue)?)\]`;
+const BRACKETED_STATE_MESSAGE =
+  "Write the state in shadcn's variant (data-open:, group-data-disabled/field:, data-vertical:), " +
+  "not in the attribute a library emits: DESIGN, State attributes.";
+
 export default tseslint.config(
   // Whatever the repository already ignores, the linter ignores: build output and
   // local tooling are not ours to hold to these rules, and naming them twice is how
@@ -48,6 +62,11 @@ export default tseslint.config(
         "error",
         { selector: `Literal[value=/${COLOUR_IN_CLASS}/]`, message: COLOUR_MESSAGE },
         { selector: `TemplateElement[value.raw=/${COLOUR_IN_CLASS}/]`, message: COLOUR_MESSAGE },
+        { selector: `Literal[value=/${BRACKETED_STATE}/]`, message: BRACKETED_STATE_MESSAGE },
+        {
+          selector: `TemplateElement[value.raw=/${BRACKETED_STATE}/]`,
+          message: BRACKETED_STATE_MESSAGE,
+        },
       ],
     },
   },

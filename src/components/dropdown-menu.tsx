@@ -4,10 +4,18 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { cn } from "cn";
 import { CheckIcon, ChevronRightIcon, MinusIcon } from "lucide-react";
 
+/**
+ * The root: holds the open state of a dropdown menu.
+ * @virtual
+ */
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
+/**
+ * Moves the menu's content to the end of the body.
+ * @virtual
+ */
 function DropdownMenuPortal({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
@@ -201,6 +209,10 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
   );
 }
 
+/**
+ * The root of a submenu: holds its open state.
+ * @virtual
+ */
 function DropdownMenuSub({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
   return <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" {...props} />;
 }

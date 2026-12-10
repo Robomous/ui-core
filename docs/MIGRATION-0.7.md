@@ -201,6 +201,23 @@ elements keeps working and keeps its fainter ring. To match, write
   desktop. On a phone the first Escape closes the Sheet instead of an invisible tooltip. A
   `tooltip` prop can no longer override `hidden` on the tooltip: `hidden` is gone. Nothing in this
   repository used it.
+- **`FieldTitle` has its own `data-slot`, and a bare `data-disabled` dims.** `FieldTitle` rendered
+  `data-slot="field-label"`, the slot of `FieldLabel`, so a selector written for one matched the
+  other. It now renders `field-title` (`` `FieldTitle.field-label` `` is gone, `field-title` is
+  new). A selector that relied on a `FieldTitle` being a `field-label`, such as
+  `[data-slot="field-label"]` in a stylesheet or a test, adds `[data-slot="field-title"]`. Inside a
+  horizontal or responsive `Field` it keeps the `flex-auto` it had. `Label`, `FieldLabel`,
+  `FieldTitle`, `InputGroupAddon`, `CommandItem` and `Attachment` now read their state through
+  shadcn's variants (`group-data-disabled/…`), so `data-disabled=""` dims them as well as
+  `data-disabled="true"`, and a `CommandItem` with a bare `data-checked` shows its check. Nothing
+  that dimmed before stops dimming.
+- **Root, portal and provider parts list no slot.** `Select`, `Dialog`, `DialogPortal`, `Sheet`,
+  `Drawer`, `DrawerPortal`, `DropdownMenu`, `DropdownMenuPortal`, `DropdownMenuSub`, `ContextMenu`,
+  `ContextMenuPortal`, `ContextMenuSub`, `Popover`, `HoverCard`, `Tooltip`, `TooltipProvider`,
+  `ComboboxValue` and `ComboboxCollection` render no element, so their `data-slot` never reached the
+  page and `[data-slot="dialog"]` never matched anything. The source still writes it; the manifest
+  and the agent docs list it as `virtualSlots`, apart from the slots that render. Nothing changes
+  for a caller.
 - **`FilterParamsBar`.** Focus lands in the search box when the popover opens and after another
   filter is picked, not on the "Filter by" select, where a letter changed the filter. Options
   carry `aria-checked`; applying or removing a filter is announced; Enter on a filter in the

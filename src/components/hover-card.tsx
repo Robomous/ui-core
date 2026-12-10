@@ -4,6 +4,10 @@ import * as React from "react";
 import { cn } from "cn";
 import { HoverCard as HoverCardPrimitive } from "radix-ui";
 
+/**
+ * The root: holds the open state of a hover card.
+ * @virtual
+ */
 function HoverCard({ ...props }: React.ComponentProps<typeof HoverCardPrimitive.Root>) {
   return <HoverCardPrimitive.Root data-slot="hover-card" {...props} />;
 }

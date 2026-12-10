@@ -149,7 +149,14 @@ function renderReference(repo: string, manifest: Manifest, entry: ManifestEntry)
   );
   for (const part of extracted.parts) {
     const slots = part.dataSlots.map((slot) => `\`${slot}\``).join(", ") || "—";
-    out.push(`| \`${part.name}\` | ${slots} | ${cell(part.description) || "—"} |`);
+    // A root, portal or provider that renders no element: its slot is written in the source and
+    // never reaches the page, so it is not offered as something to select on.
+    const virtual = part.virtualSlots.length
+      ? ` Renders no element; ${part.virtualSlots.map((slot) => `\`${slot}\``).join(", ")} is not in the page.`
+      : "";
+    out.push(
+      `| \`${part.name}\` | ${slots} | ${(cell(part.description) + virtual).trim() || "—"} |`,
+    );
   }
   if (extracted.helpers.length > 0) {
     out.push("", `Also exported: ${extracted.helpers.map((name) => `\`${name}\``).join(", ")}.`);

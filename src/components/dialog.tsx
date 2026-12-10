@@ -8,6 +8,10 @@ import { useReturnFocus } from "../hooks/use-return-focus.js";
 import { Button } from "./button.js";
 import { XIcon } from "lucide-react";
 
+/**
+ * The root: holds the open state of a dialog.
+ * @virtual
+ */
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
@@ -16,6 +20,10 @@ function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
+/**
+ * Moves the dialog's overlay and content to the end of the body.
+ * @virtual
+ */
 function DialogPortal({ ...props }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
 }

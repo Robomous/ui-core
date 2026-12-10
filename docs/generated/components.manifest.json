@@ -35,6 +35,7 @@
             "dataSlots": [
               "accordion"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -63,6 +64,7 @@
             "dataSlots": [
               "accordion-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -94,6 +96,7 @@
               "accordion-trigger",
               "accordion-trigger-icon"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -116,6 +119,7 @@
             "dataSlots": [
               "accordion-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -203,6 +207,7 @@
             "dataSlots": [
               "alert"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -225,6 +230,7 @@
             "dataSlots": [
               "alert-title"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -247,6 +253,7 @@
             "dataSlots": [
               "alert-description"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -269,6 +276,7 @@
             "dataSlots": [
               "alert-action"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -379,6 +387,7 @@
             "dataSlots": [
               "attachment"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -415,6 +424,7 @@
             "dataSlots": [
               "attachment-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -453,6 +463,7 @@
             "dataSlots": [
               "attachment-media"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -475,6 +486,7 @@
             "dataSlots": [
               "attachment-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -497,6 +509,7 @@
             "dataSlots": [
               "attachment-title"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -519,6 +532,7 @@
             "dataSlots": [
               "attachment-description"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -541,6 +555,7 @@
             "dataSlots": [
               "attachment-actions"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -570,6 +585,7 @@
             "dataSlots": [
               "attachment-action"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -599,6 +615,7 @@
             "dataSlots": [
               "attachment-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -679,6 +696,7 @@
             "dataSlots": [
               "avatar"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -701,6 +719,7 @@
             "dataSlots": [
               "avatar-image"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -723,6 +742,7 @@
             "dataSlots": [
               "avatar-fallback"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -745,6 +765,7 @@
             "dataSlots": [
               "avatar-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -767,6 +788,7 @@
             "dataSlots": [
               "avatar-group-count"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -789,6 +811,7 @@
             "dataSlots": [
               "avatar-badge"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -885,6 +908,7 @@
             "dataSlots": [
               "badge"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -958,6 +982,7 @@
             "dataSlots": [
               "breadcrumb"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -980,6 +1005,7 @@
             "dataSlots": [
               "breadcrumb-list"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -1002,6 +1028,7 @@
             "dataSlots": [
               "breadcrumb-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -1031,6 +1058,7 @@
             "dataSlots": [
               "breadcrumb-link"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -1053,6 +1081,7 @@
             "dataSlots": [
               "breadcrumb-page"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -1075,6 +1104,7 @@
             "dataSlots": [
               "breadcrumb-separator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -1097,6 +1127,7 @@
             "dataSlots": [
               "breadcrumb-ellipsis"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -1181,6 +1212,7 @@
             "dataSlots": [
               "button-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -1210,6 +1242,7 @@
             "dataSlots": [
               "button-group-separator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -1239,6 +1272,7 @@
             "dataSlots": [
               "button-group-text"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -1357,6 +1391,7 @@
             "dataSlots": [
               "button"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -1439,6 +1474,7 @@
             "dataSlots": [
               "card"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -1461,6 +1497,7 @@
             "dataSlots": [
               "card-header"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -1483,6 +1520,7 @@
             "dataSlots": [
               "card-footer"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -1505,6 +1543,7 @@
             "dataSlots": [
               "card-title"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -1527,6 +1566,7 @@
             "dataSlots": [
               "card-action"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -1549,6 +1589,7 @@
             "dataSlots": [
               "card-description"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -1571,6 +1612,7 @@
             "dataSlots": [
               "card-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -1636,6 +1678,7 @@
               "checkbox-box",
               "checkbox-indicator"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "checked",
@@ -1813,6 +1856,7 @@
             "dataSlots": [
               "code-block"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -1887,6 +1931,7 @@
             "dataSlots": [
               "collapsible"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "open",
@@ -1915,6 +1960,7 @@
             "dataSlots": [
               "collapsible-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -1937,6 +1983,7 @@
             "dataSlots": [
               "collapsible-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -2038,6 +2085,7 @@
             "dataSlots": [
               "input-group-button"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2089,6 +2137,7 @@
             "dataSlots": [
               "combobox-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2111,6 +2160,7 @@
             "dataSlots": [
               "combobox-list"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2133,6 +2183,7 @@
             "dataSlots": [
               "combobox-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2155,6 +2206,7 @@
             "dataSlots": [
               "combobox-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2177,18 +2229,20 @@
             "dataSlots": [
               "combobox-label"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
           {
             "name": "ComboboxCollection",
-            "description": "",
+            "description": "The items of one group, read by a render function.",
             "extends": [
               "ComboboxPrimitive.Collection.Props"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "combobox-collection"
             ],
             "state": [],
@@ -2213,6 +2267,7 @@
             "dataSlots": [
               "combobox-empty"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2235,6 +2290,7 @@
             "dataSlots": [
               "combobox-status"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2257,6 +2313,7 @@
             "dataSlots": [
               "combobox-separator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2280,6 +2337,7 @@
             "dataSlots": [
               "combobox-chips"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2310,6 +2368,7 @@
               "combobox-chip",
               "combobox-chip-remove"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2332,6 +2391,7 @@
             "dataSlots": [
               "combobox-chip-input"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2354,18 +2414,20 @@
             "dataSlots": [
               "combobox-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
           {
             "name": "ComboboxValue",
-            "description": "",
+            "description": "The value the combobox holds, read by a render function.",
             "extends": [
               "ComboboxPrimitive.Value.Props"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "combobox-value"
             ],
             "state": [],
@@ -2465,6 +2527,7 @@
             "dataSlots": [
               "command"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -2512,6 +2575,7 @@
             ],
             "variants": [],
             "dataSlots": [],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "open",
@@ -2541,6 +2605,7 @@
               "command-input-wrapper",
               "command-input"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -2569,6 +2634,7 @@
             "dataSlots": [
               "command-list"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -2591,6 +2657,7 @@
             "dataSlots": [
               "command-empty"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -2613,6 +2680,7 @@
             "dataSlots": [
               "command-loading"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -2635,6 +2703,7 @@
             "dataSlots": [
               "command-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -2657,6 +2726,7 @@
             "dataSlots": [
               "command-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -2679,6 +2749,7 @@
             "dataSlots": [
               "command-shortcut"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -2701,6 +2772,7 @@
             "dataSlots": [
               "command-separator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -2767,13 +2839,14 @@
         "parts": [
           {
             "name": "ContextMenu",
-            "description": "",
+            "description": "The root: holds the open state of a context menu.",
             "extends": [
               "React.ComponentProps<typeof ContextMenuPrimitive.Root>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "context-menu"
             ],
             "state": [
@@ -2804,6 +2877,7 @@
             "dataSlots": [
               "context-menu-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -2833,6 +2907,7 @@
             "dataSlots": [
               "context-menu-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -2869,6 +2944,7 @@
             "dataSlots": [
               "context-menu-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -2898,6 +2974,7 @@
             "dataSlots": [
               "context-menu-checkbox-item"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "checked",
@@ -2933,6 +3010,7 @@
             "dataSlots": [
               "context-menu-radio-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -2962,6 +3040,7 @@
             "dataSlots": [
               "context-menu-label"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -2984,6 +3063,7 @@
             "dataSlots": [
               "context-menu-separator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3006,6 +3086,7 @@
             "dataSlots": [
               "context-menu-shortcut"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -3028,18 +3109,20 @@
             "dataSlots": [
               "context-menu-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
           {
             "name": "ContextMenuPortal",
-            "description": "",
+            "description": "Moves the menu's content to the end of the body.",
             "extends": [
               "React.ComponentProps<typeof ContextMenuPrimitive.Portal>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "context-menu-portal"
             ],
             "state": [],
@@ -3047,13 +3130,14 @@
           },
           {
             "name": "ContextMenuSub",
-            "description": "",
+            "description": "The root of a submenu: holds its open state.",
             "extends": [
               "React.ComponentProps<typeof ContextMenuPrimitive.Sub>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "context-menu-sub"
             ],
             "state": [
@@ -3084,6 +3168,7 @@
             "dataSlots": [
               "context-menu-sub-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3113,6 +3198,7 @@
             "dataSlots": [
               "context-menu-sub-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3135,6 +3221,7 @@
             "dataSlots": [
               "context-menu-radio-group"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -3308,6 +3395,7 @@
               "destructive-action-modal",
               "destructive-action-modal-band"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "open",
@@ -3373,13 +3461,14 @@
         "parts": [
           {
             "name": "Dialog",
-            "description": "",
+            "description": "The root: holds the open state of a dialog.",
             "extends": [
               "React.ComponentProps<typeof DialogPrimitive.Root>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "dialog"
             ],
             "state": [
@@ -3410,6 +3499,7 @@
             "dataSlots": [
               "dialog-close"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3447,6 +3537,7 @@
               "dialog-content",
               "dialog-close"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3469,6 +3560,7 @@
             "dataSlots": [
               "dialog-description"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3498,6 +3590,7 @@
             "dataSlots": [
               "dialog-footer"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -3520,6 +3613,7 @@
             "dataSlots": [
               "dialog-header"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -3542,18 +3636,20 @@
             "dataSlots": [
               "dialog-overlay"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
           {
             "name": "DialogPortal",
-            "description": "",
+            "description": "Moves the dialog's overlay and content to the end of the body.",
             "extends": [
               "React.ComponentProps<typeof DialogPrimitive.Portal>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "dialog-portal"
             ],
             "state": [],
@@ -3578,6 +3674,7 @@
             "dataSlots": [
               "dialog-title"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3600,6 +3697,7 @@
             "dataSlots": [
               "dialog-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -3660,7 +3758,7 @@
         "parts": [
           {
             "name": "Drawer",
-            "description": "A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on.",
+            "description": "A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. The root renders no element: it holds the open state of the drawer.",
             "extends": [
               "React.ComponentProps<typeof DrawerPrimitive.Root>"
             ],
@@ -3674,7 +3772,8 @@
               }
             ],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "drawer"
             ],
             "state": [
@@ -3688,13 +3787,14 @@
           },
           {
             "name": "DrawerPortal",
-            "description": "",
+            "description": "Moves the drawer's overlay and content to the end of the body.",
             "extends": [
               "React.ComponentProps<typeof DrawerPrimitive.Portal>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "drawer-portal"
             ],
             "state": [],
@@ -3719,6 +3819,7 @@
             "dataSlots": [
               "drawer-overlay"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3741,6 +3842,7 @@
             "dataSlots": [
               "drawer-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3763,6 +3865,7 @@
             "dataSlots": [
               "drawer-close"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3787,6 +3890,7 @@
               "drawer-content",
               "drawer-body"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3809,6 +3913,7 @@
             "dataSlots": [
               "drawer-header"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -3831,6 +3936,7 @@
             "dataSlots": [
               "drawer-footer"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -3853,6 +3959,7 @@
             "dataSlots": [
               "drawer-title"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -3875,6 +3982,7 @@
             "dataSlots": [
               "drawer-description"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -3935,13 +4043,14 @@
         "parts": [
           {
             "name": "DropdownMenu",
-            "description": "",
+            "description": "The root: holds the open state of a dropdown menu.",
             "extends": [
               "React.ComponentProps<typeof DropdownMenuPrimitive.Root>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "dropdown-menu"
             ],
             "state": [
@@ -3955,13 +4064,14 @@
           },
           {
             "name": "DropdownMenuPortal",
-            "description": "",
+            "description": "Moves the menu's content to the end of the body.",
             "extends": [
               "React.ComponentProps<typeof DropdownMenuPrimitive.Portal>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "dropdown-menu-portal"
             ],
             "state": [],
@@ -3986,6 +4096,7 @@
             "dataSlots": [
               "dropdown-menu-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -4022,6 +4133,7 @@
             "dataSlots": [
               "dropdown-menu-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -4044,6 +4156,7 @@
             "dataSlots": [
               "dropdown-menu-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -4073,6 +4186,7 @@
             "dataSlots": [
               "dropdown-menu-label"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -4109,6 +4223,7 @@
             "dataSlots": [
               "dropdown-menu-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -4139,6 +4254,7 @@
               "dropdown-menu-checkbox-item",
               "dropdown-menu-checkbox-item-indicator"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "checked",
@@ -4167,6 +4283,7 @@
             "dataSlots": [
               "dropdown-menu-radio-group"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -4203,6 +4320,7 @@
               "dropdown-menu-radio-item",
               "dropdown-menu-radio-item-indicator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -4225,6 +4343,7 @@
             "dataSlots": [
               "dropdown-menu-separator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -4247,18 +4366,20 @@
             "dataSlots": [
               "dropdown-menu-shortcut"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
           {
             "name": "DropdownMenuSub",
-            "description": "",
+            "description": "The root of a submenu: holds its open state.",
             "extends": [
               "React.ComponentProps<typeof DropdownMenuPrimitive.Sub>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "dropdown-menu-sub"
             ],
             "state": [
@@ -4296,6 +4417,7 @@
             "dataSlots": [
               "dropdown-menu-sub-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -4318,6 +4440,7 @@
             "dataSlots": [
               "dropdown-menu-sub-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -4389,6 +4512,7 @@
             "dataSlots": [
               "empty"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4411,6 +4535,7 @@
             "dataSlots": [
               "empty-header"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4433,6 +4558,7 @@
             "dataSlots": [
               "empty-title"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4455,6 +4581,7 @@
             "dataSlots": [
               "empty-description"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4477,6 +4604,7 @@
             "dataSlots": [
               "empty-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4515,6 +4643,7 @@
             "dataSlots": [
               "empty-icon"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -4610,6 +4739,7 @@
             "dataSlots": [
               "error-message"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -4701,6 +4831,7 @@
             "dataSlots": [
               "field"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4723,6 +4854,7 @@
             "dataSlots": [
               "field-label"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -4745,6 +4877,7 @@
             "dataSlots": [
               "field-description"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4774,6 +4907,7 @@
             "dataSlots": [
               "field-error"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4796,6 +4930,7 @@
             "dataSlots": [
               "field-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4825,6 +4960,7 @@
             "dataSlots": [
               "field-legend"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4848,6 +4984,7 @@
               "field-separator",
               "field-separator-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4870,6 +5007,7 @@
             "dataSlots": [
               "field-set"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4892,6 +5030,7 @@
             "dataSlots": [
               "field-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -4912,8 +5051,9 @@
             ],
             "variants": [],
             "dataSlots": [
-              "field-label"
+              "field-title"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -5023,6 +5163,7 @@
               "filter-params-pill",
               "filter-params-suggestion"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "values",
@@ -5094,13 +5235,14 @@
         "parts": [
           {
             "name": "HoverCard",
-            "description": "",
+            "description": "The root: holds the open state of a hover card.",
             "extends": [
               "React.ComponentProps<typeof HoverCardPrimitive.Root>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "hover-card"
             ],
             "state": [
@@ -5131,6 +5273,7 @@
             "dataSlots": [
               "hover-card-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -5168,6 +5311,7 @@
               "hover-card-portal",
               "hover-card-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -5236,6 +5380,7 @@
             "dataSlots": [
               "input-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5276,6 +5421,7 @@
             "dataSlots": [
               "input-group-addon"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5328,6 +5474,7 @@
               }
             ],
             "dataSlots": [],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -5350,6 +5497,7 @@
             "dataSlots": [
               "input-group-text"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5372,6 +5520,7 @@
             "dataSlots": [
               "input-group-control"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5394,6 +5543,7 @@
             "dataSlots": [
               "input-group-control"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -5462,6 +5612,7 @@
             "dataSlots": [
               "input"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -5576,6 +5727,7 @@
               "item",
               "item-list-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -5615,6 +5767,7 @@
             "dataSlots": [
               "item-media"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5637,6 +5790,7 @@
             "dataSlots": [
               "item-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5659,6 +5813,7 @@
             "dataSlots": [
               "item-actions"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5681,6 +5836,7 @@
             "dataSlots": [
               "item-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5703,6 +5859,7 @@
             "dataSlots": [
               "item-separator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -5725,6 +5882,7 @@
             "dataSlots": [
               "item-title"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5747,6 +5905,7 @@
             "dataSlots": [
               "item-description"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5769,6 +5928,7 @@
             "dataSlots": [
               "item-header"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5791,6 +5951,7 @@
             "dataSlots": [
               "item-footer"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -5860,6 +6021,7 @@
             "dataSlots": [
               "kbd"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -5882,6 +6044,7 @@
             "dataSlots": [
               "kbd-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -5945,6 +6108,7 @@
             "dataSlots": [
               "label"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -6017,6 +6181,7 @@
             "dataSlots": [
               "loading-dots"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -6125,6 +6290,7 @@
             "dataSlots": [
               "number-stepper"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -6153,6 +6319,7 @@
             "dataSlots": [
               "number-stepper-decrement"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -6175,6 +6342,7 @@
             "dataSlots": [
               "number-stepper-increment"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -6197,6 +6365,7 @@
             "dataSlots": [
               "number-stepper-input"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -6274,6 +6443,7 @@
             "dataSlots": [
               "pagination"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -6296,6 +6466,7 @@
             "dataSlots": [
               "pagination-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -6318,6 +6489,7 @@
             "dataSlots": [
               "pagination-ellipsis"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -6340,6 +6512,7 @@
             "dataSlots": [
               "pagination-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -6376,6 +6549,7 @@
             "dataSlots": [
               "pagination-link"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -6403,6 +6577,7 @@
             ],
             "variants": [],
             "dataSlots": [],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -6430,6 +6605,7 @@
             ],
             "variants": [],
             "dataSlots": [],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -6483,13 +6659,14 @@
         "parts": [
           {
             "name": "Popover",
-            "description": "",
+            "description": "The root: holds the open state of a popover.",
             "extends": [
               "React.ComponentProps<typeof PopoverPrimitive.Root>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "popover"
             ],
             "state": [
@@ -6520,6 +6697,7 @@
             "dataSlots": [
               "popover-anchor"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -6556,6 +6734,7 @@
             "dataSlots": [
               "popover-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -6578,6 +6757,7 @@
             "dataSlots": [
               "popover-description"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -6600,6 +6780,7 @@
             "dataSlots": [
               "popover-header"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -6622,6 +6803,7 @@
             "dataSlots": [
               "popover-title"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -6644,6 +6826,7 @@
             "dataSlots": [
               "popover-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -6716,6 +6899,7 @@
               "progress",
               "progress-indicator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -6781,6 +6965,7 @@
             "dataSlots": [
               "radio-group"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -6811,6 +6996,7 @@
               "radio-group-circle",
               "radio-group-indicator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -6913,6 +7099,7 @@
               "scroll-area",
               "scroll-area-viewport"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -6943,6 +7130,7 @@
               "scroll-area-scrollbar",
               "scroll-area-thumb"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -7065,6 +7253,7 @@
             "dataSlots": [
               "search-input"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -7133,13 +7322,14 @@
         "parts": [
           {
             "name": "Select",
-            "description": "",
+            "description": "The root: holds the value and the open state of a select.",
             "extends": [
               "React.ComponentProps<typeof SelectPrimitive.Root>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "select"
             ],
             "state": [
@@ -7189,6 +7379,7 @@
             "dataSlots": [
               "select-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7211,6 +7402,7 @@
             "dataSlots": [
               "select-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7233,6 +7425,7 @@
             "dataSlots": [
               "select-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7255,6 +7448,7 @@
             "dataSlots": [
               "select-label"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7277,6 +7471,7 @@
             "dataSlots": [
               "select-scroll-down-button"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7299,6 +7494,7 @@
             "dataSlots": [
               "select-scroll-up-button"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7321,6 +7517,7 @@
             "dataSlots": [
               "select-separator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7357,6 +7554,7 @@
             "dataSlots": [
               "select-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7379,6 +7577,7 @@
             "dataSlots": [
               "select-value"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -7460,6 +7659,7 @@
             "dataSlots": [
               "separator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -7515,13 +7715,14 @@
         "parts": [
           {
             "name": "Sheet",
-            "description": "",
+            "description": "The root: holds the open state of a sheet.",
             "extends": [
               "React.ComponentProps<typeof SheetPrimitive.Root>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "sheet"
             ],
             "state": [
@@ -7552,6 +7753,7 @@
             "dataSlots": [
               "sheet-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7574,6 +7776,7 @@
             "dataSlots": [
               "sheet-close"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7618,6 +7821,7 @@
               "sheet-content",
               "sheet-close"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7640,6 +7844,7 @@
             "dataSlots": [
               "sheet-header"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -7662,6 +7867,7 @@
             "dataSlots": [
               "sheet-footer"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -7684,6 +7890,7 @@
             "dataSlots": [
               "sheet-title"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -7706,6 +7913,7 @@
             "dataSlots": [
               "sheet-description"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -7794,6 +8002,7 @@
             "dataSlots": [
               "show-more"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "open",
@@ -7829,6 +8038,7 @@
             "dataSlots": [
               "show-more-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -7865,6 +8075,7 @@
             "dataSlots": [
               "show-more-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -7975,6 +8186,7 @@
               "sidebar-container",
               "sidebar-inner"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -7997,6 +8209,7 @@
             "dataSlots": [
               "sidebar-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8019,6 +8232,7 @@
             "dataSlots": [
               "sidebar-footer"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8041,6 +8255,7 @@
             "dataSlots": [
               "sidebar-group"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8070,6 +8285,7 @@
             "dataSlots": [
               "sidebar-group-action"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -8092,6 +8308,7 @@
             "dataSlots": [
               "sidebar-group-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8121,6 +8338,7 @@
             "dataSlots": [
               "sidebar-group-label"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -8143,6 +8361,7 @@
             "dataSlots": [
               "sidebar-header"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8165,6 +8384,7 @@
             "dataSlots": [
               "sidebar-input"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8187,6 +8407,7 @@
             "dataSlots": [
               "sidebar-inset"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8209,6 +8430,7 @@
             "dataSlots": [
               "sidebar-menu"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8245,6 +8467,7 @@
             "dataSlots": [
               "sidebar-menu-action"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -8267,6 +8490,7 @@
             "dataSlots": [
               "sidebar-menu-badge"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8342,6 +8566,7 @@
             "dataSlots": [
               "sidebar-menu-button"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -8364,6 +8589,7 @@
             "dataSlots": [
               "sidebar-menu-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8393,6 +8619,7 @@
             "dataSlots": [
               "sidebar-menu-skeleton"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8415,6 +8642,7 @@
             "dataSlots": [
               "sidebar-menu-sub"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8458,6 +8686,7 @@
             "dataSlots": [
               "sidebar-menu-sub-button"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -8480,6 +8709,7 @@
             "dataSlots": [
               "sidebar-menu-sub-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8537,6 +8767,7 @@
             "dataSlots": [
               "sidebar-wrapper"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "open",
@@ -8565,6 +8796,7 @@
             "dataSlots": [
               "sidebar-rail"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -8587,6 +8819,7 @@
             "dataSlots": [
               "sidebar-separator"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -8609,6 +8842,7 @@
             "dataSlots": [
               "sidebar-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -8686,6 +8920,7 @@
             "dataSlots": [
               "skeleton"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -8772,6 +9007,7 @@
               "slider-range",
               "slider-thumb"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -8940,6 +9176,7 @@
             "dataSlots": [
               "snippet"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -9084,6 +9321,7 @@
             "dataSlots": [
               "sortable-list"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -9119,6 +9357,7 @@
             "dataSlots": [
               "sortable-list-handle"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9155,6 +9394,7 @@
             "dataSlots": [
               "sortable-list-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -9231,6 +9471,7 @@
             "dataSlots": [
               "spinner"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -9356,6 +9597,7 @@
             "dataSlots": [
               "split-button"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -9431,6 +9673,7 @@
               "switch-track",
               "switch-thumb"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "checked",
@@ -9512,6 +9755,7 @@
             "dataSlots": [
               "table-frame"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9534,6 +9778,7 @@
             "dataSlots": [
               "table-frame-header"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9556,6 +9801,7 @@
             "dataSlots": [
               "table-frame-title"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9580,6 +9826,7 @@
               "table-container",
               "table"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9602,6 +9849,7 @@
             "dataSlots": [
               "table-header"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9624,6 +9872,7 @@
             "dataSlots": [
               "table-body"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9646,6 +9895,7 @@
             "dataSlots": [
               "table-footer"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9668,6 +9918,7 @@
             "dataSlots": [
               "table-head"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9690,6 +9941,7 @@
             "dataSlots": [
               "table-row"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9712,6 +9964,7 @@
             "dataSlots": [
               "table-cell"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9734,6 +9987,7 @@
             "dataSlots": [
               "table-caption"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           },
@@ -9826,6 +10080,7 @@
             "dataSlots": [
               "table-pagination"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "page",
@@ -9918,6 +10173,7 @@
             "dataSlots": [
               "tabs"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -9962,6 +10218,7 @@
             "dataSlots": [
               "tabs-list"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -9984,6 +10241,7 @@
             "dataSlots": [
               "tabs-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
@@ -10006,6 +10264,7 @@
             "dataSlots": [
               "tabs-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -10074,6 +10333,7 @@
             "dataSlots": [
               "textarea"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -10135,6 +10395,7 @@
             ],
             "variants": [],
             "dataSlots": [],
+            "virtualSlots": [],
             "state": [],
             "asChild": false
           }
@@ -10249,6 +10510,7 @@
             "dataSlots": [
               "toggle-group"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "value",
@@ -10309,6 +10571,7 @@
             "dataSlots": [
               "toggle-group-item"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }
@@ -10409,6 +10672,7 @@
             "dataSlots": [
               "toggle"
             ],
+            "virtualSlots": [],
             "state": [
               {
                 "prop": "pressed",
@@ -10468,13 +10732,14 @@
         "parts": [
           {
             "name": "Tooltip",
-            "description": "",
+            "description": "The root: holds the open state of a tooltip.",
             "extends": [
               "React.ComponentProps<typeof TooltipPrimitive.Root>"
             ],
             "props": [],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "tooltip"
             ],
             "state": [
@@ -10512,12 +10777,13 @@
             "dataSlots": [
               "tooltip-content"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           },
           {
             "name": "TooltipProvider",
-            "description": "",
+            "description": "Shares the open delay between the tooltips below it.",
             "extends": [
               "React.ComponentProps<typeof TooltipPrimitive.Provider>"
             ],
@@ -10531,7 +10797,8 @@
               }
             ],
             "variants": [],
-            "dataSlots": [
+            "dataSlots": [],
+            "virtualSlots": [
               "tooltip-provider"
             ],
             "state": [],
@@ -10556,6 +10823,7 @@
             "dataSlots": [
               "tooltip-trigger"
             ],
+            "virtualSlots": [],
             "state": [],
             "asChild": true
           }

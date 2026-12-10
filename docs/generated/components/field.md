@@ -43,7 +43,7 @@ For a label on its own, use Label. For an icon, a unit or a button inside the co
 | `FieldSeparator` | `field-separator`, `field-separator-content` | — |
 | `FieldSet` | `field-set` | — |
 | `FieldContent` | `field-content` | — |
-| `FieldTitle` | `field-label` | — |
+| `FieldTitle` | `field-title` | — |
 
 ## API
 

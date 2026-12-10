@@ -47,7 +47,7 @@ For five options or fewer, use Select. For running commands, use Command.
 | `ComboboxItem` | `combobox-item` | — |
 | `ComboboxGroup` | `combobox-group` | — |
 | `ComboboxLabel` | `combobox-label` | — |
-| `ComboboxCollection` | `combobox-collection` | — |
+| `ComboboxCollection` | — | The items of one group, read by a render function. Renders no element; `combobox-collection` is not in the page. |
 | `ComboboxEmpty` | `combobox-empty` | — |
 | `ComboboxStatus` | `combobox-status` | A polite live region for the state of an asynchronous list: "Searching...", "3 results", "No results". Base UI keeps it mounted and announces when its text changes, so render it always and change its children, never mount it only while it has something to say. Empty, it takes no space; pass `className="sr-only"` to keep the text for screen readers only. Update the text once the results settle, not on every keystroke. |
 | `ComboboxSeparator` | `combobox-separator` | — |
@@ -55,7 +55,7 @@ For five options or fewer, use Select. For running commands, use Command.
 | `ComboboxChip` | `combobox-chip`, `combobox-chip-remove` | — |
 | `ComboboxChipsInput` | `combobox-chip-input` | — |
 | `ComboboxTrigger` | `combobox-trigger` | — |
-| `ComboboxValue` | `combobox-value` | — |
+| `ComboboxValue` | — | The value the combobox holds, read by a render function. Renders no element; `combobox-value` is not in the page. |
 
 Also exported: `Combobox`, `useComboboxAnchor`.
 

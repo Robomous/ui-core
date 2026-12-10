@@ -98,7 +98,8 @@ export function readPropsSurface(repo: string = REPO): PropsSurface {
           ]),
         ),
         extends: part.extends,
-        dataSlots: part.dataSlots,
+        // What the source writes, rendered or not: a root's slot is still part of its surface.
+        dataSlots: [...part.dataSlots, ...part.virtualSlots],
       },
     ]),
   );

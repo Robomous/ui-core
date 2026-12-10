@@ -32,7 +32,7 @@ For a short yes or no question, use Dialog. For a touch-first panel from the bot
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Sheet` | `sheet` | — |
+| `Sheet` | — | The root: holds the open state of a sheet. Renders no element; `sheet` is not in the page. |
 | `SheetTrigger` | `sheet-trigger` | — |
 | `SheetClose` | `sheet-close` | — |
 | `SheetContent` | `sheet-content`, `sheet-close` | — |
