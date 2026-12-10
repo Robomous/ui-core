@@ -12,6 +12,24 @@ each was filed, fixed and merged, and the report was rerun on `main` at `341eba4
 pnpm 12.3.4. `package.json` still says `0.6.0`. Every number below comes from a command that was
 run for this report; the command is named beside it.
 
+**After the rerun.** Two pull requests merged on 2026-12-09, after `341eba4`, and this report was
+amended for them ([#157](https://github.com/Robomous/ui-core/issues/157)) without rerunning it:
+the numbers in the sections below are still those of `341eba4`.
+
+- [#154](https://github.com/Robomous/ui-core/pull/154) (closes #153) simplifies the docs site's
+  examples to each component's variants and a few simple uses. Demo copy and test selectors
+  changed; no component did.
+- [#156](https://github.com/Robomous/ui-core/pull/156) (closes #155) splits the focus into two
+  recipes. Bordered fields, Button, Toggle and Badge wear a soft focus, `--ring-soft` with
+  `focus-ring-soft`, which is below 3:1 by the maintainer's decision. Every other part keeps the
+  opaque 2px `focus-ring`. An invalid field is a destructive border with no ring at rest, and its
+  label no longer turns red. One role and one utility are added; nothing is removed.
+
+Verified on the merge of #156 into `main` (`82b0782`): `pnpm verify` passed with 727 unit and 27
+package tests; `pnpm test:browser` passed 584 in Chromium; the 86 visual baselines were regenerated
+from scratch and 12 changed, the invalid states, the open Combobox and NumberStepper's overview; CI
+passed every job, WebKit included.
+
 ## Summary
 
 - The milestone has 54 issues. 52 are closed, each by a merged pull request. The two open ones are
@@ -196,10 +214,13 @@ Each was measured or tested, not asserted.
   5.33:1. Dark `--destructive` is red-300, and destructive hover reads 4.85:1 in light and 6.33:1
   in dark, from 4.38:1 and 4.37:1. `tests/theme/tokens.test.ts` holds a 4.5:1 floor over the
   pairs, hover included, and 3:1 for the dark invalid border, in both themes.
-- **One focus ring.** The `focus-ring` utility, 2px and opaque, `--ring` neutral-500, colour
-  `!important`. `tests/browser/focus-ring.spec.ts` checks 22 parts in both themes for an opaque 2px
-  ring of at least 3:1. Toast measured 4.54:1 in light and 3.52:1 in dark where sonner's shadow
-  was 2.83:1 and 1.03:1.
+- **Two focus recipes** (the second since #156). The opaque `focus-ring`, 2px, `--ring`
+  neutral-500, colour `!important`, on every part with no border to darken; the soft
+  `focus-ring-soft` with a `--ring-soft` border on bordered fields, Button, Toggle and Badge.
+  `tests/browser/focus-ring.spec.ts` checks the opaque parts in both themes for a 2px ring of at
+  least 3:1, and the soft parts for a 3px ring at 30% of `--ring-soft` (or `--destructive` when
+  invalid) with the matching border. Toast measured 4.54:1 in light and 3.52:1 in dark where
+  sonner's shadow was 2.83:1 and 1.03:1.
 - **Keyboard reach.** ScrollArea, AttachmentGroup, Snippet and Table scrollers are a tab stop
   while they overflow and nothing inside them is tabbable, and are named regions.
 - **Target size.** Switch, Checkbox and RadioGroupItem are real 24px buttons (WCAG 2.5.8).
@@ -230,7 +251,11 @@ Each was measured or tested, not asserted.
 - **Server components.** Not supported; see #96.
 - **Beta dependency.** `@ui-sdk/core` and `@ui-sdk/react` are `0.1.0-beta.24`, ESM-only, pinned
   exactly. A bump is a deliberate change made in both at once.
-- **Contrast edges.** Dark muted, secondary and accent surfaces measure 3.19:1 for the focus ring.
+- **Soft focus below 3:1.** By the maintainer's decision (#155), the soft focus on fields, Button,
+  Toggle and Badge does not reach WCAG 1.4.11's 3:1: in light the border is 2.52:1 and the ring
+  1.28:1 against the page. DESIGN, *Surfaces, borders and focus*, records the values, and
+  `tokens.test.ts` holds the border at 2.5:1 in light and 3:1 in dark so it cannot fade further.
+- **Contrast edges.** Dark muted, secondary and accent surfaces measure 3.19:1 for the opaque ring.
   Control borders (`--input`) are far under 3:1 against the page (#150); the invalid border clears
   3:1 in both themes.
 - **Focus edge.** A confirmed action that removes the row which opened a dialog leaves focus on
@@ -250,6 +275,7 @@ Each was measured or tested, not asserted.
 | React Server Components are not supported in 0.7.0 (#96 backlog) | README, MIGRATION-0.7 |
 | `className` on Switch, Checkbox and RadioGroupItem lands on the 24px button (#82) | MIGRATION-0.7 |
 | Focus ring: one opaque 2px `focus-ring`, `--ring` neutral-500 in both themes, colour `!important` (#93) | DESIGN, *Accessibility* |
+| Soft focus for bordered parts, `--ring-soft` and `focus-ring-soft`, below 3:1 by the maintainer's decision; an invalid field is red only (#155, PR #156) | DESIGN, *Surfaces, borders and focus*; MIGRATION-0.7 |
 | DestructiveActionModal is `role="alertdialog"` (#94) | PR #126 |
 | SortableList is experimental (#121) | CONTRIBUTING, *Experimental components* |
 | Dark `--destructive` is red-300, the step the other dark status roles use; hover `/15` light, `/25` dark (#139) | DESIGN, *Text contrast*; MIGRATION-0.7 |
@@ -352,8 +378,9 @@ consumer, or a decision by the maintainer in the component's issue.
   on Switch, Checkbox and RadioGroupItem now styles a 24px button. Both are section 1 of
   `docs/MIGRATION-0.7.md`, which also lists the changed keys, names, focus paths and the ring.
 - **Visual change.** Light-theme muted text is darker, the destructive ink is red-700 in light and
-  red-300 in dark, destructive hover is lighter, and every focus ring is a 2px neutral-500 band. A
-  consumer's screenshot tests will notice.
+  red-300 in dark, destructive hover is lighter, bordered fields, Button, Toggle and Badge focus
+  with a soft `--ring-soft` border and ring, every other part with a 2px neutral-500 band, and an
+  invalid field's label is no longer red. A consumer's screenshot tests will notice.
 - **A new transitive footprint.** Two beta packages become runtime dependencies of every consumer
   and the tarball is about 3.5 times larger. Neither costs a bundle that does not import
   SortableList, but a consumer's install does download them.
@@ -400,3 +427,4 @@ seeded CI failures for #29, is excluded.
 | NumberStepper | #128 |
 | Compatibility and documentation | #119, #120 |
 | Gaps found by this review | #141, #142, #143, #144, #147, #148, #149, #151 |
+| After the rerun | #154, #156 |
