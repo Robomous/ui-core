@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+import { createVirtualizer } from "@ui-sdk/core";
 
 import { cn } from "cn";
 import { Button } from "./button.js";
@@ -187,10 +188,315 @@ function ComboboxList({ className, ref, ...props }: ComboboxPrimitive.List.Props
   );
 }
 
+/**
+ * The row of a `ComboboxVirtualList` an item renders in: its index among the matches and how many
+ * matches there are. `null` outside a virtual list, where an item adds nothing.
+ */
+const ComboboxVirtualRowContext = React.createContext<{ index: number; count: number } | null>(
+  null,
+);
+
+/** The index of the option an `aria-activedescendant` names: Base UI ids them `<root id>-<index>`. */
+function activeIndexOf(field: Element | undefined): number | undefined {
+  const match = /-(\d+)$/.exec(field?.getAttribute("aria-activedescendant") ?? "");
+  return match ? Number(match[1]) : undefined;
+}
+
+/** The rows rendered past each edge of the visible window, so a fast scroll shows no gap. */
+const VIRTUAL_OVERSCAN = 6;
+
+/** The height of a row before any is measured: `ComboboxItem`'s `min-h-7` at the default spacing. */
+const VIRTUAL_ROW = 28;
+
+/**
+ * Experimental. It places rows with UI SDK's `createVirtualizer`, a beta held at an exact version,
+ * so a minor release may change its props or `data-slot`s; the release's migration guide names any
+ * such change.
+ *
+ * A `ComboboxList` that renders only the options in view, for a collection too large to render
+ * whole (thousands of items) that the reader must still be able to scroll through. Give `Combobox`
+ * a flat `items` array and `virtualized`, and give this part a function child that returns one
+ * `ComboboxItem` per item, as `ComboboxList` takes. Each option is told its index and says where it
+ * sits in the whole (`aria-posinset` of `aria-setsize`); the arrow keys reach every match, and the
+ * highlighted one is scrolled into view and kept in the DOM. Each option sits in a positioned
+ * `combobox-virtual-row` inside a `combobox-virtual-list-viewport` as tall as every row together.
+ * Rows are measured as they render, so they may differ in height; a row not measured yet is guessed
+ * as tall as the last one measured.
+ *
+ * When the reader narrows the list by typing, `limit` on a plain `ComboboxList` is simpler and
+ * needs no virtualization. Groups are not supported here. Without `virtualized` on `Combobox`, the
+ * arrow keys reach only the rows in the DOM. The highlight is read from the field's
+ * `aria-activedescendant`, which Base UI writes as `<root id>-<index>`.
+ *
+ * @experimental
+ */
+function ComboboxVirtualList<Item = unknown>({
+  children,
+  estimateSize,
+  ref,
+  ...props
+}: Omit<ComboboxPrimitive.List.Props, "children"> & {
+  /**
+   * Called for each row in view, with the matching item and its index among the matches. Return a
+   * `ComboboxItem` with a `key`.
+   */
+  children: (item: Item, index: number) => React.ReactNode;
+  /**
+   * The height of a row before it is measured, in pixels. By default the height of the last row
+   * measured. Pass it when the rows differ in height: a close guess keeps the scrollbar steady.
+   */
+  estimateSize?: number;
+}) {
+  const items = ComboboxPrimitive.useFilteredItems<Item>();
+  const listRef = React.useRef<HTMLDivElement | null>(null);
+  const countRef = React.useRef(items.length);
+  // Row heights, by index. Each row is measured by its layout height, which the popup's open
+  // animation (a scale) does not change, as `getBoundingClientRect` would. A row not measured yet
+  // is guessed: the caller's `estimateSize`, else the height last measured.
+  const heightsRef = React.useRef(new Map<number, number>());
+  const givenRef = React.useRef(estimateSize);
+  const learnedRef = React.useRef<number | undefined>(undefined);
+  // The rows in the DOM, and the index each one shows.
+  const mountedRef = React.useRef(new Map<Element, number>());
+  // The list's top padding, which sits in the scroller before the first row.
+  const marginRef = React.useRef(0);
+  // The highlighted option, kept rendered wherever the list scrolls, so `aria-activedescendant`
+  // always names an element and Enter always finds the option to choose.
+  const activeRef = React.useRef<number | undefined>(undefined);
+  // The highlight last scrolled to. The scroll aimed with the heights known then, so it is aimed
+  // again as the rows around it render and are measured.
+  const aimRef = React.useRef<number | undefined>(undefined);
+  const [virtual] = React.useState(() =>
+    createVirtualizer({
+      count: () => countRef.current,
+      estimate: (index) =>
+        heightsRef.current.get(index) ?? givenRef.current ?? learnedRef.current ?? VIRTUAL_ROW,
+      overscan: VIRTUAL_OVERSCAN,
+      keep: () => (activeRef.current === undefined ? [] : [activeRef.current]),
+      get scrollMargin() {
+        return marginRef.current;
+      },
+    }),
+  );
+  const rows = React.useSyncExternalStore(virtual.subscribe, virtual.items, virtual.items);
+  const size = React.useSyncExternalStore(virtual.subscribe, virtual.size, virtual.size);
+
+  React.useLayoutEffect(() => {
+    if (givenRef.current === estimateSize) return;
+    givenRef.current = estimateSize;
+    virtual.refresh();
+  }, [estimateSize, virtual]);
+
+  const [resizes] = React.useState(() =>
+    typeof ResizeObserver === "undefined"
+      ? undefined
+      : new ResizeObserver((entries) => {
+          const list = listRef.current;
+          let changed = false;
+          let shift = 0;
+          for (const entry of entries) {
+            const index = mountedRef.current.get(entry.target);
+            const height =
+              entry.borderBoxSize?.[0]?.blockSize ?? (entry.target as HTMLElement).offsetHeight;
+            if (index === undefined || !height || heightsRef.current.get(index) === height) {
+              continue;
+            }
+            const before = virtual.items().find((row) => row.index === index);
+            // A row above the view that changes height would move what the reader is looking at;
+            // the scroll moves with it instead.
+            if (before && list && before.start + marginRef.current < list.scrollTop) {
+              shift += height - before.size;
+            }
+            heightsRef.current.set(index, height);
+            learnedRef.current = height;
+            changed = true;
+          }
+          if (!changed) return;
+          virtual.refresh();
+          if (shift && list) list.scrollTop += shift;
+        }),
+  );
+  React.useEffect(() => () => resizes?.disconnect(), [resizes]);
+  const measure = React.useCallback(
+    (index: number, el: HTMLElement | null) => {
+      if (!el) return;
+      mountedRef.current.set(el, index);
+      resizes?.observe(el);
+      return () => {
+        mountedRef.current.delete(el);
+        resizes?.unobserve(el);
+      };
+    },
+    [resizes],
+  );
+
+  // New matches: a new count, the heights measured for the old ones forgotten, and, as Base UI does
+  // for a list it renders whole, the scroller back at the top. Not on the first render, where the
+  // highlight below decides where it is. Base UI can hand over a new array holding the same matches
+  // (an inline `itemToStringLabel` and a re-render), which changes nothing here.
+  const shownRef = React.useRef<readonly Item[] | undefined>(undefined);
+  React.useLayoutEffect(() => {
+    const previous = shownRef.current;
+    shownRef.current = items;
+    if (
+      previous &&
+      previous.length === items.length &&
+      previous.every((item, index) => item === items[index])
+    ) {
+      return;
+    }
+    countRef.current = items.length;
+    heightsRef.current.clear();
+    const list = listRef.current;
+    if (list) {
+      // `ComboboxList` drops its padding while it is empty.
+      marginRef.current = Number.parseFloat(getComputedStyle(list).paddingTop) || 0;
+      if (previous) list.scrollTop = 0;
+    }
+    // A row kept in the DOM now shows another match; observing it again measures it afresh.
+    for (const el of mountedRef.current.keys()) {
+      resizes?.unobserve(el);
+      resizes?.observe(el);
+    }
+    virtual.refresh();
+  }, [items, resizes, virtual]);
+
+  // Follow the highlight. Base UI moves it over every match, mounted or not, and says which through
+  // the field's `aria-activedescendant`; a highlight the keyboard moved is scrolled into view, as
+  // Base UI scrolls a list it renders whole. A highlight the pointer moved is already in view.
+  React.useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    marginRef.current = Number.parseFloat(getComputedStyle(list).paddingTop) || 0;
+    const disconnect = virtual.connect(list);
+    const field = fieldOf(list);
+    let pointer = false;
+    const follow = (scroll: boolean) => {
+      const index = activeIndexOf(field);
+      activeRef.current = index;
+      aimRef.current = undefined;
+      if (index !== undefined && scroll) {
+        const before = list.scrollTop;
+        virtual.scrollToIndex(index);
+        if (list.scrollTop !== before) aimRef.current = index;
+      }
+      virtual.refresh();
+    };
+    follow(true);
+    const observer = new MutationObserver(() => follow(!pointer));
+    if (field) observer.observe(field, { attributeFilter: ["aria-activedescendant"] });
+    const onPointer = () => {
+      pointer = true;
+    };
+    // The reader scrolling the list themselves ends any aim at the highlight.
+    const onScrollGesture = () => {
+      aimRef.current = undefined;
+    };
+    const onKey = () => {
+      pointer = false;
+    };
+    list.addEventListener("pointermove", onPointer);
+    field?.addEventListener("keydown", onKey, true);
+    for (const type of ["wheel", "touchstart", "pointerdown"]) {
+      list.addEventListener(type, onScrollGesture, { passive: true });
+    }
+    return () => {
+      observer.disconnect();
+      list.removeEventListener("pointermove", onPointer);
+      field?.removeEventListener("keydown", onKey, true);
+      for (const type of ["wheel", "touchstart", "pointerdown"]) {
+        list.removeEventListener(type, onScrollGesture);
+      }
+      disconnect();
+    };
+  }, [virtual]);
+
+  // Aim again each time the rows change, as their heights arrive, until a scroll moves nothing.
+  React.useLayoutEffect(() => {
+    const index = aimRef.current;
+    const list = listRef.current;
+    if (index === undefined || !list || !rows.some((row) => row.index === index)) return;
+    const before = list.scrollTop;
+    virtual.scrollToIndex(index);
+    if (list.scrollTop === before) aimRef.current = undefined;
+  }, [rows, virtual]);
+
+  const setRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      listRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+
+  return (
+    <ComboboxList ref={setRef} data-slot="combobox-virtual-list" {...props}>
+      <div
+        data-slot="combobox-virtual-list-viewport"
+        style={{ position: "relative", height: size }}
+      >
+        {rows.map((row) =>
+          row.index < items.length ? (
+            <ComboboxVirtualRow
+              key={row.key}
+              index={row.index}
+              start={row.start}
+              count={items.length}
+              measure={measure}
+            >
+              {children(items[row.index], row.index)}
+            </ComboboxVirtualRow>
+          ) : null,
+        )}
+      </div>
+    </ComboboxList>
+  );
+}
+
+/** One placed row of a `ComboboxVirtualList`, measured as it renders and whenever it resizes. */
+function ComboboxVirtualRow({
+  index,
+  start,
+  count,
+  measure,
+  children,
+}: {
+  index: number;
+  start: number;
+  count: number;
+  measure: (index: number, el: HTMLElement | null) => (() => void) | undefined;
+  children: React.ReactNode;
+}) {
+  const measureRef = React.useCallback(
+    (el: HTMLDivElement | null) => measure(index, el),
+    [index, measure],
+  );
+  const context = React.useMemo(() => ({ index, count }), [index, count]);
+  return (
+    <div
+      ref={measureRef}
+      data-slot="combobox-virtual-row"
+      style={{ position: "absolute", top: 0, insetInline: 0, transform: `translateY(${start}px)` }}
+    >
+      <ComboboxVirtualRowContext.Provider value={context}>
+        {children}
+      </ComboboxVirtualRowContext.Provider>
+    </div>
+  );
+}
+
 function ComboboxItem({ className, children, ...props }: ComboboxPrimitive.Item.Props) {
+  // In a virtual list, only a window of the options is in the DOM, so each one says where it sits
+  // in the whole (`aria-posinset` of `aria-setsize`) and hands Base UI its index. Props the caller
+  // passes win.
+  const row = React.useContext(ComboboxVirtualRowContext);
   return (
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
+      index={row?.index}
+      aria-setsize={row?.count}
+      aria-posinset={row ? row.index + 1 : undefined}
       className={cn(
         "relative flex min-h-7 w-full cursor-default items-center gap-2 rounded-md px-2 py-1 text-xs/relaxed outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className,
@@ -344,6 +650,7 @@ export {
   ComboboxInput,
   ComboboxContent,
   ComboboxList,
+  ComboboxVirtualList,
   ComboboxItem,
   ComboboxGroup,
   ComboboxLabel,

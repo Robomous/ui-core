@@ -799,6 +799,35 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
     expect(sortable.minified).toBeGreaterThan(button.minified);
   });
 
+  it("keeps UI SDK out of a Combobox bundle, and reports what ComboboxVirtualList adds to it", () => {
+    const parts = ["Combobox", "ComboboxInput", "ComboboxContent", "ComboboxList", "ComboboxItem"];
+    const plain = JSON.parse(run("node", ["measure.mjs", ...parts], consumer).trim()) as {
+      minified: number;
+      gzip: number;
+      bundled: string[];
+    };
+    const carried = plain.bundled.filter((id) => /[\\/]@ui-sdk[\\/]/.test(id));
+    expect(carried, `a Combobox bundle carried UI SDK:\n${carried.join("\n")}`).toEqual([]);
+
+    const virtual = JSON.parse(
+      run("node", ["measure.mjs", ...parts, "ComboboxVirtualList"], consumer).trim(),
+    ) as { minified: number; gzip: number; bundled: string[] };
+    console.info(
+      `Combobox bundle, esbuild ${ESBUILD}: minified ${plain.minified.toLocaleString("en")} B,` +
+        ` gzip ${plain.gzip.toLocaleString("en")} B; with ComboboxVirtualList` +
+        ` +${(virtual.minified - plain.minified).toLocaleString("en")} B minified,` +
+        ` +${(virtual.gzip - plain.gzip).toLocaleString("en")} B gzip`,
+    );
+    const sdk = virtual.bundled.filter((id) => /[\\/]@ui-sdk[\\/]/.test(id));
+    expect(sdk.some((id) => /virtualizer/.test(id))).toBe(true);
+    // The virtualizer and what it loads for find in page (`lists/findable-rows`, `motion/panel`),
+    // inlined by a bundler that does not split; not the React adapter, and no UI SDK component.
+    const beyond = sdk.filter((id) =>
+      /[\\/]@ui-sdk[\\/]react[\\/]|[\\/]@ui-sdk[\\/]core[\\/]dist[\\/]components[\\/]/.test(id),
+    );
+    expect(beyond, `ComboboxVirtualList carried:\n${beyond.join("\n")}`).toEqual([]);
+  });
+
   it("reports what NumberStepper adds to a Button import, and carries Base UI's NumberField but not UI SDK", () => {
     const button = JSON.parse(run("node", ["measure.mjs", "Button"], consumer).trim()) as {
       minified: number;

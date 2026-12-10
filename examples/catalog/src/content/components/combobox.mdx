@@ -19,6 +19,7 @@ import LargeCollection from "@/demos/combobox/large-collection";
 import MultiSelect from "@/demos/combobox/multi-select";
 import Overview from "@/demos/combobox/overview";
 import SingleSelect from "@/demos/combobox/single-select";
+import Virtualized from "@/demos/combobox/virtualized";
 
 <Preview demo="combobox/overview" hero>
   <Overview client:load />
@@ -81,6 +82,13 @@ Combobox
       ├─ ComboboxItem
       ├─ ComboboxSeparator
       └─ ComboboxEmpty
+
+Combobox (virtualized)
+├─ ComboboxInput
+└─ ComboboxContent
+   ├─ ComboboxEmpty
+   └─ ComboboxVirtualList
+      └─ ComboboxItem
 ```
 
 ## Examples
@@ -224,8 +232,41 @@ request and the count, put the words in `ComboboxStatus`, as in *Loaded as you t
 
 ### Show the whole collection
 
-A list that must stay scrollable through all 10,000 rows needs virtualization. Base UI supports it,
-but this package does not wire it in. Cap the results, or filter on the server.
+<Callout title="Experimental" tone="warning">
+  `ComboboxVirtualList` places its rows with UI SDK's `createVirtualizer`, a beta dependency held at
+  an exact version. A minor release may change its props or `data-slot`s, and the release's
+  migration guide names any such change. The rest of Combobox is stable.
+</Callout>
+
+A plain `ComboboxList` renders every match. That is fine to a few thousand items; past that, opening
+the list and widening the filter take hundreds of milliseconds. When the reader narrows the list by
+typing, cap it with `limit` on `Combobox` instead. When the whole collection must stay scrollable,
+put `virtualized` on `Combobox` and `ComboboxVirtualList` in place of `ComboboxList`: only the rows
+in view are in the DOM, and the arrow keys still reach every match. Here, 10,000 frames.
+
+<Preview demo="combobox/virtualized">
+  <Virtualized client:load />
+</Preview>
+
+```tsx
+<Combobox items={frames} virtualized>
+  <ComboboxInput aria-label="Frame" />
+  <ComboboxContent>
+    <ComboboxEmpty>No matching frame</ComboboxEmpty>
+    <ComboboxVirtualList>
+      {(frame: Frame) => (
+        <ComboboxItem key={frame.value} value={frame}>
+          {frame.label}
+        </ComboboxItem>
+      )}
+    </ComboboxVirtualList>
+  </ComboboxContent>
+</Combobox>
+```
+
+`items` must be a flat array: groups are not virtualized. Rows are measured as they render, so a
+row may be taller than the rest; pass `estimateSize` when they differ, to keep the scrollbar steady.
+Find in page sees only the rows in the DOM.
 
 ## Guidelines
 
@@ -250,7 +291,9 @@ but this package does not wire it in. Cap the results, or filter on the server.
 
 The input is a `combobox` with `aria-expanded` and `aria-controls`, and the popup is a `listbox` of
 `option`s. Focus stays in the input while the highlighted option is announced through
-`aria-activedescendant`.
+`aria-activedescendant`. In a `ComboboxVirtualList`, where only some options are in the DOM, each
+one carries `aria-posinset` and `aria-setsize`, so a screen reader can say where it sits in the
+whole, and the highlighted option is kept in the DOM wherever the list is scrolled.
 
 `ComboboxEmpty` and `ComboboxStatus` are polite live regions. `ComboboxEmpty` speaks when no item
 matches; a count or a loading message is the text you give `ComboboxStatus`.

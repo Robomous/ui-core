@@ -6,8 +6,8 @@
 
 The Robomous design system, built on top of [shadcn/ui](https://ui.shadcn.com): fifty-seven React
 components this package owns outright, over Radix UI and Base UI behaviour — plus cmdk under
-`Command`, vaul under `Drawer`, sonner under `Toaster` and UI SDK under `SortableList` — and the
-one stylesheet they resolve through. Extracted from
+`Command`, vaul under `Drawer`, sonner under `Toaster` and UI SDK under `SortableList` and
+`ComboboxVirtualList` — and the one stylesheet they resolve through. Extracted from
 [Robomous/VisionSet](https://github.com/Robomous/VisionSet), where it grew up.
 
 ## Install
@@ -18,8 +18,9 @@ pnpm add @robomous/ui-core
 
 Peer dependencies: `react` ≥ 19, `react-dom` ≥ 19, `tailwindcss` ≥ 4. The behaviour libraries are
 ordinary dependencies, so there is nothing else to install. `@ui-sdk/core` and `@ui-sdk/react` are
-pinned to one exact beta version, and only `SortableList` imports them: a bundle without it carries
-no UI SDK. The package depends on no router, data-fetching or state library.
+pinned to one exact beta version. Only `SortableList` imports them, and `ComboboxVirtualList`
+imports `@ui-sdk/core`'s `createVirtualizer`: a bundle without those two carries no UI SDK, the rest
+of `Combobox` included. The package depends on no router, data-fetching or state library.
 
 The package is consumed from client components only. React Server Components are not supported
 in 0.7.0: import it from a module marked `"use client"`, not from a server component. Components

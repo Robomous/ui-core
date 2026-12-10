@@ -51,6 +51,7 @@ import {
   ComboboxLabel,
   ComboboxList,
   ComboboxValue,
+  ComboboxVirtualList,
   useComboboxAnchor,
 } from "../../src/components/combobox";
 import {
@@ -71,6 +72,31 @@ document.head.append(
   Object.assign(document.createElement("style"), {
     textContent: "[popover] { display: block !important }",
   }),
+);
+
+// ComboboxVirtualList scrolls its list to the highlight with `scrollTo`, which jsdom's elements lack.
+Element.prototype.scrollTo ??= function () {};
+
+type City = { value: string; label: string };
+const CITIES: City[] = Array.from({ length: 1_000 }, (_, i) => ({
+  value: `c${i}`,
+  label: `City ${i}`,
+}));
+
+const virtualCities = () => (
+  <Combobox items={CITIES} virtualized>
+    <ComboboxInput aria-label="City" />
+    <ComboboxContent>
+      <ComboboxEmpty>No match</ComboboxEmpty>
+      <ComboboxVirtualList>
+        {(item: City) => (
+          <ComboboxItem key={item.value} value={item}>
+            {item.label}
+          </ComboboxItem>
+        )}
+      </ComboboxVirtualList>
+    </ComboboxContent>
+  </Combobox>
 );
 
 interface Case {
@@ -185,6 +211,20 @@ const CASES: Case[] = [
     pattern: "combobox",
     render: () => <MultipleCombobox />,
     root: () => screen.getByRole("combobox", { name: "Fruits" }),
+  },
+  {
+    name: "Combobox, virtualized (ComboboxVirtualList)",
+    pattern: "combobox",
+    render: virtualCities,
+    root: () => screen.getByRole("combobox", { name: "City" }),
+  },
+  {
+    name: "Combobox, open virtual list",
+    pattern: "listbox",
+    render: virtualCities,
+    open: openCombobox,
+    root: () => screen.getByRole("listbox"),
+    known: [FOCUS_STAYS_IN_FIELD],
   },
   {
     name: "Combobox, open popup list",
