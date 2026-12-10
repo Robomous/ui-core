@@ -39,8 +39,33 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
   toggleSidebar: () => void;
+  /** The `id` of the panel the trigger and the rail control (their `aria-controls`). */
+  panelId: string;
 };
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
+
+/** Inputs that take no typed text, where Ctrl or Cmd+B means nothing else. */
+const NON_TEXT_INPUTS = new Set([
+  "button",
+  "checkbox",
+  "color",
+  "file",
+  "image",
+  "radio",
+  "range",
+  "reset",
+  "submit",
+]);
+/** Where Ctrl or Cmd+B is the writer's (bold, for one), not the sidebar's. */
+function isEditableTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+  if (target instanceof HTMLInputElement) return !NON_TEXT_INPUTS.has(target.type);
+  return (
+    target.isContentEditable ||
+    target.closest('[contenteditable]:not([contenteditable="false"])') !== null
+  );
+}
 function useSidebar() {
   const context = React.useContext(SidebarContext);
   if (!context) {
@@ -65,10 +90,14 @@ function SidebarProvider({
   onOpenChange?: (open: boolean) => void;
   /** Remembers the state in the `sidebar_state` cookie. `false` for a sidebar that should not. */
   persist?: boolean;
-  /** The key that toggles the sidebar with ⌘ or Ctrl; `false` for none. */
+  /**
+   * The key that toggles the sidebar with ⌘ or Ctrl; `false` for none. It is ignored in a text
+   * field, a `select` and an editable region, and when something already handled the key.
+   */
   keyboardShortcut?: string | false;
 }) {
   const isMobile = useIsMobile();
+  const panelId = React.useId();
   const [openMobile, setOpenMobile] = React.useState(false);
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
@@ -106,6 +135,7 @@ function SidebarProvider({
   React.useEffect(() => {
     if (!keyboardShortcut) return;
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || isEditableTarget(event.target)) return;
       if (event.key === keyboardShortcut && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         toggleSidebar();
@@ -126,8 +156,9 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      panelId,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar],
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, panelId],
   );
   // The provider brings the tooltip provider its menu buttons' `tooltip` needs.
   return (
@@ -154,28 +185,39 @@ function SidebarProvider({
     </SidebarContext.Provider>
   );
 }
+/**
+ * The navigable panel. On every breakpoint `className`, `dir`, `style` and the rest of the props
+ * land on the panel surface: the fixed container on a desktop, the `Sheet` content on a phone and
+ * the single box of `collapsible="none"`. The generated `id` that the trigger's `aria-controls`
+ * names sits on the panel's root (the wrapper around the container on a desktop), so an `id` of
+ * yours goes to the container there; on a phone and with `collapsible="none"` it replaces the
+ * generated one.
+ */
 function Sidebar({
   side = "left",
   variant = "sidebar",
   collapsible = "offcanvas",
   className,
+  style,
   children,
-  dir,
+  id,
   ...props
 }: React.ComponentProps<"div"> & {
   side?: "left" | "right";
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const { isMobile, state, openMobile, setOpenMobile, panelId } = useSidebar();
   if (collapsible === "none") {
     return (
       <div
         data-slot="sidebar"
+        id={id ?? panelId}
         className={cn(
           "flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground",
           className,
         )}
+        style={style}
         {...props}
       >
         {children}
@@ -184,19 +226,24 @@ function Sidebar({
   }
   if (isMobile) {
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
         <SheetContent
-          dir={dir}
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          id={id ?? panelId}
+          className={cn(
+            "w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden",
+            className,
+          )}
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
+              ...style,
             } as React.CSSProperties
           }
           side={side}
+          {...props}
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Sidebar</SheetTitle>
@@ -209,6 +256,7 @@ function Sidebar({
   }
   return (
     <div
+      id={panelId}
       className="group peer hidden text-sidebar-foreground md:block"
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
@@ -231,6 +279,7 @@ function Sidebar({
       <div
         data-slot="sidebar-container"
         data-side={side}
+        id={id}
         className={cn(
           "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",
           // Adjust the padding for floating and inset variants.
@@ -239,6 +288,7 @@ function Sidebar({
             : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
           className,
         )}
+        style={style}
         {...props}
       >
         <div
@@ -252,8 +302,10 @@ function Sidebar({
     </div>
   );
 }
+/** Toggles the sidebar after your `onClick`, unless that calls `preventDefault`. */
 function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, isMobile, open, openMobile, panelId } = useSidebar();
+  const expanded = isMobile ? openMobile : open;
   return (
     <Button
       data-sidebar="trigger"
@@ -261,9 +313,11 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       variant="ghost"
       size="icon-sm"
       className={cn(className)}
+      aria-expanded={expanded}
+      aria-controls={!isMobile || openMobile ? panelId : undefined}
       onClick={(event) => {
         onClick?.(event);
-        toggleSidebar();
+        if (!event.defaultPrevented) toggleSidebar();
       }}
       {...props}
     >
@@ -272,15 +326,23 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
     </Button>
   );
 }
-function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
-  const { toggleSidebar } = useSidebar();
+/** Toggles the sidebar after your `onClick`, unless that calls `preventDefault`. */
+function SidebarRail({ className, onClick, ...props }: React.ComponentProps<"button">) {
+  const { toggleSidebar, isMobile, open, openMobile, panelId } = useSidebar();
+  const expanded = isMobile ? openMobile : open;
   return (
     <button
+      type="button"
       data-sidebar="rail"
       data-slot="sidebar-rail"
       aria-label="Toggle Sidebar"
+      aria-expanded={expanded}
+      aria-controls={!isMobile || openMobile ? panelId : undefined}
       tabIndex={-1}
-      onClick={toggleSidebar}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) toggleSidebar();
+      }}
       title="Toggle Sidebar"
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
@@ -396,6 +458,7 @@ function SidebarGroupAction({
   const Comp = asChild ? Slot.Root : "button";
   return (
     <Comp
+      type={asChild ? undefined : "button"}
       data-slot="sidebar-group-action"
       data-sidebar="group-action"
       className={cn(
@@ -482,10 +545,13 @@ function SidebarMenuButton({
   }
   const button = (
     <Comp
+      type={asChild ? undefined : "button"}
       data-slot="sidebar-menu-button"
       data-sidebar="menu-button"
       data-size={size}
       data-active={isActive}
+      // A link says which page it is; a button's selected state is the caller's to word.
+      aria-current={asChild && isActive ? "page" : undefined}
       className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
       {...props}
     />
@@ -520,6 +586,7 @@ function SidebarMenuAction({
   const Comp = asChild ? Slot.Root : "button";
   return (
     <Comp
+      type={asChild ? undefined : "button"}
       data-slot="sidebar-menu-action"
       data-sidebar="menu-action"
       className={cn(
@@ -545,6 +612,16 @@ function SidebarMenuBadge({ className, ...props }: React.ComponentProps<"div">) 
     />
   );
 }
+/** A well-mixed unsigned integer from a string, so ids that differ by one don't land together. */
+function hashString(value: string) {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) {
+    hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
+  }
+  hash = Math.imul(hash ^ (hash >>> 15), 2246822519);
+  hash = Math.imul(hash ^ (hash >>> 13), 3266489917);
+  return (hash ^ (hash >>> 16)) >>> 0;
+}
 function SidebarMenuSkeleton({
   className,
   showIcon = false,
@@ -552,10 +629,10 @@ function SidebarMenuSkeleton({
 }: React.ComponentProps<"div"> & {
   showIcon?: boolean;
 }) {
-  // Random width between 50 to 90%.
-  const [width] = React.useState(() => {
-    return `${Math.floor(Math.random() * 40) + 50}%`;
-  });
+  // A width between 50 and 90%, taken from the instance's id: it differs from row to row, and the
+  // server and the client agree on it, which a random number would not.
+  const id = React.useId();
+  const width = `${50 + (hashString(id) % 40)}%`;
   return (
     <div
       data-slot="sidebar-menu-skeleton"
@@ -617,6 +694,7 @@ function SidebarMenuSubButton({
       data-sidebar="menu-sub-button"
       data-size={size}
       data-active={isActive}
+      aria-current={isActive ? "page" : undefined}
       className={cn(
         "flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground outline-hidden group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[size=md]:text-xs data-[size=sm]:text-xs data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
         className,
