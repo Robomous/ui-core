@@ -88,6 +88,22 @@ When the work finishes, swap the bar for a status instead of leaving a full bar 
   <Upload client:load />
 </Preview>
 
+### Values that are out of range
+
+`Progress` normalises `value` and `max` once, with Radix's rule, and gives the result to both the
+bar and `aria-valuenow`, so what a reader sees and what a screen reader announces never differ.
+
+| You pass | The bar | `aria-valuenow` |
+| --- | --- | --- |
+| `value` above `max` (`150` of `100`) | full | `max`, state `complete` |
+| `value` below 0 | empty | `0` |
+| `value` of `NaN`, `null` or none | empty | none (indeterminate) |
+| `max` of 0, below 0 or `NaN` | counts as `max` of 100 | `aria-valuemax` 100 |
+
+`NaN` is easy to reach: `(done / total) * 100` with `total = 0`. There is no indeterminate motion,
+by design: an unmeasurable value draws an empty track and announces nothing, so use `Spinner` or
+`LoadingDots` for work you cannot measure instead of passing a missing `value`.
+
 ## Guidelines
 
 <Guidelines
@@ -108,6 +124,7 @@ When the work finishes, swap the bar for a status instead of leaving a full bar 
 ## Accessibility
 
 Built on the Radix primitive, so the root is `role="progressbar"` with `aria-valuenow` taken from
-`value`, `aria-valuemin` 0 and `aria-valuemax` from `max`. There is no visible label, so the name is
+`value`, `aria-valuemin` 0 and `aria-valuemax` from `max`, both normalised as in *Values that are
+out of range*, so a missing or invalid `value` is announced as indeterminate. There is no visible label, so the name is
 yours to give with `aria-label` or `aria-labelledby`. The bar is not focusable and has no keyboard
 interaction.
