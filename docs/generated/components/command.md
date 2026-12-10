@@ -9,6 +9,7 @@ import {
   CommandInput,
   CommandList,
   CommandEmpty,
+  CommandLoading,
   CommandGroup,
   CommandItem,
   CommandShortcut,
@@ -36,8 +37,9 @@ For choosing a value in a form, use Combobox or Select. For a short list of acti
 | `Command` | `command` | — |
 | `CommandDialog` | — | — |
 | `CommandInput` | `command-input-wrapper`, `command-input` | — |
-| `CommandList` | `command-list` | cmdk writes `role="listbox"` after the props it spreads, so a caller cannot override it. A listbox must own an option or a group, and while no item matches it owns only the `CommandEmpty` message, so the role is taken off the element for as long as the list is empty (axe `aria-required-children`). |
+| `CommandList` | `command-list` | cmdk writes `role="listbox"` after the props it spreads, so a caller cannot override it. A listbox must own an option or a group, and while no item matches it owns only the `CommandEmpty` message, so the role is taken off the element for as long as the list is empty (axe `aria-required-children`). Its `aria-label` goes with the role, because a name is not allowed on an element with none (axe `aria-prohibited-attr`), which a list that starts empty, like one fed by a search, would show. |
 | `CommandEmpty` | `command-empty` | — |
+| `CommandLoading` | `command-loading` | Shown while asynchronous items are on their way: mount it while loading and unmount it when the items arrive. The status region of the enclosing `Command` says `loadingLabel` for as long as it is mounted, so a screen reader hears that results are coming. Its children are the visible message; cmdk hides them from assistive technology and names the `progressbar` with `label`. |
 | `CommandGroup` | `command-group` | — |
 | `CommandItem` | `command-item` | — |
 | `CommandShortcut` | `command-shortcut` | — |
@@ -51,6 +53,8 @@ Accepts everything `React.ComponentProps<typeof CommandPrimitive>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `resultsLabel` | `(count: number) => string` | — | The sentence the status region speaks for a result count, for another language or another word than "results". Receives the number of matching items, which is `0` when none match. Defaults to "No results", "1 result" and "N results". |
+| `loadingLabel` | `string` | `"Loading results"` | What the status region says while a `CommandLoading` is mounted. |
 | `className` | `string` | — | — |
 
 ### CommandDialog
@@ -83,6 +87,14 @@ Accepts everything `React.ComponentProps<typeof CommandPrimitive.List>` does, pl
 ### CommandEmpty
 
 Accepts everything `React.ComponentProps<typeof CommandPrimitive.Empty>` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | — | — |
+
+### CommandLoading
+
+Accepts everything `React.ComponentProps<typeof CommandPrimitive.Loading>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -134,7 +146,7 @@ None.
 
 - **Behaviour from:** `cmdk`
 - **Composes:** `Dialog`, `InputGroup`
-- **`asChild`:** `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandSeparator`
+- **`asChild`:** `Command`, `CommandInput`, `CommandList`, `CommandEmpty`, `CommandLoading`, `CommandGroup`, `CommandItem`, `CommandSeparator`
 
 ## Guide
 
@@ -222,6 +234,7 @@ Command
 ├─ CommandInput
 └─ CommandList
    ├─ CommandEmpty
+   ├─ CommandLoading
    ├─ CommandGroup
    │  ├─ CommandItem
    │  │  └─ CommandShortcut
@@ -483,6 +496,103 @@ export default function Dialog() {
 }
 ```
 
+#### Results loaded elsewhere
+
+Pass `shouldFilter={false}` and render the items you fetched. Mount `CommandLoading` while the
+request runs and unmount it when the items arrive; it is the visible message, and it tells the
+status region inside `Command` that results are on their way. Nothing else is needed for a screen
+reader: the region says "Loading results", then "3 results" or "No results". `loadingLabel` and
+`resultsLabel` on `Command` change the words, for another language.
+
+Demo `examples/catalog/src/demos/command/async-search.tsx`:
+
+```tsx
+import * as React from "react";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandLoading,
+} from "@robomous/ui-core";
+
+const PAGES = [
+  "Getting started",
+  "Installation",
+  "Theming",
+  "Tokens",
+  "Typography",
+  "Accessibility",
+  "Migration guide",
+];
+
+/** A stand-in for a request: resolves with the pages whose title contains the query. */
+const search = (query: string) =>
+  new Promise<string[]>((resolve) =>
+    setTimeout(
+      () => resolve(PAGES.filter((p) => p.toLowerCase().includes(query.toLowerCase()))),
+      600,
+    ),
+  );
+
+/**
+ * Results loaded elsewhere: `shouldFilter={false}` stops cmdk filtering, and `CommandLoading` is
+ * mounted while the request runs. The status region inside `Command` does the announcing: it says
+ * "Loading results" while `CommandLoading` is there, then the count when the items arrive, with no
+ * code of your own.
+ */
+export default function AsyncSearch() {
+  const [query, setQuery] = React.useState("");
+  const [items, setItems] = React.useState<string[]>([]);
+  const [loading, setLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!query) return;
+    let current = true;
+    const timer = setTimeout(() => {
+      setLoading(true);
+      search(query).then((found) => {
+        if (!current) return;
+        setItems(found);
+        setLoading(false);
+      });
+    }, 250);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [query]);
+
+  return (
+    <Command shouldFilter={false} className="w-full max-w-sm ring-1 ring-foreground/10">
+      <CommandInput
+        placeholder="Search the docs"
+        value={query}
+        onValueChange={(value) => {
+          setQuery(value);
+          if (!value) setItems([]);
+        }}
+      />
+      <CommandList>
+        {loading && <CommandLoading label="Searching">Searching…</CommandLoading>}
+        {!loading && query && items.length === 0 && <CommandEmpty>No pages found.</CommandEmpty>}
+        {!loading && items.length > 0 && (
+          <CommandGroup heading="Pages">
+            {items.map((item) => (
+              <CommandItem key={item} value={item}>
+                {item}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+      </CommandList>
+    </Command>
+  );
+}
+```
+
 ### Large and remote collections
 
 cmdk mounts every item, and it cannot be windowed: its arrow keys walk the mounted nodes, so
@@ -575,8 +685,9 @@ export default function LargeCollection() {
 
 For a collection on a server, replace `matches` with the response to a request keyed by the
 search, and abort the previous request in the effect's cleanup, as in
-[Combobox, *Filter on the server*](/components/combobox#filter-on-the-server). `Command` exports
-no loading part yet, so a request in flight is not announced unless you add a live region.
+[Combobox, *Filter on the server*](/components/combobox#filter-on-the-server). Mount
+`CommandLoading` while the request is in flight, as in *Results loaded elsewhere*, so the reader
+hears that results are coming.
 
 #### `value` or `keywords`
 
@@ -618,6 +729,7 @@ folds the same way for its own filter.
 - Group commands under short headings, and put the most-used group first.
 - Write `value` in the words people type, and use `keywords` for aliases.
 - Always render a `CommandEmpty`, so a search with no results says so.
+- Mount a `CommandLoading` while results are fetched, so the reader hears that they are coming.
 - Past 2,000 items, filter and cap the list yourself with `shouldFilter={false}`.
 - Close the dialog or popover in `onSelect` once the command has run.
 
@@ -633,6 +745,12 @@ folds the same way for its own filter.
 cmdk renders the field as a `combobox` and the list as a `listbox` of `option`s, and keeps focus in
 the field while the highlighted option moves through `aria-activedescendant`. `CommandDialog` is a
 Radix Dialog, so focus is trapped and restored on close.
+
+`Command` holds a visually hidden live region (`role="status"`, polite) that says how many items
+match, "No results", or `loadingLabel` while a `CommandLoading` is mounted. It stays empty until the
+reader types or a load starts, so opening a palette does not speak, and it speaks once the text has
+held still for half a second, not on every key. cmdk's own empty message is not a live region, so
+this is what tells a screen reader that nothing matched.
 
 | Key | Action |
 | --- | --- |

@@ -12,6 +12,7 @@ import {
   ComboboxLabel,
   ComboboxCollection,
   ComboboxEmpty,
+  ComboboxStatus,
   ComboboxSeparator,
   ComboboxChips,
   ComboboxChip,
@@ -48,6 +49,7 @@ For five options or fewer, use Select. For running commands, use Command.
 | `ComboboxLabel` | `combobox-label` | — |
 | `ComboboxCollection` | `combobox-collection` | — |
 | `ComboboxEmpty` | `combobox-empty` | — |
+| `ComboboxStatus` | `combobox-status` | A polite live region for the state of an asynchronous list: "Searching...", "3 results", "No results". Base UI keeps it mounted and announces when its text changes, so render it always and change its children, never mount it only while it has something to say. Empty, it takes no space; pass `className="sr-only"` to keep the text for screen readers only. Update the text once the results settle, not on every keystroke. |
 | `ComboboxSeparator` | `combobox-separator` | — |
 | `ComboboxChips` | `combobox-chips` | — |
 | `ComboboxChip` | `combobox-chip`, `combobox-chip-remove` | — |
@@ -123,6 +125,14 @@ No props of its own.
 ### ComboboxEmpty
 
 Accepts everything `ComboboxPrimitive.Empty.Props` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | — | — |
+
+### ComboboxStatus
+
+Accepts everything `ComboboxPrimitive.Status.Props` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -288,6 +298,7 @@ Combobox
 │  ├─ ComboboxChip
 │  └─ ComboboxChipsInput
 └─ ComboboxContent
+   ├─ ComboboxStatus
    └─ ComboboxList
       ├─ ComboboxGroup
       │  ├─ ComboboxLabel
@@ -554,6 +565,99 @@ export default function Controlled() {
 }
 ```
 
+#### Loaded as you type
+
+For a list fetched from a server, give `Combobox` `filter={null}` so it does not filter what you
+fetched, and keep the items in your state. Render a `ComboboxStatus` in `ComboboxContent` and write
+its text: "Searching…" while the request runs, then the count or "No results". It is a polite live
+region that stays mounted, so only its children change, and a screen reader speaks each new text.
+Write it when the request starts and when it returns, not on every key; a stale response should
+never reach it. Empty, it takes no space, and `className="sr-only"` keeps the text for screen
+readers only.
+
+Demo `examples/catalog/src/demos/combobox/async-search.tsx`:
+
+```tsx
+import * as React from "react";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxStatus,
+  Field,
+  FieldLabel,
+} from "@robomous/ui-core";
+
+const PEOPLE = ["Ada Lovelace", "Alan Turing", "Annie Easley", "Grace Hopper", "Margaret Hamilton"];
+
+/** A stand-in for a request: resolves with the people whose name contains the query. */
+const search = (query: string) =>
+  new Promise<string[]>((resolve) =>
+    setTimeout(
+      () => resolve(PEOPLE.filter((p) => p.toLowerCase().includes(query.toLowerCase()))),
+      600,
+    ),
+  );
+
+/**
+ * A search that loads its items. `filter={null}` hands the filtering to the server, and the
+ * `ComboboxStatus` says "Searching" and then how many people came back. It stays mounted and only
+ * its text changes, which is what makes a screen reader speak it; the text is written when the
+ * request starts and when the results arrive, not on every key.
+ */
+export default function AsyncSearch() {
+  const [query, setQuery] = React.useState("");
+  const [items, setItems] = React.useState<string[]>([]);
+  const [loading, setLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!query) return;
+    let current = true;
+    const timer = setTimeout(() => {
+      setLoading(true);
+      search(query).then((found) => {
+        if (!current) return;
+        setItems(found);
+        setLoading(false);
+      });
+    }, 250);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [query]);
+
+  const message = !query
+    ? ""
+    : loading
+      ? "Searching…"
+      : items.length === 0
+        ? "No people found"
+        : `${items.length} ${items.length === 1 ? "person" : "people"} found`;
+
+  return (
+    <Field className="w-full max-w-xs">
+      <FieldLabel htmlFor="combobox-async">Person</FieldLabel>
+      <Combobox items={items} filter={null} onInputValueChange={setQuery}>
+        <ComboboxInput id="combobox-async" placeholder="Search by name" />
+        <ComboboxContent>
+          <ComboboxStatus>{message}</ComboboxStatus>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </Field>
+  );
+}
+```
+
 #### Disabled
 
 Disabled locks both the input and its trigger. Say nearby why the choice is locked.
@@ -704,9 +808,8 @@ function CitySearch() {
 ```
 
 The component does not debounce or drop a stale response for you: aborting the previous request in
-the effect's cleanup does the second, and a debounced `query` is yours to add. It exports no
-loading or result-count part yet either, so a request in flight and a changed count are not
-announced unless you add a live region of your own.
+the effect's cleanup does the second, and a debounced `query` is yours to add. To announce the
+request and the count, put the words in `ComboboxStatus`, as in *Loaded as you type*.
 
 #### Show the whole collection
 
@@ -719,6 +822,7 @@ but this package does not wire it in. Cap the results, or filter on the server.
 
 - Use a combobox when the list is long enough that typing beats scrolling.
 - Write a specific `ComboboxEmpty` message that names what was searched.
+- Render a `ComboboxStatus` for an asynchronous list, and keep it mounted; change its text, not its presence.
 - Pass objects with `value` and `label` when an item carries more than a string.
 - Cap a very large list with `limit`, or filter it on the server with `filter={null}`.
 - Give the input an `aria-label` or a `FieldLabel` pointing at its `id`; the open list takes its name from it.
@@ -735,6 +839,9 @@ but this package does not wire it in. Cap the results, or filter on the server.
 The input is a `combobox` with `aria-expanded` and `aria-controls`, and the popup is a `listbox` of
 `option`s. Focus stays in the input while the highlighted option is announced through
 `aria-activedescendant`.
+
+`ComboboxEmpty` and `ComboboxStatus` are polite live regions. `ComboboxEmpty` speaks when no item
+matches; a count or a loading message is the text you give `ComboboxStatus`.
 
 A `disabled` item has `aria-disabled` and is never chosen by Enter or a click, but the arrow keys
 still stop on it. That is Base UI's behaviour, and the opposite of `Command`, whose arrow keys skip

@@ -12,6 +12,7 @@ builtOn:
     apiUrl: https://www.radix-ui.com/primitives/docs/components/dialog#api-reference
 ---
 
+import AsyncSearch from "@/demos/command/async-search";
 import Dialog from "@/demos/command/dialog";
 import Inline from "@/demos/command/inline";
 import LargeCollection from "@/demos/command/large-collection";
@@ -62,6 +63,7 @@ Command
 ├─ CommandInput
 └─ CommandList
    ├─ CommandEmpty
+   ├─ CommandLoading
    ├─ CommandGroup
    │  ├─ CommandItem
    │  │  └─ CommandShortcut
@@ -106,6 +108,18 @@ has run.
   <Dialog client:load />
 </Preview>
 
+### Results loaded elsewhere
+
+Pass `shouldFilter={false}` and render the items you fetched. Mount `CommandLoading` while the
+request runs and unmount it when the items arrive; it is the visible message, and it tells the
+status region inside `Command` that results are on their way. Nothing else is needed for a screen
+reader: the region says "Loading results", then "3 results" or "No results". `loadingLabel` and
+`resultsLabel` on `Command` change the words, for another language.
+
+<Preview demo="command/async-search">
+  <AsyncSearch client:load />
+</Preview>
+
 ## Large and remote collections
 
 cmdk mounts every item, and it cannot be windowed: its arrow keys walk the mounted nodes, so
@@ -134,8 +148,9 @@ the bundle. Say that the list is capped, so a short list is not read as a short 
 
 For a collection on a server, replace `matches` with the response to a request keyed by the
 search, and abort the previous request in the effect's cleanup, as in
-[Combobox, *Filter on the server*](/components/combobox#filter-on-the-server). `Command` exports
-no loading part yet, so a request in flight is not announced unless you add a live region.
+[Combobox, *Filter on the server*](/components/combobox#filter-on-the-server). Mount
+`CommandLoading` while the request is in flight, as in *Results loaded elsewhere*, so the reader
+hears that results are coming.
 
 ### `value` or `keywords`
 
@@ -177,6 +192,7 @@ folds the same way for its own filter.
     "Group commands under short headings, and put the most-used group first.",
     "Write `value` in the words people type, and use `keywords` for aliases.",
     "Always render a `CommandEmpty`, so a search with no results says so.",
+    "Mount a `CommandLoading` while results are fetched, so the reader hears that they are coming.",
     "Past 2,000 items, filter and cap the list yourself with `shouldFilter={false}`.",
     "Close the dialog or popover in `onSelect` once the command has run.",
   ]}
@@ -193,6 +209,12 @@ folds the same way for its own filter.
 cmdk renders the field as a `combobox` and the list as a `listbox` of `option`s, and keeps focus in
 the field while the highlighted option moves through `aria-activedescendant`. `CommandDialog` is a
 Radix Dialog, so focus is trapped and restored on close.
+
+`Command` holds a visually hidden live region (`role="status"`, polite) that says how many items
+match, "No results", or `loadingLabel` while a `CommandLoading` is mounted. It stays empty until the
+reader types or a load starts, so opening a palette does not speak, and it speaks once the text has
+held still for half a second, not on every key. cmdk's own empty message is not a live region, so
+this is what tells a screen reader that nothing matched.
 
 <Keyboard
   keys={[

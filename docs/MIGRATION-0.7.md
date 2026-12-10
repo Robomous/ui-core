@@ -264,6 +264,16 @@ elements keeps working and keeps its fainter ring. To match, write
 - **`--ring-soft`**, with its Tailwind colour `ring-soft`, and the **`focus-ring-soft`** utility:
   the role and the recipe of the soft focus (section 1, *Two focus recipes*). Both are additive;
   `--ring` and `focus-ring` are unchanged.
+- **Result announcements in `Command` and `Combobox`.** `Command` now renders a visually hidden,
+  polite status region (`data-slot="command-status"`, `role="status"`) that says how many items
+  match, "No results", or that results are loading. It stays empty until the reader types or a
+  `CommandLoading` mounts, and it speaks once the text has held still for half a second. No call
+  site needs an edit; it takes no space, and a test that counts `[aria-live]` regions or
+  `role="status"` elements inside a `Command` will see one more. New: **`CommandLoading`** (cmdk's
+  `Command.Loading`: mount it while asynchronous items load, and the region says so), the optional
+  `Command` props `resultsLabel` (`(count: number) => string`) and `loadingLabel` (`string`) to
+  translate the words, and **`ComboboxStatus`** (Base UI's `Combobox.Status`: a polite live region
+  whose text you write, for an asynchronous list; it takes no space while empty).
 - **Props:** `Drawer` `autoFocus`; `aria-label` and `aria-labelledby` on `ScrollArea`,
   `AttachmentGroup` and `Snippet`; `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and
   `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; and `fallbackFocus` on
