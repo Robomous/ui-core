@@ -11,9 +11,10 @@
  * makes reruns fast.
  *
  * Chromium is the default and the gate. `PW_ENGINES=webkit` (or `firefox`, or a comma list) runs
- * the same specs in those engines instead; CI does it for WebKit. They are opt-in because they
- * do not run everywhere: Playwright's Firefox does not launch on every macOS, and WebKit on macOS
- * does not Tab onto buttons the way it does on Linux. The axe audit (a11y.spec.ts) is Chromium's:
+ * the same specs in those engines instead; CI does it for WebKit and Firefox. They are opt-in
+ * because they do not run everywhere: Playwright's Firefox does not launch on every macOS (nor does
+ * it run reliably under amd64 emulation), and WebKit on macOS does not Tab onto buttons the way it
+ * does on Linux. The axe audit (a11y.spec.ts) is Chromium's:
  * it reads the DOM, not the engine, and visits ~700 pages. See CONTRIBUTING, *Continuous
  * integration*, for what each engine does with the suite.
  */
