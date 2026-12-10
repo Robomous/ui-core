@@ -36,7 +36,7 @@ For a decision that blocks the page, use Dialog. For a list of actions, use Drop
 | `PopoverContent` | `popover-content` | — |
 | `PopoverDescription` | `popover-description` | — |
 | `PopoverHeader` | `popover-header` | — |
-| `PopoverTitle` | `popover-title` | — |
+| `PopoverTitle` | `popover-title` | The heading that names the popover: an `h2` whose id the content points `aria-labelledby` at. |
 | `PopoverTrigger` | `popover-trigger` | — |
 
 ## API
@@ -453,6 +453,10 @@ export default function Anchor() {
 The trigger carries `aria-haspopup="dialog"` and `aria-expanded`, and the content is a
 `role="dialog"` surface that Radix focuses on open and returns focus from on close. Unlike a
 Dialog, the page behind stays interactive.
+
+`PopoverTitle` is an `h2`, and the content is named by it through `aria-labelledby`; a
+`PopoverDescription` describes it the same way. A popover with no title needs an `aria-label` on
+`PopoverContent`, or a screen reader announces an unnamed dialog.
 
 | Key | Action |
 | --- | --- |

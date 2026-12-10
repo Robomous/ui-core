@@ -6532,7 +6532,7 @@
           },
           {
             "name": "PopoverTitle",
-            "description": "",
+            "description": "The heading that names the popover: an `h2` whose id the content points `aria-labelledby` at.",
             "extends": [
               "React.ComponentProps<\"h2\">"
             ],

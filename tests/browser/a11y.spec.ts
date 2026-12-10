@@ -22,6 +22,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { openDemo } from "./fixture";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+/**
+ * Rules axe tags `best-practice` that the audit runs all the same, because each is a name a screen
+ * reader needs: `aria-dialog-name` for a `role="dialog"` with none (#98).
+ */
+const EXTRA_RULES = Object.fromEntries(
+  ["aria-dialog-name"].map((rule) => [rule, { enabled: true }]),
+);
 const THEMES = ["light", "dark"] as const;
 type Theme = (typeof THEMES)[number];
 
@@ -97,7 +104,9 @@ async function audit(
   state: Finding["state"] = "rest",
   variant?: string,
 ): Promise<Finding[]> {
-  const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  const results = await new AxeBuilder({ page })
+    .options({ runOnly: { type: "tag", values: TAGS }, rules: EXTRA_RULES })
+    .analyze();
   return results.violations.flatMap((violation) =>
     violation.nodes.map((node) => ({
       demo,
@@ -272,6 +281,14 @@ const OPEN_STATES: OpenState[] = [
       await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
     },
   },
+  // The other popover demos: each content is a role="dialog" that needs a name (#98).
+  ...["popover/overview", "popover/labels", "popover/align", "popover/anchor"].map((demo) => ({
+    demo,
+    open: async (page: Page) => {
+      await page.locator('[data-slot="popover-trigger"]').first().click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+    },
+  })),
   {
     demo: "hover-card/overview",
     open: async (page) => {

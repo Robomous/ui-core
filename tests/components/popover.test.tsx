@@ -167,6 +167,74 @@ describe("Popover", () => {
   });
 });
 
+describe("Popover names itself", () => {
+  const open = async () => {
+    const user = userEvent.setup();
+    const view = render(<TwoPopovers />);
+    await user.click(screen.getByRole("button", { name: "First" }));
+    await screen.findByRole("dialog");
+    return { user, ...view };
+  };
+
+  it("is a dialog named by its PopoverTitle, which is a heading", async () => {
+    await open();
+    expect(screen.getByRole("heading", { name: "Rename", level: 2 })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Rename" })).toBeTruthy();
+  });
+
+  it("is described by its PopoverDescription", async () => {
+    await open();
+    expect(screen.getByRole("dialog", { name: "Rename" }).getAttribute("aria-describedby")).toBe(
+      screen.getByText("The name shown in the sidebar.").id,
+    );
+    expect(
+      screen.getByRole("dialog", { description: "The name shown in the sidebar." }),
+    ).toBeTruthy();
+  });
+
+  it("points at nothing when it has no title or description", async () => {
+    const user = userEvent.setup();
+    render(<TwoPopovers />);
+    await user.click(screen.getByRole("button", { name: "Second" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.hasAttribute("aria-labelledby")).toBe(false);
+    expect(dialog.hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  it("lets the caller name it with aria-label instead", async () => {
+    const user = userEvent.setup();
+    render(
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button>Open</Button>
+        </PopoverTrigger>
+        <PopoverContent aria-label="Filters">
+          <PopoverTitle>Heading</PopoverTitle>
+        </PopoverContent>
+      </Popover>,
+    );
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    expect(await screen.findByRole("dialog", { name: "Filters" })).toBeTruthy();
+  });
+
+  it("keeps an id the caller gives the title", async () => {
+    const user = userEvent.setup();
+    render(
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button>Open</Button>
+        </PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle id="my-title">Custom id</PopoverTitle>
+        </PopoverContent>
+      </Popover>,
+    );
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    const dialog = await screen.findByRole("dialog", { name: "Custom id" });
+    expect(dialog.getAttribute("aria-labelledby")).toBe("my-title");
+  });
+});
+
 describe("HoverCard", () => {
   it("opens on hover and keeps its exit animation, because nothing is waiting on the next frame", async () => {
     const user = userEvent.setup();

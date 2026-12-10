@@ -135,6 +135,10 @@ The trigger carries `aria-haspopup="dialog"` and `aria-expanded`, and the conten
 `role="dialog"` surface that Radix focuses on open and returns focus from on close. Unlike a
 Dialog, the page behind stays interactive.
 
+`PopoverTitle` is an `h2`, and the content is named by it through `aria-labelledby`; a
+`PopoverDescription` describes it the same way. A popover with no title needs an `aria-label` on
+`PopoverContent`, or a screen reader announces an unnamed dialog.
+
 <Keyboard
   keys={[
     ["Enter / Space", "Opens the popover from its trigger, and closes it again."],

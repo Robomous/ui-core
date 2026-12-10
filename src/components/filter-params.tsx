@@ -193,6 +193,7 @@ function FilterParamsBar({
           </PopoverTrigger>
           <PopoverContent
             align="start"
+            aria-label={addLabel}
             className="w-80 gap-0 overflow-hidden p-0"
             // The point of opening is to type: land in the search, not on the
             // filter picker, where a letter would choose another filter.

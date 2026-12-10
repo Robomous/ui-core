@@ -228,6 +228,12 @@ describe("FilterParamsBar interaction", () => {
     expect(screen.getByRole("listbox", { name: "Site options" })).toBeTruthy();
   });
 
+  it("opens a dialog named after the button that opened it", async () => {
+    render(<FilterParamsBar filters={filters} />);
+    await userEvent.click(addFilter());
+    expect(await screen.findByRole("dialog", { name: "Add filter" })).toBeTruthy();
+  });
+
   it("types into the search rather than changing the filter picker", async () => {
     render(<FilterParamsBar filters={filters} />);
     await userEvent.click(addFilter());
