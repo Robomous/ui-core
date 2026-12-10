@@ -480,6 +480,34 @@ describe("soft focus ring", () => {
 });
 
 /**
+ * The resting field border: `--input`, the hairline of Input, Textarea, Select and InputGroup, is
+ * far below the 3:1 of WCAG 1.4.11 on purpose (#150, DESIGN.md, *Surfaces, borders and focus*). The
+ * maintainer kept today's look after comparing a 3:1 outline, a 3:1 underline and a 2.5:1
+ * compromise. What this holds is that it does not fade further than the decision measured.
+ */
+describe("resting field border", () => {
+  // Measured when the exception was recorded: 1.26:1 in light, 1.28:1 in dark, on the page.
+  const FLOOR = 1.2;
+
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    it(`keeps --input at ${FLOOR}:1 or more on the page in ${theme}`, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const page = resolve(role.get("background") ?? "");
+      // Dark spells it as white at low alpha; paint it over the page as the browser does.
+      const value = role.get("input") ?? "";
+      const alpha = value.match(/^oklch\((.+?)\s*\/\s*([\d.]+)%\)$/);
+      const border = alpha
+        ? over(resolve(`oklch(${alpha[1]})`), Number(alpha[2]) / 100, page)
+        : resolve(value);
+      expect(contrast(border, page)).toBeGreaterThanOrEqual(FLOOR);
+    });
+  }
+});
+
+/**
  * WCAG 1.4.11: 3:1 for the part of an invalid control that says it is invalid.
  * That is the destructive border: the whole role in light, `/50` of it in dark,
  * read from `Input` so a fainter border fails here. The control's own border

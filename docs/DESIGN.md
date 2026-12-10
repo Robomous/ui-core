@@ -311,6 +311,28 @@ set in a real browser, in both themes: the opaque targets must draw one 2px band
 the soft targets one 3px ring at 30% of `--ring-soft` (or `--destructive` when invalid) beside the
 matching border.
 
+**The resting field border is below 3:1 on purpose too.** `--input`, the 1px hairline of Input,
+Textarea, Select, InputGroup and NumberStepper at rest, is `neutral-200` in light and white at 12%
+in dark. WCAG 1.4.11 asks 3:1 of the boundary that identifies a control, and this one is far from
+it. The maintainer compared four options on the real components
+([#150](https://github.com/Robomous/ui-core/issues/150)): this hairline, a `neutral-500` outline, a
+tinted well with a `neutral-500` underline, and a `neutral-400` compromise. They kept the hairline.
+A field is identified by its visible label above it, its `bg-input/20` fill and its placement in a
+form, and it shows a darker border and the soft ring as soon as it takes focus. The exception is the
+maintainer's, recorded here so it is not rediscovered as a bug. Measured against the surface the
+field sits on:
+
+| Surface the field sits on | `--input` light | `--input` dark |
+| --- | --- | --- |
+| `background` | 1.26:1 | 1.28:1 |
+| `card`, `popover` | 1.26:1 | 1.36:1 |
+| `muted` | 1.16:1 | 1.39:1 |
+
+A field must always carry a visible label (`FieldLabel` or `Label`); a placeholder alone does not
+identify it. `tests/theme/tokens.test.ts` holds `--input` at 1.2:1 or more on the page in both
+themes, so it cannot fade further. A 3:1 border would make the resting field darker than the soft
+focus border (`--ring-soft`), so changing this decision means reworking the soft focus too.
+
 ## Typography
 
 One family for prose, Inter, through `--font-sans`, bundled offline through
