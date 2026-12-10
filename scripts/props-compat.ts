@@ -183,6 +183,18 @@ export function isWidened(before: string, after: string): boolean {
   });
 }
 
+/**
+ * True when two types are the same union written in a different order. The
+ * checker prints a union in the order it interned the members, which moves
+ * with unrelated edits (`align`'s `"center" | "start" | "end"`), so an order is
+ * not a change.
+ */
+export function sameMembers(before: string, after: string): boolean {
+  const a = new Set(unionMembers(before));
+  const b = new Set(unionMembers(after));
+  return a.size === b.size && [...a].every((member) => b.has(member));
+}
+
 /** `Omit<Base, "a" | "b">` as its base and omitted keys; any other type is its own base. */
 function parseBase(type: string): { base: string; omitted: string[] } {
   const match = /^Omit<(.+),\s*((?:"[^"]*"(?:\s*\|\s*)?)+)>$/.exec(type);
@@ -232,7 +244,7 @@ export function diffPropsSurface(before: PropsSurface, after: PropsSurface): Pro
         add("breaking", name, prop, `prop removed (was \`${was.type}\`)`);
         continue;
       }
-      if (was.type !== is.type) {
+      if (was.type !== is.type && !sameMembers(was.type, is.type)) {
         add(
           isWidened(was.type, is.type) ? "widened" : "breaking",
           name,
@@ -302,6 +314,56 @@ export function diffPropsSurface(before: PropsSurface, after: PropsSurface): Pro
 }
 
 /**
+ * The object literals an intersection only restates: `A & { sideOffset?: number }`
+ * where `A` already has an optional `sideOffset` of that very type. Such a
+ * member adds no constraint, it only gives the prop a place for its JSDoc
+ * (`TooltipContent` does it for `sideOffset`), so the type means what it meant
+ * before and its text should too. A literal that adds a prop, or retypes or
+ * requires one, is not redundant and stays.
+ */
+function restatedMembers(
+  type: ts.Type,
+  checker: ts.TypeChecker,
+): { whole: ts.Type; kept: ts.Type[] }[] {
+  if (type.isUnion()) return type.types.flatMap((member) => restatedMembers(member, checker));
+  if (!type.isIntersection()) return [];
+  const members = type.types;
+  const restated = (member: ts.Type, at: number): boolean => {
+    const props = checker.getPropertiesOfType(member);
+    if (!(member.flags & ts.TypeFlags.Object) || props.length === 0) return false;
+    if (!((member as ts.ObjectType).objectFlags & ts.ObjectFlags.Anonymous)) return false;
+    return props.every((prop) => {
+      if (!(prop.flags & ts.SymbolFlags.Optional)) return false;
+      const declared = checker.getTypeOfSymbol(prop);
+      return members.some((other, i) => {
+        const twin = i === at ? undefined : checker.getPropertyOfType(other, prop.name);
+        return (
+          twin !== undefined &&
+          (twin.flags & ts.SymbolFlags.Optional) !== 0 &&
+          checker.getTypeOfSymbol(twin) === declared
+        );
+      });
+    });
+  };
+  const kept = members.filter((member, at) => !restated(member, at));
+  return kept.length === members.length || kept.length === 0 ? [] : [{ whole: type, kept }];
+}
+
+/** A type as text, without the object literals an intersection in it only restates. */
+function typeText(type: ts.Type, checker: ts.TypeChecker, node: ts.Node): string {
+  const print = (t: ts.Type) => checker.typeToString(t, node, ts.TypeFormatFlags.NoTruncation);
+  let text = print(type);
+  for (const { whole, kept } of restatedMembers(type, checker)) {
+    const was = print(whole);
+    const now = kept.map(print).join(" & ");
+    // An intersection that is down to one member loses the parentheses that set it off in a union.
+    text =
+      kept.length === 1 ? text.replace(`(${was})`, now).replace(was, now) : text.replace(was, now);
+  }
+  return text;
+}
+
+/**
  * Every prop the checker resolves on each exported component's props, inherited
  * ones included, as `?type` (optional) or `!type` (required). A component
  * that takes no props is left out.
@@ -338,11 +400,7 @@ export function readInheritedProps(repo: string = REPO): Record<string, Record<s
       .map((prop) => [
         prop.name,
         (prop.flags & ts.SymbolFlags.Optional ? "?" : "!") +
-          checker.typeToString(
-            checker.getTypeOfSymbolAtLocation(prop, declaration),
-            declaration,
-            ts.TypeFormatFlags.NoTruncation,
-          ),
+          typeText(checker.getTypeOfSymbolAtLocation(prop, declaration), checker, declaration),
       ]);
     out[symbol.name] = byName(props);
   }
@@ -365,7 +423,7 @@ export function diffInheritedProps(
       const is = now[prop];
       if (is === undefined) {
         changes.push({ kind: "breaking", part, member: prop, what: "prop removed" });
-      } else if (is !== was) {
+      } else if (is !== was && !(is[0] === was[0] && sameMembers(was.slice(1), is.slice(1)))) {
         const narrowed = was[0] === "?" && is[0] === "!";
         changes.push({
           kind: narrowed || !isWidened(was.slice(1), is.slice(1)) ? "breaking" : "widened",
