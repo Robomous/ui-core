@@ -15,7 +15,7 @@ const THEMES = ["light", "dark"] as const;
 
 const MIN_CONTRAST = 3;
 
-/** The demo to fire, the button that fires it, and the toast's buttons in tab order. */
+/** The demo to fire, the button that fires it, and the toast's buttons in the order they are drawn. */
 const TOASTS = [
   {
     demo: "toast/with-action",
@@ -182,5 +182,44 @@ for (const { demo, trigger, message, buttons } of TOASTS) {
         expect(reached.sort()).toEqual([...buttons].sort());
       });
     }
+  });
+}
+
+// WCAG 2.4.3: sonner puts the X first in the DOM and the card paints it last, so Tab used to
+// reach it before the action it is drawn after.
+for (const { demo, trigger, buttons } of TOASTS) {
+  test(`${demo}: Tab visits the toast's buttons in the order they are drawn`, async ({ page }) => {
+    await openDemo(page, demo);
+    await page.getByRole("button", { name: trigger, exact: true }).click();
+    const toast = page.locator("[data-sonner-toast]").first();
+    await expect(toast).toBeVisible();
+    await settled(page);
+
+    // The order the eye reads: the toast's buttons by where they are painted, left to right
+    // (an LTR page). Measured in the page, so it holds whatever order the DOM is in.
+    const drawn = await toast.getByRole("button").evaluateAll((nodes) =>
+      nodes
+        .map((node) => ({
+          name: node.getAttribute("aria-label") ?? (node as HTMLElement).innerText,
+          left: node.getBoundingClientRect().left,
+        }))
+        .sort((a, b) => a.left - b.left)
+        .map(({ name }) => name),
+    );
+    expect(drawn).toEqual(buttons);
+
+    // The order the keyboard walks: Alt+T lands on the list, then the card, then each button.
+    await page.locator("body").click({ position: { x: 1, y: 1 } });
+    await page.keyboard.press("Alt+KeyT");
+    await page.keyboard.press("Tab");
+    await expect(toast).toBeFocused();
+    const tabbed: string[] = [];
+    for (let i = 0; i < drawn.length; i++) {
+      await page.keyboard.press("Tab");
+      const focused = toast.locator(":focus");
+      await expect(focused).toHaveJSProperty("tagName", "BUTTON");
+      tabbed.push((await focused.getAttribute("aria-label")) ?? (await focused.innerText()));
+    }
+    expect(tabbed).toEqual(drawn);
   });
 }
