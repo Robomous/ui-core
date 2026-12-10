@@ -68,11 +68,18 @@
           },
           {
             "name": "AccordionTrigger",
-            "description": "",
+            "description": "The button that opens and closes its item, inside a heading (`<h3>` unless `headingLevel` says otherwise). The heading carries `data-slot=\"accordion-header\"`.",
             "extends": [
               "React.ComponentProps<typeof AccordionPrimitive.Trigger>"
             ],
             "props": [
+              {
+                "name": "headingLevel",
+                "type": "1 | 2 | 3 | 4 | 5 | 6",
+                "default": "3",
+                "required": false,
+                "description": "The level of the heading that wraps the button, 1 to 6. Pick the one that follows the heading above the accordion, so the page outline has no gap: under an `<h2>` section, use 3 (the default); under an `<h3>`, use 4."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -83,6 +90,7 @@
             ],
             "variants": [],
             "dataSlots": [
+              "accordion-header",
               "accordion-trigger",
               "accordion-trigger-icon"
             ],
@@ -121,6 +129,7 @@
         "demos": [
           "examples/catalog/src/demos/accordion/controlled.tsx",
           "examples/catalog/src/demos/accordion/default.tsx",
+          "examples/catalog/src/demos/accordion/heading-level.tsx",
           "examples/catalog/src/demos/accordion/multiple.tsx",
           "examples/catalog/src/demos/accordion/overview.tsx",
           "examples/catalog/src/demos/accordion/with-status.tsx"
@@ -2381,6 +2390,7 @@
           "examples/catalog/src/demos/combobox/controlled.tsx",
           "examples/catalog/src/demos/combobox/disabled.tsx",
           "examples/catalog/src/demos/combobox/grouped.tsx",
+          "examples/catalog/src/demos/combobox/large-collection.tsx",
           "examples/catalog/src/demos/combobox/multi-select.tsx",
           "examples/catalog/src/demos/combobox/overview.tsx",
           "examples/catalog/src/demos/combobox/single-select.tsx"
@@ -2708,6 +2718,7 @@
           "examples/catalog/src/demos/command/async-search.tsx",
           "examples/catalog/src/demos/command/dialog.tsx",
           "examples/catalog/src/demos/command/inline.tsx",
+          "examples/catalog/src/demos/command/large-collection.tsx",
           "examples/catalog/src/demos/command/overview.tsx",
           "examples/catalog/src/demos/command/popover.tsx"
         ]
@@ -6849,7 +6860,7 @@
         "parts": [
           {
             "name": "ScrollArea",
-            "description": "A scroll region with a styled scrollbar. The viewport fades the edge that still has content behind it (`fade`, vertical by default; `\"x\"` for a horizontal strip, `\"none\"` to keep hard edges), and only once the content overflows. The focus ring sits on the root, because the fade's mask would erase one drawn on the viewport. A keyboard can scroll it: while the content overflows and holds nothing Tab already reaches, the viewport takes a tab stop of its own, and the arrow, Page and Home/End keys scroll it. Name it with `aria-label` or `aria-labelledby`, which land on the viewport and make it a `region`.",
+            "description": "A scroll region with a styled scrollbar. The viewport fades the edge that still has content behind it (`fade`, vertical by default; `\"x\"` for a horizontal strip, `\"none\"` to keep hard edges), and only once the content overflows. The focus ring sits on the root, because the fade's mask would erase one drawn on the viewport. A keyboard can scroll it: while the content overflows and holds nothing Tab already reaches, the viewport takes a tab stop of its own, and the arrow, Page and Home/End keys scroll it. Name it with `aria-label` or `aria-labelledby`, which land on the viewport and make it a `region`. The viewport is the element that scrolls, and the root is not: `ref` and the rest of the props (including `onScroll`, which never fires from the viewport) go to the root. To reach the scroller, for scroll-to-bottom, infinite scroll or position logic, use `viewportRef` and `onViewportScroll`.",
             "extends": [
               "React.ComponentProps<typeof ScrollAreaPrimitive.Root>"
             ],
@@ -6860,6 +6871,20 @@
                 "default": "\"y\"",
                 "required": false,
                 "description": "Which axis fades at the edge that can still scroll."
+              },
+              {
+                "name": "viewportRef",
+                "type": "React.Ref<HTMLDivElement>",
+                "default": "",
+                "required": false,
+                "description": "A ref to the viewport, the element that actually scrolls (`scrollTop`, `scrollTo`, `scrollIntoView` on a child). `ref` points at the root, which does not scroll."
+              },
+              {
+                "name": "onViewportScroll",
+                "type": "React.UIEventHandler<HTMLDivElement>",
+                "default": "",
+                "required": false,
+                "description": "Called when the viewport scrolls. `onScroll` on the root never fires, because scroll events do not bubble from the viewport."
               },
               {
                 "name": "\"aria-label\"",
@@ -6934,7 +6959,8 @@
           "examples/catalog/src/demos/scroll-area/horizontal.tsx",
           "examples/catalog/src/demos/scroll-area/no-fade.tsx",
           "examples/catalog/src/demos/scroll-area/overview.tsx",
-          "examples/catalog/src/demos/scroll-area/vertical-list.tsx"
+          "examples/catalog/src/demos/scroll-area/vertical-list.tsx",
+          "examples/catalog/src/demos/scroll-area/viewport.tsx"
         ]
       },
       "authored": {

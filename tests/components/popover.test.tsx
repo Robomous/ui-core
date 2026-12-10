@@ -20,7 +20,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { JSX } from "react";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Button } from "../../src/components/button";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../src/components/hover-card";
@@ -250,5 +250,80 @@ describe("HoverCard", () => {
 
     const content = document.querySelector("[data-slot=hover-card-content]") as HTMLElement;
     expect(content.className).toContain("data-closed:animate-out");
+  });
+});
+
+describe("HoverCard: keyboard and focus", () => {
+  function Profile({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
+    return (
+      <>
+        <button type="button">Before</button>
+        <HoverCard openDelay={0} closeDelay={0} onOpenChange={onOpenChange}>
+          <HoverCardTrigger href="#profile">@robomous</HoverCardTrigger>
+          <HoverCardContent>Joined in 2026.</HoverCardContent>
+        </HoverCard>
+        <button type="button">After</button>
+      </>
+    );
+  }
+
+  // This file's harness gives a closed card its exit animation, so a closed card stays mounted
+  // until animationend; the card is closed once Radix says so, not once it is gone.
+  const card = () => document.querySelector("[data-slot=hover-card-content]");
+  async function closes() {
+    await waitFor(() => expect(card()?.getAttribute("data-state") ?? "closed").toBe("closed"));
+  }
+
+  async function focusTrigger(user: ReturnType<typeof userEvent.setup>) {
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "@robomous" }));
+  }
+
+  it("opens when the keyboard reaches the trigger, not only on hover", async () => {
+    const user = userEvent.setup();
+    render(<Profile />);
+    expect(screen.queryByText("Joined in 2026.")).toBeNull();
+    await focusTrigger(user);
+    expect(await screen.findByText("Joined in 2026.")).toBeTruthy();
+  });
+
+  it("closes on Escape and keeps focus on the trigger", async () => {
+    const user = userEvent.setup();
+    render(<Profile />);
+    await focusTrigger(user);
+    await screen.findByText("Joined in 2026.");
+    await user.keyboard("{Escape}");
+    await closes();
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "@robomous" }));
+  });
+
+  it("closes when focus moves on to the next control", async () => {
+    const user = userEvent.setup();
+    render(<Profile />);
+    await focusTrigger(user);
+    await screen.findByText("Joined in 2026.");
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "After" }));
+    await closes();
+  });
+
+  it("never takes focus into the card, so Tab goes straight on", async () => {
+    const user = userEvent.setup();
+    render(<Profile />);
+    await focusTrigger(user);
+    await screen.findByText("Joined in 2026.");
+    expect(card()?.contains(document.activeElement)).toBe(false);
+  });
+
+  it("reports each open and close once", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<Profile onOpenChange={onOpenChange} />);
+    await focusTrigger(user);
+    await screen.findByText("Joined in 2026.");
+    await user.keyboard("{Escape}");
+    await closes();
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
   });
 });

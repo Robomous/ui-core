@@ -750,7 +750,8 @@ None adds UI SDK. Each is a separate issue, linked from #38:
 4. **Guidance for large and remote collections, and for cmdk's `value`**
    ([#87](https://github.com/Robomous/ui-core/issues/87)). Thresholds from this record, `limit`,
    `filter={null}`, `shouldFilter={false}`, accent folding for Command, the `value` trap, and a
-   10,000-item demo of each.
+   10,000-item demo of each. Done: a "Large and remote collections" section on the Combobox and
+   Command pages, a demo each, and `tests/components/large-collections.test.tsx`.
 5. **Held, not started: a virtualized Combobox**
    ([#88](https://github.com/Robomous/ui-core/issues/88)). Export `useFilteredItems` and document
    the `virtualized` recipe, only when a product needs the whole collection scrollable, with the

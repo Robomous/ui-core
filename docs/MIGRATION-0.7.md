@@ -278,6 +278,14 @@ elements keeps working and keeps its fainter ring. To match, write
   `AttachmentGroup` and `Snippet`; `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and
   `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; and `fallbackFocus` on
   `DialogContent`, `SheetContent` and `DestructiveActionModal`.
+- **`ScrollArea` `viewportRef` and `onViewportScroll`; `AccordionTrigger` `headingLevel`.**
+  `ref` and `onScroll` on `ScrollArea` still go to the root, which does not scroll, and scroll
+  events do not bubble from the viewport, so use `viewportRef` (a ref to the viewport, the
+  element with `scrollTop`) and `onViewportScroll` for scroll-to-bottom, infinite scroll and
+  position logic. `headingLevel` (1 to 6, default 3) sets the heading that wraps a trigger, so an
+  accordion under an `<h3>` can use `4` and leave no gap in the outline. Both are optional and
+  change nothing for existing call sites; the accordion's heading gains
+  `data-slot="accordion-header"`.
 - **`fallbackFocus`** names where focus goes on close when the element that opened the dialog has
   left the page, as when confirming removes the row whose button opened it. It takes a ref, or a
   function called as the dialog closes that returns the element, and it is used only when neither
