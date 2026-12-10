@@ -8,6 +8,7 @@
  * moved, must be named in `docs/MIGRATION-0.7.md` before it can ship.
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -17,6 +18,7 @@ import {
   diffInheritedProps,
   diffPropsSurface,
   isWidened,
+  readInheritedProps,
   readPropsSurface,
   unionMembers,
   type PartSurface,
@@ -187,6 +189,75 @@ describe("props-compat: classifying a change", () => {
     expect(diffInheritedProps(before, { Thing: { id: "?string" } }).map(changeName)).toEqual([
       "Thing.title",
     ]);
+  });
+});
+
+describe("props-compat: noise that is not a change", () => {
+  it("does not report a union written in another order, and still reports a narrowed one", () => {
+    const align = (type: string) => ({
+      props: { align: { type, required: false, default: "" } },
+    });
+    const was = surface(part(align('"center" | "start" | "end"')));
+    expect(kinds(was, surface(part(align('"start" | "center" | "end"'))))).toEqual([]);
+    expect(kinds(was, surface(part(align('"start" | "center"'))))).toEqual([
+      "breaking: Thing.align",
+    ]);
+    const inherited = (before: string, after: string) =>
+      diffInheritedProps({ Thing: { a: before } }, { Thing: { a: after } }).map((c) => c.kind);
+    expect(inherited('?"x" | "y"', '?"y" | "x"')).toEqual([]);
+    expect(inherited('?"x" | "y"', '?"y"')).toEqual(["breaking"]);
+    // The optional marker is not a member: becoming required is still a narrowing.
+    expect(inherited('?"x" | "y"', '!"y" | "x"')).toEqual(["breaking"]);
+  });
+
+  describe("an intersection that restates an optional prop its base already has", () => {
+    // Once a component writes a prop in an intersection to document it (TooltipContent's
+    // `sideOffset`), the checker prints `Base & { sideOffset?: number }` for a prop typed by
+    // that component, which is no narrowing of what `Base` alone accepted. A literal that
+    // constrains something still is one.
+    const tip = (literal: string): string => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ui-core-restated-"));
+      try {
+        fs.mkdirSync(path.join(dir, "src"));
+        fs.writeFileSync(
+          path.join(dir, "tsconfig.json"),
+          JSON.stringify({
+            compilerOptions: { strict: true, target: "ES2022", module: "ESNext", noEmit: true },
+            include: ["src"],
+          }),
+        );
+        fs.writeFileSync(
+          path.join(dir, "src", "index.ts"),
+          "type Base = { sideOffset?: number; side?: string };\n" +
+            `export function Thing(props: { tip?: string | (Base & ${literal}) }) { return props; }\n`,
+        );
+        return readInheritedProps(dir).Thing!.tip!;
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    };
+
+    it("prints the type as it read before the restatement", () => {
+      expect(tip("{ sideOffset?: number }")).toBe("?string | Base | undefined");
+      expect(
+        diffInheritedProps(
+          { Thing: { tip: "?string | Base | undefined" } },
+          { Thing: { tip: tip("{ sideOffset?: number }") } },
+        ),
+      ).toEqual([]);
+    });
+
+    it("keeps a literal that adds a prop, retypes one or makes one required", () => {
+      expect(tip("{ extra?: number }")).toContain("extra?: number");
+      expect(tip("{ sideOffset?: string }")).toContain("sideOffset?: string");
+      expect(tip("{ sideOffset: number }")).toContain("sideOffset: number");
+      expect(
+        diffInheritedProps(
+          { Thing: { tip: "?string | Base | undefined" } },
+          { Thing: { tip: tip("{ sideOffset: number }") } },
+        ).map((c) => c.kind),
+      ).toEqual(["breaking"]);
+    });
   });
 });
 
