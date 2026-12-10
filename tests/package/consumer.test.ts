@@ -24,6 +24,7 @@
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  cpSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -45,6 +46,7 @@ import {
   readPublicApi,
   type PublicApi,
 } from "../../scripts/public-api";
+import { RSC_HOOKS, RSC_PROBE, RSC_REGISTER, parseRscProbe, type RscProbe } from "./react-server";
 import {
   CLIENT_BUILD_SCRIPT,
   INDEX_HTML,
@@ -122,6 +124,21 @@ function filesUnder(dir: string): string[] {
     );
 }
 
+function parseModule(file: string, source: string): ts.SourceFile {
+  return ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+}
+
+/** Whether a module's first statement is the `"use client"` directive, read from the AST. */
+function startsWithUseClient(sourceFile: ts.SourceFile): boolean {
+  const first = sourceFile.statements[0];
+  return (
+    first !== undefined &&
+    ts.isExpressionStatement(first) &&
+    ts.isStringLiteral(first.expression) &&
+    first.expression.text === "use client"
+  );
+}
+
 const consumer = mkdtempSync(path.join(os.tmpdir(), "ui-core-consumer-"));
 const routerApp = mkdtempSync(path.join(os.tmpdir(), "ui-core-router-app-"));
 let css = "";
@@ -146,6 +163,8 @@ beforeAll(() => {
           [manifest.name]: "file:./ui-core.tgz",
           react: dev.react,
           "react-dom": dev["react-dom"],
+          // The fixture's stand-in for a server bundle (see ./react-server); never a dependency of the package.
+          "react-server-dom-webpack": dev.react,
         },
         devDependencies: {
           tailwindcss: dev.tailwindcss,
@@ -245,6 +264,11 @@ beforeAll(() => {
       "",
     ].join("\n"),
   );
+
+  // The React Server Components probe and the loader hooks it runs under.
+  writeFileSync(path.join(consumer, "rsc-hooks.mjs"), RSC_HOOKS);
+  writeFileSync(path.join(consumer, "rsc-register.mjs"), RSC_REGISTER);
+  writeFileSync(path.join(consumer, "rsc-probe.mjs"), RSC_PROBE);
 
   // What the packed entry exports at runtime.
   writeFileSync(
@@ -393,18 +417,8 @@ describe("the published files", () => {
     const missing: string[] = [];
     const checked: string[] = [];
     for (const file of filesUnder(dist).filter((name) => name.endsWith(".js"))) {
-      const sourceFile = ts.createSourceFile(
-        file,
-        readFileSync(path.join(dist, file), "utf8"),
-        ts.ScriptTarget.Latest,
-        true,
-      );
-      const first = sourceFile.statements[0];
-      const hasDirective =
-        first !== undefined &&
-        ts.isExpressionStatement(first) &&
-        ts.isStringLiteral(first.expression) &&
-        first.expression.text === "use client";
+      const sourceFile = parseModule(file, readFileSync(path.join(dist, file), "utf8"));
+      const hasDirective = startsWithUseClient(sourceFile);
 
       let needsDirective = false;
       const visit = (node: ts.Node) => {
@@ -585,6 +599,108 @@ describe("the JavaScript entry", () => {
   });
 });
 
+/**
+ * Import the packed `dist` the way a React Server Components bundle does: under
+ * the `react-server` condition, with `"use client"` modules replaced by client
+ * references. `module` is there because bundlers resolve it and Node does not:
+ * without it Node's own `node` condition picks lucide-react's single CommonJS
+ * file, which no server bundle would load and which no loader can split by
+ * directive. See ./react-server for the loader.
+ */
+function rscArgs(dir: string, ...specifiers: string[]): string[] {
+  return [
+    "--conditions=react-server",
+    "--conditions=module",
+    "--import",
+    "./rsc-register.mjs",
+    "rsc-probe.mjs",
+    dir,
+    ...specifiers,
+  ];
+}
+
+describe("a React Server Components import of the packed package", () => {
+  const specifiers = [manifest.name, `${manifest.name}/icons`];
+  let probe: RscProbe = {};
+  const clientModules: string[] = [];
+  const otherModules: string[] = [];
+
+  beforeAll(() => {
+    const dist = path.join(installed, "dist");
+    for (const file of filesUnder(dist).filter((name) => name.endsWith(".js"))) {
+      const sourceFile = parseModule(file, readFileSync(path.join(dist, file), "utf8"));
+      (startsWithUseClient(sourceFile) ? clientModules : otherModules).push(file);
+    }
+    // A module that throws on import ends the probe with its stack, and `run` fails with it.
+    probe = parseRscProbe(run("node", rscArgs(dist, ...specifiers), consumer));
+  });
+
+  it("imports every module of dist, and both entries, without throwing", () => {
+    // Guard the guard: every file and both entries were probed.
+    expect(Object.keys(probe)).toEqual(
+      expect.arrayContaining([...clientModules, ...otherModules, ...specifiers]),
+    );
+  });
+
+  it("turns every export of a module that starts with the directive into a client reference", () => {
+    expect(clientModules, "the scan found no client module in dist").toEqual(
+      expect.arrayContaining([
+        "components/item.js",
+        "components/show-more.js",
+        "components/dialog.js",
+        "hooks/use-mobile.js",
+        "lib/clipboard.js",
+      ]),
+    );
+    const notReferences: string[] = [];
+    for (const file of clientModules) {
+      const exported = probe[file] ?? {};
+      const names = Object.keys(exported);
+      if (names.length === 0) notReferences.push(`${file} exports nothing`);
+      for (const name of names) {
+        if (!exported[name]) notReferences.push(`${file}: ${name}`);
+      }
+    }
+    expect(notReferences).toEqual([]);
+  });
+
+  it("resolves a client component from the entry to a client reference, and the URL helpers to real functions", () => {
+    const exported = probe[manifest.name] ?? {};
+    // Hook-calling components are client references a server component can render.
+    for (const name of ["Dialog", "Sheet", "ShowMore", "FilterParamsBar", "useFilterParams"]) {
+      expect(exported[name], `${name} is not a client reference`).toBe(true);
+    }
+    // filter-params-url has no directive on purpose: a loader or an action calls it.
+    for (const name of ["readFilterParams", "writeFilterParams"]) {
+      expect(exported[name], `${name} must stay a plain function`).toBe(false);
+    }
+  });
+
+  it("fails when a client module loses its directive: the probe can tell", () => {
+    // A copy of dist, next to it so its imports resolve the same way, with the
+    // directive removed from one module that needs it.
+    const control = path.join(installed, "rsc-control");
+    cpSync(path.join(installed, "dist"), control, { recursive: true });
+    const target = path.join(control, "components", "show-more.js");
+    const source = readFileSync(target, "utf8");
+    const stripped = source.replace(/^\s*["']use client["'];?\s*/, "");
+    expect(stripped, "the directive was not at the top of the copy").not.toBe(source);
+    writeFileSync(target, stripped);
+
+    const result = spawnSync("node", rscArgs(control), {
+      cwd: consumer,
+      encoding: "utf8",
+      env: { ...process.env, CI: "1", NO_COLOR: "1" },
+    });
+    rmSync(control, { recursive: true, force: true });
+    expect(result.status, "the directive-less copy imported cleanly under react-server").not.toBe(
+      0,
+    );
+    expect(result.stderr).toMatch(/show-more\.js/);
+    expect(result.stderr).toMatch(/createContext is not a function/);
+  });
+});
+
 describe("0.7.0 against the 0.6.0 baseline", () => {
   const declarations: ts.CompilerOptions = {
     target: ts.ScriptTarget.ES2022,
@@ -627,6 +743,7 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
         "NumberStepperDecrement",
         "NumberStepperIncrement",
         "NumberStepperInput",
+        "ResizeHandle",
         "SortableList",
         "SortableListHandle",
         "SortableListItem",

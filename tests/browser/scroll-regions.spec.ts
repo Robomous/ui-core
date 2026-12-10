@@ -91,13 +91,18 @@ test.describe("ScrollArea from the keyboard", () => {
     expect(await region.evaluate((el) => getComputedStyle(el).maskImage)).not.toBe("none");
   });
 
-  test("a region of focusable items takes no stop of its own", async ({ page }) => {
+  test("a region of focusable items takes no stop of its own", async ({ page, browserName }) => {
     await openDemo(page, "sortable-list/long-list");
     const region = page.getByRole("region", { name: "Scrollable items" });
     await expect(region).not.toHaveAttribute("tabindex", /.*/);
     expect(await region.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
 
     await page.keyboard.press("Tab");
+    // Firefox makes every scroll container a Tab stop, whatever it holds, where Chromium and
+    // WebKit skip one that holds focusable content. The markup is the same (asserted above: no
+    // tabindex), so in Firefox the region is a stop the browser adds, and the handle is next.
+    if (browserName === "firefox") await expect(region).toBeFocused();
+    if (browserName === "firefox") await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: /^Reorder / }).first()).toBeFocused();
   });
 });

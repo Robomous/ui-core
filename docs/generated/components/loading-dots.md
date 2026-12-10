@@ -34,7 +34,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `size` | `number` | `4` | Dot diameter in px. Pass it only when the default doesn't match the adjacent type. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

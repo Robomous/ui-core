@@ -49,6 +49,39 @@ describe("Accordion", () => {
     expect(screen.queryByText("Project name and description.")).toBeNull();
   });
 
+  it("keeps the heading at level 3 unless headingLevel says otherwise", () => {
+    render(accordion());
+    expect(screen.getByRole("heading", { name: "General", level: 3 })).not.toBeNull();
+  });
+
+  it("puts the trigger in a heading of the level the caller picks", async () => {
+    const user = userEvent.setup();
+    render(
+      <Accordion type="single" collapsible>
+        <AccordionItem value="general">
+          <AccordionTrigger headingLevel={4}>General</AccordionTrigger>
+          <AccordionContent>Project name and description.</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="labels">
+          <AccordionTrigger headingLevel={2}>Labels</AccordionTrigger>
+          <AccordionContent>Classes and their colours.</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    const general = screen.getByRole("heading", { name: "General" });
+    expect(general.tagName).toBe("H4");
+    expect(screen.getByRole("heading", { name: "Labels", level: 2 })).not.toBeNull();
+    expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
+    expect(general.getAttribute("data-slot")).toBe("accordion-header");
+
+    // The heading changes nothing about the disclosure it wraps.
+    const trigger = screen.getByRole("button", { name: "General" });
+    expect(trigger.closest("h4")).toBe(general);
+    await user.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(general.getAttribute("data-state")).toBe("open");
+  });
+
   it("opens one region at a time, labelled by its trigger, and can close it again", async () => {
     const user = userEvent.setup();
     render(accordion());

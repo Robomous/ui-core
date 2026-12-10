@@ -3,7 +3,7 @@ title: Alert
 description: An in-page notice with a plain `default` and four tonal variants, `info`, `success`, `warning` and `destructive`. A variant colours only the icon, with no fill and no tinted border.
 related: [error, toast, badge, empty]
 whenToUse: The reader needs to know about a condition on the page, such as a failed sync or a plan about to expire, and the notice should sit next to the content it concerns.
-whenNotToUse: For the result of something the reader just did, use Toast. For a problem with one field, use ErrorMessage.
+whenNotToUse: For the result of something the reader just did, use Toast. For a problem with one field, use Field with its FieldError; for a failed operation, use ErrorMessage.
 builtOn:
   - name: native HTML
     docsUrl: https://developer.mozilla.org/docs/Web/Accessibility/ARIA/Roles/alert_role
@@ -81,6 +81,10 @@ An `Alert` does not manage its own visibility. For a notice the reader can put a
 yourself and put a ghost icon button in `AlertAction`. Reserve this for information; a warning that
 still applies should stay on the page.
 
+Dismissing unmounts the button that was pressed, and focus falls back to the page. Move it
+somewhere meaningful once the alert is gone, as the demo does: to the control that takes the
+alert's place, or to the next item the reader was working on.
+
 <Preview demo="alert/dismissible">
   <Dismissible client:load />
 </Preview>
@@ -116,7 +120,7 @@ underlined, so a notice can point to the next step without extra markup.
     "Don't use an alert for a result of something the reader just did; that is a toast.",
     "Don't stack several alerts on one view; merge them or keep the most severe.",
     "Don't rely on colour alone. The title must say what is wrong.",
-    "Don't use `destructive` for a field-level problem; use an inline `ErrorMessage`.",
+    "Don't use `destructive` for a field-level problem; use the field's `FieldError`.",
   ]}
 />
 

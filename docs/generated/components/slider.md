@@ -34,9 +34,9 @@ Accepts everything `React.ComponentProps<typeof SliderPrimitive.Root>` does, plu
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `thumbLabels` | `string[]` | — | An accessible name for each thumb of a range, in order, replacing the generated "minimum"/"maximum" or "n of N" names: `["Lowest price", "Highest price"]`. An entry that is left out keeps the generated name. |
-| `min` | `number` | `0` | — |
-| `max` | `number` | `100` | — |
-| `className` | `string` | — | — |
+| `min` | `number` | `0` | The lowest value the slider can take. |
+| `max` | `number` | `100` | The highest value the slider can take. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

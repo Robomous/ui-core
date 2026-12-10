@@ -57,7 +57,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TableFrameHeader
 
@@ -65,7 +65,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TableFrameTitle
 
@@ -73,7 +73,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### Table
 
@@ -81,7 +81,7 @@ Accepts everything `React.ComponentProps<"table">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TableHeader
 
@@ -89,7 +89,7 @@ Accepts everything `React.ComponentProps<"thead">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TableBody
 
@@ -97,7 +97,7 @@ Accepts everything `React.ComponentProps<"tbody">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TableFooter
 
@@ -105,7 +105,7 @@ Accepts everything `React.ComponentProps<"tfoot">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TableHead
 
@@ -113,7 +113,7 @@ Accepts everything `React.ComponentProps<"th">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TableRow
 
@@ -121,7 +121,7 @@ Accepts everything `React.ComponentProps<"tr">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TableCell
 
@@ -129,7 +129,7 @@ Accepts everything `React.ComponentProps<"td">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TableCaption
 
@@ -137,7 +137,7 @@ Accepts everything `React.ComponentProps<"caption">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TablePagination
 
@@ -145,17 +145,25 @@ Accepts everything `Omit<React.ComponentProps<"tfoot">, "children">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `colSpan` | `number` | `100` | — |
+| `colSpan` | `number` | `100` | How many columns the footer cell spans; it should cover every column of the table. |
 | `page` (required) | `number` | — | The current page, from 1. |
-| `pageCount` (required) | `number` | — | — |
-| `pageSize` (required) | `number` | — | — |
-| `total` (required) | `number` | — | — |
+| `pageCount` (required) | `number` | — | How many pages there are. With one or none the footer is a count only, with no pager. |
+| `pageSize` (required) | `number` | — | How many rows a page holds; it is the selected value of the rows-per-page select. |
+| `total` (required) | `number` | — | How many rows there are across every page, for the range (`11–20 of 125`) and the count. |
 | `unit` | `string` | `"rows"` | The noun after the count when there is no pager: `3 runs`. |
-| `pageSizeOptions` | `number[]` | `[10, 20, 50, 100]` | — |
-| `onPageChange` | `(page: number) => void` | — | — |
-| `onPageSizeChange` | `(pageSize: number) => void` | — | — |
-| `loading` | `boolean` | `false` | — |
-| `className` | `string` | — | — |
+| `pageSizeOptions` | `number[]` | `[10, 20, 50, 100]` | The choices in the rows-per-page select; `pageSize` should be one of them. |
+| `onPageChange` | `(page: number) => void` | — | Runs with the page the reader asked for (from 1) when a pager button is pressed. |
+| `onPageSizeChange` | `(pageSize: number) => void` | — | Runs with the new page size when the reader picks one. The page it lands on is yours to set. |
+| `loading` | `boolean` | `false` | The count is still loading: the range and the page number become skeletons and the pager is disabled, so the reader cannot page toward a total that is not known yet. |
+| `rowsPerPageLabel` | `string` | `"Rows per page"` | The words beside the rows-per-page select, and its accessible name. |
+| `pageLabel` | `string` | `"Page"` | The word before the page position (`Page 2 of 13`). |
+| `ofLabel` | `string` | `"of"` | The word between a position and its total, in the range and in the page position. |
+| `paginationLabel` | `string` | `"Pagination"` | The accessible name of the group of four pager buttons. |
+| `firstPageLabel` | `string` | `"First page"` | The name, and tooltip, of the button that goes to the first page. |
+| `previousPageLabel` | `string` | `"Previous page"` | The name, and tooltip, of the button that goes to the previous page. |
+| `nextPageLabel` | `string` | `"Next page"` | The name, and tooltip, of the button that goes to the next page. |
+| `lastPageLabel` | `string` | `"Last page"` | The name, and tooltip, of the button that goes to the last page. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 
@@ -823,7 +831,9 @@ export default function EmptyState() {
 
 A real `<table>`, so row and column headers, the caption and cell relationships come from the
 platform. Sorting, selection and `aria-sort` are the call site's to add. The pager's buttons are named
-(First page, Previous page…) and disabled at either end.
+(First page, Previous page…) and disabled at either end. Every word the footer draws is a prop for
+another language: `rowsPerPageLabel`, `pageLabel`, `ofLabel`, `paginationLabel` and the four
+`firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`.
 
 The frame that scrolls a wide table is a `region`, named like the table: by its `aria-label` or
 `aria-labelledby`, the title of its `TableFrame`, or its `TableCaption`. While the table is wider

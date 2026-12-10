@@ -17,7 +17,10 @@ function Progress({
   value,
   max = 100,
   ...props
-}: React.ComponentProps<typeof ProgressPrimitive.Root>) {
+}: React.ComponentProps<typeof ProgressPrimitive.Root> & {
+  /** The value that counts as full. Anything that is not a number above 0 counts as 100. */
+  max?: number;
+}) {
   // One normalisation feeds the root and the fill, so a reader who sees the
   // bar and one who hears it get the same answer. Radix ignores an invalid
   // `value` or `max` and warns; clamping first keeps what it announces and

@@ -23,6 +23,10 @@ function useRegisterId(id: string, register: ((id: string | undefined) => void) 
   }, [id, register]);
 }
 
+/**
+ * The root: holds the open state of a popover.
+ * @virtual
+ */
 function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />;
 }
@@ -44,7 +48,12 @@ function PopoverContent({
   sideOffset = 4,
   children,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+}: React.ComponentProps<typeof PopoverPrimitive.Content> & {
+  /** How the surface lines up with its trigger along the edge it opens from. */
+  align?: "start" | "center" | "end";
+  /** The gap, in px, between the trigger and the surface. */
+  sideOffset?: number;
+}) {
   const [titleId, setTitleId] = React.useState<string>();
   const [descriptionId, setDescriptionId] = React.useState<string>();
   const labels = React.useMemo(() => ({ setTitleId, setDescriptionId }), []);

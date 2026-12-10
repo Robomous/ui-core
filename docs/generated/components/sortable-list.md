@@ -52,7 +52,7 @@ Accepts everything `Omit<React.ComponentProps<"ul">, "children" | "defaultValue"
 | `announce` | `(announcement: SortableListAnnouncement) => string \| undefined` | — | Puts a step into words for a screen reader. Return `undefined` for the English default, or `""` to say nothing. Use it to translate. |
 | `instructions` | `string` | — | How to reorder from the keyboard, read with each item (or handle). An English sentence by default: "To reorder, press Space to pick an item up…". |
 | `roleDescription` | `{ list?: string; item?: string }` | — | What a screen reader calls the list and its items, in place of "sortable list" and "sortable item". Translate it with `instructions` and `announce`. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SortableListHandle
 
@@ -61,7 +61,7 @@ Accepts everything `Omit<React.ComponentProps<"button">, "type" | "value" | "dis
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `"aria-label"` (required) | `string` | — | Names the item it moves: `Reorder Mosaic`. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SortableListItem
 
@@ -71,7 +71,7 @@ Accepts everything `Omit<React.ComponentProps<"li">, "value" | "role">` does, pl
 | --- | --- | --- | --- |
 | `value` (required) | `string` | — | The item's stable key: one of the list's `value`s. |
 | `disabled` | `boolean` | — | Keeps the item in place: it can't be picked up, and the others move past it. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

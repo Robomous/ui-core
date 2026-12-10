@@ -6,7 +6,10 @@ function Card({
   className,
   size = "default",
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+}: React.ComponentProps<"div"> & {
+  /** The spacing inside the card: `sm` tightens the padding and the gap between its parts. */
+  size?: "default" | "sm";
+}) {
   return (
     <div
       data-slot="card"

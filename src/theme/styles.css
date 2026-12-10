@@ -358,4 +358,21 @@
   h4 {
     @apply font-heading;
   }
+  /* While a ResizeHandle is dragged, it marks the root with the axis it resizes. The whole page
+     keeps the resize cursor, even over a link or a field the pointer crosses, and no text is
+     selected, so the caller adds no global class of its own. The attribute is removed when the
+     drag ends or the handle unmounts. */
+  :root[data-resize-handle-dragging],
+  :root[data-resize-handle-dragging] * {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+  }
+  :root[data-resize-handle-dragging="vertical"],
+  :root[data-resize-handle-dragging="vertical"] * {
+    cursor: col-resize !important;
+  }
+  :root[data-resize-handle-dragging="horizontal"],
+  :root[data-resize-handle-dragging="horizontal"] * {
+    cursor: row-resize !important;
+  }
 }

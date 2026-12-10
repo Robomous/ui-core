@@ -53,10 +53,10 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "outline" \| "muted"` | `"default"` | — |
-| `size` | `"default" \| "sm" \| "xs"` | `"default"` | — |
-| `asChild` | `boolean` | `false` | — |
-| `className` | `string` | — | — |
+| `variant` | `"default" \| "outline" \| "muted"` | `"default"` | The row's surface: `default` has no border, `outline` draws one, and `muted` fills it faintly. |
+| `size` | `"default" \| "sm" \| "xs"` | `"default"` | How much padding the row has: `default`, `sm` or `xs`. |
+| `asChild` | `boolean` | `false` | Renders the child element in place of the `<div>`, merging the row's props onto it, so a row can be a link. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ItemMedia
 
@@ -64,8 +64,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "icon" \| "image"` | `"default"` | — |
-| `className` | `string` | — | — |
+| `variant` | `"default" \| "icon" \| "image"` | `"default"` | The media's shape. `default` is bare, `icon` is a glyph on a muted tile and `image` is a small rounded picture. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ItemContent
 
@@ -73,7 +73,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ItemActions
 
@@ -81,7 +81,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ItemGroup
 
@@ -89,7 +89,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ItemSeparator
 
@@ -97,7 +97,7 @@ Accepts everything `React.ComponentProps<typeof Separator>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ItemTitle
 
@@ -105,7 +105,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ItemDescription
 
@@ -113,7 +113,7 @@ Accepts everything `React.ComponentProps<"p">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ItemHeader
 
@@ -121,7 +121,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ItemFooter
 
@@ -129,7 +129,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

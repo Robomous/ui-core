@@ -34,6 +34,7 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 }
 
 type PaginationLinkProps = {
+  /** Marks the link for the current page: it is outlined and carries `aria-current="page"`. */
   isActive?: boolean;
   /**
    * The step is unavailable, as Previous on the first page: it is dimmed, takes no pointer or
@@ -82,7 +83,13 @@ function PaginationPrevious({
   className,
   text = "Previous",
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+}: React.ComponentProps<typeof PaginationLink> & {
+  /**
+   * The visible label. The default is named "Go to previous page" or "Go to next page"; a custom
+   * one is its own name.
+   */
+  text?: string;
+}) {
   return (
     <PaginationLink
       // The name must contain the visible label (WCAG 2.5.3): the default
@@ -102,7 +109,13 @@ function PaginationNext({
   className,
   text = "Next",
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+}: React.ComponentProps<typeof PaginationLink> & {
+  /**
+   * The visible label. The default is named "Go to previous page" or "Go to next page"; a custom
+   * one is its own name.
+   */
+  text?: string;
+}) {
   return (
     <PaginationLink
       // The name must contain the visible label (WCAG 2.5.3): the default

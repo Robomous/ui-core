@@ -519,10 +519,10 @@ ranking) are read from its docs and were not exercised.
 | Search and filtering | Contains, ignoring case and accents (`CAFE` finds `Café`); `filter` function, `filter={null}`, `filteredItems`, `limit` | `contains`, `startsWith`, function, `false`; `keywords`; ranking; match highlighting; accents ignored | None that matters |
 | Keyboard | ArrowDown opens and moves, Enter selects, Escape closes, Home and End stay with the field; no wrap by default (the highlight returns to the field after the last item) | Wraps by default (`loop`); skips disabled items | Different defaults, both valid |
 | Focus | Stays on the input; `aria-activedescendant` names the option | Same | None |
-| Empty state | `ComboboxEmpty` is `role="status"`, polite, atomic, always mounted | `ComboboxEmpty` and `ComboboxStatus`, which also says "1 result" | **No result count is announced** |
+| Empty state | `ComboboxEmpty` is `role="status"`, polite, atomic, always mounted; `ComboboxStatus` is a polite live region whose text the caller writes ([#85](https://github.com/Robomous/ui-core/issues/85)) | `ComboboxEmpty` and `ComboboxStatus`, which also says "1 result" by itself | The count is the caller's to write, not automatic |
 | Grouping | `ComboboxGroup`, `ComboboxLabel`, `ComboboxSeparator`, `ComboboxCollection`; the group is named by its label | `ComboboxGroup`, `ComboboxGroupLabel`, `ComboboxSeparator`, groups in data | None |
 | Disabled options | `disabled` on an item: `aria-disabled`, never selected by Enter or click, **but reached by the arrow keys** | The keyboard skips them | Base UI's choice; documented below |
-| Dynamic (async) collections | Swapping `items` with `filter={null}` and `onInputValueChange` works; **no status or loading part is exported**, and no debounce or stale-response handling | `status`, `ComboboxStatus`, `useAsyncOptions` (debounce, stale results dropped, load more, retry), `onLoadMore` | Loading and result announcements |
+| Dynamic (async) collections | Swapping `items` with `filter={null}` and `onInputValueChange` works; `ComboboxStatus` is exported ([#85](https://github.com/Robomous/ui-core/issues/85)) and the caller writes "Searching" and the count into it; no debounce or stale-response handling | `status`, `ComboboxStatus`, `useAsyncOptions` (debounce, stale results dropped, load more, retry), `onLoadMore` | Debounce, stale responses, load more, retry |
 | Large collections | Every match is rendered; `limit` caps it; `virtualized` and `index` on an item allow external virtualization, and `useFilteredItems` supplies the matches, **which the wrapper does not export** | `items` as data, and a windowing recipe written by hand in its docs | A documented path |
 | Popup list name | Base UI gives the list none; `ComboboxList` names it from the open field ([#86](https://github.com/Robomous/ui-core/issues/86)), and a call-site `aria-label` wins | Named from the field | None (was an unnamed listbox) |
 
@@ -534,10 +534,10 @@ ranking) are read from its docs and were not exercised.
 | Search and filtering | Fuzzy score (`ubc` finds `Upload a batch`) on the item's `value` plus `keywords`; **it searches `value`, not the text shown**, so an id as `value` stops matching the label; **accents are not folded** (`cafe` does not find `Café`); `filter(value, search, keywords)` and `shouldFilter={false}` replace it | `label` and `keywords`, accents folded, `filter` of `fuzzy`, `contains`, `startsWith` or a function | The `value` trap; accents |
 | Keyboard | ArrowUp and ArrowDown move the highlight, Home and End jump to the first and last, no wrap by default (`loop`), Enter runs it | Wraps by default; skips disabled; Home and End stay in the field | Different defaults |
 | Focus | Stays on the input; `aria-activedescendant` names the option | Same | None |
-| Empty state | `CommandEmpty` text appears; it is not in a live region | `CommandEmpty` and `CommandStatus`, polite, "1 result" | **Silent** |
+| Empty state | `CommandEmpty` text is not in a live region; `Command` holds a polite, hidden status region that says "3 results" or "No results", debounced ([#85](https://github.com/Robomous/ui-core/issues/85)) | `CommandEmpty` and `CommandStatus`, polite, "1 result" | None |
 | Grouping | `CommandGroup` with a heading it is named by; a group with no match gets `hidden`; `CommandSeparator` hides while a query is typed | Groups, labels, separators | **The separator's role breaks the listbox (axe)** |
 | Disabled items | Skipped by the arrow keys, not run | Same | None |
-| Dynamic (async) collections | `shouldFilter={false}` with the caller's own state works; cmdk's `Command.Loading` **is not exported** | `status`, `CommandStatus`, `useAsyncOptions`, pages | Loading and result announcements |
+| Dynamic (async) collections | `shouldFilter={false}` with the caller's own state works; `CommandLoading` (cmdk's `Command.Loading`) is exported, and mounting it makes the status region say "Loading results" | `status`, `CommandStatus`, `useAsyncOptions`, pages | Debounce, stale responses, pages |
 | Large collections | Every item is mounted; no virtualization, and none is possible from outside, because the arrow keys walk the mounted `[cmdk-item]` nodes. cmdk's README puts the limit at 2,000–3,000 | `items` as data and a windowing recipe; its keyboard walks the data | Capping results (below) |
 
 #### Cell notes
@@ -750,7 +750,8 @@ None adds UI SDK. Each is a separate issue, linked from #38:
 4. **Guidance for large and remote collections, and for cmdk's `value`**
    ([#87](https://github.com/Robomous/ui-core/issues/87)). Thresholds from this record, `limit`,
    `filter={null}`, `shouldFilter={false}`, accent folding for Command, the `value` trap, and a
-   10,000-item demo of each.
+   10,000-item demo of each. Done: a "Large and remote collections" section on the Combobox and
+   Command pages, a demo each, and `tests/components/large-collections.test.tsx`.
 5. **Held, not started: a virtualized Combobox**
    ([#88](https://github.com/Robomous/ui-core/issues/88)). Export `useFilteredItems` and document
    the `virtualized` recipe, only when a product needs the whole collection scrollable, with the

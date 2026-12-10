@@ -82,6 +82,13 @@ const TARGETS: Target[] = [
     soft: "neutral",
   },
   { name: "Slider thumb", demo: "slider/overview", focus: '[data-slot="slider-thumb"]' },
+  // The handle's box is an invisible 24px target; the ring is drawn around the 2px line inside it.
+  {
+    name: "ResizeHandle",
+    demo: "resize-handle/overview",
+    focus: '[data-slot="resize-handle"]',
+    ring: { inside: '[data-slot="resize-handle-line"]' },
+  },
   { name: "Toggle", demo: "toggle/overview", focus: '[data-slot="toggle"]', soft: "neutral" },
   {
     name: "ToggleGroupItem",
@@ -189,6 +196,9 @@ async function tabTo(page: Page, target: Target): Promise<Measured> {
   const focused = (selector: string) =>
     page.evaluate((css) => document.activeElement?.matches(css) ?? false, selector);
   await page.locator("body").click({ position: { x: 1, y: 1 } });
+  // Firefox starts Tab from the caret the click leaves in the nearest text, and again from it
+  // after the end of the page, so a part that sits before that text is never reached. Drop it.
+  await page.evaluate(() => getSelection()?.removeAllRanges());
   for (let i = 0; i < 80 && !(await focused(target.focus)); i++) await page.keyboard.press("Tab");
   expect(await focused(target.focus), `${target.name}: Tab never reached ${target.focus}`).toBe(
     true,

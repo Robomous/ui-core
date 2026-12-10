@@ -31,6 +31,10 @@ const tabsListVariants = cva(
   "group/tabs-list inline-flex w-fit items-center justify-center gap-1 rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
   {
     variants: {
+      /**
+       * `default` sets the triggers on a muted track; `line` removes the track and underlines the
+       * active trigger.
+       */
       variant: {
         default: "bg-muted",
         line: "bg-transparent p-0 group-data-horizontal/tabs:border-b group-data-horizontal/tabs:border-border",

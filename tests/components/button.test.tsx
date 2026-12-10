@@ -131,3 +131,51 @@ describe("Button", () => {
     expect(button.getAttribute("data-size")).toBe("sm");
   });
 });
+
+describe("Button sizes", () => {
+  it("is the default size when none is given", () => {
+    render(<Button>Save</Button>);
+    expect(screen.getByRole("button", { name: "Save" }).getAttribute("data-size")).toBe("default");
+  });
+
+  it.each(["xs", "sm", "default", "lg"] as const)(
+    "the %s text size changes how it looks and nothing else: same role, name and behaviour",
+    async (size) => {
+      const onClick = vi.fn();
+      render(
+        <Button size={size} onClick={onClick}>
+          Save
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Save" });
+      expect(button.getAttribute("data-size")).toBe(size);
+      expect(button.getAttribute("type")).toBe("button");
+      await userEvent.click(button);
+      expect(onClick).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each(["icon", "icon-xs", "icon-sm", "icon-lg"] as const)(
+    "the %s size is named by aria-label, since it has no text",
+    (size) => {
+      render(
+        <Button size={size} aria-label="Settings">
+          <svg aria-hidden="true" />
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Settings" });
+      expect(button.getAttribute("data-size")).toBe(size);
+      expect(button.textContent).toBe("");
+    },
+  );
+
+  it("keeps the size on an asChild link, which stays a link", () => {
+    render(
+      <Button asChild size="lg">
+        <a href="/start">Start</a>
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Start" });
+    expect(link.getAttribute("data-size")).toBe("lg");
+  });
+});

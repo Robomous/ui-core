@@ -32,7 +32,7 @@ For a short yes or no question, use Dialog. For a touch-first panel from the bot
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Sheet` | `sheet` | — |
+| `Sheet` | — | The root: holds the open state of a sheet. Renders no element; `sheet` is not in the page. |
 | `SheetTrigger` | `sheet-trigger` | — |
 | `SheetClose` | `sheet-close` | — |
 | `SheetContent` | `sheet-content`, `sheet-close` | — |
@@ -55,7 +55,7 @@ Accepts everything `React.ComponentProps<typeof SheetPrimitive.Trigger>` does, p
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SheetClose
 
@@ -63,7 +63,7 @@ Accepts everything `React.ComponentProps<typeof SheetPrimitive.Close>` does, plu
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SheetContent
 
@@ -71,10 +71,10 @@ Accepts everything `React.ComponentProps<typeof SheetPrimitive.Content>` does, p
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"right"` | — |
-| `showCloseButton` | `boolean` | `true` | — |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"right"` | The edge the sheet slides in from. |
+| `showCloseButton` | `boolean` | `true` | Shows the close button in the corner. |
 | `fallbackFocus` | `React.RefObject<HTMLElement \| null> \| (() => HTMLElement \| null \| undefined)` | — | Where focus goes on close when the element that opened the sheet has left the page, as when an action inside it removes the row that opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener is still there, focus goes back to it. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SheetHeader
 
@@ -82,7 +82,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SheetFooter
 
@@ -90,7 +90,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SheetTitle
 
@@ -98,7 +98,7 @@ Accepts everything `React.ComponentProps<typeof SheetPrimitive.Title>` does, plu
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SheetDescription
 
@@ -106,7 +106,7 @@ Accepts everything `React.ComponentProps<typeof SheetPrimitive.Description>` doe
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

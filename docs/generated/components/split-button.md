@@ -34,15 +34,15 @@ Accepts everything `Omit<React.ComponentProps<"div">, "onClick">` does, plus:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` (required) | `React.ReactNode` | — | The primary action's visible label. |
-| `icon` | `React.ReactNode` | — | — |
-| `onClick` | `React.MouseEventHandler<HTMLButtonElement>` | — | — |
+| `icon` | `React.ReactNode` | — | An icon ahead of the label. |
+| `onClick` | `React.MouseEventHandler<HTMLButtonElement>` | — | Runs when the primary action is pressed. The menu has its own items. |
 | `menuLabel` (required) | `string` | — | The trigger's accessible name, a sentence naming the set: `More deploy options`. |
 | `menuAlign` | `"start" \| "end"` | `"start"` | `end` when the button sits flush with its container's right edge. |
-| `variant` | `"default" \| "secondary" \| "outline"` | `"default"` | — |
-| `size` | `"sm" \| "default" \| "lg"` | `"default"` | — |
-| `disabled` | `boolean` | — | — |
+| `variant` | `"default" \| "secondary" \| "outline"` | `"default"` | The look of both buttons. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | The height of both buttons; the menu trigger is the matching square button. |
+| `disabled` | `boolean` | — | Disables the primary action and the menu trigger together. |
 | `buttonProps` | `Omit< React.ComponentProps<"button">, "children" \| "className" \| "onClick" \| "disabled" >` | — | Native props for the primary button, which `...props` (the group's `<div>`) cannot reach: `type="submit"` to submit a form, `form`, `name`, `value` or `aria-*`. Like `Button`, it renders `type="button"` unless asked. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

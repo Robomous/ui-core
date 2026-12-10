@@ -17,7 +17,7 @@ The reader needs to know about a condition on the page, such as a failed sync or
 
 ## When not to use
 
-For the result of something the reader just did, use Toast. For a problem with one field, use ErrorMessage.
+For the result of something the reader just did, use Toast. For a problem with one field, use Field with its FieldError; for a failed operation, use ErrorMessage.
 
 ## Anatomy
 
@@ -36,8 +36,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "info" \| "success" \| "warning" \| "destructive"` | `"default"` | — |
-| `className` | `string` | — | — |
+| `variant` | `"default" \| "info" \| "success" \| "warning" \| "destructive"` | `"default"` | The kind of message. `default` is neutral; `info`, `success`, `warning` and `destructive` tint the icon with their status role. `default`, `warning` and `destructive` are announced at once (`role="alert"`), `info` and `success` politely (`role="status"`). |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AlertTitle
 
@@ -45,7 +45,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AlertDescription
 
@@ -53,7 +53,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AlertAction
 
@@ -61,7 +61,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 
@@ -219,16 +219,33 @@ An `Alert` does not manage its own visibility. For a notice the reader can put a
 yourself and put a ghost icon button in `AlertAction`. Reserve this for information; a warning that
 still applies should stay on the page.
 
+Dismissing unmounts the button that was pressed, and focus falls back to the page. Move it
+somewhere meaningful once the alert is gone, as the demo does: to the control that takes the
+alert's place, or to the next item the reader was working on.
+
 Demo `examples/catalog/src/demos/alert/dismissible.tsx`:
 
 ```tsx
 import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from "@robomous/ui-core";
 import { InfoIcon, XIcon } from "@robomous/ui-core/icons";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/** A notice the reader can put away: the close button lives in `AlertAction`, the state in your component. */
+/**
+ * A notice the reader can put away: the close button lives in `AlertAction`, the state in your
+ * component. The button that was pressed unmounts with the alert, so focus is moved to the one
+ * that takes its place instead of falling back to the page.
+ */
 export default function Dismissible() {
   const [open, setOpen] = useState(true);
+  const moved = useRef(false);
+  const dismiss = useRef<HTMLButtonElement>(null);
+  const restore = useRef<HTMLButtonElement>(null);
+
+  // Only after the reader has pressed something: the demo must not take focus on load.
+  useEffect(() => {
+    if (!moved.current) return;
+    (open ? dismiss : restore).current?.focus();
+  }, [open]);
 
   return (
     <div className="flex min-h-20 w-full max-w-md flex-col items-center justify-center">
@@ -239,17 +256,29 @@ export default function Dismissible() {
           <AlertDescription>You can now pin items to the top of the list.</AlertDescription>
           <AlertAction>
             <Button
+              ref={dismiss}
               variant="ghost"
               size="icon-xs"
               aria-label="Dismiss"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                moved.current = true;
+                setOpen(false);
+              }}
             >
               <XIcon />
             </Button>
           </AlertAction>
         </Alert>
       ) : (
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Button
+          ref={restore}
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            moved.current = true;
+            setOpen(true);
+          }}
+        >
           Show notice again
         </Button>
       )}
@@ -327,7 +356,7 @@ export default function Details() {
 - Don't use an alert for a result of something the reader just did; that is a toast.
 - Don't stack several alerts on one view; merge them or keep the most severe.
 - Don't rely on colour alone. The title must say what is wrong.
-- Don't use `destructive` for a field-level problem; use an inline `ErrorMessage`.
+- Don't use `destructive` for a field-level problem; use the field's `FieldError`.
 
 ### Accessibility
 
@@ -338,7 +367,7 @@ normal button in the tab order, so an icon-only one needs an `aria-label`.
 
 ## Related
 
-- [Error](error.md): An inline error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
+- [Error](error.md): An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 - [Toast](toast.md): A short message about something the reader just did, shown for a moment. `Toaster` follows the `dark` class on `<html>`, and typed toasts carry their status in the icon alone.
 - [Badge](badge.md): A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.
 - [Empty](empty.md): The panel that says what is missing and what to do about it, in place of a blank list.

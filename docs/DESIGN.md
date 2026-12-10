@@ -2,7 +2,7 @@
 
 ## Purpose and ownership
 
-`@robomous/ui-core` is fifty-six React components this repository owns outright, over behaviour from
+`@robomous/ui-core` is fifty-seven React components this repository owns outright, over behaviour from
 Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster` and
 UI SDK under `SortableList` and `ComboboxVirtualList` — and the one stylesheet they resolve
 through. The package is **built on top of shadcn/ui**: a component starts as an item of the shadcn
@@ -95,10 +95,27 @@ or a menu item lights up with, never what a button fills with. `overlay` is the 
 Dialog or a Sheet: a purpose, not a pigment.
 
 **Never a colour inside a class string.** Outside the roles and the kept scales, the one road left
-for a literal is an arbitrary value — `bg-[#eb5a47]`, `ring-[var(--x)]`. ESLint refuses it
-(`no-restricted-syntax` in [`eslint.config.js`](../eslint.config.js)); a consumer copies the two
-selectors. The Button's hover step, a `color-mix` of two roles, names no colour of its own and
-stays legal.
+for a literal is an arbitrary value — `bg-[#eb5a47]`, `ring-[var(--x)]`, or a colour later in the
+value, `shadow-[inset_2px_0_0_#eb5a47]`. ESLint refuses it (`no-restricted-syntax` in
+[`eslint.config.js`](../eslint.config.js), held by `tests/lint/colour-literal.test.ts`); a consumer
+copies the two selectors. What it refuses, anywhere inside the brackets: a hex, a colour function
+(`rgb`, `hsl`, `hwb`, `lab`, `lch`, `oklab`, `oklch`, `color`) and a palette step
+(`var(--color-red-500)`); and, right after the bracket, any `var(--…)` too, because a value that is
+only a colour is a utility waiting to be written (`bg-primary`). What stays legal, later in a
+value:
+
+- **A role variable**, `var(--color-info)` or `var(--info)`. A shadow, a gradient or a `color-mix`
+  has no utility that spells it, and the variable still points at the role, so the colour has one
+  home and follows both themes. CodeBlock's gutter bar is `shadow-[inset_2px_0_0_var(--color-info)]`.
+  A whole-value `bg-[var(--color-info)]` is still refused: write `bg-info`.
+- **Black or white at an alpha**, `oklch(0_0_0/0.06)`, `oklch(1_0_0/0.1)`: the ink of a shadow and
+  of the hairline a dark surface takes. It is no role's business, and Tailwind's own shadows are
+  the same ink. Any other colour function stays refused, and so does this one right after the
+  bracket.
+
+The Button's hover step, a `color-mix` of two roles, names no colour of its own and stays legal.
+The rule reads class strings in `.ts` and `.tsx`; an arbitrary property (`[color:#fff]`) is not a
+class with a bracketed value and is not covered.
 
 There is no TypeScript copy of these values. A caller that needs one as a string reads it from the
 document with `getComputedStyle(element).getPropertyValue("--foreground")`, or writes
@@ -126,6 +143,30 @@ of the dark theme (`border`, `input`, `sidebar-border`), and the black scrim `ov
 for an annotation class — which is where a role has nothing to say. They compile as utilities
 (`bg-red-500`, `text-emerald-700`) in every consumer. A component in this package never uses
 one: it paints with the role, so a status is `text-destructive`, never `text-red-600`.
+
+**One exception: CodeBlock's syntax highlighter** (`src/components/code-block.tsx`, `TOKEN_CLASS`),
+decided by the maintainer in [#113](https://github.com/Robomous/ui-core/issues/113). A syntax hue
+is categorical: it tells a string from a keyword and says nothing a role could, since no purpose
+("success", "warning") is behind it, and a role such as `--syntax-string` would be a pigment under
+a purpose's name (*Adding a token* refuses that). So the highlighter spells five kinds with a
+light and a dark step:
+
+| Kind | Light | Dark |
+| --- | --- | --- |
+| `string` | `text-emerald-700` | `dark:text-emerald-400` |
+| `number`, `tag` | `text-sky-700` | `dark:text-sky-400` |
+| `keyword` | `text-pink-700` | `dark:text-pink-400` |
+| `fn` | `text-violet-700` | `dark:text-violet-400` |
+
+`comment` is `text-muted-foreground`, a role. Contrast was measured against the code surface
+(`bg-background`, so white in light and `neutral-950` in dark), WCAG 2 ratios computed as in
+`tests/theme/contrast.ts`: emerald 5.37:1 and 10.24:1, sky 5.85:1 and 9.07:1, pink 5.89:1 and
+7.17:1, violet 7.29:1 and 6.94:1, light and dark. All reach 4.5:1. A marked line tints the surface
+with `info`, `success`, `destructive` (at 10%) or `warning` (at 15%, the targeted line of a
+referenceable block), and there the pairs are tighter: in light, `emerald-700` reads 4.45:1 on a
+removed line and 4.34:1 on a targeted one, the one gap, held at 4.3:1 by the test rather than
+hidden. The exception is a list of one file in `tests/theme/tokens.test.ts`, so a second component
+that names a step fails there, and a change to the five steps above is re-measured there.
 
 Tailwind emits a scale's variable only when something uses it, so `--color-neutral-*` reaches
 every consumer's `:root` through the roles, and `--color-rose-500` appears once a class or a
@@ -272,13 +313,15 @@ once in `styles.css`. Never `ring-*` by hand.
   together, and `tokens.test.ts` fails when one appears without the other. `--ring-soft` is
   `neutral-400` in light and `neutral-500` in dark.
 - **A part with no border to darken** (Checkbox, Switch, RadioGroup, Slider, Tabs, Accordion,
-  Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast) wears
-  the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes), the `focus-ring`
-  utility (`ring-2 ring-ring!`). It is `!important`, so nothing recolours it while it is focused.
+  Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
+  ResizeHandle) wears the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes),
+  the `focus-ring` utility (`ring-2 ring-ring!`). It is `!important`, so nothing recolours it while
+  it is focused.
 
 Where focus lands on one element and the ring is drawn on another, the same utility rides the
-variant that carries it: `group-focus-visible/checkbox:focus-ring` (Checkbox, Switch, RadioGroup),
-`has-[:focus-visible]:focus-ring` (Attachment, ScrollArea, Table, CodeBlock),
+variant that carries it: `group-focus-visible/checkbox:focus-ring` (Checkbox, Switch, RadioGroup,
+and the line inside ResizeHandle), `has-[:focus-visible]:focus-ring` (Attachment, ScrollArea,
+Table, CodeBlock),
 `has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft` (InputGroup) and
 `focus-within:focus-ring-soft` (Combobox chips). A part that must not draw it (an `Input` inside an
 `InputGroup`, whose group draws it) writes `focus-visible:ring-0`.
@@ -378,6 +421,12 @@ over an unqualified utility, which Tailwind emits earlier in the layer, and it s
 now win on a property they share with it — which is the order a control wants: the pointer and the
 focus ring are about the here and now, and the state is the background they play against.
 
+ESLint holds this too: a state written in brackets for a name the layer declares
+(`data-[state=open]`, `group-data-[disabled=true]`, `data-[orientation=vertical]`) fails
+`pnpm lint` (`tests/lint/state-variants.test.ts`). The variant is also the more forgiving spelling:
+`group-data-disabled/field:` dims a label under a bare `data-disabled=""` and under
+`data-disabled="true"`, where the bracketed form needed the exact value.
+
 `shadcn.css` is never edited. Anything of ours — `cn-rtl-flip`, which the registry's components
 name and shadcn defines nowhere — is declared in `styles.css` after the import.
 `tests/theme/shadcn.test.ts` holds the copy identical to the installed package.
@@ -444,6 +493,10 @@ transition to a single frame under that query, so no component opts in.
   `data-invalid`. Nothing generates `aria-describedby` or `aria-invalid` for you. A form library
   integration that does is a higher-level pattern for a product to write, and to promote here only
   when two products share it.
+- **`FieldError` is a field's error; `ErrorMessage` is an operation's.** `FieldError` is the
+  validation error of one field, inside its `Field`, tied by the `aria-describedby` on the control
+  that also carries `aria-invalid`. `ErrorMessage` reports a failed operation (an upload, a
+  request) and is tied to no field. Under a control, use `FieldError`, whoever found the error.
 
 **What the automated checks cannot see.** `tests/browser/a11y.spec.ts` runs axe-core's WCAG 2.2
 A/AA rules over every demo in both themes and over each overlay open. It catches missing names,
@@ -471,13 +524,18 @@ Then the component is adapted, whichever road it came by:
    the first that fits. A primitive is wrapped, not copied: hand-rolling a floating surface from a
    `<div>` will be wrong in ways that only show up on a keyboard or a screen reader. When UI SDK
    is allowed is in the same ADR, section 2.
-2. **Spell colour only through the roles.** A component never names a palette step; a closed
-   scale produces nothing, and a literal in a class fails lint. A registry item that names a Tailwind palette colour
-   is rewritten to a role.
+2. **Spell colour only through the roles.** A component never names a palette step, except
+   CodeBlock's syntax highlighter (*The palette*); a closed scale produces nothing, and a literal in
+   a class fails lint. A registry item that names a Tailwind palette colour is rewritten to a
+   role.
 3. **Put the geometry in the component**, on the radius scale and Tailwind's spacing scale.
 4. **Draw from `lucide-react`**, sized by the component that contains the icon. A component
    imports lucide directly; `@robomous/ui-core/icons` is the consumer's door to the same set.
-5. **Give it `data-slot`**, and a `className` that merges last through `cn`.
+5. **Give it `data-slot`**, unique to the part, and a `className` that merges last through `cn`. A
+   part whose primitive renders no element (a Radix or Base UI root, portal or provider: Dialog,
+   Select, DropdownMenuSub) still names its slot and is tagged `@virtual` in its JSDoc; the docs
+   then list the slot as one that never reaches the page, and `tests/components/virtual-slots.test.tsx`
+   renders it to prove that. Never select on it.
 6. **Hold it to the rules above**: a button renders `type="button"` unless asked (*Action
    hierarchy*), a menu surface carries no exit animation (*Motion*), status is never a stroke on a
    container (*Status vocabulary*).
@@ -511,8 +569,9 @@ Each rule above is held by the cheapest check that can see it. The scripts that 
 
 | What | Where |
 | --- | --- |
-| No literal colour in a class (an arbitrary value that hides one later in the string is a known gap, [#114](https://github.com/Robomous/ui-core/issues/114)); types | `eslint.config.js`, `tsc`: `pnpm lint` |
-| Both themes declare every role and nothing else, and `.dark` repoints rather than repeats; the palette keeps its eighteen scales and closes the rest; the grey roles resolve through `neutral`; every ink role reaches 4.5:1 on its surfaces; the fonts and every radius step are declared; no `:focus-visible` rule | `tests/theme/tokens.test.ts` |
+| No literal colour in a class, anywhere inside an arbitrary value; types | `eslint.config.js`, `tests/lint/colour-literal.test.ts`, `tsc`: `pnpm lint` |
+| No state written in brackets where shadcn's layer has a variant | `eslint.config.js`, `tests/lint/state-variants.test.ts`: `pnpm lint` |
+| Both themes declare every role and nothing else, and `.dark` repoints rather than repeats; the palette keeps its eighteen scales and closes the rest; the grey roles resolve through `neutral`; every ink role reaches 4.5:1 on its surfaces; no component but CodeBlock names a palette step, and its syntax colours reach 4.5:1 on the code surface; the fonts and every radius step are declared; no `:focus-visible` rule | `tests/theme/tokens.test.ts` |
 | The vendored shadcn layer is identical to the installed package, committed, imported, and a dev dependency only | `tests/theme/shadcn.test.ts` |
 | What a screen would lose, per component, in jsdom: roles, names, focus, `aria-*`, the outcome of a key or a click, controlled and uncontrolled state, menu and popover dismissal, Dialog/Sheet/Drawer focus, Field's explicit contract, the Sidebar and its mobile Sheet | `tests/components/*.test.tsx` (`pnpm test`) |
 | Each composite checked against its WAI-ARIA APG pattern (roles, names, states, references, keys) with UI SDK's `checkPattern`; every known deviation listed with its reason or issue | `tests/components/patterns.test.tsx` |

@@ -79,7 +79,7 @@ const EXCEPTIONS: Exception[] = [
     rule: "aria-hidden-focus",
     matches: (f) =>
       f.state === "open" &&
-      ["dropdown-menu/basic", "select/overview"].includes(f.demo) &&
+      ["dropdown-menu/basic", "context-menu/basic", "select/overview"].includes(f.demo) &&
       f.target.startsWith("astro-island"),
     because:
       "false positive: while a modal menu or listbox is open, Radix hides the rest of the page " +

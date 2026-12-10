@@ -36,22 +36,22 @@ Accepts everything `Omit<React.ComponentProps<"figure">, "children">` does, plus
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `code` | `string` | `""` | — |
+| `code` | `string` | `""` | The source to show; with `variants`, each entry carries its own. |
 | `language` | `string` | — | Picks the comment syntax for the highlighter: `tsx`, `py`, `bash`, `json`… |
-| `filename` | `string` | — | — |
+| `filename` | `string` | — | The name shown in the header. Each entry of `variants` can carry its own. |
 | `variants` | `CodeBlockVariant[]` | — | One entry per language. An empty list renders the block with no switcher. |
 | `switcher` | `"select" \| "tabs"` | `"select"` | `select` puts a picker in the header; `tabs` puts every variant in a row above the block. |
-| `showLineNumbers` | `boolean` | `true` | — |
+| `showLineNumbers` | `boolean` | `true` | Draws a gutter of line numbers, which `referenceable` and the line props refer to. |
 | `highlightLines` | `number[]` | `[]` | 1-based line numbers. Highlight only what is under discussion. |
-| `addedLines` | `number[]` | `[]` | — |
-| `removedLines` | `number[]` | `[]` | — |
+| `addedLines` | `number[]` | `[]` | 1-based line numbers drawn as added, for a diff. They stay in the copy. |
+| `removedLines` | `number[]` | `[]` | 1-based line numbers drawn as removed, for a diff. They are left out of what is copied, so a pasted diff runs. |
 | `referenceable` | `boolean` | `false` | Every line number becomes a link to `#<id>-L<n>`; the targeted line highlights. |
-| `highlight` | `boolean` | `true` | — |
+| `highlight` | `boolean` | `true` | Colours the code by token. Turn it off for plain text, or when `renderLine` does it. |
 | `renderLine` | `(line: string, index: number) => React.ReactNode` | — | Renders a line yourself — for output from a real highlighter. |
 | `actions` | `React.ReactNode` | — | Extra controls at the header's trailing edge, ahead of the copy button. |
 | `copiedLabel` | `string` | `"Copied"` | What the polite live region announces after a successful copy. |
 | `copyFailedLabel` | `string` | `"Copy failed"` | What the polite live region announces when the copy failed (a rejected write, no clipboard). |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

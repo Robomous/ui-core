@@ -19,7 +19,10 @@ export default function Submenu() {
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger className="flex h-36 w-full max-w-xs items-center justify-center rounded-lg border border-dashed text-muted-foreground select-none">
+      <ContextMenuTrigger
+        tabIndex={0}
+        className="flex h-36 w-full max-w-xs items-center justify-center rounded-lg border border-dashed text-muted-foreground outline-none select-none focus-visible:focus-ring"
+      >
         Right-click here
       </ContextMenuTrigger>
       <ContextMenuContent className="w-52">

@@ -128,6 +128,16 @@ describe("extract-api: metadata for agents", () => {
     expect(part("button", "Button").variants.map((v) => v.name)).toEqual(["variant", "size"]);
   });
 
+  it("lists a @virtual part's slot apart from the slots that reach the page (Select, Dialog)", () => {
+    // A Radix root renders no element: its slot is written in the source and never in the DOM.
+    expect(part("select", "Select").dataSlots).toEqual([]);
+    expect(part("select", "Select").virtualSlots).toEqual(["select"]);
+    expect(part("select", "SelectContent").dataSlots).toEqual(["select-content"]);
+    expect(part("select", "SelectContent").virtualSlots).toEqual([]);
+    expect(part("dialog", "DialogPortal").virtualSlots).toEqual(["dialog-portal"]);
+    expect(part("button", "Button").virtualSlots).toEqual([]);
+  });
+
   it("records the data-slot a part renders (Button, Checkbox)", () => {
     expect(part("button", "Button").dataSlots).toEqual(["button"]);
     expect(part("checkbox", "Checkbox").dataSlots).toEqual([
@@ -261,6 +271,37 @@ describe("extract-api: coverage", () => {
         expect(p.props.length + p.extends.length, `${component.slug}.${p.name}`).toBeGreaterThan(0);
       }
     }
+  });
+
+  it("reads through a props type declared in the same file (PaginationLink's isActive)", () => {
+    expect(prop("pagination", "PaginationLink", "isActive")).toMatchObject({
+      type: "boolean",
+      required: false,
+    });
+    expect(prop("pagination", "PaginationLink", "disabled").default).toBe("false");
+    // The local type stays the part's named base, as the 0.6 baseline records it.
+    expect(part("pagination", "PaginationLink").extends).toEqual(["PaginationLinkProps"]);
+  });
+
+  it("takes a variant's description from the JSDoc on its axis, and an inherited prop's from there too", () => {
+    expect(prop("button", "Button", "variant").description).toContain("high-emphasis");
+    // PaginationLink and AttachmentAction take `size` from Button and show Button's description.
+    expect(prop("pagination", "PaginationLink", "size").description).toBe(
+      prop("button", "Button", "size").description,
+    );
+    expect(prop("attachment", "AttachmentAction", "size").description).not.toBe("");
+  });
+
+  it("describes every prop of every part: no table row ends in a dash", () => {
+    const bare: string[] = [];
+    for (const component of apis) {
+      for (const p of component.parts) {
+        for (const row of p.props) {
+          if (!row.description) bare.push(`${component.slug}.${p.name}.${row.name}`);
+        }
+      }
+    }
+    expect(bare).toEqual([]);
   });
 
   it("has an API for every component page, and a page for every component file", () => {

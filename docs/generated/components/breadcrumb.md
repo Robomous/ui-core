@@ -47,7 +47,7 @@ Accepts everything `React.ComponentProps<"nav">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### BreadcrumbList
 
@@ -55,7 +55,7 @@ Accepts everything `React.ComponentProps<"ol">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### BreadcrumbItem
 
@@ -63,7 +63,7 @@ Accepts everything `React.ComponentProps<"li">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### BreadcrumbLink
 
@@ -71,8 +71,8 @@ Accepts everything `React.ComponentProps<"a">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `asChild` | `boolean` | — | — |
-| `className` | `string` | — | — |
+| `asChild` | `boolean` | — | Renders the child element in place of the `<a>`, merging the part's props onto it, so it can be a link or any other element. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### BreadcrumbPage
 
@@ -80,7 +80,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### BreadcrumbSeparator
 
@@ -88,7 +88,7 @@ Accepts everything `React.ComponentProps<"li">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### BreadcrumbEllipsis
 
@@ -96,7 +96,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

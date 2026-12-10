@@ -12,6 +12,10 @@ const snippetVariants = cva(
   "flex w-fit max-w-full min-w-64 items-center gap-2 rounded-md border py-1 pr-1 pl-3 font-mono text-xs/5",
   {
     variants: {
+      /**
+       * The snippet's colours. `default` is bordered, `inverted` swaps foreground and background,
+       * and `info`, `success`, `warning` and `error` use their status roles.
+       */
       variant: {
         default: "border-border bg-background text-foreground",
         inverted: "border-transparent bg-foreground text-background",
@@ -49,6 +53,7 @@ function Snippet({
   ...props
 }: Omit<React.ComponentProps<"div">, "children" | "onCopy"> &
   VariantProps<typeof snippetVariants> & {
+    /** The command to show and copy: a string, or an array of lines for a short block. */
     text: string | string[];
     /**
      * Names the command for assistive technology while it overflows and takes a tab stop (a

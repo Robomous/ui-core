@@ -51,10 +51,10 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `"default" \| "sm" \| "xs"` | `"default"` | — |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | — |
-| `state` | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | `"done"` | — |
-| `className` | `string` | — | — |
+| `size` | `"default" \| "sm" \| "xs"` | `"default"` | How much room the attachment takes: the padding and gap tighten from `default` to `sm` to `xs`. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | `horizontal` puts the media beside the text; `vertical` stacks them in a narrow column. |
+| `state` | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | `"done"` | Where the file is in its life. It sets `data-state` and the look: the text shimmers while `uploading` or `processing`, and the description turns destructive in `error`. It is not announced by itself, so say the status in words as well. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AttachmentGroup
 
@@ -64,7 +64,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 | --- | --- | --- | --- |
 | `"aria-label"` | `string` | — | Names the scrolling row for assistive technology, and makes it a `region`. |
 | `"aria-labelledby"` | `string` | — | The id of the element that names the scrolling row. Use it instead of `aria-label`. |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AttachmentMedia
 
@@ -72,8 +72,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"icon" \| "image"` | `"icon"` | — |
-| `className` | `string` | — | — |
+| `variant` | `"icon" \| "image"` | `"icon"` | What the media holds. `icon` is a glyph on a tile; `image` fills the tile with a picture, dimmed while the attachment is uploading, processing or in error. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AttachmentContent
 
@@ -81,7 +81,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AttachmentTitle
 
@@ -89,7 +89,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AttachmentDescription
 
@@ -97,7 +97,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AttachmentActions
 
@@ -105,7 +105,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AttachmentAction
 
@@ -113,8 +113,8 @@ Accepts everything `React.ComponentProps<typeof Button>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `"default" \| "sm" \| "xs" \| "icon" \| "lg" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"icon-sm"` | — |
-| `className` | `string` | — | — |
+| `size` | `"default" \| "sm" \| "xs" \| "icon" \| "lg" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"icon-sm"` | The button's height and padding. `icon` and the `icon-*` steps are square, for a button that holds only an icon and needs an `aria-label`. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AttachmentTrigger
 
@@ -122,8 +122,8 @@ Accepts everything `React.ComponentProps<"button">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `asChild` | `boolean` | `false` | — |
-| `className` | `string` | — | — |
+| `asChild` | `boolean` | `false` | Renders the child element in place of the `<button>`, merging the part's props onto it, so it can be a link or any other element. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 

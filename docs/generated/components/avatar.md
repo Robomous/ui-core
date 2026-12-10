@@ -45,8 +45,8 @@ Accepts everything `React.ComponentProps<typeof AvatarPrimitive.Root>` does, plu
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `"default" \| "sm" \| "lg"` | `"default"` | — |
-| `className` | `string` | — | — |
+| `size` | `"default" \| "sm" \| "lg"` | `"default"` | The avatar's diameter: `sm` (24px), `default` (32px) or `lg` (40px). Its status badge follows. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AvatarImage
 
@@ -54,7 +54,7 @@ Accepts everything `React.ComponentProps<typeof AvatarPrimitive.Image>` does, pl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AvatarFallback
 
@@ -62,7 +62,7 @@ Accepts everything `React.ComponentProps<typeof AvatarPrimitive.Fallback>` does,
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AvatarGroup
 
@@ -70,7 +70,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AvatarGroupCount
 
@@ -78,7 +78,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### AvatarBadge
 
@@ -86,7 +86,7 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `className` | `string` | — | — |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 
