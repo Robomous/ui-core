@@ -263,6 +263,13 @@ elements keeps working and keeps its fainter ring. To match, write
   They now paint on `popover` like `Popover`: light on a light page, dark on a dark one (#100). A
   screenshot test of an open menu on a light page will notice. An app that wants a dark menu adds
   `className="dark"` to the content part.
+- **`Snippet` `inverted` is a soft surface** (#222). In 0.6 it was the foreground colour as a fill,
+  near-black on a light page. It is now `bg-muted/60` with a `border-border/85` border and
+  `text-foreground`, a step toward `muted` in both themes, so no snippet is a dark block. The value
+  is still accepted and still means "the one command the page is about"; a screenshot test of an
+  `inverted` snippet will notice. A site that wants the old fill writes
+  `className="border-transparent bg-foreground text-background"`. New: `overflow="truncate-middle"`
+  (section 3).
 - **Drawer, SearchInput, ScrollArea, CodeBlock, FilterParamsBar and the three compact controls**
   behave as section 1 describes, and none of them changes how it looks.
 
@@ -369,6 +376,11 @@ elements keeps working and keeps its fainter ring. To match, write
     fallbackFocus={() => listRef.current?.querySelector("button")}
   />
   ```
+- **`Snippet` `overflow="truncate-middle"`** (and `expandLabel`, `collapseLabel`): each line of a
+  long command is cut in the middle so its start and its end both show, and an expand button opens
+  it in place with a short height animation (no animation under reduced motion). The default,
+  `overflow="scroll"`, is the 0.6 behaviour. The text stays whole in the DOM and nothing scrolls, so
+  the mode takes no tab stop.
 - **Agent docs in the tarball.** `docs/generated/` ships: `llms.txt`, a Markdown reference per
   component and the component manifest, for the version installed. They also resolve as
   `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`; both are new

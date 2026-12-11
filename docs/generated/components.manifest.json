@@ -9534,7 +9534,7 @@
                 "type": "\"default\" | \"inverted\" | \"info\" | \"success\" | \"warning\" | \"error\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": "The snippet's colours. `default` is bordered, `inverted` swaps foreground and background, and `info`, `success`, `warning` and `error` use their status roles."
+                "description": "The snippet's colours. `default` is bordered on the page colour, `inverted` is a soft surface one step toward `muted` in light and in dark (it was the foreground colour as a fill before 0.7), and `info`, `success`, `warning` and `error` use their status roles."
               },
               {
                 "name": "text",
@@ -9544,11 +9544,18 @@
                 "description": "The command to show and copy: a string, or an array of lines for a short block."
               },
               {
+                "name": "overflow",
+                "type": "\"scroll\" | \"truncate-middle\"",
+                "default": "\"scroll\"",
+                "required": false,
+                "description": "What a command wider than the snippet does. `scroll` keeps one line and scrolls it sideways, under an edge fade. `truncate-middle` cuts each line in the middle, so its start and its end both show, and an expand button opens the whole command in place."
+              },
+              {
                 "name": "\"aria-label\"",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": "Names the command for assistive technology while it overflows and takes a tab stop (a `region`). Defaults to \"Command\", or \"Snippet\" without the prompt. Pass it to tell several snippets on a page apart; it names the scrolling text, not the container."
+                "description": "Names the command for assistive technology while it overflows and takes a tab stop (a `region`). Defaults to \"Command\", or \"Snippet\" without the prompt. Pass it to tell several snippets on a page apart; it names the scrolling text, not the container. Only `overflow=\"scroll\"` scrolls, so only it uses this."
               },
               {
                 "name": "\"aria-labelledby\"",
@@ -9614,6 +9621,20 @@
                 "description": "What the polite live region announces when the copy failed."
               },
               {
+                "name": "expandLabel",
+                "type": "string",
+                "default": "\"Show the full command\"",
+                "required": false,
+                "description": "The expand button's name while the command is cut (`overflow=\"truncate-middle\"`)."
+              },
+              {
+                "name": "collapseLabel",
+                "type": "string",
+                "default": "\"Collapse the command\"",
+                "required": false,
+                "description": "The expand button's name while the command is open (`overflow=\"truncate-middle\"`)."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -9659,6 +9680,7 @@
           "examples/catalog/src/demos/snippet/multi-line.tsx",
           "examples/catalog/src/demos/snippet/no-prompt.tsx",
           "examples/catalog/src/demos/snippet/overview.tsx",
+          "examples/catalog/src/demos/snippet/truncate-middle.tsx",
           "examples/catalog/src/demos/snippet/variants.tsx"
         ]
       },

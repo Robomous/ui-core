@@ -279,6 +279,73 @@ describe("Snippet as a keyboard scroll region", () => {
   });
 });
 
+describe('Snippet overflow="truncate-middle"', () => {
+  const long =
+    "robomous deploy --project warehouse-north --env prod --flow pick-route-v3 --confirm";
+
+  it("keeps the whole command in the page, with no scroll region and no stop of its own", async () => {
+    overflow({ width: 800 });
+    render(<Snippet overflow="truncate-middle" text={long} />);
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(document.querySelector("pre")?.textContent).toBe(`$ ${long}`);
+
+    await userEvent.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Show the full command" }),
+    );
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Copy to clipboard" }));
+  });
+
+  it("opens and closes in place, and says so through aria-expanded", async () => {
+    overflow({ width: 800 });
+    render(<Snippet overflow="truncate-middle" text={long} />);
+    const open = screen.getByRole("button", { name: "Show the full command" });
+    expect(open.getAttribute("aria-expanded")).toBe("false");
+    const text = document.querySelector("pre") as HTMLElement;
+    expect(open.getAttribute("aria-controls")).toBe(text.id);
+    expect(text.hasAttribute("data-wrapped")).toBe(false);
+
+    await userEvent.click(open);
+    const close = screen.getByRole("button", { name: "Collapse the command" });
+    expect(close.getAttribute("aria-expanded")).toBe("true");
+    expect(text.hasAttribute("data-wrapped")).toBe(true);
+
+    await userEvent.click(close);
+    expect(
+      screen.getByRole("button", { name: "Show the full command" }).getAttribute("aria-expanded"),
+    ).toBe("false");
+    expect(text.hasAttribute("data-wrapped")).toBe(false);
+  });
+
+  it("names the expand button by the labels the caller gives it", () => {
+    overflow({ width: 800 });
+    render(
+      <Snippet
+        overflow="truncate-middle"
+        text={long}
+        expandLabel="Mostrar el comando completo"
+        collapseLabel="Contraer el comando"
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Mostrar el comando completo" })).toBeTruthy();
+  });
+
+  it("has no expand button while no line is cut", () => {
+    overflow({});
+    render(<Snippet overflow="truncate-middle" text="robomous login" />);
+    expect(screen.queryByRole("button", { name: "Show the full command" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Copy to clipboard" })).toBeTruthy();
+  });
+
+  it("leaves the default alone: it still scrolls, as a named region", () => {
+    overflow({ width: 800 });
+    render(<Snippet text={long} />);
+    expect(screen.getByRole("region", { name: "Command" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Show the full command" })).toBeNull();
+  });
+});
+
 describe("Table as a keyboard scroll region", () => {
   const cells = (
     <TableBody>
