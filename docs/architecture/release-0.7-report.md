@@ -140,8 +140,8 @@ was a regression. Each became an issue in the milestone and was fixed before thi
   server render and the first client render agree.
 - **#42 → #138, PR #142.** AGT-05 scenario 1 was run by a fresh agent on the 0.7.0 instructions:
   acceptable, six of seven results met, the seventh a tooling gap already tracked in #111
-  (`docs/agents/evaluation.md`). `docs/MIGRATION-0.3.md` and `docs/superpowers/` name the second
-  internal product neutrally.
+  (`docs/agents/evaluation.md`). `docs/MIGRATION-0.3.md` and the design records (now in
+  `docs/architecture/history/`) name the second internal product neutrally.
 - **#60 → #139, PR #149.** Destructive hover was 4.38:1 on white in light, and under 4.5:1 in dark
   too; the dark invalid border was 2.44:1. Dark `--destructive` is red-300 and the hover alphas are
   `/15` in light and `/25` in dark: hover reads 4.85:1 in light and 6.33:1 in dark on the page, and

@@ -25,7 +25,7 @@ met before.
 | Work in progress: the 0.7.0 milestone | [Epic #44](https://github.com/Robomous/ui-core/issues/44) |
 
 If two of these disagree, the code and its tests win; fix the document in the same change.
-`docs/superpowers/` and `docs/plans/` are historical records, not instructions.
+`docs/plans/` and `docs/architecture/history/` are historical records, not instructions.
 
 ## Repository map
 
