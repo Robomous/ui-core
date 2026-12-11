@@ -55,7 +55,7 @@ Node 24 (`.nvmrc`), pnpm from `package.json#packageManager`. What each one does:
 | `pnpm test:visual` | After any visual change. Docker; compares the screenshots in `tests/visual/__screenshots__/`. A changed baseline needs `pnpm test:visual:update` and a reviewed image diff |
 | `pnpm verify` | The fast gate: format, lint, tests, build, docs site, packed consumer. Must pass before a PR is ready |
 | `pnpm verify:full` | `verify` plus the browser suite and the visual regression (Docker): everything CI runs |
-| `pnpm skills:sync` | After upgrading `@ui-sdk/core`: re-links the version-matched `ui-sdk` skill. The whole procedure: [CONTRIBUTING, *Upgrading UI SDK*](docs/CONTRIBUTING.md#upgrading-ui-sdk) |
+| `pnpm skills:sync` | After `pnpm install` on a fresh clone or worktree, and after upgrading `@ui-sdk/core`: links the version-matched `ui-sdk` skill. The whole procedure: [CONTRIBUTING, *Upgrading UI SDK*](docs/CONTRIBUTING.md#upgrading-ui-sdk) |
 | `pnpm docs:dev` | To look at a component in the docs site, in both themes |
 
 ## Building or changing a component
@@ -106,7 +106,8 @@ Skills live in `.agents/skills/` (Codex); `.claude/skills/` links to them for Cl
 ([CONTRIBUTING, *Agent skills*](docs/CONTRIBUTING.md#agent-skills)). Use
 `robomous-component-development` to add or change a component, and run `robomous-component-review`
 on your own change before the PR is ready and for any audit. `ui-sdk` is UI SDK's official skill,
-linked to the copy in the installed `@ui-sdk/core`; `pnpm skills:sync` re-links it.
+linked to the copy in the installed `@ui-sdk/core`. The links are not tracked: run
+`pnpm skills:sync` after `pnpm install` to create them, and again after upgrading `@ui-sdk/core`.
 
 When you follow the `ui-sdk` skill here, these rules of this repository win over it:
 

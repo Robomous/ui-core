@@ -63,6 +63,17 @@ const manifest = JSON.parse(readFileSync(path.join(REPO, "package.json"), "utf8"
   peerDependencies: Record<string, string>;
   devDependencies: Record<string, string>;
 };
+
+const catalog = Object.fromEntries(
+  [
+    ...readFileSync(path.join(REPO, "pnpm-workspace.yaml"), "utf8")
+      .match(/^catalog:\n((?: {2}.*\n)+)/m)![1]!
+      .matchAll(/^ {2}"?([^":]+)"?: (.+)$/gm),
+  ].map(([, name, range]) => [name, range]),
+) as Record<string, string>;
+for (const [name, range] of Object.entries(manifest.devDependencies)) {
+  if (range === "catalog:") manifest.devDependencies[name] = catalog[name]!;
+}
 const baseline = JSON.parse(
   readFileSync(path.join(REPO, "docs", "architecture", "public-api-0.6.json"), "utf8"),
 ) as PublicApi;

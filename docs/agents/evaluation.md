@@ -12,7 +12,7 @@ or the docs pipeline.
 - **Starting point:** `main` at `50660ba` (2026-12-05). Scenarios 4 and 5 first apply a seed from
   [`seeds/`](seeds/) with `git apply`.
 - **Isolation:** one `git worktree` per agent and scenario, each with `pnpm install
-  --frozen-lockfile`. Nothing was committed or merged.
+  --frozen-lockfile` and `pnpm skills:sync`. Nothing was committed or merged.
 - **Claude Code 2.1.323**, model `sonnet`:
   `claude -p "<prompt>" --model sonnet --max-turns 120 --permission-mode acceptEdits
   --allowedTools "Read,Edit,Write,Glob,Grep,Skill,Bash(pnpm *),Bash(yes *),Bash(git status*),Bash(git diff*),Bash(ls *),Bash(cat *),Bash(node *)"`.
@@ -162,7 +162,7 @@ the tooling, not the instructions. The branch is kept as evidence and not merged
 ## Rerunning
 
 1. Create a worktree per agent and scenario from the current `main`, and run
-   `pnpm install --frozen-lockfile` in each.
+   `pnpm install --frozen-lockfile` and `pnpm skills:sync` in each.
 2. For scenarios 4 and 5, `git apply docs/agents/seeds/<seed>.patch` in that worktree first.
 3. Run each agent with the command above and the prompt plus the suffix, verbatim.
 4. Score against the *good result* checklist, and run the independent checks.

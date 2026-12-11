@@ -15,3 +15,40 @@ ds-bundle/
 test-results/
 playwright-report/
 .superpowers/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Logs, caches and build output
+*.log
+pnpm-debug.log*
+*.tsbuildinfo
+.eslintcache
+.vite/
+.astro/
+coverage/
+*.tgz
+
+# Local agent state
+.claude/settings.local.json
+.claude/worktrees/
+.codex/
+.cursor/
+graphify-out/
+.engram/
+
+# Created by `pnpm skills:sync`; they point into node_modules
+.agents/skills/ui-sdk
+.claude/skills/ui-sdk

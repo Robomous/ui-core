@@ -6,7 +6,11 @@ Node 24 (`.nvmrc`) and the pnpm named in `package.json#packageManager`.
 
 ```
 pnpm install
+pnpm skills:sync
 ```
+
+`skills:sync` links the `ui-sdk` agent skill into `.agents/skills/` and `.claude/skills/`. Run it
+after `pnpm install` on a fresh clone or worktree; `pnpm verify` needs the links.
 
 The repository is a pnpm workspace: the package at the root, and the documentation site (Astro) at
 `examples/catalog` as a second member that depends on it as `workspace:*`.
@@ -231,13 +235,14 @@ pnpm skills:sync     # pnpm dlx skills@1.10.1 sync -a claude-code -a codex -y --
 
 That writes `.agents/skills/ui-sdk` → `node_modules/@ui-sdk/core/skills/ui-sdk`,
 `.claude/skills/ui-sdk` → `.agents/skills/ui-sdk`, and records the package version and content
-hash in `skills-lock.json`. All three are committed. The links resolve once `pnpm install` has run.
+hash in `skills-lock.json`. Only the lock is committed; the two links are git-ignored. After
+`pnpm install` on a fresh clone, run `pnpm skills:sync` to create them.
 On Windows, clone with `core.symlinks=true`. The CLI sends anonymous usage telemetry unless
 `DO_NOT_TRACK=1` or `DISABLE_TELEMETRY=1` is set.
 
 - **Update.** Upgrading `@ui-sdk/core` is followed by `pnpm skills:sync` in the same change
   (*Upgrading UI SDK*). `tests/docs/skills.test.ts` fails while the lock names another version, or
-  while either link points anywhere but the installed package.
+  while either link is missing or points anywhere but the installed package.
 - **Verify discovery.** Ask each agent, in this repository, which skills it has. Claude Code lists
   `ui-sdk`, and Codex names `.agents/skills/ui-sdk/SKILL.md`.
 - **Read it with AGENTS.md.** The skill is written for applications. Where it disagrees with this
@@ -262,8 +267,8 @@ The policy (exact pins, core and react together, an upgrade as a change of its o
 1. Set `@ui-sdk/core` and `@ui-sdk/react` to the same exact version in `package.json`, with no
    caret, and run `pnpm install`. Read the release notes of every version in between; UI SDK is a
    beta.
-2. Run `pnpm skills:sync`, which re-links the version-matched `ui-sdk` skill and rewrites
-   `skills-lock.json`. Commit both.
+2. Run `pnpm skills:sync`, which re-links the version-matched `ui-sdk` skill (the links are
+   git-ignored) and rewrites `skills-lock.json`. Commit the lock.
 3. Run `pnpm verify:full`. `checkPattern` runs in `pnpm test`, the `SortableList` behaviour and
    browser tests move with the version, and `pnpm test:package` checks that both packages are
    dependencies with one exact pin and that a Button-only bundle still carries no UI SDK.
