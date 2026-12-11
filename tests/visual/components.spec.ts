@@ -53,6 +53,7 @@ const AT_REST = [
   "radio-group/invalid",
   "tabs/variants",
   "alert/variants",
+  "alert/action",
   "table/footer",
   "table/pagination",
   "code-block/language-tabs",

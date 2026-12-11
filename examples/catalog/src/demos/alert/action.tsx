@@ -9,7 +9,7 @@ export default function Action() {
       <AlertTitle>Connection lost</AlertTitle>
       <AlertDescription>We could not reach the server.</AlertDescription>
       <AlertAction>
-        <Button variant="outline" size="sm">
+        <Button variant="secondary" size="sm">
           Retry
         </Button>
       </AlertAction>
