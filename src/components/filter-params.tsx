@@ -682,6 +682,8 @@ function FilterParamsBar({
   anyLabel = "Any",
   pickOneLabel = "Pick one",
   pickAnyLabel = "Pick any",
+  ref,
+  onKeyDown: onKeyDownProp,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   /** The filters the reader can add: each has an `id` (its URL parameter), a `label` and `options`. */
@@ -794,6 +796,9 @@ function FilterParamsBar({
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [menuStep, setMenuStep] = React.useState<string | null>(null);
   const [editing, setEditing] = React.useState<string | null>(null);
+  // A token that moves behind "+n" takes its editor with it; it does not reopen on return.
+  const editingShown = shown.some((token) => token.filter.id === editing);
+  if (editing && !editingShown) setEditing(null);
   const [moreOpen, setMoreOpen] = React.useState(false);
   const [moreStep, setMoreStep] = React.useState<string | null>(null);
   // A menu opens at its first level, whichever way it last closed.
@@ -919,6 +924,18 @@ function FilterParamsBar({
     );
   }, [fit]);
 
+  const signature = tokens.map((token) => token.name).join("|");
+  // What decides where every part of the row sits. A render that changes none of it (focus moving
+  // between tokens, an overlay opening) records positions but starts no animation.
+  const layout = [
+    signature,
+    fitted.tokens,
+    fitted.suggestions,
+    shownSuggestions.length,
+    removable.length,
+  ].join("#");
+  const animatedLayout = React.useRef(layout);
+
   // Fit first; only a settled layout records positions and animates, so a slide starts from what
   // was last painted, never from an intermediate pass.
   React.useLayoutEffect(() => {
@@ -930,15 +947,20 @@ function FilterParamsBar({
     const row = rowRef.current;
     if (!row) return;
     const reduce = prefersReducedMotion();
+    const moved = animatedLayout.current !== layout;
+    animatedLayout.current = layout;
     const seen = new Map<string, number>();
     for (const element of row.querySelectorAll<HTMLElement>("[data-flip]")) {
       const key = element.dataset.flip!;
       const now = element.offsetLeft;
       seen.set(key, now);
-      if (!painted.current || typeof element.animate !== "function") continue;
-      // An interrupted slide hands its current offset to the next one, so nothing jumps.
+      if (!painted.current || !moved || typeof element.animate !== "function") continue;
+      // An interrupted slide hands its current offset to the next one, so nothing jumps. An
+      // entrance is never cut short: it is the token arriving, not the row moving.
       let carried = 0;
-      const running = element.getAnimations().filter((animation) => animation.id === "flip");
+      const running = element
+        .getAnimations()
+        .filter((animation) => animation.id === "filter-params-slide");
       if (running.length) {
         carried = new DOMMatrixReadOnly(getComputedStyle(element).transform).m41;
         running.forEach((animation) => animation.cancel());
@@ -952,7 +974,7 @@ function FilterParamsBar({
                 { opacity: 0, transform: "scale(0.95)" },
                 { opacity: 1, transform: "none" },
               ],
-          { duration: reduce ? 150 : 180, easing: EASE_OUT, id: "flip" },
+          { duration: reduce ? 150 : 180, easing: EASE_OUT, id: "filter-params-enter" },
         );
       } else if (!reduce) {
         const delta = before + carried - now;
@@ -960,7 +982,7 @@ function FilterParamsBar({
           element.animate([{ transform: `translateX(${delta}px)` }, { transform: "none" }], {
             duration: 220,
             easing: EASE_OUT,
-            id: "flip",
+            id: "filter-params-slide",
           });
         }
       }
@@ -989,9 +1011,8 @@ function FilterParamsBar({
         row.querySelector<HTMLElement>("[data-roving]");
       target?.focus();
     }
-  }, [fit, fitted, hidden.length, tokens]);
+  }, [fit, fitted, hidden.length, tokens, layout]);
 
-  const signature = tokens.map((token) => token.name).join("|");
   React.useEffect(() => {
     const row = rowRef.current;
     if (!row || typeof ResizeObserver === "undefined") return;
@@ -1006,7 +1027,20 @@ function FilterParamsBar({
     };
   }, [refit, signature]);
 
+  // The row needs its own element; a caller's `ref` gets it too.
+  const setRowRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      rowRef.current = node;
+      if (typeof ref === "function") return ref(node);
+      if (ref) ref.current = node;
+    },
+    [ref],
+  );
+
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    // The caller's handler runs first, and a key it prevented is not the toolbar's.
+    onKeyDownProp?.(event);
+    if (event.defaultPrevented) return;
     if (event.altKey || event.metaKey || event.ctrlKey) return;
     const target = event.target as HTMLElement;
     // Keys pressed in an overlay reach here through React's tree; they are the overlay's.
@@ -1121,7 +1155,7 @@ function FilterParamsBar({
       >
         {live ? (
           <Popover
-            open={editing === filter.id}
+            open={editing === filter.id && editingShown}
             onOpenChange={(open) => setEditing(open ? filter.id : null)}
           >
             <PopoverTrigger asChild>{body}</PopoverTrigger>
@@ -1259,7 +1293,7 @@ function FilterParamsBar({
 
   return (
     <div
-      ref={rowRef}
+      ref={setRowRef}
       role="toolbar"
       aria-label={ariaLabel}
       data-slot="filter-params-bar"

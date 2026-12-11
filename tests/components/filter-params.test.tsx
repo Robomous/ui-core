@@ -1,3 +1,4 @@
+import * as React from "react";
 import { act, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { hydrateRoot } from "react-dom/client";
@@ -705,5 +706,39 @@ describe("FilterParamsBar without matchMedia", () => {
     } finally {
       window.matchMedia = original;
     }
+  });
+});
+
+describe("FilterParamsBar and the caller's props", () => {
+  it("hands the caller's ref the toolbar and keeps its own keyboard working", async () => {
+    const ref = React.createRef<HTMLDivElement>();
+    render(
+      <FilterParamsBar ref={ref} filters={filters} defaultValues={{ site: "mty", status: "ok" }} />,
+    );
+    expect(ref.current).toBe(toolbar());
+    act(() => filterButton().focus());
+    await userEvent.keyboard("{ArrowRight}");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Site: Monterrey DC-2");
+    await userEvent.keyboard("{Delete}");
+    expect(screen.queryByRole("button", { name: /^Site:/ })).toBeNull();
+  });
+
+  it("calls the caller's onKeyDown first, and leaves a key it prevented alone", async () => {
+    const onKeyDown = vi.fn((event: React.KeyboardEvent) => {
+      if (event.key === "Delete") event.preventDefault();
+    });
+    render(
+      <FilterParamsBar
+        filters={filters}
+        defaultValues={{ site: "mty", status: "ok" }}
+        onKeyDown={onKeyDown}
+      />,
+    );
+    act(() => filterButton().focus());
+    await userEvent.keyboard("{ArrowRight}");
+    expect(onKeyDown).toHaveBeenCalled();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Site: Monterrey DC-2");
+    await userEvent.keyboard("{Delete}");
+    expect(screen.getByRole("button", { name: "Site: Monterrey DC-2" })).toBeTruthy();
   });
 });
