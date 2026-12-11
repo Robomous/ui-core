@@ -1,0 +1,228 @@
+/**
+ * ShowMore animates its height and keeps the reader in place. What jsdom cannot see: the height
+ * following its animation's timeline instead of jumping, a second press turning the motion around where it is,
+ * the control sticking to the viewport while the rest is shown, the page scrolling with a collapse
+ * so the control does not move on screen, and what lies below the fold being out of the tab order.
+ */
+import { expect, test, type Page } from "@playwright/test";
+
+import { openDemo, settled } from "./fixture";
+
+const REGION = '[data-slot="show-more-content"]';
+const ROW = '[data-slot="show-more-trigger"]';
+
+interface PressOptions {
+  slow?: number;
+  reverseAfter?: number;
+}
+
+interface Frame {
+  region: number;
+  trigger: number;
+  /** The eased progress of the height animation at this frame: 0 before it, 1 after it. */
+  progress: number;
+}
+
+/**
+ * How far each frame's height is from where the animation's timeline puts it. The motion is read
+ * against that timeline, not a count of frames: a runner that drops a frame (WebKit on a busy CI
+ * machine does) still draws the height the timeline asks for at that moment, and a jump is a height
+ * that departs from it.
+ */
+function strays(frames: Frame[]): number[] {
+  const from = frames[0].region;
+  const to = frames[frames.length - 1].region;
+  return frames.map((frame) => Math.abs(frame.region - (from + (to - from) * frame.progress)));
+}
+
+/**
+ * Presses the control, then records on every frame the height of the region and the top of the control
+ * row, until both have held still for a few frames.
+ * `reverseAfter` presses it again once the region has grown by that many px, and `slow` plays the
+ * animation at that fraction of its speed, so a runner that drops frames cannot carry it past the
+ * middle before the second press.
+ */
+async function press(page: Page, options: PressOptions = {}): Promise<Frame[]> {
+  return page.evaluate(
+    ({ slow, reverseAfter, region, row }) =>
+      new Promise<Frame[]>((resolve) => {
+        const content = document.querySelector(region)!;
+        const rowEl = document.querySelector(row)!;
+        const button = rowEl.querySelector("button")!;
+        const frames: Frame[] = [];
+        const sample = (): Frame => {
+          const timing = content
+            .getAnimations()
+            .find((animation) => animation.id === "show-more-height")
+            ?.effect?.getComputedTiming();
+          return {
+            region: content.getBoundingClientRect().height,
+            trigger: button.getBoundingClientRect().top,
+            progress: timing?.progress ?? 1,
+          };
+        };
+        let still = 0;
+        let pressedAgain = false;
+        // The state before the press, so the first frame is compared with something.
+        frames.push({ ...sample(), progress: 0 });
+        const start = frames[0].region;
+        button.click();
+        // Read in a task after the frame's callbacks, so what is recorded is what the frame
+        // painted, including the page's own scroll correction.
+        const frame = () =>
+          setTimeout(() => {
+            if (slow) {
+              for (const animation of content.getAnimations()) {
+                if (animation.id === "show-more-height") animation.playbackRate = slow;
+              }
+            }
+            const now = sample();
+            const last = frames[frames.length - 1];
+            if (
+              Math.abs(now.region - last.region) < 0.01 &&
+              Math.abs(now.trigger - last.trigger) < 0.01
+            ) {
+              still++;
+            } else still = 0;
+            frames.push(now);
+            if (reverseAfter !== undefined && !pressedAgain && now.region - start >= reverseAfter) {
+              pressedAgain = true;
+              button.click();
+            }
+            if (still >= 8) resolve(frames);
+            else requestAnimationFrame(frame);
+          }, 0);
+        requestAnimationFrame(frame);
+      }),
+    { ...options, region: REGION, row: ROW },
+  );
+}
+
+/** Room above and below the demo, so the page can scroll as far as a collapse needs. */
+async function addRoom(page: Page) {
+  await page.evaluate(() => {
+    const spacer = () => {
+      const el = document.createElement("div");
+      el.style.height = "1600px";
+      el.dataset.spacer = "";
+      return el;
+    };
+    const root = document.querySelector('[data-slot="show-more"]')!.parentElement!;
+    root.before(spacer());
+    root.after(spacer());
+  });
+}
+
+test.describe("ShowMore motion", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 520 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await openDemo(page, "show-more/anchored");
+  });
+
+  test("opening moves the height through frames with no jump", async ({ page }) => {
+    const frames = await press(page);
+    const heights = frames.map((frame) => frame.region);
+    const distance = heights[heights.length - 1] - heights[0];
+    expect(distance, "opening makes the region taller").toBeGreaterThan(200);
+    const steps = heights.slice(1).map((value, index) => value - heights[index]);
+    expect(Math.min(...steps)).toBeGreaterThanOrEqual(-0.01);
+    expect(Math.max(...strays(frames)), "a frame left the timeline").toBeLessThan(3);
+    expect(
+      frames.some((frame) => frame.progress > 0.02 && frame.progress < 0.98),
+      "it was seen part of the way",
+    ).toBe(true);
+  });
+
+  test("the control sticks to the bottom of the viewport while the rest is shown", async ({
+    page,
+  }) => {
+    await press(page);
+    await settled(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const row = page.locator(ROW);
+    const viewport = page.viewportSize()!.height;
+    const box = (await row.boundingBox())!;
+    expect(box.y + box.height, "the control sits on the bottom edge").toBeGreaterThan(viewport - 2);
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport + 0.5);
+    await expect(row.getByRole("button", { name: "Show less" })).toBeInViewport();
+  });
+
+  test("closing keeps the control where it was on screen, frame by frame", async ({ page }) => {
+    await addRoom(page);
+    await press(page);
+    await settled(page);
+    // Scroll so the end of the text, and the control with it, sit a little above the viewport's
+    // bottom edge: it is then in the document flow, not pinned.
+    await page.evaluate(
+      ({ row }) => {
+        const top = document.querySelector(row)!.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(0, top - 260);
+      },
+      { row: ROW },
+    );
+    await settled(page);
+    const before = await page
+      .locator(`${ROW} button`)
+      .evaluate((el) => el.getBoundingClientRect().top);
+    const frames = await press(page);
+    const drift = frames.map((frame) => Math.abs(frame.trigger - before));
+    expect(Math.max(...drift), "the control moved on screen").toBeLessThan(2);
+    expect(frames[frames.length - 1].region, "and the region closed").toBeLessThan(140);
+    const heights = frames.map((frame) => frame.region);
+    const steps = heights.slice(1).map((value, index) => value - heights[index]);
+    expect(Math.max(...steps)).toBeLessThanOrEqual(0.01);
+    expect(Math.max(...strays(frames)), "a frame left the timeline").toBeLessThan(3);
+  });
+
+  test("a second press halfway turns the motion around from where it is", async ({ page }) => {
+    // Slowed to a fifth; it turns once the region has grown by 150px.
+    const frames = await press(page, { slow: 0.2, reverseAfter: 150 });
+    const heights = frames.map((frame) => frame.region);
+    const closed = heights[0];
+    const turn = Math.max(...heights);
+    expect(turn - closed, "it had started to open").toBeGreaterThanOrEqual(150);
+    const after = heights.slice(heights.indexOf(turn));
+    expect(after.length, "and then came back").toBeGreaterThan(2);
+    const steps = after.slice(1).map((value, index) => value - after[index]);
+    expect(Math.max(...steps), "after the turn it only comes back").toBeLessThanOrEqual(0.5);
+    expect(Math.min(...after), "it does not undershoot the fold").toBeGreaterThanOrEqual(
+      closed - 0.5,
+    );
+    expect(heights[heights.length - 1]).toBeCloseTo(closed, 0);
+  });
+
+  test("under prefers-reduced-motion it opens in one frame", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const frames = await press(page);
+    const moves = frames.filter(
+      (frame, i) => i && Math.abs(frame.region - frames[i - 1].region) > 0.01,
+    );
+    expect(moves.length).toBeLessThanOrEqual(1);
+    expect(frames[frames.length - 1].region).toBeGreaterThan(frames[0].region + 200);
+  });
+});
+
+test("a link below the fold is out of reach while collapsed, and reachable once open", async ({
+  page,
+}) => {
+  await openDemo(page, "show-more/anchored");
+  const link = page.locator('a[href="#incident-record"]');
+  const focused = () => page.evaluate(() => document.activeElement?.getAttribute("href"));
+
+  // An `inert` element refuses focus, which is what keeps it out of the tab order.
+  await expect(link).toHaveAttribute("inert", "");
+  await link.evaluate((el) => (el as HTMLElement).focus());
+  expect(await focused(), "the hidden link took focus").not.toBe("#incident-record");
+
+  const more = page.getByRole("button", { name: "Show more" });
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Show less" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(link).not.toHaveAttribute("inert", "");
+  await link.evaluate((el) => (el as HTMLElement).focus());
+  expect(await focused()).toBe("#incident-record");
+});

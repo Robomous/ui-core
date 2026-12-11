@@ -1,6 +1,6 @@
 # ShowMore
 
-> A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest.
+> A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest. It opens and closes by animating its height, and keeps the control where the reader is.
 
 ```tsx
 import { ShowMore, ShowMoreContent, ShowMoreTrigger } from "@robomous/ui-core";
@@ -23,9 +23,9 @@ For separate, titled sections, use Accordion. For a panel of fixed height that s
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `ShowMore` | `show-more` | A long region shown in part, with one control to reveal the rest. The content keeps its place in the document while collapsed — clipped, not removed — so find-in-page and a screen reader still reach it. |
-| `ShowMoreContent` | `show-more-content` | The region. Collapsed, it stops at `collapsedHeight` and fades out over its last few lines, which says "this continues" without a word. |
-| `ShowMoreTrigger` | `show-more-trigger` | The control: a small pill on a hairline that runs the width of the region, so it reads as a fold in the content rather than one more button in it. |
+| `ShowMore` | `show-more` | A long region shown in part, with one control to reveal the rest. The content keeps its place in the document while collapsed — clipped, not removed — so find-in-page and a screen reader still reach it. It opens and closes by animating its height, and while it is open the control sticks to the bottom of the viewport, so it is in reach from anywhere in the text. |
+| `ShowMoreContent` | `show-more-content` | The region. Collapsed, it stops at `collapsedHeight` and fades out over its last lines, which says "this continues" without a word. Opening and closing animate the height and the fade together, and a press halfway turns the motion around from where it is. What lies below the fold is out of the tab order while collapsed, though it stays in the document. |
+| `ShowMoreTrigger` | `show-more-trigger` | The control: a small pill on a hairline that runs the width of the region, so it reads as a fold in the content rather than one more button in it. While the rest is shown it sticks to the bottom of the viewport. |
 
 ## API
 
@@ -38,6 +38,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 | `open` | `boolean` | — | Whether the rest is shown, to control it. Pair it with `onOpenChange`. |
 | `defaultOpen` | `boolean` | `false` | Whether the rest starts shown, when not controlled. |
 | `onOpenChange` | `(open: boolean) => void` | — | Runs with the new state when the reader presses the control. |
+| `anchor` | `boolean` | `true` | Keeps the reader where they are. While the rest is shown, the control sticks to the bottom of the viewport, and closing scrolls the page along with the collapse so the control stays under the pointer. Turn it off where the control must not stick, such as inside a region that scrolls under a fixed footer, or where the page must not be scrolled for the reader. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ShowMoreContent
@@ -120,9 +121,10 @@ export function ReleaseNotes({ notes }: { notes: React.ReactNode }) {
 
 > **Note: Clipped, not removed**
 >
-> Collapsed content stays in the document, so find-in-page and screen readers still reach it. If
-> hiding it must also keep it out of reach, this is the wrong component; use `Collapsible`, which
-> unmounts the region while it is closed.
+> Collapsed content stays in the document, so find-in-page and screen readers still reach it. A
+> link or field that starts below the fold is out of the tab order, since a reader could not see
+> where focus went. If the rest must be out of reach altogether, this is the wrong component; use
+> `Collapsible`, whose closed region is `inert`.
 
 ### Composition
 
@@ -131,6 +133,9 @@ ShowMore
 ├─ ShowMoreContent   collapsedHeight
 └─ ShowMoreTrigger   moreLabel / lessLabel
 ```
+
+`anchor` on `ShowMore` (on by default) is the one prop that changes how it behaves around the
+reader; see *Staying in place* below.
 
 ### Examples
 
@@ -235,6 +240,63 @@ export default function Trace() {
 }
 ```
 
+#### Staying in place
+
+Two promises about the viewport, both on by default and both switched off by `anchor={false}`. While
+the rest is shown, the control sticks to the bottom of the viewport on a short wash of the page
+colour, so it is in reach from anywhere in a long text and the reader never scrolls back to the
+bottom to close it. And closing scrolls the page along with the collapse, so the control ends up
+where the pointer already is, instead of the page jumping to somewhere the reader did not choose.
+A wheel, touch or key press from the reader ends that correction at once.
+
+Demo `examples/catalog/src/demos/show-more/anchored.tsx`:
+
+```tsx
+import { ShowMore, ShowMoreContent, ShowMoreTrigger } from "@robomous/ui-core";
+
+const paragraphs = [
+  "At 09:42 AMR-07 stopped in aisle B-14 while carrying wave 318, forty-two order lines bound for packing station 3. It reported a persistent obstacle and refused the alternative route the planner proposed.",
+  "The aisle cameras show a pallet of shrink-wrapped stock fouling the lane by 40 cm. AMR-02 and AMR-11 queued behind it for six minutes, which delayed three waves and left station 3 without work between 09:44 and 09:51.",
+  "The retry threshold for a blocked lane (3) ran out before the aisle cleared, and the safety interlock needs a manual restart. Nothing in the planner could have cleared it from the console.",
+  "An operator removed the pallet at 09:46, but the robot did not resume: the interlock held it until a remote restart from the console at 09:51. AMR-07 finished the wave at 09:58.",
+  "Raising the retry threshold to 5 in pick-route-v3 would have covered this case. Letting the robot resume on its own once the lidar confirms the aisle has been clear for ten seconds would cover the next one.",
+  "Neither change touches the safety interlock itself. Both ship behind a flag in staging first, and both are measured against the last thirty days of blocked-lane events before they reach a warehouse.",
+  "Three earlier incidents share the same shape: a short obstruction, a retry budget spent in under a minute, and a restart that only a person at the console could issue. They are linked from the incident record.",
+  "Until the change ships, the night shift has a one-line runbook: clear the lane, confirm on the camera, restart from the console.",
+];
+
+/**
+ * While the rest is shown, the control sticks to the bottom of the viewport, so it is in reach from
+ * anywhere in a long text. Closing scrolls the page with the collapse, so the control stays under
+ * the pointer instead of the page jumping.
+ */
+export default function Anchored() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <ShowMore>
+        <ShowMoreContent className="flex flex-col gap-3 text-sm/6">
+          {paragraphs.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+          <p>
+            <a href="#incident-record" className="underline underline-offset-3">
+              Read the incident record
+            </a>
+          </p>
+        </ShowMoreContent>
+        <ShowMoreTrigger />
+      </ShowMore>
+      <p className="rounded-lg border p-3 text-sm text-muted-foreground">
+        What follows the text moves with it, never in a single jump.
+      </p>
+    </div>
+  );
+}
+```
+
+Turn `anchor` off where the control must not stick, such as in a region that scrolls under a fixed
+footer, or where the page must never be scrolled for the reader. The height still animates.
+
 #### A list
 
 For a list, control `open` and slice the data yourself instead of using `ShowMoreContent`: the
@@ -277,6 +339,7 @@ export default function List() {
 - Say how much is hidden when you know it: `Show 3 more`.
 - Choose a `collapsedHeight` that ends on a whole line or row.
 - Slice the data yourself for a long list, rather than clipping thousands of rows.
+- Leave `anchor` on for long regions; turn it off only where a sticky control would be in the way.
 
 **Don't**
 
@@ -289,7 +352,10 @@ export default function List() {
 
 The trigger is a `button` with `aria-expanded` and `aria-controls` pointing at the content, so
 assistive tech announces both its state and what it reveals. The content is never hidden from the
-accessibility tree.
+accessibility tree. While collapsed, a link or field that starts below the fold is `inert`, so Tab
+never lands on something the reader cannot see; it is reachable again once the region is open.
+Under `prefers-reduced-motion` the height changes in one frame, and the control still keeps its
+place on screen when it closes.
 
 | Key | Action |
 | --- | --- |

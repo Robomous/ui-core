@@ -426,6 +426,97 @@ describe("ShowMore", () => {
   });
 });
 
+describe("ShowMore anchoring and focus", () => {
+  it("controls the region it names, reports changes and sticks while shown", async () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <ShowMore open={false} onOpenChange={onOpenChange}>
+        <ShowMoreContent>Long notes</ShowMoreContent>
+        <ShowMoreTrigger />
+      </ShowMore>,
+    );
+    const row = () => document.querySelector('[data-slot="show-more-trigger"]')!;
+    expect(row().hasAttribute("data-anchored")).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: "Show more" }));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    // Controlled: nothing moved until the parent says so.
+    expect(screen.getByRole("button", { name: "Show more" }).getAttribute("aria-expanded")).toBe(
+      "false",
+    );
+    rerender(
+      <ShowMore open onOpenChange={onOpenChange}>
+        <ShowMoreContent>Long notes</ShowMoreContent>
+        <ShowMoreTrigger />
+      </ShowMore>,
+    );
+    expect(screen.getByRole("button", { name: "Show less" }).getAttribute("aria-expanded")).toBe(
+      "true",
+    );
+    expect(row().hasAttribute("data-anchored")).toBe(true);
+  });
+
+  it("starts open with defaultOpen, and `anchor={false}` leaves the control where it is", () => {
+    render(
+      <ShowMore defaultOpen anchor={false}>
+        <ShowMoreContent>Long notes</ShowMoreContent>
+        <ShowMoreTrigger />
+      </ShowMore>,
+    );
+    expect(screen.getByRole("button", { name: "Show less" }).getAttribute("aria-expanded")).toBe(
+      "true",
+    );
+    expect(
+      document.querySelector('[data-slot="show-more-trigger"]')!.hasAttribute("data-anchored"),
+    ).toBe(false);
+  });
+
+  it("takes what lies below the fold out of the tab order while collapsed, and gives it back", async () => {
+    // jsdom has no layout: give the region a 100px box and the links their places in it.
+    const rects = new Map<string, number>([
+      ["First link", 20],
+      ["Hidden link", 300],
+    ]);
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      const label = this.textContent ?? "";
+      const top = this instanceof HTMLAnchorElement ? (rects.get(label) ?? 0) : 0;
+      const isRegion = (this as HTMLElement).dataset.slot === "show-more-content";
+      return {
+        top: isRegion ? 0 : top,
+        bottom: isRegion ? 100 : top + 20,
+        height: isRegion ? 100 : 20,
+        left: 0,
+        right: 0,
+        width: 0,
+        x: 0,
+        y: top,
+        toJSON() {},
+      } as DOMRect;
+    };
+    try {
+      render(
+        <ShowMore>
+          <ShowMoreContent>
+            <a href="#a">First link</a>
+            <a href="#b">Hidden link</a>
+          </ShowMoreContent>
+          <ShowMoreTrigger />
+        </ShowMore>,
+      );
+      expect(screen.getByText("First link").hasAttribute("inert")).toBe(false);
+      expect(screen.getByText("Hidden link").hasAttribute("inert")).toBe(true);
+
+      await userEvent.click(screen.getByRole("button", { name: "Show more" }));
+      expect(screen.getByText("Hidden link").hasAttribute("inert")).toBe(false);
+
+      await userEvent.click(screen.getByRole("button", { name: "Show less" }));
+      expect(screen.getByText("Hidden link").hasAttribute("inert")).toBe(true);
+    } finally {
+      Element.prototype.getBoundingClientRect = original;
+    }
+  });
+});
+
 describe("SplitButton", () => {
   it("runs the primary action and opens the menu from a named trigger", async () => {
     const onClick = vi.fn();

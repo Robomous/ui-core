@@ -309,6 +309,26 @@
 }
 
 /*
+ * ShowMore's fade on the clipped edge. The fold is a registered percentage, so it can be animated:
+ * the component animates it with the height, and the fade melts as the region opens instead of
+ * snapping off. `black` and `transparent` are mask stops, which carry alpha and no colour.
+ */
+@property --show-more-fade {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@utility show-more-fade {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - var(--show-more-fade)),
+    transparent
+  );
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--show-more-fade)), transparent);
+}
+
+/*
  * LoadingDots: each dot breathes from faint to full and back, and the three are
  * offset by a fraction of the cycle so the wave travels left to right. Opacity
  * only, so it composites without layout.
