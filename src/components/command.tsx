@@ -430,7 +430,12 @@ function CommandHighlight({ className, ...props }: React.ComponentProps<"div">) 
     shown: null,
   });
   const register = React.use(CommandHighlightContext);
-  React.useLayoutEffect(() => register?.(), [register]);
+  // Rows give up their own selected background only once the highlight sits where it can follow
+  // them, inside the list's sizer; anywhere else it would leave the selected row unmarked.
+  React.useLayoutEffect(() => {
+    if (!ref.current?.parentElement?.hasAttribute("cmdk-list-sizer")) return;
+    return register?.();
+  }, [register]);
 
   const place = React.useCallback(() => {
     const highlight = ref.current;
