@@ -9,7 +9,7 @@ import { cn } from "cn";
  * counts as 100, a `value` above `max` or below 0 is held to the nearer end,
  * and a `value` that is missing or not a number is indeterminate. This
  * component draws no indeterminate motion, so an indeterminate bar is an empty
- * track with no `aria-valuenow`; use `Spinner` or `LoadingDots` for work you
+ * track with no `aria-valuenow`; use `Spinner` or `AsciiLoader` for work you
  * cannot measure.
  */
 function Progress({

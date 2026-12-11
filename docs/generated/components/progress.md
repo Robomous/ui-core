@@ -17,13 +17,13 @@ Work has a known amount, such as an upload or an export, and the reader can watc
 
 ## When not to use
 
-For work you cannot measure, use Spinner or LoadingDots. For a value the reader sets, use Slider.
+For work you cannot measure, use Spinner or AsciiLoader. For a value the reader sets, use Slider.
 
 ## Anatomy
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Progress` | `progress`, `progress-indicator` | A determinate progress bar. `value` fills it by its share of `max`, and the bar and the ARIA state always agree: a `max` that is not a number above 0 counts as 100, a `value` above `max` or below 0 is held to the nearer end, and a `value` that is missing or not a number is indeterminate. This component draws no indeterminate motion, so an indeterminate bar is an empty track with no `aria-valuenow`; use `Spinner` or `LoadingDots` for work you cannot measure. |
+| `Progress` | `progress`, `progress-indicator` | A determinate progress bar. `value` fills it by its share of `max`, and the bar and the ARIA state always agree: a `max` that is not a number above 0 counts as 100, a `value` above `max` or below 0 is held to the nearer end, and a `value` that is missing or not a number is indeterminate. This component draws no indeterminate motion, so an indeterminate bar is an empty track with no `aria-valuenow`; use `Spinner` or `AsciiLoader` for work you cannot measure. |
 
 ## API
 
@@ -248,7 +248,7 @@ bar and `aria-valuenow`, so what a reader sees and what a screen reader announce
 
 `NaN` is easy to reach: `(done / total) * 100` with `total = 0`. There is no indeterminate motion,
 by design: an unmeasurable value draws an empty track and announces nothing, so use `Spinner` or
-`LoadingDots` for work you cannot measure instead of passing a missing `value`.
+`AsciiLoader` for work you cannot measure instead of passing a missing `value`.
 
 ### Guidelines
 
@@ -261,7 +261,7 @@ by design: an unmeasurable value draws an empty track and announces nothing, so 
 
 **Don't**
 
-- Don't use it when you cannot measure progress; use `Spinner` or `LoadingDots`.
+- Don't use it when you cannot measure progress; use `Spinner` or `AsciiLoader`.
 - Don't convert a count to a percentage yourself; pass the count as `value` and the total as `max`.
 - Don't try to colour it for success or failure. A bar shows how far, not how it ended.
 - Don't leave it without an accessible name.
@@ -277,6 +277,6 @@ interaction.
 ## Related
 
 - [Spinner](spinner.md): A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.
-- [LoadingDots](loading-dots.md): Three breathing dots for work running in the background, set inline after the words that name it.
+- [AsciiLoader](ascii-loader.md): Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.
 - [Skeleton](skeleton.md): A loading placeholder, an `animate-pulse` block shaped by the `className` you give it, standing in for content that has not arrived yet.
 - [Slider](slider.md): A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.

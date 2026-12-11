@@ -49,7 +49,8 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [Error](components/error.md): An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 - [Progress](components/progress.md): A determinate progress bar. `value` fills it by its share of `max` (100 unless you say otherwise) and feeds `aria-valuenow`; completion is an amount, not a polarity, so there is no variant.
 - [Spinner](components/spinner.md): A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.
-- [LoadingDots](components/loading-dots.md): Three breathing dots for work running in the background, set inline after the words that name it.
+- [AsciiLoader](components/ascii-loader.md): Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.
+- [LoadingDots](components/loading-dots.md): Deprecated in 0.7 for AsciiLoader. Three breathing dots for work running in the background, set inline after the words that name it.
 - [Skeleton](components/skeleton.md): A loading placeholder, an `animate-pulse` block shaped by the `className` you give it, standing in for content that has not arrived yet.
 - [Toast](components/toast.md): A short message about something the reader just did, shown for a moment. `Toaster` follows the `dark` class on `<html>`, and typed toasts carry their status in the icon alone.
 - [Empty](components/empty.md): The panel that says what is missing and what to do about it, in place of a blank list.

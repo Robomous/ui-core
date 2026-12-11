@@ -286,5 +286,5 @@ lands. The pulse is a CSS animation that collapses under `prefers-reduced-motion
 
 - [Spinner](spinner.md): A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.
 - [Progress](progress.md): A determinate progress bar. `value` fills it by its share of `max` (100 unless you say otherwise) and feeds `aria-valuenow`; completion is an amount, not a polarity, so there is no variant.
-- [LoadingDots](loading-dots.md): Three breathing dots for work running in the background, set inline after the words that name it.
+- [AsciiLoader](ascii-loader.md): Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.
 - [Empty](empty.md): The panel that says what is missing and what to do about it, in place of a blank list.

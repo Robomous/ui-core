@@ -69,6 +69,9 @@ const AT_REST = [
   "resize-handle/overview",
   "resize-handle/horizontal",
   "resize-handle/disabled",
+  "ascii-loader/overview",
+  "ascii-loader/spinners",
+  "ascii-loader/tones",
 ];
 
 for (const demo of AT_REST) {

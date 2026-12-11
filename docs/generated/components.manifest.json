@@ -312,6 +312,126 @@
       }
     },
     {
+      "slug": "ascii-loader",
+      "import": "@robomous/ui-core",
+      "source": "src/components/ascii-loader.tsx",
+      "docsPage": "examples/catalog/src/content/components/ascii-loader.mdx",
+      "extracted": {
+        "exports": [
+          "AsciiLoader",
+          "asciiLoaderVariants"
+        ],
+        "parts": [
+          {
+            "name": "AsciiLoader",
+            "description": "A compact character loader for work in flight, set inline with the words that name it: a frame spinner, a glyph wave for an assistant that is thinking, or a bar, `[#######-··] 74%`, whose leading cell fills through a ramp of partial glyphs so progress rolls rather than jumps. The glyphs are decoration and hidden from assistive technology; `children` is the label. A spinner, the wave and the indeterminate bar are a polite `role=\"status\"` region named by the label. A bar with a `value` is a `role=\"progressbar\"` with `aria-valuenow`. Every loader on the page steps on one shared 80 ms clock, and only while it is on screen: off screen, or under `prefers-reduced-motion`, a spinner holds a still frame and a bar shows its value without rolling to it.",
+            "extends": [
+              "Omit<React.ComponentProps<\"span\">, \"role\">"
+            ],
+            "props": [
+              {
+                "name": "variant",
+                "type": "\"braille\" | \"line\" | \"arc\" | \"blocks\" | \"dots\" | \"wave\" | \"bar\"",
+                "default": "\"braille\"",
+                "required": false,
+                "description": "What the glyphs draw. `braille`, `line`, `arc`, `blocks` and `dots` are frame spinners for work of unknown length; `wave` is a glyph wave for an assistant that is thinking; `bar` is a progress bar, determinate with a `value` and an indeterminate sweep without one."
+              },
+              {
+                "name": "tone",
+                "type": "\"accent\" | \"inherit\"",
+                "default": "\"accent\"",
+                "required": false,
+                "description": "Who colours the glyphs. `accent` paints the moving edge `info`, the track `muted-foreground` and the filled part `foreground`, whatever the text colour. `inherit` draws every glyph in the current text colour, for a status-coloured line or a solid surface the accent would sink into."
+              },
+              {
+                "name": "value",
+                "type": "number | null",
+                "default": "",
+                "required": false,
+                "description": "The bar's progress, from 0 to 100, clamped. A number makes `variant=\"bar\"` determinate; `null`, or no value, draws the indeterminate sweep. Other variants ignore it."
+              },
+              {
+                "name": "showLabel",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Whether the label is drawn. `false` keeps it for assistive technology only, for a loader whose surroundings already say what is loading."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [
+              {
+                "name": "variant",
+                "values": [
+                  "braille",
+                  "line",
+                  "arc",
+                  "blocks",
+                  "dots",
+                  "wave",
+                  "bar"
+                ],
+                "default": "braille"
+              },
+              {
+                "name": "tone",
+                "values": [
+                  "accent",
+                  "inherit"
+                ],
+                "default": "accent"
+              }
+            ],
+            "dataSlots": [
+              "ascii-loader-label",
+              "ascii-loader"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          }
+        ],
+        "helpers": [
+          "asciiLoaderVariants"
+        ],
+        "types": [],
+        "foundation": [],
+        "composes": [],
+        "demos": [
+          "examples/catalog/src/demos/ascii-loader/in-list.tsx",
+          "examples/catalog/src/demos/ascii-loader/indeterminate.tsx",
+          "examples/catalog/src/demos/ascii-loader/overview.tsx",
+          "examples/catalog/src/demos/ascii-loader/progress.tsx",
+          "examples/catalog/src/demos/ascii-loader/spinners.tsx",
+          "examples/catalog/src/demos/ascii-loader/steps.tsx",
+          "examples/catalog/src/demos/ascii-loader/thinking.tsx",
+          "examples/catalog/src/demos/ascii-loader/tones.tsx"
+        ]
+      },
+      "authored": {
+        "title": "AsciiLoader",
+        "category": "Feedback",
+        "summary": "Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.",
+        "related": [
+          "spinner",
+          "progress",
+          "skeleton",
+          "loading-dots"
+        ],
+        "builtOn": [
+          "native HTML"
+        ],
+        "whenToUse": "Work is running in the background or an assistant is thinking, and the words that name it, such as \"Deploying\" or \"Thinking\", sit in a line of text or a transcript. With a `value`, a bar that reads like a terminal's.",
+        "whenNotToUse": "For a spinner inside a button or beside a control, use Spinner. For a progress bar that fills a container, use Progress. For content whose shape is known, use Skeleton."
+      }
+    },
+    {
       "slug": "attachment",
       "import": "@robomous/ui-core",
       "source": "src/components/attachment.tsx",
@@ -6425,18 +6545,18 @@
       "authored": {
         "title": "LoadingDots",
         "category": "Feedback",
-        "summary": "Three breathing dots for work running in the background, set inline after the words that name it.",
+        "summary": "Deprecated in 0.7 for AsciiLoader. Three breathing dots for work running in the background, set inline after the words that name it.",
         "related": [
+          "ascii-loader",
           "spinner",
           "progress",
-          "skeleton",
-          "badge"
+          "skeleton"
         ],
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "Work of unknown length is running in the background, and the words that name it, such as \"Saving\", sit in a line of text.",
-        "whenNotToUse": "For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress."
+        "whenToUse": "Only in code that already uses it. It is deprecated in 0.7; new code uses AsciiLoader.",
+        "whenNotToUse": "For new code, use AsciiLoader (`variant=\"dots\"` keeps three dots). For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress."
       }
     },
     {
@@ -7111,7 +7231,7 @@
         "parts": [
           {
             "name": "Progress",
-            "description": "A determinate progress bar. `value` fills it by its share of `max`, and the bar and the ARIA state always agree: a `max` that is not a number above 0 counts as 100, a `value` above `max` or below 0 is held to the nearer end, and a `value` that is missing or not a number is indeterminate. This component draws no indeterminate motion, so an indeterminate bar is an empty track with no `aria-valuenow`; use `Spinner` or `LoadingDots` for work you cannot measure.",
+            "description": "A determinate progress bar. `value` fills it by its share of `max`, and the bar and the ARIA state always agree: a `max` that is not a number above 0 counts as 100, a `value` above `max` or below 0 is held to the nearer end, and a `value` that is missing or not a number is indeterminate. This component draws no indeterminate motion, so an indeterminate bar is an empty track with no `aria-valuenow`; use `Spinner` or `AsciiLoader` for work you cannot measure.",
             "extends": [
               "React.ComponentProps<typeof ProgressPrimitive.Root>"
             ],
@@ -7161,7 +7281,7 @@
         "summary": "A determinate progress bar. `value` fills it by its share of `max` (100 unless you say otherwise) and feeds `aria-valuenow`; completion is an amount, not a polarity, so there is no variant.",
         "related": [
           "spinner",
-          "loading-dots",
+          "ascii-loader",
           "skeleton",
           "slider"
         ],
@@ -7169,7 +7289,7 @@
           "Radix Progress"
         ],
         "whenToUse": "Work has a known amount, such as an upload or an export, and the reader can watch how far it has come.",
-        "whenNotToUse": "For work you cannot measure, use Spinner or LoadingDots. For a value the reader sets, use Slider."
+        "whenNotToUse": "For work you cannot measure, use Spinner or AsciiLoader. For a value the reader sets, use Slider."
       }
     },
     {
@@ -9406,7 +9526,7 @@
         "related": [
           "spinner",
           "progress",
-          "loading-dots",
+          "ascii-loader",
           "empty"
         ],
         "builtOn": [
@@ -9962,7 +10082,7 @@
         "category": "Feedback",
         "summary": "A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.",
         "related": [
-          "loading-dots",
+          "ascii-loader",
           "progress",
           "skeleton",
           "button"

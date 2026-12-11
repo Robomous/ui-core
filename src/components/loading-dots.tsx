@@ -7,6 +7,10 @@ import { cn } from "cn";
  * that name it: `Saving`, `Deploying`. The dots are decoration — the label
  * carries the meaning — so they are hidden from assistive technology, and the
  * wrapper is a polite live region that announces the label once.
+ *
+ * @deprecated Use `AsciiLoader`, which replaces it in 0.7: `<AsciiLoader variant="dots">Saving</AsciiLoader>`
+ * keeps three dots, and its other variants add a determinate bar and a wave for "thinking".
+ * `LoadingDots` stays exported through 0.7; see `docs/MIGRATION-0.7.md`.
  */
 function LoadingDots({
   className,
