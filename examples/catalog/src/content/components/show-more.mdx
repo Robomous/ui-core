@@ -10,6 +10,7 @@ builtOn:
 ---
 
 import Anchored from "@/demos/show-more/anchored";
+import InCard from "@/demos/show-more/card";
 import Default from "@/demos/show-more/default";
 import List from "@/demos/show-more/list";
 import Overview from "@/demos/show-more/overview";
@@ -36,10 +37,11 @@ export function ReleaseNotes({ notes }: { notes: React.ReactNode }) {
 ```
 
 <Callout title="Clipped, not removed">
-  Collapsed content stays in the document, so find-in-page and screen readers still reach it. A
-  link or field that starts below the fold is out of the tab order, since a reader could not see
-  where focus went. If the rest must be out of reach altogether, this is the wrong component; use
-  `Collapsible`, whose closed region is `inert`.
+  Collapsed content stays in the document and in the accessibility tree, so find-in-page and screen
+  readers still reach it. A link or field that starts below the fold gets `tabindex="-1"`, so Tab
+  skips it, since a reader could not see where focus went; it is restored once the region is open.
+  If the rest must be out of reach altogether, this is the wrong component; use `Collapsible`,
+  whose closed region is `inert`.
 </Callout>
 
 ## Composition
@@ -97,6 +99,21 @@ A wheel, touch or key press from the reader ends that correction at once.
   <Anchored client:load />
 </Preview>
 
+While the rest is shown, a link focused with Tab inside the text is scrolled clear of the sticky
+control, so the control never covers the element that has focus.
+
+The wash is the colour of the page. Where the region sits on another surface, such as a Card, a
+Popover, a Sheet or a muted panel, set `--show-more-surface` on `ShowMore` to that surface's role,
+or the wash shows as a band:
+
+```tsx
+<ShowMore className="[--show-more-surface:var(--card)]">…</ShowMore>
+```
+
+<Preview demo="show-more/card">
+  <InCard client:load />
+</Preview>
+
 Turn `anchor` off where the control must not stick, such as in a region that scrolls under a fixed
 footer, or where the page must never be scrolled for the reader. The height still animates.
 
@@ -132,8 +149,10 @@ hidden rows are not rendered, which is the right trade for long or costly lists.
 
 The trigger is a `button` with `aria-expanded` and `aria-controls` pointing at the content, so
 assistive tech announces both its state and what it reveals. The content is never hidden from the
-accessibility tree. While collapsed, a link or field that starts below the fold is `inert`, so Tab
-never lands on something the reader cannot see; it is reachable again once the region is open.
+accessibility tree. While collapsed, a link or field that starts below the fold takes
+`tabindex="-1"`, so Tab never lands on something the reader cannot see, while a screen reader still
+reads its text; the original `tabindex` is restored once the region is open. While it is open and
+anchored, a focused element is scrolled clear of the sticky control (WCAG 2.4.11).
 Under `prefers-reduced-motion` the height changes in one frame, and the control still keeps its
 place on screen when it closes.
 

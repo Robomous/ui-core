@@ -2,7 +2,8 @@
  * ShowMore animates its height and keeps the reader in place. What jsdom cannot see: the height
  * following its animation's timeline instead of jumping, a second press turning the motion around where it is,
  * the control sticking to the viewport while the rest is shown, the page scrolling with a collapse
- * so the control does not move on screen, and what lies below the fold being out of the tab order.
+ * so the control does not move on screen, what lies below the fold being out of the tab order (not out of the tree), a focused link
+ * staying clear of the sticky control, and the wash taking the surface it sits on.
  */
 import { expect, test, type Page } from "@playwright/test";
 
@@ -203,26 +204,80 @@ test.describe("ShowMore motion", () => {
   });
 });
 
-test("a link below the fold is out of reach while collapsed, and reachable once open", async ({
+test("a link below the fold is out of the tab order while collapsed, still in the tree, and back once open", async ({
   page,
 }) => {
   await openDemo(page, "show-more/anchored");
   const link = page.locator('a[href="#incident-record"]');
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute("href"));
-
-  // An `inert` element refuses focus, which is what keeps it out of the tab order.
-  await expect(link).toHaveAttribute("inert", "");
-  await link.evaluate((el) => (el as HTMLElement).focus());
-  expect(await focused(), "the hidden link took focus").not.toBe("#incident-record");
-
   const more = page.getByRole("button", { name: "Show more" });
+
+  // Out of the tab order, not out of the tree: a screen reader still reaches its text.
+  await expect(link).toHaveAttribute("tabindex", "-1");
+  await expect(link).not.toHaveAttribute("inert", "");
+  await expect(page.getByRole("link", { name: "Read the incident record" })).toHaveCount(1);
+
   await more.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Show less" })).toHaveAttribute(
     "aria-expanded",
     "true",
   );
-  await expect(link).not.toHaveAttribute("inert", "");
-  await link.evaluate((el) => (el as HTMLElement).focus());
+  await expect(link, "its own tabindex (none) is back").not.toHaveAttribute("tabindex", /.*/);
+  await link.focus();
   expect(await focused()).toBe("#incident-record");
+});
+
+test.describe("ShowMore focus", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 520 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  });
+
+  test("a link focused at the fold is not covered by the sticky control (WCAG 2.4.11)", async ({
+    page,
+  }) => {
+    await openDemo(page, "show-more/anchored");
+    await page.getByRole("button", { name: "Show more" }).click();
+    await expect(page.getByRole("button", { name: "Show less" })).toBeVisible();
+    await settled(page);
+    const link = page.locator('a[href="#incident-record"]');
+    // Where the browser would leave it: inside the viewport, but under the opaque band the
+    // control sits on, which is the case a link focused with Tab at the fold is in.
+    await page.evaluate(() => {
+      const target = document.querySelector('a[href="#incident-record"]')!;
+      const bottom = target.getBoundingClientRect().bottom;
+      window.scrollBy(0, bottom - (window.innerHeight - 8));
+    });
+    const band = await page.locator(ROW).boundingBox();
+    const before = (await link.boundingBox())!;
+    expect(before.y + before.height, "the setup puts the link under the band").toBeGreaterThan(
+      band!.y,
+    );
+
+    // Focusing scrolls the way Tab does, in every engine; sequential navigation onto a link is
+    // not the same on every platform.
+    await link.focus();
+    expect(await page.evaluate(() => document.activeElement?.getAttribute("href"))).toBe(
+      "#incident-record",
+    );
+    const after = (await link.boundingBox())!;
+    const row = (await page.locator(ROW).boundingBox())!;
+    expect(after.y, "the link is inside the viewport").toBeGreaterThanOrEqual(0);
+    expect(after.y + after.height, "the link ends above the control").toBeLessThanOrEqual(
+      row.y + 0.5,
+    );
+  });
+
+  test("the wash under the control takes the surface it sits on", async ({ page }) => {
+    await openDemo(page, "show-more/card");
+    await page.getByRole("button", { name: "Show more" }).click();
+    await expect(page.getByRole("button", { name: "Show less" })).toBeVisible();
+    const { card, wash } = await page.evaluate(() => ({
+      card: getComputedStyle(document.querySelector('[data-slot="card"]')!).backgroundColor,
+      wash: getComputedStyle(document.querySelector('[data-slot="show-more-trigger"]')!)
+        .backgroundImage,
+    }));
+    expect(wash, "the wash ends in the card's colour, not the page's").toContain(card);
+  });
 });

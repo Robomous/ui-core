@@ -8429,7 +8429,7 @@
                 "type": "boolean",
                 "default": "true",
                 "required": false,
-                "description": "Keeps the reader where they are. While the rest is shown, the control sticks to the bottom of the viewport, and closing scrolls the page along with the collapse so the control stays under the pointer. Turn it off where the control must not stick, such as inside a region that scrolls under a fixed footer, or where the page must not be scrolled for the reader."
+                "description": "Keeps the reader where they are. While the rest is shown, the control sticks to the bottom of the viewport, and closing scrolls the page along with the collapse so the control stays under the pointer. Turn it off where the control must not stick, such as inside a region that scrolls under a fixed footer, or where the page must not be scrolled for the reader. The wash behind the sticky control is the page's colour. On another surface, such as a Card, a Popover or a Sheet, set `--show-more-surface` on `ShowMore` to that surface's role, for example `className=\"[--show-more-surface:var(--card)]\"`."
               },
               {
                 "name": "className",
@@ -8455,7 +8455,7 @@
           },
           {
             "name": "ShowMoreContent",
-            "description": "The region. Collapsed, it stops at `collapsedHeight` and fades out over its last lines, which says \"this continues\" without a word. Opening and closing animate the height and the fade together, and a press halfway turns the motion around from where it is. What lies below the fold is out of the tab order while collapsed, though it stays in the document.",
+            "description": "The region. Collapsed, it stops at `collapsedHeight` and fades out over its last lines, which says \"this continues\" without a word. Opening and closing animate the height and the fade together, and a press halfway turns the motion around from where it is. What lies below the fold is out of the tab order while collapsed (`tabindex=\"-1\"`), though it stays in the document and in the accessibility tree.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -8529,6 +8529,7 @@
         ],
         "demos": [
           "examples/catalog/src/demos/show-more/anchored.tsx",
+          "examples/catalog/src/demos/show-more/card.tsx",
           "examples/catalog/src/demos/show-more/default.tsx",
           "examples/catalog/src/demos/show-more/list.tsx",
           "examples/catalog/src/demos/show-more/overview.tsx",

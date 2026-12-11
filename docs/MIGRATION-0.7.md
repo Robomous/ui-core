@@ -231,7 +231,11 @@ elements keeps working and keeps its fainter ring. To match, write
   scrolls the page with the collapse so the trigger stays where it was. A trigger inside a
   container with `overflow: hidden`, or one that must not stick, passes `anchor={false}`; the
   height still animates. A link or field that starts below the fold of a collapsed
-  `ShowMoreContent` is now `inert` (it was reachable by Tab although invisible).
+  `ShowMoreContent` now takes `tabindex="-1"` (it was reachable by Tab although invisible), and
+  gets its own `tabindex` back when the region opens; its text stays in the accessibility tree.
+  While open and anchored, a focused element is scrolled clear of the sticky trigger. The wash
+  behind the trigger is the page colour; on a Card, Popover, Sheet or muted surface, set
+  `--show-more-surface` on `ShowMore`.
 
 ## 2. Visual and token changes, no edit needed
 

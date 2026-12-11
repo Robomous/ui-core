@@ -16,6 +16,8 @@ const FADE_CLOSED = 60;
 const ANIMATION_ID = "show-more-height";
 const FOCUSABLE =
   'a[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [tabindex], [contenteditable]:not([contenteditable="false"])';
+/** What ends a hold: the reader took the scroll into their own hands. */
+const HOLD_ENDERS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
 
 interface ShowMoreState {
   open: boolean;
@@ -40,6 +42,12 @@ function useShowMore(part: string): ShowMoreState {
   const context = React.useContext(ShowMoreContext);
   if (!context) throw new Error(`${part} must be used within <ShowMore>.`);
   return context;
+}
+
+/** Puts back the `tabindex` an element had before it left the tab order. */
+function restore(node: Element, previous: string | null) {
+  if (previous === null) node.removeAttribute("tabindex");
+  else node.setAttribute("tabindex", previous);
 }
 
 function prefersReducedMotion() {
@@ -70,17 +78,38 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
 }
 
 /**
+ * Scrollers with a hold on them, and the `overflow-anchor` each had before the first. Two holds on
+ * the same scroller, from two regions closing at once, restore it only when the last one ends.
+ */
+const anchorHolds = new WeakMap<HTMLElement, { count: number; previous: string }>();
+
+function lockAnchoring(el: HTMLElement) {
+  const hold = anchorHolds.get(el) ?? { count: 0, previous: el.style.overflowAnchor };
+  hold.count++;
+  anchorHolds.set(el, hold);
+  el.style.overflowAnchor = "none";
+}
+
+function unlockAnchoring(el: HTMLElement) {
+  const hold = anchorHolds.get(el);
+  if (!hold || --hold.count > 0) return;
+  anchorHolds.delete(el);
+  el.style.overflowAnchor = hold.previous;
+}
+
+/**
  * Pins the control to its place on screen while the region changes height. The browser's own scroll
  * anchoring is off meanwhile, so the two do not both correct the same frame. `requestAnimationFrame`
  * runs after the animation's value for the frame is applied and before it paints, so the correction
- * lands in the frame whose height it corrects. A wheel, touch or key press from the reader ends it.
+ * lands in the frame whose height it corrects. A wheel, touch, pointer press or key press from the
+ * reader ends it.
  */
 function startHold(content: HTMLElement, trigger: HTMLElement, top: number) {
   const scroller = scrollParent(content);
   const anchored = scroller ?? document.documentElement;
-  const previous = anchored.style.overflowAnchor;
-  anchored.style.overflowAnchor = "none";
+  lockAnchoring(anchored);
   let frame = 0;
+  let ended = false;
   const correct = () => {
     const delta = trigger.getBoundingClientRect().top - top;
     // `instant` because a page with `scroll-behavior: smooth` would otherwise animate the
@@ -91,13 +120,14 @@ function startHold(content: HTMLElement, trigger: HTMLElement, top: number) {
     correct();
     frame = requestAnimationFrame(loop);
   };
-  const events = ["wheel", "touchstart", "keydown"] as const;
   const cancel = () => {
+    if (ended) return;
+    ended = true;
     cancelAnimationFrame(frame);
-    anchored.style.overflowAnchor = previous;
-    for (const name of events) window.removeEventListener(name, cancel);
+    unlockAnchoring(anchored);
+    for (const name of HOLD_ENDERS) window.removeEventListener(name, cancel);
   };
-  for (const name of events) window.addEventListener(name, cancel, { passive: true });
+  for (const name of HOLD_ENDERS) window.addEventListener(name, cancel, { passive: true });
   frame = requestAnimationFrame(loop);
   return {
     cancel,
@@ -134,6 +164,10 @@ function ShowMore({
    * the viewport, and closing scrolls the page along with the collapse so the control stays under
    * the pointer. Turn it off where the control must not stick, such as inside a region that
    * scrolls under a fixed footer, or where the page must not be scrolled for the reader.
+   *
+   * The wash behind the sticky control is the page's colour. On another surface, such as a Card, a
+   * Popover or a Sheet, set `--show-more-surface` on `ShowMore` to that surface's role, for
+   * example `className="[--show-more-surface:var(--card)]"`.
    */
   anchor?: boolean;
 }) {
@@ -153,20 +187,23 @@ function ShowMore({
     [openProp, onOpenChange],
   );
 
+  const state = React.useMemo(
+    () => ({
+      open,
+      setOpen,
+      contentId,
+      setCustomContentId,
+      anchor,
+      moving,
+      setMoving,
+      triggerRef,
+      holdTop,
+    }),
+    [open, setOpen, contentId, anchor, moving],
+  );
+
   return (
-    <ShowMoreContext.Provider
-      value={{
-        open,
-        setOpen,
-        contentId,
-        setCustomContentId,
-        anchor,
-        moving,
-        setMoving,
-        triggerRef,
-        holdTop,
-      }}
-    >
+    <ShowMoreContext.Provider value={state}>
       <div
         data-slot="show-more"
         data-state={open ? "open" : "closed"}
@@ -182,7 +219,8 @@ function ShowMore({
  * last lines, which says "this continues" without a word. Opening and closing
  * animate the height and the fade together, and a press halfway turns the
  * motion around from where it is. What lies below the fold is out of the tab
- * order while collapsed, though it stays in the document.
+ * order while collapsed (`tabindex="-1"`), though it stays in the document and
+ * in the accessibility tree.
  */
 function ShowMoreContent({
   className,
@@ -299,34 +337,43 @@ function ShowMoreContent({
   );
 
   // What the fold hides cannot take focus: a link below it would scroll the clip to somewhere
-  // the reader cannot see. Elements that start below the visible box are inert while collapsed,
-  // and the box is measured as it shrinks and as the text reflows.
+  // the reader cannot see. Elements that start below the visible box leave the tab order while
+  // collapsed (`tabindex="-1"`, never `inert`, which would also hide their text from a screen
+  // reader and from find-in-page), and the box is measured as it shrinks and as the text reflows.
   React.useEffect(() => {
     const el = element.current;
     if (!el || open) return;
-    const hidden = new Set<Element>();
+    // Each element taken out of the tab order, with the `tabindex` it had before.
+    const hidden = new Map<Element, string | null>();
     const sync = () => {
       const box = el.getBoundingClientRect();
       if (box.height === 0) return;
       for (const node of el.querySelectorAll(FOCUSABLE)) {
         const below = node.getBoundingClientRect().top >= box.bottom - 0.5;
-        if (below && !node.hasAttribute("inert")) {
-          node.setAttribute("inert", "");
-          hidden.add(node);
+        if (below && !hidden.has(node)) {
+          const previous = node.getAttribute("tabindex");
+          if (previous === "-1") continue;
+          hidden.set(node, previous);
+          node.setAttribute("tabindex", "-1");
         } else if (!below && hidden.has(node)) {
-          node.removeAttribute("inert");
+          restore(node, hidden.get(node) ?? null);
           hidden.delete(node);
         }
       }
     };
     sync();
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(sync) : null;
-    observer?.observe(el);
+    const resize = typeof ResizeObserver === "function" ? new ResizeObserver(sync) : null;
+    resize?.observe(el);
+    // The clamp keeps the box the same size when the text changes, so what is added or edited
+    // inside is watched for itself, and the effect does not depend on the parent's render.
+    const mutation = typeof MutationObserver === "function" ? new MutationObserver(sync) : null;
+    mutation?.observe(el, { childList: true, subtree: true, characterData: true });
     return () => {
-      observer?.disconnect();
-      hidden.forEach((node) => node.removeAttribute("inert"));
+      resize?.disconnect();
+      mutation?.disconnect();
+      hidden.forEach((previous, node) => restore(node, previous));
     };
-  }, [open, children, collapsedHeight]);
+  }, [open, collapsedHeight]);
 
   return (
     <div
@@ -337,6 +384,10 @@ function ShowMoreContent({
       data-moving={moving ? "" : undefined}
       className={cn(
         "[--show-more-fade:0%] data-closed:[--show-more-fade:60%] data-closed:max-h-(--collapsed) data-closed:overflow-hidden data-closed:show-more-fade data-moving:overflow-hidden data-moving:show-more-fade",
+        // The sticky control covers the bottom of the viewport while the rest is shown, and the
+        // browser scrolls a focused element to that edge: keep it clear of the band (24px of
+        // button and 24px of wash).
+        anchor && "data-open:**:scroll-mb-14",
         className,
       )}
       style={{ "--collapsed": collapsedHeight, ...style } as React.CSSProperties}
@@ -371,7 +422,7 @@ function ShowMoreTrigger({
       ref={triggerRef}
       data-slot="show-more-trigger"
       data-anchored={anchor && (open || moving) ? "" : undefined}
-      className="flex items-center gap-3 before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border data-anchored:sticky data-anchored:bottom-0 data-anchored:z-1 data-anchored:-my-3 data-anchored:bg-linear-to-b data-anchored:from-background/0 data-anchored:to-background data-anchored:to-45% data-anchored:py-3"
+      className="flex items-center gap-3 before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border data-anchored:sticky data-anchored:bottom-0 data-anchored:z-1 data-anchored:-my-3 data-anchored:show-more-band data-anchored:py-3"
     >
       <Button
         variant="outline"

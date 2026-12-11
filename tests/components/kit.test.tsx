@@ -470,16 +470,17 @@ describe("ShowMore anchoring and focus", () => {
     ).toBe(false);
   });
 
-  it("takes what lies below the fold out of the tab order while collapsed, and gives it back", async () => {
+  it("takes what lies below the fold out of the tab order, not out of the tree, and gives it back", async () => {
     // jsdom has no layout: give the region a 100px box and the links their places in it.
     const rects = new Map<string, number>([
       ["First link", 20],
       ["Hidden link", 300],
+      ["Hidden stop", 340],
     ]);
     const original = Element.prototype.getBoundingClientRect;
     Element.prototype.getBoundingClientRect = function () {
       const label = this.textContent ?? "";
-      const top = this instanceof HTMLAnchorElement ? (rects.get(label) ?? 0) : 0;
+      const top = rects.get(label) ?? 0;
       const isRegion = (this as HTMLElement).dataset.slot === "show-more-content";
       return {
         top: isRegion ? 0 : top,
@@ -499,18 +500,27 @@ describe("ShowMore anchoring and focus", () => {
           <ShowMoreContent>
             <a href="#a">First link</a>
             <a href="#b">Hidden link</a>
+            <span tabIndex={0}>Hidden stop</span>
           </ShowMoreContent>
           <ShowMoreTrigger />
         </ShowMore>,
       );
-      expect(screen.getByText("First link").hasAttribute("inert")).toBe(false);
-      expect(screen.getByText("Hidden link").hasAttribute("inert")).toBe(true);
+      const hidden = () => screen.getByText("Hidden link");
+      const stop = () => screen.getByText("Hidden stop");
+      expect(screen.getByText("First link").hasAttribute("tabindex")).toBe(false);
+      expect(hidden().getAttribute("tabindex")).toBe("-1");
+      expect(stop().getAttribute("tabindex")).toBe("-1");
+      // Skipped by Tab, but a screen reader still finds the link and reads its text.
+      expect(hidden().hasAttribute("inert")).toBe(false);
+      expect(screen.getByRole("link", { name: "Hidden link" })).toBe(hidden());
 
       await userEvent.click(screen.getByRole("button", { name: "Show more" }));
-      expect(screen.getByText("Hidden link").hasAttribute("inert")).toBe(false);
+      expect(hidden().hasAttribute("tabindex")).toBe(false);
+      expect(stop().getAttribute("tabindex"), "its own tabindex comes back").toBe("0");
 
       await userEvent.click(screen.getByRole("button", { name: "Show less" }));
-      expect(screen.getByText("Hidden link").hasAttribute("inert")).toBe(true);
+      expect(hidden().getAttribute("tabindex")).toBe("-1");
+      expect(stop().getAttribute("tabindex")).toBe("-1");
     } finally {
       Element.prototype.getBoundingClientRect = original;
     }
