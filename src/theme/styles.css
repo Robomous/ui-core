@@ -22,7 +22,8 @@
  * chart series, a class colour — not for controls. `slate`, `gray`, `zinc`,
  * `stone`, the tinted neutrals, `black` and `white` produce no CSS. On top,
  * the roles: surfaces (`background`, `card`, `popover`, `muted`), emphasis
- * (`primary`, `secondary`, `accent`), status (`success`, `warning`, `info`,
+ * (`primary`, `secondary`, `accent`), selection (`selection`, what a checked control fills
+ * with), status (`success`, `warning`, `info`,
  * `destructive`, each with a `-surface`), structure (`border`, `input`, `ring`, `overlay`) and the
  * `sidebar` family two product shells share. A component or a screen names a
  * role, never a pigment; the value behind a role is this file's business.
@@ -83,6 +84,11 @@
   --muted-foreground: var(--color-neutral-600);
   --accent: var(--color-neutral-100);
   --accent-foreground: var(--color-neutral-900);
+  /* What "on" fills with (#246): a checked Checkbox or Radio, an on Switch, the Slider range.
+     #1e6af1, between blue-600 and blue-500, so a literal: no step of the kept blue is that
+     colour. White reads 4.79:1 on it. */
+  --selection: oklch(0.563 0.216 261.1);
+  --selection-foreground: oklch(1 0 0);
 
   /*
    * Status roles. The name is the contract; the value is a detail. Each status
@@ -157,6 +163,9 @@
   --muted-foreground: var(--color-neutral-400);
   --accent: var(--color-neutral-800);
   --accent-foreground: var(--color-neutral-50);
+  /* The light blue mixed 62% with white in sRGB (#73a3f6), under neutral-950: 7.8:1. */
+  --selection: oklch(0.716 0.133 261.3);
+  --selection-foreground: var(--color-neutral-950);
 
   --success: var(--color-green-300);
   --success-surface: var(--color-green-950);
@@ -233,6 +242,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-selection: var(--selection);
+  --color-selection-foreground: var(--selection-foreground);
   --color-success: var(--success);
   --color-success-surface: var(--success-surface);
   --color-warning: var(--warning);
@@ -306,6 +317,19 @@
  */
 @utility focus-ring-soft {
   @apply ring-3 ring-ring-soft/30;
+}
+
+/*
+ * The soft focus in the selection blue (#246), for a control whose "on" is a `selection` fill:
+ * Checkbox, RadioGroupItem, Switch and the Slider thumb. The edge turns `--selection`
+ * (`border-selection`, always written beside it) and this 3px glow of it sits outside, at 30%,
+ * or 34% on the dark page, where 30% fades more. Like `focus-ring-soft` it is below the 3:1 of
+ * WCAG 1.4.11 on purpose (1.53:1 and 1.84:1 against the page), an exception the maintainer chose
+ * and DESIGN.md records. Not `!important`: an invalid control swaps the colour for
+ * `ring-destructive/30` under the same focus variant.
+ */
+@utility focus-ring-selection {
+  @apply ring-3 ring-selection/30 dark:ring-selection/34;
 }
 
 /*

@@ -124,6 +124,12 @@ than "pressed". The button itself is 24px tall, so it meets the 24px target size
 though the track drawn inside it is 14px or 16.6px; the row is no taller than the track. A `Label`
 with `htmlFor` makes the text a target too.
 
+On, the track fills with the `selection` blue, which reads at least 3:1 against every surface, under
+a light thumb; hovering it shifts the fill. Keyboard focus turns the track's edge blue and lights a
+3px glow of it around the track: the system's soft focus, in blue, below 3:1 against the page by the
+maintainer's choice (DESIGN, *Surfaces, borders and focus*). An invalid switch keeps its red edge
+and ring, and its glow turns red on focus.
+
 <Keyboard
   keys={[
     ["Space", "Toggles the switch."],
