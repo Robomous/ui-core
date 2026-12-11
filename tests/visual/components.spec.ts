@@ -41,6 +41,7 @@ const AT_REST = [
   "input/default",
   "input/invalid",
   "input/disabled",
+  "input/read-only",
   "field/errors",
   "checkbox/overview",
   "checkbox/indeterminate",
@@ -141,6 +142,14 @@ for (const { demo, open } of OPENED) {
 
 /** Mid-interaction: SortableList focused from the keyboard, picked up and mid-drag, and a ResizeHandle focused. */
 const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void> }[] = [
+  {
+    demo: "input/read-only",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("textbox", { name: "Account ID" })).toBeFocused();
+    },
+  },
   {
     demo: "sortable-list/basic",
     suffix: "-focused",

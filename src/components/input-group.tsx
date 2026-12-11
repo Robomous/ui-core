@@ -1,7 +1,10 @@
+"use client";
+
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "cn";
+import { CopyIconSwap, useCopy } from "@/lib/clipboard";
 import { Button } from "./button.js";
 import { Input } from "./input.js";
 import { Textarea } from "./textarea.js";
@@ -12,7 +15,7 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="input-group"
       role="group"
       className={cn(
-        "group/input-group relative flex h-7 w-full min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-ring-soft has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
+        "group/input-group relative flex h-7 w-full min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-ring-soft has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
         className,
       )}
       {...props}
@@ -126,6 +129,69 @@ function InputGroupButton({
   );
 }
 
+/**
+ * The copy button of a read-only value: `InputGroupButton` with the copy behaviour of `Snippet`.
+ * Put it in an `InputGroupAddon` with `align="inline-end"`. It writes `value` to the clipboard,
+ * swaps its icon for a check, and says "Copied" (or "Copy failed", when the write was refused or
+ * the browser has no async clipboard) in a polite live region. Its accessible name stays
+ * `copyLabel` throughout, so the change is announced once, by the region.
+ */
+function InputGroupCopyButton({
+  className,
+  size = "icon-xs",
+  value,
+  onCopy,
+  onCopyError,
+  copyLabel = "Copy to clipboard",
+  copiedLabel = "Copied",
+  copyFailedLabel = "Copy failed",
+  onClick,
+  ...props
+}: Omit<
+  React.ComponentProps<typeof InputGroupButton>,
+  "children" | "aria-label" | "onCopy" | "value"
+> & {
+  /** The text that lands on the clipboard: the value the input shows. */
+  value: string;
+  /** Runs with the copied text once the clipboard accepted it, never when the write failed. */
+  onCopy?: (text: string) => void;
+  /**
+   * Runs when the copy did not happen: the write was rejected, or the browser has no async
+   * clipboard (an insecure origin). The button stays unchecked and "Copied" is not announced.
+   */
+  onCopyError?: (error: unknown) => void;
+  /** The button's accessible name. Name it by what it copies when a page has several. */
+  copyLabel?: string;
+  /** What the polite live region announces after a successful copy. */
+  copiedLabel?: string;
+  /** What the polite live region announces when the copy failed. */
+  copyFailedLabel?: string;
+}) {
+  const copy = useCopy({ onCopy, onCopyError });
+
+  return (
+    <>
+      <InputGroupButton
+        data-slot="input-group-copy-button"
+        data-copied={copy.copied || undefined}
+        size={size}
+        aria-label={copyLabel}
+        className={cn("text-muted-foreground data-copied:text-foreground", className)}
+        {...props}
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) void copy.copy(value);
+        }}
+      >
+        <CopyIconSwap copied={copy.copied} />
+      </InputGroupButton>
+      <span aria-live="polite" className="sr-only">
+        {copy.copied ? copiedLabel : copy.failed ? copyFailedLabel : ""}
+      </span>
+    </>
+  );
+}
+
 function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -169,6 +235,7 @@ export {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
+  InputGroupCopyButton,
   InputGroupText,
   InputGroupInput,
   InputGroupTextarea,

@@ -1,17 +1,28 @@
-import { Field, FieldDescription, FieldLabel, Input } from "@robomous/ui-core";
+import {
+  Field,
+  FieldLabel,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupCopyButton,
+  InputGroupInput,
+} from "@robomous/ui-core";
 
-/** `readOnly` stays focusable and selectable, so the value can be copied; `disabled` cannot be. */
+const accountId = "acct-4821-0937";
+
+/**
+ * `readOnly` stays focusable and selectable; `disabled` cannot be. The copy button ends the field,
+ * so the reader does not have to select the value first.
+ */
 export default function ReadOnly() {
   return (
     <Field className="w-full max-w-sm">
       <FieldLabel htmlFor="in-read-only">Account ID</FieldLabel>
-      <Input
-        id="in-read-only"
-        readOnly
-        value="acct-4821-0937"
-        aria-describedby="in-read-only-hint"
-      />
-      <FieldDescription id="in-read-only-hint">Select the text to copy it.</FieldDescription>
+      <InputGroup>
+        <InputGroupInput id="in-read-only" readOnly value={accountId} />
+        <InputGroupAddon align="inline-end">
+          <InputGroupCopyButton value={accountId} copyLabel="Copy account ID" />
+        </InputGroupAddon>
+      </InputGroup>
     </Field>
   );
 }

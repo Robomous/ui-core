@@ -81,7 +81,10 @@ chosen file is read back from `onChange`, here as its size.
 ### Read only
 
 Use `readOnly` for a value the reader should copy but not edit. Unlike `disabled`, it stays in the
-tab order and its text can be selected, and it is still submitted with the form.
+tab order and its text can be selected, and it is still submitted with the form. It darkens its
+border on keyboard focus and draws no ring, because there is nothing to edit. End the field with a
+copy button by composing it in an [`InputGroup`](/components/input-group): an `InputGroupInput`
+with `readOnly`, and an `InputGroupCopyButton` in an `inline-end` addon.
 
 <Preview demo="input/read-only">
   <ReadOnly client:load />
