@@ -155,6 +155,10 @@ elements keeps working and keeps its fainter ring. To match, write
 - **The gate.** The typed phrase lives below the content, which unmounts when the modal closes, so
   it reopens empty however it closed: Escape, Cancel, or the caller setting `open={false}`. In 0.6
   a caller that closed it by setting `open` reopened it unlocked, with the old phrase still typed.
+- **The prompt and the width.** The phrase to type is a mono chip without quotes, so the input's
+  name reads `To confirm, type the project name my-project` where 0.6 had `“my-project”`; a test
+  that matched the quotes drops them. The input is in mono and 36px tall. The modal is never wider
+  than `max-w-md` (28rem) on any screen; under 640px it used to take the viewport less 2rem.
 
 ### Smaller edges
 
@@ -335,7 +339,8 @@ elements keeps working and keeps its fainter ring. To match, write
 - **Props:** `Drawer` `autoFocus`; `aria-label` and `aria-labelledby` on `ScrollArea`,
   `AttachmentGroup` and `Snippet`; `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and
   `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; `fallbackFocus` on
-  `DialogContent`, `SheetContent` and `DestructiveActionModal`; and the words a part draws, each
+  `DialogContent`, `SheetContent` and `DestructiveActionModal`; `resource` on
+  `DestructiveActionModal`, which draws the resource as an object before the gate; and the words a part draws, each
   defaulting to the English it had: `TablePagination` `rowsPerPageLabel`, `pageLabel`, `ofLabel`,
   `paginationLabel`, `firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`;
   `Sidebar` `mobileTitle` and `mobileDescription`; and `label` on `SidebarTrigger` and

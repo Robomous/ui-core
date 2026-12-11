@@ -1,6 +1,6 @@
 # DestructiveActionModal
 
-> Confirms an action that ends something behind a type-to-confirm gate, with an optional band naming what cannot be undone.
+> Confirms an action that ends something behind a type-to-confirm gate, with the resource drawn as an object and an optional band naming what cannot be undone.
 
 ```tsx
 import { DestructiveActionModal } from "@robomous/ui-core";
@@ -23,7 +23,7 @@ For a routine confirmation, such as discarding a draft, use Dialog.
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `DestructiveActionModal` | `destructive-action-modal`, `destructive-action-modal-band` | A confirmation for an action that ends something: delete, revoke, rotate, disconnect. Submit stays disabled until the reader types `verificationPhrase` exactly — the friction is the feature. `irreversibleDescription` adds the tinted band that names what cannot be undone; leave it out for an action that can be rolled back, and the gate stays while the band goes. The caller owns `open`: `onConfirm` runs the action, and the caller closes the modal once it settles, or keeps it open with `error` so the reader can retry without losing their place. It is a Dialog with `role="alertdialog"`: a confirmation that interrupts the reader and wants an answer. The typed input, not the least destructive button, takes focus on open, and an outside click still dismisses it (except while `loading`). The gate always reopens empty, however the modal closed. |
+| `DestructiveActionModal` | `destructive-action-modal`, `destructive-action-modal-band` | A confirmation for an action that ends something: delete, revoke, rotate, disconnect. Submit stays disabled until the reader types `verificationPhrase` exactly — the friction is the feature. `irreversibleDescription` adds the tinted band that names what cannot be undone; leave it out for an action that can be rolled back, and the gate stays while the band goes. `resource` draws what is about to go as an object before the gate: its name in mono, the environment it lives in and counts of what goes with it, so the reader recognises it before typing its name. The caller owns `open`: `onConfirm` runs the action, and the caller closes the modal once it settles, or keeps it open with `error` so the reader can retry without losing their place. It is a Dialog with `role="alertdialog"`: a confirmation that interrupts the reader and wants an answer. The typed input, not the least destructive button, takes focus on open, and an outside click still dismisses it (except while `loading`). The gate always reopens empty, however the modal closed. |
 
 ## API
 
@@ -38,8 +38,9 @@ For a routine confirmation, such as discarding a draft, use Dialog.
 | `title` (required) | `React.ReactNode` | — | Title Case, Verb + Noun, a statement: `Delete Project`, never a question. |
 | `description` (required) | `React.ReactNode` | — | The consequence, naming the resource: `<b>atlas-07</b> and its telemetry will be deleted.` |
 | `irreversibleDescription` | `React.ReactNode` | — | What cannot be undone, ending in "cannot be undone." Omit it for reversible actions. |
+| `resource` | `{ name?: React.ReactNode; detail?: React.ReactNode; environment?: string; counts?: { label: React.ReactNode; value: React.ReactNode }[]; icon?: React.ReactNode; }` | — | The resource the action ends, drawn as an object between the description and the gate, and named by its `name` for assistive technology. `name` is drawn in mono and defaults to `verificationPhrase`; `detail` is one muted line under it (`Warehouse North · Monterrey`); `environment` is a warning badge for where it lives (`prod`), so leave it out where the environment adds no risk; `counts` lists what goes with it, two to four of them (`[{ label: "Robots", value: 12 }]`); `icon` is a decorative lucide icon for its kind. Omit `resource` and the modal draws none. |
 | `verificationPhrase` (required) | `string` | — | The exact text that unlocks submit: the resource's own name when there is one. |
-| `verificationLabel` | `string` | — | What the phrase is, for the prompt: `project name` reads `type the project name "…"`. |
+| `verificationLabel` | `string` | — | What the phrase is, for the prompt: `project name` reads `type the project name my-project`. |
 | `confirmLabel` (required) | `React.ReactNode` | — | Matches the title: `Delete Project`. Never `Confirm` or `OK`. |
 | `cancelLabel` | `React.ReactNode` | `"Cancel"` | The cancel button's label. |
 | `onConfirm` (required) | `() => void` | — | Runs when the reader confirms with the phrase typed right. It does not close the modal: do that when the action is done. |
@@ -59,7 +60,7 @@ None.
 ## Composition
 
 - **Behaviour from:** native HTML, no behaviour library
-- **Composes:** `Button`, `Dialog`, `Input`, `Spinner`
+- **Composes:** `Badge`, `Button`, `Dialog`, `Input`, `Spinner`
 
 ## Guide
 
@@ -67,9 +68,10 @@ Demo `examples/catalog/src/demos/destructive-action-modal/overview.tsx`:
 
 ```tsx
 import { Button, DestructiveActionModal } from "@robomous/ui-core";
+import { WarehouseIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
-/** The reader types the resource's name to unlock the confirm button; the band names what cannot be undone. */
+/** The resource is drawn as an object before the gate: its name, where it lives and what goes with it. The reader types the name to unlock the confirm button. */
 export default function Overview() {
   const [open, setOpen] = useState(false);
 
@@ -79,13 +81,19 @@ export default function Overview() {
       onOpenChange={setOpen}
       trigger={<Button variant="destructive">Delete Project</Button>}
       title="Delete Project"
-      description={
-        <>
-          <b>my-project</b> and everything in it will be permanently deleted.
-        </>
-      }
-      irreversibleDescription="Deleting my-project cannot be undone."
-      verificationPhrase="my-project"
+      description="The project and everything in it are deleted for everyone on the team."
+      resource={{
+        icon: <WarehouseIcon />,
+        detail: "Warehouse North · Monterrey",
+        environment: "prod",
+        counts: [
+          { label: "Robots", value: 12 },
+          { label: "Flows", value: 34 },
+          { label: "Telemetry", value: "30 d" },
+        ],
+      }}
+      irreversibleDescription="Deleting a project cannot be undone."
+      verificationPhrase="warehouse-north"
       verificationLabel="project name"
       confirmLabel="Delete Project"
       onConfirm={() => setOpen(false)}
@@ -136,12 +144,41 @@ DestructiveActionModal            props, not children
 └─ Dialog
    └─ DialogContent
       ├─ title + description
+      ├─ resource                 only with resource: name, environment, counts
       ├─ band                     only with irreversibleDescription
       ├─ prompt + Input           submit unlocks when it matches verificationPhrase
       └─ Cancel / confirm buttons
 ```
 
 ### Examples
+
+#### The resource
+
+`resource` draws what the action ends as an object between the description and the gate, so the
+reader recognises it before typing its name. Its `name` is drawn in Geist Mono and defaults to
+`verificationPhrase`; `detail` is one muted line under it; `environment` is a warning badge for
+where it lives, such as `prod` (leave it out where the environment adds no risk); `counts` lists
+what goes with it, two to four of them; `icon` is a lucide icon for its kind. The phrase to type is
+shown in mono in the prompt, and the modal is never wider than Tailwind's `md` container (28rem),
+on any screen.
+
+```tsx
+<DestructiveActionModal
+  // …
+  resource={{
+    icon: <WarehouseIcon />,
+    detail: "Warehouse North · Monterrey",
+    environment: "prod",
+    counts: [
+      { label: "Robots", value: 12 },
+      { label: "Flows", value: 34 },
+    ],
+  }}
+  verificationPhrase="warehouse-north"
+/>
+```
+
+The overview above shows it. Without `resource`, name the resource in `description` instead.
 
 #### From a row
 
@@ -433,7 +470,7 @@ export default function WithError() {
 
 - Use it for delete, revoke, rotate, disconnect or pause: actions serious enough to deserve a pause.
 - Write `title` as Title Case, Verb + Noun (`Delete Dataset`) and repeat it as `confirmLabel`.
-- Make the phrase the resource's own name, and bold that name in `description`.
+- Make the phrase the resource's own name, and draw the resource with `resource`, or bold its name in `description`.
 - End `irreversibleDescription` with "cannot be undone." and name the action and the resource.
 - Pass `fallbackFocus` when the confirm removes the control that opened the modal.
 
@@ -455,7 +492,8 @@ Unlike the APG's default of focusing the least destructive
 button, the typed input takes focus on open: the gate is the first thing to do, and Cancel is one
 Tab away. An outside click still dismisses it, except while `loading`. The input is labelled by the
 prompt, which along with the input is marked `translate="no"` so browser translation never rewrites
-the phrase to match.
+the phrase to match. The resource is a region named by its `name`, its counts a description list,
+and its icon decorative.
 
 Nothing is `disabled` while `loading`, so focus stays where it was; a failure moves it to the input,
 which `aria-describedby` ties to the error. The gate always reopens empty, whether the reader or the

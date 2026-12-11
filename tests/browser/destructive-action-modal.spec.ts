@@ -6,7 +6,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 
-import { focusIsWithin, openDemo } from "./fixture";
+import { focusIsWithin, openDemo, settled } from "./fixture";
 
 const MODAL = '[role="alertdialog"]';
 
@@ -133,3 +133,22 @@ test("Tab stays inside the modal, including while loading", async ({ page }) => 
     expect(await focusIsWithin(page, MODAL), `after ${i + 1} Tab presses`).toBe(true);
   }
 });
+
+for (const { width, expected } of [
+  // Under 640px it once took the viewport less 2rem; now Tailwind's `md` container caps it there too.
+  { width: 375, expected: 375 - 32 },
+  { width: 600, expected: 448 },
+  { width: 1280, expected: 448 },
+]) {
+  test(`is never wider than 28rem, and fits a ${width}px viewport`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openDemo(page, "destructive-action-modal/overview");
+    await page.getByRole("button", { name: "Delete Project" }).click();
+    const modal = page.getByRole("alertdialog", { name: "Delete Project" });
+    await expect(modal).toBeVisible();
+    await expect(page.getByRole("region", { name: "warehouse-north" })).toBeVisible();
+    await settled(page);
+    const box = (await modal.boundingBox())!;
+    expect(Math.round(box.width)).toBe(expected);
+  });
+}

@@ -4,7 +4,7 @@
  * modal was closed. It is an `alertdialog` on the Dialog base; the real-browser
  * focus checks are in tests/browser/destructive-action-modal.spec.ts.
  */
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef, useState, type ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -67,6 +67,58 @@ describe("DestructiveActionModal", () => {
     it("takes focus into the typed input on open", () => {
       render(<DestructiveActionModal {...base} defaultOpen />);
       expect(document.activeElement).toBe(gate());
+    });
+
+    it("names the input by the prompt, with the phrase to type in it", () => {
+      render(<DestructiveActionModal {...base} defaultOpen />);
+      expect(screen.getByRole("textbox", { name: "To confirm, type the robot ID rb-07" })).toBe(
+        gate(),
+      );
+    });
+  });
+
+  describe("resource", () => {
+    it("draws the resource as a region named by it, with its environment and counts", () => {
+      render(
+        <DestructiveActionModal
+          {...base}
+          defaultOpen
+          resource={{
+            detail: "Atlas fleet · Monterrey",
+            environment: "prod",
+            counts: [
+              { label: "Missions", value: 128 },
+              { label: "Telemetry", value: "30 d" },
+            ],
+          }}
+        />,
+      );
+      // `name` defaults to the verification phrase.
+      const region = screen.getByRole("region", { name: "rb-07" });
+      expect(region.textContent).toContain("Atlas fleet · Monterrey");
+      expect(region.textContent).toContain("prod");
+      const terms = within(region)
+        .getAllByRole("term")
+        .map((term) => term.textContent);
+      const values = within(region)
+        .getAllByRole("definition")
+        .map((value) => value.textContent);
+      expect(terms).toEqual(["Missions", "Telemetry"]);
+      expect(values).toEqual(["128", "30 d"]);
+      // The gate is unchanged: focus still starts in the input.
+      expect(document.activeElement).toBe(gate());
+    });
+
+    it("takes a name of its own, and draws no counts or badge it was not given", () => {
+      render(<DestructiveActionModal {...base} defaultOpen resource={{ name: "Robot rb-07" }} />);
+      const region = screen.getByRole("region", { name: "Robot rb-07" });
+      expect(within(region).queryByRole("term")).toBeNull();
+      expect(region.querySelector('[data-slot="badge"]')).toBeNull();
+    });
+
+    it("draws nothing without a resource", () => {
+      render(<DestructiveActionModal {...base} defaultOpen />);
+      expect(screen.queryByRole("region")).toBeNull();
     });
   });
 
