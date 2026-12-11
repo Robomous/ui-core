@@ -64,7 +64,7 @@ Accepts everything `Omit<React.ComponentProps<typeof Button>, "size" | "type">` 
 | --- | --- | --- | --- |
 | `size` | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` | `"xs"` | The button's own scale, not `Button`'s. `xs` and `sm` are text sizes; `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s icon sizes so the target stays easy to hit in the group. |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | `button` unless asked, so a button inside a form does not submit it. |
-| `variant` | `"link" \| "default" \| "destructive" \| "outline" \| "secondary" \| "ghost"` | `"ghost"` | The button's emphasis. `default` is the one high-emphasis action; `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something, and `link` reads as text. |
+| `variant` | `"link" \| "default" \| "destructive" \| "outline" \| "secondary" \| "ghost"` | `"ghost"` | The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something, and `link` reads as text. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### InputGroupText

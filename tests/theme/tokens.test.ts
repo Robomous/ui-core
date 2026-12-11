@@ -33,6 +33,18 @@ function alphaOf(source: string, prefix: string): number {
   return Number(match?.[1]) / 100;
 }
 
+/** Every `color-mix(in_oklab,var(--primary)_N%,<other>)` share in the primary Button's variant. */
+function primaryMixesOf(source: string): { share: number; toward: string }[] {
+  const variants = source.slice(source.indexOf("variant: {"), source.indexOf("size: {"));
+  const line = variants.match(/\bdefault:\s*"([^"]+)"/)?.[1] ?? "";
+  const mixes = [
+    ...line.matchAll(/color-mix\(in_oklab,var\(--primary\)_(\d+)%,(var\(--[\w-]+\))\)/g),
+  ];
+  if (mixes.length === 0)
+    throw new Error("button.tsx: the default variant mixes no role into --primary");
+  return mixes.map((m) => ({ share: Number(m[1]) / 100, toward: m[2] }));
+}
+
 const STYLESHEET = readFileSync(
   fileURLToPath(new URL("../../src/theme/styles.css", import.meta.url)),
   "utf8",
@@ -145,14 +157,19 @@ const KEPT_SCALES = [
 const CLOSED_SCALES = ["slate", "gray", "zinc", "stone", "mauve", "olive", "mist", "taupe"];
 
 /**
- * An opaque grey spelled as a literal, which is what a role must not be: every
- * one of them is a step of Tailwind's neutral scale. Pure white and the
- * translucent strokes and scrims are not steps, so they stay literal.
+ * An opaque grey spelled as a literal, which is what a role must not be: a grey role is a step of
+ * Tailwind's neutral scale. A literal with a trace of hue (chroma under 0.01) is still a grey and
+ * counts. Pure white and the translucent strokes and scrims are not steps, so they stay literal;
+ * the charcoal primary (#206) is the one sanctioned tinted grey, pinned below.
  */
 function isLooseGrey(value: string): boolean {
-  const match = value.match(/^oklch\(([\d.]+) 0 0\)$/);
-  return match !== null && match[1] !== "1";
+  const match = value.match(/^oklch\(([\d.]+)(%?) ([\d.]+) (none|[\d.]+)\)$/);
+  if (match === null || (match[1] === "1" && match[2] === "")) return false;
+  return Number(match[3]) < 0.01;
 }
+
+/** The charcoal primary (#206): zinc holds it, zinc is closed, and neutral has no hue. */
+const PRIMARY_LITERALS = { light: "oklch(0.25 0.009 286)", dark: "oklch(0.92 0.004 286)" };
 
 describe(":root", () => {
   const root = declarations(blockBody(STYLESHEET, ":root {"));
@@ -163,7 +180,8 @@ describe(":root", () => {
   });
 
   it("spells every grey role from Tailwind's neutral scale, never as a loose literal", () => {
-    for (const name of ROLE_NAMES) {
+    expect(root.get("primary")).toBe(PRIMARY_LITERALS.light);
+    for (const name of ROLE_NAMES.filter((role) => role !== "primary")) {
       expect(isLooseGrey(root.get(name) ?? ""), `--${name} is ${root.get(name)}`).toBe(false);
     }
   });
@@ -184,7 +202,8 @@ describe(".dark", () => {
   });
 
   it("spells every grey role from Tailwind's neutral scale, never as a loose literal", () => {
-    for (const name of ROLE_NAMES) {
+    expect(dark.get("primary")).toBe(PRIMARY_LITERALS.dark);
+    for (const name of ROLE_NAMES.filter((role) => role !== "primary")) {
       expect(isLooseGrey(dark.get(name) ?? ""), `--${name} is ${dark.get(name)}`).toBe(false);
     }
   });
@@ -373,6 +392,16 @@ describe("contrast", () => {
             over(destructive, step, colour(surface)),
           );
         }
+      }
+      // The primary Button's hover (#206): the role mixed toward the page, read from button.tsx,
+      // under its ink. At rest the fill is the role itself, held by the pair above.
+      for (const { share, toward } of primaryMixesOf(component("button"))) {
+        const other = colour(toward.replace(/^var\(--|\)$/g, ""));
+        add(
+          `primary-foreground on the primary Button, primary ${share * 100}% with ${toward}`,
+          colour("primary-foreground"),
+          over(colour("primary"), share, other),
+        );
       }
       add(
         "muted-foreground on bg-destructive tint over background",

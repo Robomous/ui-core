@@ -69,7 +69,10 @@
   --card-foreground: var(--color-neutral-950);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--color-neutral-950);
-  --primary: var(--color-neutral-900);
+  /* Charcoal (#206): a step darker than the reference's #2b2b30, in its cool hue. A tinted
+     literal, because zinc, the scale that holds it, is closed and neutral has no hue.
+     neutral-50 reads 15.3:1 on it. */
+  --primary: oklch(0.25 0.009 286);
   --primary-foreground: var(--color-neutral-50);
   --secondary: var(--color-neutral-100);
   --secondary-foreground: var(--color-neutral-800);
@@ -141,7 +144,9 @@
   --card-foreground: var(--color-neutral-50);
   --popover: var(--color-neutral-900);
   --popover-foreground: var(--color-neutral-50);
-  --primary: var(--color-neutral-200);
+  /* The charcoal inverted, as the dark primary always was: a light grey in the same hue
+     under neutral-900, about 14:1. Kept dark, it read 1.4:1 against the page (#206). */
+  --primary: oklch(0.92 0.004 286);
   --primary-foreground: var(--color-neutral-900);
   --secondary: var(--color-neutral-800);
   --secondary-foreground: var(--color-neutral-50);

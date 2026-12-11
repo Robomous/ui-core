@@ -91,7 +91,12 @@ are exactly:
 | Shell | `sidebar` and its seven companions, kept because two product shells paint with them |
 
 `primary` is the one high-emphasis colour; `accent` is the interactive hover/focus surface a row
-or a menu item lights up with, never what a button fills with. `overlay` is the scrim behind a
+or a menu item lights up with, never what a button fills with. Since #206 `primary` is a charcoal
+in a cool hue, `oklch(0.25 0.009 286)`, inverted in dark to a light grey in the same hue,
+`oklch(0.92 0.004 286)`, under the unchanged `primary-foreground` (neutral-50, neutral-900). They
+are the two tinted literals among the greys: zinc, the scale that holds them, is closed, and
+neutral has no hue. Kept dark in dark, the charcoal read 1.41:1 against the page and `text-primary`
+1.27:1, so the role inverts as it always did. `overlay` is the scrim behind a
 Dialog or a Sheet: a purpose, not a pigment.
 
 **Never a colour inside a class string.** Outside the roles and the kept scales, the one road left
@@ -134,10 +139,12 @@ block in `styles.css` keeps eighteen and closes the rest with `--color-<family>-
 **`neutral` is the base every grey role is spelled from.** `--muted-foreground` is
 `var(--color-neutral-600)` in light and `var(--color-neutral-400)` in dark, so the themes repoint
 roles to different steps instead of carrying two sets of literals. A role that needs a grey takes
-the nearest step that clears its contrast; it does not add a loose `oklch(L 0 0)` beside the
-scale, and `tests/theme/tokens.test.ts` fails if one appears. Three values stay literal because
-they are not steps: pure white (`background`, `card`, `popover` in light), the translucent white strokes
-of the dark theme (`border`, `input`, `sidebar-border`), and the black scrim `overlay`.
+the nearest step that clears its contrast; it does not add a loose grey literal beside the scale
+(an `oklch()` with chroma under 0.01), and `tests/theme/tokens.test.ts` fails if one appears.
+Three values stay literal because they are not steps: pure white (`background`, `card`, `popover`
+in light), the translucent white strokes of the dark theme (`border`, `input`, `sidebar-border`),
+and the black scrim `overlay`. One grey is a sanctioned literal: the charcoal `primary` (#206), a
+tinted grey from zinc, which is closed. The test pins it to its two values.
 
 **The seventeen hues are for data, not for controls** — a chart series, the colour a user picks
 for an annotation class — which is where a role has nothing to say. They compile as utilities
@@ -271,6 +278,14 @@ untouched by every variant.
 Six Button variants, one intent each: `default` (the one dominant action in a view), `outline`,
 `secondary`, `ghost`, `destructive` (the action that ends something), `link`. Sizes are `default`,
 `xs`, `sm`, `lg`, `icon`, `icon-xs`, `icon-sm` and `icon-lg`.
+
+**`default` is lit from inside (#206).** No border and no outer shadow: the role fills it flat, an
+inset 1px light (white at 16%) sits along the top edge and an inset shade (black at 24%) along the
+bottom. Pressing swaps them, so the button sinks; the hover mixes the role 12% toward
+`--background`, lighter in light and darker in dark. The ink reads 15.3:1 at rest and about
+10.6:1 on hover in light; `tests/theme/tokens.test.ts` reads the hover mix from `button.tsx`. A
+caller's `bg-*` still recolours it; `shadow-none` removes the light and the shade. Focus is the
+catalog's one ring.
 
 **A Button does not submit a form unless asked.** A native `<button>` renders `type="button"` by
 default; `<Button type="submit">` is the explicit opt-in. With `asChild` the child keeps its own
