@@ -1,10 +1,10 @@
 /**
  * The destructive Button's text against its own surface (WCAG 1.4.3), at rest
- * and under the pointer, in the light and the dark theme. The hover is the
- * tight state: the role over a heavier share of itself. It is measured where it
- * is drawn, in a real browser, once the transition has ended: the ink the
- * browser computed over the tint it computed, composited on whatever is behind
- * the button. `tests/theme/tokens.test.ts` holds the same pairs from the
+ * and under the pointer, in the light and the dark theme. Since #204 the
+ * surface is the opaque role and the ink `destructive-foreground`; the hover
+ * mixes the role toward `foreground`. It is measured where it is drawn, in a
+ * real browser, once the transition has ended: the ink the browser computed
+ * over the surface it computed, composited on whatever is behind the button. `tests/theme/tokens.test.ts` holds the same pairs from the
  * stylesheet and the components' classes; this holds the whole chain, the
  * utilities compiled and nothing overriding them on the part.
  */
@@ -19,7 +19,7 @@ const MINIMUM = 4.5;
 
 interface Measured {
   ink: Rgb;
-  /** The button's own tint composited over what is behind it. */
+  /** The button's own surface composited over what is behind it. */
   surface: Rgb;
 }
 

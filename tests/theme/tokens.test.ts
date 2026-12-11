@@ -45,6 +45,15 @@ function primaryMixesOf(source: string): { share: number; toward: string }[] {
   return mixes.map((m) => ({ share: Number(m[1]) / 100, toward: m[2] }));
 }
 
+/** The share of `--foreground` the destructive Button's hover mixes into the role: 0.12 for `_12%`. */
+function mixShareOf(source: string): number {
+  const match = source.match(
+    /hover:bg-\[color-mix\(in_oklab,var\(--destructive\),var\(--foreground\)_(\d+)%\)\]/,
+  );
+  if (!match) throw new Error("button.tsx has no destructive hover mix toward --foreground");
+  return Number(match[1]) / 100;
+}
+
 const STYLESHEET = readFileSync(
   fileURLToPath(new URL("../../src/theme/styles.css", import.meta.url)),
   "utf8",
@@ -306,7 +315,8 @@ describe("base layer", () => {
  * WCAG 1.4.3: 4.5:1 for normal-size text. The pairs are the ones components
  * paint, written as the classes they wear: `text-muted-foreground` on
  * `bg-muted`, `bg-muted/40` over the page, a checked option's `bg-primary/5`,
- * `text-destructive` on `bg-destructive/10`. Values are resolved from the
+ * `text-destructive` on `bg-destructive/10`, and the destructive Button's
+ * `text-destructive-foreground` on `bg-destructive`. Values are resolved from the
  * stylesheet, so darkening a role back under the line fails here before the
  * browser audit sees it.
  */
@@ -372,16 +382,15 @@ describe("contrast", () => {
         add(`destructive on ${surface}`, destructive, colour(surface));
       }
 
-      // The hover step of the Button and of the Badge's link, read from the components so a
-      // heavier tint fails here. It is the darkest tint a destructive part wears, so the tight
-      // pair. Light holds the page-level surfaces: a hover on a solid `muted` or `accent` well
-      // reads 4.46:1 there, the one pair held back (#139).
+      // The hover step of the Badge's link, read from the component so a heavier tint fails
+      // here. It is the darkest tint a destructive part wears, so the tight pair. Light holds the
+      // page-level surfaces: a hover on a solid `muted` or `accent` well reads 4.46:1 there, the
+      // one pair held back (#139).
       const hoverSurfaces =
         theme === "light"
           ? ["background", "card", "popover", "sidebar"]
           : ["background", "card", "popover", "sidebar", "muted", "accent"];
       for (const [file, prefix] of [
-        ["button", theme === "light" ? "hover:bg-destructive" : "dark:hover:bg-destructive"],
         ["badge", theme === "light" ? "[a]:hover:bg-destructive" : "dark:[a]:hover:bg-destructive"],
       ] as const) {
         const step = alphaOf(component(file), prefix);
@@ -393,6 +402,19 @@ describe("contrast", () => {
           );
         }
       }
+      // The destructive Button wears the pair swapped (#204): the role is its opaque surface and
+      // `destructive-foreground` its ink. Its hover mixes the role toward `foreground` by the share
+      // read from button.tsx, so a mix that lands on the ink's side of the line fails here. `over`
+      // blends in sRGB where the CSS mixes in oklab; the two differ by under 0.05:1 here.
+      const destructiveInk = colour("destructive-foreground");
+      add("destructive-foreground on destructive", destructiveInk, destructive);
+      const towardForeground = mixShareOf(component("button"));
+      add(
+        `destructive-foreground on the Button's hover, destructive with foreground ${towardForeground * 100}%`,
+        destructiveInk,
+        over(colour("foreground"), towardForeground, destructive),
+      );
+
       // The primary Button's hover (#206): the role mixed toward the page, read from button.tsx,
       // under its ink. At rest the fill is the role itself, held by the pair above.
       for (const { share, toward } of primaryMixesOf(component("button"))) {
