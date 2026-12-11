@@ -21,6 +21,7 @@ export default function CoverImage() {
         <CardDescription>The image keeps a fixed aspect ratio.</CardDescription>
       </CardHeader>
       <CardFooter>
+        <CardDescription>12 photos</CardDescription>
         <Button variant="outline" size="sm">
           Open
         </Button>

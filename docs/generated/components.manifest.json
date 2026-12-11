@@ -1510,7 +1510,7 @@
           },
           {
             "name": "CardFooter",
-            "description": "",
+            "description": "The card's closing band: a muted surface with a top hairline, bled to the card's edges. Put the actions in it as direct children, and the context for them (when it changed, how many) in a `CardDescription`, which takes the start of the row and pushes the actions to the end. In a narrow card the metadata wraps onto its own line above the actions. Make it the card's last child, or the last child of the `form` that wraps the fields: the card then drops its bottom padding and the band follows the card's rounded corners.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -1631,6 +1631,7 @@
         "demos": [
           "examples/catalog/src/demos/card/compact.tsx",
           "examples/catalog/src/demos/card/cover-image.tsx",
+          "examples/catalog/src/demos/card/footer.tsx",
           "examples/catalog/src/demos/card/form.tsx",
           "examples/catalog/src/demos/card/overview.tsx",
           "examples/catalog/src/demos/card/stat-tile.tsx",

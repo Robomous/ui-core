@@ -263,6 +263,16 @@ elements keeps working and keeps its fainter ring. To match, write
   They now paint on `popover` like `Popover`: light on a light page, dark on a dark one (#100). A
   screenshot test of an open menu on a light page will notice. An app that wants a dark menu adds
   `className="dark"` to the content part.
+- **`CardFooter` is a muted band** (#221). In 0.6 it was a bare flex row inside the card's padding,
+  and a call site added the gap, the rule and the alignment. It now paints `bg-muted/60` with a top
+  hairline, bled to the card's edges, wraps, and puts its children at the end of the row; a
+  `CardDescription` inside it takes the start and wraps above the actions in a narrow card. A
+  `Card` whose footer is its last child (or the last child of a `form` inside it) drops its bottom
+  padding, so the band reaches the rounded edge. A site that wrote `className="justify-end gap-2
+  border-t"` on the footer keeps working and can drop all three. A site that wrapped the footer in a
+  `form` with `gap-(--card-spacing)` now writes `className="contents"` there, or the band sits
+  below a gap. A footer that is not the last child keeps the card's bottom padding below it. A
+  screenshot test of a card with a footer will notice. No export, prop or `data-slot` changed.
 - **Drawer, SearchInput, ScrollArea, CodeBlock, FilterParamsBar and the three compact controls**
   behave as section 1 describes, and none of them changes how it looks.
 

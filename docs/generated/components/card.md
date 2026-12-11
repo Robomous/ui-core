@@ -33,7 +33,7 @@ For a list whose entries are rows with media, a title and actions, use Item. For
 | --- | --- | --- |
 | `Card` | `card` | — |
 | `CardHeader` | `card-header` | — |
-| `CardFooter` | `card-footer` | — |
+| `CardFooter` | `card-footer` | The card's closing band: a muted surface with a top hairline, bled to the card's edges. Put the actions in it as direct children, and the context for them (when it changed, how many) in a `CardDescription`, which takes the start of the row and pushes the actions to the end. In a narrow card the metadata wraps onto its own line above the actions. Make it the card's last child, or the last child of the `form` that wraps the fields: the card then drops its bottom padding and the band follows the card's rounded corners. |
 | `CardTitle` | `card-title` | — |
 | `CardAction` | `card-action` | — |
 | `CardDescription` | `card-description` | — |
@@ -125,7 +125,7 @@ import {
   CardTitle,
 } from "@robomous/ui-core";
 
-/** A header, a body and a footer on one spacing scale. */
+/** A header, a body and a footer band: the context at the start, the actions at the end. */
 export default function Overview() {
   return (
     <Card className="w-full max-w-sm">
@@ -136,9 +136,10 @@ export default function Overview() {
       <CardContent>
         <p>The body holds the content.</p>
       </CardContent>
-      <CardFooter className="gap-2">
-        <Button>Save</Button>
+      <CardFooter>
+        <CardDescription>Edited 2 minutes ago</CardDescription>
         <Button variant="outline">Cancel</Button>
+        <Button>Save</Button>
       </CardFooter>
     </Card>
   );
@@ -186,7 +187,9 @@ Card
 │  ├─ CardDescription
 │  └─ CardAction      optional: second column of the header
 ├─ CardContent
-└─ CardFooter
+└─ CardFooter         optional, last child: a muted band bled to the edges
+   ├─ CardDescription optional: the context, at the start
+   └─ Button …        the actions, at the end
 ```
 
 ### Examples
@@ -243,11 +246,63 @@ export default function WithAction() {
 }
 ```
 
+#### Footer
+
+`CardFooter` is a muted band with a top hairline, bled to the card's edges, so it reads as the
+place for actions and closes the card. Put the actions in it as direct children, secondary first and
+the one that matters last: they sit at the end. Put the context for them in a `CardDescription`
+(when it changed, how many): it takes the start of the row and, in a narrow card, wraps onto its own
+line above the actions. Make the footer the card's last child. The card then drops its bottom
+padding, and the band takes the card's rounded corners.
+
+Demo `examples/catalog/src/demos/card/footer.tsx`:
+
+```tsx
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@robomous/ui-core";
+
+/** The context sits at the start and the actions at the end; a narrow card wraps the context. */
+export default function Footer() {
+  return (
+    <div className="grid w-full max-w-2xl grid-cols-1 items-start gap-6 sm:grid-cols-[1fr_auto]">
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle>Route pick-route-v3</CardTitle>
+          <CardDescription>Warehouse north, 6 robots assigned.</CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <CardDescription>Updated 4 minutes ago</CardDescription>
+          <Button variant="outline">Pause</Button>
+          <Button>Open</Button>
+        </CardFooter>
+      </Card>
+      <Card className="w-full sm:w-56">
+        <CardHeader>
+          <CardTitle>Narrow card</CardTitle>
+          <CardDescription>The context wraps above the actions.</CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <CardDescription>Updated 4 minutes ago</CardDescription>
+          <Button variant="outline">Pause</Button>
+          <Button>Open</Button>
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}
+```
+
 #### Form
 
-A card makes a good frame for a short form. Give the footer a `border-t`: the rule marks it as the
-place for actions, and the footer adds the matching top padding itself. Put the `form` inside the
-card with the same `gap-(--card-spacing)`, so the fields keep the card's rhythm.
+A card makes a good frame for a short form. Wrap the content and the footer in a `form` with
+`className="contents"`: the form leaves the card's layout alone, so the fields keep the card's
+rhythm and the footer stays the last child.
 
 Demo `examples/catalog/src/demos/card/form.tsx`:
 
@@ -266,7 +321,7 @@ import {
   Input,
 } from "@robomous/ui-core";
 
-/** The footer's top rule sets the actions apart from the fields. */
+/** The footer band sets the actions apart from the fields, and closes the card. */
 export default function Form() {
   return (
     <Card className="w-full max-w-sm">
@@ -274,7 +329,7 @@ export default function Form() {
         <CardTitle>Edit profile</CardTitle>
         <CardDescription>Change how your name appears to others.</CardDescription>
       </CardHeader>
-      <form className="flex flex-col gap-(--card-spacing)">
+      <form className="contents">
         <CardContent>
           <FieldGroup>
             <Field>
@@ -287,7 +342,7 @@ export default function Form() {
             </Field>
           </FieldGroup>
         </CardContent>
-        <CardFooter className="justify-end gap-2 border-t">
+        <CardFooter>
           <Button type="button" variant="ghost">
             Cancel
           </Button>
@@ -331,6 +386,7 @@ export default function CoverImage() {
         <CardDescription>The image keeps a fixed aspect ratio.</CardDescription>
       </CardHeader>
       <CardFooter>
+        <CardDescription>12 photos</CardDescription>
         <Button variant="outline" size="sm">
           Open
         </Button>
@@ -372,6 +428,7 @@ export default function Compact() {
             <p>The body holds the content.</p>
           </CardContent>
           <CardFooter>
+            <CardDescription>Updated today</CardDescription>
             <Button variant="outline" size="sm">
               Action
             </Button>
@@ -475,13 +532,15 @@ export default function WithTable() {
 
 - Give every card a `CardTitle` that says what it holds, so a scan of the page reads as a list.
 - Use `CardAction` for a single status or menu, kept in the header's second column.
-- Rule the footer with `border-t` when it carries actions.
+- Put actions in the `CardFooter` and the context for them in a `CardDescription` inside it.
+- Make the footer the card's last child, so the band reaches the rounded edge.
 - Use `size="sm"` for repeated cards in dense layouts.
 
 **Don't**
 
 - Don't nest a card inside a card; use a `border` or an `Item` for the inner group.
 - Don't override padding region by region; change `--card-spacing` instead.
+- Don't add a `border-t` or a background to the footer; it is already a band.
 - Don't make the whole card clickable with an `onClick` on the `div`; wrap the title in a link.
 - Don't use a card for a single line of text; an `Alert` or plain paragraph is lighter.
 
