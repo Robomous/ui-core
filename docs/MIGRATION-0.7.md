@@ -1,7 +1,8 @@
 # Migrating to @robomous/ui-core 0.7
 
 No export was removed or renamed, no prop type was narrowed, no prop became required and no
-default variant changed: 0.6 code still type-checks. Two things can need an edit. The package is
+default variant changed: 0.6 code still type-checks; `LoadingDots` is deprecated for `AsciiLoader`
+and still works. Two things can need an edit. The package is
 consumed from client components only, which 0.6 never stated, and `className` on `Switch`,
 `Checkbox` and `RadioGroupItem` now lands on a different element. Several behaviours also moved
 in a way a test, a script or a screen reader can notice: the keys of a vertical `Tabs`, what a
@@ -156,6 +157,38 @@ elements keeps working and keeps its fainter ring. To match, write
   it reopens empty however it closed: Escape, Cancel, or the caller setting `open={false}`. In 0.6
   a caller that closed it by setting `open` reopened it unlocked, with the old phrase still typed.
 
+### LoadingDots is deprecated for AsciiLoader
+
+`LoadingDots` still exports, renders and type-checks exactly as in 0.6, and is marked
+`@deprecated`, so an editor strikes it through. `AsciiLoader` replaces it (section 3): one line
+per call site, taking the label as `children` as `LoadingDots` did.
+
+| Before | After |
+| --- | --- |
+| `<LoadingDots>Saving</LoadingDots>` | `<AsciiLoader variant="dots">Saving</AsciiLoader>` for three dots, or `<AsciiLoader>Saving</AsciiLoader>` for the default braille spinner |
+| `<LoadingDots className="text-warning">…</LoadingDots>` | `<AsciiLoader tone="inherit" className="text-warning">…</AsciiLoader>`: the glyphs take the text colour, as the dots did |
+| `<LoadingDots size={6}>…</LoadingDots>` | drop `size`: the glyphs are text and follow the font size |
+
+What a test or a screen reader notices: the root is `role="status"`, named by its label, where
+`LoadingDots` was an unnamed `aria-live="polite"` span, so query it with
+`getByRole("status", { name: "Saving" })` rather than `[data-slot="loading-dots"]`. The label is
+drawn in Geist Mono. The glyphs step only while the loader is on screen, and hold still under
+`prefers-reduced-motion`.
+
+Sites in this repository:
+
+- `examples/catalog/src/demos/states/loading.tsx`: `<LoadingDots className="text-muted-foreground">`
+  became `<AsciiLoader className="text-muted-foreground">`. Done in this release.
+- `examples/catalog/src/content/sections/states.mdx`, the `progress`, `spinner` and `skeleton`
+  pages, and the JSDoc of `src/components/progress.tsx` named `LoadingDots` as the loader for
+  background work; they name `AsciiLoader`. Done in this release.
+- Kept on purpose until the export is removed: `src/components/loading-dots.tsx` and its export in
+  `src/index.ts`, its keyframes `loading-dot` in `src/theme/styles.css`, its page
+  (`loading-dots.mdx`, now opening with the deprecation) and its six demos, its test in
+  `tests/components/kit.test.tsx`, and its rows in `docs/components/README.md` and
+  `docs/CONTRIBUTING.md` (*the `size` prop*). Removing them is the edit for the release that drops
+  the export. Consumer sites were not searched; grep for `LoadingDots`.
+
 ### Smaller edges
 
 - **`ScrollArea` and `AttachmentGroup` are keyboard-scrollable and nameable.** Both take
@@ -268,6 +301,13 @@ elements keeps working and keeps its fainter ring. To match, write
 
 ## 3. New
 
+- **`AsciiLoader`** and **`asciiLoaderVariants`**: compact character loaders in Geist Mono,
+  replacing `LoadingDots` (section 1). `variant` picks the glyphs: the frame spinners `braille`
+  (the default), `line`, `arc`, `blocks` and `dots`; `wave`, for an assistant that is thinking;
+  and `bar`, a `role="progressbar"` with a `value` from 0 to 100 whose leading cell rolls through
+  partial glyphs, or an indeterminate sweep without one. `tone` is `accent` (the moving edge in
+  `info`) or `inherit`. Every loader steps on one shared 80 ms clock, only while on screen, and
+  holds still under reduced motion.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, and the types
   `SortableListAnnouncement`, `SortableListChangeDetails` and `SortableListChangeReason`: a list
   the reader puts in order by dragging or with the keyboard, on UI SDK's `createReorder`.
@@ -385,8 +425,8 @@ elements keeps working and keeps its fainter ring. To match, write
 - **Exports.** `tests/docs/public-api.test.ts` compares `src/index.ts` with
   `docs/architecture/public-api-0.6.json`, and `pnpm test:package` compares the *packed* package
   with it: every 0.6 name still exported at runtime, and every name, as the same kind (value or
-  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 16 added, 293
-  in all (`SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListAnnouncement`,
+  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 18 added, 295
+  in all (`AsciiLoader`, `asciiLoaderVariants`, `SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListAnnouncement`,
   `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`,
   `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement`, `ResizeHandle`,
   `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`, `readFilterParams`,
@@ -399,8 +439,8 @@ elements keeps working and keeps its fainter ring. To match, write
   type removed; no type narrowed (one widened: `Snippet` `onCopy`, section 1); none became
   required; no default changed. Added: the `Drawer`, `ScrollArea`, `AttachmentGroup` and `Snippet`
   props above, the three `data-slot`s of section 1, the three `SortableList` parts, the four
-  `NumberStepper` parts, `ResizeHandle`, `ComboboxVirtualList` and the optional props section 3
-  lists.
+  `NumberStepper` parts, `ResizeHandle`, `ComboboxVirtualList`, `AsciiLoader` and the optional
+  props section 3 lists.
   `node scripts/props-compat.ts --against v0.6.0` reproduces it, and also compares every prop a
   part inherits (260 components), with the same result.
 - **Package.** The packed consumer compiles `./styles.css` with Tailwind 4, finds no `@/` import in

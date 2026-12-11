@@ -1,6 +1,6 @@
 # LoadingDots
 
-> Three breathing dots for work running in the background, set inline after the words that name it.
+> Deprecated in 0.7 for AsciiLoader. Three breathing dots for work running in the background, set inline after the words that name it.
 
 ```tsx
 import { LoadingDots } from "@robomous/ui-core";
@@ -13,11 +13,11 @@ import { LoadingDots } from "@robomous/ui-core";
 
 ## When to use
 
-Work of unknown length is running in the background, and the words that name it, such as "Saving", sit in a line of text.
+Only in code that already uses it. It is deprecated in 0.7; new code uses AsciiLoader.
 
 ## When not to use
 
-For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress.
+For new code, use AsciiLoader (`variant="dots"` keeps three dots). For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress.
 
 ## Anatomy
 
@@ -49,6 +49,15 @@ No part takes a controlled/uncontrolled prop pair.
 - **Behaviour from:** native HTML, no behaviour library
 
 ## Guide
+
+> **Note: Deprecated: use AsciiLoader**
+>
+> `LoadingDots` is deprecated in 0.7 and still exported. `AsciiLoader` replaces it:
+> `<AsciiLoader variant="dots">Saving</AsciiLoader>` keeps three dots after the label, and its other
+> variants add frame spinners, a determinate bar and a wave for an assistant that is thinking. The
+> guidance on this page moved to [AsciiLoader](/components/ascii-loader), and
+> [MIGRATION-0.7](https://github.com/Robomous/ui-core/blob/main/docs/MIGRATION-0.7.md) lists the edit
+> for each use.
 
 Demo `examples/catalog/src/demos/loading-dots/overview.tsx`:
 
@@ -262,7 +271,7 @@ appears and the dots, hidden with `aria-hidden`, are skipped. The animation coll
 
 ## Related
 
+- [AsciiLoader](ascii-loader.md): Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.
 - [Spinner](spinner.md): A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.
 - [Progress](progress.md): A determinate progress bar. `value` fills it by its share of `max` (100 unless you say otherwise) and feeds `aria-valuenow`; completion is an amount, not a polarity, so there is no variant.
 - [Skeleton](skeleton.md): A loading placeholder, an `animate-pulse` block shaped by the `className` you give it, standing in for content that has not arrived yet.
-- [Badge](badge.md): A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.
