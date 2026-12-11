@@ -45,7 +45,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 ## Feedback
 
 - [Alert](components/alert.md): An in-page notice with a plain `default` and four tonal variants, `info`, `success`, `warning` and `destructive`. A variant colours only the icon, with no fill and no tinted border.
-- [Badge](components/badge.md): A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.
+- [Badge](components/badge.md): A small status or count marker with eleven variants. The status ones read as a soft surface plus ink, never a stroke; `count` takes the colour of the control it ends.
 - [Error](components/error.md): An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 - [Progress](components/progress.md): A determinate progress bar. `value` fills it by its share of `max` (100 unless you say otherwise) and feeds `aria-valuenow`; completion is an amount, not a polarity, so there is no variant.
 - [Spinner](components/spinner.md): A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.
