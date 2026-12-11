@@ -228,6 +228,15 @@ elements keeps working and keeps its fainter ring. To match, write
 
 ## 2. Visual and token changes, no edit needed
 
+- **`--primary` is a charcoal** (#206): `oklch(0.25 0.009 286)` in light, in place of neutral-900,
+  and `oklch(0.92 0.004 286)` in dark, in place of neutral-200. `--primary-foreground` is
+  unchanged. Every part that paints the role moves with it: the default Button, a checked Checkbox,
+  Switch and Radio, the Slider range, the Progress bar, the default Badge and `text-primary` links.
+  The default Button is also lit from inside: an inset top light and bottom shade on a flat fill,
+  and no outer shadow (`shadow-none` removes them). A screenshot test will notice. An app that wants the old greys declares
+  `--primary` itself after the import. `--sidebar-primary` takes the same two values (it was
+  neutral-900 in light and shadcn's blue in dark), and in dark its foreground is neutral-900, so a
+  shell's active item matches the page's primary.
 - **`--muted-foreground`, light theme only: neutral-600** (`#525252`), a full palette step darker
   than 0.6's neutral-500 (`#737373`). Muted text on muted surfaces moves from about 4.3:1 to about
   7:1, clearing WCAG 1.4.3. `text-muted-foreground`, `placeholder:text-muted-foreground` and every

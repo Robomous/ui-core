@@ -1343,7 +1343,7 @@
                 "type": "\"default\" | \"outline\" | \"secondary\" | \"ghost\" | \"destructive\" | \"link\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": "The button's emphasis. `default` is the one high-emphasis action; `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something (a solid `destructive` surface, the status tint's pair swapped), and `link` reads as text."
+                "description": "The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something (a solid `destructive` surface, the status tint's pair swapped), and `link` reads as text."
               },
               {
                 "name": "size",
@@ -5674,7 +5674,7 @@
                 "type": "\"link\" | \"default\" | \"destructive\" | \"outline\" | \"secondary\" | \"ghost\"",
                 "default": "\"ghost\"",
                 "required": false,
-                "description": "The button's emphasis. `default` is the one high-emphasis action; `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something (a solid `destructive` surface, the status tint's pair swapped), and `link` reads as text."
+                "description": "The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something (a solid `destructive` surface, the status tint's pair swapped), and `link` reads as text."
               },
               {
                 "name": "className",

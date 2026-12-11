@@ -9,12 +9,14 @@ const buttonVariants = cva(
   {
     variants: {
       /**
-       * The button's emphasis. `default` is the one high-emphasis action; `secondary`, `outline`
-       * and `ghost` step down from it, `destructive` is for an action that removes something (a
-       * solid `destructive` surface, the status tint's pair swapped), and `link` reads as text.
+       * The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top
+       * light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down
+       * from it, `destructive` is for an action that removes something (a solid `destructive`
+       * surface, the status tint's pair swapped), and `link` reads as text.
        */
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        default:
+          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.16),inset_0_-1px_0_oklch(0_0_0/0.24)] hover:bg-[color-mix(in_oklab,var(--primary)_88%,var(--background))] active:shadow-[inset_0_1px_2px_oklch(0_0_0/0.32),inset_0_-1px_0_oklch(1_0_0/0.08)]",
         outline:
           "border-border hover:bg-input/50 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30",
         secondary:
