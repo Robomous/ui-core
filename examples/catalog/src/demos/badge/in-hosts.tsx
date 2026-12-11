@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
   Tabs,
+  TabsContent,
   TabsList,
   TabsTrigger,
 } from "@robomous/ui-core";
@@ -35,6 +36,7 @@ export default function InHosts() {
             <Badge variant="count">New</Badge>
           </TabsTrigger>
         </TabsList>
+        <TabsContent value="flows">24 flows, 3 waiting to deploy.</TabsContent>
       </Tabs>
 
       <SidebarProvider persist={false} keyboardShortcut={false} className="min-h-0">
