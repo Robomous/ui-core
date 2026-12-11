@@ -96,10 +96,12 @@
   --info: var(--color-blue-700);
   --info-surface: var(--color-blue-50);
   /* red-700 (it was #e60000, which is 4.0:1 on its own `/10` tint): the ink and the
-     tint a destructive Button, Badge or message wears read 5.3:1, and its `/15` hover
-     (the step the Button and the Badge's link wear) reads 4.6:1 on the tightest page surface. */
+     tint a destructive Badge or message wears read 5.3:1, and its `/15` hover (the step
+     the Badge's link wears) reads 4.6:1 on the tightest page surface. The destructive
+     Button wears the pair swapped: `--destructive` is its surface and `--destructive-foreground`,
+     red-50, its ink, 5.9:1. */
   --destructive: var(--color-red-700);
-  --destructive-foreground: oklch(0.97 0.01 17);
+  --destructive-foreground: var(--color-red-50);
 
   --border: var(--color-neutral-200);
   --input: var(--color-neutral-200);
@@ -158,9 +160,10 @@
   --info-surface: var(--color-blue-950);
   /* red-300, the step the other three statuses take in dark. It was red-400 (the same
      colour as a literal), whose `/30` hover read 3.8:1 on a card; at red-300 the
-     `/25` hover reads 5.4:1 there and the invalid control's `/50` border reaches 3:1. */
+     `/25` hover reads 5.4:1 there and the invalid control's `/50` border reaches 3:1.
+     The Button's ink on it is red-950, 8.4:1 (the literal it replaces read 2.5:1). */
   --destructive: var(--color-red-300);
-  --destructive-foreground: oklch(0.58 0.22 27);
+  --destructive-foreground: var(--color-red-950);
 
   --border: oklch(1 0 0 / 10%);
   --input: oklch(0.922 0 0 / 12%);
