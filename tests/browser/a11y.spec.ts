@@ -247,6 +247,17 @@ const OPEN_STATES: OpenState[] = [
     },
   },
   {
+    // At Full, so every section is shown and audited.
+    demo: "drawer/bottom-sheet",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Show amr-07" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      const full = page.getByRole("radio", { name: "Full" });
+      await full.click();
+      await expect(full).toHaveAttribute("aria-checked", "true");
+    },
+  },
+  {
     demo: "dropdown-menu/basic",
     open: async (page) => {
       await page.getByRole("button", { name: "Alex Morgan" }).click();

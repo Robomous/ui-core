@@ -11,6 +11,7 @@ builtOn:
 ---
 
 import Bottom from "@/demos/drawer/bottom";
+import BottomSheet from "@/demos/drawer/bottom-sheet";
 import Directions from "@/demos/drawer/directions";
 import Overview from "@/demos/drawer/overview";
 import Picker from "@/demos/drawer/picker";
@@ -78,6 +79,21 @@ Drawer                        direction="bottom" by default
       └─ DrawerClose
 ```
 
+A bottom sheet puts its snap points on the root and its sizing parts in the content:
+
+```text
+Drawer                        snapPoints={["220px", 0.56, 1]}, fadeFromIndex, snapToSequentialPoint
+└─ DrawerContent              variant="sheet": grip, no scroller of its own
+   ├─ DrawerHeader
+   │  ├─ DrawerTitle
+   │  ├─ DrawerDescription
+   │  └─ DrawerClose
+   ├─ DrawerSizeControl       labels={["Peek", "Half", "Full"]}
+   └─ DrawerSheetBody         scrolls only at the last snap point
+      ├─ DrawerSheetSection   from={1}: inert below Half
+      └─ DrawerSheetSection   from={2}: inert below Full
+```
+
 ## Examples
 
 ### A form in a bottom drawer
@@ -109,6 +125,31 @@ a panel like a Sheet that can also be swiped shut toward its edge.
   <Directions client:only="react" />
 </Preview>
 
+### A bottom sheet: Peek, Half, Full
+
+`variant="sheet"` on `DrawerContent` and `snapPoints` on `Drawer` make the size a state. The sheet
+rises to the first snap point; a drag on the grip, or anywhere on a body that is not scrolling,
+moves it, and a flick picks the next size. `snapToSequentialPoint` keeps it to one size per flick,
+so a hard flick down from Full lands on Half and only a pull from Peek closes it. `fadeFromIndex`
+leaves the page behind clear at Peek and dims it from Half.
+
+The body shows more as the sheet grows. Each `DrawerSheetSection` names the smallest size that
+shows it (`from`, an index in `snapPoints`); below it the section is dimmed and `inert`, so Tab
+never lands on a control the sheet is not showing. `DrawerSheetBody` scrolls only at the last size,
+so below it a drag on the body moves the sheet rather than the content.
+
+`DrawerSizeControl` gives the same sizes to the keyboard and to assistive technology, so resizing
+never depends on the drag. An uncontrolled sheet opens at its first size every time; pass
+`activeSnapPoint` and `setActiveSnapPoint` to own it.
+
+The sheet stops 4rem short of the top of the window. vaul measures a pixel snap point as if the
+content filled the window, so `"220px"` shows 156px of sheet; add the space the home indicator
+takes on a phone (`env(safe-area-inset-bottom)`) when Peek must clear it.
+
+<Preview demo="drawer/bottom-sheet">
+  <BottomSheet client:only="react" />
+</Preview>
+
 ### A required choice
 
 `dismissible={false}` disables dragging, Escape and outside clicks, for a decision the reader must
@@ -126,6 +167,7 @@ make. vaul then also ignores `DrawerClose`, so own `open` and close it from your
     "Cap the content width with a `mx-auto max-w-sm` column so wide screens don't stretch it.",
     "Put the primary action first in `DrawerFooter`; the buttons stack and fill the width.",
     "Offer a visible `DrawerClose` as well as the drag, since dragging is not discoverable.",
+    "Give a bottom sheet a `DrawerSizeControl`, and put what only a larger size shows in a `DrawerSheetSection`.",
   ]}
   dont={[
     "Don't use a drawer on a desktop-first screen where a Sheet or Dialog fits better.",
@@ -138,8 +180,11 @@ make. vaul then also ignores `DrawerClose`, so own `open` and close it from your
 ## Accessibility
 
 vaul builds on the Radix Dialog, so the drawer has `role="dialog"`, is labelled by `DrawerTitle`
-and described by `DrawerDescription`, traps focus and restores it on close. Dragging is an
-enhancement; every drawer needs a button or Escape as well.
+and described by `DrawerDescription`, and traps focus. On close, focus goes back to whatever
+opened the drawer, a `DrawerTrigger` or a button that set `open`; if that element has left the
+page, it goes to `fallbackFocus` on `DrawerContent`. Dragging is an enhancement; every drawer needs
+a button or Escape as well, and a bottom sheet needs `DrawerSizeControl` to change size without a
+drag. Its sizes are a radio group: arrows move between them and Space or Enter picks one.
 
 The content is capped at 80% of the viewport height for a drawer from the top or bottom, and what
 it holds scrolls inside it. The scroller opts out of dragging (`data-vaul-no-drag`), so a swipe on
@@ -156,5 +201,7 @@ keyboard on a phone: focus then stays on the trigger, and the reader reaches the
     ["Tab", "Moves focus to the next control inside the drawer."],
     ["Shift+Tab", "Moves focus to the previous control."],
     ["Escape", "Closes the drawer, unless it is `dismissible={false}`."],
+    ["Arrow keys", "Move between the sizes of a bottom sheet's `DrawerSizeControl`."],
+    ["Space / Enter", "Moves the bottom sheet to the focused size."],
   ]}
 />

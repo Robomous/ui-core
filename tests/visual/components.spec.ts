@@ -126,6 +126,17 @@ const OPENED: { demo: string; open: (page: Page) => Promise<void> }[] = [
       await expect(page.getByRole("dialog")).toBeVisible();
     },
   },
+  {
+    // At Half: the first section lit, the second dimmed and inert.
+    demo: "drawer/bottom-sheet",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Show amr-07" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      const half = page.getByRole("radio", { name: "Half" });
+      await half.click();
+      await expect(half).toHaveAttribute("aria-checked", "true");
+    },
+  },
 ];
 
 for (const { demo, open } of OPENED) {
