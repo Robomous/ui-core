@@ -1666,7 +1666,7 @@
         "parts": [
           {
             "name": "Checkbox",
-            "description": "`checked=\"indeterminate\"` is `data-state=\"indeterminate\"`, which shadcn's `data-checked` variant does not match, so it is spelled as a bracket here: filled like checked, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen. The control is a 24px button with the 16px box drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the box sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the box is drawn from the button's state.",
+            "description": "`checked=\"indeterminate\"` is `data-state=\"indeterminate\"`, which shadcn's `data-checked` variant does not match, so the fill is written for \"not unchecked\": an indeterminate box is filled like a checked one, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen. Checked, the box fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an unchecked box does not change on hover. Invalid, an unchecked box takes a destructive edge and a checked one keeps its fill; both wear the destructive ring, and their focus glow turns destructive. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the box a little (pointer and Space; none under reduced motion). The control is a 24px button with the 16px box drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the box sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the box is drawn from the button's state.",
             "extends": [
               "React.ComponentProps<typeof CheckboxPrimitive.Root>"
             ],
@@ -7214,7 +7214,7 @@
           },
           {
             "name": "RadioGroupItem",
-            "description": "The control is a 24px button with the 16px circle drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the circle sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the circle is drawn from the button's state.",
+            "description": "The control is a 24px button with the 16px circle drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the circle sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the circle is drawn from the button's state. Chosen, the circle fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an unchosen circle does not change on hover. Invalid, an unchosen circle takes a destructive edge and a chosen one keeps its fill; both wear the destructive ring, and their focus glow turns destructive. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the circle a little (none under reduced motion).",
             "extends": [
               "React.ComponentProps<typeof RadioGroupPrimitive.Item>"
             ],
@@ -9428,7 +9428,7 @@
         "parts": [
           {
             "name": "Slider",
-            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values.",
+            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values. The range fills with `selection`. A focused thumb wears the soft focus in the selection blue: its edge turns `selection` and `focus-ring-selection` glows outside it.",
             "extends": [
               "React.ComponentProps<typeof SliderPrimitive.Root>"
             ],
@@ -10116,7 +10116,7 @@
         "parts": [
           {
             "name": "Switch",
-            "description": "The control is a 24px-tall button with the track drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 14px `sm` track and the 16.6px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the track sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the track is drawn from the button's state.",
+            "description": "The control is a 24px-tall button with the track drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 14px `sm` track and the 16.6px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the track sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the track is drawn from the button's state. On, the track fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an off track does not change on hover. An invalid switch keeps a destructive edge, on or off. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the track a little (none under reduced motion).",
             "extends": [
               "React.ComponentProps<typeof SwitchPrimitive.Root>"
             ],

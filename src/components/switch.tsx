@@ -8,6 +8,12 @@ import { Switch as SwitchPrimitive } from "radix-ui";
  * 24px, so the button carries the size and a negative block margin gives the height back to
  * the layout: the track sits where it always did. `className` lands on the button, so it takes
  * layout (margin, alignment); the track is drawn from the button's state.
+ *
+ * On, the track fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of
+ * `foreground` into the fill (darker in light, lighter in dark); an off track does not change on
+ * hover. An invalid switch keeps a destructive edge, on or off. Focus is the soft focus in the
+ * selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press
+ * gives the track a little (none under reduced motion).
  */
 function Switch({
   className,
@@ -31,11 +37,11 @@ function Switch({
     >
       <span
         data-slot="switch-track"
-        className="pointer-events-none flex shrink-0 items-center rounded-full border border-transparent transition-all group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 group-data-[size=default]/switch:h-[16.6px] group-data-[size=default]/switch:w-[28px] group-data-[size=sm]/switch:h-[14px] group-data-[size=sm]/switch:w-[24px] group-focus-visible/switch:border-ring group-focus-visible/switch:focus-ring group-aria-invalid/switch:border-destructive group-aria-invalid/switch:ring-2 group-aria-invalid/switch:ring-destructive/20 dark:group-aria-invalid/switch:border-destructive/50 dark:group-aria-invalid/switch:ring-destructive/40 group-data-checked/switch:bg-primary group-data-unchecked/switch:bg-muted-foreground/35 dark:group-data-unchecked/switch:bg-input/80"
+        className="pointer-events-none flex shrink-0 items-center rounded-full border border-transparent transition-transform duration-120 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-enabled/switch:group-active/switch:scale-92 group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 group-data-[size=default]/switch:h-[16.6px] group-data-[size=default]/switch:w-[28px] group-data-[size=sm]/switch:h-[14px] group-data-[size=sm]/switch:w-[24px] group-focus-visible/switch:border-selection group-focus-visible/switch:focus-ring-selection group-aria-invalid/switch:border-destructive group-aria-invalid/switch:ring-2 group-aria-invalid/switch:ring-destructive/20 dark:group-aria-invalid/switch:border-destructive/50 dark:group-aria-invalid/switch:ring-destructive/40 group-aria-invalid/switch:group-focus-visible/switch:ring-3 group-aria-invalid/switch:group-focus-visible/switch:ring-destructive/30 dark:group-aria-invalid/switch:group-focus-visible/switch:ring-destructive/30 group-data-checked/switch:bg-selection group-enabled/switch:group-hover/switch:group-data-checked/switch:border-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-enabled/switch:group-hover/switch:group-data-checked/switch:bg-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-hover/field:group-enabled/switch:group-data-checked/switch:border-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-hover/field:group-enabled/switch:group-data-checked/switch:bg-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-data-unchecked/switch:bg-muted-foreground/35 dark:group-data-unchecked/switch:bg-input/80"
       >
         <SwitchPrimitive.Thumb
           data-slot="switch-thumb"
-          className="pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-3.5 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
+          className="pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-3.5 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] data-checked:bg-selection-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
         />
       </span>
     </SwitchPrimitive.Root>

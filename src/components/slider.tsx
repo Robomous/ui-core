@@ -19,6 +19,9 @@ function thumbSuffix(index: number, count: number) {
  * land; on the root it names nothing a screen reader announces. `aria-label` and
  * `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each
  * thumb apart: "Price minimum" and "Price maximum", or "Price 1 of 3" for more than two values.
+ *
+ * The range fills with `selection`. A focused thumb wears the soft focus in the selection blue:
+ * its edge turns `selection` and `focus-ring-selection` glows outside it.
  */
 function Slider({
   className,
@@ -81,7 +84,7 @@ function Slider({
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
-          className="absolute bg-primary select-none data-horizontal:h-full data-vertical:w-full"
+          className="absolute bg-selection select-none data-horizontal:h-full data-vertical:w-full"
         />
       </SliderPrimitive.Track>
       {Array.from({ length: thumbCount }, (_, index) => (
@@ -89,7 +92,7 @@ function Slider({
           data-slot="slider-thumb"
           key={index}
           {...thumbNaming(index)}
-          className="relative block size-3 shrink-0 rounded-md border border-ring bg-background ring-ring/30 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-2 focus-visible:focus-ring focus-visible:outline-hidden active:ring-2 disabled:pointer-events-none disabled:opacity-50"
+          className="relative block size-3 shrink-0 rounded-md border border-ring bg-background ring-ring/30 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-2 focus-visible:border-selection focus-visible:focus-ring-selection focus-visible:outline-hidden active:not-focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>

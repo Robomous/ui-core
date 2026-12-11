@@ -24,7 +24,7 @@ For more than about six options, use Select. For picking several, use Checkbox.
 | Part | `data-slot` | Description |
 | --- | --- | --- |
 | `RadioGroup` | `radio-group` | — |
-| `RadioGroupItem` | `radio-group-item`, `radio-group-circle`, `radio-group-indicator` | The control is a 24px button with the 16px circle drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the circle sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the circle is drawn from the button's state. |
+| `RadioGroupItem` | `radio-group-item`, `radio-group-circle`, `radio-group-indicator` | The control is a 24px button with the 16px circle drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the circle sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the circle is drawn from the button's state. Chosen, the circle fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an unchosen circle does not change on hover. Invalid, an unchosen circle takes a destructive edge and a chosen one keeps its fill; both wear the destructive ring, and their focus glow turns destructive. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the circle a little (none under reduced motion). |
 
 ## API
 
@@ -373,6 +373,12 @@ export default function Invalid() {
 Radix gives the group `role="radiogroup"` and each item `role="radio"` with `aria-checked`, and
 keeps a single tab stop: the checked item, or the first one if none is checked. Selection follows
 focus, so arrowing through the options changes the value.
+
+The chosen circle fills with the `selection` blue, which reads at least 3:1 against every surface,
+and the dot on it 4.5:1; hovering it shifts the fill. Keyboard focus turns the circle's edge blue
+and lights a 3px glow of it around the circle: the system's soft focus, in blue, below 3:1 against
+the page by the maintainer's choice (DESIGN, *Surfaces, borders and focus*). An invalid item keeps
+its red ring (and, unchosen, a red edge), and its glow turns red on focus.
 
 Each item is a 24×24 button with the 16px circle drawn inside it, which meets the 24px target size
 (WCAG 2.5.8) without changing how tall a row is.
