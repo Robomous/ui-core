@@ -47,10 +47,16 @@ test.describe("desktop", () => {
     expect(property).toContain("translate");
     expect(property).not.toMatch(/\bleft\b/);
 
+    // The demo's box is the fixed panel's containing block (`contain-layout`), so the panel's
+    // edges are measured against the shell inside it, not against the window.
+    const shell = (await page.locator('[data-slot="sidebar-wrapper"]').boundingBox())!;
+    expect((await container.boundingBox())!.x).toBeCloseTo(shell.x, 0);
+
     await page.locator('[data-slot="sidebar-collapse"]').click();
     await settled(page);
     const box = (await container.boundingBox())!;
-    expect(box.x + box.width).toBeLessThanOrEqual(1);
+    // Collapsed, the whole panel sits past the shell's start edge: it has left the screen.
+    expect(box.x + box.width).toBeLessThanOrEqual(shell.x + 0.5);
     const logo = page.locator('[data-slot="sidebar-brand-trigger"]');
     await expect(logo).toBeVisible();
     await expect(logo).toBeFocused();
@@ -59,7 +65,7 @@ test.describe("desktop", () => {
     await logo.click();
     await expect(logo).toHaveCount(0);
     await settled(page);
-    expect((await container.boundingBox())!.x).toBeGreaterThanOrEqual(0);
+    expect((await container.boundingBox())!.x).toBeCloseTo(shell.x, 0);
   });
 
   test("a pointer toggle eases the panel, and the shortcut toggles it in one frame", async ({
