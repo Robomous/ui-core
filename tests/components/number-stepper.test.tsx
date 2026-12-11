@@ -521,6 +521,23 @@ describe("NumberStepper: state", () => {
     expect(field().getAttribute("aria-invalid")).toBe("true");
     expect(field().getAttribute("aria-describedby")).toBe("why");
   });
+
+  it("marks only the input invalid, never the minus and plus buttons", () => {
+    render(
+      <NumberStepper defaultValue={48} min={1} max={64}>
+        <NumberStepperDecrement />
+        <NumberStepperInput aria-label="Images per job" aria-invalid="true" />
+        <NumberStepperIncrement />
+      </NumberStepper>,
+    );
+    expect(field().getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByRole("button", { name: "Decrease" }).hasAttribute("aria-invalid")).toBe(
+      false,
+    );
+    expect(screen.getByRole("button", { name: "Increase" }).hasAttribute("aria-invalid")).toBe(
+      false,
+    );
+  });
 });
 
 describe("NumberStepper: numbers", () => {

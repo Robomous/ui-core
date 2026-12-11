@@ -63,9 +63,16 @@ NumberStepper
 ```
 
 `NumberStepper` renders the Base UI root and its group, drawn as an `InputGroup`, so the height,
-border and focus ring are the ones `Input` has. Put the buttons on either side of the input, as
-above, or both after it. A unit or a prefix is a child composed with `InputGroupAddon` and
-`InputGroupText`. There is no `size` prop in v1.
+border and focus ring are the ones `Input` has. The buttons are full-height cells, `[ − | 12 | + ]`,
+split from the value by hairlines. Put them on either side of the input, as above, or both after
+it. A unit or a prefix is a child composed with `InputGroupAddon` and `InputGroupText`. There is
+no `size` prop in v1.
+
+The field does not fill its column. The control is as wide as its content, and the root is capped
+at `max-w-44` (11rem); the input is sized by its value, between 5ch and 11ch, so a count of two
+digits is not left in a wide box. To fill a column anyway, give the root `max-w-none *:grow` and
+the input `flex-1 max-w-none`. The buttons answer a pointer at once (no hover transition), and a press shrinks the
+icon over 100ms.
 
 `NumberStepper` takes the primitive's props as they are, so the API is the one Base UI documents:
 
