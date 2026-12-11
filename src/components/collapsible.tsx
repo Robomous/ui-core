@@ -24,17 +24,13 @@ function Collapsible({
   const open = openProp ?? openState;
   // The region must know its state to take itself out of the tab order, which the primitive does
   // not expose, so the root owns it and hands it down as controlled.
-  const handleOpenChange = React.useCallback(
-    (next: boolean) => {
-      if (openProp === undefined) setOpenState(next);
-      onOpenChange?.(next);
-    },
-    [openProp, onOpenChange],
-  );
-  const context = React.useMemo(() => ({ open }), [open]);
+  const handleOpenChange = (next: boolean) => {
+    if (openProp === undefined) setOpenState(next);
+    onOpenChange?.(next);
+  };
 
   return (
-    <CollapsibleContext.Provider value={context}>
+    <CollapsibleContext.Provider value={{ open }}>
       <CollapsiblePrimitive.Root
         data-slot="collapsible"
         open={open}
@@ -62,6 +58,11 @@ function CollapsibleContent({
   children,
   ...props
 }: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent> & {
+  /**
+   * Does nothing: the region is always mounted, so it can animate.
+   * @deprecated Remove it.
+   */
+  forceMount?: true;
   /**
    * Lands on the element that holds the children, so a layout (`flex flex-col gap-2`) or padding
    * written here applies to them, and the region animates as one piece.

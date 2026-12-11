@@ -109,9 +109,16 @@ mounted while closed, `inert`, and wraps its children in two elements. Two thing
   put a gap before a region that did not exist; now the region exists at height zero, and the gap
   stays. Move the space inside it: `<CollapsibleContent className="pt-2">`.
 
-`className` still lands on the element that holds the children, so a `flex flex-col gap-2` written
-there keeps working. `forceMount` on `CollapsibleContent` is still accepted and does nothing: the region is always mounted.
-Sites in this repository: the four `collapsible` demos moved their `gap` into the region.
+`className` now lands on the inner body that holds the children, not on the Radix node that carries
+`data-slot="collapsible-content"`, so a `flex flex-col gap-2` or padding written there still
+applies to the children, but a class that sized, clipped or animated the region itself no longer
+reaches it: the grid animates the height, and `overflow-hidden` or an `animate-collapsible-*` class
+written here lands on the body and doubles the motion. Delete such classes. `forceMount` on
+`CollapsibleContent` is still accepted and does nothing (it is marked `@deprecated`): the region is
+always mounted.
+Sites in this repository: the four `collapsible` demos moved their `gap` into the region, and the
+docs site's sidebar sections (`examples/catalog/src/components/DocsSidebar.tsx`) dropped their
+`overflow-hidden data-closed:animate-collapsible-up data-open:animate-collapsible-down`.
 Consumer sites were not searched; grep for `CollapsibleContent`.
 
 ### Two focus recipes

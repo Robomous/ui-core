@@ -52,6 +52,7 @@ Accepts everything `React.ComponentProps<typeof CollapsiblePrimitive.Collapsible
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `forceMount` | `true` | — | Does nothing: the region is always mounted, so it can animate. |
 | `className` | `string` | — | Lands on the element that holds the children, so a layout (`flex flex-col gap-2`) or padding written here applies to them, and the region animates as one piece. |
 
 ## Variants

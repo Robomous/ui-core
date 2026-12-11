@@ -2028,6 +2028,13 @@
             ],
             "props": [
               {
+                "name": "forceMount",
+                "type": "true",
+                "default": "",
+                "required": false,
+                "description": "Does nothing: the region is always mounted, so it can animate."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
