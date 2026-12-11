@@ -351,6 +351,8 @@ function ComposerTextarea({
   className,
   onChange,
   onKeyDown,
+  onPaste,
+  onDrop,
   "aria-describedby": describedBy,
   ref,
   ...props
@@ -367,27 +369,14 @@ function ComposerTextarea({
     [textareaRef, ref],
   );
 
-  // The moment the limit stops the reader: the browser is about to drop typed or pasted text
-  // because the field is at its `maxLength`.
-  React.useEffect(() => {
-    const textarea = textareaRef.current;
-    if (!textarea || maxLength === undefined) return;
-    const listener = (event: InputEvent) => {
-      // An IME composes in place: the text being composed is already in the value.
-      if (event.isComposing || event.inputType === "insertCompositionText") return;
-      if (!event.inputType.startsWith("insert")) return;
-      const incoming =
-        event.data?.length ??
-        event.dataTransfer?.getData("text").length ??
-        (event.inputType === "insertLineBreak" || event.inputType === "insertParagraph" ? 1 : 0);
-      if (incoming === 0) return;
-      const room =
-        maxLength - (textarea.value.length - (textarea.selectionEnd - textarea.selectionStart));
-      if (incoming > room) refuse(incoming - Math.max(0, room));
-    };
-    textarea.addEventListener("beforeinput", listener);
-    return () => textarea.removeEventListener("beforeinput", listener);
-  }, [textareaRef, maxLength, refuse]);
+  // The moment the limit stops the reader: a key, a paste or a drop that the field's
+  // `maxLength` is about to drop. Read from the key and clipboard events, which every engine
+  // fires; WebKit sends no `beforeinput` for a key that `maxLength` already blocks.
+  const check = (target: HTMLTextAreaElement, incoming: number) => {
+    if (maxLength === undefined || incoming === 0) return;
+    const room = maxLength - (target.value.length - (target.selectionEnd - target.selectionStart));
+    if (incoming > room) refuse(incoming - Math.max(0, room));
+  };
 
   return (
     <InputGroupTextarea
@@ -398,13 +387,31 @@ function ComposerTextarea({
       disabled={composer.disabled}
       aria-describedby={[describedBy, composer.countId].filter(Boolean).join(" ") || undefined}
       className={cn("max-h-60 min-h-18 overflow-y-auto px-2.5 pt-2.5 pb-1.5", className)}
+      onPaste={(event) => {
+        onPaste?.(event);
+        if (!event.defaultPrevented) {
+          check(event.currentTarget, event.clipboardData.getData("text").length);
+        }
+      }}
+      onDrop={(event) => {
+        onDrop?.(event);
+        if (!event.defaultPrevented) {
+          check(event.currentTarget, event.dataTransfer.getData("text").length);
+        }
+      }}
       onChange={(event) => {
         onChange?.(event);
         composer.setValue(event.target.value);
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || !composer.formattable) return;
+        if (event.defaultPrevented) return;
+        // A character or a line break, typed outside an IME's composition and not a shortcut.
+        const typed = !event.nativeEvent.isComposing && !event.ctrlKey && !event.metaKey;
+        if (typed && (event.key === "Enter" || [...event.key].length === 1)) {
+          check(event.currentTarget, event.key === "Enter" ? 1 : event.key.length);
+        }
+        if (!composer.formattable) return;
         // ⌘ on a Mac, where Ctrl+B, E and K are the text field's own caret keys; Ctrl elsewhere.
         if (!(mac ? event.metaKey : event.ctrlKey) || event.altKey || event.shiftKey) return;
         // By the physical key, so a non-Latin layout formats too.

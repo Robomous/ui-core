@@ -5,7 +5,7 @@
  * and its polite announcements, and the submitted text.
  */
 import * as React from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -45,17 +45,14 @@ const description = (element: HTMLElement) =>
     .trim();
 const live = () => document.querySelector('[data-slot="composer-count"] [aria-live="polite"]')!;
 
-/** What the browser sends before it drops text the field has no room for. */
-function beforeInput(element: HTMLElement, data: string) {
-  const event = new InputEvent("beforeinput", {
-    inputType: "insertText",
-    data,
-    bubbles: true,
-    cancelable: true,
-  });
-  act(() => {
-    element.dispatchEvent(event);
-  });
+/** A key typed into the textarea. */
+function type(element: HTMLElement, key: string) {
+  fireEvent.keyDown(element, { key });
+}
+
+/** Text pasted into the textarea. */
+function paste(element: HTMLElement, text: string) {
+  fireEvent.paste(element, { clipboardData: { getData: () => text } });
 }
 
 describe("Composer text", () => {
@@ -133,10 +130,10 @@ describe("Composer count", () => {
       ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }) as never;
     try {
       render(<Note defaultValue={"x".repeat(50)} />);
-      beforeInput(textarea(), "y");
+      type(textarea(), "y");
       expect(live().textContent).toBe("Limit of 50 characters");
       expect(animate).toHaveBeenCalledTimes(1);
-      beforeInput(textarea(), "yz");
+      paste(textarea(), "yz");
       expect(live().textContent).toBe("Limit of 50 characters: 2 characters did not fit");
       expect(animate).toHaveBeenCalledTimes(2);
     } finally {
@@ -147,7 +144,7 @@ describe("Composer count", () => {
 
   it("keeps the refusal's words when a paste partly fits", () => {
     const { rerender } = render(<Note value={"x".repeat(45)} onValueChange={() => {}} />);
-    beforeInput(textarea(), "yyyyyyyy");
+    paste(textarea(), "yyyyyyyy");
     expect(live().textContent).toBe("Limit of 50 characters: 3 characters did not fit");
     // The browser inserts what fits: the text grows to the limit right after the refusal.
     rerender(<Note value={"x".repeat(50)} onValueChange={() => {}} />);
@@ -157,18 +154,11 @@ describe("Composer count", () => {
     expect(live().textContent).toBe("1 character left");
   });
 
-  it("does not count text an IME is composing as refused", () => {
+  it("does not count a key an IME is composing as refused, nor a shortcut", () => {
     render(<Note defaultValue={"x".repeat(49)} />);
-    act(() => {
-      textarea().dispatchEvent(
-        new InputEvent("beforeinput", {
-          inputType: "insertCompositionText",
-          data: "にほん",
-          isComposing: true,
-          bubbles: true,
-        }),
-      );
-    });
+    fireEvent.keyDown(textarea(), { key: "Process", isComposing: true });
+    fireEvent.keyDown(textarea(), { key: "に", isComposing: true });
+    fireEvent.keyDown(textarea(), { key: "a", ctrlKey: true });
     expect(live().textContent).toBe("");
   });
 
@@ -179,7 +169,7 @@ describe("Composer count", () => {
     try {
       // The setup's matchMedia answers the reduced-motion query with a match.
       render(<Note defaultValue={"x".repeat(50)} />);
-      beforeInput(textarea(), "y");
+      type(textarea(), "y");
       expect(live().textContent).toBe("Limit of 50 characters");
       expect(animate).not.toHaveBeenCalled();
     } finally {
