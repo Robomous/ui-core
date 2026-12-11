@@ -40,6 +40,22 @@ for (const scheme of ["light", "dark"] as const) {
       expect(inputBox!.x).toBeCloseTo(textBox!.x + textBox!.width, 1);
     });
 
+    test("an Input after a separator leaves the seam to the separator, with no doubled edge", async ({
+      page,
+    }) => {
+      await openDemo(page, "button-group/split");
+      const group = page.getByRole("group").nth(1);
+      const separator = group.locator('[data-slot="button-group-separator"]');
+      const input = group.getByRole("textbox", { name: "Query" });
+
+      const own = await sides(input);
+      expect(own.left.width).toBe("0px");
+      expect(own.right.width).toBe("1px");
+      const [sepBox, inputBox] = await Promise.all([separator.boundingBox(), input.boundingBox()]);
+      expect(sepBox!.width).toBeCloseTo(1, 1);
+      expect(inputBox!.x).toBeCloseTo(sepBox!.x + sepBox!.width, 1);
+    });
+
     test("a focused Input in a group wears the same soft focus as a lone Input, border on every side", async ({
       page,
     }) => {
