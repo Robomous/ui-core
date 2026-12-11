@@ -169,7 +169,8 @@ const CLOSED_SCALES = ["slate", "gray", "zinc", "stone", "mauve", "olive", "mist
  * An opaque grey spelled as a literal, which is what a role must not be: a grey role is a step of
  * Tailwind's neutral scale. A literal with a trace of hue (chroma under 0.01) is still a grey and
  * counts. Pure white and the translucent strokes and scrims are not steps, so they stay literal;
- * the charcoal primary (#206) is the one sanctioned tinted grey, pinned below.
+ * the charcoal primary (#206), shared by `primary` and `sidebar-primary`, is the one sanctioned
+ * tinted grey, pinned below.
  */
 function isLooseGrey(value: string): boolean {
   const match = value.match(/^oklch\(([\d.]+)(%?) ([\d.]+) (none|[\d.]+)\)$/);
@@ -179,6 +180,7 @@ function isLooseGrey(value: string): boolean {
 
 /** The charcoal primary (#206): zinc holds it, zinc is closed, and neutral has no hue. */
 const PRIMARY_LITERALS = { light: "oklch(0.25 0.009 286)", dark: "oklch(0.92 0.004 286)" };
+const CHARCOAL_ROLES = ["primary", "sidebar-primary"];
 
 describe(":root", () => {
   const root = declarations(blockBody(STYLESHEET, ":root {"));
@@ -189,8 +191,9 @@ describe(":root", () => {
   });
 
   it("spells every grey role from Tailwind's neutral scale, never as a loose literal", () => {
-    expect(root.get("primary")).toBe(PRIMARY_LITERALS.light);
-    for (const name of ROLE_NAMES.filter((role) => role !== "primary")) {
+    for (const name of CHARCOAL_ROLES)
+      expect(root.get(name), `--${name}`).toBe(PRIMARY_LITERALS.light);
+    for (const name of ROLE_NAMES.filter((role) => !CHARCOAL_ROLES.includes(role))) {
       expect(isLooseGrey(root.get(name) ?? ""), `--${name} is ${root.get(name)}`).toBe(false);
     }
   });
@@ -211,8 +214,9 @@ describe(".dark", () => {
   });
 
   it("spells every grey role from Tailwind's neutral scale, never as a loose literal", () => {
-    expect(dark.get("primary")).toBe(PRIMARY_LITERALS.dark);
-    for (const name of ROLE_NAMES.filter((role) => role !== "primary")) {
+    for (const name of CHARCOAL_ROLES)
+      expect(dark.get(name), `--${name}`).toBe(PRIMARY_LITERALS.dark);
+    for (const name of ROLE_NAMES.filter((role) => !CHARCOAL_ROLES.includes(role))) {
       expect(isLooseGrey(dark.get(name) ?? ""), `--${name} is ${dark.get(name)}`).toBe(false);
     }
   });

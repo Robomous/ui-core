@@ -143,8 +143,9 @@ the nearest step that clears its contrast; it does not add a loose grey literal 
 (an `oklch()` with chroma under 0.01), and `tests/theme/tokens.test.ts` fails if one appears.
 Three values stay literal because they are not steps: pure white (`background`, `card`, `popover`
 in light), the translucent white strokes of the dark theme (`border`, `input`, `sidebar-border`),
-and the black scrim `overlay`. One grey is a sanctioned literal: the charcoal `primary` (#206), a
-tinted grey from zinc, which is closed. The test pins it to its two values.
+and the black scrim `overlay`. One grey is a sanctioned literal: the charcoal of `primary` and
+`sidebar-primary` (#206), a tinted grey from zinc, which is closed. The test pins both roles to its
+two values.
 
 **The seventeen hues are for data, not for controls** — a chart series, the colour a user picks
 for an annotation class — which is where a role has nothing to say. They compile as utilities
