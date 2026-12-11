@@ -358,7 +358,7 @@ hand.
   (`ring-3 ring-ring-soft/30`) beside `focus-visible:border-ring-soft`; the two are always written
   together, and `tokens.test.ts` fails when one appears without the other. `--ring-soft` is
   `neutral-400` in light and `neutral-500` in dark.
-- **A selection control** (Checkbox, RadioGroup, Switch and the Slider thumb) wears the soft focus
+- **A selection control** (Checkbox, RadioGroup, Switch) wears the soft focus
   **in the selection blue** (#246, the maintainer's *Halo*): the edge turns `--selection` and a 3px
   glow of it sits outside, at 30% (34% in dark, where 30% fades more). It is the
   `focus-ring-selection` utility (`ring-3 ring-selection/30 dark:ring-selection/34`) beside
@@ -366,6 +366,12 @@ hand.
   other. On a checked control the edge is already the fill, so the glow is the only change. Hover
   draws no edge change (the maintainer's note); only a checked control's fill takes 10% of
   `foreground` (darker in light, lighter in dark), its edge with it.
+- **The Slider thumb** (#249, the maintainer's *Burbuja*) shows focus inside itself: on keyboard
+  focus, as during a drag, its 16px disc becomes a 4px ring around a 6px core of the selection blue
+  and a bubble shows the value. The core is `selection` in light and, in dark, the lightened blue
+  mixed 70% toward the page, because the disc there is `foreground`: 4.79:1 and about 4.4:1
+  against the disc, so the Slider clears 3:1 and is not part of the exception below. A hover only
+  darkens the disc's hairline.
 - **A part with no border to darken** (Tabs, Accordion,
   Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
   ResizeHandle) wears the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes),

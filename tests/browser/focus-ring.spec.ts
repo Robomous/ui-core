@@ -30,7 +30,7 @@ interface Target {
   /**
    * A part that darkens its own border and wears the soft focus (`focus-ring-soft`): a 3px ring
    * at 30% of `--ring-soft`, or of `--destructive` when the control is invalid. A selection
-   * control (Checkbox, Radio, Switch, Slider thumb) wears it in the selection blue
+   * control (Checkbox, Radio, Switch) wears it in the selection blue
    * (`focus-ring-selection`): its edge turns `--selection` and the ring is `--selection` at 30%,
    * 34% in dark. The rest wear the opaque 2px `focus-ring`.
    */
@@ -86,12 +86,7 @@ const TARGETS: Target[] = [
     focus: '[data-slot="select-trigger"]',
     soft: "neutral",
   },
-  {
-    name: "Slider thumb",
-    demo: "slider/overview",
-    focus: '[data-slot="slider-thumb"]',
-    soft: "selection",
-  },
+  // The Slider thumb shows focus as a blue core inside its disc, not a ring: slider.spec.ts.
   // The handle's box is an invisible 24px target; the ring is drawn around the 2px line inside it.
   {
     name: "ResizeHandle",
@@ -417,34 +412,5 @@ test.describe("focus ring, where it must not show or must stand apart", () => {
       (layer) => layer.spread === 2,
     );
     expect(rings, "no focus ring after a pointer click").toEqual([]);
-  });
-
-  test("Slider thumb: focus looks different from hover", async ({ page }) => {
-    await openInTheme(page, "slider/overview", "light");
-    const thumb = '[data-slot="slider-thumb"]';
-    await page.locator(thumb).first().hover();
-    await settled(page);
-    const [hover] = layers(await shadowOf(page, thumb)).filter((layer) => layer.spread > 0);
-    expect(hover, "hover draws a ring").toBeDefined();
-    expect(
-      (await resolveColour(page, hover.colour))[3],
-      "the hover ring is translucent",
-    ).toBeLessThan(255);
-
-    await page.mouse.move(0, 0);
-    const measured = await tabTo(page, {
-      name: "Slider thumb",
-      demo: "slider/overview",
-      focus: thumb,
-    });
-    // Focus is the selection glow: wider than the hover ring, and in the blue, with a blue edge.
-    const [focus] = layers(measured.boxShadow).filter((layer) => layer.spread > 0);
-    expect(focus.spread, "the focus glow is 3px, the hover ring 2px").toBe(3);
-    const selection = await roleColour(page, "selection");
-    expect(near(await resolveColour(page, focus.colour), selection), "the glow is blue").toBe(true);
-    expect(
-      near(await resolveColour(page, measured.borderColor), selection),
-      "the edge is blue",
-    ).toBe(true);
   });
 });

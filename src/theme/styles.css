@@ -321,7 +321,8 @@
 
 /*
  * The soft focus in the selection blue (#246), for a control whose "on" is a `selection` fill:
- * Checkbox, RadioGroupItem, Switch and the Slider thumb. The edge turns `--selection`
+ * Checkbox, RadioGroupItem and Switch (the Slider thumb shows focus as a core inside its disc,
+ * #249). The edge turns `--selection`
  * (`border-selection`, always written beside it) and this 3px glow of it sits outside, at 30%,
  * or 34% on the dark page, where 30% fades more. Like `focus-ring-soft` it is below the 3:1 of
  * WCAG 1.4.11 on purpose (1.53:1 and 1.84:1 against the page), an exception the maintainer chose
