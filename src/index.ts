@@ -126,13 +126,16 @@ export {
   Command,
   CommandDialog,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
+  CommandHighlight,
   CommandInput,
   CommandItem,
   CommandList,
   CommandLoading,
   CommandSeparator,
   CommandShortcut,
+  commandLoadingVariants,
 } from "./components/command.js";
 export {
   FilterParamsBar,

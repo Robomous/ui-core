@@ -2602,7 +2602,10 @@
           "CommandGroup",
           "CommandItem",
           "CommandShortcut",
-          "CommandSeparator"
+          "CommandSeparator",
+          "CommandHighlight",
+          "CommandFooter",
+          "commandLoadingVariants"
         ],
         "parts": [
           {
@@ -2650,7 +2653,7 @@
           },
           {
             "name": "CommandDialog",
-            "description": "",
+            "description": "A `Command` in a modal dialog: the command palette. Its rows are a little taller and wider than inline ones. A palette toggled from the keyboard many times a day should pass `animated={false}`, so it opens and closes on the frame the key is pressed.",
             "extends": [
               "React.ComponentProps<typeof Dialog>"
             ],
@@ -2682,6 +2685,13 @@
                 "default": "false",
                 "required": false,
                 "description": "Shows the dialog's close button; a palette closes with Escape or a choice, so it is off by default."
+              },
+              {
+                "name": "animated",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Plays the dialog's open and close animation, on the surface and on the scrim behind it. Turn it off for a palette toggled with a shortcut such as Cmd/Ctrl+K: it then appears and leaves on the frame the key is pressed, however soon it is pressed again."
               }
             ],
             "variants": [],
@@ -2774,11 +2784,25 @@
           },
           {
             "name": "CommandLoading",
-            "description": "Shown while asynchronous items are on their way: mount it while loading and unmount it when the items arrive. The status region of the enclosing `Command` says `loadingLabel` for as long as it is mounted, so a screen reader hears that results are coming. Its children are the visible message; cmdk hides them from assistive technology and names the `progressbar` with `label`.",
+            "description": "Shown while asynchronous items are on their way: mount it while loading and unmount it when the items arrive. The status region of the enclosing `Command` says `loadingLabel` for as long as it is mounted, so a screen reader hears that results are coming. Its children are the visible message, or the heading over the `skeleton` rows; cmdk hides them from assistive technology and names the `progressbar` with `label`.",
             "extends": [
               "React.ComponentProps<typeof CommandPrimitive.Loading>"
             ],
             "props": [
+              {
+                "name": "variant",
+                "type": "\"text\" | \"skeleton\"",
+                "default": "\"text\"",
+                "required": false,
+                "description": "`text` shows its children as a centred message. `skeleton` draws `rows` placeholder rows shaped like the items on their way, under its children set as a group heading, so the list keeps its shape while it loads."
+              },
+              {
+                "name": "rows",
+                "type": "number",
+                "default": "3",
+                "required": false,
+                "description": "How many placeholder rows the `skeleton` variant draws."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -2787,9 +2811,19 @@
                 "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
-            "variants": [],
+            "variants": [
+              {
+                "name": "variant",
+                "values": [
+                  "text",
+                  "skeleton"
+                ],
+                "default": "text"
+              }
+            ],
             "dataSlots": [
-              "command-loading"
+              "command-loading",
+              "command-loading-row"
             ],
             "virtualSlots": [],
             "state": [],
@@ -2886,21 +2920,93 @@
             "virtualSlots": [],
             "state": [],
             "asChild": true
+          },
+          {
+            "name": "CommandHighlight",
+            "description": "One element behind the selected row, in place of each row painting its own background. It slides to the next row (140ms, a transition, so a held arrow key retargets it mid-flight) only when a navigation key moved the selection; a pointer, a keystroke in the search or results that arrive move it on the same frame. Put it first inside `CommandList`, so it scrolls with the rows. It is decoration, hidden from assistive technology: `aria-selected` on the row says which is selected.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "command-highlight"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "CommandFooter",
+            "description": "A band across the foot of a palette that lists the keys it answers to: the arrows, Enter and Escape, each with its word. Put it after `CommandList`. Its children follow the three, for a key of your own such as the shortcut that toggles the palette.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "navigateLabel",
+                "type": "string",
+                "default": "\"Navigate\"",
+                "required": false,
+                "description": "The word beside the arrow keys."
+              },
+              {
+                "name": "selectLabel",
+                "type": "string",
+                "default": "\"Select\"",
+                "required": false,
+                "description": "The word beside Enter: what choosing a row does, such as \"Open\" or \"Run\"."
+              },
+              {
+                "name": "closeLabel",
+                "type": "string | null",
+                "default": "\"Close\"",
+                "required": false,
+                "description": "The word beside Escape. `null` leaves the key out, for a list that Escape does not close."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "command-footer"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
           }
         ],
-        "helpers": [],
+        "helpers": [
+          "commandLoadingVariants"
+        ],
         "types": [],
         "foundation": [
           "cmdk"
         ],
         "composes": [
           "Dialog",
-          "InputGroup"
+          "InputGroup",
+          "Kbd",
+          "Skeleton"
         ],
         "demos": [
           "examples/catalog/src/demos/command/async-search.tsx",
           "examples/catalog/src/demos/command/dialog.tsx",
           "examples/catalog/src/demos/command/inline.tsx",
+          "examples/catalog/src/demos/command/keywords.tsx",
           "examples/catalog/src/demos/command/large-collection.tsx",
           "examples/catalog/src/demos/command/overview.tsx",
           "examples/catalog/src/demos/command/popover.tsx"
@@ -3643,6 +3749,13 @@
                 "description": "Where focus goes on close when the element that opened the dialog has left the page, as when a confirm removes the row whose button opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener (or the trigger of the menu it sat in) is still there, focus goes back to it."
               },
               {
+                "name": "animated",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Plays the open and close animation, on the surface and on the scrim behind it. Turn it off for a surface toggled from the keyboard many times a day, such as a command palette: it then appears and leaves on the frame it is opened or closed."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -3749,6 +3862,13 @@
               "React.ComponentProps<typeof DialogPrimitive.Overlay>"
             ],
             "props": [
+              {
+                "name": "animated",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Fades the scrim in and out. Off, it appears and leaves on the frame the dialog opens or closes."
+              },
               {
                 "name": "className",
                 "type": "string",

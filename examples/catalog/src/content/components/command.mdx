@@ -13,6 +13,7 @@ builtOn:
 ---
 
 import AsyncSearch from "@/demos/command/async-search";
+import Keywords from "@/demos/command/keywords";
 import Dialog from "@/demos/command/dialog";
 import Inline from "@/demos/command/inline";
 import LargeCollection from "@/demos/command/large-collection";
@@ -61,14 +62,16 @@ export function QuickActions() {
 ```text
 Command
 ├─ CommandInput
-└─ CommandList
-   ├─ CommandEmpty
-   ├─ CommandLoading
-   ├─ CommandGroup
-   │  ├─ CommandItem
-   │  │  └─ CommandShortcut
-   │  └─ CommandItem
-   └─ CommandSeparator
+├─ CommandList
+│  ├─ CommandHighlight
+│  ├─ CommandEmpty
+│  ├─ CommandLoading
+│  ├─ CommandGroup
+│  │  ├─ CommandItem
+│  │  │  └─ CommandShortcut
+│  │  └─ CommandItem
+│  └─ CommandSeparator
+└─ CommandFooter
 
 CommandDialog
 └─ Command
@@ -76,6 +79,31 @@ CommandDialog
 ```
 
 ## Examples
+
+### The launcher
+
+The hero above is a palette for a reader who already knows what they want and arrives by the
+keyboard. Cmd/Ctrl+K opens and closes it, and `animated={false}` on `CommandDialog` takes the
+animation off the surface and the scrim, because a palette toggled a hundred times a day should
+appear on the frame the key goes down. One flat list puts the actions first, then the records the
+search brings back; `CommandLoading variant="skeleton"` holds their place while they load, and an
+empty search says what to try.
+
+`CommandHighlight`, first inside `CommandList`, is one element behind the selected row, in place of
+each row painting its own. It slides to the next row in 140ms when the arrow keys move the
+selection, and a held key retargets it mid-flight; the pointer, typing and results that arrive move
+it on the same frame, because there the reader's eye is already on the row. `CommandFooter` lists
+the keys the palette answers to. Put each shortcut's `Kbd`s in a `CommandShortcut`, so they stay
+legible on the highlighted row.
+
+### Keywords
+
+Typing filters the list, and `keywords` lets an item match words that are not in its text: "fruit"
+finds every fruit here.
+
+<Preview demo="command/keywords">
+  <Keywords client:load />
+</Preview>
 
 ### Actions with icons and shortcuts
 
@@ -114,7 +142,9 @@ Pass `shouldFilter={false}` and render the items you fetched. Mount `CommandLoad
 request runs and unmount it when the items arrive; it is the visible message, and it tells the
 status region inside `Command` that results are on their way. Nothing else is needed for a screen
 reader: the region says "Loading results", then "3 results" or "No results". `loadingLabel` and
-`resultsLabel` on `Command` change the words, for another language.
+`resultsLabel` on `Command` change the words, for another language. `variant="skeleton"` draws
+`rows` placeholder rows shaped like the items instead of a message, with its children as their
+group heading, as the launcher does for its records.
 
 <Preview demo="command/async-search">
   <AsyncSearch client:load />
@@ -195,12 +225,14 @@ folds the same way for its own filter.
     "Mount a `CommandLoading` while results are fetched, so the reader hears that they are coming.",
     "Past 2,000 items, filter and cap the list yourself with `shouldFilter={false}`.",
     "Close the dialog or popover in `onSelect` once the command has run.",
+    "Pass `animated={false}` to a `CommandDialog` that a shortcut toggles.",
   ]}
   dont={[
     "Don't use a command list for a short, fixed choice; use a `Select` or `RadioGroup`.",
     "Don't make the palette the only route to an action; it is a shortcut.",
     "Don't put form fields in the list; items run or choose, they don't edit.",
     "Don't hide `CommandInput`; the field is what the reader's focus lives in.",
+    "Don't give rows a selected background of their own next to a `CommandHighlight`.",
   ]}
 />
 
@@ -208,7 +240,9 @@ folds the same way for its own filter.
 
 cmdk renders the field as a `combobox` and the list as a `listbox` of `option`s, and keeps focus in
 the field while the highlighted option moves through `aria-activedescendant`. `CommandDialog` is a
-Radix Dialog, so focus is trapped and restored on close.
+Radix Dialog, so focus is trapped and restored on close. `CommandHighlight` is `aria-hidden`: the
+selected option's `aria-selected` is what a screen reader follows, and under reduced motion the
+highlight does not slide.
 
 `Command` holds a visually hidden live region (`role="status"`, polite) that says how many items
 match, "No results", or `loadingLabel` while a `CommandLoading` is mounted. It stays empty until the

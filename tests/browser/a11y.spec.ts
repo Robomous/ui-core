@@ -355,7 +355,11 @@ const OPEN_STATES: OpenState[] = [
     await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
   }),
   ...commandStates("command/inline", "Search a command", "new"),
-  ...commandStates("command/overview", "Search items", "fruit"),
+  ...commandStates("command/keywords", "Search items", "fruit"),
+  ...commandStates("command/overview", "Search records or run an action", "robot", async (page) => {
+    await page.getByRole("button", { name: /Search or jump to/ }).click();
+    await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+  }),
   ...commandStates("command/popover", "Search fruit", "blue", async (page) => {
     await page.getByRole("combobox", { name: "Fruit" }).click();
     await expect(page.getByRole("combobox", { name: "Search fruit" })).toBeVisible();

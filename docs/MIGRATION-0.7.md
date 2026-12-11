@@ -380,6 +380,17 @@ elements keeps working and keeps its fainter ring. To match, write
   `SortableList`, and one that imports the rest of `Combobox` carries no UI SDK (section 4). No
   router, data-fetching or state library was added, and none will be.
 
+- **`CommandHighlight`**, **`CommandFooter`** and **`commandLoadingVariants`** (#227): the parts of
+  a launcher palette. `CommandHighlight`, first inside `CommandList`, is one element behind the
+  selected row that slides between rows only after the arrow keys; while it is mounted the rows
+  paint no selected background of their own. `CommandFooter` lists the keys the palette answers to.
+  `CommandLoading` takes `variant="skeleton"` and `rows` to draw placeholder rows. `CommandDialog`
+  and `DialogContent` take `animated` (default `true`); `animated={false}` drops the open and close
+  animation, scrim included. Inside a `CommandDialog`, rows are 32px tall and padded 12px, and the
+  dialog is `max-w-xl` from the `sm` breakpoint (it was `max-w-md`). A `CommandItem` keeps room for
+  its tick only when it carries `data-checked`, so a row that is never checked no longer ends in
+  14px of empty space.
+
 ## 4. How "nothing removed" is checked
 
 - **Exports.** `tests/docs/public-api.test.ts` compares `src/index.ts` with
