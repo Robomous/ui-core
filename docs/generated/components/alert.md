@@ -198,7 +198,7 @@ Demo `examples/catalog/src/demos/alert/action.tsx`:
 import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from "@robomous/ui-core";
 import { TriangleAlertIcon } from "@robomous/ui-core/icons";
 
-/** `AlertAction` sits top-right; the alert gains the padding to clear it on its own. */
+/** `AlertAction` takes a column of its own on the right; the text wraps before it, and a small button lines up with the title. */
 export default function Action() {
   return (
     <Alert variant="warning" className="w-full max-w-md">
@@ -359,7 +359,7 @@ export default function Details() {
 - Don't stack several alerts on one view; merge them or keep the most severe.
 - Don't rely on colour alone. The title must say what is wrong.
 - Don't use `destructive` for a field-level problem; use the field's `FieldError`.
-- Don't make an alert's action `default` or `outline`; the high-emphasis button belongs to the page.
+- Don't make an alert's action `default`, the page's one high-emphasis button, or `outline`, which draws a box inside the alert's own hairline.
 
 ### Accessibility
 

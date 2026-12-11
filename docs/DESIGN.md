@@ -307,6 +307,10 @@ zone. In a dense list where the action repeats on every row, that weight is the 
 `ghost` icon button with a destructive menu item, or one destructive action after selection.
 Focus is the catalog's one ring.
 
+**Inside an Alert, the action is `secondary` at `size="sm"`, and the dismiss icon stays `ghost`.** The
+Alert has no fill, so the quiet filled button reads as an action without taking the page's `default`
+and without a second border beside the alert's hairline.
+
 **A status is not a step in the action hierarchy.** There is no `success` Button; a saved form
 reports itself with a toast or a Badge while its button stays `default`.
 
