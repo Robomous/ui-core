@@ -263,6 +263,19 @@ elements keeps working and keeps its fainter ring. To match, write
   They now paint on `popover` like `Popover`: light on a light page, dark on a dark one (#100). A
   screenshot test of an open menu on a light page will notice. An app that wants a dark menu adds
   `className="dark"` to the content part.
+- **A Select's list opens beside its trigger** (#226). `SelectContent.position` defaults to
+  `"popper"` (it was `"item-aligned"`) and `SelectContent.align` to `"start"` (it was `"center"`,
+  which only a popper read), with `side="bottom"`, `sideOffset={6}` and `collisionPadding={12}`: the
+  list opens below the trigger, at least as wide, and flips above it when there is no room. In 0.6
+  it defaulted to `item-aligned` and laid the list over the trigger. It has no exit animation, and
+  enters in 150ms. Items start 12px in (8px before) and their check sits 10px from the trailing
+  edge; the chosen one takes medium weight, and the viewport pads the list 4px whether or not its
+  items sit in a `SelectGroup` (`SelectGroup` lost its own `p-1`, so a list of one group is
+  unchanged; two groups side by side lose the 8px between them, which a `SelectSeparator` gives
+  back). A screenshot test of an open select will notice; ours (`select--overview-open`) changed. A
+  select that should keep the old placement passes `position="item-aligned"`; one in a status bar
+  passes `side="top"`, one at the end of a toolbar `align="end"`. The page-size select of `Table`'s
+  pagination now opens below its trigger, aligned to its end, instead of over it.
 - **Drawer, SearchInput, ScrollArea, CodeBlock, FilterParamsBar and the three compact controls**
   behave as section 1 describes, and none of them changes how it looks.
 

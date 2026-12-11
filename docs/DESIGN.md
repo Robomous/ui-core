@@ -482,7 +482,8 @@ next menu is read as an interaction outside the closing one and swallowed.
 
 **A surface whose trigger can be pressed again on the next frame leaves on the frame it is
 dismissed.** That is `DropdownMenuContent` and `DropdownMenuSubContent`, `ContextMenuContent` and
-`ContextMenuSubContent`, and `PopoverContent`: none of them carries an exit animation. The test for
+`ContextMenuSubContent`, `PopoverContent` and `SelectContent`: none of them carries an exit
+animation. The test for
 each one gives any exit-animation utility a real `animation-name` and a live `getComputedStyle`, so
 a surface that lingers fails the way it does in a browser — the next press does not land — and each
 file first proves the fixture bites on that component before reading its absence as a pass.
