@@ -39,7 +39,7 @@ test.describe("FilterParamsBar", () => {
 
     await expect(page.getByRole("dialog", { name: "Filter" })).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Status Running, Paused, Failed" }),
+      page.getByRole("button", { name: "Status Running +2: Running, Paused, Failed" }),
     ).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Status filter set to" })).toHaveText(
       "Status filter set to Running, Paused, Failed.",
