@@ -154,17 +154,20 @@ function useFilterParams(
 
 /** Whether a media query matches, kept current; `false` on the server. */
 function useMediaQuery(query: string) {
+  // A DOM without `matchMedia` (jsdom, some embedded webviews) is treated as not matching, the
+  // pointer layout, rather than throwing during render.
   const subscribe = React.useCallback(
     (onChange: () => void) => {
+      if (typeof window.matchMedia !== "function") return () => {};
       const list = window.matchMedia(query);
-      list.addEventListener("change", onChange);
-      return () => list.removeEventListener("change", onChange);
+      list.addEventListener?.("change", onChange);
+      return () => list.removeEventListener?.("change", onChange);
     },
     [query],
   );
   return React.useSyncExternalStore(
     subscribe,
-    () => window.matchMedia(query).matches,
+    () => typeof window.matchMedia === "function" && window.matchMedia(query).matches,
     () => false,
   );
 }

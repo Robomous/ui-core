@@ -690,3 +690,20 @@ describe("FilterParamsBar: result counts", () => {
     await waitFor(() => expect(said()).toEqual(["12 of 20 robots"]));
   });
 });
+
+describe("FilterParamsBar without matchMedia", () => {
+  it("renders, and still removes and reflows, in a DOM that has no matchMedia", async () => {
+    // jsdom without the harness's polyfill, as a consumer's test runner or a webview may be.
+    const original = window.matchMedia;
+    // @ts-expect-error -- removing what the type says is always there is the point.
+    delete window.matchMedia;
+    try {
+      render(<FilterParamsBar filters={filters} defaultValues={{ site: "mty", status: "ok" }} />);
+      await userEvent.click(screen.getByRole("button", { name: "Remove Site filter" }));
+      expect(screen.queryByRole("button", { name: /^Site:/ })).toBeNull();
+      expect(screen.getByRole("button", { name: "Status: Healthy" })).toBeTruthy();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+});
