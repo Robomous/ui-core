@@ -108,9 +108,10 @@ they replace the earlier mix of `ring-2 ring-ring/30`, `ring-[3px] ring-ring/50`
   (`ring-3 ring-ring-soft/30`), always written together. It follows the maintainer's design
   reference and is below the 3:1 that WCAG 1.4.11 asks of a focus indicator, on purpose: the
   border is about 2.5:1 on the page in light. DESIGN records the measured values.
-- **The soft focus in blue**, on Checkbox, Switch, Radio and the Slider thumb (#246): the edge
+- **The soft focus in blue**, on Checkbox, Switch and Radio (#246): the edge
   takes `--selection` and a 3px ring of it at 30% (34% in dark) sits outside, the
   `focus-ring-selection` utility beside `border-selection`. Section 2 has the rest of that change.
+  The Slider thumb shows focus as a blue core inside its disc instead (#249, section 2).
 - **The opaque focus**, on every other focusable part (Tabs, Accordion, Breadcrumb, Sidebar,
   Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast): a 2px band of `--ring`, the
   `focus-ring` utility, `ring-2 ring-ring!`. These parts have no border to carry focus, so the ring
@@ -266,6 +267,13 @@ elements keeps working and keeps its fainter ring. To match, write
   it was `/20` and `/30`), so the hovered Badge link reads at least 4.5:1. An app that
   wants the old values declares `--destructive` itself after the import. `muted-foreground` is
   unchanged in dark.
+- **The Slider is redrawn** (#249): a 6px track, a 16px disc thumb with a hairline edge in place
+  of the 12px square one, and no hover or press ring. While a thumb is dragged or has keyboard
+  focus, the disc becomes a ring around a blue core and a bubble shows the value above it (beside
+  it, when vertical), written by `Intl.NumberFormat` from the new `format` and `locale` props;
+  `showValue={false}` turns the bubble off. A thumb's focus is that core, no longer a ring. The
+  root is at least 20px tall (wide, when vertical), where it was as tall as the 12px thumb, so a
+  row holding a Slider can grow by 8px. A screenshot test will notice.
 - **The destructive `Button` is solid** (#204). In 0.6 it wore the status tint, red ink on
   `/10` of itself (`/20` in dark), like the destructive `Badge`. It now wears that pair swapped:
   `bg-destructive text-destructive-foreground`, red-700 under red-50 in light and red-300 under

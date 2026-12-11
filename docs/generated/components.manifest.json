@@ -9428,7 +9428,7 @@
         "parts": [
           {
             "name": "Slider",
-            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values. The range fills with `selection`. A focused thumb wears the soft focus in the selection blue: its edge turns `selection` and `focus-ring-selection` glows outside it.",
+            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values. The track is 6px and the range fills with `selection`. Each thumb is a 16px disc with a hairline edge; a hover darkens the hairline and nothing else. While a thumb is dragged, or has keyboard focus, the disc becomes a ring around a blue core and a bubble (`slider-value`) shows its value, written by `Intl.NumberFormat` from `format` and `locale`, above the thumb (beside it when vertical). The bubble is `aria-hidden`: the thumb already says the value, through `aria-valuenow`, and through `aria-valuetext` when `format` is given.",
             "extends": [
               "React.ComponentProps<typeof SliderPrimitive.Root>"
             ],
@@ -9455,6 +9455,27 @@
                 "description": "The highest value the slider can take."
               },
               {
+                "name": "format",
+                "type": "Intl.NumberFormatOptions",
+                "default": "",
+                "required": false,
+                "description": "How the value is written, as `Intl.NumberFormat` options: `{ style: \"unit\", unit: \"percent\" }` reads \"60%\", `{ style: \"unit\", unit: \"meter-per-second\", maximumFractionDigits: 1 }` reads \"1.6 m/s\". It writes the bubble and, when given, each thumb's `aria-valuetext`, so a screen reader hears the unit too."
+              },
+              {
+                "name": "locale",
+                "type": "Intl.LocalesArgument",
+                "default": "",
+                "required": false,
+                "description": "The locale the value is written in (`\"es-ES\"` reads \"1,6 m/s\"). The runtime's when omitted; on a server-rendered page, pass it, or the server and the browser may write different text."
+              },
+              {
+                "name": "showValue",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Shows the value bubble while a thumb is dragged or has keyboard focus."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -9467,7 +9488,8 @@
               "slider",
               "slider-track",
               "slider-range",
-              "slider-thumb"
+              "slider-thumb",
+              "slider-value"
             ],
             "virtualSlots": [],
             "state": [
@@ -9489,6 +9511,7 @@
         "demos": [
           "examples/catalog/src/demos/slider/commit.tsx",
           "examples/catalog/src/demos/slider/disabled.tsx",
+          "examples/catalog/src/demos/slider/format.tsx",
           "examples/catalog/src/demos/slider/min-max.tsx",
           "examples/catalog/src/demos/slider/overview.tsx",
           "examples/catalog/src/demos/slider/range.tsx",

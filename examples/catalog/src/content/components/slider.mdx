@@ -12,6 +12,7 @@ builtOn:
 
 import Commit from "@/demos/slider/commit";
 import Disabled from "@/demos/slider/disabled";
+import Format from "@/demos/slider/format";
 import Overview from "@/demos/slider/overview";
 import Range from "@/demos/slider/range";
 import MinMax from "@/demos/slider/min-max";
@@ -41,10 +42,15 @@ export function ThresholdControl() {
 
 ```text
 Slider
+├── slider-track
+│   └── slider-range
+└── slider-thumb (one per value)
+    └── slider-value (the bubble)
 ```
 
 One thumb is drawn per entry in `value` or `defaultValue`. With neither, the slider starts at `[min]`
-with a single thumb.
+with a single thumb. Each thumb carries its value bubble, `slider-value`, which shows while the thumb
+is dragged or has keyboard focus; `showValue={false}` leaves it out.
 
 ## Examples
 
@@ -65,6 +71,18 @@ fires once when the reader lets go.
 
 <Preview demo="slider/commit">
   <Commit client:load />
+</Preview>
+
+### Units and the value bubble
+
+While the reader drags a thumb, or moves it from the keyboard, a bubble shows its value, written by
+`Intl.NumberFormat`: pass `format` (its options) for a unit or a percentage, and `locale` to fix the
+language, which is the browser's otherwise. Here a top speed in metres per second, written in European
+Spanish ("1,6 m/s"), and a battery reserve in percent. `format` also becomes each thumb's
+`aria-valuetext`, so a screen reader hears "1,6 m/s" where it would hear "1.6".
+
+<Preview demo="slider/format">
+  <Format client:load />
 </Preview>
 
 ### Range
@@ -106,12 +124,15 @@ readout visible so the reader still sees the value they cannot change.
     "Set a `step` that matches how precise the setting really is.",
     "Use `onValueCommit` when a change is expensive to apply.",
     "Name the slider with `aria-labelledby` pointing at the visible label.",
+    "Pass `format` when the value has a unit, so the bubble and the screen reader both say it.",
   ]}
   dont={[
     "Don't use a slider for an exact number the reader will want to type; use an `Input`.",
     "Don't use a slider for a few named choices; use a `Select` or `RadioGroup`.",
     "Don't use it to show progress; that is a `Progress`, which the reader cannot move.",
     "Don't rely on `<label htmlFor>`, which does not reach the thumb.",
+    "Don't treat the bubble as the readout: it shows only while the thumb is moved.",
+    "Don't set a Slider flush under a clipping edge: the bubble rises 30px above the thumb.",
   ]}
 />
 
@@ -122,9 +143,10 @@ reader announces the value as it changes. The thumbs of a range are independent 
 its own name: the slider's name followed by "minimum" and "maximum", or by "n of N" for more than two.
 
 The range fills with the `selection` blue, the colour every control that is on shares. Keyboard
-focus turns the thumb's edge blue and lights a 3px glow of it around the thumb: the system's soft
-focus, in blue, below 3:1 against the page by the maintainer's choice (DESIGN, *Surfaces, borders
-and focus*).
+focus, like a drag, turns the 16px disc into a ring around a blue core, which reads at least 3:1
+against the disc, and shows the value bubble; a hover only darkens the disc's hairline. The bubble is
+`aria-hidden`, because the thumb already says the value: `aria-valuenow`, and `aria-valuetext` when
+`format` is given. Keyboard focus shows it at once; only a drag fades it in.
 
 <Keyboard
   keys={[

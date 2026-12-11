@@ -14,7 +14,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 - **`className` on `Switch`, `Checkbox` and `RadioGroupItem`** now lands on a 24px button, with the drawn control inside it. A `className` that styled the colour, border or size of what is drawn targets `*:data-[slot=switch-track]`, `*:data-[slot=checkbox-box]` or `*:data-[slot=radio-group-circle]` instead.
 - **Focus is two recipes, chosen by whether the part has a border to darken.**
   - Input, Textarea, Select, Combobox chips, InputGroup, NumberStepper, Field cards, Button, Toggle and Badge wear the **soft focus**: the border takes the new `--ring-soft` role and a 3px ring of it at 30% sits outside (`focus-ring-soft`). It follows the maintainer's design reference and is below the 3:1 WCAG 1.4.11 asks of a focus indicator, on purpose; DESIGN, *Surfaces, borders and focus*, records the measured values.
-  - Checkbox, Switch, Radio and the Slider thumb wear the **soft focus in blue**: a `--selection` edge and a 3px glow of it at 30% (34% in dark), `focus-ring-selection`. It is below 3:1 against the page (1.53:1 and 1.84:1), by the maintainer's choice.
+  - Checkbox, Switch and Radio wear the **soft focus in blue**: a `--selection` edge and a 3px glow of it at 30% (34% in dark), `focus-ring-selection`. It is below 3:1 against the page (1.53:1 and 1.84:1), by the maintainer's choice.
   - Every other focusable part (Tabs, Accordion, Sidebar, Toast and the scrollers among them) wears the **opaque focus**: a 2px ring of `--ring`, neutral-500, the `focus-ring` utility. Its colour is `!important`, so a `className` cannot recolour it.
   - `Button` and `Badge` status variants no longer draw their own faint ring.
 - **An invalid field is red and nothing else**: a destructive border with no ring at rest, and a soft destructive ring on focus, never a grey ring over a red border. Its label and value keep their own colour; only `FieldError` is red. A Checkbox, Switch or Radio has no field border to carry this, so an invalid one keeps its destructive ring, and its glow turns red on focus.
@@ -22,6 +22,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 - **A charcoal primary** (#206): `--primary` is `oklch(0.25 0.009 286)` in light and `oklch(0.92 0.004 286)` in dark, and the default Button is lit from inside (a top light, a bottom shade, no outer shadow). Ink on it reads 15:1 at rest and about 10:1 on hover in light. Every part that paints `primary` follows, and `--sidebar-primary` takes the same charcoal (it was shadcn's blue in dark).
 - **Contrast.** In light, `--muted-foreground` is neutral-600 and `--destructive` is red-700; in dark, `--destructive` is red-300. Destructive hover on the `Badge` link is `/15` in light and `/25` in dark. Muted text, destructive ink and destructive hover clear 4.5:1, and the dark invalid border clears 3:1. A screenshot test with a tight tolerance will notice. To keep the old dark value, declare `--destructive` after the import.
 - **A `selection` role for what is on** (#246): a checked Checkbox, a chosen Radio, an on Switch and the Slider range fill with `--selection`, `#1e6af1` under white in light (4.79:1) and the same blue lightened under neutral-950 in dark (7.80:1), instead of `primary`. A hovered checked control takes 10% of `foreground` into its fill; a press gives it a little. Declare `--selection` after the import to change it.
+- **The Slider is redrawn** (#249): a 6px track and a 16px disc. Dragged or focused, a thumb shows a blue core and a bubble with its value, formatted by `Intl.NumberFormat` (`format`, `locale`; `showValue={false}` hides it). The root is now at least 20px tall.
 - **`Tabs orientation="vertical"`** now uses ArrowUp and ArrowDown and announces `aria-orientation="vertical"`.
 - **The destructive `Button` is solid** (#204): the status tint's pair swapped, `bg-destructive text-destructive-foreground`, 5.88:1 in light and 8.40:1 in dark. `--destructive-foreground` is red-50 in light and red-950 in dark; the dark literal it replaces read 2.49:1. The Badge and the other destructive states keep the tint.
 - **`DestructiveActionModal`:**
@@ -49,6 +50,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 - **`--selection`**, **`--selection-foreground`** and **`focus-ring-selection`**: the colour of what is on, and its focus.
 - **`--ring-soft`** and **`focus-ring-soft`**: the colour role and the utility of the soft focus. `--ring` and `focus-ring` are unchanged.
 - New props:
+  - `Slider` `format`, `locale` and `showValue`;
   - `Drawer` `autoFocus`;
   - `ScrollArea`, `AttachmentGroup` and `Snippet` `aria-label` and `aria-labelledby`;
   - `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and `copyFailedLabel`;
