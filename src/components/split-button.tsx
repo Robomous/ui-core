@@ -63,7 +63,7 @@ function SplitButton({
         size={size}
         disabled={disabled}
         onClick={onClick}
-        className="border-r-0"
+        className="border-r-0 focus-visible:-mr-px focus-visible:border-r"
       >
         {icon}
         {label}
@@ -74,14 +74,16 @@ function SplitButton({
               stroke: the primary button gives up its right border (a filled one keeps a
               transparent border that would show the page as a full-height gap), and the trigger
               draws the line. A filled button has no border colour, so the line is its own ink; an
-              outline one uses the border colour. */}
+              outline one uses the border colour. The primary takes the border back, over the
+              trigger's first pixel, only while it is focused, so the focus colour has an edge on
+              every side. */}
           <Button
             variant={variant}
             size={square[size]}
             aria-label={menuLabel}
             className={cn(
               "relative before:absolute before:inset-y-1 before:left-0 before:w-px",
-              variant === "outline" ? "before:bg-input" : "before:bg-current before:opacity-20",
+              variant === "outline" ? "before:bg-border" : "before:bg-current before:opacity-20",
             )}
           >
             <ChevronDownIcon />
