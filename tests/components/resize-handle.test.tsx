@@ -2,7 +2,8 @@
  * ResizeHandle, checked against the WAI-ARIA Window Splitter pattern by hand: `checkPattern` has
  * no splitter pattern. Two deviations from the APG are decisions, held here:
  *
- * - Enter resets to `resetValue` instead of collapsing the pane (neither consumer collapses).
+ * - Enter resets to `resetValue`, unless the handle is `collapsible`: then it collapses the pane
+ *   and restores it, as the APG's splitter does.
  * - `aria-valuenow` is the panel's size in pixels, with an `aria-valuetext`, not a percentage.
  *
  * Pointer drags are driven with `fireEvent` and real animation frames: `onValueChange` reports
@@ -668,5 +669,164 @@ describe("ResizeHandle: disabled", () => {
     expect(separator.hasAttribute("data-dragging")).toBe(false);
     expect(onValueChange).not.toHaveBeenCalled();
     expect(now()).toBe(400);
+  });
+});
+
+describe("ResizeHandle: collapse", () => {
+  const collapse = () => screen.getByRole("button", { name: "Collapse details" });
+  const expand = () => screen.getByRole("button", { name: "Expand details" });
+  const labels = { collapseLabel: "Collapse details", expandLabel: "Expand details" };
+
+  it("has no collapse button, and Enter still resets, unless it is collapsible", async () => {
+    const onValueChange = vi.fn();
+    render(<Handle onValueChange={onValueChange} defaultValue={400} resetValue={300} />);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(handle().hasAttribute("data-collapsed")).toBe(false);
+    handle().focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onValueChange).toHaveBeenLastCalledWith(300, { reason: "reset" });
+  });
+
+  it("a named button collapses the panel and restores it at the size it had", async () => {
+    const onCollapsedChange = vi.fn();
+    render(<Handle collapsible {...labels} onCollapsedChange={onCollapsedChange} />);
+    expect(collapse().getAttribute("type")).toBe("button");
+    expect(collapse().getAttribute("aria-expanded")).toBe("true");
+    expect(collapse().getAttribute("aria-controls")).toBe("details");
+    expect(collapse().dataset.slot).toBe("resize-handle-collapse");
+
+    await userEvent.click(collapse());
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
+    expect(expand().getAttribute("aria-expanded")).toBe("false");
+    expect(handle().hasAttribute("data-collapsed")).toBe(true);
+    // A collapsed panel is at the bottom of the range, and says so in words.
+    expect(now()).toBe(200);
+    expect(handle().getAttribute("aria-valuetext")).toBe("Collapsed");
+
+    await userEvent.click(expand());
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
+    expect(now()).toBe(400);
+    expect(handle().getAttribute("aria-valuetext")).toBe("400 pixels");
+    expect(collapse().getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("names its button in English when it is not told", async () => {
+    render(<Handle collapsible />);
+    await userEvent.click(screen.getByRole("button", { name: "Collapse panel" }));
+    expect(screen.getByRole("button", { name: "Expand panel" })).toBeTruthy();
+  });
+
+  it("Enter collapses and restores, as in the APG's splitter, instead of resetting", async () => {
+    const onValueChange = vi.fn();
+    const onCollapsedChange = vi.fn();
+    render(
+      <Handle
+        collapsible
+        {...labels}
+        resetValue={300}
+        onValueChange={onValueChange}
+        onCollapsedChange={onCollapsedChange}
+      />,
+    );
+    handle().focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
+    expect(handle().getAttribute("aria-valuetext")).toBe("Collapsed");
+    await userEvent.keyboard("{Enter}");
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(now()).toBe(400);
+  });
+
+  it("while collapsed, the arrows, Home, End, a drag and a double click leave the size alone", async () => {
+    const onValueChange = vi.fn();
+    render(<Handle collapsible {...labels} defaultCollapsed onValueChange={onValueChange} />);
+    expect(handle().hasAttribute("data-collapsed")).toBe(true);
+    handle().focus();
+    await userEvent.keyboard("{ArrowLeft}{ArrowRight}{Home}{End}");
+    fireEvent.doubleClick(handle());
+    fireEvent.pointerDown(handle(), {
+      pointerId: 1,
+      button: 0,
+      pointerType: "mouse",
+      clientX: 100,
+    });
+    expect(document.documentElement.hasAttribute("data-resize-handle-dragging")).toBe(false);
+    expect(onValueChange).not.toHaveBeenCalled();
+    await userEvent.click(expand());
+    expect(now()).toBe(400);
+  });
+
+  it("controlled: collapsed wins, and changes only when the parent applies it", async () => {
+    const onCollapsedChange = vi.fn();
+    const { rerender } = render(
+      <Handle collapsible {...labels} collapsed={false} onCollapsedChange={onCollapsedChange} />,
+    );
+    await userEvent.click(collapse());
+    expect(onCollapsedChange).toHaveBeenCalledWith(true);
+    expect(collapse().getAttribute("aria-expanded")).toBe("true");
+    rerender(<Handle collapsible {...labels} collapsed onCollapsedChange={onCollapsedChange} />);
+    expect(expand().getAttribute("aria-expanded")).toBe("false");
+    expect(handle().getAttribute("aria-valuetext")).toBe("Collapsed");
+  });
+
+  it("tells getValueText whether the panel is collapsed", () => {
+    render(
+      <Handle
+        collapsible
+        defaultCollapsed
+        getValueText={(size, { collapsed }) => (collapsed ? "Plegado" : `${size} px`)}
+      />,
+    );
+    expect(handle().getAttribute("aria-valuetext")).toBe("Plegado");
+  });
+
+  it("controlled: Enter asks for the change, and the parent decides", async () => {
+    const onCollapsedChange = vi.fn();
+    render(
+      <Handle collapsible {...labels} collapsed={false} onCollapsedChange={onCollapsedChange} />,
+    );
+    handle().focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onCollapsedChange).toHaveBeenCalledWith(true);
+    expect(handle().hasAttribute("data-collapsed")).toBe(false);
+  });
+
+  it("toggles once for a held Enter, not on every repeat", () => {
+    const onCollapsedChange = vi.fn();
+    render(<Handle collapsible {...labels} onCollapsedChange={onCollapsedChange} />);
+    fireEvent.keyDown(handle(), { key: "Enter" });
+    fireEvent.keyDown(handle(), { key: "Enter", repeat: true });
+    fireEvent.keyDown(handle(), { key: "Enter", repeat: true });
+    expect(onCollapsedChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("puts the handle and its button in a seam, and className and other props on the handle", () => {
+    const { rerender } = render(<Handle className="custom" id="the-handle" />);
+    expect(document.querySelector('[data-slot="resize-handle-seam"]')).toBeNull();
+    rerender(<Handle collapsible {...labels} className="custom" id="the-handle" />);
+    const seam = document.querySelector('[data-slot="resize-handle-seam"]')!;
+    expect(seam.contains(handle())).toBe(true);
+    expect(seam.contains(collapse())).toBe(true);
+    expect(handle().classList.contains("custom")).toBe(true);
+    expect(handle().id).toBe("the-handle");
+    expect(seam.classList.contains("custom")).toBe(false);
+  });
+
+  it("ignores defaultCollapsed and collapsed without collapsible", () => {
+    render(<Handle defaultCollapsed collapsed />);
+    expect(handle().hasAttribute("data-collapsed")).toBe(false);
+    expect(now()).toBe(400);
+  });
+
+  it("tells getValueText the panel is open, too", () => {
+    const getValueText = vi.fn((size: number) => `${size} px`);
+    render(<Handle collapsible getValueText={getValueText} />);
+    expect(getValueText).toHaveBeenLastCalledWith(400, { collapsed: false });
+  });
+
+  it("a disabled handle disables its button too", () => {
+    render(<Handle collapsible {...labels} disabled />);
+    expect((collapse() as HTMLButtonElement).disabled).toBe(true);
   });
 });

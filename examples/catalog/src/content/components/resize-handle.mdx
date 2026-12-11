@@ -9,6 +9,7 @@ builtOn:
     docsUrl: https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/
 ---
 
+import Collapse from "@/demos/resize-handle/collapse";
 import Disabled from "@/demos/resize-handle/disabled";
 import Horizontal from "@/demos/resize-handle/horizontal";
 import Overview from "@/demos/resize-handle/overview";
@@ -62,8 +63,17 @@ export function DetailLayout() {
 row (flex)
 ├── region before the handle
 ├── ResizeHandle              role="separator"
-│   └── line                  data-slot="resize-handle-line", aria-hidden
+│   ├── line                  data-slot="resize-handle-line", aria-hidden
+│   └── grip                  data-slot="resize-handle-grip", aria-hidden
 └── region after the handle
+```
+
+With `collapsible`, the separator and its collapse button sit in a seam that takes no room either:
+
+```text
+seam                          data-slot="resize-handle-seam"
+├── ResizeHandle              role="separator"
+└── collapse button           data-slot="resize-handle-collapse", aria-expanded, aria-controls
 ```
 
 `ResizeHandle` is one part with no children. Put it between the panel and its neighbour, and say
@@ -75,7 +85,8 @@ The handle's box is 24 pixels across the axis, the minimum target size, and take
 layout: it reaches 4 pixels over the edge before it and 20 pixels into the region after it. That
 keeps the scrollbar of a scrolling region before the handle, which sits on that edge, reachable.
 Give the content of the region after it 20 pixels of padding on that side (`p-5`), so the handle
-covers none of it. It draws the dividing line itself, so neither panel needs a border on that edge.
+covers none of it. It draws the dividing line itself, so neither panel needs a border on that edge,
+and a short grip at the middle of the line, there at rest, that says the edge moves.
 
 - **Size:** `value` or `defaultValue`, in pixels. Without either, the handle measures the panel
   named by `controls` when it mounts.
@@ -89,7 +100,10 @@ covers none of it. It draws the dividing line itself, so neither panel needs a b
 - **Keys:** `step` (16) and `largeStep` (64), and `resetValue` for Enter and double click, which
   defaults to `defaultValue`.
 - **Axis and text:** `orientation` (`"vertical"` resizes a width, `"horizontal"` a height) and
-  `getValueText`, which defaults to "N pixels".
+  `getValueText(value, { collapsed })`, which defaults to "N pixels", and to "Collapsed".
+- **Collapse:** `collapsible`, then `collapsed` with `onCollapsedChange(collapsed)`, or
+  `defaultCollapsed`; `collapseLabel` and `expandLabel` name the button, "Collapse panel" and
+  "Expand panel" by default.
 
 ## Examples
 
@@ -113,6 +127,27 @@ does the same, so a drag does not re-render it on every frame; keep the size in 
   <SideEnd client:load />
 </Preview>
 
+### Collapsing to a rail
+
+`collapsible` puts a round button at the head of the line. It collapses the panel and brings it
+back at the size it had, and Enter on the handle does the same, as in the WAI-ARIA Window Splitter.
+The size is not touched: `value` keeps the width to come back to. What the collapsed panel shows
+is yours: here, a rail of icon buttons that open it again. While collapsed, the handle reports the
+bottom of its range with the text "Collapsed", takes no drag, no arrow and no double click, and
+lets the pointer through to the rail it overlaps. Name the button after the panel with
+`collapseLabel` and `expandLabel`.
+
+The button is centred on the line, 8 pixels below its head, so it covers the top of a scrollbar in
+the region before the handle; start that region's scrolling content below it, or keep its
+scrollbar elsewhere. The handle and its button sit in a seam that takes the handle's place in the
+layout, and `className` still styles the handle: a class that places or hides it goes on an element
+around it. When the rail's own controls open the panel, as here, move focus into it, or it is lost
+with the control that took it.
+
+<Preview demo="resize-handle/collapse">
+  <Collapse client:load />
+</Preview>
+
 ### Height
 
 `orientation="horizontal"` lays the handle down to resize a height, with Up and Down. A horizontal
@@ -132,9 +167,10 @@ A disabled handle keeps its line, takes no pointer and no focus, and is `aria-di
 
 ## Behaviour that differs from what you might expect
 
-- **Enter resets, it does not collapse.** The APG's splitter collapses the pane on Enter. Both
-  products that asked for this resize a pane they never collapse, so Enter and a double click go
-  back to `resetValue`, and do nothing without one.
+- **Enter resets, unless the panel can collapse.** The APG's splitter collapses the pane on Enter.
+  A handle without `collapsible` resizes a pane that never collapses, so Enter and a double click go
+  back to `resetValue`, and do nothing without one. With `collapsible`, Enter collapses and
+  restores, and a double click still resets.
 - **The value is in pixels.** `aria-valuenow`, `aria-valuemin` and `aria-valuemax` are pixels, not
   a percentage, and `aria-valuetext` says so in words.
 - **Escape during a drag puts the size back** to where the drag started, reports it with
@@ -172,12 +208,15 @@ A disabled handle keeps its line, takes no pointer and no focus, and is `aria-di
 
 The pattern is the WAI-ARIA Window Splitter: a focusable `role="separator"` with
 `aria-orientation`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, an `aria-valuetext` from
-`getValueText`, `aria-controls` pointing at the panel, and the name from `aria-label`. Two
-deviations are decisions, above: Enter resets rather than collapses, and the value is in pixels.
+`getValueText`, `aria-controls` pointing at the panel, and the name from `aria-label`. The value is
+in pixels, a decision above, and Enter collapses only a `collapsible` handle. Its collapse button is
+a separate tab stop after the handle: a named button with `aria-expanded` and `aria-controls`, and
+a tooltip with its name.
 
-The handle is one tab stop. Focus draws the opaque ring around the line and brightens it, so
-the change is a shape as well as a colour. The line also brightens on hover, after a short delay so
-that passing over it does not flash it, and at once while dragging. Under reduced motion the
+The handle is one tab stop. Focus draws the opaque ring around the line and turns it to the ring
+colour, so the change is a shape as well as a colour. Hover is quieter: after a short delay, so
+that passing over it does not flash it, the line darkens a fifth of the way from the border toward
+the text, and the grip darkens with it; dragging does the same at once. Under reduced motion the
 transition collapses. The target is 24 pixels across, and the pointer can leave it during a drag:
 the handle captures the pointer, so the drag follows it anywhere on the page.
 
@@ -188,7 +227,7 @@ the handle captures the pointer, so the drag follows it anywhere on the page.
     ["Shift + Arrow", "Moves by the large step."],
     ["Home", "Gives the panel its smallest size."],
     ["End", "Gives the panel its largest size, the ceiling read at that moment."],
-    ["Enter", "Resets the size to resetValue."],
+    ["Enter", "Resets the size to resetValue; with collapsible, collapses or restores the panel."],
     ["Escape", "During a drag, puts the size back to where the drag started."],
   ]}
 />

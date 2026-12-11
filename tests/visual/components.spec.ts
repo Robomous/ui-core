@@ -69,6 +69,7 @@ const AT_REST = [
   "resize-handle/overview",
   "resize-handle/horizontal",
   "resize-handle/disabled",
+  "resize-handle/collapse",
 ];
 
 for (const demo of AT_REST) {
@@ -155,6 +156,19 @@ const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void>
     act: async (page) => {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("separator", { name: "Resize details" })).toBeFocused();
+    },
+  },
+  {
+    demo: "resize-handle/collapse",
+    suffix: "-collapsed",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Collapse details" }).click();
+      await expect(page.getByRole("button", { name: "Expand details" })).toBeVisible();
+      // The pointer leaves and the button lets go of focus, so neither its tooltip nor a ring is
+      // in the shot: this is the collapsed seam at rest.
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await expect(page.getByRole("tooltip")).toHaveCount(0);
     },
   },
   {
