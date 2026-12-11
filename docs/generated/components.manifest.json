@@ -8552,7 +8552,10 @@
       "extracted": {
         "exports": [
           "Sidebar",
+          "SidebarBrand",
+          "SidebarBrandTrigger",
           "SidebarContent",
+          "SidebarEdgeTrigger",
           "SidebarFooter",
           "SidebarGroup",
           "SidebarGroupAction",
@@ -8639,6 +8642,82 @@
             "asChild": false
           },
           {
+            "name": "SidebarBrand",
+            "description": "The brand row at the top of the panel, in a `SidebarHeader`: your brand or workspace switcher, with the button that collapses the panel at its end. Collapsed to icons, the row is only `logo`, which becomes the button that expands the panel again. In the phone's Sheet the row shows only your content; a `SidebarEdgeTrigger` closes the Sheet there.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "logo",
+                "type": "React.ReactNode",
+                "default": "",
+                "required": true,
+                "description": "The mark shown when the panel is collapsed to icons, where it is the button that expands it."
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Toggle Sidebar\"",
+                "required": false,
+                "description": "The accessible name of the collapse button and of the logo's button."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "sidebar-brand"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "SidebarBrandTrigger",
+            "description": "The logo as the button that expands a collapsed sidebar. It renders only while the sidebar is collapsed on a desktop: `SidebarBrand` draws it in the icon rail, and for `collapsible=\"offcanvas\"`, where the panel leaves the screen, put it in the page's header. Hovering or focusing it swaps the mark for the glyph of the action. Toggles after your `onClick`, unless that calls `preventDefault`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"button\">, \"ref\">"
+            ],
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Toggle Sidebar\"",
+                "required": false,
+                "description": "The button's accessible name, as `sr-only` text: the button shows only the logo."
+              },
+              {
+                "name": "side",
+                "type": "\"left\" | \"right\"",
+                "default": "\"left\"",
+                "required": false,
+                "description": "The sidebar's `side`, which the glyph shown on hover points from. Inside `Sidebar` the panel's own side is used."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "sidebar-brand-trigger",
+              "sidebar-brand-trigger-logo",
+              "sidebar-brand-trigger-glyph"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
             "name": "SidebarContent",
             "description": "",
             "extends": [
@@ -8656,6 +8735,43 @@
             "variants": [],
             "dataSlots": [
               "sidebar-content"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "SidebarEdgeTrigger",
+            "description": "On a phone, where the sidebar is a Sheet and has no edge on screen, the control on an edge. In the page (inside `SidebarInset`, which it is placed against) it is a tab on the screen's edge that opens the Sheet; inside `Sidebar` it is a round knob on the Sheet's edge that closes it. On a desktop it renders nothing. Toggles after your `onClick`, unless that calls `preventDefault`.",
+            "extends": [
+              "React.ComponentProps<\"button\">"
+            ],
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Toggle Sidebar\"",
+                "required": false,
+                "description": "The button's accessible name, as `sr-only` text: the button shows only a chevron."
+              },
+              {
+                "name": "side",
+                "type": "\"left\" | \"right\"",
+                "default": "\"left\"",
+                "required": false,
+                "description": "The screen edge the tab sits on, which should be the sidebar's `side`. Inside `Sidebar` the knob takes the panel's own side."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "sidebar-edge-trigger"
             ],
             "virtualSlots": [],
             "state": [],
@@ -9328,6 +9444,7 @@
           "examples/catalog/src/demos/sidebar/anatomy.tsx",
           "examples/catalog/src/demos/sidebar/collapsing.tsx",
           "examples/catalog/src/demos/sidebar/floating.tsx",
+          "examples/catalog/src/demos/sidebar/header-trigger.tsx",
           "examples/catalog/src/demos/sidebar/inset.tsx",
           "examples/catalog/src/demos/sidebar/loading.tsx",
           "examples/catalog/src/demos/sidebar/outline.tsx",

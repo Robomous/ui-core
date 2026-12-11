@@ -228,6 +228,14 @@ elements keeps working and keeps its fainter ring. To match, write
 
 ## 2. Visual and token changes, no edit needed
 
+- **The Sidebar's motion** (#232): off canvas, the panel slides on `translate` instead of `left`
+  and `right`, and the panel and its gap ease over 200ms with `cubic-bezier(0.23, 1, 0.32, 1)`
+  instead of a linear 200ms. On a desktop, `⌘/Ctrl+B` toggles with no animation at all: the
+  wrapper carries `data-instant` for the frame it changes in. A test that read the collapsed
+  container's `left` reads its `translate` now. A phone's Sheet that holds a `SidebarEdgeTrigger`
+  draws its overflow (`overflow-visible`) so the knob can sit on its edge, and its content scrolls
+  in `SidebarContent`; a Sheet without one is unchanged.
+
 - **`--primary` is a charcoal** (#206): `oklch(0.25 0.009 286)` in light, in place of neutral-900,
   and `oklch(0.92 0.004 286)` in dark, in place of neutral-200. `--primary-foreground` is
   unchanged. Every part that paints the role moves with it: the default Button, a checked Checkbox,
@@ -268,6 +276,12 @@ elements keeps working and keeps its fainter ring. To match, write
 
 ## 3. New
 
+- **The Sidebar's brand row** (#232): **`SidebarBrand`** puts the collapse button at the end of
+  the brand row in `SidebarHeader`, and collapsed to icons shows only its `logo`, which expands the
+  panel. **`SidebarBrandTrigger`** is that logo as a button, shown only while the panel is collapsed
+  on a desktop (in the page's header for `collapsible="offcanvas"`). **`SidebarEdgeTrigger`**, on a
+  phone only, is a tab on the screen's edge that opens the Sheet, or inside `Sidebar` a knob on the
+  Sheet's edge that closes it. `SidebarTrigger` is unchanged and still supported.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, and the types
   `SortableListAnnouncement`, `SortableListChangeDetails` and `SortableListChangeReason`: a list
   the reader puts in order by dragging or with the keyboard, on UI SDK's `createReorder`.
