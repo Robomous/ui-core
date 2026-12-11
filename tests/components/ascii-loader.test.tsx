@@ -49,11 +49,23 @@ function stubMotion() {
         }
       });
     },
+    /** Reports the observed loaders on screen or off it, outside `act`, as the browser does. */
+    report(isIntersecting: boolean) {
+      for (const callback of observers) {
+        callback([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver);
+      }
+    },
     /** Runs the frames requested so far, at `now` milliseconds. */
     frame(now: number) {
       const run = queue;
       queue = new Map();
       act(() => run.forEach((callback) => callback(now)));
+    },
+    /** The same, outside `act`. */
+    run(now: number) {
+      const run = queue;
+      queue = new Map();
+      run.forEach((callback) => callback(now));
     },
     pending: () => queue.size,
   };
@@ -184,7 +196,11 @@ describe("AsciiLoader motion", () => {
     const { container } = render(<AsciiLoader variant="line">Thinking</AsciiLoader>);
     expect(motion.pending()).toBe(0);
 
+    const row = container.querySelector('[data-slot="ascii-loader-glyphs"]')!;
+    expect(row.hasAttribute("data-running")).toBe(false);
+
     motion.see(true);
+    expect(row.hasAttribute("data-running")).toBe(true);
     motion.frame(0);
     expect(glyphs(container)).toBe("|");
     motion.frame(80);
@@ -195,8 +211,43 @@ describe("AsciiLoader motion", () => {
     expect(glyphs(container)).toBe("-");
 
     motion.see(false);
+    expect(row.hasAttribute("data-running")).toBe(false);
     expect(motion.pending()).toBe(0);
     expect(glyphs(container)).toBe("|");
+  });
+
+  it("keeps the resting frame when a tick lands right after it stops (regression)", async () => {
+    // Firefox in CI: the observer reported the loader off screen, React committed and the resting
+    // frame was written, and a clock tick landed before React's passive effects ran. The tick was
+    // still subscribed, drew a running frame over the resting one, and the loader froze there.
+    // Outside `act`, React runs this render as a scheduled task and flushes passive effects in a
+    // later one, so a frame can be run in between, as the browser did.
+    const motion = stubMotion();
+    const { container } = render(<AsciiLoader variant="line">Thinking</AsciiLoader>);
+    motion.see(true);
+    motion.frame(0);
+    motion.frame(80);
+    expect(glyphs(container)).toBe("/");
+
+    const environment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    environment.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      motion.report(false);
+      // Wait for the commit that writes the resting frame, one task at a time.
+      for (let i = 0; i < 50 && glyphs(container) !== "|"; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      expect(glyphs(container)).toBe("|");
+      // The next frame, before anything else runs: it must draw nothing.
+      motion.run(160);
+      expect(glyphs(container)).toBe("|");
+      for (let i = 0; i < 5; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+      motion.run(240);
+      expect(glyphs(container)).toBe("|");
+      expect(motion.pending()).toBe(0);
+    } finally {
+      environment.IS_REACT_ACT_ENVIRONMENT = true;
+    }
   });
 
   it("shares one frame request between every loader on the page", () => {

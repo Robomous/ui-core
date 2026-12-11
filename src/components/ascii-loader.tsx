@@ -226,7 +226,9 @@ function AsciiLoaderGlyphs({
     if (!running) write(restRef.current);
   }, [running, restKey, write]);
 
-  React.useEffect(() => {
+  // A layout effect, not a passive one: the commit that stops the loader unsubscribes it at once,
+  // so no tick can land between the resting frame and the cleanup and draw over it.
+  React.useLayoutEffect(() => {
     if (!running || !frameRef.current) return;
     return subscribe((time) => {
       const next = frameRef.current?.(time);
@@ -238,6 +240,7 @@ function AsciiLoaderGlyphs({
   return (
     <span
       data-slot="ascii-loader-glyphs"
+      data-running={running ? "" : undefined}
       aria-hidden
       className="inline-flex flex-none leading-none whitespace-pre"
     >

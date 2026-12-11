@@ -116,7 +116,7 @@ export function DeployStatus({ percent }: { percent?: number }) {
 
 ```text
 AsciiLoader           inline span: role="status", or role="progressbar" for a bar with a value
-├─ glyphs             fixed 1ch cells in Geist Mono, aria-hidden
+├─ glyphs             fixed 1ch cells in Geist Mono, aria-hidden; data-running while it steps
 └─ label              children, in mono; sr-only with showLabel={false}
 ```
 
