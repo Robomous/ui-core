@@ -126,12 +126,18 @@ describe("SortableList", () => {
     await waitFor(() => expect(announcer()).toMatch(/Mosaic/));
     expect(announcer()).not.toBe("Tomado");
     await press("{Escape}");
+    // UI SDK writes an announcement 100ms after it clears the region, so wait
+    // for the cancel sentence to land; otherwise it can arrive after `before`.
+    await waitFor(() => expect(announcer()).toMatch(/back to position/));
     unmount();
 
     render(<Steps announce={() => ""} />);
     screen.getByRole("option", { name: "Mosaic" }).focus();
     const before = announcer();
+    expect(before).not.toBe("");
     await press(" ");
+    // Announcing anything clears the region at once, so an unchanged sentence
+    // means nothing was announced.
     expect(announcer()).toBe(before);
   });
 
