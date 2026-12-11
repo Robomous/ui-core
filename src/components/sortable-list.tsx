@@ -9,16 +9,17 @@
 import * as React from "react";
 import type { ChangeDetails, ReorderMessage } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
-import { GripVerticalIcon } from "lucide-react";
+import { GripVerticalIcon, XIcon } from "lucide-react";
 
 import { cn } from "cn";
 import { sortableList } from "../behaviors/sortable-list.js";
 import { buttonVariants } from "./button.js";
 
-const { Root, Item, Handle } = createParts(sortableList, {
+const { Root, Item, Handle, Remove } = createParts(sortableList, {
   root: "ul",
   item: "li",
   handle: "button",
+  remove: "button",
 });
 
 /** Why the order changed: a pointer drag, or a move with the keyboard. */
@@ -98,9 +99,13 @@ function useSortableList(part: string): SortableListContextValue {
  * out goes at the end, and a key with no item is ignored, so adding or
  * removing an item just works. Name it with `aria-label` or `aria-labelledby`.
  *
+ * The item itself is what moves: picked up, it lifts and follows the pointer,
+ * the others spring out of its way, and let go it settles into its place.
+ * Under reduced motion nothing springs.
+ *
  * An item can hold no button or link of its own unless the list has `handle`:
- * then each item is a plain list item and its `SortableListHandle` is what the
- * reader drags and moves.
+ * then the list is a grid, each item a row, its `SortableListHandle` is what
+ * the reader drags and moves, and a `SortableListRemove` may remove it.
  *
  * @experimental
  */
@@ -126,9 +131,16 @@ function SortableList({
     defaultValue?: string[];
     /** Called once per move, when the item is dropped, with the new order and why. */
     onValueChange?: (value: string[], details: SortableListChangeDetails) => void;
-    /** Which way the items run: `horizontal` moves them with Left and Right. */
+    /**
+     * Which way the items run: `horizontal` moves them with Left and Right. For
+     * the default shape; a list with `handle` is a grid whose rows run down.
+     */
     orientation?: "vertical" | "horizontal";
-    /** Drag and move items by their `SortableListHandle` instead of the whole item. */
+    /**
+     * Drag and move items by their `SortableListHandle` instead of the whole
+     * item. The list becomes a grid of rows, one tab stop, so a row can also
+     * hold a `SortableListRemove`.
+     */
     handle?: boolean;
     /** Keeps every item in place, as `disabled` on each item does. */
     disabled?: boolean;
@@ -147,6 +159,7 @@ function SortableList({
     /**
      * What a screen reader calls the list and its items, in place of "sortable
      * list" and "sortable item". Translate it with `instructions` and `announce`.
+     * The default shape only: a list with `handle` is read as a grid of rows.
      */
     roleDescription?: { list?: string; item?: string };
     children: React.ReactNode;
@@ -199,7 +212,10 @@ function SortableList({
         // A drag that starts on an item must not also drag a Drawer around it.
         data-vaul-no-drag=""
         className={cn(
-          "flex flex-col gap-1.5 data-horizontal:flex-row data-horizontal:flex-wrap",
+          // Positioned, so a removed item's exit is drawn where the item was.
+          "relative flex flex-col gap-1.5 rounded-lg outline-none data-horizontal:flex-row data-horizontal:flex-wrap",
+          // A grid whose last row was removed holds the focus that row had: show it.
+          handle && "empty:min-h-9 focus-visible:focus-ring",
           className,
         )}
         {...props}
@@ -219,15 +235,52 @@ function SortableList({
 }
 
 /**
+ * A row's children as grid cells: a handle and a remove button are cells of
+ * their own, and everything between them shares one cell, so the row reads
+ * as a row and its text as a cell.
+ */
+function rowCells(children: React.ReactNode) {
+  const cells: React.ReactNode[] = [];
+  let content: React.ReactNode[] = [];
+  const flush = () => {
+    if (content.length === 0) return;
+    cells.push(
+      <div
+        key={`content-${cells.length}`}
+        role="gridcell"
+        data-slot="sortable-list-item-content"
+        className="flex min-w-0 flex-1 items-center gap-2"
+      >
+        {content}
+      </div>,
+    );
+    content = [];
+  };
+  for (const child of React.Children.toArray(children)) {
+    if (React.isValidElement(child) && CELL_PARTS.has(child.type)) {
+      flush();
+      cells.push(child);
+    } else content.push(child);
+  }
+  flush();
+  return cells;
+}
+
+/**
  * One entry of a SortableList. `value` is its stable key, the string the order
  * is made of; `disabled` keeps it in place (it can't be picked up, the others
  * move past it). Without `handle` on the list, the whole item is what the
  * reader drags and moves, so it holds text, icons or a Badge, never a control.
+ * With `handle`, it is a row: its `SortableListHandle` and `SortableListRemove`
+ * are cells of their own, written as its direct children, and the rest of what
+ * it holds shares the cell between them. That cell is read, not reached by
+ * the arrows, so it holds no control of its own.
  */
 function SortableListItem({
   value,
   disabled,
   className,
+  children,
   ...props
 }: Omit<React.ComponentProps<"li">, "value" | "role"> & {
   /** The item's stable key: one of the list's `value`s. */
@@ -243,30 +296,32 @@ function SortableListItem({
       disabled={disabled || listDisabled}
       aria-describedby={handle ? undefined : instructionsId}
       className={cn(
-        "relative flex min-h-9 items-center gap-2 rounded-md border bg-background px-3 py-1.5 text-sm text-foreground outline-none",
+        "relative flex min-h-9 items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-sm text-card-foreground outline-none",
         "focus-visible:border-ring focus-visible:focus-ring",
-        "data-moving:border-ring data-moving:bg-muted",
-        // While a pointer drags it, the item stays in the list as the slot it
-        // would drop into, and its copy (data-drag-preview) follows the pointer.
-        "data-dragging:border-dashed data-dragging:bg-muted data-dragging:text-muted-foreground",
-        // The copy takes the item's colours inline; the ring outlines it on a dark page.
-        "data-drag-preview:shadow-lg data-drag-preview:ring-1 data-drag-preview:ring-foreground/10",
+        // Picked up, the item lifts: a little larger, with a shadow, above the others.
+        "transition-[scale,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+        "data-moving:z-10 data-moving:scale-[1.02] data-moving:border-ring data-moving:shadow-lg",
+        // Under a pointer, the item is drawn where the behaviour says: its
+        // translate never transitions.
+        "data-dragging:translate-x-(--drag-follow-x) data-dragging:translate-y-(--drag-follow-y)",
         "data-disabled:opacity-50",
         handle
-          ? "pl-1"
+          ? "py-1 pr-1.5 pl-1"
           : "cursor-grab touch-none select-none data-disabled:cursor-not-allowed data-disabled:touch-auto data-dragging:cursor-grabbing",
         className,
       )}
       {...props}
-    />
+    >
+      {handle ? rowCells(children) : children}
+    </Item>
   );
 }
 
 /**
- * The grip a reader drags an item by, in a SortableList with `handle`. It is
- * a button, so it needs a name that says which item it moves:
- * `aria-label="Reorder Mosaic"`. It is disabled with its item, never on its
- * own, so it stays focusable and says why it does nothing.
+ * The grip a reader drags an item by, in a SortableList with `handle`: the
+ * first cell of its row. It is a button, so it needs a name that says which
+ * item it moves: `aria-label="Reorder Mosaic"`. It is disabled with its item,
+ * never on its own, so it stays focusable and says why it does nothing.
  */
 function SortableListHandle({
   className,
@@ -278,21 +333,62 @@ function SortableListHandle({
 }) {
   const { instructionsId } = useSortableList("SortableListHandle");
   return (
-    <Handle
-      data-slot="sortable-list-handle"
-      aria-describedby={instructionsId}
-      className={cn(
-        buttonVariants({ variant: "ghost", size: "icon-sm" }),
-        // A disabled item already fades to half; the grip fades with it, not twice.
-        "shrink-0 cursor-grab touch-none text-muted-foreground select-none data-moving:text-foreground aria-disabled:cursor-not-allowed aria-disabled:touch-auto",
-        className,
-      )}
-      {...props}
-    >
-      {children ?? <GripVerticalIcon aria-hidden />}
-    </Handle>
+    <div role="gridcell" data-slot="sortable-list-cell" className="flex shrink-0">
+      <Handle
+        data-slot="sortable-list-handle"
+        aria-describedby={instructionsId}
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "icon-lg" }),
+          // A disabled item already fades to half; the grip fades with it, not twice.
+          "cursor-grab touch-none text-muted-foreground select-none data-moving:cursor-grabbing data-moving:text-foreground aria-disabled:cursor-not-allowed aria-disabled:touch-auto",
+          className,
+        )}
+        {...props}
+      >
+        {children ?? <GripVerticalIcon aria-hidden />}
+      </Handle>
+    </div>
   );
 }
 
-export { SortableList, SortableListHandle, SortableListItem };
+/**
+ * The round × that removes its row, in a SortableList with `handle`: the last
+ * cell of the row. The list does not own its items, so `onClick` takes the
+ * item out of the order you render. The list gives the button its place in
+ * the grid: the arrows reach it, Delete on any cell of its row presses it, and
+ * when its row goes, focus moves to the row now in its place while the row
+ * fades out above the others closing the gap. It needs a name that says which
+ * item it removes: `aria-label="Remove Mosaic"`.
+ */
+function SortableListRemove({
+  className,
+  children,
+  ...props
+}: Omit<React.ComponentProps<"button">, "type" | "value"> & {
+  /** Names the item it removes: `Remove Mosaic`. */
+  "aria-label": string;
+}) {
+  const { handle } = useSortableList("SortableListRemove");
+  if (!handle) throw new Error("SortableListRemove needs `handle` on its SortableList.");
+  return (
+    <div role="gridcell" data-slot="sortable-list-cell" className="flex shrink-0">
+      <Remove
+        data-slot="sortable-list-remove"
+        className={cn(
+          buttonVariants({ variant: "outline", size: "icon" }),
+          "rounded-full text-muted-foreground",
+          className,
+        )}
+        {...props}
+      >
+        {children ?? <XIcon aria-hidden />}
+      </Remove>
+    </div>
+  );
+}
+
+/** The parts that are cells of their own in a row. */
+const CELL_PARTS = new Set<unknown>([SortableListHandle, SortableListRemove]);
+
+export { SortableList, SortableListHandle, SortableListItem, SortableListRemove };
 export type { SortableListAnnouncement, SortableListChangeDetails, SortableListChangeReason };

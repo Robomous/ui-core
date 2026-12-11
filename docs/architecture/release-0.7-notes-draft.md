@@ -39,7 +39,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 ## New
 
 - **`NumberStepper`**, **`NumberStepperInput`**, **`NumberStepperDecrement`**, **`NumberStepperIncrement`**: a number field with minus and plus buttons over Base UI's `NumberField`, with step, bounds, press-and-hold and a locale-aware parse.
-- **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**: a list reordered by dragging or with the keyboard, on UI SDK's `createReorder`. **Experimental:** it rests on a UI SDK beta, so a minor release may change it.
+- **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, **`SortableListRemove`**: a list reordered by dragging or with the keyboard, on UI SDK's `createReorder`; the item itself moves, the others spring aside, and with `handle` a row can carry a round × that removes it. **Experimental:** it rests on a UI SDK beta, so a minor release may change it.
 - **`readFilterParams`** and **`writeFilterParams`**: keep `FilterParamsBar` state in a router's search params. The package still depends on no router.
 - **Agent docs in the package.** `llms.txt`, a Markdown reference for each of the 56 components and a machine-readable manifest, matched to the installed version. They also resolve as `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`. Every component page now says when to use it and when not to.
 - **Agent instructions and skills** in the repository: `AGENTS.md`, and skills for UI SDK, building a component and reviewing one.

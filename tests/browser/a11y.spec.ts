@@ -337,7 +337,7 @@ const OPEN_STATES: OpenState[] = [
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await page.mouse.down();
       await page.mouse.move(box.x + box.width / 2, box.y + box.height, { steps: 4 });
-      await expect(page.locator("[data-drag-preview]")).toHaveCount(1);
+      await expect(page.locator("[data-dragging]")).toHaveCount(1);
     },
   },
   {
