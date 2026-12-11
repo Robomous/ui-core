@@ -237,9 +237,18 @@ elements keeps working and keeps its fainter ring. To match, write
   own tint moves from 4.03:1 to 5.33:1. **In dark it is red-300**, in place of red-400
   (`oklch(0.704 0.191 22.216)`): a lighter, softer red, the step `success`, `warning` and `info`
   already take. The destructive hover is lighter in both themes (`/15` in light, `/25` in dark;
-  it was `/20` and `/30`), so the hovered Button and Badge link read at least 4.5:1. An app that
+  it was `/20` and `/30`), so the hovered Badge link reads at least 4.5:1. An app that
   wants the old values declares `--destructive` itself after the import. `muted-foreground` is
   unchanged in dark.
+- **The destructive `Button` is solid** (#204). In 0.6 it wore the status tint, red ink on
+  `/10` of itself (`/20` in dark), like the destructive `Badge`. It now wears that pair swapped:
+  `bg-destructive text-destructive-foreground`, red-700 under red-50 in light and red-300 under
+  red-950 in dark, with a hover that mixes the role 12% toward `foreground`. The text reads
+  5.88:1 in light and 8.40:1 in dark. `--destructive-foreground` changed to make that hold: it was
+  a literal in both themes, and the dark one read 2.49:1 on `--destructive`. The Badge, the
+  destructive menu item, the modal band and the toasts keep the tint. No edit is needed; a
+  screenshot test of a destructive button will notice. There is no tinted button variant: a
+  product that needs one opens an issue rather than overriding the class.
 - **Popups follow the page.** The content of `Select`, `Combobox`, `DropdownMenu` and `ContextMenu`
   (and their submenus) carried a literal `dark` class in 0.6, so on a light page they painted dark.
   They now paint on `popover` like `Popover`: light on a light page, dark on a dark one (#100). A
