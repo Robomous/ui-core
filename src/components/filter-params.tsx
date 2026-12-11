@@ -209,6 +209,17 @@ function summarize(filter: FilterDefinition, values: readonly string[]) {
   return shorts.length <= 2 || joined.length <= 10 ? joined : `${shorts[0]} +${shorts.length - 1}`;
 }
 
+/**
+ * The accessible name of something that shows a filter's summary: the words on screen first, so
+ * speech input can say what it sees (WCAG 2.5.3), then every value in full when the summary
+ * shortened them. "Site Monterrey DC-2", "Zone A, B: A · Inbound, B · Picking".
+ */
+function nameOf(filter: FilterDefinition, values: readonly string[]) {
+  const shown = summarize(filter, values);
+  const full = values.map((value) => labelOf(filter, value)).join(", ");
+  return full === shown ? `${filter.label} ${shown}` : `${filter.label} ${shown}: ${full}`;
+}
+
 /** Any-word match over an item's value and keywords: "zone b", "fail", "fork". */
 function matchWords(value: string, search: string, keywords?: string[]) {
   const haystack = `${value} ${(keywords ?? []).join(" ")}`.toLowerCase();
@@ -225,7 +236,7 @@ interface Token {
   filter: FilterDefinition;
   /** The applied values, in the filter's order. */
   values: string[];
-  /** The accessible name: the filter and every value, "Zone: A · Inbound, B · Picking". */
+  /** The accessible name: what the token shows, then every value in full if it shortened them. */
   name: string;
 }
 
@@ -334,14 +345,10 @@ function ValueStep({
     >
       <div className="flex items-center gap-1 border-b px-1.5 py-1">
         {onBack ? (
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={onBack}
-            aria-label={words.backLabel}
-            className="-ml-0.5"
-          >
+          <Button variant="ghost" size="xs" onClick={onBack} className="-ml-0.5">
             <ChevronLeftIcon data-icon="inline-start" />
+            {/* Named from its content, so the filter's name on screen is part of it. */}
+            <span className="sr-only">{words.backLabel}: </span>
             {filter.label}
           </Button>
         ) : (
@@ -440,16 +447,14 @@ function FilterMenu({
                   key={filter.id}
                   value={`filter:${filter.id}`}
                   keywords={[filter.label]}
-                  aria-label={`${filter.label}: ${
-                    picked.length
-                      ? picked.map((value) => labelOf(filter, value)).join(", ")
-                      : anyLabel
-                  }`}
+                  aria-label={
+                    picked.length ? nameOf(filter, picked) : `${filter.label} ${anyLabel}`
+                  }
                   onSelect={() => onStep(filter.id)}
                   // The item's own check mark means "applied"; a filter row leads somewhere instead.
                   className="[&>svg:last-child]:hidden"
                 >
-                  <span className="flex-1">{filter.label}</span>
+                  <span className="flex-1">{filter.label}</span>{" "}
                   <span
                     className={cn(
                       "max-w-28 truncate",
@@ -594,13 +599,12 @@ function OverflowList({
                 <TokenLabel token={token} />
               </span>
               {!token.filter.readonly && (
-                // A pointer target; the key does the same, so it takes no tab stop and is not
-                // read twice inside the option.
-                <button
-                  type="button"
-                  tabIndex={-1}
+                // A pointer target only: Delete does the same from the keyboard, and a control
+                // inside an option would be a second, nested one (axe nested-interactive).
+                <span
                   aria-hidden="true"
                   title={removeLabel(token.filter.label)}
+                  data-slot="filter-params-overflow-remove"
                   className={removeButton}
                   onClick={(event) => {
                     event.stopPropagation();
@@ -608,7 +612,7 @@ function OverflowList({
                   }}
                 >
                   <XIcon aria-hidden className="size-3" />
-                </button>
+                </span>
               )}
             </li>
           );
@@ -628,7 +632,7 @@ const removeButton =
 function TokenLabel({ token }: { token: Token }) {
   return (
     <>
-      <span className="text-muted-foreground">{token.filter.label}</span>
+      <span className="text-muted-foreground">{token.filter.label}</span>{" "}
       <span className="truncate font-medium">{summarize(token.filter, token.values)}</span>
     </>
   );
@@ -778,8 +782,7 @@ function FilterParamsBar({
   const tokens: Token[] = filters.flatMap((filter) => {
     const selected = selectedOf(filter);
     if (!selected.length) return [];
-    const name = `${filter.label}: ${selected.map((value) => labelOf(filter, value)).join(", ")}`;
-    return [{ filter, values: selected, name }];
+    return [{ filter, values: selected, name: nameOf(filter, selected) }];
   });
   const suggestions = filters.filter(
     (filter) => filter.suggestion && !filter.readonly && !selectedOf(filter).length,

@@ -524,12 +524,12 @@ describe("FilterParamsBar", () => {
         onValuesChange={onValuesChange}
       />,
     );
-    expect(screen.getByRole("button", { name: "Site: Monterrey DC-2" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Site Monterrey DC-2" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Remove Team filter" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Apply Status Error" }));
     expect(onValuesChange).toHaveBeenLastCalledWith({ site: "mty", team: "acme", status: "error" });
     await userEvent.click(screen.getByRole("button", { name: "Remove Site filter" }));
-    expect(screen.queryByRole("button", { name: "Site: Monterrey DC-2" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Site Monterrey DC-2" })).toBeNull();
   });
 
   it("picks an option from the searchable list", async () => {
@@ -537,7 +537,7 @@ describe("FilterParamsBar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Filter" }));
     await userEvent.keyboard("Guad");
     await userEvent.click(await screen.findByRole("option", { name: "Guadalajara Hub" }));
-    expect(screen.getByRole("button", { name: "Site: Guadalajara Hub" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Site Guadalajara Hub" })).toBeTruthy();
   });
 
   it("keeps its state in the URL through useFilterParams", async () => {
@@ -547,13 +547,13 @@ describe("FilterParamsBar", () => {
       return <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />;
     }
     render(<Bar />);
-    expect(screen.getByRole("button", { name: "Site: Guadalajara Hub" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Site Guadalajara Hub" })).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Remove Site filter" }));
     expect(window.location.search).toBe("?page=2");
     act(() => {
       window.history.replaceState(null, "", "/runs?status=error&page=2");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
-    expect(screen.getByRole("button", { name: "Status: Error" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Status Error" })).toBeTruthy();
   });
 });

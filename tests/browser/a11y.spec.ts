@@ -311,7 +311,7 @@ const OPEN_STATES: OpenState[] = [
     demo: "filter-params/overview",
     open: async (page) => {
       await page.getByRole("button", { name: "Filter", exact: true }).click();
-      await page.getByRole("option", { name: /^Status:/ }).click();
+      await page.getByRole("option", { name: /^Status / }).click();
       await expect(page.getByRole("listbox", { name: "Status options" })).toBeVisible();
     },
   },

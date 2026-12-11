@@ -253,11 +253,13 @@ describe("FilterParamsBar in the URL", () => {
   it("keeps several values of a multiple filter in one parameter", async () => {
     window.history.replaceState(null, "", "/runs?zone=c");
     render(<Bar />);
-    expect(screen.getByRole("button", { name: "Zone: C · Packing" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Zone C: C · Packing" })).toBeTruthy();
     await openValues("Zone");
     await userEvent.click(screen.getByRole("option", { name: "A · Inbound" }));
     expect(window.location.search).toBe("?zone=a,c");
-    expect(screen.getByRole("button", { name: "Zone: A · Inbound, C · Packing" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Zone A, C: A · Inbound, C · Packing" }),
+    ).toBeTruthy();
   });
 });
 
@@ -274,7 +276,7 @@ describe("FilterParamsBar: the Filter menu", () => {
       within(screen.getByRole("listbox", { name: "Filter by" }))
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["SiteAny", "StatusAny", "ZoneA, B"]);
+    ).toEqual(["Site Any", "Status Any", "Zone A, B"]);
   });
 
   it("steps into a filter's values, and back with the button or Backspace", async () => {
@@ -284,7 +286,7 @@ describe("FilterParamsBar: the Filter menu", () => {
     expect(screen.getByRole("listbox", { name: "Site options" })).toBeTruthy();
     expect(screen.getByText("Pick one")).toBeTruthy();
 
-    await userEvent.click(screen.getByRole("button", { name: "Back to all filters" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Back to all filters/ }));
     const top = await screen.findByRole("combobox", { name: "Filter by" });
     await waitFor(() => expect(document.activeElement).toBe(top));
 
@@ -305,7 +307,7 @@ describe("FilterParamsBar: the Filter menu", () => {
     ]);
     expect(said()).toEqual(["1 option"]);
     await userEvent.keyboard("{Enter}");
-    expect(screen.getByRole("button", { name: "Site: Guadalajara Hub" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Site Guadalajara Hub" })).toBeTruthy();
   });
 
   it("closes on Escape, changes nothing and returns focus to Filter", async () => {
@@ -326,7 +328,7 @@ describe("FilterParamsBar: the Filter menu", () => {
     expect(onValuesChange).toHaveBeenLastCalledWith({ site: "gdl" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(filterButton());
-    expect(screen.getByRole("button", { name: "Site: Guadalajara Hub" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Site Guadalajara Hub" })).toBeTruthy();
     expect(said()).toEqual(["Site filter set to Guadalajara Hub."]);
   });
 
@@ -346,8 +348,8 @@ describe("FilterParamsBar: the Filter menu", () => {
     );
     expect(said()).toContain("Zone filter set to A · Inbound, C · Packing.");
     // The token sums the filter up; its name carries every value.
-    const token = screen.getByRole("button", { name: "Zone: A · Inbound, C · Packing" });
-    expect(token.textContent).toBe("ZoneA, C");
+    const token = screen.getByRole("button", { name: "Zone A, C: A · Inbound, C · Packing" });
+    expect(token.textContent).toBe("Zone A, C");
   });
 
   it("clears a single filter when its applied value is picked again", async () => {
@@ -388,12 +390,12 @@ describe("FilterParamsBar: tokens", () => {
       />,
     );
     const names = within(toolbar())
-      .getAllByRole("button", { name: /:/ })
+      .getAllByRole("button", { name: /^(Site|Zone|Dock) / })
       .map((button) => [button.getAttribute("aria-label"), button.textContent]);
     expect(names).toEqual([
-      ["Site: Monterrey DC-2", "SiteMonterrey DC-2"],
-      ["Zone: A · Inbound, B · Picking, C · Packing", "ZoneA, B, C"],
-      ["Dock: A · Inbound, B · Picking", "DockA, B"],
+      ["Site Monterrey DC-2", "Site Monterrey DC-2"],
+      ["Zone A, B, C: A · Inbound, B · Picking, C · Packing", "Zone A, B, C"],
+      ["Dock A, B: A · Inbound, B · Picking", "Dock A, B"],
     ]);
   });
 
@@ -406,9 +408,9 @@ describe("FilterParamsBar: tokens", () => {
 
     act(() => filterButton().focus());
     await userEvent.keyboard("{ArrowRight}");
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Site: Monterrey DC-2");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Site Monterrey DC-2");
     await userEvent.keyboard("{ArrowRight}");
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Zone: A · Inbound");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Zone A: A · Inbound");
     await userEvent.keyboard("{End}");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Clear" }));
     await userEvent.keyboard("{Home}");
@@ -416,7 +418,7 @@ describe("FilterParamsBar: tokens", () => {
     // The stop moves with focus, so Tab out and back lands where the reader left.
     await userEvent.keyboard("{ArrowRight}");
     expect(
-      screen.getByRole("button", { name: "Site: Monterrey DC-2" }).getAttribute("tabindex"),
+      screen.getByRole("button", { name: "Site Monterrey DC-2" }).getAttribute("tabindex"),
     ).toBe("0");
     expect(filterButton().getAttribute("tabindex")).toBe("-1");
   });
@@ -430,22 +432,22 @@ describe("FilterParamsBar: tokens", () => {
         onValuesChange={onValuesChange}
       />,
     );
-    const siteToken = screen.getByRole("button", { name: "Site: Monterrey DC-2" });
+    const siteToken = screen.getByRole("button", { name: "Site Monterrey DC-2" });
     expect(siteToken.getAttribute("aria-keyshortcuts")).toBe("Delete Backspace");
     act(() => siteToken.focus());
     await userEvent.keyboard("{Delete}");
     expect(onValuesChange).toHaveBeenLastCalledWith({ site: undefined, zone: ["a"] });
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Zone: A · Inbound");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Zone A: A · Inbound");
     expect(said()).toEqual(["Site filter removed."]);
 
     await userEvent.keyboard("{Backspace}");
-    expect(screen.queryByRole("button", { name: /^Zone:/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Zone / })).toBeNull();
     expect(document.activeElement).toBe(filterButton());
   });
 
   it("describes each token with how to use it from the keyboard", () => {
     render(<FilterParamsBar filters={filters} defaultValues={{ site: "mty" }} />);
-    const token = screen.getByRole("button", { name: "Site: Monterrey DC-2" });
+    const token = screen.getByRole("button", { name: "Site Monterrey DC-2" });
     const described = token.getAttribute("aria-describedby");
     expect(document.getElementById(described ?? "")?.textContent).toBe(
       "Enter edits it. Delete removes it.",
@@ -457,8 +459,8 @@ describe("FilterParamsBar: tokens", () => {
     const remove = screen.getByRole("button", { name: "Remove Site filter" });
     expect(remove.tabIndex).toBe(-1);
     await userEvent.click(remove);
-    expect(screen.queryByRole("button", { name: /^Site:/ })).toBeNull();
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Status: Healthy");
+    expect(screen.queryByRole("button", { name: /^Site / })).toBeNull();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Status Healthy");
   });
 
   it("opens its own editor, which replaces a single value and closes", async () => {
@@ -470,25 +472,25 @@ describe("FilterParamsBar: tokens", () => {
         onValuesChange={onValuesChange}
       />,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Site: Monterrey DC-2" }));
+    await userEvent.click(screen.getByRole("button", { name: "Site Monterrey DC-2" }));
     expect(await screen.findByRole("dialog", { name: "Edit Site filter" })).toBeTruthy();
     await userEvent.click(screen.getByRole("option", { name: "Guadalajara Hub" }));
     expect(onValuesChange).toHaveBeenLastCalledWith({ site: "gdl" });
     expect(screen.queryByRole("dialog")).toBeNull();
     await waitFor(() =>
-      expect(document.activeElement?.getAttribute("aria-label")).toBe("Site: Guadalajara Hub"),
+      expect(document.activeElement?.getAttribute("aria-label")).toBe("Site Guadalajara Hub"),
     );
   });
 
   it("removes the token when its editor unpicks the last value; focus goes to the neighbour", async () => {
     render(<FilterParamsBar filters={filters} defaultValues={{ status: "ok", zone: ["b"] }} />);
-    await userEvent.click(screen.getByRole("button", { name: "Zone: B · Picking" }));
+    await userEvent.click(screen.getByRole("button", { name: "Zone B: B · Picking" }));
     await screen.findByRole("dialog", { name: "Edit Zone filter" });
     await userEvent.click(screen.getByRole("option", { name: "B · Picking" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Zone:/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Zone / })).toBeNull();
     await waitFor(() =>
-      expect(document.activeElement?.getAttribute("aria-label")).toBe("Status: Healthy"),
+      expect(document.activeElement?.getAttribute("aria-label")).toBe("Status Healthy"),
     );
   });
 
@@ -515,7 +517,7 @@ describe("FilterParamsBar: tokens", () => {
   it("applies a suggestion and moves focus to the token it became", async () => {
     render(<FilterParamsBar filters={filters} />);
     await userEvent.click(screen.getByRole("button", { name: "Apply Status Error" }));
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Status: Error");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Status Error");
     expect(screen.queryByRole("button", { name: "Apply Status Error" })).toBeNull();
   });
 
@@ -587,12 +589,12 @@ describe("FilterParamsBar: the row never wraps", () => {
   const all = Object.fromEntries(many.map((filter) => [filter.id, "1"]));
   const shownTokens = () =>
     within(toolbar())
-      .queryAllByRole("button", { name: /: (One|Two)$/ })
+      .queryAllByRole("button", { name: /^[A-G] (One|Two)$/ })
       .map((button) => button.getAttribute("aria-label"));
 
   it("shows at most five tokens; the rest wait behind +n", () => {
     render(<FilterParamsBar filters={many} defaultValues={all} />);
-    expect(shownTokens()).toEqual(["A: One", "B: One", "C: One", "D: One", "E: One"]);
+    expect(shownTokens()).toEqual(["A One", "B One", "C One", "D One", "E One"]);
     expect(screen.getByRole("button", { name: "2 more filters" }).textContent).toBe("+2");
   });
 
@@ -616,7 +618,7 @@ describe("FilterParamsBar: the row never wraps", () => {
     try {
       render(<FilterParamsBar filters={many} defaultValues={{ a: "1", b: "1", c: "1" }} />);
       // 400 - 80 Filter - 40 Clear = 280: three tokens need 300, so two fit beside +n's 30.
-      expect(shownTokens()).toEqual(["A: One", "B: One"]);
+      expect(shownTokens()).toEqual(["A One", "B One"]);
       expect(screen.getByRole("button", { name: "1 more filter" }).textContent).toBe("+1");
     } finally {
       widths.mockRestore();
@@ -632,10 +634,7 @@ describe("FilterParamsBar: the row never wraps", () => {
     const options = within(screen.getByRole("listbox", { name: "Hidden filters" })).getAllByRole(
       "option",
     );
-    expect(options.map((option) => option.getAttribute("aria-label"))).toEqual([
-      "F: One",
-      "G: One",
-    ]);
+    expect(options.map((option) => option.getAttribute("aria-label"))).toEqual(["F One", "G One"]);
     await waitFor(() => expect(document.activeElement).toBe(options[0]));
 
     await userEvent.keyboard("{ArrowDown}");
@@ -648,7 +647,7 @@ describe("FilterParamsBar: the row never wraps", () => {
 
     // A single pick goes back to the list, where Delete removes and focus stays in the list.
     const list = await screen.findByRole("listbox", { name: "Hidden filters" });
-    act(() => within(list).getByRole("option", { name: "F: One" }).focus());
+    act(() => within(list).getByRole("option", { name: "F One" }).focus());
     await userEvent.keyboard("{Delete}");
     expect(onValuesChange).toHaveBeenLastCalledWith({ ...all, g: "2", f: undefined });
     expect(said()).toContain("F filter removed.");
@@ -661,7 +660,7 @@ describe("FilterParamsBar: the row never wraps", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Remove these 2" }));
     expect(onValuesChange).toHaveBeenLastCalledWith({ ...all, f: undefined, g: undefined });
     expect(screen.queryByRole("button", { name: /more filter/ })).toBeNull();
-    await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("E: One"));
+    await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("E One"));
   });
 
   it("opens the hidden filters in a drawer on a phone", async () => {
@@ -701,8 +700,8 @@ describe("FilterParamsBar without matchMedia", () => {
     try {
       render(<FilterParamsBar filters={filters} defaultValues={{ site: "mty", status: "ok" }} />);
       await userEvent.click(screen.getByRole("button", { name: "Remove Site filter" }));
-      expect(screen.queryByRole("button", { name: /^Site:/ })).toBeNull();
-      expect(screen.getByRole("button", { name: "Status: Healthy" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /^Site / })).toBeNull();
+      expect(screen.getByRole("button", { name: "Status Healthy" })).toBeTruthy();
     } finally {
       window.matchMedia = original;
     }
@@ -718,9 +717,9 @@ describe("FilterParamsBar and the caller's props", () => {
     expect(ref.current).toBe(toolbar());
     act(() => filterButton().focus());
     await userEvent.keyboard("{ArrowRight}");
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Site: Monterrey DC-2");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Site Monterrey DC-2");
     await userEvent.keyboard("{Delete}");
-    expect(screen.queryByRole("button", { name: /^Site:/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Site / })).toBeNull();
   });
 
   it("calls the caller's onKeyDown first, and leaves a key it prevented alone", async () => {
@@ -737,8 +736,8 @@ describe("FilterParamsBar and the caller's props", () => {
     act(() => filterButton().focus());
     await userEvent.keyboard("{ArrowRight}");
     expect(onKeyDown).toHaveBeenCalled();
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Site: Monterrey DC-2");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Site Monterrey DC-2");
     await userEvent.keyboard("{Delete}");
-    expect(screen.getByRole("button", { name: "Site: Monterrey DC-2" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Site Monterrey DC-2" })).toBeTruthy();
   });
 });

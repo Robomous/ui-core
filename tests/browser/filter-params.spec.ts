@@ -39,7 +39,7 @@ test.describe("FilterParamsBar", () => {
 
     await expect(page.getByRole("dialog", { name: "Filter" })).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Status: Running, Paused, Failed" }),
+      page.getByRole("button", { name: "Status Running, Paused, Failed" }),
     ).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Status filter set to" })).toHaveText(
       "Status filter set to Running, Paused, Failed.",
@@ -53,7 +53,7 @@ test.describe("FilterParamsBar", () => {
   test("steps from the filters to a filter's values and back", async ({ page }) => {
     await openDemo(page, "filter-params/overview");
     await page.getByRole("button", { name: "Filter", exact: true }).click();
-    await page.getByRole("option", { name: /^Zone:/ }).click();
+    await page.getByRole("option", { name: /^Zone / }).click();
     const search = page.getByRole("combobox", { name: "Search Zone options" });
     await expect(search).toBeFocused();
     await page.keyboard.press("ArrowDown");
@@ -64,7 +64,7 @@ test.describe("FilterParamsBar", () => {
     );
     await page.keyboard.press("Backspace");
     await expect(page.getByRole("combobox", { name: "Filter by" })).toBeFocused();
-    await expect(page.getByRole("option", { name: "Zone: B · Picking" })).toBeVisible();
+    await expect(page.getByRole("option", { name: "Zone B: B · Picking" })).toBeVisible();
   });
 
   test("a keyboard alone moves through the toolbar and removes a token, focus going to its neighbour", async ({
@@ -74,11 +74,11 @@ test.describe("FilterParamsBar", () => {
     const filter = page.getByRole("button", { name: "Filter", exact: true });
     await filter.focus();
     await page.keyboard.press("ArrowRight");
-    const status = page.getByRole("button", { name: "Status: Running, Paused" });
+    const status = page.getByRole("button", { name: "Status Running, Paused" });
     await expect(status).toBeFocused();
     await page.keyboard.press("Delete");
     await expect(status).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Environment: prod" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Environment prod" })).toBeFocused();
     await expect(
       page.getByRole("status").filter({ hasText: "Status filter removed." }),
     ).toHaveCount(1);
@@ -89,7 +89,7 @@ test.describe("FilterParamsBar", () => {
     await expect(page.getByRole("dialog", { name: "Edit Environment filter" })).toBeVisible();
     await page.getByRole("option", { name: "staging" }).click();
     await expect(page.getByRole("dialog")).toBeHidden();
-    await expect(page.getByRole("button", { name: "Environment: staging" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Environment staging" })).toBeFocused();
   });
 
   test("keeps the row on one line, and collapses what does not fit into +n", async ({ page }) => {
@@ -100,7 +100,9 @@ test.describe("FilterParamsBar", () => {
     expect(new Set(await rowCentres(page)).size).toBe(1);
     expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 
-    const hiddenBefore = Number((await more.textContent())?.replace("+", ""));
+    // "+4", or "5 more filters" when nothing fits beside it: the name always leads with the count.
+    const hiddenBefore = Number(/^\d+/.exec((await more.getAttribute("aria-label")) ?? "")?.[0]);
+    expect(hiddenBefore).toBeGreaterThan(0);
     await more.click();
     const list = page.getByRole("listbox", { name: "Hidden filters" });
     await expect(list).toBeVisible();
@@ -162,7 +164,7 @@ test.describe("FilterParamsBar", () => {
     const entries = await page.evaluate(() => window.history.length);
 
     await page.getByRole("button", { name: "Filter", exact: true }).click();
-    await page.getByRole("option", { name: /^Status:/ }).click();
+    await page.getByRole("option", { name: /^Status / }).click();
     await page.getByRole("option", { name: "Archived" }).click();
     await expect(page.getByText("1 of 5 items")).toBeVisible();
     await expect(page).toHaveURL(/\/test\/filter-params\/url\/\?page=2&status=archived#robots$/);

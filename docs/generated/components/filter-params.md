@@ -330,7 +330,7 @@ export default function Overflow() {
   });
 
   return (
-    <div className="w-full max-w-[22rem] min-w-0 rounded-lg border border-dashed p-3">
+    <div className="w-full max-w-[26rem] min-w-0 rounded-lg border border-dashed p-3">
       <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />
     </div>
   );

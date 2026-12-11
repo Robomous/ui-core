@@ -368,10 +368,10 @@ describe("FilterParamsBar words", () => {
     await userEvent.click(screen.getByRole("button", { name: "Filter" }));
     expect(await screen.findByRole("combobox", { name: "Filter by" })).toBeTruthy();
     expect(screen.getByPlaceholderText("Filter by site, status…")).toBeTruthy();
-    await userEvent.click(screen.getByRole("option", { name: "Site: Any" }));
+    await userEvent.click(screen.getByRole("option", { name: "Site Any" }));
     expect(await screen.findByRole("combobox", { name: "Search Site options" })).toBeTruthy();
     expect(screen.getByRole("listbox", { name: "Site options" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Back to all filters" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Back to all filters/ })).toBeTruthy();
     expect(screen.getByText("Pick one")).toBeTruthy();
     expect(screen.getByText("2 options").getAttribute("role")).toBe("status");
     await userEvent.keyboard("zzz");
@@ -390,7 +390,7 @@ describe("FilterParamsBar words", () => {
     );
     expect(screen.getByRole("toolbar", { name: "Filtros" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Por qué Team es fijo" })).toBeTruthy();
-    const token = screen.getByRole("button", { name: "A: One" });
+    const token = screen.getByRole("button", { name: "A One" });
     expect(document.getElementById(token.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
       "Intro lo edita. Suprimir lo quita.",
     );
@@ -410,9 +410,9 @@ describe("FilterParamsBar words", () => {
     await userEvent.click(screen.getByRole("button", { name: "Filtrar" }));
     expect(await screen.findByRole("combobox", { name: "Filtrar por" })).toBeTruthy();
     expect(screen.getByPlaceholderText("Buscar un filtro…")).toBeTruthy();
-    await userEvent.click(screen.getByRole("option", { name: "Site: Cualquiera" }));
+    await userEvent.click(screen.getByRole("option", { name: "Site Cualquiera" }));
     expect(await screen.findByRole("combobox", { name: "Buscar opciones de Site" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Volver a los filtros" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Volver a los filtros/ })).toBeTruthy();
     const list = screen.getByRole("listbox", { name: "Opciones de Site" });
     expect(screen.getByText("2 opciones").getAttribute("role")).toBe("status");
     await userEvent.click(within(list).getByRole("option", { name: "Monterrey DC-2" }));
@@ -424,7 +424,7 @@ describe("FilterParamsBar words", () => {
     expect(screen.getByText("Filtros borrados.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Aplicar Status Error" })).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Filtrar" }));
-    await userEvent.click(await screen.findByRole("option", { name: "Site: Cualquiera" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Site Cualquiera" }));
     await userEvent.type(await screen.findByRole("combobox", { name: /Buscar opciones/ }), "zzz");
     expect(
       screen.getAllByText("Sin coincidencias.").some((n) => n.getAttribute("role") === "status"),
