@@ -48,14 +48,27 @@ for (const scheme of ["light", "dark"] as const) {
       );
     });
 
-    test("the copy button copies the value and announces Copied", async ({ page, context }) => {
-      await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+    test("the copy button copies the value and announces Copied", async ({ page }) => {
+      // Reading the clipboard back needs a permission only Chromium has, so the write is recorded
+      // instead: the test sees exactly what the button handed to the clipboard, in every engine.
+      await page.addInitScript(() => {
+        const writes: string[] = [];
+        (window as unknown as { __writes: string[] }).__writes = writes;
+        Object.defineProperty(navigator.clipboard, "writeText", {
+          configurable: true,
+          value: async (text: string) => {
+            writes.push(text);
+          },
+        });
+      });
       await openDemo(page, "input/read-only");
       const button = page.getByRole("button", { name: "Copy account ID" });
       await button.click();
       await expect(page.getByText("Copied", { exact: true })).toBeAttached();
       await expect(button).toHaveAttribute("data-copied", "true");
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("acct-4821-0937");
+      expect(
+        await page.evaluate(() => (window as unknown as { __writes: string[] }).__writes),
+      ).toEqual(["acct-4821-0937"]);
     });
   });
 }
