@@ -493,7 +493,9 @@ find the trigger again, and the frames the animation costs are frames nobody was
 `TooltipProvider` defaults `delayDuration` to `0`.
 
 `prefers-reduced-motion` sits above all of this: the base layer collapses every animation and
-transition to a single frame under that query, so no component opts in.
+transition to a single frame under that query, so no component opts in. The one motion CSS cannot
+reach, SortableList's springs, played with the Web Animations API from
+`src/behaviors/reorder-motion.ts`, reads the query itself and does not play.
 
 ## Accessibility
 

@@ -176,7 +176,7 @@ const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void>
       await page.mouse.move(x, box.y + box.height / 2);
       await page.mouse.down();
       await page.mouse.move(x, box.y + box.height * 1.9, { steps: 6 });
-      await expect(page.locator("[data-drag-preview]")).toHaveCount(1);
+      await expect(page.locator("[data-dragging]")).toHaveCount(1);
     },
   },
 ];

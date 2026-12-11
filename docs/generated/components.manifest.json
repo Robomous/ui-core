@@ -9688,6 +9688,7 @@
           "SortableList",
           "SortableListHandle",
           "SortableListItem",
+          "SortableListRemove",
           "SortableListAnnouncement",
           "SortableListChangeDetails",
           "SortableListChangeReason"
@@ -9695,7 +9696,7 @@
         "parts": [
           {
             "name": "SortableList",
-            "description": "Experimental. It rests on UI SDK, a beta held at an exact version, so a minor release may change its parts, props or `data-slot`s; the release's migration guide names any such change. A list whose order the reader changes: drag an item, or focus it, press Space, move it with the arrows and press Space again. Each item is a `SortableListItem` with a stable, unique `value`, written as a child of the list (directly or inside a Fragment): a child without a string `value` prop, such as a component that wraps an item, is not rendered. The list renders them in the order `value` (or `defaultValue`) gives, and asks for a new order through `onValueChange` once per move. An item the order leaves out goes at the end, and a key with no item is ignored, so adding or removing an item just works. Name it with `aria-label` or `aria-labelledby`. An item can hold no button or link of its own unless the list has `handle`: then each item is a plain list item and its `SortableListHandle` is what the reader drags and moves.",
+            "description": "Experimental. It rests on UI SDK, a beta held at an exact version, so a minor release may change its parts, props or `data-slot`s; the release's migration guide names any such change. A list whose order the reader changes: drag an item, or focus it, press Space, move it with the arrows and press Space again. Each item is a `SortableListItem` with a stable, unique `value`, written as a child of the list (directly or inside a Fragment): a child without a string `value` prop, such as a component that wraps an item, is not rendered. The list renders them in the order `value` (or `defaultValue`) gives, and asks for a new order through `onValueChange` once per move. An item the order leaves out goes at the end, and a key with no item is ignored, so adding or removing an item just works. Name it with `aria-label` or `aria-labelledby`. The item itself is what moves: picked up, it lifts and follows the pointer, the others spring out of its way, and let go it settles into its place. Under reduced motion nothing springs. An item can hold no button or link of its own unless the list has `handle`: then the list is a grid, each item a row, its `SortableListHandle` is what the reader drags and moves, and a `SortableListRemove` may remove it.",
             "extends": [
               "Omit<React.ComponentProps<\"ul\">, \"children\" | \"defaultValue\" | \"onChange\" | \"role\">",
               "{ \"aria-label\": string } | { \"aria-labelledby\": string }"
@@ -9727,14 +9728,14 @@
                 "type": "\"vertical\" | \"horizontal\"",
                 "default": "\"vertical\"",
                 "required": false,
-                "description": "Which way the items run: `horizontal` moves them with Left and Right."
+                "description": "Which way the items run: `horizontal` moves them with Left and Right. For the default shape; a list with `handle` is a grid whose rows run down."
               },
               {
                 "name": "handle",
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": "Drag and move items by their `SortableListHandle` instead of the whole item."
+                "description": "Drag and move items by their `SortableListHandle` instead of the whole item. The list becomes a grid of rows, one tab stop, so a row can also hold a `SortableListRemove`."
               },
               {
                 "name": "disabled",
@@ -9769,7 +9770,7 @@
                 "type": "{ list?: string; item?: string }",
                 "default": "",
                 "required": false,
-                "description": "What a screen reader calls the list and its items, in place of \"sortable list\" and \"sortable item\". Translate it with `instructions` and `announce`."
+                "description": "What a screen reader calls the list and its items, in place of \"sortable list\" and \"sortable item\". Translate it with `instructions` and `announce`. The default shape only: a list with `handle` is read as a grid of rows."
               },
               {
                 "name": "className",
@@ -9795,7 +9796,7 @@
           },
           {
             "name": "SortableListHandle",
-            "description": "The grip a reader drags an item by, in a SortableList with `handle`. It is a button, so it needs a name that says which item it moves: `aria-label=\"Reorder Mosaic\"`. It is disabled with its item, never on its own, so it stays focusable and says why it does nothing.",
+            "description": "The grip a reader drags an item by, in a SortableList with `handle`: the first cell of its row. It is a button, so it needs a name that says which item it moves: `aria-label=\"Reorder Mosaic\"`. It is disabled with its item, never on its own, so it stays focusable and says why it does nothing.",
             "extends": [
               "Omit<React.ComponentProps<\"button\">, \"type\" | \"value\" | \"disabled\">"
             ],
@@ -9817,6 +9818,7 @@
             ],
             "variants": [],
             "dataSlots": [
+              "sortable-list-cell",
               "sortable-list-handle"
             ],
             "virtualSlots": [],
@@ -9825,7 +9827,7 @@
           },
           {
             "name": "SortableListItem",
-            "description": "One entry of a SortableList. `value` is its stable key, the string the order is made of; `disabled` keeps it in place (it can't be picked up, the others move past it). Without `handle` on the list, the whole item is what the reader drags and moves, so it holds text, icons or a Badge, never a control.",
+            "description": "One entry of a SortableList. `value` is its stable key, the string the order is made of; `disabled` keeps it in place (it can't be picked up, the others move past it). Without `handle` on the list, the whole item is what the reader drags and moves, so it holds text, icons or a Badge, never a control. With `handle`, it is a row: its `SortableListHandle` and `SortableListRemove` are cells of their own, written as its direct children, and the rest of what it holds shares the cell between them. That cell is read, not reached by the arrows, so it holds no control of its own.",
             "extends": [
               "Omit<React.ComponentProps<\"li\">, \"value\" | \"role\">"
             ],
@@ -9855,6 +9857,37 @@
             "variants": [],
             "dataSlots": [
               "sortable-list-item"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "SortableListRemove",
+            "description": "The round × that removes its row, in a SortableList with `handle`: the last cell of the row. The list does not own its items, so `onClick` takes the item out of the order you render. The list gives the button its place in the grid: the arrows reach it, Delete on any cell of its row presses it, and when its row goes, focus moves to the row now in its place while the row fades out above the others closing the gap. It needs a name that says which item it removes: `aria-label=\"Remove Mosaic\"`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"button\">, \"type\" | \"value\">"
+            ],
+            "props": [
+              {
+                "name": "\"aria-label\"",
+                "type": "string",
+                "default": "",
+                "required": true,
+                "description": "Names the item it removes: `Remove Mosaic`."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "sortable-list-cell",
+              "sortable-list-remove"
             ],
             "virtualSlots": [],
             "state": [],

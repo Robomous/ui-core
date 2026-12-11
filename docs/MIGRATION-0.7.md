@@ -268,11 +268,14 @@ elements keeps working and keeps its fainter ring. To match, write
 
 ## 3. New
 
-- **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, and the types
-  `SortableListAnnouncement`, `SortableListChangeDetails` and `SortableListChangeReason`: a list
-  the reader puts in order by dragging or with the keyboard, on UI SDK's `createReorder`.
-  **Experimental:** it rests on a UI SDK beta, so a minor release may change its parts, props or
-  `data-slot`s
+- **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, **`SortableListRemove`**,
+  and the types `SortableListAnnouncement`, `SortableListChangeDetails` and
+  `SortableListChangeReason`: a list the reader puts in order by dragging or with the keyboard, on
+  UI SDK's `createReorder`. The item itself follows the pointer, the others spring aside, and a
+  drop settles with a small overshoot; nothing springs under reduced motion. With `handle` it is
+  a `grid` of rows, one tab stop, and `SortableListRemove` is a row's round ×. Steps are announced
+  through the polite live region. **Experimental:** it rests on a UI SDK beta, so a minor release
+  may change its parts, props or `data-slot`s
   ([CONTRIBUTING, *Experimental components*](CONTRIBUTING.md#experimental-components)).
 - **`ComboboxVirtualList`**: a `ComboboxList` that renders only the options in view, for a
   collection of thousands that the reader must be able to scroll through whole. Put `virtualized`
@@ -385,8 +388,9 @@ elements keeps working and keeps its fainter ring. To match, write
 - **Exports.** `tests/docs/public-api.test.ts` compares `src/index.ts` with
   `docs/architecture/public-api-0.6.json`, and `pnpm test:package` compares the *packed* package
   with it: every 0.6 name still exported at runtime, and every name, as the same kind (value or
-  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 16 added, 293
-  in all (`SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListAnnouncement`,
+  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 17 added, 294
+  in all (`SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListRemove`,
+  `SortableListAnnouncement`,
   `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`,
   `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement`, `ResizeHandle`,
   `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`, `readFilterParams`,
@@ -398,7 +402,7 @@ elements keeps working and keeps its fainter ring. To match, write
   default or a dropped `data-slot` must be named too. Result: no part, prop, variant value or base
   type removed; no type narrowed (one widened: `Snippet` `onCopy`, section 1); none became
   required; no default changed. Added: the `Drawer`, `ScrollArea`, `AttachmentGroup` and `Snippet`
-  props above, the three `data-slot`s of section 1, the three `SortableList` parts, the four
+  props above, the three `data-slot`s of section 1, the four `SortableList` parts, the four
   `NumberStepper` parts, `ResizeHandle`, `ComboboxVirtualList` and the optional props section 3
   lists.
   `node scripts/props-compat.ts --against v0.6.0` reproduces it, and also compares every prop a
