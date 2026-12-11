@@ -5592,6 +5592,13 @@
             ],
             "props": [
               {
+                "name": "size",
+                "type": "\"default\" | \"lg\"",
+                "default": "\"default\"",
+                "required": false,
+                "description": "The height of a single-line group: `default` is 28px, like `Input`; `lg` is 32px, like `Button`'s `lg`, and the control fills it. A group with a block addon or a textarea takes its height from its content and ignores this."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -5599,7 +5606,16 @@
                 "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
-            "variants": [],
+            "variants": [
+              {
+                "name": "size",
+                "values": [
+                  "default",
+                  "lg"
+                ],
+                "default": "default"
+              }
+            ],
             "dataSlots": [
               "input-group"
             ],
@@ -5622,6 +5638,13 @@
                 "description": "Where the addon sits: before or after the control on its row (`inline-start`, `inline-end`), or on a row of its own above or below it (`block-start`, `block-end`)."
               },
               {
+                "name": "variant",
+                "type": "\"default\" | \"segment\"",
+                "default": "\"default\"",
+                "required": false,
+                "description": "How the addon relates to the value. `default` sits beside it, in the same field. `segment` is a segment of its own, for a unit, a prefix or a suffix that is not part of the value: a full-height divider, a muted tint and 10px of padding. Use it on inline addons; an icon that belongs to the value (a magnifier) stays `default`."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -5639,6 +5662,14 @@
                   "block-end"
                 ],
                 "default": "inline-start"
+              },
+              {
+                "name": "variant",
+                "values": [
+                  "default",
+                  "segment"
+                ],
+                "default": "default"
               }
             ],
             "dataSlots": [
@@ -5784,6 +5815,7 @@
           "examples/catalog/src/demos/input-group/copy.tsx",
           "examples/catalog/src/demos/input-group/overview.tsx",
           "examples/catalog/src/demos/input-group/reveal.tsx",
+          "examples/catalog/src/demos/input-group/segments.tsx",
           "examples/catalog/src/demos/input-group/units-text.tsx",
           "examples/catalog/src/demos/input-group/with-addons.tsx",
           "examples/catalog/src/demos/input-group/with-textarea.tsx"

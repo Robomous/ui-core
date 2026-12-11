@@ -43,6 +43,8 @@ const AT_REST = [
   "input/disabled",
   "field/errors",
   "checkbox/overview",
+  "input-group/overview",
+  "input-group/segments",
   "checkbox/indeterminate",
   "checkbox/disabled",
   "checkbox/invalid",
