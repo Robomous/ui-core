@@ -1,0 +1,188 @@
+---
+title: Composer
+description: A text composer for a note, a comment or a message. A textarea and a footer that never wraps but folds by its own width, optional Markdown formatting behind an "Aa" toggle, a count that is always visible, and a send button.
+related: [textarea, input-group, field, toggle, dropdown-menu]
+whenToUse: The reader writes a note, a comment or a message and sends it from the field, with a character limit to watch and perhaps a little Markdown.
+whenNotToUse: For free text that is part of a larger form with its own submit, use Textarea. For a single line with actions inside its border, use InputGroup.
+builtOn:
+  - name: native HTML
+    docsUrl: https://developer.mozilla.org/docs/Web/HTML/Element/textarea
+  - name: Radix Toggle
+    docsUrl: https://www.radix-ui.com/primitives/docs/components/toggle
+    apiUrl: https://www.radix-ui.com/primitives/docs/components/toggle#api-reference
+  - name: Radix Dropdown Menu
+    docsUrl: https://www.radix-ui.com/primitives/docs/components/dropdown-menu
+    apiUrl: https://www.radix-ui.com/primitives/docs/components/dropdown-menu#api-reference
+---
+
+import Count from "@/demos/composer/count";
+import Disabled from "@/demos/composer/disabled";
+import Formatting from "@/demos/composer/formatting";
+import Invalid from "@/demos/composer/invalid";
+import Narrow from "@/demos/composer/narrow";
+import Overview from "@/demos/composer/overview";
+import Thread from "@/demos/composer/thread";
+
+<Preview demo="composer/overview" hero>
+  <Overview client:load />
+</Preview>
+
+## Usage
+
+```tsx
+import {
+  Composer,
+  ComposerCount,
+  ComposerFooter,
+  ComposerFormatting,
+  ComposerSubmit,
+  ComposerTextarea,
+  Field,
+  FieldLabel,
+} from "@robomous/ui-core";
+
+export function IncidentNote({ onPost }: { onPost: (text: string) => void }) {
+  return (
+    <Field>
+      <FieldLabel htmlFor="incident-note">Incident note</FieldLabel>
+      <Composer maxLength={280} onSubmit={onPost}>
+        <ComposerTextarea id="incident-note" placeholder="What happened, where, and what was done." />
+        <ComposerFooter>
+          <ComposerFormatting />
+          <ComposerCount />
+          <ComposerSubmit>Post note</ComposerSubmit>
+        </ComposerFooter>
+      </Composer>
+    </Field>
+  );
+}
+```
+
+<Callout title="The text, the limit and the formatting live on the root">
+  `value` and `defaultValue`, `maxLength`, `formatting` and `defaultFormatting`, `onSubmit` and
+  `disabled` go on `Composer`; the parts read them from there. An uncontrolled composer clears after
+  `onSubmit` unless it returns `false`.
+</Callout>
+
+## Composition
+
+```text
+Composer                     InputGroup: the border, the focus and the invalid state
+├─ ComposerTextarea          grows from 72px to 240px, then scrolls
+└─ ComposerFooter            one row under a hairline; the `composer` container
+   ├─ ComposerFormatting     "Aa" toggle and the tools; one menu under 380px
+   ├─ ComposerCount          ring and current / max, always visible
+   └─ ComposerSubmit         icon and label; the icon alone under 300px
+```
+
+Every part is optional except the textarea. Leave out `ComposerFormatting` for plain text (the
+shortcuts go with it), and `ComposerCount` when there is no `maxLength`.
+
+## Examples
+
+### Formatting
+
+The "Aa" toggle shows or hides five Markdown tools: bold, italic, code, list and link. Each wraps
+the selection (or a placeholder) and keeps it selected, and pressed again on the same selection
+unwraps it; the list prefixes every selected line. The tools are one tab stop with the arrow keys
+between them. A pointer press leaves the writer in the textarea; a tool pressed from the keyboard
+keeps focus on the tool. A format goes through the browser's own editing, so ⌘Z or Ctrl+Z undoes
+it and nothing typed before it. With `ComposerFormatting` mounted, B, I, E and K with ⌘ on a Mac
+(Ctrl elsewhere, where Ctrl+B, E and K stay the Mac text field's own caret keys) format from the
+keyboard whether the tools show or not, by the physical key, so any layout works. Start them
+shown with `defaultFormatting`, or control them with `formatting` and `onFormattingChange`.
+
+<Preview demo="composer/formatting">
+  <Formatting client:load />
+</Preview>
+
+### The count
+
+The ring and the `current / max` figure are always there, in tabular numbers, so the writer never
+has to guess how much room is left. Muted while there is room, they turn warning in the last tenth
+of the limit (at most the last 20 characters) and destructive at the limit; the figure says the
+same in numbers, so the state is never colour alone. When the limit refuses a key or a paste, the
+ring pulses once and the refusal is announced. Under reduced motion it does not pulse.
+
+<Preview demo="composer/count">
+  <Count client:load />
+</Preview>
+
+### Narrow
+
+The footer never wraps. It folds by the composer's own width, through a container query, so a
+composer in a side panel folds while one in the page does not. Under 380px the toggle and the tools
+become one "Formatting" menu; under 300px the send button keeps only its icon, and its label stays
+its accessible name.
+
+<Preview demo="composer/narrow">
+  <Narrow client:load />
+</Preview>
+
+### Invalid
+
+Validation is yours. Return `false` from `onSubmit` to keep the text, put `aria-invalid` and your
+error's id in `aria-describedby` on `ComposerTextarea`, and the composer's border turns
+destructive. The textarea keeps the count's description beside yours.
+
+<Preview demo="composer/invalid">
+  <Invalid client:load />
+</Preview>
+
+### Disabled
+
+`disabled` on `Composer` reaches the textarea, the toggle, the tools, the menu and the send button.
+
+<Preview demo="composer/disabled">
+  <Disabled client:load />
+</Preview>
+
+### In a thread
+
+A thread of notes under an incident: each post appends a note and the composer clears itself.
+
+<Preview demo="composer/thread">
+  <Thread client:load />
+</Preview>
+
+## Guidelines
+
+<Guidelines
+  do={[
+    "Name it with a `Field` and a `FieldLabel` whose `htmlFor` is the textarea's `id`.",
+    "Set `maxLength` when the destination has a limit, and keep `ComposerCount` beside it.",
+    "Name the send button for what it does: Post note, Send reply.",
+    "Validate in `onSubmit` and return `false` to keep the text while you show the error.",
+  ]}
+  dont={[
+    "Don't put it in a form with its own submit button; use Textarea there.",
+    "Don't add buttons to the footer beyond what fits at 300px; it folds, it does not wrap.",
+    "Don't hide the count near a limit; the writer needs it before the limit stops them.",
+    "Don't rely on the Markdown tools for text that is not rendered as Markdown.",
+  ]}
+/>
+
+## Accessibility
+
+The textarea is a native `<textarea>` named by your `FieldLabel`, and `ComposerCount` adds a
+description ("37 of 280 characters") to the `aria-describedby` you pass. The count speaks in a
+polite live region only when it enters the last stretch ("12 characters left"), reaches the limit,
+or refuses text ("Limit of 280 characters"), never on every keystroke. The "Aa" toggle is a button
+with `aria-pressed`; the tools are a WAI-ARIA toolbar (one tab stop, arrows, Home and End), each
+with its name and `aria-keyshortcuts`; the narrow menu is a Radix menu that returns focus to the
+textarea when it closes, so the format lands on the selection. Every word is a prop:
+`formatLabels`, `label` and `toggleLabel` on `ComposerFormatting`; `countLabel`, `nearLimitLabel`,
+`limitLabel` and `refusedLabel` on `ComposerCount`; the label of `ComposerSubmit` is its children.
+
+<Keyboard
+  keys={[
+    ["Cmd+B (Mac) / Ctrl+B", "Bold, on the selection or a placeholder. Again on the same selection, unwraps it."],
+    ["Cmd+I (Mac) / Ctrl+I", "Italic."],
+    ["Cmd+E (Mac) / Ctrl+E", "Code."],
+    ["Cmd+K (Mac) / Ctrl+K", "Link."],
+    ["Cmd+Z / Ctrl+Z", "Undoes the last format, as the browser undoes typing."],
+    ["Tab", "From the textarea to the toggle, the toolbar (one stop) and send."],
+    ["ArrowLeft / ArrowRight", "Between the tools in the toolbar in reading order, wrapping at the ends."],
+    ["Home / End", "To the first or the last tool."],
+  ]}
+/>

@@ -69,6 +69,9 @@ const AT_REST = [
   "resize-handle/overview",
   "resize-handle/horizontal",
   "resize-handle/disabled",
+  "composer/formatting",
+  "composer/count",
+  "composer/narrow",
 ];
 
 for (const demo of AT_REST) {

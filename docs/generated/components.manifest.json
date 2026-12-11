@@ -2925,6 +2925,342 @@
       }
     },
     {
+      "slug": "composer",
+      "import": "@robomous/ui-core",
+      "source": "src/components/composer.tsx",
+      "docsPage": "examples/catalog/src/content/components/composer.mdx",
+      "extracted": {
+        "exports": [
+          "Composer",
+          "ComposerCount",
+          "ComposerFooter",
+          "ComposerFormatting",
+          "ComposerSubmit",
+          "ComposerTextarea",
+          "ComposerFormat"
+        ],
+        "parts": [
+          {
+            "name": "Composer",
+            "description": "A text composer for a note, a comment or a message: a textarea and a footer that is one row at any width. Built from `InputGroup`, `Button`, `Toggle` and `DropdownMenu`; the parts read the text, the limit and the formatting state from here. The footer folds by the composer's own width, not the window's: under 380px the formatting tools collapse into one menu, and under 300px the send button keeps only its icon. The count is a ring and a `current / max` figure, always visible. Put it in a `Field` with a `FieldLabel` whose `htmlFor` is the `ComposerTextarea`'s `id`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"div\">, \"defaultValue\" | \"onSubmit\">"
+            ],
+            "props": [
+              {
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The text, to control it. Pair it with `onValueChange`."
+              },
+              {
+                "name": "defaultValue",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The text an uncontrolled composer starts with."
+              },
+              {
+                "name": "onValueChange",
+                "type": "(value: string) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new text on every change: typing, a format and a submit that clears."
+              },
+              {
+                "name": "maxLength",
+                "type": "number",
+                "default": "",
+                "required": false,
+                "description": "The most characters the text may hold. The textarea refuses what does not fit, the count shows it, and a refused key pulses the ring and is announced."
+              },
+              {
+                "name": "formatting",
+                "type": "boolean",
+                "default": "",
+                "required": false,
+                "description": "Whether the formatting tools are shown beside the \"Aa\" toggle, to control it."
+              },
+              {
+                "name": "defaultFormatting",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Whether the formatting tools start shown, when `formatting` is not controlled."
+              },
+              {
+                "name": "onFormattingChange",
+                "type": "(formatting: boolean) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs when the reader shows or hides the formatting tools."
+              },
+              {
+                "name": "onSubmit",
+                "type": "(value: string) => boolean | void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the text when `ComposerSubmit` is pressed. An uncontrolled composer clears afterwards unless this returns `false`, which keeps the text (to show a validation error)."
+              },
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Disables the textarea and every control in the footer."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer"
+            ],
+            "virtualSlots": [],
+            "state": [
+              {
+                "prop": "formatting",
+                "defaultProp": "defaultFormatting",
+                "onChange": "onFormattingChange"
+              },
+              {
+                "prop": "value",
+                "defaultProp": "defaultValue",
+                "onChange": "onValueChange"
+              }
+            ],
+            "asChild": false
+          },
+          {
+            "name": "ComposerCount",
+            "description": "The count: a ring that fills with the text and a `current / max` figure in tabular numbers, both always visible. Muted while there is room, warning in the last tenth (at most the last 20 characters), destructive at the limit. When the limit refuses text the ring pulses once (not under reduced motion). A polite live region speaks as the count enters the last stretch, reaches the limit, or refuses text, never on every keystroke; the textarea is described by `countLabel`. Needs `maxLength` on `Composer`.",
+            "extends": [
+              "React.ComponentProps<\"span\">"
+            ],
+            "props": [
+              {
+                "name": "countLabel",
+                "type": "(length: number, max: number) => string",
+                "default": "(length, max) => `${length} of ${max} characters`",
+                "required": false,
+                "description": "What describes the textarea: how many characters it holds of how many."
+              },
+              {
+                "name": "nearLimitLabel",
+                "type": "(remaining: number) => string",
+                "default": "(remaining) => remaining === 1 ? \"1 character left\" : `${remaining} characters left`",
+                "required": false,
+                "description": "What is announced as the count enters the last stretch."
+              },
+              {
+                "name": "limitLabel",
+                "type": "(max: number) => string",
+                "default": "(max) => `Character limit of ${max} reached`",
+                "required": false,
+                "description": "What is announced when the text reaches the limit."
+              },
+              {
+                "name": "refusedLabel",
+                "type": "(lost: number, max: number) => string",
+                "default": "(lost, max) => lost > 1 ? `Limit of ${max} characters: ${lost} characters did not fit` : `Limit of ${max} characters`",
+                "required": false,
+                "description": "What is announced when the limit refuses typed or pasted text."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer-count"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "ComposerFooter",
+            "description": "The composer's footer: one row at any width, under a hairline. It never wraps; it folds by its own width, which it exposes as the `composer` container: under 380px `ComposerFormatting` becomes one menu and under 300px `ComposerSubmit` keeps only its icon. `ComposerFormatting` sits at the start and everything after it at the end.",
+            "extends": [
+              "React.ComponentProps<typeof InputGroupAddon>"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer-footer"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "ComposerFormatting",
+            "description": "The formatting control: an \"Aa\" toggle that shows or hides five Markdown tools (bold, italic, code, list, link) in a toolbar, one tab stop with the arrow keys between the tools. Under 380px of footer the toggle and the tools fold into one menu. A tool formats the textarea's selection and keeps it; mounting this part also turns on the ⌘/Ctrl shortcuts.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Formatting\"",
+                "required": false,
+                "description": "The accessible name of the toolbar and of the menu that replaces it when narrow."
+              },
+              {
+                "name": "toggleLabel",
+                "type": "string",
+                "default": "\"Markdown formatting\"",
+                "required": false,
+                "description": "The accessible name of the \"Aa\" toggle, whose pressed state says whether the tools show."
+              },
+              {
+                "name": "formatLabels",
+                "type": "Partial<Record<ComposerFormat, string>>",
+                "default": "",
+                "required": false,
+                "description": "The names of the tools, each defaulting to its English name."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer-formatting",
+              "composer-toolbar"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "ComposerSubmit",
+            "description": "The send button: an icon and a label, and only the icon under 300px of footer (the label stays its accessible name). A press calls `onSubmit` on `Composer` with the text. `type=\"button\"` unless asked.",
+            "extends": [
+              "Omit<React.ComponentProps<typeof Button>, \"type\">"
+            ],
+            "props": [
+              {
+                "name": "icon",
+                "type": "React.ReactNode",
+                "default": "<SendIcon />",
+                "required": false,
+                "description": "The icon before the label, and all that shows when the footer is narrow."
+              },
+              {
+                "name": "type",
+                "type": "\"button\" | \"submit\" | \"reset\"",
+                "default": "\"button\"",
+                "required": false,
+                "description": "`button` unless asked, so a composer inside a form does not submit it twice."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer-submit"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": true
+          },
+          {
+            "name": "ComposerTextarea",
+            "description": "The composer's textarea: it grows with the text from 72px to 240px, then scrolls. The text, the limit and `disabled` come from `Composer`; pass `id` for the `FieldLabel` and anything a `<textarea>` takes. With `ComposerFormatting` mounted, ⌘/Ctrl+B, I, E and K format the selection.",
+            "extends": [
+              "Omit<React.ComponentProps<\"textarea\">, \"value\" | \"defaultValue\" | \"maxLength\" | \"disabled\">"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer-textarea"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          }
+        ],
+        "helpers": [
+          "ComposerFormat"
+        ],
+        "types": [
+          "ComposerFormat"
+        ],
+        "foundation": [],
+        "composes": [
+          "Button",
+          "DropdownMenu",
+          "InputGroup",
+          "Toggle"
+        ],
+        "demos": [
+          "examples/catalog/src/demos/composer/count.tsx",
+          "examples/catalog/src/demos/composer/disabled.tsx",
+          "examples/catalog/src/demos/composer/formatting.tsx",
+          "examples/catalog/src/demos/composer/invalid.tsx",
+          "examples/catalog/src/demos/composer/narrow.tsx",
+          "examples/catalog/src/demos/composer/overview.tsx",
+          "examples/catalog/src/demos/composer/thread.tsx"
+        ]
+      },
+      "authored": {
+        "title": "Composer",
+        "category": "Forms",
+        "summary": "A text composer for a note, a comment or a message. A textarea and a footer that never wraps but folds by its own width, optional Markdown formatting behind an \"Aa\" toggle, a count that is always visible, and a send button.",
+        "related": [
+          "textarea",
+          "input-group",
+          "field",
+          "toggle",
+          "dropdown-menu"
+        ],
+        "builtOn": [
+          "native HTML",
+          "Radix Toggle",
+          "Radix Dropdown Menu"
+        ],
+        "whenToUse": "The reader writes a note, a comment or a message and sends it from the field, with a character limit to watch and perhaps a little Markdown.",
+        "whenNotToUse": "For free text that is part of a larger form with its own submit, use Textarea. For a single line with actions inside its border, use InputGroup."
+      }
+    },
+    {
       "slug": "context-menu",
       "import": "@robomous/ui-core",
       "source": "src/components/context-menu.tsx",
