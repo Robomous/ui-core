@@ -323,11 +323,19 @@ describe("FilterParamsBar words", () => {
       note: "Set by the workspace.",
     },
   ];
+  // Six more single-value filters, all applied, so "+n" appears at any width.
+  const extra: FilterDefinition[] = ["a", "b", "c", "d", "e", "f"].map((id) => ({
+    id,
+    label: id.toUpperCase(),
+    options: [{ value: "1", label: "One" }],
+  }));
+  const crowded = Object.fromEntries(extra.map((filter) => [filter.id, "1"]));
 
   const spanish = {
-    addLabel: "Añadir filtro",
+    "aria-label": "Filtros",
+    addLabel: "Filtrar",
     filterByLabel: "Filtrar por",
-    searchPlaceholder: "Filtrar a…",
+    searchPlaceholder: "Buscar un filtro…",
     searchLabel: (filter: string) => `Buscar opciones de ${filter}`,
     optionsLabel: (filter: string) => `Opciones de ${filter}`,
     noMatchesLabel: "Sin coincidencias.",
@@ -337,17 +345,34 @@ describe("FilterParamsBar words", () => {
     fixedLabel: (filter: string) => `Por qué ${filter} es fijo`,
     filterSetLabel: (filter: string, option: string) => `Filtro ${filter}: ${option}.`,
     filterRemovedLabel: (filter: string) => `Filtro ${filter} quitado.`,
+    editLabel: (filter: string) => `Editar filtro ${filter}`,
+    editHint: "Intro lo edita. Suprimir lo quita.",
+    touchHint: "Toca uno para editarlo.",
+    moreLabel: (count: number) => `${count} filtros más`,
+    hiddenLabel: "Filtros ocultos",
+    removeAllLabel: (count: number) => `Quitar estos ${count}`,
+    clearLabel: "Borrar",
+    clearedLabel: "Filtros borrados.",
+    backLabel: "Volver a los filtros",
+    clearFilterLabel: (filter: string) => `Borrar ${filter}`,
+    anyLabel: "Cualquiera",
+    pickOneLabel: "Elige uno",
+    pickAnyLabel: "Elige varios",
   };
 
   it("says its English by default", async () => {
     render(<FilterParamsBar filters={filters} defaultValues={{ team: "acme" }} />);
+    expect(screen.getByRole("toolbar", { name: "Filters" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Apply Status Error" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Why Team is fixed" })).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "Add filter" }));
+    await userEvent.click(screen.getByRole("button", { name: "Filter" }));
     expect(await screen.findByRole("combobox", { name: "Filter by" })).toBeTruthy();
-    expect(screen.getByPlaceholderText("Filter to…")).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: "Search Site options" })).toBeTruthy();
+    expect(screen.getByPlaceholderText("Filter by site, status…")).toBeTruthy();
+    await userEvent.click(screen.getByRole("option", { name: "Site: Any" }));
+    expect(await screen.findByRole("combobox", { name: "Search Site options" })).toBeTruthy();
     expect(screen.getByRole("listbox", { name: "Site options" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Back to all filters" })).toBeTruthy();
+    expect(screen.getByText("Pick one")).toBeTruthy();
     expect(screen.getByText("2 options").getAttribute("role")).toBe("status");
     await userEvent.keyboard("zzz");
     expect(
@@ -356,25 +381,67 @@ describe("FilterParamsBar words", () => {
   });
 
   it("lets every word be replaced", async () => {
-    render(<FilterParamsBar filters={filters} defaultValues={{ team: "acme" }} {...spanish} />);
-    expect(screen.getByRole("button", { name: "Aplicar Status Error" })).toBeTruthy();
+    render(
+      <FilterParamsBar
+        filters={[...filters, ...extra]}
+        defaultValues={{ team: "acme", ...crowded }}
+        {...spanish}
+      />,
+    );
+    expect(screen.getByRole("toolbar", { name: "Filtros" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Por qué Team es fijo" })).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "Añadir filtro" }));
+    const token = screen.getByRole("button", { name: "A: One" });
+    expect(document.getElementById(token.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
+      "Intro lo edita. Suprimir lo quita.",
+    );
+    expect(screen.getByRole("button", { name: "Quitar filtro A" })).toBeTruthy();
+
+    await userEvent.click(token);
+    expect(await screen.findByRole("dialog", { name: "Editar filtro A" })).toBeTruthy();
+    expect(screen.getByText("Elige uno")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Borrar A" })).toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+
+    await userEvent.click(screen.getByRole("button", { name: "2 filtros más" }));
+    expect(await screen.findByRole("listbox", { name: "Filtros ocultos" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Quitar estos 2" })).toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+
+    await userEvent.click(screen.getByRole("button", { name: "Filtrar" }));
     expect(await screen.findByRole("combobox", { name: "Filtrar por" })).toBeTruthy();
-    expect(screen.getByPlaceholderText("Filtrar a…")).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: "Buscar opciones de Site" })).toBeTruthy();
+    expect(screen.getByPlaceholderText("Buscar un filtro…")).toBeTruthy();
+    await userEvent.click(screen.getByRole("option", { name: "Site: Cualquiera" }));
+    expect(await screen.findByRole("combobox", { name: "Buscar opciones de Site" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Volver a los filtros" })).toBeTruthy();
     const list = screen.getByRole("listbox", { name: "Opciones de Site" });
     expect(screen.getByText("2 opciones").getAttribute("role")).toBe("status");
     await userEvent.click(within(list).getByRole("option", { name: "Monterrey DC-2" }));
     expect(screen.getByText("Filtro Site: Monterrey DC-2.").getAttribute("role")).toBe("status");
     await userEvent.click(screen.getByRole("button", { name: "Quitar filtro Site" }));
     expect(screen.getByText("Filtro Site quitado.")).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "Añadir filtro" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Borrar" }));
+    expect(screen.getByText("Filtros borrados.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Aplicar Status Error" })).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Filtrar" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Site: Cualquiera" }));
     await userEvent.type(await screen.findByRole("combobox", { name: /Buscar opciones/ }), "zzz");
     expect(
       screen.getAllByText("Sin coincidencias.").some((n) => n.getAttribute("role") === "status"),
     ).toBe(true);
     expect(screen.queryByText("No matches.")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Add filter" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Filter" })).toBeNull();
+  });
+
+  it("says the phone drawer's hint in the reader's language", async () => {
+    const width = window.innerWidth;
+    window.innerWidth = 390;
+    try {
+      render(<FilterParamsBar filters={extra} defaultValues={crowded} {...spanish} />);
+      await userEvent.click(screen.getByRole("button", { name: "1 filtros más" }));
+      expect(await screen.findByText("Toca uno para editarlo.")).toBeTruthy();
+    } finally {
+      window.innerWidth = width;
+    }
   });
 });

@@ -1,8 +1,8 @@
 ---
 title: FilterParams
-description: A filter bar of pills over a searchable list of each filter's options, with suggestions, readonly context and URL-backed state through `useFilterParams` or, with a router, `readFilterParams` and `writeFilterParams`.
+description: A one-row filter bar with one token per filter, a "+n" chip for what does not fit, a two-level Filter menu, filters that hold several values, suggestions, readonly context and URL-backed state through `useFilterParams` or, with a router, `readFilterParams` and `writeFilterParams`.
 related: [search-input, select, combobox, table]
-whenToUse: A list page needs its active filters shown as pills, shared as a link and kept when the page reloads.
+whenToUse: A list page needs its active filters shown on one row, shared as a link and kept when the page reloads.
 whenNotToUse: For free-text search, use SearchInput beside it. For one value in a form, use Select or Combobox.
 builtOn:
   - name: Radix Popover
@@ -10,8 +10,11 @@ builtOn:
     apiUrl: https://www.radix-ui.com/primitives/docs/components/popover#api-reference
   - name: cmdk
     docsUrl: https://github.com/pacocoursey/cmdk
+  - name: vaul
+    docsUrl: https://vaul.emilkowal.ski
 ---
 
+import Overflow from "@/demos/filter-params/overflow";
 import Overview from "@/demos/filter-params/overview";
 import Readonly from "@/demos/filter-params/readonly";
 import Suggestions from "@/demos/filter-params/suggestions";
@@ -31,41 +34,81 @@ const filters: FilterDefinition[] = [
   {
     id: "status",
     label: "Status",
+    multiple: true,
     options: [
       { value: "running", label: "Running" },
-      { value: "finished", label: "Finished" },
+      { value: "paused", label: "Paused" },
+    ],
+  },
+  {
+    id: "env",
+    label: "Environment",
+    options: [
+      { value: "prod", label: "prod" },
+      { value: "staging", label: "staging" },
     ],
   },
 ];
 
-export function RunFilters() {
-  const [values, setValues] = useFilterParams(["status"]);
+export function RobotFilters() {
+  const [values, setValues] = useFilterParams(["status", "env"], { multiple: ["status"] });
   return <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />;
 }
 ```
 
 <Callout title="The bar filters nothing by itself">
   `FilterParamsBar` only edits the constraints. Read `values` in your page and filter the rows (or
-  the query) with it. Each filter's `id` is the URL parameter it owns, and picking a selected option
-  again clears it.
+  the query) with it. Each filter's `id` is the URL parameter it owns. A filter holds one value, a
+  string, unless it is `multiple`; then it holds a list. `filterValueList(values.status)` reads
+  either shape as a list.
 </Callout>
 
 ## Composition
 
 ```text
-FilterParamsBar
-├─ Popover → Select (filter) + cmdk list (options)
-└─ pills: applied, suggested, readonly
+FilterParamsBar                      role="toolbar", one row that never wraps
+├─ Filter → Popover → cmdk           the filters, then a filter's values; typing finds any value
+├─ tokens, one per applied filter    each opens a Popover with its filter's values
+├─ "+n"                              Popover (Drawer on a phone): the hidden tokens, edited in place
+├─ suggestions                       dashed, while the row has room
+└─ Clear
 useFilterParams                      URL state without a router
 readFilterParams, writeFilterParams  URL state in a router's search params
+filterValueList                      a value as a list, whichever shape it came in
 ```
 
 ## Examples
 
+### One token per filter
+
+A filter is one token however many values it holds: "Status Running, Paused", or "Robot type AMR
++2" once the list is too long to read at a glance. The token's accessible name lists every value.
+Press a token to edit its filter in place. Give an option a `short` when its label is long ("A ·
+Inbound" shows as "A" in a token that lists several).
+
+`Filter` opens the filters first, each with what it holds. Choose one to see its values, or type to
+skip the step: "zone b" or "fail" finds the value in whichever filter has it. A filter without
+`multiple` takes one value and closes the menu when it is picked; a `multiple` one keeps the menu
+open while values are added or removed.
+
+Pass `resultSummary`, such as "12 of 20 robots", and the bar announces it politely once it stops
+changing, so a screen reader hears what a removal did. The bar draws nothing for it.
+
+### The row never wraps
+
+The bar stays on one line at any width. Tokens that do not fit, and any past the fifth, collapse
+into a "+n" chip. It opens a list of the hidden filters beside the row with a pointer, and a bottom
+drawer on a phone; each is edited or removed there. Removing frees room, and the tokens slide into
+it.
+
+<Preview demo="filter-params/overflow">
+  <Overflow client:load />
+</Preview>
+
 ### Uncontrolled
 
 Without `values` the bar keeps its own state. Seed it with `defaultValues`, a map of filter id to
-option value, and rename the button with `addLabel` when "Add filter" is too generic. Use this when
+option value, and rename the button with `addLabel` when "Filter" is too generic. Use this when
 nothing else on the page reads the filters.
 
 <Preview demo="filter-params/uncontrolled">
@@ -74,9 +117,9 @@ nothing else on the page reads the filters.
 
 ### Suggestions
 
-A `suggestion` draws a dashed pill for a useful starting value, such as the one filter people reach
-for first. It stays optional until pressed, then becomes an ordinary pill. Offer one or two, not
-every filter.
+A `suggestion` draws a dashed token for a useful starting value, such as the one filter people
+reach for first. It stays optional until pressed, then becomes an ordinary token. A suggestion
+shows only while the row has room for it. Offer one or two, not every filter.
 
 <Preview demo="filter-params/suggestions">
   <Suggestions client:load />
@@ -85,8 +128,8 @@ every filter.
 ### Readonly filters
 
 A `readonly` filter shows page context that cannot be changed or removed, such as the workspace
-a list is scoped to. `note` explains why in a hover card on the pill, so the reader knows where to
-change it.
+a list is scoped to. `note` explains why in a hover card on the token, so the reader knows where to
+change it. Clear leaves it alone.
 
 <Preview demo="filter-params/readonly">
   <Readonly client:load />
@@ -94,10 +137,12 @@ change it.
 
 ### In the URL
 
-`useFilterParams` reads and writes only the parameters it is given, so removing a pill never clears
-unrelated page state, and it replaces the history entry rather than pushing one. Refresh or share the
-page and the filters stay. Try a filter here and look at the address bar. Server-rendered, it has no
-filters until the client hydrates, then shows the address's, so the markup always matches.
+`useFilterParams` reads and writes only the parameters it is given, so removing a token never clears
+unrelated page state, and it replaces the history entry rather than pushing one. Name the
+`multiple` filters in its second argument and each is kept as one list, `?status=active,paused`.
+Refresh or share the page and the filters stay. Try a filter here and look at the address bar.
+Server-rendered, it has no filters until the client hydrates, then shows the address's, so the
+markup always matches.
 
 <Preview demo="filter-params/url">
   <Url client:load />
@@ -108,15 +153,17 @@ filters until the client hydrates, then shows the address's, so the markup alway
 `useFilterParams` calls `history.replaceState` itself, and a router never hears about that: its
 `useSearchParams`, loaders and revalidation keep the old URL. In an app with a router, leave the
 URL to the router and use the two helpers it needs. They are pure functions on `URLSearchParams`:
-`readFilterParams(searchParams, ids)` returns the values of the ids you name, and
-`writeFilterParams(searchParams, values, ids)` returns a copy with those ids set, or removed when
-empty, and every other parameter left where it was. This is React Router in Data Mode; the package
-imports no router, so `react-router` is your dependency, not ours.
+`readFilterParams(searchParams, ids, { multiple })` returns the values of the ids you name, a list
+for each id in `multiple`, and `writeFilterParams(searchParams, values, ids)` returns a copy with
+those ids set (a list comma-separated), or removed when empty, and every other parameter left where
+it was. This is React Router in Data Mode; the package imports no router, so `react-router` is your
+dependency, not ours.
 
 ```ts
 function readFilterParams(
   searchParams: Pick<URLSearchParams, "get">,
   ids: readonly string[],
+  options?: { multiple?: readonly string[] },
 ): FilterValues;
 
 function writeFilterParams(
@@ -131,13 +178,14 @@ import { useSearchParams } from "react-router";
 import { FilterParamsBar, readFilterParams, writeFilterParams } from "@robomous/ui-core";
 
 const IDS = ["status", "model"];
+const MULTIPLE = { multiple: ["status"] };
 
 export function RunFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
   return (
     <FilterParamsBar
       filters={filters}
-      values={readFilterParams(searchParams, IDS)}
+      values={readFilterParams(searchParams, IDS, MULTIPLE)}
       onValuesChange={(next) =>
         setSearchParams((prev) => writeFilterParams(prev, next, IDS), { replace: true })
       }
@@ -152,7 +200,7 @@ filtered, so the page and the data agree on one URL:
 
 ```tsx
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { status, model } = readFilterParams(new URL(request.url).searchParams, IDS);
+  const { status, model } = readFilterParams(new URL(request.url).searchParams, IDS, MULTIPLE);
   return { runs: await listRuns({ status, model }) };
 }
 ```
@@ -160,7 +208,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 `readFilterParams` only needs a `get` method, so a read-only `URLSearchParams`, such as the one
 Next.js's `useSearchParams()` returns, is read as it is, and `writeFilterParams` takes a query
 string as well (`searchParams.toString()`), then hands back a `URLSearchParams` for that router's
-own navigation call. Never write the result with `history` directly.
+own navigation call. Never write the result with `history` directly. A value of a `multiple` filter
+must not contain a comma, the list's separator.
 
 Without a router, nothing else is needed: `useFilterParams` is these two helpers, the address bar
 and a `popstate` listener.
@@ -170,14 +219,16 @@ and a `popstate` listener.
 <Guidelines
   do={[
     "Use it on list pages where the active constraints should be visible, linkable and kept on refresh.",
-    "Keep filter labels to a word or two, and option labels specific enough to read without reopening.",
+    "Mark a filter `multiple` when people combine its values (statuses, zones); leave it single when one value is the only sensible choice (an environment).",
+    "Keep filter labels to a word or two, and give long option labels a `short` for the token.",
+    "Pass `resultSummary` so a removal is heard as well as seen.",
     "Pair it with `useFilterParams`, or with `readFilterParams` and `writeFilterParams` under a router, so a filtered view can be shared as a link.",
     "Show an empty state in the list when no row matches the filters.",
   ]}
   dont={[
     "Don't use it for free-text search; use a `SearchInput` beside it.",
     "Don't offer a filter with only one option unless it is `readonly` context.",
-    "Don't give every filter a `suggestion`; the dashed pills become noise.",
+    "Don't give every filter a `suggestion`; the dashed tokens become noise and push into \"+n\".",
     "Don't share one parameter id between two filters; each `id` owns its URL parameter.",
     "Don't call `useFilterParams` in an app whose router owns the URL; the router won't see the change.",
   ]}
@@ -185,28 +236,38 @@ and a `popstate` listener.
 
 ## Accessibility
 
-Each applied pill has a remove button named for its filter, such as "Remove Status filter", and a
-suggestion announces as "Apply Status Diverged". A readonly pill with a `note` has an info button named
-"Why Workspace is fixed" that opens its hover card on keyboard focus and is described by the note,
-so it is read without the card. Opening Add filter puts focus in the search, named for the active
-filter ("Search Status options"); choosing a filter in the picker moves focus back to it. The list
-reports which option is applied, and how many match or that none do. Choosing or removing a filter
-is announced ("Status filter set to Running."), and when a pill's own button goes away, focus
-moves to Add filter instead of falling to the page. Escape closes the popover without changing
-anything and returns focus to Add filter.
+The row is an APG toolbar named "Filters": it takes one tab stop, and the arrow keys, Home and End
+move between Filter, the tokens, "+n", the suggestions and Clear. Each token is a button named for
+its filter and every value ("Zone: A · Inbound, B · Picking") and described by how to use it.
+Enter opens its editor; Delete or Backspace removes it, and focus moves to its neighbour, or to
+Filter when none is left. Its × is a pointer target named "Remove Zone filter", outside the tab
+order because the key does the same. "+n" is named for what it holds ("2 more filters"), and its
+list is a listbox: Up and Down move, Enter edits a filter in place, Delete removes it and focus stays
+in the list. Escape closes any overlay and returns focus to what opened it.
 
-Every word the bar draws is a prop, for another language: `addLabel`, `filterByLabel` (the picker),
-`searchPlaceholder`, `noMatchesLabel`, `applyLabel` (the `sr-only` word on a suggestion), and the
-functions `searchLabel`, `optionsLabel`, `removeLabel` and `fixedLabel`, which take the filter's
-label, `matchCountLabel`, which takes the count, `filterSetLabel`, which takes the filter's label
-and the option's, and `filterRemovedLabel`. Each defaults to the English above.
+Opening Filter puts focus in its search. The value list reports which options are applied
+(`aria-checked`) and how many match or that none do. Picking, removing and clearing are announced
+politely ("Status filter set to Running, Paused."), and so is `resultSummary` once it settles. A
+readonly token with a `note` has an info button named "Why Workspace is fixed" that opens its hover
+card on keyboard focus and is described by the note. Motion is a 180 to 220 ms slide on transform
+when tokens reflow, and a fade alone under reduced motion.
+
+Every word the bar draws is a prop, for another language, and each defaults to the English above:
+`aria-label`, `addLabel`, `filterByLabel`, `searchPlaceholder`, `noMatchesLabel`, `applyLabel`,
+`editHint`, `touchHint`, `hiddenLabel`, `clearLabel`, `clearedLabel`, `backLabel`, `anyLabel`,
+`pickOneLabel` and `pickAnyLabel`, and the functions `searchLabel`, `optionsLabel`, `removeLabel`,
+`fixedLabel`, `editLabel`, `clearFilterLabel`, `filterRemovedLabel` and `filterSetLabel`, which take
+the filter's label, and `matchCountLabel`, `moreLabel` and `removeAllLabel`, which take a count.
 
 <Keyboard
   keys={[
-    ["Enter / Space", "Opens Add filter, or presses a pill's remove or suggestion button."],
-    ["Arrow Down / Arrow Up", "Moves the highlight through the options."],
-    ["Enter", "Applies the highlighted option, or clears it if it is already applied, and closes."],
-    ["Escape", "Closes the options without changing anything."],
-    ["Tab", "Moves between Add filter and each pill's button."],
+    ["Tab", "Moves into and out of the row as one stop."],
+    ["Arrow Left / Arrow Right, Home / End", "Move between Filter, the tokens, +n and Clear."],
+    ["Enter / Space", "Opens Filter, a token's editor or the +n list."],
+    ["Delete / Backspace", "Removes the focused token; focus moves to its neighbour."],
+    ["Arrow Down / Arrow Up", "Move through the filters, the values or the hidden filters."],
+    ["Enter", "Opens a filter's values, or applies the highlighted value (again clears it)."],
+    ["Backspace", "In an empty value search, steps back to the filters."],
+    ["Escape", "Closes the menu or list without changing anything and returns focus."],
   ]}
 />

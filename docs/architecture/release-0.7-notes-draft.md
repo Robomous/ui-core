@@ -35,6 +35,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 - **`CodeBlock` with `switcher="tabs"` and a header** puts the tab row inside the `figcaption`. A selector that assumed the `tablist` is a direct child of the `figure` needs `figure [role="tablist"]`.
 - **`useFilterParams`** returns no filters on the server and in the first render of a hydrating client, then the address's filters, so a server-rendered page no longer risks a hydration mismatch. A client-only render is unchanged.
 - **`SidebarMenuButton`** shows its tooltip only when the sidebar is collapsed on a desktop.
+- **`FilterParamsBar` is one row of one token per filter** (#244): tokens that do not fit collapse into "+n", the Filter menu lists the filters and then a filter's values, and a filter may hold several values (`multiple`). `FilterValues` widened to `string | string[] | undefined` per id: code that reads an entry as a string uses `filterValueList`. `addLabel` defaults to "Filter".
 
 ## New
 

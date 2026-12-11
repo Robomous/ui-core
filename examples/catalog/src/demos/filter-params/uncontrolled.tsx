@@ -21,7 +21,7 @@ const filters: FilterDefinition[] = [
   },
 ];
 
-/** Left to itself: `defaultValues` sets the starting pills and `addLabel` renames the button. */
+/** Left to itself: `defaultValues` sets the starting tokens and `addLabel` renames the button. */
 export default function Uncontrolled() {
   return (
     <FilterParamsBar

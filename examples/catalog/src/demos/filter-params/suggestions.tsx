@@ -23,7 +23,7 @@ const filters: FilterDefinition[] = [
   },
 ];
 
-/** A `suggestion` draws a dashed pill for a useful starting value; it applies only when pressed. */
+/** A `suggestion` draws a dashed token for a useful starting value; it applies only when pressed. */
 export default function Suggestions() {
   const [values, setValues] = useState<FilterValues>({ priority: "medium" });
 

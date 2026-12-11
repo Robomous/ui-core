@@ -33,7 +33,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [Select](components/select.md): A listbox behind a button, with two trigger heights and a `multiline` mode for a value too long to clamp to one line.
 - [Combobox](components/combobox.md): A filterable list behind a text input. State lives in bare `data-open` / `data-highlighted` attributes; the visuals are ours.
 - [Command](components/command.md): A listbox driven from a search field the reader never leaves, inline or inside a dialog. `CommandDialog`'s title and description are `sr-only` inside the dialog, which is what names it without a visible heading.
-- [FilterParams](components/filter-params.md): A filter bar of pills over a searchable list of each filter's options, with suggestions, readonly context and URL-backed state through `useFilterParams` or, with a router, `readFilterParams` and `writeFilterParams`.
+- [FilterParams](components/filter-params.md): A one-row filter bar with one token per filter, a "+n" chip for what does not fit, a two-level Filter menu, filters that hold several values, suggestions, readonly context and URL-backed state through `useFilterParams` or, with a router, `readFilterParams` and `writeFilterParams`.
 - [SortableList](components/sortable-list.md): Experimental. A list the reader puts in order, by dragging an item or by moving it with the keyboard. Its value is the order, as an array of the items' keys.
 
 ## Navigation
