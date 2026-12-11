@@ -47,7 +47,8 @@ test.describe("Snippet overflow=truncate-middle", () => {
     const closedHeight = (await text.boundingBox())!.height;
 
     await snippet.getByRole("button", { name: "Show the full command" }).click();
-    const close = snippet.getByRole("button", { name: "Collapse the command" });
+    // The same button, with the same name: aria-expanded carries the state.
+    const close = snippet.getByRole("button", { name: "Show the full command" });
     await expect(close).toHaveAttribute("aria-expanded", "true");
     await expect(text).toHaveAttribute("data-wrapped");
     await expect.poll(async () => (await text.boundingBox())!.height).toBeGreaterThan(closedHeight);

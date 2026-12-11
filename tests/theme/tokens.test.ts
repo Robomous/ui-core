@@ -373,6 +373,14 @@ describe("contrast", () => {
       );
       add("muted-foreground on bg-muted/50 over card", muted, over(colour("muted"), 0.5, card));
       add("muted-foreground on bg-primary/5 over card", muted, over(colour("primary"), 0.05, card));
+      // The inverted Snippet's surface, `bg-muted/60` with `text-foreground`, over the page and a card.
+      const foreground = colour("foreground");
+      add(
+        "foreground on bg-muted/60 over background",
+        foreground,
+        over(colour("muted"), 0.6, page),
+      );
+      add("foreground on bg-muted/60 over card", foreground, over(colour("muted"), 0.6, card));
 
       // Destructive ink on the surface it wears: a share of itself over the page.
       const destructive = colour("destructive");

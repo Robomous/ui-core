@@ -376,11 +376,12 @@ elements keeps working and keeps its fainter ring. To match, write
     fallbackFocus={() => listRef.current?.querySelector("button")}
   />
   ```
-- **`Snippet` `overflow="truncate-middle"`** (and `expandLabel`, `collapseLabel`): each line of a
+- **`Snippet` `overflow="truncate-middle"`** (and `expandLabel`): each line of a
   long command is cut in the middle so its start and its end both show, and an expand button opens
   it in place with a short height animation (no animation under reduced motion). The default,
   `overflow="scroll"`, is the 0.6 behaviour. The text stays whole in the DOM and nothing scrolls, so
-  the mode takes no tab stop.
+  the mode takes no tab stop. The expand button keeps one name and `aria-expanded` carries the
+  state.
 - **Agent docs in the tarball.** `docs/generated/` ships: `llms.txt`, a Markdown reference per
   component and the component manifest, for the version installed. They also resolve as
   `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`; both are new

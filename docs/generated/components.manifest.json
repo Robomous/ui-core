@@ -9625,14 +9625,7 @@
                 "type": "string",
                 "default": "\"Show the full command\"",
                 "required": false,
-                "description": "The expand button's name while the command is cut (`overflow=\"truncate-middle\"`)."
-              },
-              {
-                "name": "collapseLabel",
-                "type": "string",
-                "default": "\"Collapse the command\"",
-                "required": false,
-                "description": "The expand button's name while the command is open (`overflow=\"truncate-middle\"`)."
+                "description": "The expand button's name (`overflow=\"truncate-middle\"`). It does not change when the command opens: `aria-expanded` says which state it is in."
               },
               {
                 "name": "className",

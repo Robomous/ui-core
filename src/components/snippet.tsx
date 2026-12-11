@@ -65,7 +65,6 @@ function useTruncateMiddle(content: string) {
   const [expanded, setExpanded] = React.useState(false);
   const [wrapped, setWrapped] = React.useState(false);
   const [cut, setCut] = React.useState(false);
-  const collapsedHeight = React.useRef(0);
   const growFrom = React.useRef<number | null>(null);
   const animation = React.useRef<Animation | undefined>(undefined);
 
@@ -80,7 +79,6 @@ function useTruncateMiddle(content: string) {
     let live = true;
     const measure = () => {
       if (!live) return;
-      collapsedHeight.current = box.getBoundingClientRect().height;
       setCut(
         Array.from(box.querySelectorAll<HTMLElement>("[data-cut]")).some(
           (part) => part.scrollWidth > part.clientWidth + 1,
@@ -104,6 +102,18 @@ function useTruncateMiddle(content: string) {
     const height = box.getBoundingClientRect().height;
     box.style.height = previous;
     return height;
+  }
+
+  /** The height of the one-line layout, read now: the width may have changed since it was last shown. */
+  function heightWhenCollapsed(box: HTMLElement) {
+    const height = box.style.height;
+    const wrappedAttribute = box.getAttribute("data-wrapped");
+    box.style.height = "";
+    box.removeAttribute("data-wrapped");
+    const collapsed = box.getBoundingClientRect().height;
+    if (wrappedAttribute !== null) box.setAttribute("data-wrapped", wrappedAttribute);
+    box.style.height = height;
+    return collapsed;
   }
 
   function run(box: HTMLElement, from: number, to: number, ms: number, done: () => void) {
@@ -138,7 +148,7 @@ function useTruncateMiddle(content: string) {
     } else {
       // The box keeps its collapsed height until the one-line layout has committed, so no frame
       // shows the wrapped text at full height.
-      run(box, from, collapsedHeight.current, CLOSE_MS, () => setWrapped(false));
+      run(box, from, heightWhenCollapsed(box), CLOSE_MS, () => setWrapped(false));
     }
   };
 
@@ -207,15 +217,16 @@ function MiddleText({
   lines,
   prompt,
   expandLabel,
-  collapseLabel,
 }: {
   lines: string[];
   prompt: boolean;
   expandLabel: string;
-  collapseLabel: string;
 }) {
   const { boxRef, expanded, wrapped, cut, toggle } = useTruncateMiddle(lines.join("\n"));
   const id = React.useId();
+  // The button outlives the cut while it has focus: collapsing a command the container now holds
+  // whole would otherwise remove the button the reader just pressed and drop focus to `<body>`.
+  const [focused, setFocused] = React.useState(false);
   return (
     <>
       <pre
@@ -260,14 +271,16 @@ function MiddleText({
           );
         })}
       </pre>
-      {(cut || wrapped) && (
+      {(cut || wrapped || focused) && (
         <Button
           variant="ghost"
           size="icon-sm"
           aria-expanded={expanded}
           aria-controls={id}
-          aria-label={expanded ? collapseLabel : expandLabel}
+          aria-label={expandLabel}
           className={ACTION}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           onClick={toggle}
         >
           {expanded ? <ChevronsDownUpIcon /> : <ChevronsUpDownIcon />}
@@ -298,7 +311,6 @@ function Snippet({
   copiedLabel = "Copied",
   copyFailedLabel = "Copy failed",
   expandLabel = "Show the full command",
-  collapseLabel = "Collapse the command",
   ...props
 }: Omit<React.ComponentProps<"div">, "children" | "onCopy"> &
   VariantProps<typeof snippetVariants> & {
@@ -338,10 +350,11 @@ function Snippet({
     copiedLabel?: string;
     /** What the polite live region announces when the copy failed. */
     copyFailedLabel?: string;
-    /** The expand button's name while the command is cut (`overflow="truncate-middle"`). */
+    /**
+     * The expand button's name (`overflow="truncate-middle"`). It does not change when the command
+     * opens: `aria-expanded` says which state it is in.
+     */
     expandLabel?: string;
-    /** The expand button's name while the command is open (`overflow="truncate-middle"`). */
-    collapseLabel?: string;
   }) {
   const lines = Array.isArray(text) ? text : [text];
   const copy = useCopy({ copied, onCopy, onCopyError });
@@ -359,12 +372,7 @@ function Snippet({
       {...props}
     >
       {overflow === "truncate-middle" ? (
-        <MiddleText
-          lines={lines}
-          prompt={prompt}
-          expandLabel={expandLabel}
-          collapseLabel={collapseLabel}
-        />
+        <MiddleText lines={lines} prompt={prompt} expandLabel={expandLabel} />
       ) : (
         <ScrollText lines={lines} prompt={prompt} label={ariaLabel} labelledby={ariaLabelledby} />
       )}

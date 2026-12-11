@@ -167,9 +167,10 @@ while the text is focused.
 
 With `overflow="truncate-middle"` nothing scrolls, so the text takes no tab stop. The whole command
 stays in the page, so a screen reader reads all of it and a selection copies all of it, cut or not.
-The expand button is named "Show the full command" and "Collapse the command" (`expandLabel` and
-`collapseLabel`), carries `aria-expanded` and `aria-controls` for the text it opens, and exists only
-while a line is cut. The copy button and its "Copied" and "Copy failed" announcements work the same
+The expand button keeps one name, "Show the full command" (`expandLabel`), and `aria-expanded`
+carries whether it is open, as in the APG disclosure pattern. It has `aria-controls` for the text it
+opens and exists only while a line is cut, except that it stays while it has focus, so collapsing a
+command the container now holds whole does not drop focus to the page. The copy button and its "Copied" and "Copy failed" announcements work the same
 in both modes.
 
 <Keyboard
