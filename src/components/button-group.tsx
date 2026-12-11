@@ -15,9 +15,9 @@ const buttonGroupVariants = cva(
        */
       orientation: {
         horizontal:
-          "[&>*:not(:first-child)]:rounded-l-none [&>*:not(:first-child)]:border-l-0 [&>*:not(:last-child)]:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-md!",
+          "[&>*:not(:first-child)]:rounded-l-none [&>*:not(:first-child):not([data-slot=input])]:border-l-0 [&>*:has(+[data-slot=input])]:border-r-0 [&>*:not(:last-child)]:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-md!",
         vertical:
-          "flex-col [&>*:not(:first-child)]:rounded-t-none [&>*:not(:first-child)]:border-t-0 [&>*:not(:last-child)]:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-md!",
+          "flex-col [&>*:not(:first-child)]:rounded-t-none [&>*:not(:first-child):not([data-slot=input])]:border-t-0 [&>*:has(+[data-slot=input])]:border-b-0 [&>*:not(:last-child)]:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-md!",
       },
     },
     defaultVariants: {

@@ -65,7 +65,9 @@ ButtonGroup
 
 `ButtonGroupText` is a muted, bordered label that takes a segment's place: a protocol, a unit, a
 count. Beside an `Input` it reads as a prefix, and the input grows to fill what the text and the
-button leave. Pass `asChild` to render the text as a `<label>` instead of a `div`.
+button leave. Pass `asChild` to render the text as a `<label>` instead of a `div`. The input keeps
+all four of its borders, so its focus colour lands on every side; the segment before it gives up its
+edge instead.
 
 <Preview demo="button-group/text-input">
   <TextInput client:load />
