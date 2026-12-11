@@ -69,7 +69,9 @@ that has to be read at a glance; the title says the rest in words. `default` kee
 
 `AlertAction` takes a column of its own on the right, so the title and description wrap before it
 instead of running underneath. Its box is one title line tall, which lines a small button or an
-icon button up with the first line of text. Use it for the one thing that resolves the notice.
+icon button up with the first line of text. Use it for the one thing that resolves the notice, as a
+`secondary` small `Button`: the alert has no fill, so the quiet filled button reads as an action
+without competing with the page's `default` one.
 
 <Preview demo="alert/action">
   <Action client:load />
@@ -113,7 +115,7 @@ underlined, so a notice can point to the next step without extra markup.
   do={[
     "Lead with a title that states the condition, and use the description for cause and next step.",
     "Match the variant to the severity: `warning` for what needs attention, `destructive` for what failed.",
-    "Put the one resolving action in `AlertAction` instead of burying it in the description.",
+    "Put the one resolving action in `AlertAction` instead of burying it in the description, as a `secondary` `Button`.",
     "Place an alert next to the content it concerns, not at the top of an unrelated page.",
   ]}
   dont={[
@@ -121,6 +123,7 @@ underlined, so a notice can point to the next step without extra markup.
     "Don't stack several alerts on one view; merge them or keep the most severe.",
     "Don't rely on colour alone. The title must say what is wrong.",
     "Don't use `destructive` for a field-level problem; use the field's `FieldError`.",
+    "Don't make an alert's action `default`, the page's one high-emphasis button, or `outline`, which draws a box inside the alert's own hairline.",
   ]}
 />
 
