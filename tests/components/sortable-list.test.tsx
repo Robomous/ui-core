@@ -465,6 +465,7 @@ describe("SortableList", () => {
       const remove = button("Remove Mosaic");
       remove.focus();
       remove.blur();
+      await act(() => settle());
       expect(document.activeElement).toBe(document.body);
       fireEvent.click(remove);
       await act(() => settle());

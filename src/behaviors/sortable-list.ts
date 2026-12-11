@@ -12,11 +12,11 @@
  * - **Keyboard.** Space or Enter picks the focused item up, the arrows, Home
  *   and End move it, and Space or Enter drops it. Escape puts it back, and so
  *   does Tab, which then moves on.
- * - **Pointer.** A press becomes a drag after 3px, and the item itself, marked
- *   `data-dragging`, follows the pointer 1:1 through `--drag-x` and `--drag-y`
- *   (UI SDK's `createReorder` without a preview). Near the edge of anything that
- *   scrolls, the drag scrolls it, and `--drag-scroll-x` and `--drag-scroll-y`
- *   say how far, so the item stays under the pointer.
+ * - **Pointer.** A press becomes a drag after 3px (UI SDK's `createReorder`
+ *   without a preview), and the item itself, marked `data-dragging`, is drawn
+ *   under the pointer through `--drag-follow-x` and `--drag-follow-y`: one to
+ *   one inside the list, at a fifth of the pointer past its ends. Near the edge
+ *   of anything that scrolls, the drag scrolls it, and the item keeps up.
  * - **Motion** (`./reorder-motion.ts`). Whenever the items change places, each
  *   one springs from where it was drawn to its new place; a dropped item settles
  *   from where the pointer left it with a small overshoot; a removed item fades
@@ -101,13 +101,11 @@ interface Cell {
   col: Column;
 }
 
-/** Where a press landed, so a drag that ends can land the item from where it was drawn. */
+/** Where a press landed, in viewport pixels: a drag draws its item from there. */
 interface Press {
   key: string;
   x: number;
   y: number;
-  /** The item's centre at the press, in viewport pixels. */
-  centre: Point;
 }
 
 /**
@@ -343,23 +341,56 @@ const sortableList = definePrimitive({
       const resize = view?.ResizeObserver ? new view.ResizeObserver(() => flip.snapshot()) : null;
       resize?.observe(root);
 
-      /** Follows a pointer drag of `key`: the scroll near an edge, and where it ends. */
+      /**
+       * Follows a pointer drag of `key`. The item is drawn under the pointer
+       * through `--drag-follow-x` and `--drag-follow-y`, one to one inside the
+       * list and at a fifth of the pointer past its ends, so it resists rather
+       * than stops, and never pushes a scroller's content further. Near a
+       * scroller's edge the drag scrolls it, and the item keeps up.
+       */
       function follow(key: string) {
         const el = items.get(key);
         const origin = root.getBoundingClientRect();
         const scrolled = { left: root.scrollLeft, top: root.scrollTop };
-        let pointer: Point | undefined =
-          press?.key === key ? { x: press.x, y: press.y } : undefined;
-        const reindex = () => {
-          if (!el) return;
+        const start = { left: el?.offsetLeft ?? 0, top: el?.offsetTop ?? 0 };
+        const pressed = press?.key === key ? { x: press.x, y: press.y } : undefined;
+        let pointer = pressed;
+        let drawing = 0;
+
+        /** Where to draw the item now, against where the layout puts it. */
+        const place = () => {
+          drawing = 0;
+          if (!el || !pointer || !pressed) return;
           // The list scrolled under the item, inside a scroller around it or
-          // within itself: draw it that much further, so it stays under the
-          // pointer, and find its place again.
+          // within itself: the pointer is that much further into the list.
           const now = root.getBoundingClientRect();
-          const x = origin.left - now.left + root.scrollLeft - scrolled.left;
-          const y = origin.top - now.top + root.scrollTop - scrolled.top;
-          el.style.setProperty("--drag-scroll-x", `${x}px`);
-          el.style.setProperty("--drag-scroll-y", `${y}px`);
+          const scrollX = origin.left - now.left + root.scrollLeft - scrolled.left;
+          const scrollY = origin.top - now.top + root.scrollTop - scrolled.top;
+          let x = pointer.x - pressed.x + scrollX - (el.offsetLeft - start.left);
+          let y = pointer.y - pressed.y + scrollY - (el.offsetTop - start.top);
+          // The box the items fill, in the list's layout.
+          let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+          for (const item of items.values()) {
+            if (!item.isConnected) continue;
+            left = Math.min(left, item.offsetLeft);
+            top = Math.min(top, item.offsetTop);
+            right = Math.max(right, item.offsetLeft + item.offsetWidth);
+            bottom = Math.max(bottom, item.offsetTop + item.offsetHeight);
+          }
+          const resist = (at: number, low: number, high: number) =>
+            at < low ? (low - at) * 0.8 : at > high ? (high - at) * 0.8 : 0;
+          x += resist(el.offsetLeft + x, left, right - el.offsetWidth);
+          y += resist(el.offsetTop + y, top, bottom - el.offsetHeight);
+          el.style.setProperty("--drag-follow-x", `${x}px`);
+          el.style.setProperty("--drag-follow-y", `${y}px`);
+        };
+        const schedule = () => {
+          if (view && !drawing) drawing = view.requestAnimationFrame(place);
+        };
+
+        /** The list scrolled under the pointer: find the item's place again. */
+        const reindex = () => {
+          schedule();
           const current = draft();
           if (!pointer || !current) return;
           const others = rows()
@@ -374,28 +405,31 @@ const sortableList = definePrimitive({
         const onMove = (event: PointerEvent) => {
           pointer = { x: event.clientX, y: event.clientY };
           if (event.type === "pointermove") scroller.update(pointer.x, pointer.y);
+          schedule();
         };
         const listen = { capture: true, passive: true };
         doc.addEventListener("pointermove", onMove, listen);
         doc.addEventListener("pointerup", onMove, listen);
         doc.addEventListener("scroll", reindex, listen);
+        // A new order moves the item's slot: draw it again from there.
+        const unfollow = store.subscribe(schedule);
+        place();
+
         return (land: boolean) => {
           scroller.stop();
+          unfollow();
           doc.removeEventListener("pointermove", onMove, listen);
           doc.removeEventListener("pointerup", onMove, listen);
           doc.removeEventListener("scroll", reindex, listen);
+          if (drawing) view?.cancelAnimationFrame(drawing);
           if (!el) return;
-          el.style.removeProperty("--drag-scroll-x");
-          el.style.removeProperty("--drag-scroll-y");
-          if (!land || !pointer || press?.key !== key) return;
-          // Where the item was drawn when it was let go: it followed the pointer 1:1.
-          landing = {
-            el,
-            from: {
-              x: press.centre.x + pointer.x - press.x,
-              y: press.centre.y + pointer.y - press.y,
-            },
-          };
+          // Where the item is drawn as it is let go: its landing starts there.
+          place();
+          const rect = el.getBoundingClientRect();
+          el.style.removeProperty("--drag-follow-x");
+          el.style.removeProperty("--drag-follow-y");
+          if (!land) return;
+          landing = { el, from: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } };
           // A drop may leave the order as it is: play once the list has re-rendered.
           if (view) frame = view.requestAnimationFrame(play);
         };
@@ -409,10 +443,13 @@ const sortableList = definePrimitive({
         focusWithin = true;
       };
       const onFocusOut = (event: FocusEvent) => {
-        const next = event.relatedTarget;
-        // An element removed with focus may report a blur: that one is handled below.
-        if (!(event.target as Node).isConnected) return;
-        if (!(next instanceof Node && root.contains(next))) focusWithin = false;
+        const target = event.target as Node;
+        // A browser may report a blur for an element removed with focus. Decide
+        // once the removal is done: an element still in the page lost focus.
+        queueMicrotask(() => {
+          const active = doc.activeElement;
+          if (target.isConnected && !(active && root.contains(active))) focusWithin = false;
+        });
       };
       root.addEventListener("focusin", onFocusIn);
       root.addEventListener("focusout", onFocusOut);
@@ -463,18 +500,9 @@ const sortableList = definePrimitive({
         );
         if (index !== -1) roving.focus(items[index]!.key);
       },
-      /** A press on an item or its handle: start a drag, and note where, for its landing. */
+      /** A press on an item or its handle: note where, for the drag it may start. */
       pointerdown(event: PointerEvent, key: string) {
-        const el = items.get(key);
-        if (el && event.button === 0 && !draft()) {
-          const rect = el.getBoundingClientRect();
-          press = {
-            key,
-            x: event.clientX,
-            y: event.clientY,
-            centre: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
-          };
-        }
+        if (event.button === 0 && !draft()) press = { key, x: event.clientX, y: event.clientY };
         reorder.pointerdown(event, key);
       },
       bindRoot,

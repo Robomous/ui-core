@@ -100,9 +100,10 @@ test.describe("SortableList", () => {
     await page.mouse.move(start.x, start.y + 6, { steps: 2 });
     await page.mouse.move(start.x + 10, start.y + 50, { steps: 6 });
     await expect(item).toHaveAttribute("data-dragging", "");
-    // 1:1: the centre the item was grabbed by is where the pointer is now.
+    // 1:1 along the list: the centre the item was grabbed by is where the pointer is now.
     await expect.poll(async () => Math.round((await centre(item)).y - (start.y + 50))).toBe(0);
-    await expect.poll(async () => Math.round((await centre(item)).x - (start.x + 10))).toBe(0);
+    // Out of the list's box, sideways here, it resists: it follows at a fifth.
+    await expect.poll(async () => Math.round((await centre(item)).x - (start.x + 2))).toBe(0);
     await page.mouse.up();
   });
 
@@ -178,7 +179,8 @@ test.describe("SortableList", () => {
     const viewport = page.locator('[data-slot="scroll-area-viewport"]');
     const rows = list.getByRole("row");
     const name = (await rows.first().textContent())!;
-    const row = rows.first();
+    // The dragged row, by its name: it changes places as it goes.
+    const row = rows.filter({ has: page.getByRole("button", { name: `Reorder ${name}` }) });
     expect(await viewport.evaluate((el) => el.scrollTop)).toBe(0);
 
     const start = await centre(page.getByRole("button", { name: `Reorder ${name}` }));
@@ -196,10 +198,16 @@ test.describe("SortableList", () => {
         return viewport.evaluate((el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1);
       })
       .toBe(true);
-    // The list scrolled under it, and the row is still where the pointer holds it.
-    const grip = await centre(page.getByRole("button", { name: `Reorder ${name}` }));
-    expect(Math.abs(grip.y - edge)).toBeLessThan(2);
+    // The list scrolled under it and the row kept up: it is held at the end of
+    // the list, where the pointer is, resisting past it rather than pushing the
+    // list's content further.
     await expect(row).toHaveAttribute("data-dragging", "");
+    const held = (await row.boundingBox())!;
+    expect(held.y + held.height).toBeLessThanOrEqual(box.y + box.height);
+    expect(edge - (held.y + held.height / 2)).toBeLessThan(held.height);
+    expect(
+      await viewport.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight),
+    ).toBeLessThanOrEqual(1);
     await page.mouse.up();
 
     const after = await rows.allTextContents();

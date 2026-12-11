@@ -301,9 +301,9 @@ function SortableListItem({
         // Picked up, the item lifts: a little larger, with a shadow, above the others.
         "transition-[scale,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
         "data-moving:z-10 data-moving:scale-[1.02] data-moving:border-ring data-moving:shadow-lg",
-        // Under a pointer, the item follows it 1:1, the list's scroll made up
-        // for: its translate never transitions.
-        "data-dragging:translate-x-[calc(var(--drag-x,0px)_+_var(--drag-scroll-x,0px))] data-dragging:translate-y-[calc(var(--drag-y,0px)_+_var(--drag-scroll-y,0px))]",
+        // Under a pointer, the item is drawn where the behaviour says: its
+        // translate never transitions.
+        "data-dragging:translate-x-(--drag-follow-x) data-dragging:translate-y-(--drag-follow-y)",
         "data-disabled:opacity-50",
         handle
           ? "py-1 pr-1.5 pl-1"
