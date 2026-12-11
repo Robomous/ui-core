@@ -53,9 +53,14 @@ export {
   Empty,
   EmptyContent,
   EmptyDescription,
+  EmptyDragItem,
+  EmptyGhost,
+  EmptyGhostSlot,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  type EmptyGhostShape,
+  type EmptyShortcuts,
 } from "./components/empty.js";
 export {
   Attachment,
