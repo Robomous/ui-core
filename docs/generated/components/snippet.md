@@ -35,9 +35,10 @@ Accepts everything `Omit<React.ComponentProps<"div">, "children" | "onCopy">` do
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "inverted" \| "info" \| "success" \| "warning" \| "error"` | `"default"` | The snippet's colours. `default` is bordered, `inverted` swaps foreground and background, and `info`, `success`, `warning` and `error` use their status roles. |
+| `variant` | `"default" \| "inverted" \| "info" \| "success" \| "warning" \| "error"` | `"default"` | The snippet's colours. `default` is bordered on the page colour, `inverted` is a soft surface one step toward `muted` in light and in dark (it was the foreground colour as a fill before 0.7), and `info`, `success`, `warning` and `error` use their status roles. |
 | `text` (required) | `string \| string[]` | — | The command to show and copy: a string, or an array of lines for a short block. |
-| `"aria-label"` | `string` | — | Names the command for assistive technology while it overflows and takes a tab stop (a `region`). Defaults to "Command", or "Snippet" without the prompt. Pass it to tell several snippets on a page apart; it names the scrolling text, not the container. |
+| `overflow` | `"scroll" \| "truncate-middle"` | `"scroll"` | What a command wider than the snippet does. `scroll` keeps one line and scrolls it sideways, under an edge fade. `truncate-middle` cuts each line in the middle, so its start and its end both show, and an expand button opens the whole command in place. |
+| `"aria-label"` | `string` | — | Names the command for assistive technology while it overflows and takes a tab stop (a `region`). Defaults to "Command", or "Snippet" without the prompt. Pass it to tell several snippets on a page apart; it names the scrolling text, not the container. Only `overflow="scroll"` scrolls, so only it uses this. |
 | `"aria-labelledby"` | `string` | — | The id of the element that names the scrolling text. Use it instead of `aria-label`. |
 | `prompt` | `boolean` | `true` | The `$` before each line. Turn it off for anything that is not a shell command. |
 | `copyText` | `string` | — | What lands on the clipboard, when it differs from what is shown. |
@@ -47,6 +48,7 @@ Accepts everything `Omit<React.ComponentProps<"div">, "children" | "onCopy">` do
 | `copyLabel` | `string` | `"Copy to clipboard"` | The copy button's accessible name. Name it by what it copies when a page has several. |
 | `copiedLabel` | `string` | `"Copied"` | What the polite live region announces after a successful copy. |
 | `copyFailedLabel` | `string` | `"Copy failed"` | What the polite live region announces when the copy failed. |
+| `expandLabel` | `string` | `"Show the full command"` | The expand button's name (`overflow="truncate-middle"`). It does not change when the command opens: `aria-expanded` says which state it is in. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
@@ -105,8 +107,9 @@ Snippet
 
 #### Variants
 
-The default is a bordered line on the page surface. `inverted` flips to the foreground colour for
-the one command a page is about. `info`, `success`, `warning` and `error` paint the snippet with
+The default is a bordered line on the page surface. `inverted` is a soft surface, a step toward
+`muted` in light and in dark, for the one command a page is about; it was the foreground colour as
+a fill in 0.6, and the value is unchanged. `info`, `success`, `warning` and `error` paint the snippet with
 that role's surface and ink, for a command with consequences: a dry run, a deploy, a mass update, a
 deletion. The colour only reinforces; say what the command does in the text around it.
 
@@ -139,6 +142,43 @@ export default function Variants() {
           />
         </div>
       ))}
+    </div>
+  );
+}
+```
+
+#### Long commands
+
+A command wider than the snippet scrolls sideways by default. `overflow="truncate-middle"` cuts each
+line in the middle instead, so the start (the program) and the end (the flags that do the damage)
+both show, and an expand button opens the whole command in place. The box grows with a short height
+animation, and reduced motion skips it. A command that fits gets no button. Prefer it when the
+reader has to check the end of a command before running it; keep the scroll for a command that is
+read once, from the start.
+
+Demo `examples/catalog/src/demos/snippet/truncate-middle.tsx`:
+
+```tsx
+import { Snippet } from "@robomous/ui-core";
+
+const DEPLOY =
+  "robomous deploy --project warehouse-north --env prod --flow pick-route-v3 --robots AMR-01,AMR-02,AMR-03,AMR-04,AMR-07,AMR-11 --zone B-14 --max-speed 1.4 --dry-run=false --confirm";
+
+/** A long command is cut in the middle, so its start and its end both show; the button opens it in place. */
+export default function TruncateMiddle() {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <Snippet overflow="truncate-middle" text={DEPLOY} copyLabel="Copy the deploy command" />
+      <Snippet
+        overflow="truncate-middle"
+        variant="inverted"
+        text={[
+          "robomous flows pull pick-route-v3 --env staging --out ./flows/pick-route-v3.yaml",
+          "robomous deploy --project warehouse-north --env prod --flow pick-route-v3 --confirm",
+        ]}
+        copyLabel="Copy the deploy sequence"
+      />
+      <Snippet overflow="truncate-middle" text="robomous login --org warehouse-north" />
     </div>
   );
 }
@@ -323,10 +363,11 @@ export default function Controlled() {
 - Don't include the `$` in `text`; it would appear twice.
 - Don't use `copyText` to copy something the reader can't see on screen.
 - Don't rely on the variant colour alone to warn about a destructive command.
+- Don't cut a command in the middle when the reader must read it from the start; let it scroll.
 
 ### Accessibility
 
-The text is in a `<pre>`, so spacing is preserved and long lines scroll inside the snippet. The
+The text is in a `<pre>`, so spacing is preserved and long lines scroll inside the snippet (or are cut in the middle, with `overflow="truncate-middle"`). The
 `$` is `aria-hidden`, so it is never read out. The copy button is named "Copy to clipboard" unless
 `copyLabel` says otherwise, and a polite live region announces "Copied" after a copy that worked
 and "Copy failed" after one that did not.
@@ -338,11 +379,19 @@ apart; the name goes on the scrolling text, not on the container around it and t
 command that fits is plain text with no stop and no role. The focus ring replaces the edge fade
 while the text is focused.
 
+With `overflow="truncate-middle"` nothing scrolls, so the text takes no tab stop. The whole command
+stays in the page, so a screen reader reads all of it and a selection copies all of it, cut or not.
+The expand button keeps one name, "Show the full command" (`expandLabel`), and `aria-expanded`
+carries whether it is open, as in the APG disclosure pattern. It has `aria-controls` for the text it
+opens and exists only while a line is cut, except that it stays while it has focus, so collapsing a
+command the container now holds whole does not drop focus to the page. The copy button and its "Copied" and "Copy failed" announcements work the same
+in both modes.
+
 | Key | Action |
 | --- | --- |
 | Tab | Moves focus to the command while it overflows, then to the copy button. |
 | ArrowLeft / ArrowRight | Scrolls a focused, overflowing command sideways. |
-| Enter / Space | Copies the command. |
+| Enter / Space | Copies the command, or expands and collapses it on the expand button. |
 
 ## Related
 
