@@ -38,6 +38,7 @@ const AT_REST = [
   "button/sizes",
   "button/disabled",
   "badge/variants",
+  "split-button/default",
   "input/default",
   "input/invalid",
   "input/disabled",
