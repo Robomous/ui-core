@@ -16,6 +16,7 @@ builtOn:
 import Anatomy from "@/demos/sidebar/anatomy";
 import Collapsing from "@/demos/sidebar/collapsing";
 import Floating from "@/demos/sidebar/floating";
+import HeaderTrigger from "@/demos/sidebar/header-trigger";
 import Inset from "@/demos/sidebar/inset";
 import Loading from "@/demos/sidebar/loading";
 import Outline from "@/demos/sidebar/outline";
@@ -31,23 +32,35 @@ import Sizes from "@/demos/sidebar/sizes";
 ```tsx
 import {
   Sidebar,
+  SidebarBrand,
   SidebarContent,
+  SidebarEdgeTrigger,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarHeader,
   SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
 } from "@robomous/ui-core";
 import { HouseIcon } from "@robomous/ui-core/icons";
+
+import { Logo } from "./logo";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>
+          <SidebarBrand logo={<Logo />}>
+            <div className="flex items-center gap-2">
+              <Logo />
+              <span className="font-medium">Robomous</span>
+            </div>
+          </SidebarBrand>
+        </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Platform</SidebarGroupLabel>
@@ -63,9 +76,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
+        <SidebarEdgeTrigger />
       </Sidebar>
       <SidebarInset>
-        <SidebarTrigger />
+        <SidebarEdgeTrigger />
         {children}
       </SidebarInset>
     </SidebarProvider>
@@ -94,6 +108,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 SidebarProvider
 ├─ Sidebar
 │  ├─ SidebarHeader / SidebarFooter
+│  │  └─ SidebarBrand        logo; the collapse button at its end, the logo alone when collapsed
 │  ├─ SidebarInput
 │  ├─ SidebarContent
 │  │  └─ SidebarGroup
@@ -107,10 +122,32 @@ SidebarProvider
 │  │              └─ SidebarMenuSub
 │  │                 └─ SidebarMenuSubItem → SidebarMenuSubButton
 │  ├─ SidebarSeparator
-│  └─ SidebarRail
-├─ SidebarTrigger
+│  ├─ SidebarRail
+│  └─ SidebarEdgeTrigger      phone only: the knob on the Sheet's edge that closes it
+├─ SidebarTrigger             the alternative: one toggle in the page's header
 └─ SidebarInset
+   ├─ SidebarEdgeTrigger      phone only: the tab on the screen's edge that opens the Sheet
+   └─ SidebarBrandTrigger     offcanvas: the logo that brings a collapsed panel back
 ```
+
+## The brand row
+
+The control that collapses the panel belongs to the panel: `SidebarBrand`, in `SidebarHeader`,
+puts your brand or workspace switcher on a row with the collapse button at its end. Collapsed to
+icons, the row is only the `logo`, and the logo is the button that expands the panel; hovering or
+focusing it shows the glyph of that action. With `collapsible="offcanvas"` the panel leaves the
+screen, so put a `SidebarBrandTrigger` holding the same logo in the page's header: it shows only
+while the panel is collapsed. The page's header is left to the page.
+
+When one of these controls is used, the other takes its place, and focus moves with it. On a
+desktop, `⌘/Ctrl+B` toggles the panel without animating it: a key pressed again and again should
+not wait for a slide. A pointer toggle eases over 200ms, and off canvas the panel slides on
+`translate`. The phone's Sheet keeps its own enter and exit animation either way.
+
+On a phone the panel is a Sheet and has no edge on screen. A `SidebarEdgeTrigger` in the page is a
+tab on the screen's edge that opens it, and one inside `Sidebar` is a knob on the Sheet's edge that
+closes it; both render nothing on a desktop. The tab is placed against `SidebarInset`, so leave it
+room in the header (`max-md:ps-9`).
 
 ## Examples
 
@@ -128,10 +165,10 @@ hover-revealed `SidebarMenuAction` and a `SidebarMenuSub`, and a footer row. Thi
 ### Collapsing to icons
 
 `collapsible="icon"` shrinks the panel to `--sidebar-width-icon` and keeps only the icons; the
-default, `"offcanvas"`, hides it entirely. The `SidebarTrigger`, the `SidebarRail` along the edge
-and `⌘/Ctrl+B` all call the same `toggleSidebar`. Pass `open` and `onOpenChange` to own the state,
-and `tooltip` on each button to name it while collapsed; the provider already supplies the tooltip
-context, so there is nothing to wrap.
+default, `"offcanvas"`, hides it entirely. The brand row's button, the logo, the `SidebarRail`
+along the edge and `⌘/Ctrl+B` all call the same `toggleSidebar`. Pass `open` and `onOpenChange`
+to own the state, and `tooltip` on each button to name it while collapsed; the provider already
+supplies the tooltip context, so there is nothing to wrap.
 
 <Preview demo="sidebar/collapsing">
   <Collapsing client:load />
@@ -155,6 +192,16 @@ inspector beside a canvas rather than primary navigation.
 
 <Preview demo="sidebar/floating">
   <Floating client:load />
+</Preview>
+
+### A trigger in the page's header
+
+`SidebarTrigger` is the other way to place the control: one button in the page's header, in every
+state and on every breakpoint, where it opens the phone's Sheet too. Use it when the page's header
+is where the reader already looks for the shell's controls, or when there is no brand row.
+
+<Preview demo="sidebar/header-trigger">
+  <HeaderTrigger client:load />
 </Preview>
 
 ### Menu button sizes
@@ -192,6 +239,7 @@ and the browser agree on it and the placeholder doesn't read as a table.
   do={[
     "Group related destinations under a `SidebarGroupLabel` and mark the current page with `isActive`.",
     "Use `collapsible=\"icon\"` for shells people live in, and give every button a `tooltip`.",
+    "Put the collapse control on the brand row with `SidebarBrand`, and a `SidebarEdgeTrigger` in the page and in the panel for phones.",
     "Wrap an icon-only action in `sr-only` text so its name is announced.",
     "Put the signed-in user and workspace switcher in `SidebarHeader` and `SidebarFooter`.",
   ]}
@@ -211,10 +259,14 @@ Navigation links belong in a list: `SidebarMenu` renders a `ul` and each `Sideba
 button, not always a page, so its selected state is yours to word: pass `aria-current` or
 `aria-pressed` yourself. Every raw button renders `type="button"`, so none submits a surrounding
 form. Below 768px the panel becomes a modal `Sheet`, with a visually hidden title, focus trapping
-and Escape to close. `SidebarTrigger` and `SidebarRail` carry a "Toggle Sidebar" name, and announce
-the state with `aria-expanded` and the panel they control with `aria-controls`. Those words are
-props, for another language: `label` on the trigger and the rail, `mobileTitle` and
-`mobileDescription` on `Sidebar` for the Sheet.
+and Escape to close. `SidebarTrigger`, `SidebarRail`, the brand row's collapse button, the logo's
+button (`SidebarBrandTrigger`) and `SidebarEdgeTrigger` all carry a "Toggle Sidebar" name, and
+announce the state with `aria-expanded` and the panel they control with `aria-controls`. Those
+words are props, for another language: `label` on each of them, `mobileTitle` and
+`mobileDescription` on `Sidebar` for the Sheet. The logo inside its button is hidden from
+assistive technology: the button is named by `label`. When the brand row's button and the logo
+trade places, focus moves to the one that appears; on a phone, closing the Sheet returns focus to
+the edge tab that opened it.
 
 <Keyboard
   keys={[

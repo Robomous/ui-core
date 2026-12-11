@@ -1,0 +1,119 @@
+/**
+ * The Sidebar's shell in a real browser (#232): the collapse control on the brand row and the
+ * logo that replaces it, the slide on `translate`, a shortcut toggle that does not animate, and
+ * on a phone the tab on the screen's edge and the knob on the Sheet's edge. jsdom computes no
+ * transition, no layout and no hit testing.
+ */
+import { expect, test } from "@playwright/test";
+
+import { openDemo, settled } from "./fixture";
+
+test.describe("desktop", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("the brand row collapses the panel to its logo, which expands it, focus following", async ({
+    page,
+  }) => {
+    await openDemo(page, "sidebar/overview");
+    const panel = page.locator('[data-slot="sidebar"]').first();
+    const collapse = page.locator('[data-slot="sidebar-collapse"]');
+    await expect(collapse).toHaveAccessibleName("Toggle Sidebar");
+    await expect(collapse).toHaveAttribute("aria-expanded", "true");
+
+    await collapse.focus();
+    await page.keyboard.press("Enter");
+    await expect(panel).toHaveAttribute("data-state", "collapsed");
+    const logo = page.locator('[data-slot="sidebar-brand-trigger"]');
+    await expect(logo).toBeFocused();
+    await expect(logo).toHaveAttribute("aria-expanded", "false");
+    // Focus shows the action, not only the mark.
+    await expect(logo.locator('[data-slot="sidebar-brand-trigger-glyph"]')).toHaveCSS(
+      "opacity",
+      "1",
+    );
+
+    await page.keyboard.press("Enter");
+    await expect(panel).toHaveAttribute("data-state", "expanded");
+    await expect(collapse).toBeFocused();
+  });
+
+  test("off canvas, the panel slides on translate and the logo waits in the page's header", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await openDemo(page, "sidebar/inset");
+    const container = page.locator('[data-slot="sidebar-container"]');
+    const property = await container.evaluate((el) => getComputedStyle(el).transitionProperty);
+    expect(property).toContain("translate");
+    expect(property).not.toMatch(/\bleft\b/);
+
+    await page.locator('[data-slot="sidebar-collapse"]').click();
+    await settled(page);
+    const box = (await container.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(1);
+    const logo = page.locator('[data-slot="sidebar-brand-trigger"]');
+    await expect(logo).toBeVisible();
+    await expect(logo).toBeFocused();
+    await expect(logo).toHaveAttribute("data-placement", "page");
+
+    await logo.click();
+    await expect(logo).toHaveCount(0);
+    await settled(page);
+    expect((await container.boundingBox())!.x).toBeGreaterThanOrEqual(0);
+  });
+
+  test("a pointer toggle eases the panel, and the shortcut toggles it in one frame", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await openDemo(page, "sidebar/overview");
+    const container = page.locator('[data-slot="sidebar-container"]');
+    const running = () =>
+      container.evaluate(
+        (el) => el.getAnimations().filter((a) => a.playState === "running").length,
+      );
+
+    await page.locator('[data-slot="sidebar-collapse"]').click();
+    expect(await running()).toBeGreaterThan(0);
+    await settled(page);
+
+    await page.locator("body").click({ position: { x: 900, y: 300 } });
+    await page.keyboard.press("Control+b");
+    await expect(page.locator('[data-slot="sidebar"]').first()).toHaveAttribute(
+      "data-state",
+      "expanded",
+    );
+    expect(await running()).toBe(0);
+  });
+});
+
+test.describe("phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the tab on the screen's edge opens the Sheet, the knob on its edge closes it", async ({
+    page,
+  }) => {
+    await openDemo(page, "sidebar/overview");
+    await expect(page.locator('[data-slot="sidebar-collapse"]')).toHaveCount(0);
+    const tab = page.getByRole("button", { name: "Toggle Sidebar" });
+    await expect(tab).toHaveCount(1);
+    await expect(tab).toHaveAttribute("data-placement", "page");
+    const tabBox = (await tab.boundingBox())!;
+    expect(tabBox.height).toBeGreaterThanOrEqual(44);
+
+    await tab.click();
+    const sheet = page.getByRole("dialog", { name: "Sidebar" });
+    await expect(sheet).toBeVisible();
+    await settled(page);
+    const knob = sheet.getByRole("button", { name: "Toggle Sidebar" });
+    await expect(knob).toHaveAttribute("aria-expanded", "true");
+    // The knob rides the Sheet's edge, half outside it, and is not clipped there.
+    const sheetBox = (await sheet.boundingBox())!;
+    const knobBox = (await knob.boundingBox())!;
+    expect(knobBox.x + knobBox.width).toBeGreaterThan(sheetBox.x + sheetBox.width);
+    await knob.click({ position: { x: knobBox.width - 3, y: knobBox.height / 2 } });
+
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('[data-slot="sidebar-edge-trigger"]')).toBeFocused();
+  });
+});

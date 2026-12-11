@@ -6,7 +6,7 @@
  * a labelled dialog — instead of a fixed panel.
  */
 
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -14,9 +14,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   Sidebar,
+  SidebarBrand,
+  SidebarBrandTrigger,
   SidebarContent,
+  SidebarEdgeTrigger,
   SidebarGroup,
   SidebarGroupAction,
+  SidebarHeader,
+  SidebarInset,
   SidebarMenu,
   SidebarMenuAction,
   SidebarMenuButton,
@@ -567,5 +572,214 @@ describe("SidebarMenuSkeleton", () => {
       expect(percent).toBeGreaterThanOrEqual(50);
       expect(percent).toBeLessThan(90);
     }
+  });
+});
+
+/** The approved shell (#232): the collapse control on the brand row, an edge tab on a phone. */
+function BrandShell({
+  collapsible = "icon",
+  ...props
+}: React.ComponentProps<typeof SidebarProvider> & { collapsible?: "icon" | "offcanvas" }) {
+  return (
+    <SidebarProvider persist={false} {...props}>
+      <Sidebar collapsible={collapsible}>
+        <SidebarHeader>
+          <SidebarBrand logo={<span>R</span>}>
+            <span>Robomous</span>
+          </SidebarBrand>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton isActive>Inbox</SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarEdgeTrigger />
+      </Sidebar>
+      <SidebarInset>
+        <header>
+          <SidebarEdgeTrigger />
+          {collapsible === "offcanvas" && (
+            <SidebarBrandTrigger>
+              <span>R</span>
+            </SidebarBrandTrigger>
+          )}
+        </header>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
+const toggles = () => screen.queryAllByRole("button", { name: "Toggle Sidebar" });
+
+describe("Sidebar brand row and edge trigger (#232)", () => {
+  it("puts one named, announced collapse button on the brand row of an expanded desktop sidebar", () => {
+    render(<BrandShell />);
+    expect(toggles()).toHaveLength(1);
+    const collapse = toggles()[0]!;
+    expect(collapse.getAttribute("type")).toBe("button");
+    expect(collapse.getAttribute("aria-expanded")).toBe("true");
+    expect(document.getElementById(collapse.getAttribute("aria-controls")!)).toBe(panel());
+    expect(screen.getByText("Robomous")).toBeTruthy();
+  });
+
+  it("collapses to the logo, which expands it again, and focus follows the control each time", async () => {
+    const user = userEvent.setup();
+    render(<BrandShell />);
+
+    await user.click(toggles()[0]!);
+    expect(panel().getAttribute("data-state")).toBe("collapsed");
+    // The collapse button is gone; the logo is the button now, and it holds focus.
+    const logo = screen.getByRole("button", { name: "Toggle Sidebar" });
+    expect(logo.getAttribute("data-slot")).toBe("sidebar-brand-trigger");
+    expect(logo.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(logo);
+    expect(screen.queryByText("Robomous")).toBeNull();
+
+    await user.keyboard("{Enter}");
+    expect(panel().getAttribute("data-state")).toBe("expanded");
+    const collapse = screen.getByRole("button", { name: "Toggle Sidebar" });
+    expect(collapse.getAttribute("data-slot")).toBe("sidebar-collapse");
+    expect(document.activeElement).toBe(collapse);
+  });
+
+  it("keeps focus when the shortcut swaps the control that holds it", async () => {
+    const user = userEvent.setup();
+    render(<BrandShell />);
+    toggles()[0]!.focus();
+
+    await user.keyboard("{Control>}b{/Control}");
+
+    expect(panel().getAttribute("data-state")).toBe("collapsed");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Toggle Sidebar" }));
+  });
+
+  it("does not move focus to the logo when the panel collapsed from elsewhere", async () => {
+    const user = userEvent.setup();
+    render(<BrandShell />);
+    const inbox = screen.getByRole("button", { name: "Inbox" });
+    inbox.focus();
+
+    await user.keyboard("{Control>}b{/Control}");
+
+    expect(document.activeElement).toBe(inbox);
+  });
+
+  it("shows the logo in the page's header only while an offcanvas sidebar is collapsed", async () => {
+    const user = userEvent.setup();
+    render(<BrandShell collapsible="offcanvas" />);
+    expect(document.querySelector("[data-slot=sidebar-brand-trigger]")).toBeNull();
+
+    await user.click(toggles()[0]!);
+
+    const logo = document.querySelector<HTMLElement>("[data-slot=sidebar-brand-trigger]")!;
+    expect(logo.closest("header")).not.toBeNull();
+    expect(document.activeElement).toBe(logo);
+    await user.click(logo);
+    expect(panel().getAttribute("data-state")).toBe("expanded");
+    expect(document.querySelector("[data-slot=sidebar-brand-trigger]")).toBeNull();
+  });
+
+  it("turns the shell's transitions off for a shortcut toggle only", async () => {
+    const user = userEvent.setup();
+    render(<BrandShell />);
+    const wrapper = document.querySelector<HTMLElement>("[data-slot=sidebar-wrapper]")!;
+
+    await user.click(toggles()[0]!);
+    expect(wrapper.hasAttribute("data-instant")).toBe(false);
+
+    await user.keyboard("{Control>}b{/Control}");
+    expect(wrapper.hasAttribute("data-instant")).toBe(true);
+    await waitFor(() => expect(wrapper.hasAttribute("data-instant")).toBe(false));
+  });
+
+  it("clears the instant flag even when a held shortcut repeats as the flag clears", async () => {
+    // Regression: a repeat that landed between the clearing frame and its render left the flag on
+    // for good, and with it every transition in the shell off.
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    const caf = vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => undefined);
+    const runFrames = () => {
+      while (frames.length) frames.shift()!(0);
+    };
+    try {
+      render(<BrandShell />);
+      const wrapper = document.querySelector<HTMLElement>("[data-slot=sidebar-wrapper]")!;
+      const press = () =>
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "b", ctrlKey: true }));
+
+      act(() => press());
+      expect(wrapper.hasAttribute("data-instant")).toBe(true);
+      // The clearing frame runs, and before React renders it the key repeats.
+      act(() => {
+        runFrames();
+        press();
+      });
+      act(() => runFrames());
+      act(() => runFrames());
+
+      expect(wrapper.hasAttribute("data-instant")).toBe(false);
+    } finally {
+      raf.mockRestore();
+      caf.mockRestore();
+    }
+  });
+
+  it("respects a preventDefault from the caller's onClick on the logo", async () => {
+    const user = userEvent.setup();
+    render(
+      <SidebarProvider persist={false} defaultOpen={false}>
+        <Sidebar collapsible="offcanvas" />
+        <SidebarBrandTrigger onClick={(event) => event.preventDefault()}>R</SidebarBrandTrigger>
+      </SidebarProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+    expect(panel().getAttribute("data-state")).toBe("collapsed");
+  });
+
+  it("draws no edge trigger on a desktop", () => {
+    render(<BrandShell />);
+    expect(document.querySelector("[data-slot=sidebar-edge-trigger]")).toBeNull();
+  });
+
+  it("opens the phone's Sheet from the tab on the screen's edge and closes it from the knob", async () => {
+    const user = userEvent.setup();
+    window.innerWidth = PHONE;
+    render(<BrandShell />);
+    // On a phone the brand row has no collapse button and the logo is no button.
+    expect(toggles()).toHaveLength(1);
+    const tab = toggles()[0]!;
+    expect(tab.getAttribute("data-slot")).toBe("sidebar-edge-trigger");
+    expect(tab.getAttribute("aria-expanded")).toBe("false");
+    expect(tab.hasAttribute("aria-controls")).toBe(false);
+
+    await user.click(tab);
+    const sheet = await screen.findByRole("dialog", { name: "Sidebar" });
+    expect(tab.getAttribute("aria-expanded")).toBe("true");
+    expect(document.getElementById(tab.getAttribute("aria-controls")!)).toBe(sheet);
+    const knob = within(sheet).getByRole("button", { name: "Toggle Sidebar" });
+    expect(knob.getAttribute("data-slot")).toBe("sidebar-edge-trigger");
+    expect(knob.getAttribute("aria-expanded")).toBe("true");
+
+    await user.click(knob);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(tab));
+  });
+
+  it("names the brand row's controls from props, for another language", () => {
+    render(
+      <SidebarProvider persist={false}>
+        <Sidebar collapsible="icon">
+          <SidebarBrand logo="R" label="Basculer la barre">
+            Robomous
+          </SidebarBrand>
+        </Sidebar>
+      </SidebarProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Basculer la barre" })).toBeTruthy();
   });
 });
