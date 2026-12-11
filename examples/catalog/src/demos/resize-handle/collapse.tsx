@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, ResizeHandle } from "@robomous/ui-core";
 import { HistoryIcon, InfoIcon } from "@robomous/ui-core/icons";
 
@@ -9,6 +9,17 @@ export default function Collapse() {
   const rowRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(240);
   const [collapsed, setCollapsed] = useState(false);
+  // A rail button that opens the panel leaves with the rail: focus goes to the handle instead.
+  const [reopened, setReopened] = useState(false);
+  useEffect(() => {
+    if (!reopened) return;
+    document.getElementById("rh-collapse-handle")?.focus();
+    setReopened(false);
+  }, [reopened]);
+  const open = () => {
+    setCollapsed(false);
+    setReopened(true);
+  };
 
   return (
     <div ref={rowRef} className="flex h-64 w-full overflow-hidden rounded-lg border">
@@ -20,6 +31,7 @@ export default function Collapse() {
         ))}
       </ul>
       <ResizeHandle
+        id="rh-collapse-handle"
         controls="rh-collapse-details"
         aria-label="Resize details"
         side="start"
@@ -43,20 +55,10 @@ export default function Collapse() {
       >
         {collapsed ? (
           <>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Show file info"
-              onClick={() => setCollapsed(false)}
-            >
+            <Button variant="ghost" size="icon" aria-label="Show file info" onClick={open}>
               <InfoIcon />
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Show history"
-              onClick={() => setCollapsed(false)}
-            >
+            <Button variant="ghost" size="icon" aria-label="Show history" onClick={open}>
               <HistoryIcon />
             </Button>
           </>

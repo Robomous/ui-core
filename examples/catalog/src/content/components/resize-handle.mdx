@@ -137,6 +137,13 @@ bottom of its range with the text "Collapsed", takes no drag, no arrow and no do
 lets the pointer through to the rail it overlaps. Name the button after the panel with
 `collapseLabel` and `expandLabel`.
 
+The button is centred on the line, 8 pixels below its head, so it covers the top of a scrollbar in
+the region before the handle; start that region's scrolling content below it, or keep its
+scrollbar elsewhere. The handle and its button sit in a seam that takes the handle's place in the
+layout, and `className` still styles the handle: a class that places or hides it goes on an element
+around it. When the rail's own controls open the panel, as here, move focus into it, or it is lost
+with the control that took it.
+
 <Preview demo="resize-handle/collapse">
   <Collapse client:load />
 </Preview>

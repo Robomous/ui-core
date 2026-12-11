@@ -298,9 +298,11 @@ test("the collapse button collapses the panel to its rail and brings it back at 
   expect(await width(pane)).toBe(48);
   await expect(handle.locator('[data-slot="resize-handle-grip"]')).toBeHidden();
 
-  // The handle overlaps the rail but lets the pointer through to it.
+  // The handle overlaps the rail but lets the pointer through to it; the demo hands focus to the
+  // handle as the rail goes.
   await page.getByRole("button", { name: "Show file info" }).click();
   await expect(page.getByRole("button", { name: "Collapse details" })).toBeVisible();
+  await expect(handle).toBeFocused();
   expect(await width(pane)).toBe(before);
 });
 

@@ -77,6 +77,9 @@ function releaseSession(current: DragSession) {
  * head of the line collapses the panel to a rail and brings it back at the size it had, and Enter
  * does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse
  * work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`).
+ * A collapsible handle and its button sit in a seam (`data-slot="resize-handle-seam"`) that takes
+ * the handle's place in the layout; `className` and the other props still go to the handle, so a
+ * class that places or hides it goes on an element around it.
  * While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize
  * cursor and selects no text.
  */
@@ -194,6 +197,12 @@ function ResizeHandle({
   const resetValue = resetValueProp ?? defaultValue;
 
   const [internalCollapsed, setInternalCollapsed] = React.useState(defaultCollapsed);
+  // The writing direction, read from the page once the seam is in it, for the tooltip's side.
+  const seamRef = React.useRef<HTMLDivElement>(null);
+  const [rtl, setRtl] = React.useState(false);
+  React.useEffect(() => {
+    if (seamRef.current) setRtl(getComputedStyle(seamRef.current).direction === "rtl");
+  }, [collapsible]);
   const collapsed = collapsible && (collapsedProp ?? internalCollapsed);
   /** Collapses or restores the panel; the size it had is kept, so it comes back as it was. */
   const setCollapsed = (next: boolean) => {
@@ -446,7 +455,8 @@ function ResizeHandle({
         // does. While it is collapsed, that is the only key it answers.
         if (collapsible && event.key === "Enter") {
           event.preventDefault();
-          setCollapsed(!collapsed);
+          // A held key toggles once, not on every repeat.
+          if (!event.repeat) setCollapsed(!collapsed);
           return;
         }
         if (collapsed) return;
@@ -524,6 +534,7 @@ function ResizeHandle({
 
   return (
     <div
+      ref={seamRef}
       data-slot="resize-handle-seam"
       data-orientation={orientation}
       data-collapsed={collapsed ? "" : undefined}
@@ -556,9 +567,11 @@ function ResizeHandle({
             </button>
           </TooltipTrigger>
           <TooltipContent
+            // Away from the panel: the side the handle's start faces, mirrored in a
+            // right-to-left page.
             side={
               orientation === "vertical"
-                ? side === "start"
+                ? (side === "start") !== rtl
                   ? "left"
                   : "right"
                 : side === "start"

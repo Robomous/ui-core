@@ -781,6 +781,50 @@ describe("ResizeHandle: collapse", () => {
     expect(handle().getAttribute("aria-valuetext")).toBe("Plegado");
   });
 
+  it("controlled: Enter asks for the change, and the parent decides", async () => {
+    const onCollapsedChange = vi.fn();
+    render(
+      <Handle collapsible {...labels} collapsed={false} onCollapsedChange={onCollapsedChange} />,
+    );
+    handle().focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onCollapsedChange).toHaveBeenCalledWith(true);
+    expect(handle().hasAttribute("data-collapsed")).toBe(false);
+  });
+
+  it("toggles once for a held Enter, not on every repeat", () => {
+    const onCollapsedChange = vi.fn();
+    render(<Handle collapsible {...labels} onCollapsedChange={onCollapsedChange} />);
+    fireEvent.keyDown(handle(), { key: "Enter" });
+    fireEvent.keyDown(handle(), { key: "Enter", repeat: true });
+    fireEvent.keyDown(handle(), { key: "Enter", repeat: true });
+    expect(onCollapsedChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("puts the handle and its button in a seam, and className and other props on the handle", () => {
+    const { rerender } = render(<Handle className="custom" id="the-handle" />);
+    expect(document.querySelector('[data-slot="resize-handle-seam"]')).toBeNull();
+    rerender(<Handle collapsible {...labels} className="custom" id="the-handle" />);
+    const seam = document.querySelector('[data-slot="resize-handle-seam"]')!;
+    expect(seam.contains(handle())).toBe(true);
+    expect(seam.contains(collapse())).toBe(true);
+    expect(handle().classList.contains("custom")).toBe(true);
+    expect(handle().id).toBe("the-handle");
+    expect(seam.classList.contains("custom")).toBe(false);
+  });
+
+  it("ignores defaultCollapsed and collapsed without collapsible", () => {
+    render(<Handle defaultCollapsed collapsed />);
+    expect(handle().hasAttribute("data-collapsed")).toBe(false);
+    expect(now()).toBe(400);
+  });
+
+  it("tells getValueText the panel is open, too", () => {
+    const getValueText = vi.fn((size: number) => `${size} px`);
+    render(<Handle collapsible getValueText={getValueText} />);
+    expect(getValueText).toHaveBeenLastCalledWith(400, { collapsed: false });
+  });
+
   it("a disabled handle disables its button too", () => {
     render(<Handle collapsible {...labels} disabled />);
     expect((collapse() as HTMLButtonElement).disabled).toBe(true);

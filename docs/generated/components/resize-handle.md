@@ -24,7 +24,7 @@ For the app's navigation, use Sidebar, which has its own rail. For a choice of a
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `ResizeHandle` | `resize-handle`, `resize-handle-line`, `resize-handle-grip`, `resize-handle-seam`, `resize-handle-collapse` | A window splitter for one edge of one panel: a focusable `role="separator"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages and no nesting. A grip on the line says it moves. Enter and a double click reset to `resetValue`. With `collapsible`, a round button at the head of the line collapses the panel to a rail and brings it back at the size it had, and Enter does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`). While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text. |
+| `ResizeHandle` | `resize-handle`, `resize-handle-line`, `resize-handle-grip`, `resize-handle-seam`, `resize-handle-collapse` | A window splitter for one edge of one panel: a focusable `role="separator"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages and no nesting. A grip on the line says it moves. Enter and a double click reset to `resetValue`. With `collapsible`, a round button at the head of the line collapses the panel to a rail and brings it back at the size it had, and Enter does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`). A collapsible handle and its button sit in a seam (`data-slot="resize-handle-seam"`) that takes the handle's place in the layout; `className` and the other props still go to the handle, so a class that places or hides it goes on an element around it. While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text. |
 
 Also exported: `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`.
 
@@ -339,10 +339,17 @@ bottom of its range with the text "Collapsed", takes no drag, no arrow and no do
 lets the pointer through to the rail it overlaps. Name the button after the panel with
 `collapseLabel` and `expandLabel`.
 
+The button is centred on the line, 8 pixels below its head, so it covers the top of a scrollbar in
+the region before the handle; start that region's scrolling content below it, or keep its
+scrollbar elsewhere. The handle and its button sit in a seam that takes the handle's place in the
+layout, and `className` still styles the handle: a class that places or hides it goes on an element
+around it. When the rail's own controls open the panel, as here, move focus into it, or it is lost
+with the control that took it.
+
 Demo `examples/catalog/src/demos/resize-handle/collapse.tsx`:
 
 ```tsx
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, ResizeHandle } from "@robomous/ui-core";
 import { HistoryIcon, InfoIcon } from "@robomous/ui-core/icons";
 
@@ -353,6 +360,17 @@ export default function Collapse() {
   const rowRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(240);
   const [collapsed, setCollapsed] = useState(false);
+  // A rail button that opens the panel leaves with the rail: focus goes to the handle instead.
+  const [reopened, setReopened] = useState(false);
+  useEffect(() => {
+    if (!reopened) return;
+    document.getElementById("rh-collapse-handle")?.focus();
+    setReopened(false);
+  }, [reopened]);
+  const open = () => {
+    setCollapsed(false);
+    setReopened(true);
+  };
 
   return (
     <div ref={rowRef} className="flex h-64 w-full overflow-hidden rounded-lg border">
@@ -364,6 +382,7 @@ export default function Collapse() {
         ))}
       </ul>
       <ResizeHandle
+        id="rh-collapse-handle"
         controls="rh-collapse-details"
         aria-label="Resize details"
         side="start"
@@ -387,20 +406,10 @@ export default function Collapse() {
       >
         {collapsed ? (
           <>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Show file info"
-              onClick={() => setCollapsed(false)}
-            >
+            <Button variant="ghost" size="icon" aria-label="Show file info" onClick={open}>
               <InfoIcon />
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Show history"
-              onClick={() => setCollapsed(false)}
-            >
+            <Button variant="ghost" size="icon" aria-label="Show history" onClick={open}>
               <HistoryIcon />
             </Button>
           </>
