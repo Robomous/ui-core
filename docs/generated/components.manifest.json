@@ -7106,12 +7106,14 @@
       "docsPage": "examples/catalog/src/content/components/progress.mdx",
       "extracted": {
         "exports": [
-          "Progress"
+          "Progress",
+          "ProgressAnnouncement",
+          "ProgressType"
         ],
         "parts": [
           {
             "name": "Progress",
-            "description": "A determinate progress bar. `value` fills it by its share of `max`, and the bar and the ARIA state always agree: a `max` that is not a number above 0 counts as 100, a `value` above `max` or below 0 is held to the nearer end, and a `value` that is missing or not a number is indeterminate. This component draws no indeterminate motion, so an indeterminate bar is an empty track with no `aria-valuenow`; use `Spinner` or `LoadingDots` for work you cannot measure.",
+            "description": "A progress indicator. `value` fills it by its share of `max`, and the drawing and the ARIA state always agree: a `max` that is not a number above 0 counts as 100, a `value` above `max` or below 0 is held to the nearer end, and a `value` that is missing or not a number is indeterminate, drawn as a loop with no `aria-valuenow`. With no `label` and no `stages`, a `bar` is the bare 4px track of 0.6 and the root is that track. A `label` adds a header with the caption (which names the progressbar) and the overall percent; `stages` names the steps of the work, each with its own percent. `type` draws it as one track (`bar`), a cell per stage (`segments`) or a ring (`circle`). The value moves on a spring that keeps up with bursts of updates and counts up in tabular numbers; reduced motion draws it at once.",
             "extends": [
               "React.ComponentProps<typeof ProgressPrimitive.Root>"
             ],
@@ -7124,6 +7126,48 @@
                 "description": "The value that counts as full. Anything that is not a number above 0 counts as 100."
               },
               {
+                "name": "type",
+                "type": "ProgressType",
+                "default": "\"bar\"",
+                "required": false,
+                "description": "How it draws: `bar`, one track; `segments`, one cell per stage (ten unnamed cells when there are no `stages`); `circle`, a ring with the caption and the percent beside it."
+              },
+              {
+                "name": "label",
+                "type": "React.ReactNode",
+                "default": "",
+                "required": false,
+                "description": "The visible caption: what is progressing. It names the progressbar (unless `aria-label` or `aria-labelledby` is passed) and brings a header with the overall percent."
+              },
+              {
+                "name": "stages",
+                "type": "string[]",
+                "default": "",
+                "required": false,
+                "description": "The names of the steps of the work, in order, each an equal share of it. On `bar` they are a legend under the track, on `segments` one cell each; every stage shows a check once done and its own percent while it is the current one. Ignored by `circle`."
+              },
+              {
+                "name": "announce",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Speak stage changes and completion in a polite live region beside the progressbar, never per value. Turn it on for the one progress a view is about, not for every row of a list."
+              },
+              {
+                "name": "indeterminateLabel",
+                "type": "React.ReactNode",
+                "default": "\"Preparing\"",
+                "required": false,
+                "description": "What the header says in place of the percent while the value is indeterminate."
+              },
+              {
+                "name": "announcementLabel",
+                "type": "(announcement: ProgressAnnouncement) => string",
+                "default": "defaultAnnouncement",
+                "required": false,
+                "description": "The words `announce` speaks, from the stage and the name. Defaults to English."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -7133,24 +7177,41 @@
             ],
             "variants": [],
             "dataSlots": [
+              "progress-value",
+              "progress-label",
+              "progress-ring",
+              "progress-indicator",
+              "progress-header",
+              "progress-segments",
+              "progress-track",
+              "progress-stages",
               "progress",
-              "progress-indicator"
+              "progress-status"
             ],
             "virtualSlots": [],
             "state": [],
             "asChild": true
           }
         ],
-        "helpers": [],
-        "types": [],
+        "helpers": [
+          "ProgressAnnouncement",
+          "ProgressType"
+        ],
+        "types": [
+          "ProgressAnnouncement",
+          "ProgressType"
+        ],
         "foundation": [
           "radix-ui/Progress"
         ],
         "composes": [],
         "demos": [
+          "examples/catalog/src/demos/progress/indeterminate.tsx",
           "examples/catalog/src/demos/progress/overview.tsx",
+          "examples/catalog/src/demos/progress/several.tsx",
           "examples/catalog/src/demos/progress/stages.tsx",
           "examples/catalog/src/demos/progress/thickness.tsx",
+          "examples/catalog/src/demos/progress/types.tsx",
           "examples/catalog/src/demos/progress/upload.tsx",
           "examples/catalog/src/demos/progress/value.tsx"
         ]
@@ -7158,7 +7219,7 @@
       "authored": {
         "title": "Progress",
         "category": "Feedback",
-        "summary": "A determinate progress bar. `value` fills it by its share of `max` (100 unless you say otherwise) and feeds `aria-valuenow`; completion is an amount, not a polarity, so there is no variant.",
+        "summary": "A progress indicator that fills by `value` over `max` and feeds `aria-valuenow`. A `label` names it and brings the overall percent; `stages` names the steps, each with its own percent; `type` draws it as a bar, segments or a ring. The value moves on a spring that keeps up with bursts.",
         "related": [
           "spinner",
           "loading-dots",
@@ -7168,8 +7229,8 @@
         "builtOn": [
           "Radix Progress"
         ],
-        "whenToUse": "Work has a known amount, such as an upload or an export, and the reader can watch how far it has come.",
-        "whenNotToUse": "For work you cannot measure, use Spinner or LoadingDots. For a value the reader sets, use Slider."
+        "whenToUse": "Work has a known amount, such as an upload, an export or a batch with named steps, and the reader can watch how far it has come.",
+        "whenNotToUse": "For a wait too short to measure or with no place for a caption, use Spinner or LoadingDots. For a value the reader sets, use Slider."
       }
     },
     {

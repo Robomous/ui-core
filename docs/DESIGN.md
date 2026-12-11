@@ -87,6 +87,7 @@ are exactly:
 | Surfaces | `background`, `card`, `popover`, `muted`, each with a `-foreground` |
 | Emphasis | `primary`, `secondary`, `accent`, each with a `-foreground` |
 | Status | `success`, `warning`, `info`, `destructive` |
+| Measure | `progress` |
 | Structure | `border`, `input`, `ring`, `overlay` |
 | Shell | `sidebar` and its seven companions, kept because two product shells paint with them |
 
@@ -98,6 +99,12 @@ are the two tinted literals among the greys: zinc, the scale that holds them, is
 neutral has no hue. Kept dark in dark, the charcoal read 1.41:1 against the page and `text-primary`
 1.27:1, so the role inverts as it always did. `overlay` is the scrim behind a
 Dialog or a Sheet: a purpose, not a pigment.
+
+`progress` is what a Progress fills with (#241): a measurement, not the one action, so it is not
+`primary`, whose charcoal on a grey track reads as a disabled control. It is blue-600 in light and
+blue-400 in dark, kept palette steps, a step apart from `info` (blue-700, blue-300) so a bar is not
+read as a status. It sits on the `muted` track and reads 4.82:1 on it and 5.26:1 on the page in
+light, 5.73:1 and 7.51:1 in dark, above the 3:1 of WCAG 1.4.11; `tokens.test.ts` holds the pairs.
 
 **Never a colour inside a class string.** Outside the roles and the kept scales, the one road left
 for a literal is an arbitrary value — `bg-[#eb5a47]`, `ring-[var(--x)]`, or a colour later in the
@@ -317,8 +324,10 @@ reports itself with a toast or a Badge while its button stays `default`.
   `default` plus four status variants (`info`, `success`, `warning`, `destructive`) that colour
   only the icon.
 - **Toaster** and `toast` — the outcome of something the reader just did.
-- **Progress** — how much of a known quantity is done. No polarity, no variant; it forwards its
-  `value` to the Radix root so `aria-valuenow` is announced with nothing asked of the caller.
+- **Progress** — how much of a known quantity is done, or a loop while the quantity is unknown.
+  No polarity, no variant: `type` changes the drawing (bar, segments, ring), never the meaning. It
+  forwards its `value` to the Radix root so `aria-valuenow` is announced with nothing asked of the
+  caller, and with `announce` it speaks stage changes in a polite region of its own.
 
 ## Surfaces, borders and focus
 
@@ -516,7 +525,8 @@ transition to a single frame under that query, so no component opts in.
   part is for layout. The cost is that the margin the target borrows (4px each side of a
   `Checkbox`) must be free: keep compact controls at least 24px apart centre to centre and
   another target out of that margin. `tests/browser/target-size.spec.ts` measures it.
-- **A component announces its own state.** `Progress` forwards `value`; Dialog and Sheet are
+- **A component announces its own state.** `Progress` forwards `value` and, with `announce`,
+  speaks its stage; Dialog and Sheet are
   labelled by their title and described by their description through Radix's own ids.
 - **Field is anatomy, not wiring.** `Field`, `FieldLabel`, `FieldDescription`, `FieldError` and
   the rest give a control its structure and layout. The relationships are the call site's, written

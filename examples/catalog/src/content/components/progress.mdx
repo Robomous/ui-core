@@ -1,18 +1,21 @@
 ---
 title: Progress
-description: A determinate progress bar. `value` fills it by its share of `max` (100 unless you say otherwise) and feeds `aria-valuenow`; completion is an amount, not a polarity, so there is no variant.
+description: A progress indicator that fills by `value` over `max` and feeds `aria-valuenow`. A `label` names it and brings the overall percent; `stages` names the steps, each with its own percent; `type` draws it as a bar, segments or a ring. The value moves on a spring that keeps up with bursts.
 related: [spinner, loading-dots, skeleton, slider]
-whenToUse: Work has a known amount, such as an upload or an export, and the reader can watch how far it has come.
-whenNotToUse: For work you cannot measure, use Spinner or LoadingDots. For a value the reader sets, use Slider.
+whenToUse: Work has a known amount, such as an upload, an export or a batch with named steps, and the reader can watch how far it has come.
+whenNotToUse: For a wait too short to measure or with no place for a caption, use Spinner or LoadingDots. For a value the reader sets, use Slider.
 builtOn:
   - name: Radix Progress
     docsUrl: https://www.radix-ui.com/primitives/docs/components/progress
     apiUrl: https://www.radix-ui.com/primitives/docs/components/progress#api-reference
 ---
 
+import Indeterminate from "@/demos/progress/indeterminate";
 import Overview from "@/demos/progress/overview";
+import Several from "@/demos/progress/several";
 import Stages from "@/demos/progress/stages";
 import Thickness from "@/demos/progress/thickness";
+import Types from "@/demos/progress/types";
 import Upload from "@/demos/progress/upload";
 import Value from "@/demos/progress/value";
 
@@ -25,98 +28,148 @@ import Value from "@/demos/progress/value";
 ```tsx
 import { Progress } from "@robomous/ui-core";
 
-export function ExportProgress({ done, total }: { done: number; total: number }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <span id="export-label">
-        Exporting frames, {done} of {total}
-      </span>
-      <Progress value={(done / total) * 100} aria-labelledby="export-label" />
-    </div>
-  );
+const STAGES = ["Capture", "Detection", "Review", "Report"];
+
+export function BatchProgress({ done, total }: { done: number; total: number }) {
+  return <Progress label="Processing batch" value={done} max={total} stages={STAGES} announce />;
 }
 ```
 
 <Callout title="It needs a name">
-  `Progress` draws no label or number of its own, so pass `aria-label` or `aria-labelledby`. A
-  count needs no conversion: pass `value={42} max={120}` and the bar fills to 35%.
+  `label` is the visible caption and the accessible name. Without one, pass `aria-label` or
+  `aria-labelledby`: the bare bar draws no words of its own. A count needs no conversion: pass
+  `value={42} max={120}` and it fills to 35%.
 </Callout>
 
 ## Composition
 
 ```text
-Progress
-└─ indicator          drawn for you, sized by `value`
+Progress                     role="progressbar", data-type="bar" | "segments" | "circle"
+├─ header                    with `label`: the caption and the overall percent
+│  ├─ label
+│  └─ value                  counts up in tabular numbers; a word while indeterminate
+├─ track                     bar: one; segments: one per stage
+│  └─ indicator              drawn for you, moved by a spring
+├─ stages                    bar with `stages`: the legend, a check or a percent per stage
+└─ ring                      circle: the track and the arc
+status                       with `announce`: a polite live region beside the progressbar
 ```
+
+Without `label` or `stages`, a `bar` is the bare 4px track of 0.6 and the root is that track, so
+`className` sizes it. With either, the root is the column that holds the header, the track and
+the legend.
 
 ## Examples
 
 ### Labelled
 
-The label and the figure live beside the bar, so you decide how the number reads: a percentage, a
-count, an estimate. Wire the label to the bar with `aria-labelledby` and put `tabular-nums` on the
-figure so it does not jitter as it changes.
+`label` draws the caption, names the progressbar, and moves the overall percent into a header
+beside it, in `tabular-nums` so it does not jitter as it counts.
 
 <Preview demo="progress/value">
   <Value client:load />
 </Preview>
 
-### Thickness
+### Named stages
 
-The track is 4px tall by default and takes its height from `className`. Keep the default inside rows
-and cards. Go thicker only when the bar is the main thing the reader is watching.
-
-<Preview demo="progress/thickness">
-  <Thickness client:load />
-</Preview>
-
-### Several bars
-
-Several bars stacked report independently, each with its own `value` and its own
-accessible name. Align the labels and figures in a grid so the bars start and end together.
+`stages` names the steps of the work, each an equal share of it. A stage that is done takes a
+check, the current one shows how far into it the work is, and the rest wait in muted ink. The
+legend follows the drawn fill frame by frame, so a check never lands before the bar does. Use it
+when the reader's question is "which step, and how much of it is left?". With five stages or more
+on a narrow column, the names truncate; prefer stages of similar weight.
 
 <Preview demo="progress/stages">
   <Stages client:load />
 </Preview>
 
+### Types
+
+`type="bar"` is one track with the stages as a legend under it. `type="segments"` draws a cell per
+stage, with its name under it; without `stages` it draws ten unnamed cells. `type="circle"` is a
+ring with the caption and the percent on one line, for rows and dense panels; it ignores `stages`.
+
+<Preview demo="progress/types">
+  <Types client:load />
+</Preview>
+
+### Indeterminate
+
+Pass `value={null}` while the length of the work is unknown. The bar runs stripes, the segments
+light in turn and the ring turns; the header says "Preparing" (`indeterminateLabel`) in place of
+the percent, and no stage is lit. The loops are linear, so they read as constant work, and under
+reduced motion they hold still.
+
+<Preview demo="progress/indeterminate">
+  <Indeterminate client:load />
+</Preview>
+
 ### Driven by state
 
-`Progress` has no internal state: re-render it with a new `value` and the indicator slides there.
-When the work finishes, swap the bar for a status instead of leaving a full bar behind.
+`Progress` has no state of its own: re-render it with a new `value` and the fill moves there on a
+critically damped spring. It never overshoots, and a value that arrives while it is moving keeps
+its speed instead of restarting, so a burst of updates reads as one motion and the bar has caught
+up about 250ms after the last one. The number counts up with it. Under reduced motion the value is
+drawn at once. With `announce`, a polite live region beside the progressbar says when the stage
+changes and when the work completes, never per value; turn it on for the one progress a view is
+about.
 
 <Preview demo="progress/upload">
   <Upload client:load />
 </Preview>
 
+### In a list
+
+Several indicators report independently, each with its own `value` and its own name. In a list,
+the ring keeps each row to one line.
+
+<Preview demo="progress/several">
+  <Several client:load />
+</Preview>
+
+### Thickness
+
+The bare bar is 4px tall and takes its height from `className`. Keep the default inside rows and
+cards. Go thicker only when the bar is the main thing the reader is watching. A bar with a label
+or stages is 8px and its segments 6px.
+
+<Preview demo="progress/thickness">
+  <Thickness client:load />
+</Preview>
+
 ### Values that are out of range
 
-`Progress` normalises `value` and `max` once, with Radix's rule, and gives the result to both the
-bar and `aria-valuenow`, so what a reader sees and what a screen reader announces never differ.
+`Progress` normalises `value` and `max` once, with Radix's rule, and gives the result to the
+drawing, the header and `aria-valuenow`, so what a reader sees and what a screen reader announces
+never differ.
 
-| You pass | The bar | `aria-valuenow` |
+| You pass | The drawing | `aria-valuenow` |
 | --- | --- | --- |
 | `value` above `max` (`150` of `100`) | full | `max`, state `complete` |
 | `value` below 0 | empty | `0` |
-| `value` of `NaN`, `null` or none | empty | none (indeterminate) |
+| `value` of `NaN`, `null` or none | the indeterminate loop | none (indeterminate) |
 | `max` of 0, below 0 or `NaN` | counts as `max` of 100 | `aria-valuemax` 100 |
 
-`NaN` is easy to reach: `(done / total) * 100` with `total = 0`. There is no indeterminate motion,
-by design: an unmeasurable value draws an empty track and announces nothing, so use `Spinner` or
-`LoadingDots` for work you cannot measure instead of passing a missing `value`.
+`NaN` is easy to reach: `(done / total) * 100` with `total = 0`, and it reads as indeterminate.
+
+### Colour
+
+The fill is `--progress`, blue-600 in light and blue-400 in dark, on the `muted` track. It is a
+measurement, not the one action, so it is not `primary`: a charcoal fill on a grey track reads as
+a disabled control. It reads at least 4.8:1 on the track and 5.3:1 on the page in both themes.
 
 ## Guidelines
 
 <Guidelines
   do={[
     "Use it when the amount of work is known and the reader can see it advance.",
-    "Name the work in a visible label, and wire it with `aria-labelledby`.",
-    "Show the number beside the bar, in `tabular-nums`, when precision helps.",
-    "Replace the bar with a status once the work completes or fails.",
+    "Name the work with `label`, and the steps with `stages` when the reader asks which step it is on.",
+    "Turn on `announce` for the one progress a view is about.",
+    "Pass the count as `value` and the total as `max`.",
   ]}
   dont={[
-    "Don't use it when you cannot measure progress; use `Spinner` or `LoadingDots`.",
-    "Don't convert a count to a percentage yourself; pass the count as `value` and the total as `max`.",
-    "Don't try to colour it for success or failure. A bar shows how far, not how it ended.",
+    "Don't announce every progress in a list; the live region is for the one that matters.",
+    "Don't use stages of very different weight: each is an equal share of the bar.",
+    "Don't try to colour it for success or failure. A bar shows how far, not how it ended; say how it ended with a status.",
     "Don't leave it without an accessible name.",
   ]}
 />
@@ -125,6 +178,11 @@ by design: an unmeasurable value draws an empty track and announces nothing, so 
 
 Built on the Radix primitive, so the root is `role="progressbar"` with `aria-valuenow` taken from
 `value`, `aria-valuemin` 0 and `aria-valuemax` from `max`, both normalised as in *Values that are
-out of range*, so a missing or invalid `value` is announced as indeterminate. There is no visible label, so the name is
-yours to give with `aria-label` or `aria-labelledby`. The bar is not focusable and has no keyboard
-interaction.
+out of range*; an indeterminate value has no `aria-valuenow`. `label` names it through
+`aria-labelledby`, and an `aria-label` or `aria-labelledby` you pass wins. A progressbar's children
+are presentational, so the header figure and the stage legend are hidden from assistive technology
+and the stage is spoken instead by `announce`: a `role="status"` region outside the progressbar
+whose text changes only when the stage does ("Processing batch: Detection, stage 2 of 4", then
+"Processing batch: complete"). Translate it with `announcementLabel`. The indicator is not
+focusable and has no keyboard interaction. Motion follows `prefers-reduced-motion`: the value is
+drawn at once and the loops hold still.

@@ -105,6 +105,10 @@
      red-50, its ink, 5.9:1. */
   --destructive: var(--color-red-700);
   --destructive-foreground: var(--color-red-50);
+  /* What a Progress fills with: a measurement, not the one action (#241). blue-600 reads 4.8:1
+     on the muted track and 5.3:1 on the page. Not `primary`, a charcoal on a grey track reads as
+     a disabled control; not `info` (blue-700), a status with a surface, kept a step apart. */
+  --progress: var(--color-blue-600);
 
   --border: var(--color-neutral-200);
   --input: var(--color-neutral-200);
@@ -170,6 +174,8 @@
      The Button's ink on it is red-950, 8.4:1 (the literal it replaces read 2.5:1). */
   --destructive: var(--color-red-300);
   --destructive-foreground: var(--color-red-950);
+  /* blue-400: 5.7:1 on the dark muted track and 7.5:1 on the page. */
+  --progress: var(--color-blue-400);
 
   --border: oklch(1 0 0 / 10%);
   --input: oklch(0.922 0 0 / 12%);
@@ -241,6 +247,7 @@
   --color-info-surface: var(--info-surface);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-progress: var(--progress);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -321,6 +328,31 @@
   }
   40% {
     opacity: 1;
+  }
+}
+
+/*
+ * Progress while its length is unknown: stripes that travel (two periods of 12px / sin 45°, so
+ * the loop is seamless), segments that light in turn, and an arc that turns. Linear, so the
+ * motion reads as constant work; under reduced motion the base layer leaves them still.
+ */
+@keyframes progress-stripes {
+  to {
+    transform: translateX(33.94px);
+  }
+}
+@keyframes progress-pulse {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  35% {
+    opacity: 0.85;
+  }
+}
+@keyframes progress-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 

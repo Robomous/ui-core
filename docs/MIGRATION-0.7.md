@@ -231,7 +231,7 @@ elements keeps working and keeps its fainter ring. To match, write
 - **`--primary` is a charcoal** (#206): `oklch(0.25 0.009 286)` in light, in place of neutral-900,
   and `oklch(0.92 0.004 286)` in dark, in place of neutral-200. `--primary-foreground` is
   unchanged. Every part that paints the role moves with it: the default Button, a checked Checkbox,
-  Switch and Radio, the Slider range, the Progress bar, the default Badge and `text-primary` links.
+  Switch and Radio, the Slider range, the default Badge and `text-primary` links.
   The default Button is also lit from inside: an inset top light and bottom shade on a flat fill,
   and no outer shadow (`shadow-none` removes them). A screenshot test will notice. An app that wants the old greys declares
   `--primary` itself after the import. `--sidebar-primary` takes the same two values (it was
@@ -258,6 +258,14 @@ elements keeps working and keeps its fainter ring. To match, write
   destructive menu item, the modal band and the toasts keep the tint. No edit is needed; a
   screenshot test of a destructive button will notice. There is no tinted button variant: a
   product that needs one opens an issue rather than overriding the class.
+- **Progress fills with `--progress`** (#241), a new role: blue-600 in light, blue-400 in dark,
+  in place of `primary`. It reads 4.82:1 on the muted track in light and 5.73:1 in dark. The fill
+  now moves on a spring driven by the component, not a CSS transition, and a missing or `NaN`
+  `value` draws an indeterminate loop (stripes) where 0.6 drew an empty track; `aria-valuenow` is
+  absent in both, as before. A bare `<Progress value aria-label />` keeps its 4px track, its root
+  and its `className`. A screenshot test will notice the colour; one that captures an
+  indeterminate bar should emulate reduced motion, under which the loop holds still. An app that
+  wants the old colour declares `--progress: var(--primary)` after the import.
 - **Popups follow the page.** The content of `Select`, `Combobox`, `DropdownMenu` and `ContextMenu`
   (and their submenus) carried a literal `dark` class in 0.6, so on a light page they painted dark.
   They now paint on `popover` like `Popover`: light on a light page, dark on a dark one (#100). A
@@ -319,6 +327,15 @@ elements keeps working and keeps its fainter ring. To match, write
   hydration, so a page that renders it with `renderToString` no longer risks a hydration mismatch.
   A client-only render is unchanged and shows the address's filters from its first render. No edit
   is needed, unless a test of yours reads the filters from server-rendered markup.
+- **Progress: `type`, `label`, `stages`, `announce`** (#241), all optional. `type` draws a `bar`
+  (the default), `segments` (a cell per stage) or a `circle`; `label` is a visible caption that
+  names the progressbar and brings the overall percent in a header; `stages` names equal steps,
+  each with its own percent; `announce` speaks stage changes and completion in a polite live
+  region beside the progressbar. `indeterminateLabel` ("Preparing") and `announcementLabel`
+  translate the words, and the type `ProgressAnnouncement` describes what the latter receives. New
+  `data-slot`s: `progress-header`, `progress-label`, `progress-value`, `progress-track`,
+  `progress-stages`, `progress-stage`, `progress-segments`, `progress-ring` and `progress-status`.
+  The role **`--progress`**, with its Tailwind colour `progress`, is new as well.
 - **`--ring-soft`**, with its Tailwind colour `ring-soft`, and the **`focus-ring-soft`** utility:
   the role and the recipe of the soft focus (section 1, *Two focus recipes*). Both are additive;
   `--ring` and `focus-ring` are unchanged.
