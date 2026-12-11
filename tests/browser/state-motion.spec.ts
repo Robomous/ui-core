@@ -24,20 +24,60 @@ const motion = (part: Locator) =>
 
 const seconds = (value: string) => Number.parseFloat(value.split(",")[0]!);
 
-/** CSS transitions running right now on `part`. */
-const running = (part: Locator) =>
-  part.evaluate((el) => el.getAnimations().filter((a) => a.playState === "running").length);
+/** Every distinct value of a comma-separated computed list: "0.18s, 0.18s" is one value, "0.18s". */
+const distinct = (value: string) => [...new Set(value.split(",").map((part) => part.trim()))];
+
+/**
+ * A log of every CSS transition the page starts, kept from before the first script runs so that
+ * nothing a part does while mounting is missed. `transitionrun` fires when a transition is created,
+ * whatever the frame rate or the load of the machine, so a test reads the log instead of sampling
+ * animations that may already have ended, or not yet begun.
+ */
+type Started = { slot: string | null; parent: string | null; property: string };
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const log: Started[] = [];
+    (window as unknown as { __transitions: Started[] }).__transitions = log;
+    document.addEventListener(
+      "transitionrun",
+      (event) => {
+        const el = event.target as HTMLElement;
+        log.push({
+          slot: el.dataset.slot ?? null,
+          parent: el.parentElement?.dataset.slot ?? null,
+          property: event.propertyName,
+        });
+      },
+      true,
+    );
+  });
+});
+
+const started = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __transitions: Started[] }).__transitions);
+
+/** The properties transitioned so far on the part, named by its own `data-slot` or its parent's. */
+async function startedOn(page: Page, part: { slot?: string; parent?: string }) {
+  return (await started(page))
+    .filter((t) => (part.slot ? t.slot === part.slot : t.parent === part.parent && !t.slot))
+    .map((t) => t.property);
+}
 
 test.describe("motion allowed", () => {
   test.use({ reducedMotion: "no-preference" });
 
   test("nothing animates when a checked control is first drawn", async ({ page }) => {
+    const ours = /^(checkbox|radio-group-(item|circle|indicator)|switch)/;
     for (const demo of ["checkbox/overview", "switch/overview", "radio-group/default"]) {
       await openDemo(page, demo);
+      // Two frames: a transition the mount started would have been created by now.
+      await settled(page);
+      const log = await started(page);
       expect(
-        await page.evaluate(() => document.getAnimations().length),
+        log.filter((t) => ours.test(t.slot ?? "") || ours.test(t.parent ?? "")),
         `${demo}: a control that mounts checked does not play its change of state`,
-      ).toBe(0);
+      ).toEqual([]);
     }
   });
 
@@ -56,13 +96,19 @@ test.describe("motion allowed", () => {
       duration: "0.15s",
       easing: EASE_OUT,
     });
-    expect(await running(tick), "the tick is drawing in").toBeGreaterThan(0);
+    await expect
+      .poll(() => startedOn(page, { slot: "checkbox-indicator" }), "the tick is drawing in")
+      .toEqual(["clip-path"]);
     await settled(page);
 
     await box.click();
     await expect(box).toHaveAttribute("aria-checked", "false");
     expect((await motion(tick)).property, "unchecking has no transition").toBe("none");
-    expect(await running(tick)).toBe(0);
+    await settled(page);
+    expect(
+      await startedOn(page, { slot: "checkbox-indicator" }),
+      "unchecking starts no transition",
+    ).toEqual(["clip-path"]);
   });
 
   test("the radio dot scales in from 0.6 with opacity, and is gone at once when another is chosen", async ({
@@ -88,7 +134,12 @@ test.describe("motion allowed", () => {
       duration: "0.15s",
       easing: EASE_OUT,
     });
-    expect(await running(dot), "the dot is scaling in").toBeGreaterThan(0);
+    await expect
+      .poll(
+        async () => (await startedOn(page, { parent: "radio-group-indicator" })).sort(),
+        "the dot is scaling in",
+      )
+      .toEqual(["opacity", "scale"]);
     await settled(page);
     expect(await dot.evaluate((el) => window.getComputedStyle(el).opacity)).toBe("1");
 
@@ -110,14 +161,22 @@ test.describe("motion allowed", () => {
     const on = await motion(thumb);
     expect(on.property).toContain("translate");
     expect(on.easing).toBe(EASE_OUT);
-    expect(seconds(on.duration)).toBeLessThan(0.2);
-    expect(await running(thumb), "the thumb is sliding").toBeGreaterThan(0);
+    expect(distinct(on.duration), "the thumb slides out in 180ms").toEqual(["0.18s"]);
+    await expect
+      .poll(() => startedOn(page, { slot: "switch-thumb" }), "the thumb is sliding")
+      .toContain("translate");
     await settled(page);
 
     await toggle.click();
     await expect(toggle).not.toBeChecked();
     const off = await motion(thumb);
-    expect(seconds(off.duration)).toBeLessThanOrEqual(seconds(on.duration));
+    expect(off.easing).toBe(EASE_OUT);
+    expect(distinct(off.duration), "and back in 150ms").toEqual(["0.15s"]);
+    await settled(page);
+    expect(
+      (await startedOn(page, { slot: "switch-thumb" })).filter((p) => p === "translate"),
+      "each way is one slide",
+    ).toHaveLength(2);
   });
 
   test("a keyboard toggle is final the moment the key is pressed", async ({ page }) => {
