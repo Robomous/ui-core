@@ -5579,6 +5579,7 @@
           "InputGroup",
           "InputGroupAddon",
           "InputGroupButton",
+          "InputGroupCopyButton",
           "InputGroupText",
           "InputGroupInput",
           "InputGroupTextarea"
@@ -5697,6 +5698,78 @@
               }
             ],
             "dataSlots": [],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": true
+          },
+          {
+            "name": "InputGroupCopyButton",
+            "description": "The copy button of a read-only value: `InputGroupButton` with the copy behaviour of `Snippet`. Put it in an `InputGroupAddon` with `align=\"inline-end\"`. It writes `value` to the clipboard, swaps its icon for a check, and says \"Copied\" (or \"Copy failed\", when the write was refused or the browser has no async clipboard) in a polite live region. Its accessible name stays `copyLabel` throughout, so the change is announced once, by the region.",
+            "extends": [
+              "Omit< React.ComponentProps<typeof InputGroupButton>, \"children\" | \"aria-label\" | \"onCopy\" | \"value\" >"
+            ],
+            "props": [
+              {
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "required": true,
+                "description": "The text that lands on the clipboard: the value the input shows."
+              },
+              {
+                "name": "onCopy",
+                "type": "(text: string) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the copied text once the clipboard accepted it, never when the write failed."
+              },
+              {
+                "name": "onCopyError",
+                "type": "(error: unknown) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs when the copy did not happen: the write was rejected, or the browser has no async clipboard (an insecure origin). The button stays unchecked and \"Copied\" is not announced."
+              },
+              {
+                "name": "copyLabel",
+                "type": "string",
+                "default": "\"Copy to clipboard\"",
+                "required": false,
+                "description": "The button's accessible name. Name it by what it copies when a page has several."
+              },
+              {
+                "name": "copiedLabel",
+                "type": "string",
+                "default": "\"Copied\"",
+                "required": false,
+                "description": "What the polite live region announces after a successful copy."
+              },
+              {
+                "name": "copyFailedLabel",
+                "type": "string",
+                "default": "\"Copy failed\"",
+                "required": false,
+                "description": "What the polite live region announces when the copy failed."
+              },
+              {
+                "name": "size",
+                "type": "\"sm\" | \"xs\" | \"icon-xs\" | \"icon-sm\"",
+                "default": "\"icon-xs\"",
+                "required": false,
+                "description": "The button's own scale, not `Button`'s. `xs` and `sm` are text sizes; `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s icon sizes so the target stays easy to hit in the group."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "input-group-copy-button"
+            ],
             "virtualSlots": [],
             "state": [],
             "asChild": true

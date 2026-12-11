@@ -380,6 +380,13 @@ Measured on the role values in `styles.css`:
 | `sidebar` | 2.42:1 | 3.79:1 | 4.53:1 | 3.79:1 |
 | `muted`, `secondary`, `accent` | 2.31:1 | 3.19:1 | 4.34:1 | 3.19:1 |
 
+**A read-only field drops even the ring (#210).** A read-only `Input`, or an `InputGroup` around one,
+keeps the soft border on keyboard focus and draws no 3px ring, because nothing can be typed into it:
+the border alone says where focus is, at 2.52:1 on `background` in light. That is weaker than the
+soft focus above, and it is the maintainer's decision (2026-12-11), not an oversight. It lives in
+`input.tsx` (`focus-visible:[&[readonly]]:ring-0`) and `input-group.tsx`; `Textarea` and
+`NumberStepper` do not take part.
+
 The 3px ring at 30% of `neutral-400` over white is `#e3e3e3`, 1.28:1 against the page. The opaque
 ring is held at 3:1 by `tests/theme/tokens.test.ts`; the soft border is held at 2.5:1 in light and
 3:1 in dark so it cannot fade further. `tests/browser/focus-ring.spec.ts` tabs to a representative

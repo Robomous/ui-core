@@ -1,12 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { FormEvent } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
+  InputGroupCopyButton,
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
@@ -223,5 +224,109 @@ describe("InputGroup anatomy", () => {
     );
     expect(screen.getByRole("button", { name: "Add" }).getAttribute("data-slot")).toBe("button");
     expect(screen.getByText("USD").closest("[data-slot=input-group-addon]")).not.toBeNull();
+  });
+});
+
+describe("InputGroupCopyButton", () => {
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "clipboard");
+  });
+
+  function stubClipboard(write: () => Promise<void> = async () => {}) {
+    const writeText = vi.fn(write);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    return writeText;
+  }
+
+  function ReadOnlyField(props: Partial<React.ComponentProps<typeof InputGroupCopyButton>>) {
+    return (
+      <InputGroup>
+        <InputGroupInput aria-label="Account ID" readOnly defaultValue="acct-4821" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupCopyButton value="acct-4821" copyLabel="Copy account ID" {...props} />
+        </InputGroupAddon>
+      </InputGroup>
+    );
+  }
+
+  it("keeps the read-only value focusable and selectable, with the button after it in the tab order", async () => {
+    render(<ReadOnlyField />);
+    const input = screen.getByRole("textbox", { name: "Account ID" });
+    expect(input.hasAttribute("readonly")).toBe(true);
+    expect(input.hasAttribute("disabled")).toBe(false);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(input);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Copy account ID" }));
+  });
+
+  it("copies the value and announces Copied, under a name that does not change", async () => {
+    const writeText = stubClipboard();
+    const onCopy = vi.fn();
+    render(<ReadOnlyField onCopy={onCopy} />);
+    const button = screen.getByRole("button", { name: "Copy account ID" });
+    expect(screen.queryByText("Copied")).toBeNull();
+    await userEvent.click(button);
+    expect(writeText).toHaveBeenCalledWith("acct-4821");
+    expect(onCopy).toHaveBeenCalledWith("acct-4821");
+    expect(await screen.findByText("Copied")).toBeTruthy();
+    expect(screen.getByText("Copied").getAttribute("aria-live")).toBe("polite");
+    expect(screen.getByRole("button", { name: "Copy account ID" })).toBe(button);
+  });
+
+  it("copies from the keyboard with Enter and with Space", async () => {
+    const writeText = stubClipboard();
+    render(<ReadOnlyField />);
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Copy account ID" }));
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    expect(writeText).toHaveBeenCalledTimes(2);
+  });
+
+  it("says Copy failed, not Copied, when the write is refused, and reports the error", async () => {
+    stubClipboard(async () => {
+      throw new DOMException("denied", "NotAllowedError");
+    });
+    const onCopy = vi.fn();
+    const onCopyError = vi.fn();
+    render(<ReadOnlyField onCopy={onCopy} onCopyError={onCopyError} />);
+    const button = screen.getByRole("button", { name: "Copy account ID" });
+    await userEvent.click(button);
+    expect(await screen.findByText("Copy failed")).toBeTruthy();
+    expect(screen.queryByText("Copied")).toBeNull();
+    expect(button.hasAttribute("data-copied")).toBe(false);
+    expect(onCopy).not.toHaveBeenCalled();
+    expect(onCopyError).toHaveBeenCalledTimes(1);
+  });
+
+  it("says Copy failed when the browser has no async clipboard", async () => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+    const onCopyError = vi.fn();
+    render(<ReadOnlyField onCopyError={onCopyError} copyFailedLabel="Could not copy" />);
+    await userEvent.click(screen.getByRole("button", { name: "Copy account ID" }));
+    expect(await screen.findByText("Could not copy")).toBeTruthy();
+    expect(screen.queryByText("Copied")).toBeNull();
+    expect(onCopyError).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not copy when the caller's onClick prevents it", async () => {
+    const writeText = stubClipboard();
+    render(<ReadOnlyField onClick={(event) => event.preventDefault()} />);
+    await userEvent.click(screen.getByRole("button", { name: "Copy account ID" }));
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it("is a button that never submits a form", async () => {
+    stubClipboard();
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <ReadOnlyField />
+      </form>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Copy account ID" }));
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

@@ -56,6 +56,7 @@ export function FrameSearch() {
 InputGroup
 ├─ InputGroupAddon  align="inline-start" | "inline-end" | "block-start" | "block-end"
 │  ├─ InputGroupButton
+│  ├─ InputGroupCopyButton
 │  └─ InputGroupText
 ├─ InputGroupInput
 └─ InputGroupTextarea
@@ -86,9 +87,13 @@ prefix does.
 
 ### Copy a value
 
-A read-only value with its action attached is the common case for links, IDs and keys.
-Swap the icon for a check on success, and keep the `aria-label` in step so the change is
-announced too.
+A read-only value with its action attached is the common case for links, IDs and keys. Put an
+`InputGroupCopyButton` in an `inline-end` addon and give it the `value` to copy. It swaps its icon
+for a check, says "Copied" in a polite live region (or "Copy failed" when the browser refuses the
+write, and `onCopyError` runs), and keeps one accessible name, `copyLabel`, so nothing is announced
+twice. Name it by what it copies when a page has several. A read-only input keeps its place in the
+tab order and its text stays selectable; it darkens its border on keyboard focus but draws no ring,
+since there is nothing to edit.
 
 <Preview demo="input-group/copy">
   <Copy client:load />

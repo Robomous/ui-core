@@ -7,6 +7,7 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
+  InputGroupCopyButton,
   InputGroupText,
   InputGroupInput,
   InputGroupTextarea,
@@ -33,6 +34,7 @@ For a plain text field, use Input. For a search field, use SearchInput.
 | `InputGroup` | `input-group` | — |
 | `InputGroupAddon` | `input-group-addon` | — |
 | `InputGroupButton` | — | A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs` and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit in a 28px-tall group. An icon-only button needs an `aria-label`. |
+| `InputGroupCopyButton` | `input-group-copy-button` | The copy button of a read-only value: `InputGroupButton` with the copy behaviour of `Snippet`. Put it in an `InputGroupAddon` with `align="inline-end"`. It writes `value` to the clipboard, swaps its icon for a check, and says "Copied" (or "Copy failed", when the write was refused or the browser has no async clipboard) in a polite live region. Its accessible name stays `copyLabel` throughout, so the change is announced once, by the region. |
 | `InputGroupText` | `input-group-text` | — |
 | `InputGroupInput` | `input-group-control` | — |
 | `InputGroupTextarea` | `input-group-control` | — |
@@ -65,6 +67,21 @@ Accepts everything `Omit<React.ComponentProps<typeof Button>, "size" | "type">` 
 | `size` | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` | `"xs"` | The button's own scale, not `Button`'s. `xs` and `sm` are text sizes; `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s icon sizes so the target stays easy to hit in the group. |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | `button` unless asked, so a button inside a form does not submit it. |
 | `variant` | `"link" \| "default" \| "destructive" \| "outline" \| "secondary" \| "ghost"` | `"ghost"` | The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something (a solid `destructive` surface, the status tint's pair swapped), and `link` reads as text. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+
+### InputGroupCopyButton
+
+Accepts everything `Omit< React.ComponentProps<typeof InputGroupButton>, "children" | "aria-label" | "onCopy" | "value" >` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` (required) | `string` | — | The text that lands on the clipboard: the value the input shows. |
+| `onCopy` | `(text: string) => void` | — | Runs with the copied text once the clipboard accepted it, never when the write failed. |
+| `onCopyError` | `(error: unknown) => void` | — | Runs when the copy did not happen: the write was rejected, or the browser has no async clipboard (an insecure origin). The button stays unchecked and "Copied" is not announced. |
+| `copyLabel` | `string` | `"Copy to clipboard"` | The button's accessible name. Name it by what it copies when a page has several. |
+| `copiedLabel` | `string` | `"Copied"` | What the polite live region announces after a successful copy. |
+| `copyFailedLabel` | `string` | `"Copy failed"` | What the polite live region announces when the copy failed. |
+| `size` | `"sm" \| "xs" \| "icon-xs" \| "icon-sm"` | `"icon-xs"` | The button's own scale, not `Button`'s. `xs` and `sm` are text sizes; `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s icon sizes so the target stays easy to hit in the group. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### InputGroupText
@@ -104,7 +121,7 @@ No part takes a controlled/uncontrolled prop pair.
 
 - **Behaviour from:** native HTML, no behaviour library
 - **Composes:** `Button`, `Input`, `Textarea`
-- **`asChild`:** `InputGroupButton`
+- **`asChild`:** `InputGroupButton`, `InputGroupCopyButton`
 
 ## Guide
 
@@ -187,6 +204,7 @@ export function FrameSearch() {
 InputGroup
 ├─ InputGroupAddon  align="inline-start" | "inline-end" | "block-start" | "block-end"
 │  ├─ InputGroupButton
+│  ├─ InputGroupCopyButton
 │  └─ InputGroupText
 ├─ InputGroupInput
 └─ InputGroupTextarea
@@ -306,9 +324,13 @@ export default function UnitsText() {
 
 #### Copy a value
 
-A read-only value with its action attached is the common case for links, IDs and keys.
-Swap the icon for a check on success, and keep the `aria-label` in step so the change is
-announced too.
+A read-only value with its action attached is the common case for links, IDs and keys. Put an
+`InputGroupCopyButton` in an `inline-end` addon and give it the `value` to copy. It swaps its icon
+for a check, says "Copied" in a polite live region (or "Copy failed" when the browser refuses the
+write, and `onCopyError` runs), and keeps one accessible name, `copyLabel`, so nothing is announced
+twice. Name it by what it copies when a page has several. A read-only input keeps its place in the
+tab order and its text stays selectable; it darkens its border on keyboard focus but draws no ring,
+since there is nothing to edit.
 
 Demo `examples/catalog/src/demos/input-group/copy.tsx`:
 
@@ -318,35 +340,21 @@ import {
   FieldLabel,
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
+  InputGroupCopyButton,
   InputGroupInput,
 } from "@robomous/ui-core";
-import { CheckIcon, CopyIcon } from "@robomous/ui-core/icons";
-import { useState } from "react";
 
 const link = "https://example.com/share/4821";
 
 /** A read-only value with its action attached: the button flips to a check once the text is copied. */
 export default function Copy() {
-  const [copied, setCopied] = useState(false);
-
   return (
     <Field className="w-full max-w-md">
       <FieldLabel htmlFor="ig-link">Share link</FieldLabel>
       <InputGroup>
         <InputGroupInput id="ig-link" readOnly value={link} />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            size="icon-xs"
-            aria-label={copied ? "Copied" : "Copy link"}
-            onClick={async () => {
-              await navigator.clipboard.writeText(link);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
-            }}
-          >
-            {copied ? <CheckIcon /> : <CopyIcon />}
-          </InputGroupButton>
+          <InputGroupCopyButton value={link} copyLabel="Copy share link" />
         </InputGroupAddon>
       </InputGroup>
     </Field>
