@@ -81,12 +81,13 @@ test.describe("SortableList", () => {
     await dragTo(page, item, list.getByRole("option", { name: "Item 3" }), { drop: false });
     await expect(item).toHaveAttribute("data-dragging", "");
     await expect(page.locator("[data-drag-preview]")).toHaveCount(0);
-    // The others already make room: the item sits in the place it would drop into.
-    expect(await order(list)).toEqual(["Item 2", "Item 3", "Item 1", "Item 4"]);
+    // The others already make room: the item sits in the place it would drop into. A drag reports
+    // the pointer once a frame, so wait for the order the last move asks for.
+    await expect(options(list)).toHaveText(["Item 2", "Item 3", "Item 1", "Item 4"]);
     await page.mouse.up();
 
     await expect(item).not.toHaveAttribute("data-dragging", "");
-    expect(await order(list)).toEqual(["Item 2", "Item 3", "Item 1", "Item 4"]);
+    await expect(options(list)).toHaveText(["Item 2", "Item 3", "Item 1", "Item 4"]);
     await expect(item).toBeFocused();
   });
 
@@ -144,7 +145,7 @@ test.describe("SortableList", () => {
     await page.keyboard.press("Escape");
     await page.mouse.up();
     await expect(page.locator("[data-dragging]")).toHaveCount(0);
-    expect(await order(list)).toEqual(before);
+    await expect(options(list)).toHaveText(before);
   });
 
   test("the keyboard picks up, moves and drops, and focus stays on the item", async ({ page }) => {
@@ -163,7 +164,7 @@ test.describe("SortableList", () => {
 
     await expect(person).toHaveAttribute("aria-selected", "false");
     await expect(person).toBeFocused();
-    expect(await order(list)).toEqual(["Item 2", "Item 3", "Item 1", "Item 4"]);
+    await expect(options(list)).toHaveText(["Item 2", "Item 3", "Item 1", "Item 4"]);
     await expect(page.getByText("Item 2 › Item 3 › Item 1 › Item 4")).toBeVisible();
     // Read by the polite region, once the reader pauses.
     const polite = page.locator('[data-ui-sdk-announcer=""]');
@@ -269,7 +270,7 @@ test.describe("SortableList", () => {
     await page.mouse.move(start.x + 6, start.y, { steps: 2 });
     await page.mouse.move(end.x + 8, end.y, { steps: 8 });
     await page.mouse.up();
-    expect(await order(list)).toEqual(["Item 2", "Item 3", "Item 1", "Item 4", "Item 5"]);
+    await expect(options(list)).toHaveText(["Item 2", "Item 3", "Item 1", "Item 4", "Item 5"]);
   });
 
   test("a horizontal list that wraps drops by row, then by column", async ({ page }) => {
@@ -287,7 +288,7 @@ test.describe("SortableList", () => {
     await page.mouse.move(start.x + 6, start.y, { steps: 2 });
     await page.mouse.move(b.x + b.width - 2, b.y + b.height / 2, { steps: 8 });
     await page.mouse.up();
-    expect(await order(list)).toEqual(["Item 2", "Item 3", "Item 4", "Item 5", "Item 1"]);
+    await expect(options(list)).toHaveText(["Item 2", "Item 3", "Item 4", "Item 5", "Item 1"]);
   });
 
   test("a disabled item does not move under the pointer", async ({ page }) => {
@@ -296,7 +297,7 @@ test.describe("SortableList", () => {
     const before = await order(list);
     await dragTo(page, list.getByRole("option", { name: "Disabled item" }), options(list).first());
     await expect(page.locator("[data-dragging]")).toHaveCount(0);
-    expect(await order(list)).toEqual(before);
+    await expect(options(list)).toHaveText(before);
   });
 
   test("under reduced motion nothing springs, and a dragged item's translate never transitions", async ({
@@ -317,7 +318,7 @@ test.describe("SortableList", () => {
     await page.mouse.up();
     expect(durations.every((ms) => ms <= 0.01)).toBe(true);
     expect(await played()).toEqual([]);
-    expect(await order(list)).toEqual(["Item 2", "Item 3", "Item 1", "Item 4"]);
+    await expect(options(list)).toHaveText(["Item 2", "Item 3", "Item 1", "Item 4"]);
 
     // With motion allowed, the lift may transition, but never the translate that follows the pointer.
     await page.emulateMedia({ reducedMotion: "no-preference" });
