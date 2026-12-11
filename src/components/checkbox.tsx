@@ -30,9 +30,14 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
         data-slot="checkbox-box"
         className="pointer-events-none flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-muted-foreground/80 transition-shadow group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:group-not-data-checked/checkbox:border-muted-foreground/80 group-focus-visible/checkbox:border-ring group-focus-visible/checkbox:focus-ring group-aria-invalid/checkbox:border-destructive group-aria-invalid/checkbox:ring-2 group-aria-invalid/checkbox:ring-destructive/20 group-aria-invalid/checkbox:group-aria-checked/checkbox:border-primary dark:bg-input/30 dark:group-aria-invalid/checkbox:border-destructive/50 dark:group-aria-invalid/checkbox:ring-destructive/40 group-data-checked/checkbox:border-primary group-data-checked/checkbox:bg-primary group-data-checked/checkbox:text-primary-foreground group-has-[:focus-visible]/field-label:group-data-checked/checkbox:border-primary dark:group-data-checked/checkbox:bg-primary group-data-[state=indeterminate]/checkbox:border-primary group-data-[state=indeterminate]/checkbox:bg-primary group-data-[state=indeterminate]/checkbox:text-primary-foreground dark:group-data-[state=indeterminate]/checkbox:bg-primary"
       >
+        {/* Always mounted, so checking is a transition and not an animation that would replay on
+            every mount: the tick is clipped away while unchecked and revealed from the left in
+            150ms when the state turns checked or indeterminate. Unchecking clips it on the same
+            frame. The state is already set when the reveal starts, so nothing waits for it. */}
         <CheckboxPrimitive.Indicator
+          forceMount
           data-slot="checkbox-indicator"
-          className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
+          className="grid place-content-center text-current transition-[clip-path] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [clip-path:inset(0_0_0_0)] data-unchecked:[clip-path:inset(0_100%_0_0)] data-unchecked:transition-none [&>svg]:size-3.5"
         >
           <CheckIcon className="group-data-[state=indeterminate]/checkbox:hidden" />
           <MinusIcon className="hidden group-data-[state=indeterminate]/checkbox:block" />
