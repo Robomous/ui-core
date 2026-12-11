@@ -1,6 +1,6 @@
 ---
 title: DestructiveActionModal
-description: Confirms an action that ends something behind a type-to-confirm gate, with an optional band naming what cannot be undone.
+description: Confirms an action that ends something behind a type-to-confirm gate, with the resource drawn as an object and an optional band naming what cannot be undone.
 related: [dialog, alert, toast]
 whenToUse: An action ends or removes something, such as deleting a dataset or revoking a key, and the reader must type a phrase to confirm it.
 whenNotToUse: For a routine confirmation, such as discarding a draft, use Dialog.
@@ -63,12 +63,41 @@ DestructiveActionModal            props, not children
 └─ Dialog
    └─ DialogContent
       ├─ title + description
+      ├─ resource                 only with resource: name, environment, counts
       ├─ band                     only with irreversibleDescription
       ├─ prompt + Input           submit unlocks when it matches verificationPhrase
       └─ Cancel / confirm buttons
 ```
 
 ## Examples
+
+### The resource
+
+`resource` draws what the action ends as an object between the description and the gate, so the
+reader recognises it before typing its name. Its `name` is drawn in Geist Mono and defaults to
+`verificationPhrase`; `detail` is one muted line under it; `environment` is a warning badge for
+where it lives, such as `prod` (leave it out where the environment adds no risk); `counts` lists
+what goes with it, two to four of them; `icon` is a lucide icon for its kind. The phrase to type is
+shown in mono in the prompt, and the modal is never wider than Tailwind's `md` container (28rem),
+on any screen.
+
+```tsx
+<DestructiveActionModal
+  // …
+  resource={{
+    icon: <WarehouseIcon />,
+    detail: "Warehouse North · Monterrey",
+    environment: "prod",
+    counts: [
+      { label: "Robots", value: 12 },
+      { label: "Flows", value: 34 },
+    ],
+  }}
+  verificationPhrase="warehouse-north"
+/>
+```
+
+The overview above shows it. Without `resource`, name the resource in `description` instead.
 
 ### From a row
 
@@ -154,7 +183,7 @@ including after `loading`. Pass a string or an `Error`; clear it when the modal 
   do={[
     "Use it for delete, revoke, rotate, disconnect or pause: actions serious enough to deserve a pause.",
     "Write `title` as Title Case, Verb + Noun (`Delete Dataset`) and repeat it as `confirmLabel`.",
-    "Make the phrase the resource's own name, and bold that name in `description`.",
+    "Make the phrase the resource's own name, and draw the resource with `resource`, or bold its name in `description`.",
     "End `irreversibleDescription` with \"cannot be undone.\" and name the action and the resource.",
     "Pass `fallbackFocus` when the confirm removes the control that opened the modal.",
   ]}
@@ -177,7 +206,8 @@ Unlike the APG's default of focusing the least destructive
 button, the typed input takes focus on open: the gate is the first thing to do, and Cancel is one
 Tab away. An outside click still dismisses it, except while `loading`. The input is labelled by the
 prompt, which along with the input is marked `translate="no"` so browser translation never rewrites
-the phrase to match.
+the phrase to match. The resource is a region named by its `name`, its counts a description list,
+and its icon decorative.
 
 Nothing is `disabled` while `loading`, so focus stays where it was; a failure moves it to the input,
 which `aria-describedby` ties to the error. The gate always reopens empty, whether the reader or the

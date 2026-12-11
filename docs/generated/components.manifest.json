@@ -3385,7 +3385,7 @@
         "parts": [
           {
             "name": "DestructiveActionModal",
-            "description": "A confirmation for an action that ends something: delete, revoke, rotate, disconnect. Submit stays disabled until the reader types `verificationPhrase` exactly — the friction is the feature. `irreversibleDescription` adds the tinted band that names what cannot be undone; leave it out for an action that can be rolled back, and the gate stays while the band goes. The caller owns `open`: `onConfirm` runs the action, and the caller closes the modal once it settles, or keeps it open with `error` so the reader can retry without losing their place. It is a Dialog with `role=\"alertdialog\"`: a confirmation that interrupts the reader and wants an answer. The typed input, not the least destructive button, takes focus on open, and an outside click still dismisses it (except while `loading`). The gate always reopens empty, however the modal closed.",
+            "description": "A confirmation for an action that ends something: delete, revoke, rotate, disconnect. Submit stays disabled until the reader types `verificationPhrase` exactly — the friction is the feature. `irreversibleDescription` adds the tinted band that names what cannot be undone; leave it out for an action that can be rolled back, and the gate stays while the band goes. `resource` draws what is about to go as an object before the gate: its name in mono, the environment it lives in and counts of what goes with it, so the reader recognises it before typing its name. The caller owns `open`: `onConfirm` runs the action, and the caller closes the modal once it settles, or keeps it open with `error` so the reader can retry without losing their place. It is a Dialog with `role=\"alertdialog\"`: a confirmation that interrupts the reader and wants an answer. The typed input, not the least destructive button, takes focus on open, and an outside click still dismisses it (except while `loading`). The gate always reopens empty, however the modal closed.",
             "extends": [],
             "props": [
               {
@@ -3438,6 +3438,13 @@
                 "description": "What cannot be undone, ending in \"cannot be undone.\" Omit it for reversible actions."
               },
               {
+                "name": "resource",
+                "type": "{ name?: React.ReactNode; detail?: React.ReactNode; environment?: string; counts?: { label: React.ReactNode; value: React.ReactNode }[]; icon?: React.ReactNode; }",
+                "default": "",
+                "required": false,
+                "description": "The resource the action ends, drawn as an object between the description and the gate, and named by its `name` for assistive technology. `name` is drawn in mono and defaults to `verificationPhrase`; `detail` is one muted line under it (`Warehouse North · Monterrey`); `environment` is a warning badge for where it lives (`prod`), so leave it out where the environment adds no risk; `counts` lists what goes with it, two to four of them (`[{ label: \"Robots\", value: 12 }]`); `icon` is a decorative lucide icon for its kind. Omit `resource` and the modal draws none."
+              },
+              {
                 "name": "verificationPhrase",
                 "type": "string",
                 "default": "",
@@ -3449,7 +3456,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": "What the phrase is, for the prompt: `project name` reads `type the project name \"…\"`."
+                "description": "What the phrase is, for the prompt: `project name` reads `type the project name my-project`."
               },
               {
                 "name": "confirmLabel",
@@ -3521,6 +3528,7 @@
         "types": [],
         "foundation": [],
         "composes": [
+          "Badge",
           "Button",
           "Dialog",
           "Input",
@@ -3538,7 +3546,7 @@
       "authored": {
         "title": "DestructiveActionModal",
         "category": "Overlays",
-        "summary": "Confirms an action that ends something behind a type-to-confirm gate, with an optional band naming what cannot be undone.",
+        "summary": "Confirms an action that ends something behind a type-to-confirm gate, with the resource drawn as an object and an optional band naming what cannot be undone.",
         "related": [
           "dialog",
           "alert",

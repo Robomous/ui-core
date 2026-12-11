@@ -120,6 +120,13 @@ const OPENED: { demo: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
+    demo: "destructive-action-modal/overview",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Delete Project" }).click();
+      await expect(page.getByRole("alertdialog", { name: "Delete Project" })).toBeVisible();
+    },
+  },
+  {
     demo: "dialog/default",
     open: async (page) => {
       await page.getByRole("button", { name: "Open dialog" }).click();

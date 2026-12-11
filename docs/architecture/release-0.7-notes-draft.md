@@ -27,6 +27,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
   - While `loading`, the input is `readOnly` and the buttons are `aria-disabled` instead of `disabled`, so focus stays inside.
   - An `error` moves focus to the input.
   - It always reopens with an empty phrase.
+  - The phrase to type is a mono chip without quotes, and the modal is never wider than 28rem (`max-w-md`), on a phone too. A new optional `resource` draws what goes as an object: its name in mono, an environment badge and counts.
 - **`Dialog` and `Sheet`** return focus to whatever opened them when there is no trigger, on every close path. One opened from a menu item returns focus to the button that opened the menu.
 - **`Drawer`** takes focus when it opens. Pass `autoFocus={false}` to opt out.
 - **`Snippet` and `CodeBlock` copy** announce "Copied" (or "Copy failed") in a polite live region. `Snippet` checks the button and calls `onCopy` only when the clipboard accepted the write; a rejected write calls the new `onCopyError`.
