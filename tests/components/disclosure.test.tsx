@@ -6,7 +6,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { JSX } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   Accordion,
@@ -123,7 +123,9 @@ describe("Accordion", () => {
 });
 
 describe("Collapsible", () => {
-  it("ties its trigger to its content and toggles the content in and out of the page", async () => {
+  const inertWhileClosed = (text: string) => screen.getByText(text).closest("[inert]");
+
+  it("ties its trigger to its content and toggles the content in and out of reach", async () => {
     const user = userEvent.setup();
     render(
       <Collapsible>
@@ -134,15 +136,77 @@ describe("Collapsible", () => {
     const trigger = screen.getByRole("button", { name: "Advanced filters" });
     expect(trigger.getAttribute("type")).toBe("button");
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByText("Only unlabelled assets")).toBeNull();
+    // Mounted so it can animate, but out of the tab order and the accessibility tree.
+    expect(inertWhileClosed("Only unlabelled assets")).not.toBeNull();
 
     await user.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    const content = screen.getByText("Only unlabelled assets");
-    expect(trigger.getAttribute("aria-controls")).toBe(content.id);
+    expect(inertWhileClosed("Only unlabelled assets")).toBeNull();
+    const region = screen
+      .getByText("Only unlabelled assets")
+      .closest('[data-slot="collapsible-content"]')!;
+    expect(trigger.getAttribute("aria-controls")).toBe(region.id);
 
     await user.keyboard("{Enter}");
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByText("Only unlabelled assets")).toBeNull();
+    expect(inertWhileClosed("Only unlabelled assets")).not.toBeNull();
+  });
+
+  it("starts open with defaultOpen and reports every change", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <Collapsible defaultOpen onOpenChange={onOpenChange}>
+        <CollapsibleTrigger>Details</CollapsibleTrigger>
+        <CollapsibleContent>Body</CollapsibleContent>
+      </Collapsible>,
+    );
+    expect(inertWhileClosed("Body")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Details" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(inertWhileClosed("Body")).not.toBeNull();
+  });
+
+  it("is driven by `open` and asks for changes without applying them itself", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <Collapsible open={false} onOpenChange={onOpenChange}>
+        <CollapsibleTrigger>Details</CollapsibleTrigger>
+        <CollapsibleContent>Body</CollapsibleContent>
+      </Collapsible>,
+    );
+    await user.click(screen.getByRole("button", { name: "Details" }));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(inertWhileClosed("Body")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Details" }).getAttribute("aria-expanded")).toBe(
+      "false",
+    );
+
+    rerender(
+      <Collapsible open onOpenChange={onOpenChange}>
+        <CollapsibleTrigger>Details</CollapsibleTrigger>
+        <CollapsibleContent>Body</CollapsibleContent>
+      </Collapsible>,
+    );
+    expect(inertWhileClosed("Body")).toBeNull();
+    expect(screen.getByRole("button", { name: "Details" }).getAttribute("aria-expanded")).toBe(
+      "true",
+    );
+  });
+
+  it("puts className on the element that holds the children", () => {
+    render(
+      <Collapsible defaultOpen>
+        <CollapsibleContent className="flex flex-col gap-2">
+          <span>One</span>
+          <span>Two</span>
+        </CollapsibleContent>
+      </Collapsible>,
+    );
+    const body = screen.getByText("One").parentElement!;
+    expect(body.getAttribute("data-slot")).toBe("collapsible-content-body");
+    expect(body.classList.contains("flex")).toBe(true);
+    expect(body.contains(screen.getByText("Two"))).toBe(true);
   });
 });
