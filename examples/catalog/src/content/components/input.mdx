@@ -1,7 +1,7 @@
 ---
 title: Input
 description: A native text input, 28px tall, with a focus ring on keyboard focus only. `aria-invalid` reads as the invalid state, never a class of its own.
-related: [textarea, input-group, search-input, field]
+related: [textarea, input-group, search-input, number-stepper, field]
 whenToUse: The reader types one line of text, such as a name, an email, a URL or a number, with the native `type` that fits.
 whenNotToUse: For text that runs past one line, use Textarea. For searching, use SearchInput.
 builtOn:
@@ -62,7 +62,10 @@ description to the input with `aria-describedby` so a screen reader reads it on 
 
 `Input` passes `type` straight to the native element, so the browser supplies the right mobile
 keyboard, autofill and basic validation; each field below names its type underneath. Pair
-`type="number"` with `tabular-nums` so digits don't shift as they change.
+`type="number"` with `tabular-nums` so digits don't shift as they change. For a count or an amount
+the reader nudges as well as types, such as a quantity, a size or a percentage, use
+`NumberStepper` instead of `type="number"`: it adds minus and plus buttons, bounds, a step and a
+locale-aware parse.
 
 <Preview demo="input/types">
   <Types client:load />

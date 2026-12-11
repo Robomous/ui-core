@@ -5862,6 +5862,7 @@
           "textarea",
           "input-group",
           "search-input",
+          "number-stepper",
           "field"
         ],
         "builtOn": [
@@ -6454,7 +6455,7 @@
         "parts": [
           {
             "name": "NumberStepper",
-            "description": "A single-line number field with a decrement and an increment button, a step, bounds, and parsing that follows the locale. It is Base UI's `NumberField` drawn as an `InputGroup`, so a unit or a label is a child composed with `InputGroupAddon` and `InputGroupText`. The root takes the primitive's props as they are: `value` / `defaultValue` and `onValueChange` / `onValueCommitted` (the number, or `null` when the field is empty), `min`, `max`, `step`, `smallStep`, `largeStep`, `snapOnStep`, `allowOutOfRange`, `format` (`Intl.NumberFormatOptions`, for a percentage or a unit), `locale`, `disabled`, `readOnly`, `required`, `name` and `id`. `id` is the id of the input, so a `<label htmlFor>` names it. `className` lands on the root, which sizes the field; the group inside fills it. Uncontrolled, a form reset puts the value back to `defaultValue`; controlled, the parent owns the reset.",
+            "description": "A single-line number field with a decrement and an increment button, a step, bounds, and parsing that follows the locale. It is Base UI's `NumberField` drawn as an `InputGroup`, so a unit or a label is a child composed with `InputGroupAddon` and `InputGroupText`. The root takes the primitive's props as they are: `value` / `defaultValue` and `onValueChange` / `onValueCommitted` (the number, or `null` when the field is empty), `min`, `max`, `step`, `smallStep`, `largeStep`, `snapOnStep`, `allowOutOfRange`, `format` (`Intl.NumberFormatOptions`, for a percentage or a unit), `locale`, `disabled`, `readOnly`, `required`, `name` and `id`. `id` is the id of the input, so a `<label htmlFor>` names it. `className` lands on the root. The field does not fill its column: the control is as wide as its content, `[ - | 12 | + ]`, and the root is capped at `max-w-44` (11rem); the input is sized by its value between 5ch and 11ch. To fill a column, give the root `max-w-none *:grow` and the input `flex-1 max-w-none`. Uncontrolled, a form reset puts the value back to `defaultValue`; controlled, the parent owns the reset.",
             "extends": [
               "NumberFieldPrimitive.Root.Props"
             ],
@@ -6525,7 +6526,7 @@
           },
           {
             "name": "NumberStepperDecrement",
-            "description": "The button that lowers the value by one `step`, and the one a pointer can hold to repeat. It is not a tab stop (the primitive gives it `tabIndex={-1}`): keyboard users step with the arrow keys in the input. It disables itself at `min`. The icon is a minus, replaceable through `children`.",
+            "description": "The button that lowers the value by one `step`, and the one a pointer can hold to repeat. It is not a tab stop (the primitive gives it `tabIndex={-1}`): keyboard users step with the arrow keys in the input. It disables itself at `min`. The icon is a minus, replaceable through `children`. It is a full-height cell of the group (28px, `Input`'s height), split from the value by a hairline; its hover is instant, and a press shrinks the icon over 100ms. The invalid state is the group's alone: the buttons keep their hairline and take no `aria-invalid`.",
             "extends": [
               "NumberFieldPrimitive.Decrement.Props"
             ],
@@ -6548,7 +6549,7 @@
           },
           {
             "name": "NumberStepperIncrement",
-            "description": "The button that raises the value by one `step`, and the one a pointer can hold to repeat. It is not a tab stop (the primitive gives it `tabIndex={-1}`): keyboard users step with the arrow keys in the input. It disables itself at `max`. The icon is a plus, replaceable through `children`. It sits last in the group, so an inline-end `InputGroupAddon` (a unit) placed before it in the tree reads between the value and the button.",
+            "description": "The button that raises the value by one `step`, and the one a pointer can hold to repeat. It is not a tab stop (the primitive gives it `tabIndex={-1}`): keyboard users step with the arrow keys in the input. It disables itself at `max`. The icon is a plus, replaceable through `children`. It is a full-height cell like the decrement, split from the value by a hairline. It sits last in the group, so an inline-end `InputGroupAddon` (a unit) placed before it in the tree reads between the value and the button.",
             "extends": [
               "NumberFieldPrimitive.Increment.Props"
             ],
@@ -6571,7 +6572,7 @@
           },
           {
             "name": "NumberStepperInput",
-            "description": "The text field. Name it with `aria-label`, or with a `<label htmlFor>` that matches the root's `id`. Set `aria-invalid` and `aria-describedby` at the call site; the group draws the invalid ring. Arrow Up and Arrow Down step, with Shift by `largeStep` and with Alt by `smallStep`; Home and End jump to `min` and `max` when they are set. Enter and blur commit what was typed.",
+            "description": "The text field. Name it with `aria-label`, or with a `<label htmlFor>` that matches the root's `id`. Set `aria-invalid` and `aria-describedby` at the call site; the group draws the invalid ring. Arrow Up and Arrow Down step, with Shift by `largeStep` and with Alt by `smallStep`; Home and End jump to `min` and `max` when they are set. Enter and blur commit what was typed. It is sized by its value, between 5ch and 11ch; give it `flex-1` and `max-w-none` to make it fill.",
             "extends": [
               "NumberFieldPrimitive.Input.Props"
             ],
