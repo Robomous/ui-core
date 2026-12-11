@@ -24,7 +24,7 @@ For the app's navigation, use Sidebar, which has its own rail. For a choice of a
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `ResizeHandle` | `resize-handle`, `resize-handle-line` | A window splitter for one edge of one panel: a focusable `role="separator"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages, no nesting and no collapsing. Enter and a double click reset to `resetValue` instead of collapsing the pane. Works controlled (`value` and `onValueChange`) or uncontrolled (`defaultValue`). While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text. |
+| `ResizeHandle` | `resize-handle`, `resize-handle-line`, `resize-handle-grip`, `resize-handle-seam`, `resize-handle-collapse` | A window splitter for one edge of one panel: a focusable `role="separator"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages and no nesting. A grip on the line says it moves. Enter and a double click reset to `resetValue`. With `collapsible`, a round button at the head of the line collapses the panel to a rail and brings it back at the size it had, and Enter does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`). While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text. |
 
 Also exported: `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`.
 
@@ -49,8 +49,14 @@ Accepts everything `Omit<React.ComponentProps<"div">, "defaultValue" | "onChange
 | `resetValue` | `number` | — | The size Enter and a double click go back to. Defaults to `defaultValue`; with neither, Enter and double click do nothing. |
 | `side` | `"start" \| "end"` | `"end"` | Which edge of the panel the handle sits on, in the writing direction: `"start"` for a panel after the handle (a detail pane on the right in a left-to-right page), `"end"` for a panel before it. Dragging and the arrow keys move the edge the way they point, mirrored in a right-to-left page. |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `"vertical"` for an upright handle that resizes a width (Left and Right arrows), `"horizontal"` for a lying one that resizes a height (Up and Down arrows). |
-| `getValueText` | `(value: number) => string` | — | The text a screen reader reads for a size. Defaults to "N pixels". |
+| `getValueText` | `(value: number, state: { collapsed: boolean }) => string` | — | The text a screen reader reads for a size. Defaults to "N pixels", and to "Collapsed" while the panel is collapsed. |
 | `disabled` | `boolean` | `false` | Stops the handle from responding to pointer and keys and takes it out of the tab order. |
+| `collapsible` | `boolean` | `false` | Adds a round button at the head of the line that collapses the panel to a rail and brings it back at the size it had. Enter toggles it too, instead of resetting. The panel is yours: draw its rail while it is collapsed. |
+| `collapsed` | `boolean` | — | Whether the panel is collapsed, when the parent owns it. Use with `onCollapsedChange`. |
+| `defaultCollapsed` | `boolean` | `false` | Whether the panel starts collapsed, when the handle owns it. |
+| `onCollapsedChange` | `(collapsed: boolean) => void` | — | Called when the button or Enter collapses the panel (`true`) or restores it (`false`). |
+| `collapseLabel` | `string` | `"Collapse panel"` | The collapse button's name while the panel is open, such as "Collapse details". |
+| `expandLabel` | `string` | `"Expand panel"` | The collapse button's name while the panel is collapsed, such as "Expand details". |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
@@ -59,11 +65,13 @@ None.
 
 ## State
 
+- `ResizeHandle`: controlled with `collapsed`, uncontrolled with `defaultCollapsed`; `onCollapsedChange` reports changes.
 - `ResizeHandle`: controlled with `value`, uncontrolled with `defaultValue`; `onValueChange` reports changes.
 
 ## Composition
 
 - **Behaviour from:** native HTML, no behaviour library
+- **Composes:** `Tooltip`
 
 ## Guide
 
@@ -156,8 +164,17 @@ export function DetailLayout() {
 row (flex)
 ├── region before the handle
 ├── ResizeHandle              role="separator"
-│   └── line                  data-slot="resize-handle-line", aria-hidden
+│   ├── line                  data-slot="resize-handle-line", aria-hidden
+│   └── grip                  data-slot="resize-handle-grip", aria-hidden
 └── region after the handle
+```
+
+With `collapsible`, the separator and its collapse button sit in a seam that takes no room either:
+
+```text
+seam                          data-slot="resize-handle-seam"
+├── ResizeHandle              role="separator"
+└── collapse button           data-slot="resize-handle-collapse", aria-expanded, aria-controls
 ```
 
 `ResizeHandle` is one part with no children. Put it between the panel and its neighbour, and say
@@ -169,7 +186,8 @@ The handle's box is 24 pixels across the axis, the minimum target size, and take
 layout: it reaches 4 pixels over the edge before it and 20 pixels into the region after it. That
 keeps the scrollbar of a scrolling region before the handle, which sits on that edge, reachable.
 Give the content of the region after it 20 pixels of padding on that side (`p-5`), so the handle
-covers none of it. It draws the dividing line itself, so neither panel needs a border on that edge.
+covers none of it. It draws the dividing line itself, so neither panel needs a border on that edge,
+and a short grip at the middle of the line, there at rest, that says the edge moves.
 
 - **Size:** `value` or `defaultValue`, in pixels. Without either, the handle measures the panel
   named by `controls` when it mounts.
@@ -183,7 +201,10 @@ covers none of it. It draws the dividing line itself, so neither panel needs a b
 - **Keys:** `step` (16) and `largeStep` (64), and `resetValue` for Enter and double click, which
   defaults to `defaultValue`.
 - **Axis and text:** `orientation` (`"vertical"` resizes a width, `"horizontal"` a height) and
-  `getValueText`, which defaults to "N pixels".
+  `getValueText(value, { collapsed })`, which defaults to "N pixels", and to "Collapsed".
+- **Collapse:** `collapsible`, then `collapsed` with `onCollapsedChange(collapsed)`, or
+  `defaultCollapsed`; `collapseLabel` and `expandLabel` name the button, "Collapse panel" and
+  "Expand panel" by default.
 
 ### Examples
 
@@ -308,6 +329,93 @@ export default function SideEnd() {
 }
 ```
 
+#### Collapsing to a rail
+
+`collapsible` puts a round button at the head of the line. It collapses the panel and brings it
+back at the size it had, and Enter on the handle does the same, as in the WAI-ARIA Window Splitter.
+The size is not touched: `value` keeps the width to come back to. What the collapsed panel shows
+is yours: here, a rail of icon buttons that open it again. While collapsed, the handle reports the
+bottom of its range with the text "Collapsed", takes no drag, no arrow and no double click, and
+lets the pointer through to the rail it overlaps. Name the button after the panel with
+`collapseLabel` and `expandLabel`.
+
+Demo `examples/catalog/src/demos/resize-handle/collapse.tsx`:
+
+```tsx
+import { useRef, useState } from "react";
+import { Button, ResizeHandle } from "@robomous/ui-core";
+import { HistoryIcon, InfoIcon } from "@robomous/ui-core/icons";
+
+const files = ["annotations.json", "frames.csv", "labels.txt", "readme.md"];
+
+/** `collapsible` puts a round button at the head of the line: it collapses the details to a rail and brings them back at the width they had. Enter on the handle does the same. */
+export default function Collapse() {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(240);
+  const [collapsed, setCollapsed] = useState(false);
+
+  return (
+    <div ref={rowRef} className="flex h-64 w-full overflow-hidden rounded-lg border">
+      <ul aria-label="Files" className="min-w-0 flex-1 overflow-auto p-5">
+        {files.map((file) => (
+          <li key={file} className="truncate py-1.5 font-mono text-sm">
+            {file}
+          </li>
+        ))}
+      </ul>
+      <ResizeHandle
+        controls="rh-collapse-details"
+        aria-label="Resize details"
+        side="start"
+        value={width}
+        onValueChange={setWidth}
+        min={160}
+        max={() => (rowRef.current?.clientWidth ?? Infinity) - 160}
+        resetValue={240}
+        collapsible
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
+        collapseLabel="Collapse details"
+        expandLabel="Expand details"
+      />
+      <aside
+        id="rh-collapse-details"
+        aria-label="Details"
+        style={{ width: collapsed ? undefined : width }}
+        className="flex shrink-0 flex-col gap-1 bg-muted/40 p-5 data-collapsed:w-12 data-collapsed:items-center data-collapsed:px-0"
+        data-collapsed={collapsed ? "" : undefined}
+      >
+        {collapsed ? (
+          <>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Show file info"
+              onClick={() => setCollapsed(false)}
+            >
+              <InfoIcon />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Show history"
+              onClick={() => setCollapsed(false)}
+            >
+              <HistoryIcon />
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="font-medium">annotations.json</p>
+            <p className="text-muted-foreground tabular-nums">This pane is {width} pixels wide.</p>
+          </>
+        )}
+      </aside>
+    </div>
+  );
+}
+```
+
 #### Height
 
 `orientation="horizontal"` lays the handle down to resize a height, with Up and Down. A horizontal
@@ -396,9 +504,10 @@ export default function Disabled() {
 
 ### Behaviour that differs from what you might expect
 
-- **Enter resets, it does not collapse.** The APG's splitter collapses the pane on Enter. Both
-  products that asked for this resize a pane they never collapse, so Enter and a double click go
-  back to `resetValue`, and do nothing without one.
+- **Enter resets, unless the panel can collapse.** The APG's splitter collapses the pane on Enter.
+  A handle without `collapsible` resizes a pane that never collapses, so Enter and a double click go
+  back to `resetValue`, and do nothing without one. With `collapsible`, Enter collapses and
+  restores, and a double click still resets.
 - **The value is in pixels.** `aria-valuenow`, `aria-valuemin` and `aria-valuemax` are pixels, not
   a percentage, and `aria-valuetext` says so in words.
 - **Escape during a drag puts the size back** to where the drag started, reports it with
@@ -435,12 +544,15 @@ export default function Disabled() {
 
 The pattern is the WAI-ARIA Window Splitter: a focusable `role="separator"` with
 `aria-orientation`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, an `aria-valuetext` from
-`getValueText`, `aria-controls` pointing at the panel, and the name from `aria-label`. Two
-deviations are decisions, above: Enter resets rather than collapses, and the value is in pixels.
+`getValueText`, `aria-controls` pointing at the panel, and the name from `aria-label`. The value is
+in pixels, a decision above, and Enter collapses only a `collapsible` handle. Its collapse button is
+a separate tab stop after the handle: a named button with `aria-expanded` and `aria-controls`, and
+a tooltip with its name.
 
-The handle is one tab stop. Focus draws the opaque ring around the line and brightens it, so
-the change is a shape as well as a colour. The line also brightens on hover, after a short delay so
-that passing over it does not flash it, and at once while dragging. Under reduced motion the
+The handle is one tab stop. Focus draws the opaque ring around the line and turns it to the ring
+colour, so the change is a shape as well as a colour. Hover is quieter: after a short delay, so
+that passing over it does not flash it, the line darkens a fifth of the way from the border toward
+the text, and the grip darkens with it; dragging does the same at once. Under reduced motion the
 transition collapses. The target is 24 pixels across, and the pointer can leave it during a drag:
 the handle captures the pointer, so the drag follows it anywhere on the page.
 
@@ -451,7 +563,7 @@ the handle captures the pointer, so the drag follows it anywhere on the page.
 | Shift + Arrow | Moves by the large step. |
 | Home | Gives the panel its smallest size. |
 | End | Gives the panel its largest size, the ceiling read at that moment. |
-| Enter | Resets the size to resetValue. |
+| Enter | Resets the size to resetValue; with collapsible, collapses or restores the panel. |
 | Escape | During a drag, puts the size back to where the drag started. |
 
 ## Related

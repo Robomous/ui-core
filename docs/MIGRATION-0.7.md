@@ -295,9 +295,11 @@ elements keeps working and keeps its fainter ring. To match, write
   `onValueCommit` once per drag or key, `min`, `max` as a number or a function, `resetValue`).
   It replaces a hand-rolled handle; the panel, its size style and its storage stay the caller's.
   A product that exports a `ResizeHandle` of its own resolves the name clash when it upgrades,
-  for example by importing this one under another name. Enter resets instead of collapsing, and
-  there is no panel group. While a drag runs, the stylesheet keeps the page's cursor through a
-  `data-resize-handle-dragging` attribute on the root element.
+  for example by importing this one under another name. A grip marks the line at rest. With
+  `collapsible`, a round button collapses the panel to a rail and restores its size, and so does
+  Enter (`collapsed` / `defaultCollapsed` / `onCollapsedChange`, `collapseLabel`, `expandLabel`);
+  without it, Enter resets. There is no panel group. While a drag runs, the stylesheet keeps the
+  page's cursor through a `data-resize-handle-dragging` attribute on the root element.
 - **`readFilterParams`** and **`writeFilterParams`**: pure functions on `URLSearchParams` that read
   and write only the named filter ids. With a router, keep the state in the router's search params
   and pass the result to `FilterParamsBar` as `values` and `onValuesChange`:

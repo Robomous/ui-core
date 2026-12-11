@@ -7284,7 +7284,7 @@
         "parts": [
           {
             "name": "ResizeHandle",
-            "description": "A window splitter for one edge of one panel: a focusable `role=\"separator\"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages, no nesting and no collapsing. Enter and a double click reset to `resetValue` instead of collapsing the pane. Works controlled (`value` and `onValueChange`) or uncontrolled (`defaultValue`). While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text.",
+            "description": "A window splitter for one edge of one panel: a focusable `role=\"separator\"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages and no nesting. A grip on the line says it moves. Enter and a double click reset to `resetValue`. With `collapsible`, a round button at the head of the line collapses the panel to a rail and brings it back at the size it had, and Enter does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`). While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text.",
             "extends": [
               "Omit<React.ComponentProps<\"div\">, \"defaultValue\" | \"onChange\" | \"aria-label\" | \"children\">"
             ],
@@ -7382,10 +7382,10 @@
               },
               {
                 "name": "getValueText",
-                "type": "(value: number) => string",
+                "type": "(value: number, state: { collapsed: boolean }) => string",
                 "default": "",
                 "required": false,
-                "description": "The text a screen reader reads for a size. Defaults to \"N pixels\"."
+                "description": "The text a screen reader reads for a size. Defaults to \"N pixels\", and to \"Collapsed\" while the panel is collapsed."
               },
               {
                 "name": "disabled",
@@ -7393,6 +7393,48 @@
                 "default": "false",
                 "required": false,
                 "description": "Stops the handle from responding to pointer and keys and takes it out of the tab order."
+              },
+              {
+                "name": "collapsible",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Adds a round button at the head of the line that collapses the panel to a rail and brings it back at the size it had. Enter toggles it too, instead of resetting. The panel is yours: draw its rail while it is collapsed."
+              },
+              {
+                "name": "collapsed",
+                "type": "boolean",
+                "default": "",
+                "required": false,
+                "description": "Whether the panel is collapsed, when the parent owns it. Use with `onCollapsedChange`."
+              },
+              {
+                "name": "defaultCollapsed",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Whether the panel starts collapsed, when the handle owns it."
+              },
+              {
+                "name": "onCollapsedChange",
+                "type": "(collapsed: boolean) => void",
+                "default": "",
+                "required": false,
+                "description": "Called when the button or Enter collapses the panel (`true`) or restores it (`false`)."
+              },
+              {
+                "name": "collapseLabel",
+                "type": "string",
+                "default": "\"Collapse panel\"",
+                "required": false,
+                "description": "The collapse button's name while the panel is open, such as \"Collapse details\"."
+              },
+              {
+                "name": "expandLabel",
+                "type": "string",
+                "default": "\"Expand panel\"",
+                "required": false,
+                "description": "The collapse button's name while the panel is collapsed, such as \"Expand details\"."
               },
               {
                 "name": "className",
@@ -7405,10 +7447,18 @@
             "variants": [],
             "dataSlots": [
               "resize-handle",
-              "resize-handle-line"
+              "resize-handle-line",
+              "resize-handle-grip",
+              "resize-handle-seam",
+              "resize-handle-collapse"
             ],
             "virtualSlots": [],
             "state": [
+              {
+                "prop": "collapsed",
+                "defaultProp": "defaultCollapsed",
+                "onChange": "onCollapsedChange"
+              },
               {
                 "prop": "value",
                 "defaultProp": "defaultValue",
@@ -7427,8 +7477,11 @@
           "ResizeHandleChangeReason"
         ],
         "foundation": [],
-        "composes": [],
+        "composes": [
+          "Tooltip"
+        ],
         "demos": [
+          "examples/catalog/src/demos/resize-handle/collapse.tsx",
           "examples/catalog/src/demos/resize-handle/disabled.tsx",
           "examples/catalog/src/demos/resize-handle/horizontal.tsx",
           "examples/catalog/src/demos/resize-handle/overview.tsx",

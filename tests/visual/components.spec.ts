@@ -69,6 +69,7 @@ const AT_REST = [
   "resize-handle/overview",
   "resize-handle/horizontal",
   "resize-handle/disabled",
+  "resize-handle/collapse",
 ];
 
 for (const demo of AT_REST) {
@@ -155,6 +156,17 @@ const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void>
     act: async (page) => {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("separator", { name: "Resize details" })).toBeFocused();
+    },
+  },
+  {
+    demo: "resize-handle/collapse",
+    suffix: "-collapsed",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Collapse details" }).click();
+      await expect(page.getByRole("button", { name: "Expand details" })).toBeVisible();
+      // The pointer leaves, so the button's tooltip is not in the shot.
+      await page.mouse.move(0, 0);
+      await page.keyboard.press("Escape");
     },
   },
   {

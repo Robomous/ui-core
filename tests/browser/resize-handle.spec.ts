@@ -229,6 +229,18 @@ test("the line brightens after a short hover delay, and the transition collapses
   expect((await timing()).delay).toBe("0s");
   await handle.hover();
   expect(await timing()).toEqual({ duration: "0.15s", delay: "0.15s" });
+  // Hover darkens the line a fifth of the way toward the text: never the focus ring's colour.
+  await settled(page);
+  const hovered = await line.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const soft = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "color-mix(in oklch, var(--border), var(--foreground) 18%)";
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return colour;
+  });
+  expect(hovered).toBe(soft);
   // Focus brightens it at once, with no delay.
   await handle.focus();
   await page.keyboard.press("Shift+Tab");
@@ -250,4 +262,65 @@ test("the line brightens after a short hover delay, and the transition collapses
     return colour;
   });
   expect(background).toBe(ring);
+});
+
+test("a grip sits at the middle of the line, at rest", async ({ page }) => {
+  await openDemo(page, "resize-handle/overview");
+  const handle = separator(page, "Resize details");
+  const line = (await handle.locator('[data-slot="resize-handle-line"]').boundingBox())!;
+  const grip = (await handle.locator('[data-slot="resize-handle-grip"]').boundingBox())!;
+  expect(grip.width).toBe(4);
+  expect(grip.height).toBe(28);
+  expect(grip.x + grip.width / 2).toBeCloseTo(line.x + line.width / 2, 1);
+  expect(grip.y + grip.height / 2).toBeCloseTo(line.y + line.height / 2, 1);
+});
+
+test("the collapse button collapses the panel to its rail and brings it back at its width", async ({
+  page,
+}) => {
+  await openDemo(page, "resize-handle/collapse");
+  const handle = separator(page, "Resize details");
+  const pane = page.getByRole("complementary", { name: "Details" });
+  const before = await width(pane);
+  const collapse = page.getByRole("button", { name: "Collapse details" });
+
+  // A 24px knob centred on the line, near its head, and the seam takes no room.
+  const knob = (await collapse.boundingBox())!;
+  const line = (await handle.locator('[data-slot="resize-handle-line"]').boundingBox())!;
+  expect(knob.width).toBe(24);
+  expect(knob.x + knob.width / 2).toBeCloseTo(line.x + line.width / 2, 1);
+  expect(knob.y).toBeLessThan(line.y + 16);
+
+  await collapse.click();
+  const expand = page.getByRole("button", { name: "Expand details" });
+  await expect(expand).toHaveAttribute("aria-expanded", "false");
+  await expect(handle).toHaveAttribute("aria-valuetext", "Collapsed");
+  expect(await width(pane)).toBe(48);
+  await expect(handle.locator('[data-slot="resize-handle-grip"]')).toBeHidden();
+
+  // The handle overlaps the rail but lets the pointer through to it.
+  await page.getByRole("button", { name: "Show file info" }).click();
+  await expect(page.getByRole("button", { name: "Collapse details" })).toBeVisible();
+  expect(await width(pane)).toBe(before);
+});
+
+test("Enter on a collapsible handle collapses and restores, and focus stays on it", async ({
+  page,
+}) => {
+  await openDemo(page, "resize-handle/collapse");
+  const handle = separator(page, "Resize details");
+  const pane = page.getByRole("complementary", { name: "Details" });
+  const before = await width(pane);
+  await handle.focus();
+  await page.keyboard.press("Enter");
+  await expect(handle).toHaveAttribute("aria-valuetext", "Collapsed");
+  await expect(handle).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  expect(await width(pane)).toBe(48);
+  await page.keyboard.press("Enter");
+  await expect(handle).not.toHaveAttribute("aria-valuetext", "Collapsed");
+  expect(await width(pane)).toBe(before);
+  // The button comes after the handle in the tab order.
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Collapse details" })).toBeFocused();
 });
