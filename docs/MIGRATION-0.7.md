@@ -225,6 +225,17 @@ elements keeps working and keeps its fainter ring. To match, write
   suggestion button hands focus to Add filter instead of dropping it to `body`. In
   `useFilterParams`, `?site=` (empty) now reads as `undefined` where it used to read as `""`. Both
   are falsy, so no pill changes.
+- **`ShowMore` animates and keeps the reader in place** (#229). The height and the edge fade
+  animate (280ms open, 200ms close) instead of snapping. New `anchor` prop on `ShowMore`, on by
+  default: while the rest is shown, the trigger sticks to the bottom of the viewport, and closing
+  scrolls the page with the collapse so the trigger stays where it was. A trigger inside a
+  container with `overflow: hidden`, or one that must not stick, passes `anchor={false}`; the
+  height still animates. A link or field that starts below the fold of a collapsed
+  `ShowMoreContent` now takes `tabindex="-1"` (it was reachable by Tab although invisible), and
+  gets its own `tabindex` back when the region opens; its text stays in the accessibility tree.
+  While open and anchored, a focused element is scrolled clear of the sticky trigger. The wash
+  behind the trigger is the page colour; on a Card, Popover, Sheet or muted surface, set
+  `--show-more-surface` on `ShowMore`.
 
 ## 2. Visual and token changes, no edit needed
 

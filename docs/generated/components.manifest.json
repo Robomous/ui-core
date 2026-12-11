@@ -8398,7 +8398,7 @@
         "parts": [
           {
             "name": "ShowMore",
-            "description": "A long region shown in part, with one control to reveal the rest. The content keeps its place in the document while collapsed — clipped, not removed — so find-in-page and a screen reader still reach it.",
+            "description": "A long region shown in part, with one control to reveal the rest. The content keeps its place in the document while collapsed — clipped, not removed — so find-in-page and a screen reader still reach it. It opens and closes by animating its height, and while it is open the control sticks to the bottom of the viewport, so it is in reach from anywhere in the text.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -8425,6 +8425,13 @@
                 "description": "Runs with the new state when the reader presses the control."
               },
               {
+                "name": "anchor",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Keeps the reader where they are. While the rest is shown, the control sticks to the bottom of the viewport, and closing scrolls the page along with the collapse so the control stays under the pointer. Turn it off where the control must not stick, such as inside a region that scrolls under a fixed footer, or where the page must not be scrolled for the reader. The wash behind the sticky control is the page's colour. On another surface, such as a Card, a Popover or a Sheet, set `--show-more-surface` on `ShowMore` to that surface's role, for example `className=\"[--show-more-surface:var(--card)]\"`."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -8448,7 +8455,7 @@
           },
           {
             "name": "ShowMoreContent",
-            "description": "The region. Collapsed, it stops at `collapsedHeight` and fades out over its last few lines, which says \"this continues\" without a word.",
+            "description": "The region. Collapsed, it stops at `collapsedHeight` and fades out over its last lines, which says \"this continues\" without a word. Opening and closing animate the height and the fade together, and a press halfway turns the motion around from where it is. What lies below the fold is out of the tab order while collapsed (`tabindex=\"-1\"`), though it stays in the document and in the accessibility tree.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -8478,7 +8485,7 @@
           },
           {
             "name": "ShowMoreTrigger",
-            "description": "The control: a small pill on a hairline that runs the width of the region, so it reads as a fold in the content rather than one more button in it.",
+            "description": "The control: a small pill on a hairline that runs the width of the region, so it reads as a fold in the content rather than one more button in it. While the rest is shown it sticks to the bottom of the viewport.",
             "extends": [
               "Omit<React.ComponentProps<\"button\">, \"children\">"
             ],
@@ -8521,6 +8528,8 @@
           "Button"
         ],
         "demos": [
+          "examples/catalog/src/demos/show-more/anchored.tsx",
+          "examples/catalog/src/demos/show-more/card.tsx",
           "examples/catalog/src/demos/show-more/default.tsx",
           "examples/catalog/src/demos/show-more/list.tsx",
           "examples/catalog/src/demos/show-more/overview.tsx",
@@ -8531,7 +8540,7 @@
       "authored": {
         "title": "ShowMore",
         "category": "Layout & shell",
-        "summary": "A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest.",
+        "summary": "A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest. It opens and closes by animating its height, and keeps the control where the reader is.",
         "related": [
           "collapsible",
           "accordion",

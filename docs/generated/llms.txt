@@ -84,7 +84,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [ScrollArea](components/scroll-area.md): A scroll region with its own thin, themeable scrollbar. The viewport inside it is the actual scroll container, not the root element you size.
 - [Accordion](components/accordion.md): A stack of headings that each disclose a region. The arrows, Home and End move between them; `type` decides whether one or many stay open.
 - [Collapsible](components/collapsible.md): One trigger, one region, no styling. The primitive the Accordion is built from, for a disclosure that is not a stack of headings.
-- [ShowMore](components/show-more.md): A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest.
+- [ShowMore](components/show-more.md): A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest. It opens and closes by animating its height, and keeps the control where the reader is.
 - [Kbd](components/kbd.md): A real `<kbd>` for a single keystroke, with `KbdGroup` holding several keys together as one chord.
 
 ## Design and architecture

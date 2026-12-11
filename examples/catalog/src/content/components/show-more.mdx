@@ -1,6 +1,6 @@
 ---
 title: ShowMore
-description: A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest.
+description: A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest. It opens and closes by animating its height, and keeps the control where the reader is.
 related: [collapsible, accordion, scroll-area]
 whenToUse: A long region, such as notes, a description or activity, may be wanted but is not needed first, so part of it shows with a control for the rest.
 whenNotToUse: For separate, titled sections, use Accordion. For a panel of fixed height that scrolls, use ScrollArea.
@@ -9,6 +9,8 @@ builtOn:
     docsUrl: https://developer.mozilla.org/docs/Web/HTML/Element/button
 ---
 
+import Anchored from "@/demos/show-more/anchored";
+import InCard from "@/demos/show-more/card";
 import Default from "@/demos/show-more/default";
 import List from "@/demos/show-more/list";
 import Overview from "@/demos/show-more/overview";
@@ -35,9 +37,11 @@ export function ReleaseNotes({ notes }: { notes: React.ReactNode }) {
 ```
 
 <Callout title="Clipped, not removed">
-  Collapsed content stays in the document, so find-in-page and screen readers still reach it. If
-  hiding it must also keep it out of reach, this is the wrong component; use `Collapsible`, which
-  unmounts the region while it is closed.
+  Collapsed content stays in the document and in the accessibility tree, so find-in-page and screen
+  readers still reach it. A link or field that starts below the fold gets `tabindex="-1"`, so Tab
+  skips it, since a reader could not see where focus went; it is restored once the region is open.
+  If the rest must be out of reach altogether, this is the wrong component; use `Collapsible`,
+  whose closed region is `inert`.
 </Callout>
 
 ## Composition
@@ -47,6 +51,9 @@ ShowMore
 ├─ ShowMoreContent   collapsedHeight
 └─ ShowMoreTrigger   moreLabel / lessLabel
 ```
+
+`anchor` on `ShowMore` (on by default) is the one prop that changes how it behaves around the
+reader; see *Staying in place* below.
 
 ## Examples
 
@@ -79,6 +86,37 @@ full output", so the trigger reads as an action and not a toggle.
   <Trace client:load />
 </Preview>
 
+### Staying in place
+
+Two promises about the viewport, both on by default and both switched off by `anchor={false}`. While
+the rest is shown, the control sticks to the bottom of the viewport on a short wash of the page
+colour, so it is in reach from anywhere in a long text and the reader never scrolls back to the
+bottom to close it. And closing scrolls the page along with the collapse, so the control ends up
+where the pointer already is, instead of the page jumping to somewhere the reader did not choose.
+A wheel, touch or key press from the reader ends that correction at once.
+
+<Preview demo="show-more/anchored">
+  <Anchored client:load />
+</Preview>
+
+While the rest is shown, a link focused with Tab inside the text is scrolled clear of the sticky
+control, so the control never covers the element that has focus.
+
+The wash is the colour of the page. Where the region sits on another surface, such as a Card, a
+Popover, a Sheet or a muted panel, set `--show-more-surface` on `ShowMore` to that surface's role,
+or the wash shows as a band:
+
+```tsx
+<ShowMore className="[--show-more-surface:var(--card)]">…</ShowMore>
+```
+
+<Preview demo="show-more/card">
+  <InCard client:load />
+</Preview>
+
+Turn `anchor` off where the control must not stick, such as in a region that scrolls under a fixed
+footer, or where the page must never be scrolled for the reader. The height still animates.
+
 ### A list
 
 For a list, control `open` and slice the data yourself instead of using `ShowMoreContent`: the
@@ -97,6 +135,7 @@ hidden rows are not rendered, which is the right trade for long or costly lists.
     "Say how much is hidden when you know it: `Show 3 more`.",
     "Choose a `collapsedHeight` that ends on a whole line or row.",
     "Slice the data yourself for a long list, rather than clipping thousands of rows.",
+    "Leave `anchor` on for long regions; turn it off only where a sticky control would be in the way.",
   ]}
   dont={[
     "Don't hide what a reader needs to act; show it in full.",
@@ -110,7 +149,12 @@ hidden rows are not rendered, which is the right trade for long or costly lists.
 
 The trigger is a `button` with `aria-expanded` and `aria-controls` pointing at the content, so
 assistive tech announces both its state and what it reveals. The content is never hidden from the
-accessibility tree.
+accessibility tree. While collapsed, a link or field that starts below the fold takes
+`tabindex="-1"`, so Tab never lands on something the reader cannot see, while a screen reader still
+reads its text; the original `tabindex` is restored once the region is open. While it is open and
+anchored, a focused element is scrolled clear of the sticky control (WCAG 2.4.11).
+Under `prefers-reduced-motion` the height changes in one frame, and the control still keeps its
+place on screen when it closes.
 
 <Keyboard
   keys={[
