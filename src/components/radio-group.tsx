@@ -41,11 +41,15 @@ function RadioGroupItem({
         data-slot="radio-group-circle"
         className="pointer-events-none relative flex size-4 shrink-0 rounded-full border border-muted-foreground/80 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:group-not-data-checked/radio-group-item:border-muted-foreground/80 group-focus-visible/radio-group-item:border-ring group-focus-visible/radio-group-item:focus-ring group-aria-invalid/radio-group-item:border-destructive group-aria-invalid/radio-group-item:ring-2 group-aria-invalid/radio-group-item:ring-destructive/20 group-aria-invalid/radio-group-item:group-aria-checked/radio-group-item:border-primary dark:bg-input/30 dark:group-aria-invalid/radio-group-item:border-destructive/50 dark:group-aria-invalid/radio-group-item:ring-destructive/40 group-data-checked/radio-group-item:border-primary group-data-checked/radio-group-item:bg-primary group-data-checked/radio-group-item:text-primary-foreground group-has-[:focus-visible]/field-label:group-data-checked/radio-group-item:border-primary dark:group-data-checked/radio-group-item:bg-primary"
       >
+        {/* Always mounted, so choosing is a transition and not an animation that would replay on
+            every mount: the dot scales in from 0.6 with opacity in 150ms when the item turns
+            checked, and is gone on the same frame when another is chosen. */}
         <RadioGroupPrimitive.Indicator
+          forceMount
           data-slot="radio-group-indicator"
           className="flex size-4 items-center justify-center"
         >
-          <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground" />
+          <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 scale-60 rounded-full bg-primary-foreground opacity-0 group-data-checked/radio-group-item:scale-100 group-data-checked/radio-group-item:opacity-100 group-data-checked/radio-group-item:transition-[scale,opacity] group-data-checked/radio-group-item:duration-150 group-data-checked/radio-group-item:ease-[cubic-bezier(0.23,1,0.32,1)]" />
         </RadioGroupPrimitive.Indicator>
       </span>
     </RadioGroupPrimitive.Item>

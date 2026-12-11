@@ -492,6 +492,18 @@ dialog's, a sheet's, a drawer's, a tooltip's, a hover card's. The reader has to 
 find the trigger again, and the frames the animation costs are frames nobody was waiting on.
 `TooltipProvider` defaults `delayDuration` to `0`.
 
+**A control's change of state moves a little, and never ahead of the state.** Checkbox, RadioGroupItem
+and Switch show their new state with a short transition on `clip-path`, `scale` and `opacity`, or
+`transform`, never on layout: a tick revealed from the left (150ms), a radio dot scaling in from 0.6
+with opacity (150ms), a switch thumb sliding (180ms, 150ms back). All use the strong ease-out,
+`cubic-bezier(0.23, 1, 0.32, 1)`, and all stay under 200ms. Unchecking is faster or instant: the tick
+and the dot are cut on the same frame. The motion is a transition, not a keyframe animation, so a
+second press retargets it from where it is, and the indicator is always mounted, so a control that
+renders already checked plays nothing. `aria-checked` and `data-state` are set before the first frame,
+so the motion delays neither what a screen reader reads nor what a keyboard toggle does.
+`tests/browser/state-motion.spec.ts` holds the curve, the durations, the instant uncheck and the
+collapse under reduced motion.
+
 `prefers-reduced-motion` sits above all of this: the base layer collapses every animation and
 transition to a single frame under that query, so no component opts in.
 
