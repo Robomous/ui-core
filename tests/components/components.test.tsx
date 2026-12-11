@@ -321,7 +321,7 @@ describe("Progress", () => {
     render(<Progress value={42} aria-label="Ingest" />);
     const fill = screen.getByRole("progressbar").firstElementChild as HTMLElement;
     expect(fill.getAttribute("data-slot")).toBe("progress-indicator");
-    expect(fill.className).toContain("bg-primary");
+    expect(fill.className).toContain("bg-progress");
     expect(fill.style.transform).toBe("translateX(-58%)");
   });
 

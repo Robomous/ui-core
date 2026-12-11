@@ -1,14 +1,10 @@
 import { Progress } from "@robomous/ui-core";
 
-/** A single bar with a visible label and value; Progress has no label of its own. */
+/** `label` draws the caption, names the progressbar and brings the percent into the header. */
 export default function Value() {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <span id="value-label">Uploading</span>
-        <span className="text-muted-foreground tabular-nums">62%</span>
-      </div>
-      <Progress value={62} aria-labelledby="value-label" />
+    <div className="w-full max-w-sm">
+      <Progress label="Uploading" value={62} />
     </div>
   );
 }

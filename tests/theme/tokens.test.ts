@@ -122,6 +122,7 @@ const ROLE_NAMES = [
   "info-surface",
   "destructive",
   "destructive-foreground",
+  "progress",
   "border",
   "input",
   "ring",
@@ -478,6 +479,36 @@ describe("focus ring", () => {
   it("is one opaque utility, declared once", () => {
     const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(rules).toMatch(/@utility focus-ring\s*\{\s*@apply ring-2 ring-ring!;\s*\}/);
+  });
+});
+
+/**
+ * WCAG 1.4.11: 3:1 for the part of a Progress that says how far the work has come. That is the
+ * `--progress` fill (#241), read against what borders it: the muted track it fills, and the page
+ * and the card the track sits on, where the fill meets the edge of a thin track.
+ */
+describe("progress fill", () => {
+  const MINIMUM = 3;
+  const SURFACES = ["muted", "background", "card", "popover"];
+
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    it.each(SURFACES)(`is at least 3:1 in ${theme} on %s`, (surface) => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const ratio = contrast(resolve(role.get("progress") ?? ""), resolve(role.get(surface) ?? ""));
+      expect(ratio).toBeGreaterThanOrEqual(MINIMUM);
+    });
+  }
+
+  it("is a step of the kept blue scale in both themes, not a literal", () => {
+    expect(declarations(blockBody(STYLESHEET, ":root {")).get("progress")).toBe(
+      "var(--color-blue-600)",
+    );
+    expect(declarations(blockBody(STYLESHEET, ".dark {")).get("progress")).toBe(
+      "var(--color-blue-400)",
+    );
   });
 });
 
