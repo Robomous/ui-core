@@ -243,7 +243,8 @@ filterValueList                      a value as a list, whichever shape it came 
 #### One token per filter
 
 A filter is one token however many values it holds: "Status Running, Paused", or "Robot type AMR
-+2" once the list is too long to read at a glance. The token's accessible name lists every value.
++2" once the list is too long to read at a glance. The token's accessible name starts with what it
+shows and then lists every value in full when the summary shortened them.
 Press a token to edit its filter in place. Give an option a `short` when its label is long ("A ·
 Inbound" shows as "A" in a token that lists several).
 
@@ -624,7 +625,8 @@ and a `popstate` listener.
 
 The row is an APG toolbar named "Filters": it takes one tab stop, and the arrow keys, Home and End
 move between Filter, the tokens, "+n", the suggestions and Clear. Each token is a button named for
-its filter and every value ("Zone: A · Inbound, B · Picking") and described by how to use it.
+what it shows and then every value in full ("Zone A, B: A · Inbound, B · Picking"), so speech input
+can say the words on screen, and described by how to use it.
 Enter opens its editor; Delete or Backspace removes it, and focus moves to its neighbour, or to
 Filter when none is left. Its × is a pointer target named "Remove Zone filter", outside the tab
 order because the key does the same. "+n" is named for what it holds ("2 more filters"), and its

@@ -194,7 +194,8 @@ Every part renders the `data-slot`s it did (`filter-params-bar`, `filter-params-
 `filter-params-suggestion`), and the bar's root is the `role="toolbar"` element. A test that
 tabbed between pills, queried the "Filter by" combobox or the "Add filter" button, or read a
 pill's text with `getByText` (each token is also drawn, hidden and inert, in the ruler that
-measures it) queries by role instead: a token is a button named "Site: Monterrey DC-2".
+measures it) queries by role instead: a token is a button named for what it shows, then every value in full
+when it shortened them ("Site Monterrey DC-2", "Zone A, B: A · Inbound, B · Picking").
 
 **Sites in this repository.** The demos `examples/catalog/src/demos/filter-params/overview.tsx`,
 `url.tsx` (now a `multiple` status, read with `filterValueList`) and the new `overflow.tsx`;
