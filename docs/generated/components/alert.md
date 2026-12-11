@@ -369,5 +369,5 @@ normal button in the tab order, so an icon-only one needs an `aria-label`.
 
 - [Error](error.md): An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 - [Toast](toast.md): A short message about something the reader just did, shown for a moment. `Toaster` follows the `dark` class on `<html>`, and typed toasts carry their status in the icon alone.
-- [Badge](badge.md): A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.
+- [Badge](badge.md): A small status or count marker with eleven variants. The status ones read as a soft surface plus ink, never a stroke; `count` takes the colour of the control it ends.
 - [Empty](empty.md): The panel that says what is missing and what to do about it, in place of a blank list.

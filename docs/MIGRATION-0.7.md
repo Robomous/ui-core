@@ -258,6 +258,19 @@ elements keeps working and keeps its fainter ring. To match, write
   destructive menu item, the modal band and the toasts keep the tint. No edit is needed; a
   screenshot test of a destructive button will notice. There is no tinted button variant: a
   product that needs one opens an issue rather than overriding the class.
+- **A count in a control is a `Badge variant="count"`** (#243). The new variant takes its colour
+  from the control that holds it (its ink, over a 14% wash of that ink) and, as the control's last
+  child, sits in a pocket at its trailing edge: a 20px box with 11px type, the same inset above,
+  below and after it, a radius concentric with the host's. `Button`, `TabsTrigger`,
+  `DropdownMenuItem`, `ContextMenuItem` and `SidebarMenuButton` give up their end padding for it
+  (one `has-[>[data-slot=badge][data-variant=count]:last-child]` rule each), so no existing call
+  site moves. Nothing is removed and `default` is still the default variant. What this fixes in
+  a count written as `variant="default"` inside a Button: it was charcoal on a charcoal button
+  and its text was erased in a highlighted menu item, because the item repaints every descendant
+  with `accent-foreground`. Switch those sites to `count`; they keep working untouched, as the
+  `default` Badge they are. One more change reaches an existing site: **a `link` Button that
+  holds a Badge no longer underlines on hover** (the underline ran through the badge's text, and
+  CSS cannot opt a child out of it); it dims to `text-primary/80` instead.
 - **Popups follow the page.** The content of `Select`, `Combobox`, `DropdownMenu` and `ContextMenu`
   (and their submenus) carried a literal `dark` class in 0.6, so on a light page they painted dark.
   They now paint on `popover` like `Popover`: light on a light page, dark on a dark one (#100). A
@@ -319,6 +332,8 @@ elements keeps working and keeps its fainter ring. To match, write
   hydration, so a page that renders it with `renderToString` no longer risks a hydration mismatch.
   A client-only render is unchanged and shows the address's filters from its first render. No edit
   is needed, unless a test of yours reads the filters from server-rendered markup.
+- **`Badge` `variant="count"`** (#243): a number or short word that belongs to the control it
+  ends. Section 2 describes what it does and which parts adapt to it.
 - **`--ring-soft`**, with its Tailwind colour `ring-soft`, and the **`focus-ring-soft`** utility:
   the role and the recipe of the soft focus (section 1, *Two focus recipes*). Both are additive;
   `--ring` and `focus-ring` are unchanged.

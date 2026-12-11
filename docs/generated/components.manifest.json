@@ -867,10 +867,10 @@
             "props": [
               {
                 "name": "variant",
-                "type": "\"default\" | \"secondary\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"quiet\" | \"outline\" | \"ghost\" | \"link\"",
+                "type": "\"default\" | \"secondary\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"quiet\" | \"outline\" | \"ghost\" | \"link\" | \"count\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": "The badge's emphasis. `default` is the primary colour; `secondary`, `quiet`, `outline`, `ghost` and `link` are quieter; `destructive` marks a negative state; `success`, `warning` and `info` use their status roles."
+                "description": "The badge's emphasis. `default` is the primary colour; `secondary`, `quiet`, `outline`, `ghost` and `link` are quieter; `destructive` marks a negative state; `success`, `warning` and `info` use their status roles. `count` is for a number or a short word that belongs to the control it ends: it takes its colour from the host and, as the host's last child, sits in a pocket at its trailing edge (see below)."
               },
               {
                 "name": "asChild",
@@ -900,7 +900,8 @@
                   "quiet",
                   "outline",
                   "ghost",
-                  "link"
+                  "link",
+                  "count"
                 ],
                 "default": "default"
               }
@@ -925,6 +926,8 @@
           "examples/catalog/src/demos/badge/as-link.tsx",
           "examples/catalog/src/demos/badge/counts.tsx",
           "examples/catalog/src/demos/badge/in-context.tsx",
+          "examples/catalog/src/demos/badge/in-hosts.tsx",
+          "examples/catalog/src/demos/badge/in-menu.tsx",
           "examples/catalog/src/demos/badge/overview.tsx",
           "examples/catalog/src/demos/badge/variants.tsx",
           "examples/catalog/src/demos/badge/with-icon.tsx"
@@ -933,7 +936,7 @@
       "authored": {
         "title": "Badge",
         "category": "Feedback",
-        "summary": "A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.",
+        "summary": "A small status or count marker with eleven variants. The status ones read as a soft surface plus ink, never a stroke; `count` takes the colour of the control it ends.",
         "related": [
           "alert",
           "button",
@@ -943,7 +946,7 @@
         "builtOn": [
           "Radix Slot"
         ],
-        "whenToUse": "A short label states a status or a count, such as `finished` or `3 new`, next to the thing it describes.",
+        "whenToUse": "A short label states a status or a count, such as `finished` or `3 new`, next to the thing it describes. A number at the end of a Button, tab, menu item or sidebar row is `variant=\"count\"`.",
         "whenNotToUse": "For a message the reader has to read, use Alert. For something the reader presses, use Button."
       }
     },

@@ -278,7 +278,34 @@ a `/15` step of the ink for the anchor hover. Focus is the catalog's one ring, n
 has no surface role: it wears the destructive tint — the role over `/10` of itself (`/20` in
 dark), with a `/15` hover (`/25` in dark) — as does every other destructive variant or state but
 the Button's. `quiet` is `muted` — a state that exists without asking for attention. Geometry is
-untouched by every variant.
+untouched by every status variant.
+
+### The Badge's `count` variant (#243)
+
+A number, or a short word such as `New`, that belongs to the control it ends. It is a variant
+rather than the Badge's new default because the other variants have a life of their own (a chip in
+a row, a status, a link) where the host's ink does not exist, and because changing `default` would
+move every Badge in every consumer.
+
+**The colour is the host's.** `count` paints no colour of its own: its ink is inherited and its
+surface is `bg-current/14`, a wash of that ink (`/18` on a solid Button, where a lighter wash
+vanishes; `/8` in a destructive menu item, whose own `/10` tint leaves the usual wash 4.15:1).
+It follows every Button variant, hover, selection and theme with no restatement. A highlighted
+menu item repaints its descendants with `accent-foreground`, the ink the badge already wears,
+which is what erased a `default` Badge there. An inactive tab dims its label to 60% and a wash of
+that read 4.30:1, so the count there takes the full `foreground`. `tests/theme/badge-contrast.test.ts`
+holds every host pair at 4.5:1 from the stylesheet and `tests/browser/badge-pocket.spec.ts`
+measures them in a browser.
+
+**The geometry is a pocket.** 20px tall, 11px type (the other variants' is 10px), 6px of side
+padding, a 4px radius, and 8px to the label in a Button (the others sit 4px away). As its host's last child it sits at the
+trailing edge with the same inset above, below and after it (4px; 3px in a Button `xs` or `sm`),
+and its radius is the host's minus the inset, so the two curves are concentric (*Radius*). The
+host gives up its end padding with one `has-[>[data-slot=badge][data-variant=count]:last-child]`
+rule (`Button`, `TabsTrigger`, `DropdownMenuItem`, `ContextMenuItem`, `SidebarMenuButton`), and the
+badge steps its height and type to the host's size. Anywhere else, including a table cell, it is a
+rounded chip. A `link` Button holding a Badge does not underline on hover: an underline propagates
+into the badge's text and a child cannot opt out of it, so the label dims to `text-primary/80`.
 
 ## Action hierarchy
 

@@ -1,6 +1,6 @@
 # Badge
 
-> A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.
+> A small status or count marker with eleven variants. The status ones read as a soft surface plus ink, never a stroke; `count` takes the colour of the control it ends.
 
 ```tsx
 import { Badge, badgeVariants } from "@robomous/ui-core";
@@ -13,7 +13,7 @@ import { Badge, badgeVariants } from "@robomous/ui-core";
 
 ## When to use
 
-A short label states a status or a count, such as `finished` or `3 new`, next to the thing it describes.
+A short label states a status or a count, such as `finished` or `3 new`, next to the thing it describes. A number at the end of a Button, tab, menu item or sidebar row is `variant="count"`.
 
 ## When not to use
 
@@ -35,13 +35,13 @@ Accepts everything `React.ComponentProps<"span">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "secondary" \| "destructive" \| "success" \| "warning" \| "info" \| "quiet" \| "outline" \| "ghost" \| "link"` | `"default"` | The badge's emphasis. `default` is the primary colour; `secondary`, `quiet`, `outline`, `ghost` and `link` are quieter; `destructive` marks a negative state; `success`, `warning` and `info` use their status roles. |
+| `variant` | `"default" \| "secondary" \| "destructive" \| "success" \| "warning" \| "info" \| "quiet" \| "outline" \| "ghost" \| "link" \| "count"` | `"default"` | The badge's emphasis. `default` is the primary colour; `secondary`, `quiet`, `outline`, `ghost` and `link` are quieter; `destructive` marks a negative state; `success`, `warning` and `info` use their status roles. `count` is for a number or a short word that belongs to the control it ends: it takes its colour from the host and, as the host's last child, sits in a pocket at its trailing edge (see below). |
 | `asChild` | `boolean` | `false` | Renders the child element in place of the `<span>`, merging the badge's props onto it, so a badge can be a link. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
 
-- `Badge` `variant`: `default` (default), `secondary`, `destructive`, `success`, `warning`, `info`, `quiet`, `outline`, `ghost`, `link`
+- `Badge` `variant`: `default` (default), `secondary`, `destructive`, `success`, `warning`, `info`, `quiet`, `outline`, `ghost`, `link`, `count`
 
 ## State
 
@@ -102,18 +102,19 @@ Badge
 
 #### Variants
 
-Ten variants in two groups. The plain hierarchy is `default`, `secondary`, `outline`, `quiet`,
+Eleven variants in three groups. The plain hierarchy is `default`, `secondary`, `outline`, `quiet`,
 `ghost` and `link`; `quiet` is the muted one, for a state that should not ask for attention. The
 status roles are `success`, `info`, `warning` and `destructive`; they share one recipe, a soft
 surface in the role under ink in the same role, because colour is never the only signal and status
-is never a stroke.
+is never a stroke. `count` is the odd one out: it has no colour of its own and is made to sit
+inside a control (see *Counts*).
 
 Demo `examples/catalog/src/demos/badge/variants.tsx`:
 
 ```tsx
 import { Badge } from "@robomous/ui-core";
 
-/** All ten variants: the plain hierarchy, then the status roles that carry a meaning. */
+/** All eleven variants: the plain hierarchy, `count` (it is made for a host), then the statuses. */
 export default function Variants() {
   return (
     <div className="flex flex-col gap-3">
@@ -124,6 +125,7 @@ export default function Variants() {
         <Badge variant="quiet">Quiet</Badge>
         <Badge variant="ghost">Ghost</Badge>
         <Badge variant="link">Link</Badge>
+        <Badge variant="count">12</Badge>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="success">Success</Badge>
@@ -171,38 +173,240 @@ export default function WithIcon() {
 
 #### Counts
 
-Put a badge inside a button's label to show how many items are behind it. Choose the variant by what
-the number means: `destructive` for failures, `default` for work waiting, `quiet` for a total that
-needs no action.
+`variant="count"` is for a number, or a short word such as `New`, that belongs to the control it
+ends: put it last in a Button, tab, menu item or sidebar row. It paints no colour of its own. It
+takes the host's ink and a 14% wash of that ink (18% on a solid Button, where a lighter wash would
+vanish), so it follows every Button variant, hover, selection and theme, and reads at 4.5:1 or
+more in all of them. A highlighted menu item repaints its descendants with its own ink, which is
+the colour the badge already wears. An inactive tab dims its label to 60%, so the count there
+takes the full ink.
+
+The badge is a pocket at the host's trailing edge: the same inset above, below and after it (4px,
+3px on `xs` and `sm`), a radius concentric with the host's (the host's radius minus the inset) and
+more room than the other variants, a 20px box with 11px type. The host gives up its end padding to
+make the inset, and the badge steps its height and type to the host's size. Anywhere else,
+including a table cell, it is a plain rounded chip.
 
 Demo `examples/catalog/src/demos/badge/counts.tsx`:
 
 ```tsx
 import { Badge, Button } from "@robomous/ui-core";
 
-/** A count rides inside the label it belongs to; `tabular-nums` keeps the width steady as it changes. */
+const variants = [
+  { variant: "default", label: "Deploy", count: "3" },
+  { variant: "secondary", label: "Inbox", count: "24" },
+  { variant: "outline", label: "Filters", count: "2" },
+  { variant: "ghost", label: "Issues", count: "12" },
+  { variant: "destructive", label: "Discard", count: "5" },
+  { variant: "link", label: "View queue", count: "128" },
+] as const;
+
+const sizes = ["xs", "sm", "default", "lg"] as const;
+
+/**
+ * A `count` badge is the last child of the Button it counts. It wears the Button's ink on a wash of
+ * itself, so one variant reads in all six, and it steps its height with the Button's size.
+ */
 export default function Counts() {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button variant="secondary" size="sm">
-        Inbox
-        <Badge variant="default" className="tabular-nums">
-          24
-        </Badge>
-      </Button>
-      <Button variant="ghost" size="sm">
-        Failed
-        <Badge variant="destructive" className="tabular-nums">
-          3
-        </Badge>
-      </Button>
-      <Button variant="ghost" size="sm">
-        Archived
-        <Badge variant="quiet" className="tabular-nums">
-          118
-        </Badge>
-      </Button>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        {variants.map(({ variant, label, count }) => (
+          <Button key={variant} variant={variant}>
+            {label}
+            <Badge variant="count">{count}</Badge>
+          </Button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {sizes.map((size) => (
+          <Button key={size} variant="outline" size={size}>
+            Filters
+            <Badge variant="count">2</Badge>
+          </Button>
+        ))}
+      </div>
     </div>
+  );
+}
+```
+
+#### In tabs, rows and cells
+
+The same badge in a tab, a sidebar row and a table cell, active and selected states included.
+
+Demo `examples/catalog/src/demos/badge/in-hosts.tsx`:
+
+```tsx
+import {
+  Badge,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@robomous/ui-core";
+import { BotIcon, FolderKanbanIcon, WorkflowIcon } from "@robomous/ui-core/icons";
+
+/** A `count` badge in the other hosts it knows: tabs, sidebar rows and table cells. */
+export default function InHosts() {
+  return (
+    <div className="grid min-w-0 gap-6">
+      <Tabs defaultValue="flows">
+        <TabsList>
+          <TabsTrigger value="flows">
+            Flows
+            <Badge variant="count">24</Badge>
+          </TabsTrigger>
+          <TabsTrigger value="deploys">
+            Deploys
+            <Badge variant="count">3</Badge>
+          </TabsTrigger>
+          <TabsTrigger value="inspection">
+            Inspection
+            <Badge variant="count">New</Badge>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      <SidebarProvider persist={false} keyboardShortcut={false} className="min-h-0">
+        <nav aria-label="Project" className="w-full max-w-64 rounded-lg bg-sidebar p-1">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton isActive>
+                <FolderKanbanIcon />
+                <span className="flex-1">Projects</span>
+                <Badge variant="count">12</Badge>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <WorkflowIcon />
+                <span className="flex-1">Flows</span>
+                <Badge variant="count">24</Badge>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton>
+                <BotIcon />
+                <span className="flex-1">Robots</span>
+                <Badge variant="count">New</Badge>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </nav>
+      </SidebarProvider>
+
+      <div className="overflow-x-auto rounded-lg border">
+        <Table aria-label="Robots and their alerts">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Robot</TableHead>
+              <TableHead>Zone</TableHead>
+              <TableHead className="text-right">Alerts</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow>
+              <TableCell className="font-mono">AMR-07</TableCell>
+              <TableCell>B · Picking</TableCell>
+              <TableCell className="text-right">
+                <Badge variant="count">0</Badge>
+              </TableCell>
+            </TableRow>
+            <TableRow data-state="selected">
+              <TableCell className="font-mono">FLT-03</TableCell>
+              <TableCell>A · Inbound</TableCell>
+              <TableCell className="text-right">
+                <Badge variant="count">14</Badge>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
+```
+
+#### In a menu
+
+A menu item highlights with `accent` and repaints every descendant with `accent-foreground`. The
+`default` variant is a charcoal chip under that ink and goes unreadable there; `count` wears the
+item's ink, so the number stays legible under the pointer and the arrow keys.
+
+Demo `examples/catalog/src/demos/badge/in-menu.tsx`:
+
+```tsx
+import {
+  Badge,
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@robomous/ui-core";
+import {
+  ChevronDownIcon,
+  CopyIcon,
+  FileCode2Icon,
+  RocketIcon,
+  ScanSearchIcon,
+} from "@robomous/ui-core/icons";
+
+/**
+ * A count at the end of a menu item. The highlighted item repaints its descendants with
+ * `accent-foreground`; the badge already wears the item's ink, so it stays readable.
+ */
+export default function InMenu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          Flow actions
+          <Badge variant="count">4</Badge>
+          <ChevronDownIcon data-icon="inline-end" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-64">
+        <DropdownMenuGroup>
+          <DropdownMenuItem>
+            <CopyIcon />
+            Duplicate flow
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <ScanSearchIcon />
+            Simulate
+            <Badge variant="count" className="ml-auto">
+              New
+            </Badge>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <FileCode2Icon />
+            Export as YAML
+            <Badge variant="count" className="ml-auto">
+              2
+            </Badge>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <RocketIcon />
+            Deploy
+            <Badge variant="count" className="ml-auto">
+              3
+            </Badge>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 ```
@@ -276,6 +480,7 @@ export default function InContext() {
 - Use one or two words in lowercase that name the state: `finished`, `diverged`.
 - Keep a status in its own column or at the end of the row so states scan in a line.
 - Choose the variant by meaning: `success` for done, `destructive` for failed, `quiet` for idle.
+- Use `count` for a number at the end of a control, and make it the control's last child.
 - Pair colour with text, and with an icon when the state is easy to miss.
 
 **Don't**
@@ -283,6 +488,7 @@ export default function InContext() {
 - Don't put a long sentence in a badge; it is a label, not a message.
 - Don't mix more than two or three variants in one row.
 - Don't use `destructive` for emphasis. It means something failed or ended.
+- Don't use `default` for a count inside a Button or a menu item: it vanishes on a primary host.
 - Don't attach `onClick` to a badge; use `asChild` with a link or reach for a button.
 
 ### Accessibility

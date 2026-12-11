@@ -38,6 +38,8 @@ const AT_REST = [
   "button/sizes",
   "button/disabled",
   "badge/variants",
+  "badge/counts",
+  "badge/in-hosts",
   "input/default",
   "input/invalid",
   "input/disabled",

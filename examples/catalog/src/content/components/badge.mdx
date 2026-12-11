@@ -1,8 +1,8 @@
 ---
 title: Badge
-description: A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.
+description: A small status or count marker with eleven variants. The status ones read as a soft surface plus ink, never a stroke; `count` takes the colour of the control it ends.
 related: [alert, button, avatar, toggle]
-whenToUse: A short label states a status or a count, such as `finished` or `3 new`, next to the thing it describes.
+whenToUse: A short label states a status or a count, such as `finished` or `3 new`, next to the thing it describes. A number at the end of a Button, tab, menu item or sidebar row is `variant="count"`.
 whenNotToUse: For a message the reader has to read, use Alert. For something the reader presses, use Button.
 builtOn:
   - name: Radix Slot
@@ -13,6 +13,8 @@ builtOn:
 import AsLink from "@/demos/badge/as-link";
 import Counts from "@/demos/badge/counts";
 import InContext from "@/demos/badge/in-context";
+import InHosts from "@/demos/badge/in-hosts";
+import InMenu from "@/demos/badge/in-menu";
 import Overview from "@/demos/badge/overview";
 import Variants from "@/demos/badge/variants";
 import WithIcon from "@/demos/badge/with-icon";
@@ -52,11 +54,12 @@ Badge
 
 ### Variants
 
-Ten variants in two groups. The plain hierarchy is `default`, `secondary`, `outline`, `quiet`,
+Eleven variants in three groups. The plain hierarchy is `default`, `secondary`, `outline`, `quiet`,
 `ghost` and `link`; `quiet` is the muted one, for a state that should not ask for attention. The
 status roles are `success`, `info`, `warning` and `destructive`; they share one recipe, a soft
 surface in the role under ink in the same role, because colour is never the only signal and status
-is never a stroke.
+is never a stroke. `count` is the odd one out: it has no colour of its own and is made to sit
+inside a control (see *Counts*).
 
 <Preview demo="badge/variants">
   <Variants client:load />
@@ -74,12 +77,40 @@ stays even.
 
 ### Counts
 
-Put a badge inside a button's label to show how many items are behind it. Choose the variant by what
-the number means: `destructive` for failures, `default` for work waiting, `quiet` for a total that
-needs no action.
+`variant="count"` is for a number, or a short word such as `New`, that belongs to the control it
+ends: put it last in a Button, tab, menu item or sidebar row. It paints no colour of its own. It
+takes the host's ink and a 14% wash of that ink (18% on a solid Button, where a lighter wash would
+vanish), so it follows every Button variant, hover, selection and theme, and reads at 4.5:1 or
+more in all of them. A highlighted menu item repaints its descendants with its own ink, which is
+the colour the badge already wears. An inactive tab dims its label to 60%, so the count there
+takes the full ink.
+
+The badge is a pocket at the host's trailing edge: the same inset above, below and after it (4px,
+3px on `xs` and `sm`), a radius concentric with the host's (the host's radius minus the inset) and
+more room than the other variants, a 20px box with 11px type. The host gives up its end padding to
+make the inset, and the badge steps its height and type to the host's size. Anywhere else,
+including a table cell, it is a plain rounded chip.
 
 <Preview demo="badge/counts">
   <Counts client:load />
+</Preview>
+
+### In tabs, rows and cells
+
+The same badge in a tab, a sidebar row and a table cell, active and selected states included.
+
+<Preview demo="badge/in-hosts">
+  <InHosts client:load />
+</Preview>
+
+### In a menu
+
+A menu item highlights with `accent` and repaints every descendant with `accent-foreground`. The
+`default` variant is a charcoal chip under that ink and goes unreadable there; `count` wears the
+item's ink, so the number stays legible under the pointer and the arrow keys.
+
+<Preview demo="badge/in-menu">
+  <InMenu client:load />
 </Preview>
 
 ### As a link
@@ -107,12 +138,14 @@ its own column so the eye can scan down the states.
     "Use one or two words in lowercase that name the state: `finished`, `diverged`.",
     "Keep a status in its own column or at the end of the row so states scan in a line.",
     "Choose the variant by meaning: `success` for done, `destructive` for failed, `quiet` for idle.",
+    "Use `count` for a number at the end of a control, and make it the control's last child.",
     "Pair colour with text, and with an icon when the state is easy to miss.",
   ]}
   dont={[
     "Don't put a long sentence in a badge; it is a label, not a message.",
     "Don't mix more than two or three variants in one row.",
     "Don't use `destructive` for emphasis. It means something failed or ended.",
+    "Don't use `default` for a count inside a Button or a menu item: it vanishes on a primary host.",
     "Don't attach `onClick` to a badge; use `asChild` with a link or reach for a button.",
   ]}
 />
