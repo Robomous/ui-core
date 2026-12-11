@@ -515,7 +515,7 @@ describe("FilterParamsBar", () => {
     },
   ];
 
-  it("applies a suggestion, removes a pill, and keeps a readonly one", async () => {
+  it("applies a suggestion, removes a token, and keeps a readonly one", async () => {
     const onValuesChange = vi.fn();
     render(
       <FilterParamsBar
@@ -524,19 +524,20 @@ describe("FilterParamsBar", () => {
         onValuesChange={onValuesChange}
       />,
     );
-    expect(screen.getByText("Monterrey DC-2")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Site Monterrey DC-2" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Remove Team filter" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Apply Status Error" }));
     expect(onValuesChange).toHaveBeenLastCalledWith({ site: "mty", team: "acme", status: "error" });
     await userEvent.click(screen.getByRole("button", { name: "Remove Site filter" }));
-    expect(screen.queryByText("Monterrey DC-2")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Site Monterrey DC-2" })).toBeNull();
   });
 
   it("picks an option from the searchable list", async () => {
     render(<FilterParamsBar filters={filters} />);
-    await userEvent.click(screen.getByRole("button", { name: "Add filter" }));
+    await userEvent.click(screen.getByRole("button", { name: "Filter" }));
+    await userEvent.keyboard("Guad");
     await userEvent.click(await screen.findByRole("option", { name: "Guadalajara Hub" }));
-    expect(screen.getByText("Guadalajara Hub")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Site Guadalajara Hub" })).toBeTruthy();
   });
 
   it("keeps its state in the URL through useFilterParams", async () => {
@@ -546,13 +547,13 @@ describe("FilterParamsBar", () => {
       return <FilterParamsBar filters={filters} values={values} onValuesChange={setValues} />;
     }
     render(<Bar />);
-    expect(screen.getByText("Guadalajara Hub")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Site Guadalajara Hub" })).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Remove Site filter" }));
     expect(window.location.search).toBe("?page=2");
     act(() => {
       window.history.replaceState(null, "", "/runs?status=error&page=2");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
-    expect(screen.getByText("Error")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Status Error" })).toBeTruthy();
   });
 });

@@ -159,7 +159,7 @@ describe("extract-api: metadata for agents", () => {
 
   it("names the Robomous components a file composes, by their primary part", () => {
     expect(api("filter-params").composes).toEqual(
-      expect.arrayContaining(["Button", "Command", "HoverCard", "Popover", "Select"]),
+      expect.arrayContaining(["Button", "Command", "Drawer", "HoverCard", "Popover"]),
     );
     expect(api("split-button").composes).toEqual(
       expect.arrayContaining(["Button", "ButtonGroup", "DropdownMenu"]),
@@ -173,6 +173,7 @@ describe("extract-api: metadata for agents", () => {
     expect(api("filter-params").types).toEqual([
       "FilterDefinition",
       "FilterOption",
+      "FilterParamsOptions",
       "FilterValues",
     ]);
   });

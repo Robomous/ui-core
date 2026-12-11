@@ -1,9 +1,11 @@
 # Migrating to @robomous/ui-core 0.7
 
 No export was removed or renamed, no prop type was narrowed, no prop became required and no
-default variant changed: 0.6 code still type-checks. Two things can need an edit. The package is
-consumed from client components only, which 0.6 never stated, and `className` on `Switch`,
-`Checkbox` and `RadioGroupItem` now lands on a different element. Several behaviours also moved
+default variant changed: 0.6 code still type-checks, except code that reads a `FilterValues` entry
+as a plain string, because a filter can now hold a list. Three things can need an edit. The
+package is consumed from client components only, which 0.6 never stated; `className` on `Switch`,
+`Checkbox` and `RadioGroupItem` now lands on a different element; and `FilterParamsBar` is one row
+of one token per filter, whose `FilterValues` may hold a list. Several behaviours also moved
 in a way a test, a script or a screen reader can notice: the keys of a vertical `Tabs`, what a
 `Snippet` or `Table` scroller is called, the focus ring, how `DestructiveActionModal` blocks and
 where focus goes when a Dialog or Sheet closes. Section 1 lists what can need an edit; section 2
@@ -156,6 +158,56 @@ elements keeps working and keeps its fainter ring. To match, write
   it reopens empty however it closed: Escape, Cancel, or the caller setting `open={false}`. In 0.6
   a caller that closed it by setting `open` reopened it unlocked, with the old phrase still typed.
 
+### FilterParamsBar: one token per filter, and `FilterValues` may hold a list
+
+The maintainer approved this redesign in the #213 review (#244). The bar is now one row that never
+wraps: one token per applied filter, a "+n" chip for the tokens that do not fit (or past five),
+and a Filter menu that lists the filters, then a filter's values. A filter can hold several
+values with `multiple: true`.
+
+**The type.** `FilterValues` widened from `Record<string, string | undefined>` to
+`Record<string, string | string[] | undefined>`. A filter without `multiple` still holds a string,
+and the bar still emits a string for it, so a call site that passes `values` through, or compares
+an entry with `===`, is unchanged. What no longer type-checks is code that reads an entry as a
+string, or a callback typed with the old shape:
+
+| Before | After |
+| --- | --- |
+| `const site: string \| undefined = values.site;` | `const [site] = filterValueList(values.site);` |
+| `useState<Record<string, string \| undefined>>()` | `useState<FilterValues>()` |
+| `values.status?.toUpperCase()` | `filterValueList(values.status).map((v) => v.toUpperCase())` |
+
+`filterValueList` reads either shape as a list. Nothing in the URL changes for a filter without
+`multiple`: `readFilterParams` and `useFilterParams` read it as one string, commas included. A
+`multiple` filter is named in their new last argument, `{ multiple: ["status"] }`, and is read and
+written as one comma-separated parameter, `?status=running,paused`.
+
+**The behaviour.** `FilterParamsBar.addLabel` defaults to "Filter" (it was "Add filter"); pass
+`addLabel="Add filter"` to keep the old word. The "Filter by" select is gone: `filterByLabel` now
+names the Filter menu's search and its list of filters, and `searchPlaceholder` is that search's
+placeholder, by default "Filter by" and the first three filters' labels. The row is an APG toolbar
+named "Filters": it takes one tab stop, the arrow keys move between its parts, and a token's ×
+button is out of the tab order, because Delete or Backspace on the focused token does the same.
+Picking a value of a single filter still closes the menu and returns focus to Filter; a
+`multiple` filter keeps it open. Removing a token moves focus to its neighbour, not to Filter.
+Every part renders the `data-slot`s it did (`filter-params-bar`, `filter-params-pill`,
+`filter-params-suggestion`), and the bar's root is the `role="toolbar"` element. A test that
+tabbed between pills, queried the "Filter by" combobox or the "Add filter" button, or read a
+pill's text with `getByText` (each token is also drawn, hidden and inert, in the ruler that
+measures it) queries by role instead: a token is a button named for what it shows, then every value in full
+when it shortened them ("Site Monterrey DC-2", "Zone A, B: A · Inbound, B · Picking").
+
+**Sites in this repository.** The demos `examples/catalog/src/demos/filter-params/overview.tsx`,
+`url.tsx` (now a `multiple` status, read with `filterValueList`) and the new `overflow.tsx`;
+`uncontrolled.tsx`, `suggestions.tsx` and `readonly.tsx` needed no edit. The tests
+`tests/components/filter-params.test.tsx`, `kit.test.tsx` and `localizable-labels.test.tsx`
+query the new menu and tokens by role; `tests/browser/filter-params.spec.ts` and the
+FilterParams entries of `tests/browser/a11y.spec.ts` open the new menu and the "+n" list;
+`tests/docs/api-extractor.test.ts` expects `Drawer` among what the file composes and the new
+`FilterParamsOptions` type. `tests/package/router-spa.ts` reads and writes single values and
+needed no edit. Consumer sites outside this repository were not searched; grep for
+`FilterValues`, `useFilterParams`, `readFilterParams` and `"Add filter"`.
+
 ### Smaller edges
 
 - **`ScrollArea` and `AttachmentGroup` are keyboard-scrollable and nameable.** Both take
@@ -218,13 +270,10 @@ elements keeps working and keeps its fainter ring. To match, write
   page and `[data-slot="dialog"]` never matched anything. The source still writes it; the manifest
   and the agent docs list it as `virtualSlots`, apart from the slots that render. Nothing changes
   for a caller.
-- **`FilterParamsBar`.** Focus lands in the search box when the popover opens and after another
-  filter is picked, not on the "Filter by" select, where a letter changed the filter. Options
-  carry `aria-checked`; applying or removing a filter is announced; Enter on a filter in the
-  picker no longer also applies an option of the previous filter; the pressed Remove or
-  suggestion button hands focus to Add filter instead of dropping it to `body`. In
+- **`FilterParamsBar`.** Besides the redesign above: focus lands in the search box when a menu
+  opens. Options carry `aria-checked`; applying or removing a filter is announced. In
   `useFilterParams`, `?site=` (empty) now reads as `undefined` where it used to read as `""`. Both
-  are falsy, so no pill changes.
+  are falsy, so no token changes.
 
 ## 2. Visual and token changes, no edit needed
 
@@ -298,6 +347,11 @@ elements keeps working and keeps its fainter ring. To match, write
   for example by importing this one under another name. Enter resets instead of collapsing, and
   there is no panel group. While a drag runs, the stylesheet keeps the page's cursor through a
   `data-resize-handle-dragging` attribute on the root element.
+- **Filters that hold several values.** `FilterDefinition.multiple` and `FilterOption.short`
+  (what a token shows for an option when it lists several), the helper **`filterValueList`**, the
+  type **`FilterParamsOptions`** (`{ multiple?: readonly string[] }`, the new last argument of
+  `useFilterParams` and `readFilterParams`), and on `FilterParamsBar` `resultSummary`, a result
+  count announced politely once it settles. See section 1, *FilterParamsBar*.
 - **`readFilterParams`** and **`writeFilterParams`**: pure functions on `URLSearchParams` that read
   and write only the named filter ids. With a router, keep the state in the router's search params
   and pass the result to `FilterParamsBar` as `values` and `onValuesChange`:
@@ -347,7 +401,10 @@ elements keeps working and keeps its fainter ring. To match, write
   `newTabLabel` on `ErrorMessage`; `copyLabel`, `languageLabel`, `sourceLabel`, `lineLabel`,
   `addedLabel` and `removedLabel` on `CodeBlock`; and on `FilterParamsBar` `filterByLabel`,
   `searchPlaceholder`, `searchLabel`, `optionsLabel`, `noMatchesLabel`, `matchCountLabel`,
-  `applyLabel`, `removeLabel`, `fixedLabel`, `filterSetLabel` and `filterRemovedLabel`.
+  `applyLabel`, `removeLabel`, `fixedLabel`, `filterSetLabel`, `filterRemovedLabel`, `editLabel`,
+  `editHint`, `touchHint`, `moreLabel`, `hiddenLabel`, `removeAllLabel`, `clearLabel`,
+  `clearedLabel`, `backLabel`, `clearFilterLabel`, `anyLabel`, `pickOneLabel` and
+  `pickAnyLabel`, and a default `aria-label` ("Filters") on its toolbar.
 - **`ScrollArea` `viewportRef` and `onViewportScroll`; `AccordionTrigger` `headingLevel`.**
   `ref` and `onScroll` on `ScrollArea` still go to the root, which does not scroll, and scroll
   events do not bubble from the viewport, so use `viewportRef` (a ref to the viewport, the
@@ -385,19 +442,19 @@ elements keeps working and keeps its fainter ring. To match, write
 - **Exports.** `tests/docs/public-api.test.ts` compares `src/index.ts` with
   `docs/architecture/public-api-0.6.json`, and `pnpm test:package` compares the *packed* package
   with it: every 0.6 name still exported at runtime, and every name, as the same kind (value or
-  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 16 added, 293
+  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 18 added, 295
   in all (`SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListAnnouncement`,
   `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`,
   `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement`, `ResizeHandle`,
   `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`, `readFilterParams`,
-  `writeFilterParams`, `ComboboxVirtualList`). `./icons` still re-exports all of lucide-react.
+  `writeFilterParams`, `filterValueList`, `FilterParamsOptions`, `ComboboxVirtualList`). `./icons` still re-exports all of lucide-react.
 - **Props.** `tests/docs/props-compat.test.ts` compares the props every part declares (name, type,
   required, default), each `cva` variant, what each part extends and the `data-slot`s it renders
   with `docs/architecture/props-0.6.json`, written from the `v0.6.0` tag. Any removed prop, narrowed
   type, newly required prop or removed variant value fails unless this file names it; a changed
   default or a dropped `data-slot` must be named too. Result: no part, prop, variant value or base
-  type removed; no type narrowed (one widened: `Snippet` `onCopy`, section 1); none became
-  required; no default changed. Added: the `Drawer`, `ScrollArea`, `AttachmentGroup` and `Snippet`
+  type removed; no type narrowed (two widened: `Snippet` `onCopy` and `FilterValues`, section 1);
+  none became required; one default changed, `FilterParamsBar.addLabel` (section 1). Added: the `Drawer`, `ScrollArea`, `AttachmentGroup` and `Snippet`
   props above, the three `data-slot`s of section 1, the three `SortableList` parts, the four
   `NumberStepper` parts, `ResizeHandle`, `ComboboxVirtualList` and the optional props section 3
   lists.

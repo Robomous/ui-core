@@ -5,7 +5,11 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { readFilterParams, writeFilterParams } from "../../src/lib/filter-params-url";
+import {
+  filterValueList,
+  readFilterParams,
+  writeFilterParams,
+} from "../../src/lib/filter-params-url";
 
 const IDS = ["site", "status"];
 
@@ -132,5 +136,53 @@ describe("writeFilterParams", () => {
     const update = (current: URLSearchParams) =>
       writeFilterParams(current, { site: undefined, status: "error" }, IDS);
     expect(update(prev).toString()).toBe("tab=runs&status=error");
+  });
+});
+
+describe("a filter that holds several values", () => {
+  const multiple = ["status"];
+
+  it("reads a multiple id as the list of its comma-separated values", () => {
+    const params = new URLSearchParams("status=running,paused&site=a,b");
+    expect(readFilterParams(params, IDS, { multiple })).toEqual({
+      site: "a,b",
+      status: ["running", "paused"],
+    });
+  });
+
+  it("reads one value of a multiple id as a list of one, and an empty one as no constraint", () => {
+    expect(readFilterParams(new URLSearchParams("status=running"), IDS, { multiple })).toEqual({
+      site: undefined,
+      status: ["running"],
+    });
+    expect(readFilterParams(new URLSearchParams("status=,"), IDS, { multiple }).status).toBe(
+      undefined,
+    );
+  });
+
+  it("reads an encoded comma as a separator too", () => {
+    const params = new URLSearchParams("status=running%2Cpaused");
+    expect(readFilterParams(params, IDS, { multiple }).status).toEqual(["running", "paused"]);
+  });
+
+  it("writes a list comma-separated in one parameter, and an empty list as nothing", () => {
+    const written = writeFilterParams("page=2", { status: ["running", "paused"] }, IDS);
+    expect(written.getAll("status")).toEqual(["running,paused"]);
+    expect(writeFilterParams(written, { status: [] }, IDS).toString()).toBe("page=2");
+  });
+
+  it("round-trips a list with readFilterParams", () => {
+    const values = { site: "mty", status: ["running", "paused"] };
+    const written = writeFilterParams(new URLSearchParams(), values, IDS);
+    expect(readFilterParams(written, IDS, { multiple })).toEqual(values);
+  });
+});
+
+describe("filterValueList", () => {
+  it("gives any value as a list", () => {
+    expect(filterValueList(undefined)).toEqual([]);
+    expect(filterValueList("")).toEqual([]);
+    expect(filterValueList("running")).toEqual(["running"]);
+    expect(filterValueList(["running", "", "paused"])).toEqual(["running", "paused"]);
   });
 });

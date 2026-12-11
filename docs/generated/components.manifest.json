@@ -5250,12 +5250,13 @@
           "useFilterParams",
           "FilterDefinition",
           "FilterOption",
+          "FilterParamsOptions",
           "FilterValues"
         ],
         "parts": [
           {
             "name": "FilterParamsBar",
-            "description": "A filter bar: an Add filter button and one pill per applied filter. The button opens a searchable list of the chosen filter's options, with a picker to switch filters in the same place. Controlled with `values` and `onValuesChange` — pair it with `useFilterParams` to keep the state in the URL — or left to itself with `defaultValues`.",
+            "description": "A filter bar: one token per applied filter on a single row that never wraps. The Filter button opens a menu of the filters and then of a filter's values, and typing in it finds any value at once. Each token opens an editor of its own filter's values. Tokens that do not fit, or past five, collapse into a \"+n\" chip whose list (a drawer on a phone) edits or removes each in place. The row is an APG toolbar: arrows move between its parts, Delete or Backspace removes the focused token. Controlled with `values` and `onValuesChange` — pair it with `useFilterParams` to keep the state in the URL — or left to itself with `defaultValues`.",
             "extends": [
               "Omit<React.ComponentProps<\"div\">, \"children\">"
             ],
@@ -5272,56 +5273,70 @@
                 "type": "FilterValues",
                 "default": "",
                 "required": false,
-                "description": "The chosen options by filter key, to control the bar. Pair it with `onValuesChange`."
+                "description": "The applied values by filter id, to control the bar: a string for a filter that holds one value, a list for a `multiple` one. Pair it with `onValuesChange`."
               },
               {
                 "name": "defaultValues",
                 "type": "FilterValues",
                 "default": "",
                 "required": false,
-                "description": "The chosen options a bar that is not controlled starts with."
+                "description": "The applied values a bar that is not controlled starts with."
               },
               {
                 "name": "onValuesChange",
                 "type": "(values: FilterValues) => void",
                 "default": "",
                 "required": false,
-                "description": "Runs with the new values whenever the reader adds, changes or removes a filter."
+                "description": "Runs with the new values whenever the reader adds, changes or removes a filter. A filter that holds one value comes as a string, a `multiple` one as a list in its options' order; a removed filter is `undefined`."
+              },
+              {
+                "name": "resultSummary",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "What the filtered list holds now, such as \"12 of 20 robots\". The bar announces it politely once it stops changing, so a reader who removes a filter hears what that did. Nothing is drawn; show the count on the page yourself."
+              },
+              {
+                "name": "\"aria-label\"",
+                "type": "string",
+                "default": "\"Filters\"",
+                "required": false,
+                "description": "The accessible name of the row, an APG toolbar."
               },
               {
                 "name": "addLabel",
                 "type": "string",
-                "default": "\"Add filter\"",
+                "default": "\"Filter\"",
                 "required": false,
-                "description": "The label of the button that adds a filter."
+                "description": "The label of the button that opens the Filter menu."
               },
               {
                 "name": "filterByLabel",
                 "type": "string",
                 "default": "\"Filter by\"",
                 "required": false,
-                "description": "The accessible name of the picker that switches between filters in the popover."
+                "description": "The accessible name of the Filter menu's search and of its list of filters."
               },
               {
                 "name": "searchPlaceholder",
                 "type": "string",
-                "default": "\"Filter to…\"",
+                "default": "",
                 "required": false,
-                "description": "The placeholder of the field that narrows a filter's options."
+                "description": "The placeholder of the Filter menu's search. Defaults to `filterByLabel` and the first three filters' labels: \"Filter by status, zone, battery…\"."
               },
               {
                 "name": "searchLabel",
                 "type": "(filter: string) => string",
                 "default": "(filter) => `Search ${filter} options`",
                 "required": false,
-                "description": "The accessible name of the options search, from the label of the filter being edited."
+                "description": "The accessible name of a filter's value search, from the filter's label."
               },
               {
                 "name": "optionsLabel",
                 "type": "(filter: string) => string",
                 "default": "(filter) => `${filter} options`",
                 "required": false,
-                "description": "The accessible name of the list of options, from the label of the filter being edited."
+                "description": "The accessible name of a filter's list of values, from the filter's label."
               },
               {
                 "name": "noMatchesLabel",
@@ -5349,21 +5364,21 @@
                 "type": "(filter: string) => string",
                 "default": "(filter) => `Remove ${filter} filter`",
                 "required": false,
-                "description": "The accessible name of a pill's remove button, from the filter's label."
+                "description": "The accessible name of a token's remove button, from the filter's label."
               },
               {
                 "name": "fixedLabel",
                 "type": "(filter: string) => string",
                 "default": "(filter) => `Why ${filter} is fixed`",
                 "required": false,
-                "description": "The accessible name of the button of a fixed pill that shows its note, from the filter's label."
+                "description": "The accessible name of the button of a fixed token that shows its note, from the filter's label."
               },
               {
                 "name": "filterSetLabel",
                 "type": "(filter: string, option: string) => string",
                 "default": "(filter, option) => `${filter} filter set to ${option}.`",
                 "required": false,
-                "description": "What the bar announces after a filter is set, from the filter's label and the option's."
+                "description": "What the bar announces after a filter is set, from the filter's label and its values' labels, joined with commas."
               },
               {
                 "name": "filterRemovedLabel",
@@ -5371,6 +5386,97 @@
                 "default": "(filter) => `${filter} filter removed.`",
                 "required": false,
                 "description": "What the bar announces after a filter is removed, from the filter's label."
+              },
+              {
+                "name": "editLabel",
+                "type": "(filter: string) => string",
+                "default": "(filter) => `Edit ${filter} filter`",
+                "required": false,
+                "description": "The accessible name of a token's editor, from the filter's label."
+              },
+              {
+                "name": "editHint",
+                "type": "string",
+                "default": "\"Enter edits it. Delete removes it.\"",
+                "required": false,
+                "description": "How a token, or a row of the \"+n\" list, is used from the keyboard, read as its description."
+              },
+              {
+                "name": "touchHint",
+                "type": "string",
+                "default": "\"Tap one to edit it.\"",
+                "required": false,
+                "description": "What the \"+n\" drawer says on a phone, where there is no keyboard to mention."
+              },
+              {
+                "name": "moreLabel",
+                "type": "(count: number) => string",
+                "default": "(count) => `${count} more ${count === 1 ? \"filter\" : \"filters\"}`",
+                "required": false,
+                "description": "The accessible name of the \"+n\" chip and the title of its list, from how many it holds."
+              },
+              {
+                "name": "hiddenLabel",
+                "type": "string",
+                "default": "\"Hidden filters\"",
+                "required": false,
+                "description": "The accessible name of the list of hidden filters behind \"+n\"."
+              },
+              {
+                "name": "removeAllLabel",
+                "type": "(count: number) => string",
+                "default": "(count) => `Remove these ${count}`",
+                "required": false,
+                "description": "The button under the \"+n\" list that removes every filter in it, from how many."
+              },
+              {
+                "name": "clearLabel",
+                "type": "string",
+                "default": "\"Clear\"",
+                "required": false,
+                "description": "The button at the end of the row that removes every filter that can be removed."
+              },
+              {
+                "name": "clearedLabel",
+                "type": "string",
+                "default": "\"All filters cleared.\"",
+                "required": false,
+                "description": "What the bar announces after Clear."
+              },
+              {
+                "name": "backLabel",
+                "type": "string",
+                "default": "\"Back to all filters\"",
+                "required": false,
+                "description": "The accessible name of the button that steps back from a filter's values to the filters."
+              },
+              {
+                "name": "clearFilterLabel",
+                "type": "(filter: string) => string",
+                "default": "(filter) => `Clear ${filter}`",
+                "required": false,
+                "description": "The button under a filter's values that removes it, from the filter's label."
+              },
+              {
+                "name": "anyLabel",
+                "type": "string",
+                "default": "\"Any\"",
+                "required": false,
+                "description": "What the Filter menu shows beside a filter that holds nothing."
+              },
+              {
+                "name": "pickOneLabel",
+                "type": "string",
+                "default": "\"Pick one\"",
+                "required": false,
+                "description": "The hint beside a filter's values when it holds one."
+              },
+              {
+                "name": "pickAnyLabel",
+                "type": "string",
+                "default": "\"Pick any\"",
+                "required": false,
+                "description": "The hint beside a filter's values when it holds several (`multiple`)."
               },
               {
                 "name": "className",
@@ -5382,9 +5488,13 @@
             ],
             "variants": [],
             "dataSlots": [
-              "filter-params-bar",
               "filter-params-pill",
-              "filter-params-suggestion"
+              "filter-params-token-body",
+              "filter-params-suggestion",
+              "filter-params-more",
+              "filter-params-bar",
+              "filter-params-clear",
+              "filter-params-ruler"
             ],
             "virtualSlots": [],
             "state": [
@@ -5401,11 +5511,13 @@
           "useFilterParams",
           "FilterDefinition",
           "FilterOption",
+          "FilterParamsOptions",
           "FilterValues"
         ],
         "types": [
           "FilterDefinition",
           "FilterOption",
+          "FilterParamsOptions",
           "FilterValues"
         ],
         "foundation": [
@@ -5414,11 +5526,12 @@
         "composes": [
           "Button",
           "Command",
+          "Drawer",
           "HoverCard",
-          "Popover",
-          "Select"
+          "Popover"
         ],
         "demos": [
+          "examples/catalog/src/demos/filter-params/overflow.tsx",
           "examples/catalog/src/demos/filter-params/overview.tsx",
           "examples/catalog/src/demos/filter-params/readonly.tsx",
           "examples/catalog/src/demos/filter-params/suggestions.tsx",
@@ -5429,7 +5542,7 @@
       "authored": {
         "title": "FilterParams",
         "category": "Forms",
-        "summary": "A filter bar of pills over a searchable list of each filter's options, with suggestions, readonly context and URL-backed state through `useFilterParams` or, with a router, `readFilterParams` and `writeFilterParams`.",
+        "summary": "A one-row filter bar with one token per filter, a \"+n\" chip for what does not fit, a two-level Filter menu, filters that hold several values, suggestions, readonly context and URL-backed state through `useFilterParams` or, with a router, `readFilterParams` and `writeFilterParams`.",
         "related": [
           "search-input",
           "select",
@@ -5438,9 +5551,10 @@
         ],
         "builtOn": [
           "Radix Popover",
-          "cmdk"
+          "cmdk",
+          "vaul"
         ],
-        "whenToUse": "A list page needs its active filters shown as pills, shared as a link and kept when the page reloads.",
+        "whenToUse": "A list page needs its active filters shown on one row, shared as a link and kept when the page reloads.",
         "whenNotToUse": "For free-text search, use SearchInput beside it. For one value in a form, use Select or Combobox."
       }
     },

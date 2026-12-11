@@ -964,12 +964,12 @@ describe("a Vite + React Router app consuming the tarball", () => {
     // Server render through the static router: the pill is in the HTML.
     expect(seen.server).toEqual({ pill: true, unrelatedKept: true });
     // Client mount: the bar reads `?status=running` from the router's params.
-    expect(seen.initial.text).toContain("StatusRunning");
+    expect(seen.initial.text).toContain("Status Running");
     expect(seen.initial.search).toBe("?status=running&q=keep");
   });
 
   it("writes through setSearchParams with replace: the router sees it, history grows by nothing, other params stay", () => {
-    expect(seen.afterRemove.text).not.toContain("StatusRunning");
+    expect(seen.afterRemove.text).not.toContain("Status Running");
     expect(seen.afterRemove.window).toBe("?q=keep");
     expect(seen.afterRemove.router).toBe("?q=keep");
     expect(seen.afterRemove.entries).toBe(seen.initial.entries);
@@ -982,6 +982,6 @@ describe("a Vite + React Router app consuming the tarball", () => {
   it("follows the router when something else navigates", () => {
     // This is what useFilterParams could not do: it wrote history behind the
     // router's back, and read it back only on popstate.
-    expect(seen.afterNavigate).toContain("StatusDone");
+    expect(seen.afterNavigate).toContain("Status Done");
   });
 });
