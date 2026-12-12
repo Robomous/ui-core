@@ -1,7 +1,7 @@
 /**
  * `@robomous/ui-core` — the Robomous design system, built on top of shadcn/ui.
  *
- * Fifty-seven React components this package owns outright, over Radix, Base UI, cmdk,
+ * Fifty-eight React components this package owns outright, over Radix, Base UI, cmdk,
  * vaul, sonner and UI SDK behaviour, and the one stylesheet they resolve through. A consumer
  * imports exactly:
  *
@@ -134,6 +134,28 @@ export {
   CommandSeparator,
   CommandShortcut,
 } from "./components/command.js";
+export {
+  FilterBar,
+  useFilterBarParams,
+  type FilterBarDatePreset,
+  type FilterBarDateRangeFilter,
+  type FilterBarFilter,
+  type FilterBarNumberPreset,
+  type FilterBarNumberRangeFilter,
+  type FilterBarOption,
+  type FilterBarOptionsFilter,
+} from "./components/filter-bar.js";
+export {
+  readFilterBarParams,
+  resolveFilterBarDateRange,
+  writeFilterBarParams,
+  type FilterBarDateRange,
+  type FilterBarNumberRange,
+  type FilterBarParam,
+  type FilterBarValue,
+  type FilterBarValues,
+} from "./lib/filter-bar-url.js";
+// Deprecated in 0.7 for FilterBar, removed in 0.8 (MIGRATION-0.7.md).
 export {
   FilterParamsBar,
   useFilterParams,

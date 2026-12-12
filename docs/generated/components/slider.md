@@ -23,7 +23,7 @@ For an exact number the reader types, use Input. For a few named choices, use Se
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Slider` | `slider`, `slider-track`, `slider-range`, `slider-thumb` | A Radix thumb is the element with `role="slider"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: "Price minimum" and "Price maximum", or "Price 1 of 3" for more than two values. |
+| `Slider` | `slider`, `slider-track`, `slider-range`, `slider-thumb` | A Radix thumb is the element with `role="slider"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: "Price minimum" and "Price maximum", or "Price 1 of 3" for more than two values. The range fills with `selection`. A focused thumb wears the soft focus in the selection blue: its edge turns `selection` and `focus-ring-selection` glows outside it. |
 
 ## API
 
@@ -309,6 +309,11 @@ export default function Disabled() {
 Each thumb is a `role="slider"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`, so a screen
 reader announces the value as it changes. The thumbs of a range are independent tab stops, and each has
 its own name: the slider's name followed by "minimum" and "maximum", or by "n of N" for more than two.
+
+The range fills with the `selection` blue, the colour every control that is on shares. Keyboard
+focus turns the thumb's edge blue and lights a 3px glow of it around the thumb: the system's soft
+focus, in blue, below 3:1 against the page by the maintainer's choice (DESIGN, *Surfaces, borders
+and focus*).
 
 | Key | Action |
 | --- | --- |

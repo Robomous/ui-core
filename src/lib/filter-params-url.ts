@@ -7,7 +7,11 @@
  * module has no `"use client"` boundary on purpose: a server module may import it.
  */
 
-/** The applied filters, by id. A missing id is no constraint. */
+/**
+ * The applied filters, by id. A missing id is no constraint.
+ *
+ * @deprecated Since 0.7, with `FilterParamsBar`; removed in 0.8. Use `FilterBarValues` (MIGRATION-0.7.md).
+ */
 type FilterValues = Record<string, string | undefined>;
 
 /**
@@ -16,6 +20,8 @@ type FilterValues = Record<string, string | undefined>;
  * repeated in the URL reads as its first value. Parameters not in `ids` are not
  * read. Accepts any object with `get`, so a router's read-only search params
  * work as they are.
+ *
+ * @deprecated Since 0.7, with `FilterParamsBar`; removed in 0.8. Use `readFilterBarParams` (MIGRATION-0.7.md).
  */
 function readFilterParams(
   searchParams: Pick<URLSearchParams, "get">,
@@ -31,6 +37,8 @@ function readFilterParams(
  * new one is appended, in `ids` order. A repeated id collapses to one value.
  * `searchParams` itself is not changed, so the result can go straight into a
  * router's `setSearchParams` or `URLSearchParams#toString`.
+ *
+ * @deprecated Since 0.7, with `FilterParamsBar`; removed in 0.8. Use `writeFilterBarParams` (MIGRATION-0.7.md).
  */
 function writeFilterParams(
   searchParams: URLSearchParams | string,

@@ -1666,7 +1666,7 @@
         "parts": [
           {
             "name": "Checkbox",
-            "description": "`checked=\"indeterminate\"` is `data-state=\"indeterminate\"`, which shadcn's `data-checked` variant does not match, so it is spelled as a bracket here: filled like checked, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen. The control is a 24px button with the 16px box drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the box sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the box is drawn from the button's state.",
+            "description": "`checked=\"indeterminate\"` is `data-state=\"indeterminate\"`, which shadcn's `data-checked` variant does not match, so the fill is written for \"not unchecked\": an indeterminate box is filled like a checked one, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen. Checked, the box fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an unchecked box does not change on hover. Invalid, an unchecked box takes a destructive edge and a checked one keeps its fill; both wear the destructive ring, and their focus glow turns destructive. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the box a little (pointer and Space; none under reduced motion). The control is a 24px button with the 16px box drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the box sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the box is drawn from the button's state.",
             "extends": [
               "React.ComponentProps<typeof CheckboxPrimitive.Root>"
             ],
@@ -5240,6 +5240,419 @@
       }
     },
     {
+      "slug": "filter-bar",
+      "import": "@robomous/ui-core",
+      "source": "src/components/filter-bar.tsx",
+      "docsPage": "examples/catalog/src/content/components/filter-bar.mdx",
+      "extracted": {
+        "exports": [
+          "FilterBar",
+          "useFilterBarParams",
+          "FilterBarDatePreset",
+          "FilterBarDateRange",
+          "FilterBarDateRangeFilter",
+          "FilterBarFilter",
+          "FilterBarNumberPreset",
+          "FilterBarNumberRange",
+          "FilterBarNumberRangeFilter",
+          "FilterBarOption",
+          "FilterBarOptionsFilter",
+          "FilterBarValue",
+          "FilterBarValues"
+        ],
+        "parts": [
+          {
+            "name": "FilterBar",
+            "description": "A row of filters over a list: a search field, a pill per quick filter, and «+ Filter» for the rest. A filter that holds a value turns, in place, into a tinted chip with its values and a remove button, and pressing the chip reopens its editor anchored to it. Under the row, the result count and Clear all. Three kinds of filter, set by `type`: `options` (a checklist with search), `date-range` (presets and two native date fields) and `number-range` (quick ranges and a minimum and a maximum). The pills and chips are one toolbar: one Tab stop, the arrows, Home and End move along it, and Delete or Backspace removes the focused chip. The bar filters nothing itself: read `values` and `query` and filter the rows, and pass `resultCount`. Controlled with `values` and `onValuesChange` (`useFilterBarParams` keeps them in the URL), or left to itself with `defaultValues`; the search text likewise with `query`, `defaultQuery` and `onQueryChange`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"div\">, \"children\" | \"defaultValue\">"
+            ],
+            "props": [
+              {
+                "name": "filters",
+                "type": "FilterBarFilter[]",
+                "default": "",
+                "required": true,
+                "description": "The filters the bar offers, in order: each has an `id`, a `label` and a `type`."
+              },
+              {
+                "name": "values",
+                "type": "FilterBarValues",
+                "default": "",
+                "required": false,
+                "description": "The applied filters by id, to control the bar. Pair it with `onValuesChange`."
+              },
+              {
+                "name": "defaultValues",
+                "type": "FilterBarValues",
+                "default": "",
+                "required": false,
+                "description": "The applied filters a bar that is not controlled starts with."
+              },
+              {
+                "name": "onValuesChange",
+                "type": "(values: FilterBarValues) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with every applied filter whenever one is set, changed or removed. A filter with no value is left out, never written as an empty array or range."
+              },
+              {
+                "name": "query",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The search text, to control the field. Pair it with `onQueryChange`."
+              },
+              {
+                "name": "defaultQuery",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The search text a field that is not controlled starts with."
+              },
+              {
+                "name": "onQueryChange",
+                "type": "(query: string) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new search text on every change, including its clear button and Clear all."
+              },
+              {
+                "name": "showSearch",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Draws the search field ahead of the filters. On by default."
+              },
+              {
+                "name": "resultCount",
+                "type": "number",
+                "default": "",
+                "required": false,
+                "description": "How many rows match. Shown, and announced once it settles, under the row."
+              },
+              {
+                "name": "totalCount",
+                "type": "number",
+                "default": "",
+                "required": false,
+                "description": "How many rows there are in all, for «26 of 128 results»."
+              },
+              {
+                "name": "locale",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The locale dates and numbers are written in. The runtime's by default."
+              },
+              {
+                "name": "searchLabel",
+                "type": "string",
+                "default": "\"Search\"",
+                "required": false,
+                "description": "The accessible name of the search field."
+              },
+              {
+                "name": "searchPlaceholder",
+                "type": "string",
+                "default": "\"Search…\"",
+                "required": false,
+                "description": "The hint in the empty search field."
+              },
+              {
+                "name": "clearSearchLabel",
+                "type": "string",
+                "default": "\"Clear search\"",
+                "required": false,
+                "description": "The accessible name of the search field's clear button."
+              },
+              {
+                "name": "filtersLabel",
+                "type": "string",
+                "default": "\"Filters\"",
+                "required": false,
+                "description": "The accessible name of the toolbar of pills and chips."
+              },
+              {
+                "name": "addLabel",
+                "type": "string",
+                "default": "\"Filter\"",
+                "required": false,
+                "description": "The text of the button that opens the filters that are not quick."
+              },
+              {
+                "name": "moreFiltersLabel",
+                "type": "string",
+                "default": "\"More filters\"",
+                "required": false,
+                "description": "The heading of that menu."
+              },
+              {
+                "name": "chipHint",
+                "type": "string",
+                "default": "\"Enter edits the filter. Delete removes it.\"",
+                "required": false,
+                "description": "How a chip is used from the keyboard, read as the chip's description."
+              },
+              {
+                "name": "removeLabel",
+                "type": "(filter: string) => string",
+                "default": "(filter) => `Remove ${filter} filter`",
+                "required": false,
+                "description": "The accessible name of a chip's remove button, from the filter's label."
+              },
+              {
+                "name": "emptyValueLabel",
+                "type": "string",
+                "default": "\"Choose…\"",
+                "required": false,
+                "description": "What a chip says before it holds a value."
+              },
+              {
+                "name": "clearAllLabel",
+                "type": "string",
+                "default": "\"Clear all\"",
+                "required": false,
+                "description": "The text of the button that removes every filter and the search text."
+              },
+              {
+                "name": "resultsLabel",
+                "type": "(count: number, total: number | undefined) => string",
+                "default": "(count, total) => total === undefined ? `${count} ${count === 1 ? \"result\" : \"results\"}` : `${count} of ${total} results`",
+                "required": false,
+                "description": "The result count, from the matching rows and, when `totalCount` is set, all of them."
+              },
+              {
+                "name": "optionsSearchLabel",
+                "type": "(filter: string) => string",
+                "default": "(filter) => `Search ${filter}`",
+                "required": false,
+                "description": "The accessible name (and, with an ellipsis, the placeholder) of an options search."
+              },
+              {
+                "name": "noMatchesLabel",
+                "type": "string",
+                "default": "\"No matches\"",
+                "required": false,
+                "description": "What an options list says when no option matches the search."
+              },
+              {
+                "name": "matchCountLabel",
+                "type": "(count: number) => string",
+                "default": "",
+                "required": false,
+                "description": "What an options list announces as the search narrows it, from how many options match."
+              },
+              {
+                "name": "selectedCountLabel",
+                "type": "(count: number) => string",
+                "default": "(count) => (count === 0 ? \"Choose one or more\" : `${count} selected`)",
+                "required": false,
+                "description": "The footer of a checklist, from how many options are chosen."
+              },
+              {
+                "name": "clearFilterLabel",
+                "type": "string",
+                "default": "\"Clear\"",
+                "required": false,
+                "description": "The button in a checklist's footer that unchecks every option."
+              },
+              {
+                "name": "anyDateLabel",
+                "type": "string",
+                "default": "\"Any date\"",
+                "required": false,
+                "description": "The first choice of a date filter: no constraint."
+              },
+              {
+                "name": "customDateLabel",
+                "type": "string",
+                "default": "\"Custom range\"",
+                "required": false,
+                "description": "The last choice of a date filter, which opens the two date fields."
+              },
+              {
+                "name": "fromLabel",
+                "type": "string",
+                "default": "\"From\"",
+                "required": false,
+                "description": "The label of the first date field."
+              },
+              {
+                "name": "toLabel",
+                "type": "string",
+                "default": "\"To\"",
+                "required": false,
+                "description": "The label of the second date field."
+              },
+              {
+                "name": "dateOrderLabel",
+                "type": "string",
+                "default": "\"From is after To, so nothing will match.\"",
+                "required": false,
+                "description": "The error under the date fields when the first day is after the last."
+              },
+              {
+                "name": "rangesLabel",
+                "type": "string",
+                "default": "\"Quick ranges\"",
+                "required": false,
+                "description": "The accessible name of a number filter's quick ranges."
+              },
+              {
+                "name": "minLabel",
+                "type": "string",
+                "default": "\"Minimum\"",
+                "required": false,
+                "description": "The label of the minimum field."
+              },
+              {
+                "name": "maxLabel",
+                "type": "string",
+                "default": "\"Maximum\"",
+                "required": false,
+                "description": "The label of the maximum field."
+              },
+              {
+                "name": "noLimitLabel",
+                "type": "string",
+                "default": "\"No limit\"",
+                "required": false,
+                "description": "The hint in an empty maximum field."
+              },
+              {
+                "name": "rangeOrderLabel",
+                "type": "string",
+                "default": "\"The minimum is above the maximum, so nothing will match.\"",
+                "required": false,
+                "description": "The error under the number fields when the minimum is above the maximum."
+              },
+              {
+                "name": "decrementLabel",
+                "type": "(field: string) => string",
+                "default": "(field) => `Decrease ${field}`",
+                "required": false,
+                "description": "The accessible name of a number field's minus button, from the field's label."
+              },
+              {
+                "name": "incrementLabel",
+                "type": "(field: string) => string",
+                "default": "(field) => `Increase ${field}`",
+                "required": false,
+                "description": "The accessible name of a number field's plus button, from the field's label."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "filter-bar-chip",
+              "filter-bar-pill",
+              "filter-bar-trigger",
+              "filter-bar-remove",
+              "filter-bar-editor",
+              "filter-bar",
+              "filter-bar-row",
+              "filter-bar-search",
+              "filter-bar-filters",
+              "filter-bar-add",
+              "filter-bar-footer"
+            ],
+            "virtualSlots": [],
+            "state": [
+              {
+                "prop": "query",
+                "defaultProp": "defaultQuery",
+                "onChange": "onQueryChange"
+              },
+              {
+                "prop": "values",
+                "defaultProp": "defaultValues",
+                "onChange": "onValuesChange"
+              }
+            ],
+            "asChild": false
+          }
+        ],
+        "helpers": [
+          "useFilterBarParams",
+          "FilterBarDatePreset",
+          "FilterBarDateRange",
+          "FilterBarDateRangeFilter",
+          "FilterBarFilter",
+          "FilterBarNumberPreset",
+          "FilterBarNumberRange",
+          "FilterBarNumberRangeFilter",
+          "FilterBarOption",
+          "FilterBarOptionsFilter",
+          "FilterBarValue",
+          "FilterBarValues"
+        ],
+        "types": [
+          "FilterBarDatePreset",
+          "FilterBarDateRange",
+          "FilterBarDateRangeFilter",
+          "FilterBarFilter",
+          "FilterBarNumberPreset",
+          "FilterBarNumberRange",
+          "FilterBarNumberRangeFilter",
+          "FilterBarOption",
+          "FilterBarOptionsFilter",
+          "FilterBarValue",
+          "FilterBarValues"
+        ],
+        "foundation": [],
+        "composes": [
+          "Button",
+          "Command",
+          "DropdownMenu",
+          "Field",
+          "Input",
+          "Label",
+          "NumberStepper",
+          "Popover",
+          "RadioGroup",
+          "SearchInput",
+          "ToggleGroup"
+        ],
+        "demos": [
+          "examples/catalog/src/demos/filter-bar/controlled.tsx",
+          "examples/catalog/src/demos/filter-bar/date-range.tsx",
+          "examples/catalog/src/demos/filter-bar/narrow.tsx",
+          "examples/catalog/src/demos/filter-bar/number-range.tsx",
+          "examples/catalog/src/demos/filter-bar/options.tsx",
+          "examples/catalog/src/demos/filter-bar/overview.tsx",
+          "examples/catalog/src/demos/filter-bar/uncontrolled.tsx",
+          "examples/catalog/src/demos/filter-bar/url.tsx"
+        ]
+      },
+      "authored": {
+        "title": "FilterBar",
+        "category": "Forms",
+        "summary": "A row of filters over a list. A search, a pill per quick filter that turns into a chip once it holds a value, and «+ Filter» for the rest, with the result count below. Options, date ranges and number ranges, kept in the URL through `useFilterBarParams`.",
+        "related": [
+          "search-input",
+          "command",
+          "popover",
+          "table",
+          "filter-params"
+        ],
+        "builtOn": [
+          "Radix Popover",
+          "Radix Dropdown Menu",
+          "cmdk",
+          "Base UI Number Field"
+        ],
+        "whenToUse": "A list or a table needs several filters a reader combines and reads back at a glance, with a search beside them and a count of what matches.",
+        "whenNotToUse": "For one choice in a form, use Select or Combobox. For free text alone, use SearchInput. For a command palette, use Command."
+      }
+    },
+    {
       "slug": "filter-params",
       "import": "@robomous/ui-core",
       "source": "src/components/filter-params.tsx",
@@ -7214,7 +7627,7 @@
           },
           {
             "name": "RadioGroupItem",
-            "description": "The control is a 24px button with the 16px circle drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the circle sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the circle is drawn from the button's state.",
+            "description": "The control is a 24px button with the 16px circle drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the circle sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the circle is drawn from the button's state. Chosen, the circle fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an unchosen circle does not change on hover. Invalid, an unchosen circle takes a destructive edge and a chosen one keeps its fill; both wear the destructive ring, and their focus glow turns destructive. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the circle a little (none under reduced motion).",
             "extends": [
               "React.ComponentProps<typeof RadioGroupPrimitive.Item>"
             ],
@@ -9428,7 +9841,7 @@
         "parts": [
           {
             "name": "Slider",
-            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values.",
+            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values. The range fills with `selection`. A focused thumb wears the soft focus in the selection blue: its edge turns `selection` and `focus-ring-selection` glows outside it.",
             "extends": [
               "React.ComponentProps<typeof SliderPrimitive.Root>"
             ],
@@ -10116,7 +10529,7 @@
         "parts": [
           {
             "name": "Switch",
-            "description": "The control is a 24px-tall button with the track drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 14px `sm` track and the 16.6px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the track sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the track is drawn from the button's state.",
+            "description": "The control is a 24px-tall button with the track drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 14px `sm` track and the 16.6px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the track sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the track is drawn from the button's state. On, the track fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an off track does not change on hover. An invalid switch keeps a destructive edge, on or off. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the track a little (none under reduced motion).",
             "extends": [
               "React.ComponentProps<typeof SwitchPrimitive.Root>"
             ],

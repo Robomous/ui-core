@@ -1,0 +1,255 @@
+---
+title: FilterBar
+description: A row of filters over a list. A search, a pill per quick filter that turns into a chip once it holds a value, and «+ Filter» for the rest, with the result count below. Options, date ranges and number ranges, kept in the URL through `useFilterBarParams`.
+related: [search-input, command, popover, table, filter-params]
+whenToUse: A list or a table needs several filters a reader combines and reads back at a glance, with a search beside them and a count of what matches.
+whenNotToUse: For one choice in a form, use Select or Combobox. For free text alone, use SearchInput. For a command palette, use Command.
+builtOn:
+  - name: Radix Popover
+    docsUrl: https://www.radix-ui.com/primitives/docs/components/popover
+    apiUrl: https://www.radix-ui.com/primitives/docs/components/popover#api-reference
+  - name: Radix Dropdown Menu
+    docsUrl: https://www.radix-ui.com/primitives/docs/components/dropdown-menu
+    apiUrl: https://www.radix-ui.com/primitives/docs/components/dropdown-menu#api-reference
+  - name: cmdk
+    docsUrl: https://github.com/pacocoursey/cmdk
+  - name: Base UI Number Field
+    docsUrl: https://base-ui.com/react/components/number-field
+    apiUrl: https://base-ui.com/react/components/number-field#api-reference
+---
+
+import Controlled from "@/demos/filter-bar/controlled";
+import DateRange from "@/demos/filter-bar/date-range";
+import Narrow from "@/demos/filter-bar/narrow";
+import NumberRange from "@/demos/filter-bar/number-range";
+import Options from "@/demos/filter-bar/options";
+import Overview from "@/demos/filter-bar/overview";
+import Uncontrolled from "@/demos/filter-bar/uncontrolled";
+import Url from "@/demos/filter-bar/url";
+
+<Preview demo="filter-bar/overview" hero>
+  <Overview client:load />
+</Preview>
+
+## Usage
+
+```tsx
+import { FilterBar, useFilterBarParams, type FilterBarFilter } from "@robomous/ui-core";
+
+const filters: FilterBarFilter[] = [
+  {
+    id: "status",
+    label: "Status",
+    type: "options",
+    quick: true,
+    options: [
+      { value: "paid", label: "Paid" },
+      { value: "overdue", label: "Overdue" },
+    ],
+  },
+  { id: "amount", label: "Amount", type: "number-range", quick: true },
+  { id: "created", label: "Created", type: "date-range" },
+];
+
+export function OrderFilters({ total, matching }: { total: number; matching: number }) {
+  const params = useFilterBarParams(filters, { queryParam: "q" });
+  return <FilterBar filters={filters} {...params} resultCount={matching} totalCount={total} />;
+}
+```
+
+<Callout title="The bar filters nothing by itself">
+  `FilterBar` edits the constraints and shows them. Read `values` and `query` in your page, filter
+  the rows (or the query you send) with them, and pass back `resultCount`. A filter with no value is
+  absent from `values`, never an empty array or range.
+</Callout>
+
+## Composition
+
+FilterBar is definition-driven, as FilterParamsBar was: each entry of `filters` says what it is,
+and the bar draws its pill, its chip and its editor. There are no parts to assemble.
+
+```text
+FilterBar                          div[data-slot=filter-bar], a container (@container/filter-bar)
+├─ filter-bar-row
+│  ├─ filter-bar-search            SearchInput
+│  └─ filter-bar-filters           role="toolbar"
+│     ├─ filter-bar-pill           a quick filter with no value
+│     │  └─ filter-bar-trigger     Popover trigger → filter-bar-editor
+│     ├─ filter-bar-chip           a filter with a value (or just added)
+│     │  ├─ filter-bar-trigger     Popover trigger → filter-bar-editor
+│     │  └─ filter-bar-remove      the ×, a pointer target
+│     └─ filter-bar-add            «+ Filter», DropdownMenu of the filters that are not quick
+├─ filter-bar-editor               PopoverContent, by type:
+│                                    options       Command checklist with search
+│                                    date-range    RadioGroup of presets + two date Inputs
+│                                    number-range  ToggleGroup of ranges + two NumberSteppers
+└─ filter-bar-footer
+   ├─ filter-bar-count             and a polite live region
+   └─ Clear all                    Button
+useFilterBarParams                 URL state without a router
+readFilterBarParams,               URL state in a router's search params
+writeFilterBarParams
+resolveFilterBarDateRange          a date value as days, where the rows are filtered
+```
+
+A filter is `{ id, label, type, quick?, icon? }` and what its type adds:
+
+| `type` | Adds | Value in `values` | In the URL |
+| --- | --- | --- | --- |
+| `options` | `options` (`value`, `label`, `description?`, `count?`, `icon?`, `keywords?`), `multiple?` | `string[]` | `?status=paid&status=overdue` |
+| `date-range` | `presets?` (`value`, `label`, `range?`), `min?`, `max?` | `{ preset }` or `{ from?, to? }`, ISO dates | `?date=7d`, `?date=2026-12-01..2026-12-11` |
+| `number-range` | `presets?` (`label`, `min?`, `max?`), `min?`, `max?`, `step?`, `largeStep?`, `format?` | `{ min?, max? }` | `?amount=5000..20000`, `?amount=..5000` |
+
+## Examples
+
+### Options
+
+A checklist with a search, for one value or several. An option can carry a second line
+(`description`), a count of the rows it would give (`count`, which you compute), and an avatar,
+an icon or a status dot (`icon`). With `multiple: false` there is at most one value and choosing
+closes the editor. The chip shows two values and «+n»; its description says them all.
+
+<Preview demo="filter-bar/options">
+  <Options client:load />
+</Preview>
+
+### Date range
+
+Presets first, then a custom range of two native date fields (a Calendar is
+[#268](https://github.com/Robomous/ui-core/issues/268)). A preset keeps its `value` in `values`
+and in the URL, so a link to "Last 7 days" still means the last seven days tomorrow; give each
+preset a `range()` and `resolveFilterBarDateRange` turns the value into days where the rows are
+filtered. Choosing the custom range starts from the preset's days. A first day after the last is
+flagged under the fields.
+
+<Preview demo="filter-bar/date-range">
+  <DateRange client:load />
+</Preview>
+
+### Number range
+
+Quick ranges, then a minimum and a maximum, either one optional. `format` writes the numbers in
+the fields and on the chip (a currency, a unit), and `min`, `max` and `step` bound both fields. A
+minimum above the maximum is flagged under the fields.
+
+<Preview demo="filter-bar/number-range">
+  <NumberRange client:load />
+</Preview>
+
+### Controlled
+
+Pass `values` and `onValuesChange` to own the filters, and `query` and `onQueryChange` to own the
+search text, when something else on the page reads or sets them.
+
+<Preview demo="filter-bar/controlled">
+  <Controlled client:load />
+</Preview>
+
+### Uncontrolled
+
+Without `values` the bar keeps its own, seeded with `defaultValues`. `onValuesChange` still reports
+each change.
+
+<Preview demo="filter-bar/uncontrolled">
+  <Uncontrolled client:load />
+</Preview>
+
+### In the URL
+
+`useFilterBarParams(filters, { queryParam })` returns the props that make the bar controlled by the
+address, to spread onto it. It reads and writes only the parameters its filters own, replaces the
+history entry rather than pushing one, and is empty on the server and in the first render of a
+hydrating client, so the markup matches. Try a filter here and look at the address bar.
+
+<Preview demo="filter-bar/url">
+  <Url client:load />
+</Preview>
+
+Under a router, leave the URL to the router: `readFilterBarParams(searchParams, filters)` and
+`writeFilterBarParams(searchParams, values, filters)` are pure functions on `URLSearchParams`, with
+no `"use client"`, so a loader can read the filters too.
+
+```tsx
+import { useSearchParams } from "react-router";
+import { FilterBar, readFilterBarParams, writeFilterBarParams } from "@robomous/ui-core";
+
+export function OrderFilters() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  return (
+    <FilterBar
+      filters={filters}
+      values={readFilterBarParams(searchParams, filters)}
+      onValuesChange={(next) =>
+        setSearchParams((prev) => writeFilterBarParams(prev, next, filters), { replace: true })
+      }
+    />
+  );
+}
+```
+
+### Narrow
+
+The bar measures its container, not the viewport. Under 28rem, a phone or a side panel, the search
+takes a row of its own and the pills wrap under it.
+
+<Preview demo="filter-bar/narrow">
+  <Narrow client:load />
+</Preview>
+
+## Guidelines
+
+<Guidelines
+  do={[
+    "Make the two to four filters people reach for first `quick`, and leave the rest to «+ Filter».",
+    "Pass `resultCount`, and `totalCount` when it is known, so the reader sees what the filters did and a screen reader hears it.",
+    "Give options a `count` computed with the other filters applied, so an option that would empty the list says so.",
+    "Keep the bar in the URL with `useFilterBarParams`, or the two helpers under a router, so a filtered view is a link.",
+    "Show an empty state in the list when nothing matches, with a way to clear.",
+  ]}
+  dont={[
+    "Don't use it for a form field; a filter applies as it changes, there is no submit.",
+    "Don't make every filter quick; a row of eight pills is a form.",
+    "Don't share one `id` between two filters; each owns its URL parameter.",
+    "Don't call `useFilterBarParams` in an app whose router owns the URL; the router won't see the change.",
+  ]}
+/>
+
+## Accessibility
+
+The pills and chips are one toolbar, named "Filters": Tab enters it once, on the item last
+focused, and the arrows, Home and End move along it. A chip's accessible name is what it shows
+("Status: Paid, Overdue +1", so a voice command can say it), and its description spells out every
+value when some are behind "+n", then how to use it ("Enter edits the filter. Delete removes
+it.", `chipHint`). Delete or
+Backspace removes the focused chip: a quick filter becomes its pill again and keeps focus, and a
+chip that goes hands focus to the next item. The × does the same for a pointer; it stays named
+("Remove Status filter") for a touch screen reader but takes no Tab stop. Enter or a click opens
+the editor in a popover named for the filter, with focus inside it, and Escape closes it and
+returns focus to the chip. A filter picked from «+ Filter» opens its editor at once; closed with
+no value, its chip goes and focus returns to «+ Filter». Clear all puts focus in the search.
+
+The result count is written under the row and spoken by a polite live region once it has been
+still for half a second, so typing does not chatter; arriving on the page speaks nothing. An options
+list announces how many options match its search. A range whose ends are crossed is an error tied
+to both fields with `aria-describedby` and `aria-invalid`. A chip enters in 160ms and leaves in
+140ms, transform and opacity only, and never at mount, on a keyboard removal or under reduced
+motion.
+
+Every word the bar draws is a prop, for another language: `searchLabel`, `searchPlaceholder`,
+`clearSearchLabel`, `filtersLabel`, `addLabel`, `moreFiltersLabel`, `chipHint`, `emptyValueLabel`,
+`clearAllLabel`, `noMatchesLabel`, `clearFilterLabel`, `anyDateLabel`, `customDateLabel`,
+`fromLabel`, `toLabel`, `dateOrderLabel`, `rangesLabel`, `minLabel`, `maxLabel`, `noLimitLabel` and
+`rangeOrderLabel`, and the functions `removeLabel`, `optionsSearchLabel`, `decrementLabel` and
+`incrementLabel` (from a label), `resultsLabel` (from the count and the total), `matchCountLabel`
+and `selectedCountLabel` (from a count). `locale` writes the dates and numbers.
+
+<Keyboard
+  keys={[
+    ["Tab", "Moves into the filters, on the item last focused, and out again."],
+    ["Arrow Left / Arrow Right", "Moves between the pills, the chips and «+ Filter»."],
+    ["Home / End", "Moves to the first or the last of them."],
+    ["Enter / Space", "Opens the focused filter's editor, or the «+ Filter» menu."],
+    ["Delete / Backspace", "Removes the focused chip."],
+    ["Escape", "Closes an editor and returns focus to its chip, or clears the search."],
+  ]}
+/>

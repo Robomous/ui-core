@@ -6,7 +6,8 @@ consumed from client components only, which 0.6 never stated, and `className` on
 `Checkbox` and `RadioGroupItem` now lands on a different element. Several behaviours also moved
 in a way a test, a script or a screen reader can notice: the keys of a vertical `Tabs`, what a
 `Snippet` or `Table` scroller is called, the focus ring, how `DestructiveActionModal` blocks and
-where focus goes when a Dialog or Sheet closes. Section 1 lists what can need an edit; section 2
+where focus goes when a Dialog or Sheet closes. `FilterParamsBar` is deprecated for `FilterBar`
+and goes in 0.8 (section 1 maps it). Section 1 lists what can need an edit; section 2
 is what changes without one; section 3 is what is new; section 4 is how the claim above is
 checked.
 
@@ -20,9 +21,69 @@ client takes over. In a framework with a server-component boundary, import the p
 module that begins with `"use client"`, or from one that a client module imports; do not render
 one of its components from a server component. Server-component support is not planned for 0.7.0.
 
-The pure helpers `readFilterParams` and `writeFilterParams` are the exception: they touch no
-browser global and have no client boundary, so a loader, an action or a server module may import
-them.
+The pure helpers `readFilterBarParams`, `writeFilterBarParams`, `resolveFilterBarDateRange`,
+`readFilterParams` and `writeFilterParams` are the exception: they touch no browser global and have
+no client boundary, so a loader, an action or a server module may import them.
+
+### FilterParamsBar becomes FilterBar
+
+`FilterParamsBar`, `useFilterParams`, `readFilterParams`, `writeFilterParams` and the types
+`FilterDefinition`, `FilterOption` and `FilterValues` are **deprecated in 0.7 and removed in 0.8**
+(#267). They still work, unchanged, through every 0.7 release, and carry `@deprecated`, so an
+editor strikes them through. Move to `FilterBar`, which the maintainer chose to replace it: quick
+filters as pills that turn into chips, several values per filter, date and number ranges, a
+search field and a result count. Nothing needs an edit to upgrade to 0.7; this is the edit 0.8
+will need.
+
+| FilterParamsBar (0.6) | FilterBar (0.7) |
+| --- | --- |
+| `filters: FilterDefinition[]`, each `{ id, label, options }` | `filters: FilterBarFilter[]`, each `{ id, label, type: "options", options }`; add `quick: true` to show it as a pill before it has a value |
+| `values`, `defaultValues`: `{ status: "running" }` | `values`, `defaultValues`: `{ status: ["running"] }`. An options value is an array; `multiple: false` keeps it to one |
+| `onValuesChange(values)`, a cleared filter as `undefined` | `onValuesChange(values)`, a cleared filter left out |
+| `suggestion` (a dashed pill that applies one value) | `quick: true`: the pill opens the filter's checklist |
+| `readonly` with `note` (fixed context) | No equivalent: say the fixed scope outside the bar, in the page's heading or a `Badge` |
+| `addLabel` ("Add filter") | `addLabel` ("Filter"), the «+ Filter» button for the filters that are not quick |
+| `filterByLabel` (the filter picker) | No equivalent: each filter has its own editor |
+| `searchPlaceholder`, `searchLabel(filter)` (the options search) | `optionsSearchLabel(filter)`, its name and, with "…", its placeholder. `searchLabel` and `searchPlaceholder` now name the bar's own search field |
+| `optionsLabel(filter)` | No prop: the list is named by the filter's `label` |
+| `noMatchesLabel`, `matchCountLabel(count)` | `noMatchesLabel`, `matchCountLabel(count)`, the same |
+| `removeLabel(filter)` | `removeLabel(filter)`, the same |
+| `applyLabel`, `fixedLabel(filter)` | No equivalent (no suggestions, no readonly pills) |
+| `filterSetLabel`, `filterRemovedLabel` (announcements) | No prop: focus stays on the chip or pill, whose name says the values, and `resultsLabel(count, total)` speaks the result count once it settles |
+| `useFilterParams(ids)` returns `[values, setValues]` | `useFilterBarParams(filters, { queryParam })` returns `{ values, onValuesChange, query, onQueryChange }`, to spread onto the bar |
+| `readFilterParams(searchParams, ids)` | `readFilterBarParams(searchParams, filters)` |
+| `writeFilterParams(searchParams, values, ids)` | `writeFilterBarParams(searchParams, values, filters)` |
+
+A link keeps working: `?status=running`, the only form `FilterParamsBar` wrote, reads in FilterBar
+as `{ status: ["running"] }`. FilterBar writes several values as a repeated parameter
+(`?status=running&status=error`), which `readFilterParams` would read as its first value only.
+
+Every consumer site in this repository, and what it needs in 0.8:
+
+- `examples/catalog/src/content/components/filter-params.mdx` and the five demos in
+  `examples/catalog/src/demos/filter-params/`: deleted, with `filter-params` taken out of
+  `examples/catalog/src/lib/groups.ts` and its row out of `docs/components/README.md`. The page
+  carries a deprecation callout until then.
+- `tests/components/filter-params.test.tsx`, `tests/lib/filter-params-url.test.ts`,
+  `tests/browser/filter-params.spec.ts`: deleted with the component; FilterBar's tests are
+  `tests/components/filter-bar.test.tsx`, `tests/lib/filter-bar-url.test.ts` and
+  `tests/browser/filter-bar.spec.ts`.
+- `tests/components/kit.test.tsx` (its FilterParamsBar block) and
+  `tests/components/localizable-labels.test.tsx` (*FilterParamsBar words*): the blocks deleted.
+- `tests/browser/a11y.spec.ts`: the two `filter-params/*` entries deleted (FilterBar's are there).
+- `tests/package/router-spa.ts` and `tests/package/consumer.test.ts`: the React Router app keeps a
+  `FilterBar` in `useSearchParams` with `readFilterBarParams` and `writeFilterBarParams`, and the
+  "use client" and server-safety checks name the FilterBar exports instead.
+- `tests/docs/api-extractor.test.ts`, `manifest.test.ts`, `agent-docs.test.ts`: they use
+  `filter-params` as a sample page; point them at `filter-bar`.
+- `src/index.ts`, `src/components/filter-params.tsx`, `src/lib/filter-params-url.ts`: the exports
+  and both files deleted; `src/lib/address.ts` stays, for `useFilterBarParams`.
+- Prose that names it: `README.md`, `docs/DESIGN.md`, `docs/CONTRIBUTING.md`, ADR 0001 (a dated
+  record, left as it is) and `.agents/skills/robomous-component-review/references/severity.md`.
+
+No consumer outside this repository is visible from it. A product should search its sources for
+`FilterParamsBar`, `useFilterParams`, `readFilterParams`, `writeFilterParams`, `FilterDefinition`,
+`FilterOption` and `FilterValues` before it takes 0.8.
 
 ### `className` on Switch, Checkbox and RadioGroupItem
 
@@ -108,10 +169,13 @@ they replace the earlier mix of `ring-2 ring-ring/30`, `ring-[3px] ring-ring/50`
   (`ring-3 ring-ring-soft/30`), always written together. It follows the maintainer's design
   reference and is below the 3:1 that WCAG 1.4.11 asks of a focus indicator, on purpose: the
   border is about 2.5:1 on the page in light. DESIGN records the measured values.
-- **The opaque focus**, on every other focusable part (Checkbox, Switch, Radio, Slider, Tabs,
-  Accordion, Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams,
-  Toast): a 2px band of `--ring`, the `focus-ring` utility, `ring-2 ring-ring!`. These parts have
-  no border to carry focus, so the ring alone does, at 3:1 or more.
+- **The soft focus in blue**, on Checkbox, Switch, Radio and the Slider thumb (#246): the edge
+  takes `--selection` and a 3px ring of it at 30% (34% in dark) sits outside, the
+  `focus-ring-selection` utility beside `border-selection`. Section 2 has the rest of that change.
+- **The opaque focus**, on every other focusable part (Tabs, Accordion, Breadcrumb, Sidebar,
+  Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast): a 2px band of `--ring`, the
+  `focus-ring` utility, `ring-2 ring-ring!`. These parts have no border to carry focus, so the ring
+  alone does, at 3:1 or more.
 
 What changes for an app:
 
@@ -128,7 +192,8 @@ What changes for an app:
   (`aria-invalid:focus-visible:ring-destructive/30`), so a red border is never framed by a grey
   ring. `FieldLabel` no longer turns red inside an invalid `Field`: the label and the value keep
   their own colour, and only `FieldError` is red. An invalid Checkbox, Switch or Radio, which has
-  no border to carry this, keeps its destructive ring at rest and the opaque ring on focus. A
+  no field border to carry this, keeps its destructive ring at rest; on focus its edge stays as it
+  was (red, or the fill on a checked Checkbox or Radio) and its glow turns `ring-destructive/30`. A
   screenshot test of an invalid field will notice.
 - **`Toast`.** The card and its action, cancel and close buttons show the opaque ring. Sonner's own
   translucent shadow, 1.03:1 in dark, is gone.
@@ -228,10 +293,28 @@ elements keeps working and keeps its fainter ring. To match, write
 
 ## 2. Visual and token changes, no edit needed
 
+- **A `selection-ink` role** (#267): text on a tint of `selection`, which FilterBar's chip wears
+  (`text-selection-ink` on `bg-selection/10`). The blue itself reads 4.18:1 on that tint in light,
+  under the 4.5:1 of 12px text. It is blue-700 in light (5.96:1 on the page's tint) and blue-300 in
+  dark (9.70:1). Nothing else paints it, so nothing changes for an app that does not use FilterBar.
+
+- **A `selection` role for what is on** (#246). `--selection` and `--selection-foreground` are new:
+  `#1e6af1` (`oklch(0.563 0.216 261.1)`) under white in light, 4.79:1, and the same blue mixed 62%
+  with white (`oklch(0.716 0.133 261.3)`) under neutral-950 in dark, 7.80:1, with `bg-selection`,
+  `text-selection-foreground` and the `focus-ring-selection` utility. A checked Checkbox, a chosen
+  Radio, an on Switch and the Slider range fill with it instead of `primary`; a hovered checked
+  control takes 10% of `foreground` into its fill, an unchecked one does not change on hover, and
+  a press scales the control to 92% (not under reduced motion). Their focus is the soft focus in
+  blue: a `--selection` edge and a 3px glow of it at 30% (34% in dark), which measures 1.53:1 and
+  1.84:1 against the page, below 3:1 by the maintainer's choice (DESIGN records it). `primary`
+  keeps everything else, the Progress bar and the Field card's checked tint included. A screenshot
+  test of these controls will notice. An app that wants the charcoal back declares `--selection`
+  and `--selection-foreground` itself after the import.
+
 - **`--primary` is a charcoal** (#206): `oklch(0.25 0.009 286)` in light, in place of neutral-900,
   and `oklch(0.92 0.004 286)` in dark, in place of neutral-200. `--primary-foreground` is
-  unchanged. Every part that paints the role moves with it: the default Button, a checked Checkbox,
-  Switch and Radio, the Slider range, the Progress bar, the default Badge and `text-primary` links.
+  unchanged. Every part that paints the role moves with it: the default Button, the Progress bar,
+  the default Badge and `text-primary` links (the selection controls moved on to `selection`).
   The default Button is also lit from inside: an inset top light and bottom shade on a flat fill,
   and no outer shadow (`shadow-none` removes them). A screenshot test will notice. An app that wants the old greys declares
   `--primary` itself after the import. `--sidebar-primary` takes the same two values (it was
@@ -267,6 +350,16 @@ elements keeps working and keeps its fainter ring. To match, write
   behave as section 1 describes, and none of them changes how it looks.
 
 ## 3. New
+
+- **`FilterBar`** (#267), with **`useFilterBarParams`**, **`readFilterBarParams`**,
+  **`writeFilterBarParams`**, **`resolveFilterBarDateRange`** and the types `FilterBarFilter`,
+  `FilterBarOptionsFilter`, `FilterBarDateRangeFilter`, `FilterBarNumberRangeFilter`,
+  `FilterBarOption`, `FilterBarDatePreset`, `FilterBarNumberPreset`, `FilterBarValues`,
+  `FilterBarValue`, `FilterBarDateRange`, `FilterBarNumberRange` and `FilterBarParam`: a row of
+  filters over a list, with options, date-range and number-range filters, a search field and a
+  result count, kept in the URL by the hook or, under a router, by the two helpers. It replaces
+  `FilterParamsBar` (section 1). The custom date range is two native date fields until a Calendar
+  exists (#268).
 
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, and the types
   `SortableListAnnouncement`, `SortableListChangeDetails` and `SortableListChangeReason`: a list
@@ -385,12 +478,15 @@ elements keeps working and keeps its fainter ring. To match, write
 - **Exports.** `tests/docs/public-api.test.ts` compares `src/index.ts` with
   `docs/architecture/public-api-0.6.json`, and `pnpm test:package` compares the *packed* package
   with it: every 0.6 name still exported at runtime, and every name, as the same kind (value or
-  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 16 added, 293
+  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 33 added, 310
   in all (`SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListAnnouncement`,
   `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`,
   `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement`, `ResizeHandle`,
   `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`, `readFilterParams`,
-  `writeFilterParams`, `ComboboxVirtualList`). `./icons` still re-exports all of lucide-react.
+  `writeFilterParams`, `ComboboxVirtualList`, and FilterBar's seventeen: `FilterBar`,
+  `useFilterBarParams`, `readFilterBarParams`, `writeFilterBarParams`,
+  `resolveFilterBarDateRange` and the twelve types section 3 lists). `./icons` still re-exports
+  all of lucide-react.
 - **Props.** `tests/docs/props-compat.test.ts` compares the props every part declares (name, type,
   required, default), each `cva` variant, what each part extends and the `data-slot`s it renders
   with `docs/architecture/props-0.6.json`, written from the `v0.6.0` tag. Any removed prop, narrowed

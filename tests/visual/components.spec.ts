@@ -69,6 +69,9 @@ const AT_REST = [
   "resize-handle/overview",
   "resize-handle/horizontal",
   "resize-handle/disabled",
+  "filter-bar/overview",
+  "filter-bar/narrow",
+  "filter-bar/number-range",
 ];
 
 for (const demo of AT_REST) {
@@ -117,6 +120,28 @@ const OPENED: { demo: string; open: (page: Page) => Promise<void> }[] = [
       await page.getByRole("combobox", { name: "Frame" }).click();
       const list = page.getByRole("listbox", { name: "Frame" });
       await expect(list.getByRole("option", { name: "Frame 1", exact: true })).toBeVisible();
+    },
+  },
+  {
+    demo: "filter-bar/overview",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Status: Paid, Overdue" }).click();
+      await expect(page.getByRole("listbox", { name: "Status" })).toBeVisible();
+    },
+  },
+  {
+    demo: "filter-bar/date-range",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Created: Last 7 days" }).click();
+      await page.getByRole("radio", { name: "Custom range" }).click();
+      await expect(page.getByLabel("From")).toBeVisible();
+    },
+  },
+  {
+    demo: "filter-bar/number-range",
+    open: async (page) => {
+      await page.getByRole("button", { name: /^Battery:/ }).click();
+      await expect(page.getByRole("textbox", { name: "Minimum" })).toBeVisible();
     },
   },
   {
@@ -197,6 +222,7 @@ const RESPONSIVE: { demo: string; width: number; suffix: string }[] = [
   { demo: "sidebar/overview", width: 1280, suffix: "-desktop" },
   { demo: "sidebar/overview", width: 375, suffix: "-phone" },
   { demo: "table/overview", width: 375, suffix: "-phone" },
+  { demo: "filter-bar/overview", width: 390, suffix: "-phone" },
 ];
 
 for (const { demo, width, suffix } of RESPONSIVE) {

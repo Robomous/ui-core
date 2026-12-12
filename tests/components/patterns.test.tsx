@@ -37,8 +37,9 @@
  * | DestructiveActionModal | alertdialog | passes (focus returned to the opener, #64) |
  * | NumberStepper | spinbutton | no `checkPattern` pattern; keys asserted in number-stepper.test.tsx. Deviation of the primitive: a textbox with `aria-roledescription`, no `role="spinbutton"` or `aria-valuenow` |
  * | ResizeHandle | window splitter | no `checkPattern` pattern; roles and keys asserted in resize-handle.test.tsx. Deviations by decision: Enter resets instead of collapsing, and the value is in pixels with `aria-valuetext` |
+ * | FilterBar | toolbar | a chip's × is outside the roving order by decision (#267): Delete removes the chip; covered by a behaviour test |
  *
- * Not applicable: `menubar`, `toolbar`, `tree` (no such component), `listbox`
+ * Not applicable: `menubar`, `tree` (no such component), `listbox`
  * (no standalone listbox; Select and Command cover its use). DestructiveActionModal
  * is the one `alertdialog`: a Dialog with that role (#94).
  */
@@ -82,6 +83,7 @@ import {
   ContextMenuTrigger,
 } from "../../src/components/context-menu";
 import { DestructiveActionModal } from "../../src/components/destructive-action-modal";
+import { FilterBar } from "../../src/components/filter-bar";
 import {
   Dialog,
   DialogContent,
@@ -432,6 +434,39 @@ const CASES: Case[] = [
         because:
           "an inline Command's list is always shown, so there is no popup to close; Escape is " +
           "CommandDialog's, which closes the dialog (tests/components/command.test.tsx)",
+      },
+    ],
+  },
+  {
+    // With one chip applied, so the row holds pills, a chip (and its pointer-only ×) and «+ Filter».
+    name: "FilterBar",
+    pattern: "toolbar",
+    render: () => (
+      <FilterBar
+        showSearch={false}
+        defaultValues={{ status: ["paid"] }}
+        filters={[
+          {
+            id: "status",
+            label: "Status",
+            type: "options",
+            quick: true,
+            options: [{ value: "paid", label: "Paid" }],
+          },
+          { id: "date", label: "Date", type: "date-range", quick: true },
+          { id: "client", label: "Client", type: "options", options: [] },
+        ]}
+      />
+    ),
+    root: () => screen.getByRole("toolbar"),
+    known: [
+      {
+        problem: /should move focus to the (next|previous) control, button, but focus went to/,
+        because:
+          "by decision (#267), a chip's × is a pointer target outside the roving order: Delete " +
+          "and Backspace remove the focused chip, so the arrows step chip to chip. It stays named " +
+          "and in the accessibility tree for touch screen readers, which have no Delete key " +
+          "(behaviour tests: tests/components/filter-bar.test.tsx)",
       },
     ],
   },
