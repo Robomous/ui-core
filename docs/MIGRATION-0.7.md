@@ -107,7 +107,9 @@ they replace the earlier mix of `ring-2 ring-ring/30`, `ring-[3px] ring-ring/50`
   `focus-visible:border-ring-soft` beside the `focus-ring-soft` utility
   (`ring-3 ring-ring-soft/30`), always written together. It follows the maintainer's design
   reference and is below the 3:1 that WCAG 1.4.11 asks of a focus indicator, on purpose: the
-  border is about 2.5:1 on the page in light. DESIGN records the measured values.
+  border is about 2.5:1 on the page in light. DESIGN records the measured values. InputGroup and
+  NumberStepper have since become filled pieces with no border (#264, section 2), and wear the
+  ring alone.
 - **The opaque focus**, on every other focusable part (Checkbox, Switch, Radio, Slider, Tabs,
   Accordion, Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams,
   Toast): a 2px band of `--ring`, the `focus-ring` utility, `ring-2 ring-ring!`. These parts have
@@ -263,6 +265,20 @@ elements keeps working and keeps its fainter ring. To match, write
   They now paint on `popover` like `Popover`: light on a light page, dark on a dark one (#100). A
   screenshot test of an open menu on a light page will notice. An app that wants a dark menu adds
   `className="dark"` to the content part.
+- **`InputGroup` is a filled compound field** (#264). In 0.6 it was a bordered box like `Input`.
+  It is now a `muted` fill with no border, a 2px inset and `rounded-lg`; the soft 3px ring wraps
+  the whole group when the control is focused, with no border to darken, and a read-only control
+  draws a 1px `--ring-soft` edge instead. Invalid tints the fill (`destructive/8`, `/15` in dark),
+  a disabled control fades the fill to half. A `variant="segment"` addon and a `ghost` `InputGroupButton` are
+  inset pills (`bg-background`, a faint shadow, a 5% ring); the segment loses its divider. Heights
+  are unchanged. Everything drawn as an `InputGroup` moves with it: `SearchInput`, `NumberStepper`,
+  the `Combobox` input and the `Command` search field (which keeps its own lighter fill). No prop,
+  variant or `data-slot` changed; a screenshot test will notice.
+- **A `ButtonGroup` that holds an `Input` is the same filled piece** (#264): the input drops its
+  border, fill and ring, `ButtonGroupText` and `outline` and `ghost` buttons become inset pills a
+  step shorter, and the ring goes on the group. A click on a plain `ButtonGroupText` or on the fill
+  focuses the input. A group of buttons alone is unchanged. The ButtonGroup page no longer shows a
+  separator welding a button to a menu chevron; that is `SplitButton`.
 - **Drawer, SearchInput, ScrollArea, CodeBlock, FilterParamsBar and the three compact controls**
   behave as section 1 describes, and none of them changes how it looks.
 

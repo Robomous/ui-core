@@ -28,9 +28,9 @@ For one default action with a menu of close variants, use SplitButton. For a set
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `ButtonGroup` | `button-group` | — |
+| `ButtonGroup` | `button-group` | Buttons, text and an input welded into one control. Holding an `Input`, it is the filled compound field: a click on the fill or on a plain `ButtonGroupText` focuses the input, after the caller's own `onClick`; `event.preventDefault()` there keeps focus where it is. |
 | `ButtonGroupSeparator` | `button-group-separator` | — |
-| `ButtonGroupText` | `button-group-text` | — |
+| `ButtonGroupText` | `button-group-text` | Text that takes a segment's place: a count, a protocol, a unit. Beside an `Input`, an inset pill. |
 
 Also exported: `buttonGroupVariants`.
 
@@ -42,7 +42,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Whether the buttons sit in a row (`horizontal`) or a column (`vertical`); the shared border and the corners follow. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Whether the buttons sit in a row (`horizontal`) or a column (`vertical`); the shared border and the corners follow. A group that holds an `Input` is filled instead, and its pieces keep their own corners. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ButtonGroupSeparator
@@ -162,11 +162,13 @@ ButtonGroup
 
 #### Text and input
 
-`ButtonGroupText` is a muted, bordered label that takes a segment's place: a protocol, a unit, a
-count. Beside an `Input` it reads as a prefix, and the input grows to fill what the text and the
-button leave. Pass `asChild` to render the text as a `<label>` instead of a `div`. The input keeps
-all four of its borders, so its focus colour lands on every side; the segment before it gives up its
-edge instead.
+A group that holds an `Input` is a field, not a row of buttons, and it draws as the filled compound
+field that `InputGroup` draws: a muted fill with no border, a 2px inset, and its pieces as pills.
+`ButtonGroupText` is the prefix or the suffix (a protocol, a domain, a unit), and `outline` and
+`ghost` buttons are the actions. The input is transparent and grows to fill what the pills leave.
+Focus belongs to the whole group: when the input has it, the soft ring wraps the group; a button
+inside is its own Tab stop and shows its own ring. Pass `asChild` to render the text as a `<label>`
+for the input; a click on plain text or on the fill focuses the input too.
 
 Demo `examples/catalog/src/demos/button-group/text-input.tsx`:
 
@@ -181,7 +183,7 @@ import {
   Input,
 } from "@robomous/ui-core";
 
-/** Text and a button flank an input; the group rounds only the first and the last segment. */
+/** An input with text and a button: one filled piece, its prefix, suffix and action as inset pills. */
 export default function TextInput() {
   return (
     <FieldGroup className="w-full max-w-md">
@@ -208,42 +210,59 @@ export default function TextInput() {
 }
 ```
 
-#### Separator
+#### Invalid and disabled
 
-A `ButtonGroupSeparator` is a `Separator` underneath: it takes its orientation from the group, and
-it is what keeps two filled buttons from running together. Use it for a main action welded to a
-chevron that opens its options, or a button welded to an input; the input drops its own edge there,
-so the seam is one line. For a ready-made version with the menu wired up, reach for
-[SplitButton](/components/split-button).
+`aria-invalid` on the input tints the whole group and turns its focus ring destructive; say why in
+a `FieldError` below it. A disabled input fades the fill and dims itself; the text pills stay readable.
+Disable its buttons as well, since the group does not.
 
-Demo `examples/catalog/src/demos/button-group/split.tsx`:
+Demo `examples/catalog/src/demos/button-group/input-states.tsx`:
 
 ```tsx
-import { Button, ButtonGroup, ButtonGroupSeparator, Input } from "@robomous/ui-core";
-import { ChevronDownIcon, SearchIcon } from "@robomous/ui-core/icons";
+import {
+  Button,
+  ButtonGroup,
+  ButtonGroupText,
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  Input,
+} from "@robomous/ui-core";
 
-/**
- * A separator marks the seam between two segments; it takes its orientation from the group. Beside
- * an input it is the seam, and the input gives up its own edge there.
- */
-export default function Split() {
+/** An invalid input tints the whole group; a disabled one fades its fill. The message stays in FieldError. */
+export default function InputStates() {
   return (
-    <div className="flex flex-col gap-4">
-      <ButtonGroup>
-        <Button variant="secondary">Save</Button>
-        <ButtonGroupSeparator />
-        <Button variant="secondary" size="icon" aria-label="More save options">
-          <ChevronDownIcon />
-        </Button>
-      </ButtonGroup>
-      <ButtonGroup>
-        <Button variant="secondary" size="icon" aria-label="Search">
-          <SearchIcon />
-        </Button>
-        <ButtonGroupSeparator />
-        <Input aria-label="Query" placeholder="Search components" />
-      </ButtonGroup>
-    </div>
+    <FieldGroup className="w-full max-w-md">
+      <Field data-invalid>
+        <FieldLabel htmlFor="bg-webhook">Alert webhook</FieldLabel>
+        <ButtonGroup className="w-full">
+          <ButtonGroupText asChild>
+            <label htmlFor="bg-webhook">https://</label>
+          </ButtonGroupText>
+          <Input
+            id="bg-webhook"
+            defaultValue="hooks.example.com/amr"
+            aria-invalid
+            aria-describedby="bg-webhook-error"
+          />
+          <Button variant="outline">Verify</Button>
+        </ButtonGroup>
+        <FieldError id="bg-webhook-error">The endpoint answered 404. Check the path.</FieldError>
+      </Field>
+      <Field data-disabled>
+        <FieldLabel htmlFor="bg-dock">Dock address</FieldLabel>
+        <ButtonGroup className="w-full">
+          <ButtonGroupText asChild>
+            <label htmlFor="bg-dock">https://</label>
+          </ButtonGroupText>
+          <Input id="bg-dock" defaultValue="dock-2.local" disabled />
+          <Button variant="outline" disabled>
+            Verify
+          </Button>
+        </ButtonGroup>
+      </Field>
+    </FieldGroup>
   );
 }
 ```
@@ -381,6 +400,7 @@ export default function Sizes() {
 - Don't put more than four or five segments in a group; use a menu instead.
 - Don't mix a `default` button with outline neighbours; only one segment should win attention.
 - Don't use it for a single selection that must stay on; that is a `ToggleGroup`.
+- Don't put a `ButtonGroupSeparator` beside an input; the fill already sets the pieces apart.
 
 ### Accessibility
 
@@ -397,5 +417,5 @@ buttons alone. Each segment keeps its own semantics and tab stop.
 
 - [SplitButton](split-button.md): One clear default action welded to a menu of its close variants. Only `default`, `secondary` and `outline` are offered, so a destructive button never hides in a dropdown.
 - [ToggleGroup](toggle-group.md): A set of Toggles that share one selection model. `type="single"` behaves like radios you can clear, `type="multiple"` like independent pressed buttons.
-- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in a single bordered box with one focus ring.
+- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece with one focus ring.
 - [Button](button.md): The action element. Six variants with one intent each, eight sizes from `xs` to `icon-lg`, and `type="button"` unless asked otherwise.

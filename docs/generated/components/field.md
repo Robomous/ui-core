@@ -505,4 +505,4 @@ Field adds no keyboard behaviour of its own; focus stays with the controls insid
 - [Input](input.md): A native text input, 28px tall, with a focus ring on keyboard focus only. `aria-invalid` reads as the invalid state, never a class of its own.
 - [Error](error.md): An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 - [RadioGroup](radio-group.md): One tab stop for the whole group. The arrow keys move the selection, not just focus, and `aria-invalid` styles the invalid state.
-- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in a single bordered box with one focus ring.
+- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece with one focus ring.

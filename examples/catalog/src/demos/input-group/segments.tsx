@@ -9,7 +9,7 @@ import {
   InputGroupText,
 } from "@robomous/ui-core";
 
-/** A segment at the default 28px and at `size="lg"` (32px), and the divider turning destructive when the control is invalid. */
+/** A segment at the default 28px and at `size="lg"` (32px), and the whole piece tinted when the control is invalid. */
 export default function Segments() {
   return (
     <FieldGroup className="w-full max-w-sm">

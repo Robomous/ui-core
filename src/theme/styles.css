@@ -303,9 +303,21 @@
  * accepted and DESIGN.md records. A part with no border to darken keeps the
  * opaque `focus-ring` above. Unlike it, this colour is not `!important`: an
  * `aria-invalid` part swaps it for `aria-invalid:focus-visible:ring-destructive/30`.
+ * The filled compound field (InputGroup, a ButtonGroup holding an Input, #264) is
+ * the one part that wears it with no border: the maintainer chose the ring alone,
+ * on the whole piece.
  */
 @utility focus-ring-soft {
   @apply ring-3 ring-ring-soft/30;
+}
+
+/*
+ * The read-only focus of the filled compound field: a 1px ring of `--ring-soft`,
+ * the soft border that piece does not have. A read-only field draws no 3px ring
+ * (#210), so on a fill with no border this edge is what says where focus is.
+ */
+@utility focus-edge-soft {
+  @apply ring-1 ring-ring-soft;
 }
 
 /*

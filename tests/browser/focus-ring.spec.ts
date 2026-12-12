@@ -33,6 +33,11 @@ interface Target {
    * the opaque 2px `focus-ring`.
    */
   soft?: "neutral" | "destructive";
+  /**
+   * The filled compound field (InputGroup, a ButtonGroup holding an Input, #264): it has no border
+   * to darken, so the soft ring alone wraps the whole piece, and its border stays at 0px.
+   */
+  filled?: true;
 }
 
 const TARGETS: Target[] = [
@@ -56,6 +61,15 @@ const TARGETS: Target[] = [
     focus: '[data-slot="input-group-control"]',
     ring: { closest: '[data-slot="input-group"]' },
     soft: "neutral",
+    filled: true,
+  },
+  {
+    name: "ButtonGroup with an Input",
+    demo: "button-group/text-input",
+    focus: '[data-slot="input"]',
+    ring: { closest: '[data-slot="button-group"]' },
+    soft: "neutral",
+    filled: true,
   },
   {
     name: "Checkbox",
@@ -129,6 +143,22 @@ const TARGETS: Target[] = [
     focus: '[data-slot="textarea"][aria-invalid="true"]',
     soft: "destructive",
   },
+  {
+    name: "InputGroup, invalid",
+    demo: "input-group/states",
+    focus: '[data-slot="input-group-control"][aria-invalid="true"]',
+    ring: { closest: '[data-slot="input-group"]' },
+    soft: "destructive",
+    filled: true,
+  },
+  {
+    name: "ButtonGroup with an Input, invalid",
+    demo: "button-group/input-states",
+    focus: '[data-slot="input"][aria-invalid="true"]',
+    ring: { closest: '[data-slot="button-group"]' },
+    soft: "destructive",
+    filled: true,
+  },
   // A checkbox, a switch and a radio have no border to darken: an invalid one keeps the opaque
   // ring on focus.
   {
@@ -187,6 +217,8 @@ interface Measured {
   boxShadow: string;
   /** The border colour of the part that paints the ring. */
   borderColor: string;
+  /** Its border width. */
+  borderWidth: string;
   /** What is behind it: the surfaces up the tree composited, sRGB 0..255. */
   behind: [number, number, number];
 }
@@ -230,6 +262,7 @@ async function tabTo(page: Page, target: Target): Promise<Measured> {
 
     const boxShadow = getComputedStyle(painter).boxShadow;
     const borderColor = getComputedStyle(painter).borderTopColor;
+    const borderWidth = getComputedStyle(painter).borderTopWidth;
 
     // The surfaces behind the ring, outermost first, composited over white.
     const stack: [number, number, number, number][] = [];
@@ -247,7 +280,7 @@ async function tabTo(page: Page, target: Target): Promise<Measured> {
         b * alpha + behind[2] * (1 - alpha),
       ];
     }
-    return { boxShadow, borderColor, behind };
+    return { boxShadow, borderColor, borderWidth, behind };
   }, target.ring ?? null);
 }
 
@@ -326,7 +359,7 @@ test.describe("focus ring", () => {
 test.describe("soft focus ring", () => {
   for (const target of TARGETS.filter((t) => t.soft)) {
     for (const theme of THEMES) {
-      test(`${target.name} in ${theme}: a 3px ring at 30% and a border of ${target.soft === "destructive" ? "--destructive" : "--ring-soft"}`, async ({
+      test(`${target.name} in ${theme}: a 3px ring at 30% and ${target.filled ? "no border" : `a border of ${target.soft === "destructive" ? "--destructive" : "--ring-soft"}`}`, async ({
         page,
       }) => {
         await openInTheme(page, target.demo, theme);
@@ -353,6 +386,11 @@ test.describe("soft focus ring", () => {
           `the ring is the ${target.soft} role: ${ring.colour} against rgb(${role})`,
         ).toBe(true);
 
+        if (target.filled) {
+          // A filled piece has no border: the ring on the whole piece is the indicator.
+          expect(measured.borderWidth, "the filled piece draws no border").toBe("0px");
+          return;
+        }
         const border = await resolveColour(page, measured.borderColor);
         if (target.soft === "destructive") {
           // `--destructive` in light, `/50` of it in dark: red either way, never the neutral grey.

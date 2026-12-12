@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { FormEvent } from "react";
+import type { FormEvent, MouseEvent } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -372,5 +372,47 @@ describe("InputGroupCopyButton", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Copy account ID" }));
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe("InputGroup fill", () => {
+  it("focuses the control when the fill around the pieces is clicked", async () => {
+    render(
+      <InputGroup aria-label="Site">
+        <InputGroupAddon variant="segment">
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Host" />
+      </InputGroup>,
+    );
+    await userEvent.click(screen.getByRole("group", { name: "Site" }));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Host" }));
+  });
+
+  it("runs a caller's onClick, and leaves focus alone when it calls preventDefault", async () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    render(
+      <InputGroup aria-label="Site" onClick={onClick}>
+        <InputGroupInput aria-label="Host" />
+      </InputGroup>,
+    );
+    await userEvent.click(screen.getByRole("group", { name: "Site" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("leaves a click on an inner button to the button", async () => {
+    const onClick = vi.fn();
+    render(
+      <InputGroup>
+        <InputGroupInput aria-label="Host" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton onClick={onClick}>Verify</InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Verify" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Verify" }));
   });
 });

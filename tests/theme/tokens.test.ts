@@ -513,16 +513,35 @@ describe("soft focus ring", () => {
     expect(rules).toMatch(/@utility focus-ring-soft\s*\{\s*@apply ring-3 ring-ring-soft\/30;\s*\}/);
   });
 
+  // The filled compound field (#264) has no border to darken: the ring alone wraps the whole
+  // piece, and its read-only focus is the `focus-edge-soft` hairline in place of the border.
+  const FILLED = ["button-group.tsx", "input-group.tsx"];
+
   it("is never written without its border, nor its border without it", () => {
     const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
     const apart: string[] = [];
     for (const file of readdirSync(dir).filter((name) => name.endsWith(".tsx"))) {
+      if (FILLED.includes(file)) continue;
       const source = readFileSync(dir + file, "utf8");
       const ring = /focus-ring-soft/.test(source);
       const border = /border-ring-soft/.test(source);
       if (ring !== border) apart.push(file);
     }
     expect(apart).toEqual([]);
+  });
+
+  it("is worn alone by the filled compound field, with the hairline for a read-only one", () => {
+    const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
+    for (const file of FILLED) {
+      const source = readFileSync(dir + file, "utf8");
+      expect(source, `${file} wears the soft ring`).toMatch(/focus-visible\]:focus-ring-soft/);
+      expect(source, `${file} has no border to darken`).not.toMatch(/border-ring-soft/);
+      expect(source, `${file} marks read-only focus with the hairline`).toMatch(
+        /\[readonly\]:focus-visible\]:focus-edge-soft/,
+      );
+    }
+    const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(rules).toMatch(/@utility focus-edge-soft\s*\{\s*@apply ring-1 ring-ring-soft;\s*\}/);
   });
 
   it("is never drawn with a hand-written ring-ring-soft", () => {
@@ -535,7 +554,7 @@ describe("soft focus ring", () => {
 });
 
 /**
- * The resting field border: `--input`, the hairline of Input, Textarea, Select and InputGroup, is
+ * The resting field border: `--input`, the hairline of Input, Textarea and Select, is
  * far below the 3:1 of WCAG 1.4.11 on purpose (#150, DESIGN.md, *Surfaces, borders and focus*). The
  * maintainer kept today's look after comparing a 3:1 outline, a 3:1 underline and a 2.5:1
  * compromise. What this holds is that it does not fade further than the decision measured.
