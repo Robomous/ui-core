@@ -6,15 +6,37 @@ import { Button } from "./button.js";
 import { Input } from "./input.js";
 import { Textarea } from "./textarea.js";
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+const inputGroupVariants = cva(
+  "group/input-group relative flex w-full min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-ring-soft has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]:not([data-variant=segment])]:[&>input]:pr-1.5 has-[>[data-align=inline-start]:not([data-variant=segment])]:[&>input]:pl-1.5",
+  {
+    variants: {
+      /**
+       * The height of a single-line group: `default` is 28px, like `Input`; `lg` is 32px, like
+       * `Button`'s `lg`, and the control fills it. A group with a block addon or a textarea takes
+       * its height from its content and ignores this.
+       */
+      size: {
+        default: "h-7",
+        lg: "h-8 [&>input]:h-full",
+      },
+    },
+    defaultVariants: {
+      size: "default",
+    },
+  },
+);
+
+function InputGroup({
+  className,
+  size = "default",
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof inputGroupVariants>) {
   return (
     <div
       data-slot="input-group"
+      data-size={size}
       role="group"
-      className={cn(
-        "group/input-group relative flex h-7 w-full min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-ring-soft has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
-        className,
-      )}
+      className={cn(inputGroupVariants({ size }), className)}
       {...props}
     />
   );
@@ -36,9 +58,33 @@ const inputGroupAddonVariants = cva(
         "block-end":
           "order-last w-full justify-start px-2 pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2",
       },
+      /**
+       * How the addon relates to the value. `default` sits beside it, in the same field. `segment`
+       * is a segment of its own, for a unit, a prefix or a suffix that is not part of the value:
+       * a full-height divider, a muted tint and 10px of padding. Use it on inline addons; an icon
+       * that belongs to the value (a magnifier) stays `default`.
+       */
+      variant: {
+        default: "",
+        segment:
+          "self-stretch bg-muted/70 px-2.5 py-0 group-has-[[data-slot][aria-invalid=true]]/input-group:border-destructive/45 has-[>button]:mx-0 has-[>kbd]:mx-0",
+      },
     },
+    compoundVariants: [
+      {
+        align: "inline-start",
+        variant: "segment",
+        class: "rounded-s-[calc(var(--radius-md)-1px)] border-e border-input",
+      },
+      {
+        align: "inline-end",
+        variant: "segment",
+        class: "rounded-e-[calc(var(--radius-md)-1px)] border-s border-input",
+      },
+    ],
     defaultVariants: {
       align: "inline-start",
+      variant: "default",
     },
   },
 );
@@ -49,6 +95,7 @@ const INTERACTIVE = "button, a[href], input, select, textarea, [role=button]";
 function InputGroupAddon({
   className,
   align = "inline-start",
+  variant = "default",
   onClick,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
@@ -57,7 +104,8 @@ function InputGroupAddon({
       role="group"
       data-slot="input-group-addon"
       data-align={align}
-      className={cn(inputGroupAddonVariants({ align }), className)}
+      data-variant={variant}
+      className={cn(inputGroupAddonVariants({ align, variant }), className)}
       {...props}
       onClick={(event) => {
         onClick?.(event);

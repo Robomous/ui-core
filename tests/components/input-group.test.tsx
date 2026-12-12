@@ -225,3 +225,47 @@ describe("InputGroup anatomy", () => {
     expect(screen.getByText("USD").closest("[data-slot=input-group-addon]")).not.toBeNull();
   });
 });
+
+describe("InputGroupAddon variant and InputGroup size", () => {
+  it("focuses the control from a segment, as from a default addon", async () => {
+    render(
+      <InputGroup size="lg">
+        <InputGroupInput aria-label="Payload" />
+        <InputGroupAddon align="inline-end" variant="segment">
+          <InputGroupText>kg</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+    await userEvent.click(screen.getByText("kg"));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Payload" }));
+  });
+
+  it("leaves a button inside a segment its own press", async () => {
+    const onClick = vi.fn();
+    render(
+      <InputGroup>
+        <InputGroupAddon variant="segment">
+          <InputGroupButton onClick={onClick}>Max</InputGroupButton>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Amount" />
+      </InputGroup>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Max" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Max" }));
+  });
+
+  it("defaults to the default variant and size, so a group looks as it did", () => {
+    render(
+      <InputGroup aria-label="Plain">
+        <InputGroupAddon>
+          <InputGroupText>USD</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Amount" />
+      </InputGroup>,
+    );
+    expect(screen.getByRole("group", { name: "Plain" }).getAttribute("data-size")).toBe("default");
+    const addon = screen.getByText("USD").closest("[data-slot=input-group-addon]");
+    expect(addon?.getAttribute("data-variant")).toBe("default");
+  });
+});
