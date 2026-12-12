@@ -2,7 +2,7 @@
 
 ## Purpose and ownership
 
-`@robomous/ui-core` is fifty-seven React components this repository owns outright, over behaviour from
+`@robomous/ui-core` is fifty-eight React components this repository owns outright, over behaviour from
 Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster` and
 UI SDK under `SortableList` and `ComboboxVirtualList` — and the one stylesheet they resolve
 through. The package is **built on top of shadcn/ui**: a component starts as an item of the shadcn
@@ -32,7 +32,7 @@ adding a component, tests, releasing) is in [CONTRIBUTING.md](CONTRIBUTING.md).
 src/components/*.tsx   the components, one file each, exported by name from src/index.ts
 src/behaviors/*.ts     interaction logic beyond a primitive, without classes (ADR 0001, section 4)
 src/hooks/*            the hooks the components are built on (useIsMobile, useKeyboardScrollStop)
-src/lib/*              helpers shared by components (the clipboard, the filter-params URL helpers)
+src/lib/*              helpers shared by components (the clipboard, the address, the filter URL helpers)
 src/icons.ts           lucide-react re-exported whole, the ./icons subpath
 src/theme/styles.css   the one visual contract: tokens, the trimmed Tailwind palette, base layer
 src/theme/shadcn.css   shadcn's utility and variant layer, vendored byte for byte, never edited
@@ -86,7 +86,7 @@ are exactly:
 | --- | --- |
 | Surfaces | `background`, `card`, `popover`, `muted`, each with a `-foreground` |
 | Emphasis | `primary`, `secondary`, `accent`, each with a `-foreground` |
-| Selection | `selection`, with a `-foreground`: what a control that is on fills with |
+| Selection | `selection`, with a `-foreground`: what a control that is on fills with; `selection-ink`, text on a tint of it |
 | Status | `success`, `warning`, `info`, `destructive` |
 | Structure | `border`, `input`, `ring`, `overlay` |
 | Shell | `sidebar` and its seven companions, kept because two product shells paint with them |
@@ -106,6 +106,12 @@ option reads as chosen, not as a button. It is the blue the maintainer picked, `
 (`oklch(0.563 0.216 261.1)`) under white, 4.79:1; in dark the same blue mixed 62% with white in
 sRGB (`oklch(0.716 0.133 261.3)`, `#73a3f6`) under neutral-950, 7.80:1. It paints nothing else: a
 selected row, a menu item or a tab keeps `accent`.
+
+`selection-ink` is text on a tint of that blue (#267): an applied FilterBar chip is
+`text-selection-ink` on `bg-selection/10`. The blue itself read 4.18:1 on the light page's tint,
+under the 4.5:1 a 12px label needs, so the ink is a step darker in light, blue-700 (5.96:1 on the
+page's tint, 5.14:1 on the `/15` hover over `muted`, the tightest), and a step lighter in dark,
+blue-300 (9.70:1, and 6.44:1 at the tightest). Both are steps of the kept blue, not literals.
 
 **Never a colour inside a class string.** Outside the roles and the kept scales, the one road left
 for a literal is an arbitrary value — `bg-[#eb5a47]`, `ring-[var(--x)]`, or a colour later in the
@@ -199,7 +205,8 @@ The pairs it holds are each `-foreground` on its surface, status ink on its `-su
 `muted/40` and `muted/50` tints and a checked option's `primary/5`, and `destructive` on itself at
 `/10` (`/20` in dark) over each page surface, and on its hover tint (below), and the destructive
 Button's `destructive-foreground` on `destructive`, at rest and on its hover mix, and
-`selection-foreground` on `selection`, at rest and on the hover mix a checked control wears.
+`selection-foreground` on `selection`, at rest and on the hover mix a checked control wears, and
+`selection-ink` on FilterBar's `selection` tint and its hover step over every page surface.
 `selection` itself is held at 3:1 against every surface a control sits on (4.39:1 on `muted` in
 light is the tightest), because the fill is what says the control is on (WCAG 1.4.11).
 
@@ -368,7 +375,7 @@ hand.
   `foreground` (darker in light, lighter in dark), its edge with it.
 - **A part with no border to darken** (Tabs, Accordion,
   Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
-  ResizeHandle) wears the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes),
+  ResizeHandle, FilterBar's chip) wears the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes),
   the `focus-ring` utility (`ring-2 ring-ring!`). It is `!important`, so nothing recolours it while
   it is focused.
 

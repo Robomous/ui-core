@@ -116,6 +116,7 @@ const ROLE_NAMES = [
   "accent-foreground",
   "selection",
   "selection-foreground",
+  "selection-ink",
   "success",
   "success-surface",
   "warning",
@@ -476,6 +477,20 @@ describe("contrast", () => {
           colour("selection-foreground"),
           over(colour("foreground"), share, colour("selection")),
         );
+      }
+      // An applied FilterBar chip (#267): `selection-ink` on a tint of `selection`, at rest and on
+      // the hover step read from filter-bar.tsx, over every surface a filter row sits on. The blue
+      // itself, `text-selection`, read 4.18:1 on the light page's tint; this is why the role exists.
+      const chip = component("filter-bar");
+      for (const prefix of ["bg-selection", "hover:bg-selection"]) {
+        const step = alphaOf(chip, prefix);
+        for (const surface of ["background", "card", "popover", "sidebar", "muted"]) {
+          add(
+            `selection-ink on FilterBar's ${prefix}/${step * 100} over ${surface}`,
+            colour("selection-ink"),
+            over(colour("selection"), step, colour(surface)),
+          );
+        }
       }
       add(
         "muted-foreground on bg-destructive tint over background",

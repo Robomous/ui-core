@@ -69,6 +69,14 @@ None.
 
 ## Guide
 
+> **Note: Deprecated in 0.7, removed in 0.8**
+>
+> Use [FilterBar](/components/filter-bar) instead: quick filters as pills, several values per
+> filter, date and number ranges, a search and a result count, kept in the URL by
+> `useFilterBarParams`. `FilterParamsBar`, `useFilterParams`, `readFilterParams` and
+> `writeFilterParams` still work through 0.7. MIGRATION-0.7.md, *FilterParamsBar becomes FilterBar*,
+> maps every prop.
+
 Demo `examples/catalog/src/demos/filter-params/overview.tsx`:
 
 ```tsx

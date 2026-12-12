@@ -4,7 +4,7 @@
 
 # @robomous/ui-core
 
-The Robomous design system, built on top of [shadcn/ui](https://ui.shadcn.com): fifty-seven React
+The Robomous design system, built on top of [shadcn/ui](https://ui.shadcn.com): fifty-eight React
 components this package owns outright, over Radix UI and Base UI behaviour — plus cmdk under
 `Command`, vaul under `Drawer`, sonner under `Toaster` and UI SDK under `SortableList` and
 `ComboboxVirtualList` — and the one stylesheet they resolve through. Extracted from
@@ -24,8 +24,9 @@ of `Combobox` included. The package depends on no router, data-fetching or state
 
 The package is consumed from client components only. React Server Components are not supported
 in 0.7.0: import it from a module marked `"use client"`, not from a server component. Components
-render with `renderToString`, and `readFilterParams` and `writeFilterParams` are safe on the
-server, but nothing else has been designed or tested for a server boundary.
+render with `renderToString`, and `readFilterBarParams`, `writeFilterBarParams`,
+`resolveFilterBarDateRange`, `readFilterParams` and `writeFilterParams` are safe on the server, but
+nothing else has been designed or tested for a server boundary.
 
 ## Usage
 

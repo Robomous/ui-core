@@ -23,7 +23,7 @@
  * `stone`, the tinted neutrals, `black` and `white` produce no CSS. On top,
  * the roles: surfaces (`background`, `card`, `popover`, `muted`), emphasis
  * (`primary`, `secondary`, `accent`), selection (`selection`, what a checked control fills
- * with), status (`success`, `warning`, `info`,
+ * with, and `selection-ink`, text on a tint of it), status (`success`, `warning`, `info`,
  * `destructive`, each with a `-surface`), structure (`border`, `input`, `ring`, `overlay`) and the
  * `sidebar` family two product shells share. A component or a screen names a
  * role, never a pigment; the value behind a role is this file's business.
@@ -89,6 +89,10 @@
      colour. White reads 4.79:1 on it. */
   --selection: oklch(0.563 0.216 261.1);
   --selection-foreground: oklch(1 0 0);
+  /* Text on a tint of the blue (#267): an applied FilterBar chip is `text-selection-ink` on
+     `bg-selection/10`. The blue itself reads 4.18:1 there, under the 4.5:1 a 12px label needs;
+     blue-700 reads 5.96:1 on the page's tint and 5.14:1 on the `/15` hover over `muted`. */
+  --selection-ink: var(--color-blue-700);
 
   /*
    * Status roles. The name is the contract; the value is a detail. Each status
@@ -166,6 +170,9 @@
   /* The light blue mixed 62% with white in sRGB (#73a3f6), under neutral-950: 7.8:1. */
   --selection: oklch(0.716 0.133 261.3);
   --selection-foreground: var(--color-neutral-950);
+  /* blue-300, the step `info` takes in dark: 9.70:1 on the page's tint, 6.44:1 on the hover over
+     `muted`. */
+  --selection-ink: var(--color-blue-300);
 
   --success: var(--color-green-300);
   --success-surface: var(--color-green-950);
@@ -244,6 +251,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-selection: var(--selection);
   --color-selection-foreground: var(--selection-foreground);
+  --color-selection-ink: var(--selection-ink);
   --color-success: var(--success);
   --color-success-surface: var(--success-surface);
   --color-warning: var(--warning);

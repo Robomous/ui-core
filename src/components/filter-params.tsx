@@ -5,6 +5,7 @@ import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import { InfoIcon, ListFilterIcon, XIcon } from "lucide-react";
 
 import { cn } from "cn";
+import { replaceSearch, subscribeToAddress } from "../lib/address.js";
 import {
   readFilterParams,
   writeFilterParams,
@@ -16,13 +17,21 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "./hover-card.js";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select.js";
 
-/** One choice of a filter: the value in the URL and the words in the pill. */
+/**
+ * One choice of a filter: the value in the URL and the words in the pill.
+ *
+ * @deprecated Since 0.7, with `FilterParamsBar`; removed in 0.8. Use `FilterBarOption` (MIGRATION-0.7.md).
+ */
 interface FilterOption {
   value: string;
   label: string;
 }
 
-/** A constraint the bar can apply. `id` is the URL parameter it owns. */
+/**
+ * A constraint the bar can apply. `id` is the URL parameter it owns.
+ *
+ * @deprecated Since 0.7, with `FilterParamsBar`; removed in 0.8. Use `FilterBarFilter` (MIGRATION-0.7.md).
+ */
 interface FilterDefinition {
   id: string;
   label: string;
@@ -39,18 +48,6 @@ interface FilterDefinition {
 const NO_FILTERS: FilterValues = {};
 const getServerSnapshot = () => NO_FILTERS;
 
-/** The hooks mounted on this page. A write by one tells the others to read the address again. */
-const writeListeners = new Set<() => void>();
-
-function subscribeToAddress(onChange: () => void) {
-  window.addEventListener("popstate", onChange);
-  writeListeners.add(onChange);
-  return () => {
-    window.removeEventListener("popstate", onChange);
-    writeListeners.delete(onChange);
-  };
-}
-
 /**
  * Filter state kept in the URL, so a filtered list survives a refresh and can
  * be linked. It reads and writes only the parameters named in `ids`, so
@@ -66,6 +63,10 @@ function subscribeToAddress(onChange: () => void) {
  * app with a router, keep the state in the router's search params instead,
  * with `readFilterParams` and `writeFilterParams`, and pass the result to
  * `FilterParamsBar` as `values` and `onValuesChange`.
+ *
+ * @deprecated Since 0.7, with `FilterParamsBar`; removed in 0.8. Use `useFilterBarParams` with
+ * `FilterBar`, which keeps several values, date ranges and number ranges in the URL. See
+ * MIGRATION-0.7.md, *FilterParamsBar becomes FilterBar*.
  */
 function useFilterParams(ids: string[]): [FilterValues, (next: FilterValues) => void] {
   const key = ids.join("\u0000");
@@ -86,10 +87,8 @@ function useFilterParams(ids: string[]): [FilterValues, (next: FilterValues) => 
 
   const update = React.useCallback(
     (next: FilterValues) => {
-      const url = new URL(window.location.href);
-      url.search = writeFilterParams(url.searchParams, next, key.split("\u0000")).toString();
-      window.history.replaceState(window.history.state, "", url);
-      writeListeners.forEach((listener) => listener());
+      const current = new URLSearchParams(window.location.search);
+      replaceSearch(writeFilterParams(current, next, key.split("\u0000")));
     },
     [key],
   );
@@ -126,6 +125,10 @@ function MatchStatus({
  * to switch filters in the same place. Controlled with `values` and
  * `onValuesChange` — pair it with `useFilterParams` to keep the state in the
  * URL — or left to itself with `defaultValues`.
+ *
+ * @deprecated Since 0.7; removed in 0.8. Use `FilterBar`: quick filters as pills, several values
+ * per filter, date and number ranges, a search field and a result count. See MIGRATION-0.7.md,
+ * *FilterParamsBar becomes FilterBar*.
  */
 function FilterParamsBar({
   className,
