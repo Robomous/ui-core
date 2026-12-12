@@ -90,14 +90,16 @@ test("SplitButton: a quick tap on the chevron holds the press for at least 110ms
   await openDemo(page, "split-button/default");
   const split = page.locator(SPLIT).first();
   const chevron = split.locator("button").last();
-  // Time the attribute from the frame it is set to the frame it is removed.
+  // Time the press from the pointerdown to the frame the attribute is removed.
   await split.evaluate((element) => {
     const win = window as unknown as { __pressed?: number[] };
     win.__pressed = [];
-    let since = 0;
+    let down = 0;
+    window.addEventListener("pointerdown", (event) => (down = event.timeStamp), true);
     new MutationObserver(() => {
-      if (element.hasAttribute("data-pressed")) since = performance.now();
-      else if (since) win.__pressed!.push(performance.now() - since);
+      if (!element.hasAttribute("data-pressed") && down) {
+        win.__pressed!.push(performance.now() - down);
+      }
     }).observe(element, { attributes: true, attributeFilter: ["data-pressed"] });
   });
   const point = await centre(chevron);
@@ -107,8 +109,8 @@ test("SplitButton: a quick tap on the chevron holds the press for at least 110ms
   await expect(split).not.toHaveAttribute("data-pressed", "");
   const held = await page.evaluate(() => (window as unknown as { __pressed: number[] }).__pressed);
   expect(held).toHaveLength(1);
-  // The hold is 110ms from the pointerdown; the attribute is observed a frame or so after it is set.
-  expect(held[0]).toBeGreaterThanOrEqual(90);
+  // A timer may fire a millisecond or two early.
+  expect(held[0]).toBeGreaterThanOrEqual(108);
 });
 
 test("SplitButton: a press on a menu item does not scale the split", async ({ page }) => {
