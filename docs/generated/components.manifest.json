@@ -1186,7 +1186,7 @@
         "parts": [
           {
             "name": "ButtonGroup",
-            "description": "",
+            "description": "Buttons, text and an input welded into one control. Holding an `Input`, it is the filled compound field: a click on the fill or on a plain `ButtonGroupText` focuses the input, after the caller's own `onClick`; `event.preventDefault()` there keeps focus where it is.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -1196,7 +1196,7 @@
                 "type": "\"horizontal\" | \"vertical\"",
                 "default": "\"horizontal\"",
                 "required": false,
-                "description": "Whether the buttons sit in a row (`horizontal`) or a column (`vertical`); the shared border and the corners follow."
+                "description": "Whether the buttons sit in a row (`horizontal`) or a column (`vertical`); the shared border and the corners follow. A group that holds an `Input` is filled instead, and its pieces keep their own corners."
               },
               {
                 "name": "className",
@@ -1255,7 +1255,7 @@
           },
           {
             "name": "ButtonGroupText",
-            "description": "",
+            "description": "Text that takes a segment's place: a count, a protocol, a unit. Beside an `Input`, an inset pill.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -1295,10 +1295,10 @@
           "Separator"
         ],
         "demos": [
+          "examples/catalog/src/demos/button-group/input-states.tsx",
           "examples/catalog/src/demos/button-group/nested.tsx",
           "examples/catalog/src/demos/button-group/overview.tsx",
           "examples/catalog/src/demos/button-group/sizes.tsx",
-          "examples/catalog/src/demos/button-group/split.tsx",
           "examples/catalog/src/demos/button-group/text-input.tsx",
           "examples/catalog/src/demos/button-group/vertical.tsx"
         ]
@@ -5579,6 +5579,7 @@
           "InputGroup",
           "InputGroupAddon",
           "InputGroupButton",
+          "InputGroupCopyButton",
           "InputGroupText",
           "InputGroupInput",
           "InputGroupTextarea"
@@ -5586,11 +5587,25 @@
         "parts": [
           {
             "name": "InputGroup",
-            "description": "",
+            "description": "The field that holds a control and its addons, `filled` or `outline`. A click on the field around the pieces focuses the control, after the caller's own `onClick`; `event.preventDefault()` there keeps focus where it is.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
             "props": [
+              {
+                "name": "variant",
+                "type": "\"filled\" | \"outline\"",
+                "default": "\"filled\"",
+                "required": false,
+                "description": "The look of the field. `filled` (the default) is the compound field: a `muted` fill held by a 1px `--input` line, with no border, where what is not the value sits as an inset pill. `outline` is the bordered box of `Input`, with the addons flat on it and a divider before a `segment`; the text fields built on the group (`SearchInput`, `NumberStepper`, `Combobox`, `Command`) use it. A control inside either one paints no border, fill or ring of its own."
+              },
+              {
+                "name": "size",
+                "type": "\"default\" | \"lg\"",
+                "default": "\"default\"",
+                "required": false,
+                "description": "The height of a single-line group: `default` is 28px, like `Input`; `lg` is 32px, like `Button`'s `lg`. The control and the pills fill what the 2px inset leaves. A group with a block addon or a textarea takes its height from its content and ignores this."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -5599,7 +5614,24 @@
                 "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
-            "variants": [],
+            "variants": [
+              {
+                "name": "variant",
+                "values": [
+                  "filled",
+                  "outline"
+                ],
+                "default": "filled"
+              },
+              {
+                "name": "size",
+                "values": [
+                  "default",
+                  "lg"
+                ],
+                "default": "default"
+              }
+            ],
             "dataSlots": [
               "input-group"
             ],
@@ -5609,7 +5641,7 @@
           },
           {
             "name": "InputGroupAddon",
-            "description": "",
+            "description": "A part of an `InputGroup`: where it sits (`align`) and how it relates to the value (`variant`). In an `outline` group it is flat on the box, and a `segment` is closed off by a divider.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -5620,6 +5652,13 @@
                 "default": "\"inline-start\"",
                 "required": false,
                 "description": "Where the addon sits: before or after the control on its row (`inline-start`, `inline-end`), or on a row of its own above or below it (`block-start`, `block-end`)."
+              },
+              {
+                "name": "variant",
+                "type": "\"default\" | \"segment\"",
+                "default": "\"default\"",
+                "required": false,
+                "description": "How the addon relates to the value. `default` sits on the fill beside it, in the same field: an icon, a key hint, a counter. `segment` is a piece of its own, for a unit, a prefix or a suffix that is not part of the value: an inset pill, raised off the fill, with 10px of padding. Use it on inline addons; an icon that belongs to the value (a magnifier) stays `default`. A button inside a segment is the pill itself."
               },
               {
                 "name": "className",
@@ -5639,6 +5678,14 @@
                   "block-end"
                 ],
                 "default": "inline-start"
+              },
+              {
+                "name": "variant",
+                "values": [
+                  "default",
+                  "segment"
+                ],
+                "default": "default"
               }
             ],
             "dataSlots": [
@@ -5650,7 +5697,7 @@
           },
           {
             "name": "InputGroupButton",
-            "description": "A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs` and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit in a 28px-tall group. An icon-only button needs an `aria-label`.",
+            "description": "A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs` and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit in a 28px-tall group. In an inline addon of a `filled` group it takes the full height inside the fill, and the default `ghost` is an inset pill, raised off the fill like a `segment`; another `variant` keeps its own surface. In an `outline` group it is a flat button, as before. An icon-only button needs an `aria-label`.",
             "extends": [
               "Omit<React.ComponentProps<typeof Button>, \"size\" | \"type\">"
             ],
@@ -5697,6 +5744,78 @@
               }
             ],
             "dataSlots": [],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": true
+          },
+          {
+            "name": "InputGroupCopyButton",
+            "description": "The copy button of a read-only value: `InputGroupButton` with the copy behaviour of `Snippet`. Put it in an `InputGroupAddon` with `align=\"inline-end\"`. It writes `value` to the clipboard, swaps its icon for a check, and says \"Copied\" (or \"Copy failed\", when the write was refused or the browser has no async clipboard) in a polite live region. Its accessible name stays `copyLabel` throughout, so the change is announced once, by the region.",
+            "extends": [
+              "Omit< React.ComponentProps<typeof InputGroupButton>, \"children\" | \"aria-label\" | \"onCopy\" | \"value\" >"
+            ],
+            "props": [
+              {
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "required": true,
+                "description": "The text that lands on the clipboard: the value the input shows."
+              },
+              {
+                "name": "onCopy",
+                "type": "(text: string) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the copied text once the clipboard accepted it, never when the write failed."
+              },
+              {
+                "name": "onCopyError",
+                "type": "(error: unknown) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs when the copy did not happen: the write was rejected, or the browser has no async clipboard (an insecure origin). The button stays unchecked and \"Copied\" is not announced."
+              },
+              {
+                "name": "copyLabel",
+                "type": "string",
+                "default": "\"Copy to clipboard\"",
+                "required": false,
+                "description": "The button's accessible name. Name it by what it copies when a page has several."
+              },
+              {
+                "name": "copiedLabel",
+                "type": "string",
+                "default": "\"Copied\"",
+                "required": false,
+                "description": "What the polite live region announces after a successful copy."
+              },
+              {
+                "name": "copyFailedLabel",
+                "type": "string",
+                "default": "\"Copy failed\"",
+                "required": false,
+                "description": "What the polite live region announces when the copy failed."
+              },
+              {
+                "name": "size",
+                "type": "\"sm\" | \"xs\" | \"icon-xs\" | \"icon-sm\"",
+                "default": "\"icon-xs\"",
+                "required": false,
+                "description": "The button's own scale, not `Button`'s. `xs` and `sm` are text sizes; `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s icon sizes so the target stays easy to hit in the group."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "input-group-copy-button"
+            ],
             "virtualSlots": [],
             "state": [],
             "asChild": true
@@ -5782,8 +5901,11 @@
         "demos": [
           "examples/catalog/src/demos/input-group/button-sizes.tsx",
           "examples/catalog/src/demos/input-group/copy.tsx",
+          "examples/catalog/src/demos/input-group/outline.tsx",
           "examples/catalog/src/demos/input-group/overview.tsx",
           "examples/catalog/src/demos/input-group/reveal.tsx",
+          "examples/catalog/src/demos/input-group/segments.tsx",
+          "examples/catalog/src/demos/input-group/states.tsx",
           "examples/catalog/src/demos/input-group/units-text.tsx",
           "examples/catalog/src/demos/input-group/with-addons.tsx",
           "examples/catalog/src/demos/input-group/with-textarea.tsx"
@@ -5792,7 +5914,7 @@
       "authored": {
         "title": "InputGroup",
         "category": "Forms",
-        "summary": "Wraps a control with addons on any of its four edges (icons, text or buttons) in a single bordered box with one focus ring.",
+        "summary": "Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.",
         "related": [
           "input",
           "search-input",
@@ -5802,7 +5924,7 @@
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "One field needs an icon, a unit, a shortcut or a button inside its border, and the parts should read as one control.",
+        "whenToUse": "One field needs an icon, a unit, a shortcut or a button inside it, and the parts should read as one control.",
         "whenNotToUse": "For a plain text field, use Input. For a search field, use SearchInput."
       }
     },

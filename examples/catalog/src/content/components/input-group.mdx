@@ -1,8 +1,8 @@
 ---
 title: InputGroup
-description: Wraps a control with addons on any of its four edges (icons, text or buttons) in a single bordered box with one focus ring.
+description: Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.
 related: [input, search-input, textarea, button-group]
-whenToUse: One field needs an icon, a unit, a shortcut or a button inside its border, and the parts should read as one control.
+whenToUse: One field needs an icon, a unit, a shortcut or a button inside it, and the parts should read as one control.
 whenNotToUse: For a plain text field, use Input. For a search field, use SearchInput.
 builtOn:
   - name: native HTML
@@ -11,8 +11,11 @@ builtOn:
 
 import ButtonSizes from "@/demos/input-group/button-sizes";
 import Copy from "@/demos/input-group/copy";
+import Outline from "@/demos/input-group/outline";
 import Overview from "@/demos/input-group/overview";
 import Reveal from "@/demos/input-group/reveal";
+import Segments from "@/demos/input-group/segments";
+import States from "@/demos/input-group/states";
 import UnitsText from "@/demos/input-group/units-text";
 import WithAddons from "@/demos/input-group/with-addons";
 import WithTextarea from "@/demos/input-group/with-textarea";
@@ -42,20 +45,23 @@ export function FrameSearch() {
 }
 ```
 
-<Callout title="The border belongs to the group" tone="note">
-  Use `InputGroupInput` and `InputGroupTextarea`, not a bare `Input`: they drop their own border
-  and ring, so the group draws one border, and one focus ring when the control inside has focus.
-  Clicking an addon that isn't a button, a link or a field focuses the `InputGroupInput` or
-  `InputGroupTextarea` next to it, after running the addon's own `onClick`. Call
-  `event.preventDefault()` there to keep focus where it is.
+<Callout title="The focus belongs to the group" tone="note">
+  The group is a filled piece: a muted fill held by a 1px line, with no border and a 2px inset,
+  where what is not the value sits as an inset pill. Use `InputGroupInput` and `InputGroupTextarea`,
+  not a bare `Input`: they drop their own border, fill and ring, so the group draws one focus ring,
+  around the whole piece, and turns its line darker, when the control inside has focus. Clicking the fill, or an addon that isn't a button, a
+  link or a field, focuses the `InputGroupInput` or `InputGroupTextarea`, after running the part's
+  own `onClick`. Call `event.preventDefault()` there to keep focus where it is.
 </Callout>
 
 ## Composition
 
 ```text
-InputGroup
+InputGroup  variant="filled" | "outline"   size="default" | "lg"
 ├─ InputGroupAddon  align="inline-start" | "inline-end" | "block-start" | "block-end"
+│                   variant="default" | "segment"
 │  ├─ InputGroupButton
+│  ├─ InputGroupCopyButton
 │  └─ InputGroupText
 ├─ InputGroupInput
 └─ InputGroupTextarea
@@ -84,11 +90,56 @@ prefix does.
   <UnitsText client:load />
 </Preview>
 
+### Segments
+
+`variant="segment"` makes an inline addon a piece of its own: an inset pill, raised off the fill,
+with 10px of padding on each side. Use it for what is not part of the value, a unit (`kg`), a
+prefix (`https://`) or a suffix (`.robomous.app`), so the reader sees where the value starts and
+ends. An icon that belongs to the value, such as a magnifier, stays a default addon, on the fill
+with no surface of its own. A `ghost` `InputGroupButton` is a pill too, so actions and segments
+read as the same kind of piece.
+
+`size="lg"` makes a single-line group 32px tall, the height of `Button`'s `lg`, and the control
+fills it. The default stays 28px, like `Input`.
+
+<Preview demo="input-group/segments">
+  <Segments client:load />
+</Preview>
+
+### Invalid and disabled
+
+Set `aria-invalid` on the control and the whole group takes the state: the 1px line turns
+destructive, and so does the focus ring, as on an `Input`. The reason goes in a `FieldError` below.
+A disabled control fades the fill and the line and dims itself, while the text of a prefix or a
+suffix stays at full contrast, because it still has to be read; disable the group's buttons as
+well.
+
+<Preview demo="input-group/states">
+  <States client:load />
+</Preview>
+
+### Outline
+
+`variant="outline"` draws the group as the bordered box `Input` is: a `--input` hairline on a faint
+tint, a soft border and ring on focus, a destructive border when invalid. Its addons and buttons are
+flat on the box, with no pill, and a `segment` is closed off from the control by a full-height
+divider. Use it for a field that is a text box first and sits beside `Input` and `Select` in a form;
+`SearchInput`, `NumberStepper`, the `Combobox` input and the `Command` search field do. Keep the
+default `filled` when the addons are what make the field a compound, as in the examples above.
+
+<Preview demo="input-group/outline">
+  <Outline client:load />
+</Preview>
+
 ### Copy a value
 
-A read-only value with its action attached is the common case for links, IDs and keys.
-Swap the icon for a check on success, and keep the `aria-label` in step so the change is
-announced too.
+A read-only value with its action attached is the common case for links, IDs and keys. Put an
+`InputGroupCopyButton` in an `inline-end` addon and give it the `value` to copy. It swaps its icon
+for a check, says "Copied" in a polite live region (or "Copy failed" when the browser refuses the
+write, and `onCopyError` runs), and keeps one accessible name, `copyLabel`, so nothing is announced
+twice. Name it by what it copies when a page has several. A read-only input keeps its place in the
+tab order and its text stays selectable; on keyboard focus the group's line darkens but no soft ring
+is drawn, since there is nothing to edit.
 
 <Preview demo="input-group/copy">
   <Copy client:load />
@@ -105,9 +156,9 @@ An icon-only toggle changes the input's `type`. The label says what the button w
 
 ### Button sizes
 
-`InputGroupButton` defaults to `xs`, the size that fits inside the group's own height without
-enlarging it. `sm`, `icon-xs` and `icon-sm` cover the rest; the icon sizes are square and need an
-`aria-label`. They are this component's own scale, one step larger than `Button`'s sizes of the
+`InputGroupButton` defaults to `xs`. In an inline addon a button takes the full height inside the
+fill, so `xs` and `sm` differ in a block addon, where they keep their own height; `icon-xs` and
+`icon-sm` keep their width, and need an `aria-label`. They are this component's own scale, one step larger than `Button`'s sizes of the
 same name (`icon-xs` is 24px here and 20px on a `Button`; `icon-sm` is 28px and 24px). Each row is
 labelled with its `size` value.
 
@@ -119,7 +170,7 @@ labelled with its `size` value.
 
 `block-start` and `block-end` addons sit above and below an `InputGroupTextarea`, as a header and
 a footer for the text. The group takes its height from the textarea instead of the fixed
-single-line height, as in the message box at the top of the page.
+single-line height.
 
 <Preview demo="input-group/with-textarea">
   <WithTextarea client:load />
@@ -130,12 +181,14 @@ single-line height, as in the message box at the top of the page.
 <Guidelines
   do={[
     "Put the icon first and the action last, as in `inline-start` then `inline-end`.",
-    "Use `InputGroupText` for units, so the unit is not part of the value.",
+    "Use `InputGroupText` for units, so the unit is not part of the value, and `variant=\"segment\"` when the unit should read as a piece of its own.",
     "Give an icon-only `InputGroupButton` an `aria-label`.",
     "Use `block-end` for the actions of a multi-line control.",
   ]}
   dont={[
     "Don't put a bare `Input` inside; it would draw a second border.",
+    "Don't use `variant=\"outline\"` for a field whose prefix and suffix should read as pieces of their own; that is the filled group.",
+    "Don't use `variant=\"segment\"` on an icon that belongs to the value, or on a block addon.",
     "Don't stack several buttons in one inline addon; the field is left too narrow.",
     "Don't use the group's button as the only way to submit; Enter should work too.",
     "Don't rely on the icon addon alone to name the field.",

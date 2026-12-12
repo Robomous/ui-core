@@ -1,24 +1,124 @@
+"use client";
+
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "cn";
+import { CopyIconSwap, useCopy } from "@/lib/clipboard";
 import { Button } from "./button.js";
 import { Input } from "./input.js";
 import { Textarea } from "./textarea.js";
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+/** What every `InputGroup` shares, whatever its `variant`: the row, the stacked block addons. */
+const GROUP_BASE =
+  "group/input-group relative flex w-full min-w-0 transition-colors outline-none has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]:not([data-variant=segment])]:[&>input]:pr-1.5 has-[>[data-align=inline-start]:not([data-variant=segment])]:[&>input]:pl-1.5";
+
+/**
+ * The `filled` field (#264), which a `ButtonGroup` holding an `Input` shares: a `muted` fill held
+ * by a 1px inset line of `--input`, with no border and a 2px inset, so what sits inside reads as
+ * pills with no seam between them. Hover deepens the fill. Focus draws the 3px soft ring and a 1px
+ * inset line of `--ring-soft` around the whole piece; invalid turns the line, and the focus ring,
+ * destructive; a read-only control draws the line alone. `rounded-lg` is the pills' `rounded-md`
+ * plus the inset, so the corners stay concentric.
+ */
+const FILLED_GROUP =
+  "items-stretch gap-0.5 rounded-lg bg-muted p-0.5 inset-ring-1 inset-ring-input hover:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_4%)] in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft has-[[data-slot=input-group-control]:focus-visible]:focus-line-soft has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 dark:has-[[data-slot][aria-invalid=true]]:inset-ring-destructive/50 dark:has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive/50 has-[>input:disabled]:bg-muted/50 has-[>input:disabled]:inset-ring-input/50 has-[>textarea:disabled]:bg-muted/50 has-[>textarea:disabled]:inset-ring-input/50 [&>input]:h-auto";
+
+/**
+ * The `outline` field: the bordered box `InputGroup` was before #264, and what `Input` still is. A
+ * `border-input` hairline on a faint `input` tint, a soft border and ring on focus, a destructive
+ * border when invalid. For the fields that are a text box first: `SearchInput`, `NumberStepper`,
+ * the `Combobox` input and the `Command` search field.
+ */
+const OUTLINE_GROUP =
+  "items-center rounded-md border border-input bg-input/20 in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-ring-soft has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md dark:bg-input/30";
+
+const inputGroupVariants = cva(GROUP_BASE, {
+  variants: {
+    /**
+     * The look of the field. `filled` (the default) is the compound field: a `muted` fill held by a
+     * 1px `--input` line, with no border, where what is not the value sits as an inset pill.
+     * `outline` is the bordered box of `Input`, with the addons flat on it and a divider before a
+     * `segment`; the text fields built on the group (`SearchInput`, `NumberStepper`, `Combobox`,
+     * `Command`) use it. A control inside either one paints no border, fill or ring of its own.
+     */
+    variant: {
+      filled: FILLED_GROUP,
+      outline: OUTLINE_GROUP,
+    },
+    /**
+     * The height of a single-line group: `default` is 28px, like `Input`; `lg` is 32px, like
+     * `Button`'s `lg`. The control and the pills fill what the 2px inset leaves. A group with a
+     * block addon or a textarea takes its height from its content and ignores this.
+     */
+    size: {
+      default: "h-7",
+      lg: "h-8",
+    },
+  },
+  compoundVariants: [
+    // The outline has no inset: its control fills the whole 32px.
+    { variant: "outline", size: "lg", class: "[&>input]:h-full" },
+  ],
+  defaultVariants: {
+    variant: "filled",
+    size: "default",
+  },
+});
+
+/** The `variant` of the group an addon or a button sits in, which decides how it is drawn. */
+const InputGroupVariantContext = React.createContext<"filled" | "outline">("filled");
+
+/** What a click leaves alone instead of moving focus to the control. */
+const INTERACTIVE = "button, a[href], input, select, textarea, [role=button]";
+
+/** Focuses the group's control: an `InputGroupInput` or `InputGroupTextarea`, else a bare one. */
+function focusControl(group: Element | null) {
+  // A bare `<input>` (Command's) has no such slot, so it is the fallback.
+  const control =
+    group?.querySelector<HTMLElement>("[data-slot=input-group-control]") ??
+    group?.querySelector<HTMLElement>("input, textarea");
+  control?.focus();
+}
+
+/**
+ * The field that holds a control and its addons, `filled` or `outline`. A click on the field
+ * around the pieces focuses the control, after the caller's own `onClick`;
+ * `event.preventDefault()` there keeps focus where it is.
+ */
+function InputGroup({
+  className,
+  variant = "filled",
+  size = "default",
+  onClick,
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof inputGroupVariants>) {
   return (
-    <div
-      data-slot="input-group"
-      role="group"
-      className={cn(
-        "group/input-group relative flex h-7 w-full min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-ring-soft has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
-        className,
-      )}
-      {...props}
-    />
+    <InputGroupVariantContext value={variant ?? "filled"}>
+      <div
+        data-slot="input-group"
+        data-variant={variant}
+        data-size={size}
+        role="group"
+        className={cn(inputGroupVariants({ variant, size }), className)}
+        {...props}
+        onClick={(event) => {
+          onClick?.(event);
+          // A press on the field itself, around the pieces, means the control.
+          if (event.defaultPrevented || event.target !== event.currentTarget) return;
+          focusControl(event.currentTarget);
+        }}
+      />
+    </InputGroupVariantContext>
   );
 }
+
+/**
+ * An inset pill: a raised surface inside the fill, for a prefix, a suffix or an action. Dark mode
+ * lifts it above the fill rather than sinking it below.
+ */
+const INSET_PILL =
+  "rounded-md bg-background text-foreground shadow-xs ring-1 ring-foreground/5 dark:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_10%)]";
 
 const inputGroupAddonVariants = cva(
   "flex h-auto cursor-text items-center justify-center gap-1 py-2 text-xs/relaxed font-medium text-muted-foreground select-none group-data-disabled/input-group:[&>svg]:opacity-50 **:data-[slot=kbd]:rounded-[calc(var(--radius-sm)-2px)] **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:text-[0.625rem] [&>svg:not([class*='size-'])]:size-3.5",
@@ -29,6 +129,44 @@ const inputGroupAddonVariants = cva(
        * `inline-end`), or on a row of its own above or below it (`block-start`, `block-end`).
        */
       align: {
+        "inline-start":
+          "order-first py-0 pl-2 has-[>button]:pl-0 has-[>kbd]:ml-[-0.275rem] *:data-[slot=button]:h-auto *:data-[slot=button]:self-stretch",
+        "inline-end":
+          "order-last py-0 pr-2 has-[>button]:pr-0 has-[>kbd]:mr-[-0.275rem] *:data-[slot=button]:h-auto *:data-[slot=button]:self-stretch",
+        "block-start":
+          "order-first w-full justify-start px-2 pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2",
+        "block-end":
+          "order-last w-full justify-start px-2 pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2",
+      },
+      /**
+       * How the addon relates to the value. `default` sits on the fill beside it, in the same
+       * field: an icon, a key hint, a counter. `segment` is a piece of its own, for a unit, a prefix
+       * or a suffix that is not part of the value: an inset pill, raised off the fill, with 10px of
+       * padding. Use it on inline addons; an icon that belongs to the value (a magnifier) stays
+       * `default`. A button inside a segment is the pill itself.
+       */
+      variant: {
+        default: "",
+        segment: `${INSET_PILL} self-stretch px-2.5 py-0 **:data-[slot=input-group-text]:text-foreground has-[>button]:bg-transparent has-[>button]:px-0 has-[>button]:shadow-none has-[>button]:ring-0 has-[>kbd]:mx-0 dark:has-[>button]:bg-transparent`,
+      },
+    },
+    defaultVariants: {
+      align: "inline-start",
+      variant: "default",
+    },
+  },
+);
+
+/**
+ * The addon of an `outline` group, as it was before #264: flat on the box, a `segment` a tinted
+ * piece closed off from the control by a full-height divider. It takes the same `align` and
+ * `variant` as the filled addon.
+ */
+const outlineAddonVariants = cva(
+  "flex h-auto cursor-text items-center justify-center gap-1 py-2 text-xs/relaxed font-medium text-muted-foreground select-none group-data-disabled/input-group:[&>svg]:opacity-50 **:data-[slot=kbd]:rounded-[calc(var(--radius-sm)-2px)] **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:text-[0.625rem] [&>svg:not([class*='size-'])]:size-3.5",
+  {
+    variants: {
+      align: {
         "inline-start": "order-first pl-2 has-[>button]:ml-[-0.275rem] has-[>kbd]:ml-[-0.275rem]",
         "inline-end": "order-last pr-2 has-[>button]:mr-[-0.275rem] has-[>kbd]:mr-[-0.275rem]",
         "block-start":
@@ -36,41 +174,58 @@ const inputGroupAddonVariants = cva(
         "block-end":
           "order-last w-full justify-start px-2 pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2",
       },
+      variant: {
+        default: "",
+        segment:
+          "self-stretch bg-muted/70 px-2.5 py-0 group-has-[[data-slot][aria-invalid=true]]/input-group:border-destructive/45 has-[>button]:mx-0 has-[>kbd]:mx-0",
+      },
     },
+    compoundVariants: [
+      {
+        align: "inline-start",
+        variant: "segment",
+        class: "rounded-s-[calc(var(--radius-md)-1px)] border-e border-input",
+      },
+      {
+        align: "inline-end",
+        variant: "segment",
+        class: "rounded-e-[calc(var(--radius-md)-1px)] border-s border-input",
+      },
+    ],
     defaultVariants: {
       align: "inline-start",
+      variant: "default",
     },
   },
 );
 
-/** What an addon click leaves alone instead of moving focus to the control. */
-const INTERACTIVE = "button, a[href], input, select, textarea, [role=button]";
-
+/**
+ * A part of an `InputGroup`: where it sits (`align`) and how it relates to the value (`variant`).
+ * In an `outline` group it is flat on the box, and a `segment` is closed off by a divider.
+ */
 function InputGroupAddon({
   className,
   align = "inline-start",
+  variant = "default",
   onClick,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
+  const group = React.useContext(InputGroupVariantContext);
+  const variants = group === "outline" ? outlineAddonVariants : inputGroupAddonVariants;
   return (
     <div
       role="group"
       data-slot="input-group-addon"
       data-align={align}
-      className={cn(inputGroupAddonVariants({ align }), className)}
+      data-variant={variant}
+      className={cn(variants({ align, variant }), className)}
       {...props}
       onClick={(event) => {
         onClick?.(event);
         if (event.defaultPrevented) return;
         // A press on a button, a link or a field inside the addon is that control's own.
         if ((event.target as HTMLElement).closest(INTERACTIVE)) return;
-        // The control is an `InputGroupInput` or `InputGroupTextarea`; a bare `<input>`
-        // (Command's) has no such slot, so it is the fallback.
-        const group = event.currentTarget.parentElement;
-        const control =
-          group?.querySelector<HTMLElement>("[data-slot=input-group-control]") ??
-          group?.querySelector<HTMLElement>("input, textarea");
-        control?.focus();
+        focusControl(event.currentTarget.parentElement);
       }}
     />
   );
@@ -99,10 +254,19 @@ const inputGroupButtonVariants = cva(
 );
 
 /**
+ * The `ghost` button as an inset pill: `INSET_PILL`, its background painted under the border
+ * (where focus draws its soft border), and a hover that steps toward the fill without reaching it.
+ */
+const GHOST_PILL = `${INSET_PILL} bg-clip-border hover:bg-[color-mix(in_oklab,var(--background),var(--muted)_60%)] aria-expanded:bg-[color-mix(in_oklab,var(--background),var(--muted)_60%)] dark:hover:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_16%)] dark:aria-expanded:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_16%)]`;
+
+/**
  * A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs`
  * and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step
  * larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit
- * in a 28px-tall group. An icon-only button needs an `aria-label`.
+ * in a 28px-tall group. In an inline addon of a `filled` group it takes the full height inside the
+ * fill, and the default `ghost` is an inset pill, raised off the fill like a `segment`; another
+ * `variant` keeps its own surface. In an `outline` group it is a flat button, as before. An
+ * icon-only button needs an `aria-label`.
  */
 function InputGroupButton({
   className,
@@ -115,14 +279,85 @@ function InputGroupButton({
     /** `button` unless asked, so a button inside a form does not submit it. */
     type?: "button" | "submit" | "reset";
   }) {
+  const filled = React.useContext(InputGroupVariantContext) === "filled";
+  const pill = filled && variant === "ghost";
+  const text = size === "xs" || size === "sm";
   return (
     <Button
       type={type}
       data-size={size}
       variant={variant}
-      className={cn(inputGroupButtonVariants({ size }), className)}
+      className={cn(
+        inputGroupButtonVariants({ size }),
+        pill && GHOST_PILL,
+        pill && text && "px-2",
+        className,
+      )}
       {...props}
     />
+  );
+}
+
+/**
+ * The copy button of a read-only value: `InputGroupButton` with the copy behaviour of `Snippet`.
+ * Put it in an `InputGroupAddon` with `align="inline-end"`. It writes `value` to the clipboard,
+ * swaps its icon for a check, and says "Copied" (or "Copy failed", when the write was refused or
+ * the browser has no async clipboard) in a polite live region. Its accessible name stays
+ * `copyLabel` throughout, so the change is announced once, by the region.
+ */
+function InputGroupCopyButton({
+  className,
+  size = "icon-xs",
+  value,
+  onCopy,
+  onCopyError,
+  copyLabel = "Copy to clipboard",
+  copiedLabel = "Copied",
+  copyFailedLabel = "Copy failed",
+  onClick,
+  ...props
+}: Omit<
+  React.ComponentProps<typeof InputGroupButton>,
+  "children" | "aria-label" | "onCopy" | "value"
+> & {
+  /** The text that lands on the clipboard: the value the input shows. */
+  value: string;
+  /** Runs with the copied text once the clipboard accepted it, never when the write failed. */
+  onCopy?: (text: string) => void;
+  /**
+   * Runs when the copy did not happen: the write was rejected, or the browser has no async
+   * clipboard (an insecure origin). The button stays unchecked and "Copied" is not announced.
+   */
+  onCopyError?: (error: unknown) => void;
+  /** The button's accessible name. Name it by what it copies when a page has several. */
+  copyLabel?: string;
+  /** What the polite live region announces after a successful copy. */
+  copiedLabel?: string;
+  /** What the polite live region announces when the copy failed. */
+  copyFailedLabel?: string;
+}) {
+  const copy = useCopy({ onCopy, onCopyError });
+
+  return (
+    <>
+      <InputGroupButton
+        data-slot="input-group-copy-button"
+        data-copied={copy.copied || undefined}
+        size={size}
+        aria-label={copyLabel}
+        className={cn("text-muted-foreground data-copied:text-foreground", className)}
+        {...props}
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) void copy.copy(value);
+        }}
+      >
+        <CopyIconSwap copied={copy.copied} />
+      </InputGroupButton>
+      <span aria-live="polite" className="sr-only">
+        {copy.copied ? copiedLabel : copy.failed ? copyFailedLabel : ""}
+      </span>
+    </>
   );
 }
 
@@ -169,6 +404,7 @@ export {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
+  InputGroupCopyButton,
   InputGroupText,
   InputGroupInput,
   InputGroupTextarea,

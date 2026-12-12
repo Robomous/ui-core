@@ -240,25 +240,39 @@ export default function FileInput() {
 #### Read only
 
 Use `readOnly` for a value the reader should copy but not edit. Unlike `disabled`, it stays in the
-tab order and its text can be selected, and it is still submitted with the form.
+tab order and its text can be selected, and it is still submitted with the form. It darkens its
+border on keyboard focus and draws no ring, because there is nothing to edit. End the field with a
+copy button by composing it in an [`InputGroup`](/components/input-group): an `InputGroupInput`
+with `readOnly`, and an `InputGroupCopyButton` in an `inline-end` addon.
 
 Demo `examples/catalog/src/demos/input/read-only.tsx`:
 
 ```tsx
-import { Field, FieldDescription, FieldLabel, Input } from "@robomous/ui-core";
+import {
+  Field,
+  FieldLabel,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupCopyButton,
+  InputGroupInput,
+} from "@robomous/ui-core";
 
-/** `readOnly` stays focusable and selectable, so the value can be copied; `disabled` cannot be. */
+const accountId = "acct-4821-0937";
+
+/**
+ * `readOnly` stays focusable and selectable; `disabled` cannot be. The copy button ends the field,
+ * so the reader does not have to select the value first.
+ */
 export default function ReadOnly() {
   return (
     <Field className="w-full max-w-sm">
       <FieldLabel htmlFor="in-read-only">Account ID</FieldLabel>
-      <Input
-        id="in-read-only"
-        readOnly
-        value="acct-4821-0937"
-        aria-describedby="in-read-only-hint"
-      />
-      <FieldDescription id="in-read-only-hint">Select the text to copy it.</FieldDescription>
+      <InputGroup>
+        <InputGroupInput id="in-read-only" readOnly value={accountId} />
+        <InputGroupAddon align="inline-end">
+          <InputGroupCopyButton value={accountId} copyLabel="Copy account ID" />
+        </InputGroupAddon>
+      </InputGroup>
     </Field>
   );
 }
@@ -356,6 +370,6 @@ assistive technology read.
 ## Related
 
 - [Textarea](textarea.md): A native multi-line text control that grows with what is typed through `field-sizing-content`, instead of scrolling inside a fixed height.
-- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in a single bordered box with one focus ring.
+- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.
 - [SearchInput](search-input.md): A search field with the magnifier ahead, a clear button once there is text, Escape to clear, an optional ⌘K shortcut and a loading state.
 - [Field](field.md): Gives a control its structure (label, description, error and layout) while the accessible wiring stays with the call site that knows the ids.

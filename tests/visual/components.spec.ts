@@ -37,12 +37,19 @@ const AT_REST = [
   "button/variants",
   "button/sizes",
   "button/disabled",
+  "button-group/text-input",
+  "button-group/input-states",
   "badge/variants",
   "input/default",
   "input/invalid",
   "input/disabled",
+  "input/read-only",
   "field/errors",
   "checkbox/overview",
+  "input-group/outline",
+  "input-group/overview",
+  "input-group/segments",
+  "input-group/states",
   "checkbox/indeterminate",
   "checkbox/disabled",
   "checkbox/invalid",
@@ -139,8 +146,32 @@ for (const { demo, open } of OPENED) {
   }
 }
 
-/** Mid-interaction: SortableList focused from the keyboard, picked up and mid-drag, and a ResizeHandle focused. */
+/** Mid-interaction: a ButtonGroup input and an InputGroup input focused, SortableList focused from the keyboard, picked up and mid-drag, and a ResizeHandle focused. */
 const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void> }[] = [
+  {
+    demo: "button-group/text-input",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("textbox", { name: "Address" })).toBeFocused();
+    },
+  },
+  {
+    demo: "input-group/overview",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.getByRole("textbox", { name: "Subdomain" }).focus();
+      await expect(page.getByRole("textbox", { name: "Subdomain" })).toBeFocused();
+    },
+  },
+  {
+    demo: "input/read-only",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("textbox", { name: "Account ID" })).toBeFocused();
+    },
+  },
   {
     demo: "sortable-list/basic",
     suffix: "-focused",
