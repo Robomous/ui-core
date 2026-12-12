@@ -160,10 +160,16 @@ describe("FilterBar", () => {
       expect(within(dialog).getAllByRole("option")).toHaveLength(1);
     });
 
-    it("says only two values on the chip and every value in its name", () => {
+    it("shows and names two values, and describes the chip with all of them", () => {
       setup({ defaultValues: { status: ["paid", "overdue", "draft"] } });
-      const chip = inToolbar("Status: Paid, Overdue, Draft");
-      expect(chip.textContent).toContain("Paid, Overdue +1");
+      // The name is the visible text (WCAG 2.5.3); the "+1" is spelled out in the description.
+      const chip = inToolbar("Status: Paid, Overdue +1");
+      const description = chip
+        .getAttribute("aria-describedby")!
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent)
+        .join(". ");
+      expect(description).toBe("Paid, Overdue, Draft. Enter edits the filter. Delete removes it.");
     });
 
     it("with multiple off, keeps one value and closes on a choice", async () => {
@@ -308,7 +314,7 @@ describe("FilterBar", () => {
     expect(within(menu).getByText("More filters")).toBeTruthy();
     await user.click(within(menu).getByRole("menuitem", { name: "Client" }));
     const dialog = await screen.findByRole("dialog", { name: "Client" });
-    expect(inToolbar("Client")).toBeTruthy();
+    expect(inToolbar("Client: Choose…")).toBeTruthy();
     await user.click(within(dialog).getByRole("option", { name: "Delta" }));
     expect(onValuesChange).toHaveBeenLastCalledWith({ client: ["delta"] });
     await user.keyboard("{Escape}");

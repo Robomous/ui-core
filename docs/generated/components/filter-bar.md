@@ -450,7 +450,7 @@ A filter is `{ id, label, type, quick?, icon? }` and what its type adds:
 A checklist with a search, for one value or several. An option can carry a second line
 (`description`), a count of the rows it would give (`count`, which you compute), and an avatar,
 an icon or a status dot (`icon`). With `multiple: false` there is at most one value and choosing
-closes the editor. The chip shows two values and «+n»; its accessible name says them all.
+closes the editor. The chip shows two values and «+n»; its description says them all.
 
 Demo `examples/catalog/src/demos/filter-bar/options.tsx`:
 
@@ -934,9 +934,10 @@ export default function Narrow() {
 ### Accessibility
 
 The pills and chips are one toolbar, named "Filters": Tab enters it once, on the item last
-focused, and the arrows, Home and End move along it. A chip's accessible name is its filter and
-every value ("Status: Paid, Overdue, Draft", where the chip shows "Paid, Overdue +1"), and it is
-described by how to use it ("Enter edits the filter. Delete removes it.", `chipHint`). Delete or
+focused, and the arrows, Home and End move along it. A chip's accessible name is what it shows
+("Status: Paid, Overdue +1", so a voice command can say it), and its description spells out every
+value when some are behind "+n", then how to use it ("Enter edits the filter. Delete removes
+it.", `chipHint`). Delete or
 Backspace removes the focused chip: a quick filter becomes its pill again and keeps focus, and a
 chip that goes hands focus to the next item. The × does the same for a pointer; it stays named
 ("Remove Status filter") for a touch screen reader but takes no Tab stop. Enter or a click opens

@@ -32,7 +32,7 @@ adding a component, tests, releasing) is in [CONTRIBUTING.md](CONTRIBUTING.md).
 src/components/*.tsx   the components, one file each, exported by name from src/index.ts
 src/behaviors/*.ts     interaction logic beyond a primitive, without classes (ADR 0001, section 4)
 src/hooks/*            the hooks the components are built on (useIsMobile, useKeyboardScrollStop)
-src/lib/*              helpers shared by components (the clipboard, the address, the filter URL helpers)
+src/lib/*              helpers shared by components (clipboard, address, filter URL helpers)
 src/icons.ts           lucide-react re-exported whole, the ./icons subpath
 src/theme/styles.css   the one visual contract: tokens, the trimmed Tailwind palette, base layer
 src/theme/shadcn.css   shadcn's utility and variant layer, vendored byte for byte, never edited
@@ -375,9 +375,9 @@ hand.
   `foreground` (darker in light, lighter in dark), its edge with it.
 - **A part with no border to darken** (Tabs, Accordion,
   Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
-  ResizeHandle, FilterBar's chip) wears the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes),
-  the `focus-ring` utility (`ring-2 ring-ring!`). It is `!important`, so nothing recolours it while
-  it is focused.
+  ResizeHandle, FilterBar's chip) wears the **opaque focus**: a 2px ring of `--ring`
+  (`neutral-500` in both themes), the `focus-ring` utility (`ring-2 ring-ring!`). It is
+  `!important`, so nothing recolours it while it is focused.
 
 Where focus lands on one element and the ring is drawn on another, the same utility rides the
 variant that carries it: `group-focus-visible/checkbox:focus-ring-selection` (Checkbox, Switch,

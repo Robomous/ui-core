@@ -485,7 +485,8 @@ elements keeps working and keeps its fainter ring. To match, write
   `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`, `readFilterParams`,
   `writeFilterParams`, `ComboboxVirtualList`, and FilterBar's seventeen: `FilterBar`,
   `useFilterBarParams`, `readFilterBarParams`, `writeFilterBarParams`,
-  `resolveFilterBarDateRange` and the twelve types section 3 lists). `./icons` still re-exports all of lucide-react.
+  `resolveFilterBarDateRange` and the twelve types section 3 lists). `./icons` still re-exports
+  all of lucide-react.
 - **Props.** `tests/docs/props-compat.test.ts` compares the props every part declares (name, type,
   required, default), each `cva` variant, what each part extends and the `data-slot`s it renders
   with `docs/architecture/props-0.6.json`, written from the `v0.6.0` tag. Any removed prop, narrowed

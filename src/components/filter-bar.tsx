@@ -334,6 +334,7 @@ function ChipFace({ label, text, empty }: { label: string; text: string; empty: 
     <>
       <span className="shrink-0">{label}</span>
       <span aria-hidden className="h-3.5 w-px shrink-0 bg-selection/30" />
+      {/* A space the flex row does not draw, so the text reads as two words (label in name). */}{" "}
       <span className={cn("truncate", text ? "font-medium" : "italic")}>{text || empty}</span>
     </>
   );
@@ -1035,6 +1036,11 @@ function FilterBar({
     const on = isActive(filter, value);
     const chip = on || !filter.quick;
     const kind = chip ? "chip" : "pill";
+    const shown = summarize(filter, value, locale, 2);
+    const all = summarize(filter, value, locale, Infinity);
+    // The name is what the chip shows (WCAG 2.5.3, label in name); values hidden behind "+n" are
+    // read as its description, ahead of how to use it.
+    const allId = `${hintId}-${filter.id}`;
     return (
       <Popover key={filter.id} open={openId === filter.id} onOpenChange={onOpenChange(filter)}>
         <PopoverAnchor asChild>
@@ -1051,26 +1057,18 @@ function FilterBar({
                 data-slot="filter-bar-trigger"
                 data-filter-bar-item={filter.id}
                 tabIndex={tabStop === filter.id ? 0 : -1}
-                aria-label={
-                  on
-                    ? `${filter.label}: ${summarize(filter, value, locale, Infinity)}`
-                    : chip
-                      ? filter.label
-                      : undefined
+                aria-label={chip ? `${filter.label}: ${shown || emptyValueLabel}` : undefined}
+                aria-describedby={
+                  chip ? (all !== shown ? `${allId} ${hintId}` : hintId) : undefined
                 }
-                aria-describedby={on ? hintId : undefined}
-                aria-keyshortcuts={on ? "Delete Backspace" : undefined}
+                aria-keyshortcuts={chip ? "Delete Backspace" : undefined}
                 className={cn(
                   "flex h-full min-w-0 items-center gap-2 text-xs whitespace-nowrap outline-none",
                   chip ? "rounded-s-full ps-3 pe-1.5" : "rounded-full px-3",
                 )}
               >
                 {chip ? (
-                  <ChipFace
-                    label={filter.label}
-                    text={summarize(filter, value, locale, 2)}
-                    empty={emptyValueLabel}
-                  />
+                  <ChipFace label={filter.label} text={shown} empty={emptyValueLabel} />
                 ) : (
                   <>
                     {filter.icon !== undefined && (
@@ -1084,6 +1082,11 @@ function FilterBar({
                 )}
               </button>
             </PopoverTrigger>
+            {all !== shown && (
+              <span id={allId} hidden>
+                {all}
+              </span>
+            )}
             {chip && (
               // A pointer target: Delete and Backspace do the same from the keyboard, so it takes
               // no Tab stop of its own in the toolbar.
