@@ -163,11 +163,12 @@ ButtonGroup
 #### Text and input
 
 A group that holds an `Input` is a field, not a row of buttons, and it draws as the filled compound
-field that `InputGroup` draws: a muted fill with no border, a 2px inset, and its pieces as pills.
+field that `InputGroup` draws: a muted fill held by a 1px line, with no border, a 2px inset, and its
+pieces as pills.
 `ButtonGroupText` is the prefix or the suffix (a protocol, a domain, a unit), and `outline` and
 `ghost` buttons are the actions. The input is transparent and grows to fill what the pills leave.
-Focus belongs to the whole group: when the input has it, the soft ring wraps the group; a button
-inside is its own Tab stop and shows its own ring. Pass `asChild` to render the text as a `<label>`
+Focus belongs to the whole group: when the input has it, the soft ring wraps the group and the line
+turns darker; a button inside is its own Tab stop and shows its own ring. Pass `asChild` to render the text as a `<label>`
 for the input; a click on plain text or on the fill focuses the input too.
 
 Demo `examples/catalog/src/demos/button-group/text-input.tsx`:
@@ -212,8 +213,9 @@ export default function TextInput() {
 
 #### Invalid and disabled
 
-`aria-invalid` on the input tints the whole group and turns its focus ring destructive; say why in
-a `FieldError` below it. A disabled input fades the fill and dims itself; the text pills stay readable.
+`aria-invalid` on the input turns the group's line destructive, and its focus ring with it; say why
+in a `FieldError` below it. A disabled input fades the fill and the line and dims itself; the text
+pills stay readable.
 Disable its buttons as well, since the group does not.
 
 Demo `examples/catalog/src/demos/button-group/input-states.tsx`:
@@ -230,7 +232,7 @@ import {
   Input,
 } from "@robomous/ui-core";
 
-/** An invalid input tints the whole group; a disabled one fades its fill. The message stays in FieldError. */
+/** An invalid input turns the whole group's line destructive; a disabled one fades its fill and line. The message stays in FieldError. */
 export default function InputStates() {
   return (
     <FieldGroup className="w-full max-w-md">
@@ -417,5 +419,5 @@ buttons alone. Each segment keeps its own semantics and tab stop.
 
 - [SplitButton](split-button.md): One clear default action welded to a menu of its close variants. Only `default`, `secondary` and `outline` are offered, so a destructive button never hides in a dropdown.
 - [ToggleGroup](toggle-group.md): A set of Toggles that share one selection model. `type="single"` behaves like radios you can clear, `type="multiple"` like independent pressed buttons.
-- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece with one focus ring.
+- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.
 - [Button](button.md): The action element. Six variants with one intent each, eight sizes from `xs` to `icon-lg`, and `type="button"` unless asked otherwise.

@@ -410,6 +410,6 @@ disabled one is out of the tab order.
 ## Related
 
 - [Input](input.md): A native text input, 28px tall, with a focus ring on keyboard focus only. `aria-invalid` reads as the invalid state, never a class of its own.
-- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece with one focus ring.
+- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.
 - [Command](command.md): A listbox driven from a search field the reader never leaves, inline or inside a dialog. `CommandDialog`'s title and description are `sr-only` inside the dialog, which is what names it without a visible heading.
 - [Combobox](combobox.md): A filterable list behind a text input. State lives in bare `data-open` / `data-highlighted` attributes; the visuals are ours.

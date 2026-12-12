@@ -5587,11 +5587,18 @@
         "parts": [
           {
             "name": "InputGroup",
-            "description": "The filled field that holds a control and its addons. A click on the fill around the pieces focuses the control, after the caller's own `onClick`; `event.preventDefault()` there keeps focus where it is.",
+            "description": "The field that holds a control and its addons, `filled` or `outline`. A click on the field around the pieces focuses the control, after the caller's own `onClick`; `event.preventDefault()` there keeps focus where it is.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
             "props": [
+              {
+                "name": "variant",
+                "type": "\"filled\" | \"outline\"",
+                "default": "\"filled\"",
+                "required": false,
+                "description": "The look of the field. `filled` (the default) is the compound field: a `muted` fill held by a 1px `--input` line, with no border, where what is not the value sits as an inset pill. `outline` is the bordered box of `Input`, with the addons flat on it and a divider before a `segment`; the text fields built on the group (`SearchInput`, `NumberStepper`, `Combobox`, `Command`) use it. A control inside either one paints no border, fill or ring of its own."
+              },
               {
                 "name": "size",
                 "type": "\"default\" | \"lg\"",
@@ -5608,6 +5615,14 @@
               }
             ],
             "variants": [
+              {
+                "name": "variant",
+                "values": [
+                  "filled",
+                  "outline"
+                ],
+                "default": "filled"
+              },
               {
                 "name": "size",
                 "values": [
@@ -5626,7 +5641,7 @@
           },
           {
             "name": "InputGroupAddon",
-            "description": "",
+            "description": "A part of an `InputGroup`: where it sits (`align`) and how it relates to the value (`variant`). In an `outline` group it is flat on the box, and a `segment` is closed off by a divider.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -5682,7 +5697,7 @@
           },
           {
             "name": "InputGroupButton",
-            "description": "A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs` and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit in a 28px-tall group. In an inline addon it takes the full height inside the fill. The default `ghost` is an inset pill, raised off the fill like a `segment`; another `variant` keeps its own surface. An icon-only button needs an `aria-label`.",
+            "description": "A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs` and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit in a 28px-tall group. In an inline addon of a `filled` group it takes the full height inside the fill, and the default `ghost` is an inset pill, raised off the fill like a `segment`; another `variant` keeps its own surface. In an `outline` group it is a flat button, as before. An icon-only button needs an `aria-label`.",
             "extends": [
               "Omit<React.ComponentProps<typeof Button>, \"size\" | \"type\">"
             ],
@@ -5886,6 +5901,7 @@
         "demos": [
           "examples/catalog/src/demos/input-group/button-sizes.tsx",
           "examples/catalog/src/demos/input-group/copy.tsx",
+          "examples/catalog/src/demos/input-group/outline.tsx",
           "examples/catalog/src/demos/input-group/overview.tsx",
           "examples/catalog/src/demos/input-group/reveal.tsx",
           "examples/catalog/src/demos/input-group/segments.tsx",
@@ -5898,7 +5914,7 @@
       "authored": {
         "title": "InputGroup",
         "category": "Forms",
-        "summary": "Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece with one focus ring.",
+        "summary": "Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.",
         "related": [
           "input",
           "search-input",

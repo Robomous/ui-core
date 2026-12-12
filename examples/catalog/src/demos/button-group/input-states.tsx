@@ -9,7 +9,7 @@ import {
   Input,
 } from "@robomous/ui-core";
 
-/** An invalid input tints the whole group; a disabled one fades its fill. The message stays in FieldError. */
+/** An invalid input turns the whole group's line destructive; a disabled one fades its fill and line. The message stays in FieldError. */
 export default function InputStates() {
   return (
     <FieldGroup className="w-full max-w-md">

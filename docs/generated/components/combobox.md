@@ -964,5 +964,5 @@ another language, pass `triggerLabel` and `clearLabel` to `ComboboxInput`, or `l
 
 - [Select](select.md): A listbox behind a button, with two trigger heights and a `multiline` mode for a value too long to clamp to one line.
 - [Command](command.md): A listbox driven from a search field the reader never leaves, inline or inside a dialog. `CommandDialog`'s title and description are `sr-only` inside the dialog, which is what names it without a visible heading.
-- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece with one focus ring.
+- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.
 - [SearchInput](search-input.md): A search field with the magnifier ahead, a clear button once there is text, Escape to clear, an optional ⌘K shortcut and a loading state.

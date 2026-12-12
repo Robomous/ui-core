@@ -513,9 +513,10 @@ describe("soft focus ring", () => {
     expect(rules).toMatch(/@utility focus-ring-soft\s*\{\s*@apply ring-3 ring-ring-soft\/30;\s*\}/);
   });
 
-  // The filled compound field (#264) has no border to darken: the ring alone wraps the whole
-  // piece, and its read-only focus is the `focus-edge-soft` hairline in place of the border.
-  const FILLED = ["button-group.tsx", "input-group.tsx"];
+  // A ButtonGroup holding an Input is the filled compound field (#264): it has no border to darken,
+  // so the 3px ring comes with a 1px inset line of `--ring-soft` in the border's place. InputGroup
+  // is the same piece in its `filled` variant and keeps the border pair in its `outline` one.
+  const FILLED = ["button-group.tsx"];
 
   it("is never written without its border, nor its border without it", () => {
     const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
@@ -530,19 +531,42 @@ describe("soft focus ring", () => {
     expect(apart).toEqual([]);
   });
 
-  it("is worn alone by the filled compound field, with the hairline for a read-only one", () => {
+  it("is worn on the filled compound field with a 1px line, and a read-only one with the line alone", () => {
     const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
-    for (const file of FILLED) {
+    for (const file of [...FILLED, "input-group.tsx"]) {
       const source = readFileSync(dir + file, "utf8");
       expect(source, `${file} wears the soft ring`).toMatch(/focus-visible\]:focus-ring-soft/);
-      expect(source, `${file} has no border to darken`).not.toMatch(/border-ring-soft/);
-      expect(source, `${file} marks read-only focus with the hairline`).toMatch(
-        /\[readonly\]:focus-visible\]:focus-edge-soft/,
+      expect(source, `${file} wears the line with it`).toMatch(/focus-visible\]:focus-line-soft/);
+      expect(source, `${file} drops the 3px ring when read-only`).toMatch(
+        /\[readonly\]:focus-visible\]:ring-0/,
       );
+      expect(source, `${file} draws no second line`).not.toMatch(/focus-edge-soft/);
     }
+    expect(
+      readFileSync(dir + "button-group.tsx", "utf8"),
+      "ButtonGroup has no border to darken",
+    ).not.toMatch(/border-ring-soft/);
     const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(rules).toMatch(/@utility focus-edge-soft\s*\{\s*@apply ring-1 ring-ring-soft;\s*\}/);
+    expect(rules).toMatch(
+      /@utility focus-line-soft\s*\{\s*@apply inset-ring-1 inset-ring-ring-soft;\s*\}/,
+    );
   });
+
+  // The line against the fill it is drawn over: the focus indicator of the filled field.
+  const LINE_FLOOR = { light: 2.3, dark: 3 };
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    it(`keeps the focus line at ${LINE_FLOOR[theme]}:1 or more on the muted fill in ${theme}`, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const ratio = contrast(
+        resolve(role.get("ring-soft") ?? ""),
+        resolve(role.get("muted") ?? ""),
+      );
+      expect(ratio).toBeGreaterThanOrEqual(LINE_FLOOR[theme]);
+    });
+  }
 
   it("is never drawn with a hand-written ring-ring-soft", () => {
     const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
@@ -554,14 +578,25 @@ describe("soft focus ring", () => {
 });
 
 /**
- * The resting field border: `--input`, the hairline of Input, Textarea and Select, is
- * far below the 3:1 of WCAG 1.4.11 on purpose (#150, DESIGN.md, *Surfaces, borders and focus*). The
- * maintainer kept today's look after comparing a 3:1 outline, a 3:1 underline and a 2.5:1
- * compromise. What this holds is that it does not fade further than the decision measured.
+ * The resting field border: `--input`, the hairline of Input, Textarea and Select and the 1px inset
+ * line of the filled compound field (InputGroup, a ButtonGroup holding an Input, #264), is far below
+ * the 3:1 of WCAG 1.4.11 on purpose (#150, DESIGN.md, *Surfaces, borders and focus*). The maintainer
+ * kept today's look after comparing a 3:1 outline, a 3:1 underline and a 2.5:1 compromise. What this
+ * holds is that it does not fade further than the decision measured.
  */
 describe("resting field border", () => {
   // Measured when the exception was recorded: 1.26:1 in light, 1.28:1 in dark, on the page.
   const FLOOR = 1.2;
+
+  /** `--input` as the browser paints it over `under`: dark spells it as white at low alpha. */
+  function line(role: Map<string, string>, under: string): Rgb {
+    const below = resolve(role.get(under) ?? "");
+    const value = role.get("input") ?? "";
+    const alpha = value.match(/^oklch\((.+?)\s*\/\s*([\d.]+)%\)$/);
+    return alpha
+      ? over(resolve(`oklch(${alpha[1]})`), Number(alpha[2]) / 100, below)
+      : resolve(value);
+  }
 
   for (const [theme, header] of [
     ["light", ":root {"],
@@ -570,15 +605,26 @@ describe("resting field border", () => {
     it(`keeps --input at ${FLOOR}:1 or more on the page in ${theme}`, () => {
       const role = declarations(blockBody(STYLESHEET, header));
       const page = resolve(role.get("background") ?? "");
-      // Dark spells it as white at low alpha; paint it over the page as the browser does.
-      const value = role.get("input") ?? "";
-      const alpha = value.match(/^oklch\((.+?)\s*\/\s*([\d.]+)%\)$/);
-      const border = alpha
-        ? over(resolve(`oklch(${alpha[1]})`), Number(alpha[2]) / 100, page)
-        : resolve(value);
-      expect(contrast(border, page)).toBeGreaterThanOrEqual(FLOOR);
+      expect(contrast(line(role, "background"), page)).toBeGreaterThanOrEqual(FLOOR);
+    });
+
+    // The filled field's line sits over its `muted` fill, so that is what it is painted over; what
+    // the reader sees it against is the page around the piece.
+    it(`keeps the filled field's line at ${FLOOR}:1 or more on the page in ${theme}`, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const page = resolve(role.get("background") ?? "");
+      expect(contrast(line(role, "muted"), page)).toBeGreaterThanOrEqual(FLOOR);
     });
   }
+
+  it("is the line that the filled compound field draws at rest, with no border", () => {
+    const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
+    for (const file of ["button-group.tsx", "input-group.tsx"]) {
+      expect(readFileSync(dir + file, "utf8"), `${file} draws the --input line`).toMatch(
+        /inset-ring-1 inset-ring-input|inset-ring-1 [^"]*inset-ring-input/,
+      );
+    }
+  });
 });
 
 /**

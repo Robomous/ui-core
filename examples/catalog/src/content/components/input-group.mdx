@@ -1,6 +1,6 @@
 ---
 title: InputGroup
-description: Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece with one focus ring.
+description: Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.
 related: [input, search-input, textarea, button-group]
 whenToUse: One field needs an icon, a unit, a shortcut or a button inside it, and the parts should read as one control.
 whenNotToUse: For a plain text field, use Input. For a search field, use SearchInput.
@@ -11,6 +11,7 @@ builtOn:
 
 import ButtonSizes from "@/demos/input-group/button-sizes";
 import Copy from "@/demos/input-group/copy";
+import Outline from "@/demos/input-group/outline";
 import Overview from "@/demos/input-group/overview";
 import Reveal from "@/demos/input-group/reveal";
 import Segments from "@/demos/input-group/segments";
@@ -45,10 +46,10 @@ export function FrameSearch() {
 ```
 
 <Callout title="The focus belongs to the group" tone="note">
-  The group is a filled piece: a muted fill with no border and a 2px inset, where what is not the
-  value sits as an inset pill. Use `InputGroupInput` and `InputGroupTextarea`, not a bare `Input`:
-  they drop their own border, fill and ring, so the group draws one focus ring, around the whole
-  piece, when the control inside has focus. Clicking the fill, or an addon that isn't a button, a
+  The group is a filled piece: a muted fill held by a 1px line, with no border and a 2px inset,
+  where what is not the value sits as an inset pill. Use `InputGroupInput` and `InputGroupTextarea`,
+  not a bare `Input`: they drop their own border, fill and ring, so the group draws one focus ring,
+  around the whole piece, and turns its line darker, when the control inside has focus. Clicking the fill, or an addon that isn't a button, a
   link or a field, focuses the `InputGroupInput` or `InputGroupTextarea`, after running the part's
   own `onClick`. Call `event.preventDefault()` there to keep focus where it is.
 </Callout>
@@ -56,7 +57,7 @@ export function FrameSearch() {
 ## Composition
 
 ```text
-InputGroup  size="default" | "lg"
+InputGroup  variant="filled" | "outline"   size="default" | "lg"
 ├─ InputGroupAddon  align="inline-start" | "inline-end" | "block-start" | "block-end"
 │                   variant="default" | "segment"
 │  ├─ InputGroupButton
@@ -107,13 +108,27 @@ fills it. The default stays 28px, like `Input`.
 
 ### Invalid and disabled
 
-Set `aria-invalid` on the control and the whole group takes the state: the fill turns a faint
-destructive and the focus ring turns destructive with it. The reason goes in a `FieldError` below.
-A disabled control fades the fill and dims itself, while the text of a prefix or a suffix stays at
-full contrast, because it still has to be read; disable the group's buttons as well.
+Set `aria-invalid` on the control and the whole group takes the state: the 1px line turns
+destructive, and so does the focus ring, as on an `Input`. The reason goes in a `FieldError` below.
+A disabled control fades the fill and the line and dims itself, while the text of a prefix or a
+suffix stays at full contrast, because it still has to be read; disable the group's buttons as
+well.
 
 <Preview demo="input-group/states">
   <States client:load />
+</Preview>
+
+### Outline
+
+`variant="outline"` draws the group as the bordered box `Input` is: a `--input` hairline on a faint
+tint, a soft border and ring on focus, a destructive border when invalid. Its addons and buttons are
+flat on the box, with no pill, and a `segment` is closed off from the control by a full-height
+divider. Use it for a field that is a text box first and sits beside `Input` and `Select` in a form;
+`SearchInput`, `NumberStepper`, the `Combobox` input and the `Command` search field do. Keep the
+default `filled` when the addons are what make the field a compound, as in the examples above.
+
+<Preview demo="input-group/outline">
+  <Outline client:load />
 </Preview>
 
 ### Copy a value
@@ -123,8 +138,8 @@ A read-only value with its action attached is the common case for links, IDs and
 for a check, says "Copied" in a polite live region (or "Copy failed" when the browser refuses the
 write, and `onCopyError` runs), and keeps one accessible name, `copyLabel`, so nothing is announced
 twice. Name it by what it copies when a page has several. A read-only input keeps its place in the
-tab order and its text stays selectable; on keyboard focus the group draws a 1px edge but no soft
-ring, since there is nothing to edit.
+tab order and its text stays selectable; on keyboard focus the group's line darkens but no soft ring
+is drawn, since there is nothing to edit.
 
 <Preview demo="input-group/copy">
   <Copy client:load />
@@ -172,6 +187,7 @@ single-line height.
   ]}
   dont={[
     "Don't put a bare `Input` inside; it would draw a second border.",
+    "Don't use `variant=\"outline\"` for a field whose prefix and suffix should read as pieces of their own; that is the filled group.",
     "Don't use `variant=\"segment\"` on an icon that belongs to the value, or on a block addon.",
     "Don't stack several buttons in one inline addon; the field is left too narrow.",
     "Don't use the group's button as the only way to submit; Enter should work too.",

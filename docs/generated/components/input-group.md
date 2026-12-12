@@ -1,6 +1,6 @@
 # InputGroup
 
-> Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece with one focus ring.
+> Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.
 
 ```tsx
 import {
@@ -31,9 +31,9 @@ For a plain text field, use Input. For a search field, use SearchInput.
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `InputGroup` | `input-group` | The filled field that holds a control and its addons. A click on the fill around the pieces focuses the control, after the caller's own `onClick`; `event.preventDefault()` there keeps focus where it is. |
-| `InputGroupAddon` | `input-group-addon` | — |
-| `InputGroupButton` | — | A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs` and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit in a 28px-tall group. In an inline addon it takes the full height inside the fill. The default `ghost` is an inset pill, raised off the fill like a `segment`; another `variant` keeps its own surface. An icon-only button needs an `aria-label`. |
+| `InputGroup` | `input-group` | The field that holds a control and its addons, `filled` or `outline`. A click on the field around the pieces focuses the control, after the caller's own `onClick`; `event.preventDefault()` there keeps focus where it is. |
+| `InputGroupAddon` | `input-group-addon` | A part of an `InputGroup`: where it sits (`align`) and how it relates to the value (`variant`). In an `outline` group it is flat on the box, and a `segment` is closed off by a divider. |
+| `InputGroupButton` | — | A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs` and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit in a 28px-tall group. In an inline addon of a `filled` group it takes the full height inside the fill, and the default `ghost` is an inset pill, raised off the fill like a `segment`; another `variant` keeps its own surface. In an `outline` group it is a flat button, as before. An icon-only button needs an `aria-label`. |
 | `InputGroupCopyButton` | `input-group-copy-button` | The copy button of a read-only value: `InputGroupButton` with the copy behaviour of `Snippet`. Put it in an `InputGroupAddon` with `align="inline-end"`. It writes `value` to the clipboard, swaps its icon for a check, and says "Copied" (or "Copy failed", when the write was refused or the browser has no async clipboard) in a polite live region. Its accessible name stays `copyLabel` throughout, so the change is announced once, by the region. |
 | `InputGroupText` | `input-group-text` | — |
 | `InputGroupInput` | `input-group-control` | — |
@@ -47,6 +47,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `variant` | `"filled" \| "outline"` | `"filled"` | The look of the field. `filled` (the default) is the compound field: a `muted` fill held by a 1px `--input` line, with no border, where what is not the value sits as an inset pill. `outline` is the bordered box of `Input`, with the addons flat on it and a divider before a `segment`; the text fields built on the group (`SearchInput`, `NumberStepper`, `Combobox`, `Command`) use it. A control inside either one paints no border, fill or ring of its own. |
 | `size` | `"default" \| "lg"` | `"default"` | The height of a single-line group: `default` is 28px, like `Input`; `lg` is 32px, like `Button`'s `lg`. The control and the pills fill what the 2px inset leaves. A group with a block addon or a textarea takes its height from its content and ignores this. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
@@ -112,6 +113,7 @@ Accepts everything `React.ComponentProps<"textarea">` does, plus:
 
 ## Variants
 
+- `InputGroup` `variant`: `filled` (default), `outline`
 - `InputGroup` `size`: `default` (default), `lg`
 - `InputGroupAddon` `align`: `inline-start` (default), `inline-end`, `block-start`, `block-end`
 - `InputGroupAddon` `variant`: `default` (default), `segment`
@@ -192,17 +194,17 @@ export function FrameSearch() {
 
 > **Note: The focus belongs to the group**
 >
-> The group is a filled piece: a muted fill with no border and a 2px inset, where what is not the
-> value sits as an inset pill. Use `InputGroupInput` and `InputGroupTextarea`, not a bare `Input`:
-> they drop their own border, fill and ring, so the group draws one focus ring, around the whole
-> piece, when the control inside has focus. Clicking the fill, or an addon that isn't a button, a
+> The group is a filled piece: a muted fill held by a 1px line, with no border and a 2px inset,
+> where what is not the value sits as an inset pill. Use `InputGroupInput` and `InputGroupTextarea`,
+> not a bare `Input`: they drop their own border, fill and ring, so the group draws one focus ring,
+> around the whole piece, and turns its line darker, when the control inside has focus. Clicking the fill, or an addon that isn't a button, a
 > link or a field, focuses the `InputGroupInput` or `InputGroupTextarea`, after running the part's
 > own `onClick`. Call `event.preventDefault()` there to keep focus where it is.
 
 ### Composition
 
 ```text
-InputGroup  size="default" | "lg"
+InputGroup  variant="filled" | "outline"   size="default" | "lg"
 ├─ InputGroupAddon  align="inline-start" | "inline-end" | "block-start" | "block-end"
 │                   variant="default" | "segment"
 │  ├─ InputGroupButton
@@ -350,7 +352,7 @@ import {
   InputGroupText,
 } from "@robomous/ui-core";
 
-/** A segment at the default 28px and at `size="lg"` (32px), and the whole piece tinted when the control is invalid. */
+/** A segment at the default 28px and at `size="lg"` (32px), and the whole piece's line destructive when the control is invalid. */
 export default function Segments() {
   return (
     <FieldGroup className="w-full max-w-sm">
@@ -406,10 +408,11 @@ export default function Segments() {
 
 #### Invalid and disabled
 
-Set `aria-invalid` on the control and the whole group takes the state: the fill turns a faint
-destructive and the focus ring turns destructive with it. The reason goes in a `FieldError` below.
-A disabled control fades the fill and dims itself, while the text of a prefix or a suffix stays at
-full contrast, because it still has to be read; disable the group's buttons as well.
+Set `aria-invalid` on the control and the whole group takes the state: the 1px line turns
+destructive, and so does the focus ring, as on an `Input`. The reason goes in a `FieldError` below.
+A disabled control fades the fill and the line and dims itself, while the text of a prefix or a
+suffix stays at full contrast, because it still has to be read; disable the group's buttons as
+well.
 
 Demo `examples/catalog/src/demos/input-group/states.tsx`:
 
@@ -426,7 +429,7 @@ import {
   InputGroupText,
 } from "@robomous/ui-core";
 
-/** Invalid tints the whole piece and turns its focus ring destructive; disabled fades the fill and dims the control. */
+/** Invalid turns the whole piece's line, and its focus ring, destructive; disabled fades the fill and the line and dims the control. */
 export default function States() {
   return (
     <FieldGroup className="w-full max-w-sm">
@@ -462,6 +465,79 @@ export default function States() {
 }
 ```
 
+#### Outline
+
+`variant="outline"` draws the group as the bordered box `Input` is: a `--input` hairline on a faint
+tint, a soft border and ring on focus, a destructive border when invalid. Its addons and buttons are
+flat on the box, with no pill, and a `segment` is closed off from the control by a full-height
+divider. Use it for a field that is a text box first and sits beside `Input` and `Select` in a form;
+`SearchInput`, `NumberStepper`, the `Combobox` input and the `Command` search field do. Keep the
+default `filled` when the addons are what make the field a compound, as in the examples above.
+
+Demo `examples/catalog/src/demos/input-group/outline.tsx`:
+
+```tsx
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+} from "@robomous/ui-core";
+import { SearchIcon } from "@robomous/ui-core/icons";
+
+/** `variant="outline"` is the bordered box of `Input`: a hairline on a faint tint, flat addons, a divider before a segment, a destructive border when invalid. */
+export default function Outline() {
+  return (
+    <FieldGroup className="w-full max-w-sm">
+      <Field>
+        <FieldLabel htmlFor="ig-outline-search">Search</FieldLabel>
+        <InputGroup variant="outline">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput id="ig-outline-search" placeholder="Search frames" />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton>Go</InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="ig-outline-site">Site</FieldLabel>
+        <InputGroup variant="outline">
+          <InputGroupAddon variant="segment">
+            <InputGroupText>https://</InputGroupText>
+          </InputGroupAddon>
+          <InputGroupInput id="ig-outline-site" defaultValue="almacen-norte" />
+          <InputGroupAddon align="inline-end" variant="segment">
+            <InputGroupText>.robomous.app</InputGroupText>
+          </InputGroupAddon>
+        </InputGroup>
+      </Field>
+      <Field data-invalid>
+        <FieldLabel htmlFor="ig-outline-invalid">Host</FieldLabel>
+        <InputGroup variant="outline">
+          <InputGroupAddon variant="segment">
+            <InputGroupText>https://</InputGroupText>
+          </InputGroupAddon>
+          <InputGroupInput
+            id="ig-outline-invalid"
+            defaultValue="almacen norte"
+            aria-invalid
+            aria-describedby="ig-outline-invalid-error"
+          />
+        </InputGroup>
+        <FieldError id="ig-outline-invalid-error">A host name has no spaces.</FieldError>
+      </Field>
+    </FieldGroup>
+  );
+}
+```
+
 #### Copy a value
 
 A read-only value with its action attached is the common case for links, IDs and keys. Put an
@@ -469,8 +545,8 @@ A read-only value with its action attached is the common case for links, IDs and
 for a check, says "Copied" in a polite live region (or "Copy failed" when the browser refuses the
 write, and `onCopyError` runs), and keeps one accessible name, `copyLabel`, so nothing is announced
 twice. Name it by what it copies when a page has several. A read-only input keeps its place in the
-tab order and its text stays selectable; on keyboard focus the group draws a 1px edge but no soft
-ring, since there is nothing to edit.
+tab order and its text stays selectable; on keyboard focus the group's line darkens but no soft ring
+is drawn, since there is nothing to edit.
 
 Demo `examples/catalog/src/demos/input-group/copy.tsx`:
 
@@ -674,6 +750,7 @@ export default function WithTextarea() {
 **Don't**
 
 - Don't put a bare `Input` inside; it would draw a second border.
+- Don't use `variant="outline"` for a field whose prefix and suffix should read as pieces of their own; that is the filled group.
 - Don't use `variant="segment"` on an icon that belongs to the value, or on a block addon.
 - Don't stack several buttons in one inline addon; the field is left too narrow.
 - Don't use the group's button as the only way to submit; Enter should work too.

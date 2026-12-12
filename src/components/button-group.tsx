@@ -9,18 +9,20 @@ import { Separator } from "@/components/separator";
 
 /**
  * A group that holds an `Input` is the filled compound field, the same piece as `InputGroup`
- * (#264): a `muted` fill with no border and a 2px inset. The input inside paints no border, fill or
- * ring of its own; `outline` and `ghost` buttons become inset pills, a step shorter so the group
+ * (#264): a `muted` fill held by a 1px `--input` inset line, with no border and a 2px inset. The
+ * input inside paints no border, fill or ring of its own; `outline` and `ghost` buttons become inset pills, a step shorter so the group
  * keeps its height; focus, invalid and disabled belong to the whole group. Every rule is behind
  * `has-[>[data-slot=input]]`, so a group of buttons alone is untouched.
  */
 const FILLED = [
-  // The fill, its hover, and the states of the whole piece.
-  "has-[>[data-slot=input]]:gap-0.5 has-[>[data-slot=input]]:rounded-lg has-[>[data-slot=input]]:bg-muted has-[>[data-slot=input]]:p-0.5 has-[>[data-slot=input]]:transition-colors",
+  // The fill with its 1px line, its hover, and the states of the whole piece.
+  "has-[>[data-slot=input]]:gap-0.5 has-[>[data-slot=input]]:rounded-lg has-[>[data-slot=input]]:bg-muted has-[>[data-slot=input]]:p-0.5 has-[>[data-slot=input]]:inset-ring-1 has-[>[data-slot=input]]:inset-ring-input has-[>[data-slot=input]]:transition-colors",
   "hover:has-[>[data-slot=input]:not([aria-invalid=true]):not(:disabled)]:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_4%)]",
-  "has-[>[data-slot=input]:focus-visible]:focus-ring-soft has-[>[data-slot=input][readonly]:focus-visible]:focus-edge-soft",
-  "has-[>[data-slot=input][aria-invalid=true]]:bg-destructive/8 has-[>[data-slot=input][aria-invalid=true]:focus-visible]:ring-destructive/30 dark:has-[>[data-slot=input][aria-invalid=true]]:bg-destructive/15",
-  "has-[>[data-slot=input]:disabled]:bg-muted/50",
+  // Focus: the 3px ring and the 1px line, on the whole piece. Read-only draws the line alone.
+  "has-[>[data-slot=input]:focus-visible]:focus-ring-soft has-[>[data-slot=input]:focus-visible]:focus-line-soft has-[>[data-slot=input][readonly]:focus-visible]:ring-0",
+  // Invalid: the line and, on focus, the ring turn destructive (`/50` of the line in dark, as `Input`).
+  "has-[>[data-slot=input][aria-invalid=true]]:inset-ring-destructive has-[>[data-slot=input][aria-invalid=true]:focus-visible]:inset-ring-destructive has-[>[data-slot=input][aria-invalid=true]:focus-visible]:ring-destructive/30 dark:has-[>[data-slot=input][aria-invalid=true]]:inset-ring-destructive/50 dark:has-[>[data-slot=input][aria-invalid=true]:focus-visible]:inset-ring-destructive/50",
+  "has-[>[data-slot=input]:disabled]:bg-muted/50 has-[>[data-slot=input]:disabled]:inset-ring-input/50",
   // The input: transparent, with no border and no ring; it stretches to the tallest piece.
   "[&>[data-slot=input]]:h-auto [&>[data-slot=input]]:min-h-6 [&>[data-slot=input]]:border-0 [&>[data-slot=input]]:bg-transparent [&>[data-slot=input]]:shadow-none [&>[data-slot=input]]:ring-0 [&>[data-slot=input]:focus-visible]:ring-0 dark:[&>[data-slot=input]]:bg-transparent",
   // `outline` and `ghost` buttons: inset pills, which keep their own focus ring.
