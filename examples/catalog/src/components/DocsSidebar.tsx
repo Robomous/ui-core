@@ -45,7 +45,7 @@ export default function DocsSidebar({ nav, current }: { nav: Nav; current: strin
               className="size-4 text-muted-foreground transition-transform duration-200 ease-out group-data-open/section:rotate-180"
             />
           </CollapsibleTrigger>
-          <CollapsibleContent className="overflow-hidden data-closed:animate-collapsible-up data-open:animate-collapsible-down">
+          <CollapsibleContent>
             <div className="pt-1 pb-2">
               {section.links && <Links links={section.links} current={current} icons />}
               {section.groups?.map((group) => (

@@ -6,16 +6,12 @@ export default function SwitchDriven() {
   const [enabled, setEnabled] = useState(false);
 
   return (
-    <Collapsible
-      open={enabled}
-      onOpenChange={setEnabled}
-      className="flex w-full max-w-sm flex-col gap-3"
-    >
+    <Collapsible open={enabled} onOpenChange={setEnabled} className="flex w-full max-w-sm flex-col">
       <div className="flex items-center justify-between gap-4">
         <Label htmlFor="collapsible-notifications">Notifications</Label>
         <Switch id="collapsible-notifications" checked={enabled} onCheckedChange={setEnabled} />
       </div>
-      <CollapsibleContent className="flex flex-col gap-2">
+      <CollapsibleContent className="flex flex-col gap-2 pt-3">
         <Label htmlFor="collapsible-email">Email</Label>
         <Input id="collapsible-email" type="email" placeholder="name@example.com" />
       </CollapsibleContent>

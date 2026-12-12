@@ -98,6 +98,32 @@ ArrowLeft and ArrowRight, as the WAI-ARIA tabs pattern asks. Home and End are un
 a test that drove a vertical list with the horizontal arrows now uses the vertical ones. A
 horizontal list is unchanged.
 
+### Collapsible: the region stays mounted, and `className` moves one element in
+
+`CollapsibleContent` now animates: a grid row goes from `0fr` to `1fr` (#228). To do that it stays
+mounted while closed, `inert`, and wraps its children in two elements. Two things can need an edit:
+
+- **Children are no longer unmounted while closed.** A child with an effect, a fetch or a
+  subscription now runs it on first render, closed, not on first open. Render the child
+  conditionally on your own `open` state (`open && <Heavy />`) to keep the old timing. A test that
+  asserted the closed content was absent from the document (`queryByText(...)` is `null`) now
+  asserts it is `inert`, or that `aria-expanded` is `"false"`.
+- **A closed region still takes its parent's gap.** `Collapsible className="flex flex-col gap-2"`
+  put a gap before a region that did not exist; now the region exists at height zero, and the gap
+  stays. Move the space inside it: `<CollapsibleContent className="pt-2">`.
+
+`className` now lands on the inner body that holds the children, not on the Radix node that carries
+`data-slot="collapsible-content"`, so a `flex flex-col gap-2` or padding written there still
+applies to the children, but a class that sized, clipped or animated the region itself no longer
+reaches it: the grid animates the height, and `overflow-hidden` or an `animate-collapsible-*` class
+written here lands on the body and doubles the motion. Delete such classes. `forceMount` on
+`CollapsibleContent` is still accepted and does nothing (it is marked `@deprecated`): the region is
+always mounted.
+Sites in this repository: the four `collapsible` demos moved their `gap` into the region, and the
+docs site's sidebar sections (`examples/catalog/src/components/DocsSidebar.tsx`) dropped their
+`overflow-hidden data-closed:animate-collapsible-up data-open:animate-collapsible-down`.
+Consumer sites were not searched; grep for `CollapsibleContent`.
+
 ### Two focus recipes
 
 Every focusable part now draws one of two indicators, chosen by whether it has a border to darken

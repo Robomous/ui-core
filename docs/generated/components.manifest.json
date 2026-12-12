@@ -1964,11 +1964,18 @@
         "parts": [
           {
             "name": "Collapsible",
-            "description": "",
+            "description": "One trigger and one region, with no styling of its own. The region opens and closes without moving what follows it in one frame: it grows and shrinks, so the page below it moves with it.",
             "extends": [
               "React.ComponentProps<typeof CollapsiblePrimitive.Root>"
             ],
             "props": [
+              {
+                "name": "defaultOpen",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Whether the region starts open, when not controlled."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -2016,22 +2023,31 @@
           },
           {
             "name": "CollapsibleContent",
-            "description": "",
+            "description": "The region. It stays mounted while closed, so it can animate both ways, and is `inert` then: nothing in it takes focus and a screen reader skips it. A closed region has no height but still takes the gap its parent lays out between children, so put the space around it inside (`className=\"pt-2\"`) rather than in a `gap` on the root.",
             "extends": [
               "React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>"
             ],
             "props": [
               {
+                "name": "forceMount",
+                "type": "true",
+                "default": "",
+                "required": false,
+                "description": "Does nothing: the region is always mounted, so it can animate."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
+                "description": "Lands on the element that holds the children, so a layout (`flex flex-col gap-2`) or padding written here applies to them, and the region animates as one piece."
               }
             ],
             "variants": [],
             "dataSlots": [
-              "collapsible-content"
+              "collapsible-content",
+              "collapsible-content-grid",
+              "collapsible-content-body"
             ],
             "virtualSlots": [],
             "state": [],
@@ -2055,7 +2071,7 @@
       "authored": {
         "title": "Collapsible",
         "category": "Layout & shell",
-        "summary": "One trigger, one region, no styling. The primitive the Accordion is built from, for a disclosure that is not a stack of headings.",
+        "summary": "One trigger and one region that opens and closes without moving what follows in one frame, for a disclosure that is not a stack of headings.",
         "related": [
           "accordion",
           "show-more",

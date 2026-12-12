@@ -1,6 +1,6 @@
 ---
 title: Collapsible
-description: One trigger, one region, no styling. The primitive the Accordion is built from, for a disclosure that is not a stack of headings.
+description: One trigger and one region that opens and closes without moving what follows in one frame, for a disclosure that is not a stack of headings.
 related: [accordion, show-more, popover, sidebar]
 whenToUse: One optional region, such as advanced settings or a long stack trace, can stay closed until the reader asks for it.
 whenNotToUse: For a stack of headings that each open a region, use Accordion. For a long region shown in part and faded at its fold, use ShowMore.
@@ -40,10 +40,11 @@ export function Details() {
 }
 ```
 
-<Callout title="It brings no styling at all">
-  `Collapsible` adds no classes, no chevron and no animation. Give the trigger a real control
-  through `asChild`, and give an icon-only trigger an `aria-label`. For a stack of headings that
-  already looks finished, use `Accordion`.
+<Callout title="It animates, and brings no other styling">
+  `Collapsible` adds no colour, no chevron and no spacing. The region grows and shrinks over
+  170 to 260ms, so the page below it moves with it, and it stays mounted but `inert` while closed.
+  Give the trigger a real control through `asChild`, and give an icon-only trigger an
+  `aria-label`. For a stack of headings that already looks finished, use `Accordion`.
 </Callout>
 
 ## Composition
@@ -54,13 +55,18 @@ Collapsible
 └─ CollapsibleContent
 ```
 
+`className` on `CollapsibleContent` lands on the element that holds the children, so a layout
+(`flex flex-col gap-2`) or padding written there applies to them. The region itself carries
+`data-slot="collapsible-content"` and the animated parts inside it carry their own slots.
+
 ## Examples
 
 ### Peek, then expand
 
 Show what matters first and fold away the rest. The trigger can sit anywhere inside the root, not
-just beside the content, so a heading row with an icon button is enough. The content leaves the DOM
-while closed.
+just beside the content, so a heading row with an icon button is enough. A closed region has no
+height but still takes the gap its parent lays out between children, so put the space around it
+inside the region (`className="pt-2"`) instead of in a `gap` on the root.
 
 <Preview demo="collapsible/default">
   <Default client:load />
@@ -86,6 +92,12 @@ Style the open state with `aria-expanded` on the trigger, here to turn the chevr
   <Tree client:load />
 </Preview>
 
+### Interrupted
+
+The region animates a grid row from `0fr` to `1fr` as a CSS transition, so a second press halfway
+turns it around from where it is instead of waiting or jumping. Opening takes 260ms on an ease-out
+curve and closing 170ms: a close is the reader leaving, so it does not hold them.
+
 ### Disabled
 
 `disabled` on the root stops the trigger and keeps the region closed. The control stays in the
@@ -108,14 +120,16 @@ page, so explain beside it what unlocks the section instead of hiding it.
     "Don't hide content a reader needs to finish the task.",
     "Don't stack several collapsibles that behave like headings; that is `Accordion`.",
     "Don't rely on a trigger with no label or icon change to signal it opens something.",
+    "Don't put a `gap` on the root to space the region: a closed region would still take it. Pad the region.",
     "Don't style by guessing; the open state is `data-state` on the root, trigger and content.",
   ]}
 />
 
 ## Accessibility
 
-The trigger is a `button` that sets `aria-expanded` and `aria-controls` for the content it opens,
-and the content is removed from the DOM while closed, so assistive tech never reads hidden text.
+The trigger is a `button` that sets `aria-expanded` and `aria-controls` for the content it opens.
+While closed, the content stays mounted but `inert`: nothing in it can take focus and assistive tech
+never reads it. Under `prefers-reduced-motion` it opens and closes in a single frame.
 
 <Keyboard
   keys={[
