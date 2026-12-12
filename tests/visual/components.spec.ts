@@ -42,6 +42,7 @@ const AT_REST = [
   "input/default",
   "input/invalid",
   "input/disabled",
+  "input/read-only",
   "field/errors",
   "checkbox/overview",
   "input-group/overview",
@@ -150,6 +151,14 @@ const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void>
     act: async (page) => {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("textbox", { name: "Address" })).toBeFocused();
+    },
+  },
+  {
+    demo: "input/read-only",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("textbox", { name: "Account ID" })).toBeFocused();
     },
   },
   {
