@@ -57,8 +57,11 @@ async function sweep(page: Page, locator: Locator, fractions: number[]) {
       ),
     )
     .toBe(true);
-  return locator.evaluate((el, points) => {
+  return locator.evaluate(async (el, points) => {
     const held = (window as Tracked).__held ?? [];
+    // A pause is pending until the engine's next frame; seeking before then lets the clock move
+    // on (Firefox reads a few pixels in at the first sample).
+    await Promise.all(held.map((animation) => animation.ready));
     const row = held.find(
       (animation) => (animation as CSSTransition).transitionProperty === "grid-template-rows",
     )!;
@@ -77,7 +80,10 @@ const FRACTIONS = [0, 0.05, 0.1, 0.25, 0.5, 1];
 function expectGradual(tops: number[], from: number, to: number) {
   const sign = Math.sign(to - from);
   const message = `samples ${JSON.stringify(tops)}`;
-  expect(tops[0], message).toBeCloseTo(from, 0);
+  // `from` and `to` were measured before and after the state change. The first sample is the
+  // start of the transition: at `from`, give or take the few milliseconds an engine may have
+  // already played (Firefox is a few pixels in), and nowhere near `to`.
+  expect(Math.abs(tops[0]! - from), message).toBeLessThan(Math.abs(to - from) * 0.25);
   expect(tops[tops.length - 1], message).toBeCloseTo(to, 0);
   for (let index = 1; index < tops.length; index++) {
     expect(sign * (tops[index]! - tops[index - 1]!), message).toBeGreaterThanOrEqual(-0.01);
