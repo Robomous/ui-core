@@ -23,7 +23,7 @@ For unrelated actions, use a DropdownMenu behind a single Button. For a set of e
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `SplitButton` | `split-button` | One clear default action welded to a menu of its close variants: `Deploy` beside `Deploy to preview`. Children are the menu's items — mirror the primary action as the first one, so a keyboard or screen-reader user meets the same set. Only `default`, `secondary` and `outline` are offered: a destructive action hidden in a dropdown is a sharp edge. |
+| `SplitButton` | `split-button` | One clear default action welded to a menu of its close variants: `Deploy` beside `Deploy to preview`. Children are the menu's items — mirror the primary action as the first one, so a keyboard or screen-reader user meets the same set. Only `default`, `secondary` and `outline` are offered: a destructive action hidden in a dropdown is a sharp edge. A pointer press on either half scales the whole split as one object (`data-pressed` on the root), never a half alone. |
 
 ## API
 
@@ -329,6 +329,10 @@ export default function Disabled() {
 The chevron is a menu trigger from Radix `DropdownMenu`: it sets `aria-haspopup="menu"` and
 `aria-expanded`, and the menu closes and returns focus to it on selection or Escape. The primary
 button stays a plain button, so each half is its own tab stop.
+
+A pointer press on either half scales the whole control to 0.97 as one object, never a half alone;
+the menu stays aligned with the chevron. A keyboard press and `prefers-reduced-motion` leave it
+still.
 
 | Key | Action |
 | --- | --- |

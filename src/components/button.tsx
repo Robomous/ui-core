@@ -5,7 +5,7 @@ import { Slot } from "radix-ui";
 import { cn } from "cn";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring-soft focus-visible:focus-ring-soft active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 dark:aria-invalid:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap [transition:all_150ms_cubic-bezier(0.4,0,0.2,1),scale_170ms_cubic-bezier(0.23,1,0.32,1)] outline-none select-none focus-visible:border-ring-soft focus-visible:focus-ring-soft motion-safe:active:not-focus-visible:not-aria-[haspopup]:scale-[0.97] motion-safe:active:not-focus-visible:not-aria-[haspopup]:[transition:all_150ms_cubic-bezier(0.4,0,0.2,1),scale_90ms_cubic-bezier(0.23,1,0.32,1)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 dark:aria-invalid:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       /**

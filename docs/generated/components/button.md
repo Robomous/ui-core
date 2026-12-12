@@ -365,6 +365,10 @@ export default function Disabled() {
 A native `<button>` underneath, so focus, activation and the disabled state come from the
 platform. The focus ring is drawn on `:focus-visible` only, never on a mouse press.
 
+A pointer press scales the button to 0.97 from its centre, quickly in and a little slower out. A
+keyboard press and `prefers-reduced-motion` leave it still, and so does a button that opens a menu
+(`aria-haspopup`): the menu opening is its feedback.
+
 | Key | Action |
 | --- | --- |
 | Enter / Space | Activates the button. |

@@ -6,12 +6,63 @@ import { Button } from "./button.js";
 import { ButtonGroup } from "./button-group.js";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./dropdown-menu.js";
 
+/** The shortest time a pressed split stays scaled, so a quick tap still reads as a press. */
+const PRESS_MIN_MS = 110;
+
+/**
+ * Whether a pointer is pressed on one of the split's buttons, for the whole split to scale as one
+ * object. `:active` cannot carry it: Radix opens the menu on the chevron's `pointerdown` and the
+ * modal menu makes the page inert, which ends `:active` at once. The press is held until the
+ * pointer is released, and for at least `PRESS_MIN_MS`. Keyboard presses never set it.
+ */
+function usePressed(disabled: boolean | undefined) {
+  const [pressed, setPressed] = React.useState(false);
+  const stop = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(() => () => stop.current?.(), []);
+
+  const onPointerDown = (event: React.PointerEvent<HTMLElement>) => {
+    const target = event.target;
+    if (disabled || event.button !== 0 || !(target instanceof Element)) return;
+    // The menu is portalled, but React still bubbles its events through the split.
+    if (!event.currentTarget.contains(target) || !target.closest("button")) return;
+
+    stop.current?.();
+    const start = performance.now();
+    let timer: number | undefined;
+    const cleanup = () => {
+      window.removeEventListener("pointerup", release, true);
+      window.removeEventListener("pointercancel", release, true);
+      window.clearTimeout(timer);
+      stop.current = null;
+    };
+    function release() {
+      window.removeEventListener("pointerup", release, true);
+      window.removeEventListener("pointercancel", release, true);
+      timer = window.setTimeout(
+        () => {
+          stop.current = null;
+          setPressed(false);
+        },
+        Math.max(0, PRESS_MIN_MS - (performance.now() - start)),
+      );
+    }
+    stop.current = cleanup;
+    window.addEventListener("pointerup", release, true);
+    window.addEventListener("pointercancel", release, true);
+    setPressed(true);
+  };
+
+  return { pressed: pressed && !disabled, onPointerDown };
+}
+
 /**
  * One clear default action welded to a menu of its close variants: `Deploy`
  * beside `Deploy to preview`. Children are the menu's items — mirror the
  * primary action as the first one, so a keyboard or screen-reader user meets
  * the same set. Only `default`, `secondary` and `outline` are offered: a
- * destructive action hidden in a dropdown is a sharp edge.
+ * destructive action hidden in a dropdown is a sharp edge. A pointer press on either half scales
+ * the whole split as one object (`data-pressed` on the root), never a half alone.
  */
 function SplitButton({
   className,
@@ -24,6 +75,7 @@ function SplitButton({
   size = "default",
   disabled,
   buttonProps,
+  onPointerDown,
   children,
   ...props
 }: Omit<React.ComponentProps<"div">, "onClick"> & {
@@ -54,10 +106,33 @@ function SplitButton({
   >;
 }) {
   const square = { sm: "icon-sm", default: "icon", lg: "icon-lg" } as const;
+  const press = usePressed(disabled);
 
   return (
-    <ButtonGroup data-slot="split-button" className={className} {...props}>
-      <Button {...buttonProps} variant={variant} size={size} disabled={disabled} onClick={onClick}>
+    <ButtonGroup
+      data-slot="split-button"
+      data-pressed={press.pressed ? "" : undefined}
+      // The split scales as one object, from its centre: 0.97 in 90ms, back in 170ms.
+      className={cn(
+        "transition-[scale] duration-[170ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:data-pressed:scale-[0.97] motion-safe:data-pressed:duration-[90ms]",
+        className,
+      )}
+      {...props}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        press.onPointerDown(event);
+      }}
+    >
+      <Button
+        {...buttonProps}
+        variant={variant}
+        size={size}
+        disabled={disabled}
+        onClick={onClick}
+        // Neither half scales alone: the group does. (The chevron is a menu trigger, which Button
+        // leaves out of the press already.)
+        className="motion-safe:active:not-focus-visible:not-aria-[haspopup]:scale-100"
+      >
         {icon}
         {label}
       </Button>
