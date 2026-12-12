@@ -164,7 +164,9 @@ ButtonGroup
 
 `ButtonGroupText` is a muted, bordered label that takes a segment's place: a protocol, a unit, a
 count. Beside an `Input` it reads as a prefix, and the input grows to fill what the text and the
-button leave. Pass `asChild` to render the text as a `<label>` instead of a `div`.
+button leave. Pass `asChild` to render the text as a `<label>` instead of a `div`. The input keeps
+all four of its borders, so its focus colour lands on every side; the segment before it gives up its
+edge instead.
 
 Demo `examples/catalog/src/demos/button-group/text-input.tsx`:
 
@@ -210,25 +212,38 @@ export default function TextInput() {
 
 A `ButtonGroupSeparator` is a `Separator` underneath: it takes its orientation from the group, and
 it is what keeps two filled buttons from running together. Use it for a main action welded to a
-chevron that opens its options. For a ready-made version with the menu wired up, reach for
+chevron that opens its options, or a button welded to an input; the input drops its own edge there,
+so the seam is one line. For a ready-made version with the menu wired up, reach for
 [SplitButton](/components/split-button).
 
 Demo `examples/catalog/src/demos/button-group/split.tsx`:
 
 ```tsx
-import { Button, ButtonGroup, ButtonGroupSeparator } from "@robomous/ui-core";
-import { ChevronDownIcon } from "@robomous/ui-core/icons";
+import { Button, ButtonGroup, ButtonGroupSeparator, Input } from "@robomous/ui-core";
+import { ChevronDownIcon, SearchIcon } from "@robomous/ui-core/icons";
 
-/** A separator marks the seam between two filled segments; it takes its orientation from the group. */
+/**
+ * A separator marks the seam between two segments; it takes its orientation from the group. Beside
+ * an input it is the seam, and the input gives up its own edge there.
+ */
 export default function Split() {
   return (
-    <ButtonGroup>
-      <Button variant="secondary">Save</Button>
-      <ButtonGroupSeparator />
-      <Button variant="secondary" size="icon" aria-label="More save options">
-        <ChevronDownIcon />
-      </Button>
-    </ButtonGroup>
+    <div className="flex flex-col gap-4">
+      <ButtonGroup>
+        <Button variant="secondary">Save</Button>
+        <ButtonGroupSeparator />
+        <Button variant="secondary" size="icon" aria-label="More save options">
+          <ChevronDownIcon />
+        </Button>
+      </ButtonGroup>
+      <ButtonGroup>
+        <Button variant="secondary" size="icon" aria-label="Search">
+          <SearchIcon />
+        </Button>
+        <ButtonGroupSeparator />
+        <Input aria-label="Query" placeholder="Search components" />
+      </ButtonGroup>
+    </div>
   );
 }
 ```
