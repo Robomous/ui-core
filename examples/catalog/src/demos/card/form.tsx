@@ -12,7 +12,7 @@ import {
   Input,
 } from "@robomous/ui-core";
 
-/** The footer's top rule sets the actions apart from the fields. */
+/** The footer band sets the actions apart from the fields, and closes the card. */
 export default function Form() {
   return (
     <Card className="w-full max-w-sm">
@@ -20,7 +20,7 @@ export default function Form() {
         <CardTitle>Edit profile</CardTitle>
         <CardDescription>Change how your name appears to others.</CardDescription>
       </CardHeader>
-      <form className="flex flex-col gap-(--card-spacing)">
+      <form className="contents">
         <CardContent>
           <FieldGroup>
             <Field>
@@ -33,7 +33,7 @@ export default function Form() {
             </Field>
           </FieldGroup>
         </CardContent>
-        <CardFooter className="justify-end gap-2 border-t">
+        <CardFooter>
           <Button type="button" variant="ghost">
             Cancel
           </Button>

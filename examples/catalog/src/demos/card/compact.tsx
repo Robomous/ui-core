@@ -22,6 +22,7 @@ export default function Compact() {
             <p>The body holds the content.</p>
           </CardContent>
           <CardFooter>
+            <CardDescription>Updated today</CardDescription>
             <Button variant="outline" size="sm">
               Action
             </Button>
