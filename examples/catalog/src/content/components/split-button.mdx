@@ -139,6 +139,10 @@ The chevron is a menu trigger from Radix `DropdownMenu`: it sets `aria-haspopup=
 `aria-expanded`, and the menu closes and returns focus to it on selection or Escape. The primary
 button stays a plain button, so each half is its own tab stop.
 
+A pointer press on either half scales the whole control to 0.97 as one object, never a half alone;
+the menu stays aligned with the chevron. A keyboard press and `prefers-reduced-motion` leave it
+still.
+
 <Keyboard
   keys={[
     ["Enter / Space", "Runs the primary action, or opens the menu from the chevron."],

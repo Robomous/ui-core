@@ -10,7 +10,7 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { JSX, MouseEvent } from "react";
+import type { FormEvent, JSX, MouseEvent } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Alert, AlertDescription, AlertTitle } from "../../src/components/alert";
@@ -41,7 +41,7 @@ import {
 } from "../../src/components/breadcrumb";
 import { Button } from "../../src/components/button";
 import { ButtonGroup, ButtonGroupText } from "../../src/components/button-group";
-import { Card, CardTitle } from "../../src/components/card";
+import { Card, CardDescription, CardFooter, CardTitle } from "../../src/components/card";
 import {
   Empty,
   EmptyContent,
@@ -219,6 +219,24 @@ describe("Card and Table", () => {
       </Card>,
     );
     expect(screen.getByText("Classes").getAttribute("data-slot")).toBe("card-title");
+  });
+
+  it("keeps a footer's actions in the form that wraps them, with the context before them", async () => {
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+    render(
+      <Card>
+        <form className="contents" onSubmit={onSubmit}>
+          <CardFooter>
+            <CardDescription>Edited 2 minutes ago</CardDescription>
+            <button type="submit">Save</button>
+          </CardFooter>
+        </form>
+      </Card>,
+    );
+    const footer = document.querySelector('[data-slot="card-footer"]') as HTMLElement;
+    expect(footer.firstElementChild?.textContent).toBe("Edited 2 minutes ago");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).toHaveBeenCalledOnce();
   });
 
   it("keeps the table's header while the body is empty", () => {

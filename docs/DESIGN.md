@@ -492,8 +492,24 @@ dialog's, a sheet's, a drawer's, a tooltip's, a hover card's. The reader has to 
 find the trigger again, and the frames the animation costs are frames nobody was waiting on.
 `TooltipProvider` defaults `delayDuration` to `0`.
 
+**A press is felt by scaling the whole piece (#261).** A pointer-pressed Button scales to 0.97 from
+its centre: 90ms in, 170ms out, `cubic-bezier(0.23, 1, 0.32, 1)`, on `scale` only (the colour and
+shadow transitions keep their 150ms). It is `:active:not(:focus-visible)`, so a keyboard press
+never animates: a key press is not the pointer feedback this is for. A Button
+that is a menu trigger (`aria-haspopup`) stays still: Radix opens the menu on `pointerdown`,
+which makes the page inert and ends `:active` that same frame, so the scale would be a one-frame
+twitch, and the menu measures its trigger as it opens. The menu appearing is that press's
+feedback. A `SplitButton` scales as one object, the root and never a half: its own
+`data-pressed` is set on `pointerdown` on either half and held until the pointer is released and
+at least 110ms, because CSS `:active` cannot carry a press that opens a menu. The menu stays
+aligned (within 1px) with the chevron it opens from, scaled or not. A `ButtonGroup` of independent
+buttons keeps the press per button. Under `prefers-reduced-motion` nothing scales (`motion-safe:`),
+rather than scaling in a frame. `tests/browser/button-press.spec.ts` holds all of it.
+
 `prefers-reduced-motion` sits above all of this: the base layer collapses every animation and
-transition to a single frame under that query, so no component opts in.
+transition to a single frame under that query, so no component opts in. A transform that is a
+*state* (the press scale) is the exception that proves the rule: a frame-long scale is still a
+scale, so it is written under `motion-safe:` and never applied.
 
 ## Accessibility
 

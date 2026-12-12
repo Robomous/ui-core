@@ -1,39 +1,35 @@
 import {
+  Field,
+  FieldDescription,
+  FieldLabel,
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
+  InputGroupInput,
   InputGroupText,
-  InputGroupTextarea,
 } from "@robomous/ui-core";
-import { ArrowUpIcon } from "@robomous/ui-core/icons";
-import { useState } from "react";
 
-/** The textarea fills the group, a `block-start` addon labels it, and a `block-end` addon holds the action. */
+/** A prefix and a suffix that are not part of the value are segments of their own, set off by a divider and a tint. */
 export default function Overview() {
-  const [message, setMessage] = useState("");
-
   return (
-    <InputGroup className="w-full max-w-lg">
-      <InputGroupAddon align="block-start">
-        <InputGroupText>Message</InputGroupText>
-      </InputGroupAddon>
-      <InputGroupTextarea
-        value={message}
-        onChange={(event) => setMessage(event.target.value)}
-        placeholder="Write a message."
-        aria-label="Message"
-      />
-      <InputGroupAddon align="block-end">
-        <InputGroupButton
-          variant="default"
-          size="icon-xs"
-          className="ml-auto rounded-full"
-          aria-label="Send"
-          disabled={message.trim() === ""}
-        >
-          <ArrowUpIcon />
-        </InputGroupButton>
-      </InputGroupAddon>
-    </InputGroup>
+    <Field className="w-full max-w-md">
+      <FieldLabel htmlFor="ig-subdomain">Subdomain</FieldLabel>
+      <InputGroup size="lg">
+        <InputGroupAddon variant="segment">
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput
+          id="ig-subdomain"
+          defaultValue="almacen-norte"
+          spellCheck={false}
+          aria-describedby="ig-subdomain-hint"
+        />
+        <InputGroupAddon align="inline-end" variant="segment">
+          <InputGroupText>.robomous.app</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+      <FieldDescription id="ig-subdomain-hint">
+        Lowercase letters, numbers and hyphens.
+      </FieldDescription>
+    </Field>
   );
 }
