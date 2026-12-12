@@ -3879,14 +3879,18 @@
           "DrawerHeader",
           "DrawerFooter",
           "DrawerTitle",
-          "DrawerDescription"
+          "DrawerDescription",
+          "DrawerSizeControl",
+          "DrawerSheetBody",
+          "DrawerSheetSection",
+          "drawerContentVariants"
         ],
         "parts": [
           {
             "name": "Drawer",
-            "description": "A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. The root renders no element: it holds the open state of the drawer.",
+            "description": "A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. The root renders no element: it holds the open state of the drawer and, when it has `snapPoints`, the size it is at.",
             "extends": [
-              "React.ComponentProps<typeof DrawerPrimitive.Root>"
+              "Omit< React.ComponentProps<typeof DrawerPrimitive.Root>, | \"snapPoints\" | \"fadeFromIndex\" | \"activeSnapPoint\" | \"setActiveSnapPoint\" | \"snapToSequentialPoint\" >"
             ],
             "props": [
               {
@@ -3895,6 +3899,41 @@
                 "default": "true",
                 "required": false,
                 "description": "Whether opening the drawer moves focus into it. Pass `false` for a drawer whose first field would raise an unwanted on-screen keyboard on a phone; focus then stays on the trigger."
+              },
+              {
+                "name": "snapPoints",
+                "type": "SnapPoint[]",
+                "default": "",
+                "required": false,
+                "description": "The sizes a bottom sheet settles at, smallest first. A number is a fraction of the window's height (`0.5`, `1`); a string is pixels (`\"220px\"`), measured as vaul does: from the bottom of the window as if the content filled it, so a sheet that stops short of the top shows that much less. Use with `DrawerContent variant=\"sheet\"`."
+              },
+              {
+                "name": "fadeFromIndex",
+                "type": "number",
+                "default": "",
+                "required": false,
+                "description": "The index in `snapPoints` from which the overlay dims the page. Below it the page behind the sheet stays clear."
+              },
+              {
+                "name": "activeSnapPoint",
+                "type": "SnapPoint | null",
+                "default": "",
+                "required": false,
+                "description": "The snap point the sheet is at, for a controlled size. Leave it out and the drawer keeps the size itself, opening at the first snap point every time."
+              },
+              {
+                "name": "setActiveSnapPoint",
+                "type": "(snapPoint: SnapPoint | null) => void",
+                "default": "",
+                "required": false,
+                "description": "Called with the snap point the reader moved the sheet to, by drag or by `DrawerSizeControl`."
+              },
+              {
+                "name": "snapToSequentialPoint",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Moves one snap point per flick, however fast, so a hard flick down from the largest size lands on the next one rather than closing the sheet."
               }
             ],
             "variants": [],
@@ -4003,6 +4042,20 @@
             ],
             "props": [
               {
+                "name": "variant",
+                "type": "\"default\" | \"sheet\"",
+                "default": "\"default\"",
+                "required": false,
+                "description": "`default` is a panel sized by its content from any edge, whose body scrolls and opts out of the drag. `sheet` is a bottom sheet for a drawer with `snapPoints`: as tall as the window less a 4rem gap, it rises to each snap point, drags from anywhere that is not scrolling, and holds `DrawerSizeControl` and `DrawerSheetBody` directly."
+              },
+              {
+                "name": "fallbackFocus",
+                "type": "React.RefObject<HTMLElement | null> | (() => HTMLElement | null | undefined)",
+                "default": "",
+                "required": false,
+                "description": "Where focus goes on close when the element that opened the drawer has left the page. A ref, or a function called at close time that returns the element. Used only then: while the opener is still there, focus goes back to it."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -4014,6 +4067,7 @@
             "dataSlots": [
               "drawer-portal",
               "drawer-content",
+              "drawer-handle",
               "drawer-body"
             ],
             "virtualSlots": [],
@@ -4111,15 +4165,110 @@
             "virtualSlots": [],
             "state": [],
             "asChild": true
+          },
+          {
+            "name": "DrawerSizeControl",
+            "description": "Moves a bottom sheet between its snap points without dragging it: one toggle per size, so a keyboard, a switch or a screen reader can resize it. Renders nothing in a drawer with no `snapPoints`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"div\">, \"children\">"
+            ],
+            "props": [
+              {
+                "name": "labels",
+                "type": "string[]",
+                "default": "",
+                "required": true,
+                "description": "The name of each size, in the order of `snapPoints`: `[\"Peek\", \"Half\", \"Full\"]`."
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Size\"",
+                "required": false,
+                "description": "The accessible name of the group of sizes."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "drawer-size-control"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DrawerSheetBody",
+            "description": "The body of a bottom sheet, under its header. It scrolls only at the last snap point: below that, the sheet shows what fits and a drag on the body moves the sheet instead of the content.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "drawer-sheet-body"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DrawerSheetSection",
+            "description": "A part of a bottom sheet's body that only a large enough size shows. Below that size it is dimmed and `inert`, so Tab never lands on a control the sheet is not showing; it lights up as the sheet settles on a size that shows it.",
+            "extends": [
+              "React.ComponentProps<\"section\">"
+            ],
+            "props": [
+              {
+                "name": "from",
+                "type": "number",
+                "default": "",
+                "required": true,
+                "description": "The index in `snapPoints` of the smallest size that shows this section."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "drawer-sheet-section"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
           }
         ],
-        "helpers": [],
+        "helpers": [
+          "drawerContentVariants"
+        ],
         "types": [],
         "foundation": [
           "vaul"
         ],
-        "composes": [],
+        "composes": [
+          "ToggleGroup"
+        ],
         "demos": [
+          "examples/catalog/src/demos/drawer/bottom-sheet.tsx",
           "examples/catalog/src/demos/drawer/bottom.tsx",
           "examples/catalog/src/demos/drawer/directions.tsx",
           "examples/catalog/src/demos/drawer/overview.tsx",

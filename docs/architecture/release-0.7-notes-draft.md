@@ -28,7 +28,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
   - An `error` moves focus to the input.
   - It always reopens with an empty phrase.
 - **`Dialog` and `Sheet`** return focus to whatever opened them when there is no trigger, on every close path. One opened from a menu item returns focus to the button that opened the menu.
-- **`Drawer`** takes focus when it opens. Pass `autoFocus={false}` to opt out.
+- **`Drawer`** takes focus when it opens. Pass `autoFocus={false}` to opt out. Opened from state, with no `DrawerTrigger`, it returns focus to whatever opened it (#223).
 - **`Snippet` and `CodeBlock` copy** announce "Copied" (or "Copy failed") in a polite live region. `Snippet` checks the button and calls `onCopy` only when the clipboard accepted the write; a rejected write calls the new `onCopyError`.
 - **`SearchInput`** clears on Escape even when a parent already called `preventDefault`, as Radix Dialog does.
 - **Scrollers are tab stops while they overflow:** `ScrollArea`, `AttachmentGroup`, `Snippet`, `Table` and the code in `CodeBlock`, when nothing inside them is already tabbable. Name them with `aria-label` or `aria-labelledby`. A `CodeBlock` that fits is no longer a tab stop.
@@ -40,6 +40,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 
 - **`NumberStepper`**, **`NumberStepperInput`**, **`NumberStepperDecrement`**, **`NumberStepperIncrement`**: a number field with minus and plus buttons over Base UI's `NumberField`, with step, bounds, press-and-hold and a locale-aware parse.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**: a list reordered by dragging or with the keyboard, on UI SDK's `createReorder`. **Experimental:** it rests on a UI SDK beta, so a minor release may change it.
+- **A bottom sheet on `Drawer`** (#223): `DrawerContent variant="sheet"` with `DrawerSizeControl`, `DrawerSheetBody` and `DrawerSheetSection`. It settles at vaul's snap points (Peek, Half, Full), shows more as it grows, keeps what a size cannot show `inert`, and resizes from the keyboard.
 - **`readFilterParams`** and **`writeFilterParams`**: keep `FilterParamsBar` state in a router's search params. The package still depends on no router.
 - **Agent docs in the package.** `llms.txt`, a Markdown reference for each of the 56 components and a machine-readable manifest, matched to the installed version. They also resolve as `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`. Every component page now says when to use it and when not to.
 - **Agent instructions and skills** in the repository: `AGENTS.md`, and skills for UI SDK, building a component and reviewing one.

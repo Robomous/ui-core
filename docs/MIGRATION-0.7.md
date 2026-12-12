@@ -87,6 +87,9 @@ trigger of the menu it sat in, if there was one, then to the new `fallbackFocus`
 otherwise Radix's default runs. The outcome that can differ: a site that relied on focus landing on `<body>` (a skip to the next
 section, a script that read `document.activeElement`) now finds it on the opener.
 
+`DrawerContent` does the same (#223): vaul, like Radix, refocused only a `DrawerTrigger`, so a
+drawer opened from state left focus on `<body>` when it closed. It takes `fallbackFocus` too.
+
 ### Tabs: a vertical list uses Up and Down
 
 `Tabs` forwards `orientation` to Radix; 0.6 only drew it. A `Tabs orientation="vertical"` now
@@ -278,6 +281,12 @@ elements keeps working and keeps its fainter ring. To match, write
 
 ## 3. New
 
+- **A bottom sheet on `Drawer`** (#223): `DrawerContent variant="sheet"`, with
+  **`DrawerSizeControl`**, **`DrawerSheetBody`** and **`DrawerSheetSection`**, and
+  `drawerContentVariants`. `Drawer` now documents and passes vaul's `snapPoints`, `fadeFromIndex`,
+  `activeSnapPoint`, `setActiveSnapPoint` and `snapToSequentialPoint`, and an uncontrolled sheet
+  opens at its first snap point every time. In the default variant, the content gains
+  `data-variant="default"` and the grip `data-slot="drawer-handle"`; nothing else changes.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, and the types
   `SortableListAnnouncement`, `SortableListChangeDetails` and `SortableListChangeReason`: a list
   the reader puts in order by dragging or with the keyboard, on UI SDK's `createReorder`.
