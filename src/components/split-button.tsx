@@ -140,7 +140,7 @@ function SplitButton({
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild disabled={disabled}>
-          {/* The seam is a short line, inset from the top and the bottom, never a full-height
+          {/* The seam is a still line, half the button's height and centred, never a full-height
               stroke: the primary button gives up its right border (a filled one keeps a
               transparent border that would show the page as a full-height gap), and the trigger
               draws the line. A filled button has no border colour, so the line is its own ink; an
@@ -152,7 +152,7 @@ function SplitButton({
             size={square[size]}
             aria-label={menuLabel}
             className={cn(
-              "relative before:absolute before:inset-y-1 before:left-0 before:w-px",
+              "relative before:absolute before:top-1/2 before:left-0 before:h-1/2 before:w-px before:-translate-y-1/2",
               variant === "outline" ? "before:bg-border" : "before:bg-current before:opacity-20",
             )}
           >

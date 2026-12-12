@@ -1,7 +1,8 @@
 /**
  * The seam of a SplitButton in a real browser. It is a pseudo-element on the menu trigger, which
- * jsdom does not lay out: it must leave room above and below, in every variant and size, in both
- * themes, and an outline button must not also draw its shared border at full height. A focused
+ * jsdom does not lay out: it is a still 1px line, half the button's height and centred, in every
+ * variant and size, in both themes, and an outline button must not also draw its shared border at
+ * full height. A focused
  * primary button gets its right border back, so the focus colour reaches all four of its edges.
  */
 import { expect, test } from "@playwright/test";
@@ -17,7 +18,7 @@ for (const scheme of ["light", "dark"] as const) {
 
     for (const size of SIZES) {
       for (const variant of VARIANTS) {
-        test(`${variant} ${size}: the seam is inset from the top and the bottom`, async ({
+        test(`${variant} ${size}: the seam is half the button's height, centred`, async ({
           page,
         }) => {
           await openDemo(page, "split-button/default");
@@ -28,13 +29,21 @@ for (const scheme of ["light", "dark"] as const) {
             const style = window.getComputedStyle(el, "::before");
             const own = window.getComputedStyle(el);
             const primary = el.previousElementSibling as HTMLElement;
+            const height = parseFloat(style.height);
+            // The line is placed at `top: 50%` and pulled up by half its own height, through the
+            // `translate` property (Tailwind 4), which keeps a percentage in its computed value.
+            const y = style.translate === "none" ? "0px" : (style.translate.split(" ")[1] ?? "0px");
+            const shift = y.endsWith("%") ? (parseFloat(y) / 100) * height : parseFloat(y);
+            const top = parseFloat(style.top) + shift;
+            // A percentage height resolves against the padding box, inside the 1px border.
+            const padding = el.clientHeight;
             return {
-              height: parseFloat(style.height),
-              top: parseFloat(style.top),
-              bottom: parseFloat(style.bottom),
+              height,
+              padding,
+              above: top,
+              below: padding - top - height,
               width: parseFloat(style.width),
               visible: style.backgroundColor !== "rgba(0, 0, 0, 0)",
-              box: el.getBoundingClientRect().height,
               triggerBorderLeft: own.borderLeftWidth,
               primaryBorderRight: window.getComputedStyle(primary).borderRightWidth,
             };
@@ -42,9 +51,15 @@ for (const scheme of ["light", "dark"] as const) {
 
           expect(seam.width).toBe(1);
           expect(seam.visible, "the seam is drawn").toBe(true);
-          expect(seam.top, "space above the seam").toBeGreaterThanOrEqual(2);
-          expect(seam.bottom, "space below the seam").toBeGreaterThanOrEqual(2);
-          expect(seam.height).toBeLessThan(seam.box - 4);
+          expect(
+            Math.abs(seam.height - seam.padding / 2),
+            "half the trigger's padding box",
+          ).toBeLessThanOrEqual(0.5);
+          expect(
+            Math.abs(seam.above - seam.below),
+            "equal space above and below",
+          ).toBeLessThanOrEqual(0.5);
+          expect(seam.above, "space above the seam").toBeGreaterThan(0);
           // One seam only: neither half keeps a full-height border where they meet (a filled
           // button's transparent one would show the page behind it as a gap).
           expect(seam.triggerBorderLeft).toBe("0px");
