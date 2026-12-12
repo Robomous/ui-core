@@ -40,6 +40,10 @@ const look = (locator: Locator) =>
     };
   });
 
+/** The layers of a `box-shadow` that paint something: not `none`, not a transparent resting layer. */
+const drawn = (shadow: string) =>
+  shadowLayers(shadow).filter((layer) => layer.colour.replace(/\s/g, "") !== "rgba(0,0,0,0)");
+
 /** The 3px soft ring: the one outset layer with a spread. */
 const ring = (shadow: string) =>
   shadowLayers(shadow).filter((layer) => !layer.inset && layer.blur === 0 && layer.spread === 3);
@@ -258,14 +262,14 @@ for (const scheme of ["light", "dark"] as const) {
         return { divider: style.borderRightWidth, shadow: style.boxShadow };
       });
       expect(first.divider, "a divider between the prefix and the value").toBe("1px");
-      expect(first.shadow, "no pill: no ring and no shadow").toBe("none");
+      expect(drawn(first.shadow), "no pill: no ring and no shadow").toEqual([]);
       expect((await end.evaluate((el) => getComputedStyle(el).borderLeftWidth)).toString()).toBe(
         "1px",
       );
 
       const search = page.locator('[data-slot="input-group"]').first();
       const button = search.getByRole("button", { name: "Go" });
-      expect((await look(button)).shadow, "a ghost button is not a pill").toBe("none");
+      expect(drawn((await look(button)).shadow), "a ghost button is not a pill").toEqual([]);
     });
 
     test("an invalid one turns its border destructive", async ({ page }) => {
