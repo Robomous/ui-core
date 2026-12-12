@@ -10092,7 +10092,7 @@
         "parts": [
           {
             "name": "SplitButton",
-            "description": "One clear default action welded to a menu of its close variants: `Deploy` beside `Deploy to preview`. Children are the menu's items — mirror the primary action as the first one, so a keyboard or screen-reader user meets the same set. Only `default`, `secondary` and `outline` are offered: a destructive action hidden in a dropdown is a sharp edge.",
+            "description": "One clear default action welded to a menu of its close variants: `Deploy` beside `Deploy to preview`. Children are the menu's items — mirror the primary action as the first one, so a keyboard or screen-reader user meets the same set. Only `default`, `secondary` and `outline` are offered: a destructive action hidden in a dropdown is a sharp edge. A pointer press on either half scales the whole split as one object (`data-pressed` on the root), never a half alone.",
             "extends": [
               "Omit<React.ComponentProps<\"div\">, \"onClick\">"
             ],
