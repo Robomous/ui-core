@@ -5,8 +5,16 @@ import { CheckIcon, MinusIcon } from "lucide-react";
 
 /**
  * `checked="indeterminate"` is `data-state="indeterminate"`, which shadcn's `data-checked` variant
- * does not match, so it is spelled as a bracket here: filled like checked, with a dash instead of
- * the tick, so a partly chosen select-all never reads as fully chosen.
+ * does not match, so the fill is written for "not unchecked": an indeterminate box is filled like a
+ * checked one, with a dash instead of the tick, so a partly chosen select-all never reads as fully
+ * chosen.
+ *
+ * Checked, the box fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of
+ * `foreground` into the fill (darker in light, lighter in dark); an unchecked box does not change
+ * on hover. Invalid, an unchecked box takes a destructive edge and a checked one keeps its fill;
+ * both wear the destructive ring, and their focus glow turns destructive. Focus is the soft focus
+ * in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A
+ * press gives the box a little (pointer and Space; none under reduced motion).
  *
  * The control is a 24px button with the 16px box drawn inside it, because WCAG 2.5.8 measures the
  * element that takes the press. A negative margin gives the 4px back to the layout, so the box
@@ -28,7 +36,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
     >
       <span
         data-slot="checkbox-box"
-        className="pointer-events-none flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-muted-foreground/80 transition-shadow group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:group-not-data-checked/checkbox:border-muted-foreground/80 group-focus-visible/checkbox:border-ring group-focus-visible/checkbox:focus-ring group-aria-invalid/checkbox:border-destructive group-aria-invalid/checkbox:ring-2 group-aria-invalid/checkbox:ring-destructive/20 group-aria-invalid/checkbox:group-aria-checked/checkbox:border-primary dark:bg-input/30 dark:group-aria-invalid/checkbox:border-destructive/50 dark:group-aria-invalid/checkbox:ring-destructive/40 group-data-checked/checkbox:border-primary group-data-checked/checkbox:bg-primary group-data-checked/checkbox:text-primary-foreground group-has-[:focus-visible]/field-label:group-data-checked/checkbox:border-primary dark:group-data-checked/checkbox:bg-primary group-data-[state=indeterminate]/checkbox:border-primary group-data-[state=indeterminate]/checkbox:bg-primary group-data-[state=indeterminate]/checkbox:text-primary-foreground dark:group-data-[state=indeterminate]/checkbox:bg-primary"
+        className="pointer-events-none flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-muted-foreground/80 transition-transform duration-120 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-enabled/checkbox:group-active/checkbox:scale-92 dark:group-data-unchecked/checkbox:bg-input/30 group-not-data-unchecked/checkbox:border-selection group-not-data-unchecked/checkbox:bg-selection group-not-data-unchecked/checkbox:text-selection-foreground group-enabled/checkbox:group-hover/checkbox:group-not-data-unchecked/checkbox:border-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-enabled/checkbox:group-hover/checkbox:group-not-data-unchecked/checkbox:bg-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-hover/field:group-enabled/checkbox:group-not-data-unchecked/checkbox:border-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-hover/field:group-enabled/checkbox:group-not-data-unchecked/checkbox:bg-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-focus-visible/checkbox:border-selection group-focus-visible/checkbox:focus-ring-selection group-aria-invalid/checkbox:group-data-unchecked/checkbox:border-destructive group-aria-invalid/checkbox:ring-2 group-aria-invalid/checkbox:ring-destructive/20 dark:group-aria-invalid/checkbox:group-data-unchecked/checkbox:border-destructive/50 dark:group-aria-invalid/checkbox:ring-destructive/40 group-aria-invalid/checkbox:group-focus-visible/checkbox:ring-3 group-aria-invalid/checkbox:group-focus-visible/checkbox:ring-destructive/30 dark:group-aria-invalid/checkbox:group-focus-visible/checkbox:ring-destructive/30 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:group-data-unchecked/checkbox:border-muted-foreground/80"
       >
         <CheckboxPrimitive.Indicator
           data-slot="checkbox-indicator"

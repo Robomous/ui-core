@@ -108,10 +108,13 @@ they replace the earlier mix of `ring-2 ring-ring/30`, `ring-[3px] ring-ring/50`
   (`ring-3 ring-ring-soft/30`), always written together. It follows the maintainer's design
   reference and is below the 3:1 that WCAG 1.4.11 asks of a focus indicator, on purpose: the
   border is about 2.5:1 on the page in light. DESIGN records the measured values.
-- **The opaque focus**, on every other focusable part (Checkbox, Switch, Radio, Slider, Tabs,
-  Accordion, Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams,
-  Toast): a 2px band of `--ring`, the `focus-ring` utility, `ring-2 ring-ring!`. These parts have
-  no border to carry focus, so the ring alone does, at 3:1 or more.
+- **The soft focus in blue**, on Checkbox, Switch, Radio and the Slider thumb (#246): the edge
+  takes `--selection` and a 3px ring of it at 30% (34% in dark) sits outside, the
+  `focus-ring-selection` utility beside `border-selection`. Section 2 has the rest of that change.
+- **The opaque focus**, on every other focusable part (Tabs, Accordion, Breadcrumb, Sidebar,
+  Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast): a 2px band of `--ring`, the
+  `focus-ring` utility, `ring-2 ring-ring!`. These parts have no border to carry focus, so the ring
+  alone does, at 3:1 or more.
 
 What changes for an app:
 
@@ -128,7 +131,8 @@ What changes for an app:
   (`aria-invalid:focus-visible:ring-destructive/30`), so a red border is never framed by a grey
   ring. `FieldLabel` no longer turns red inside an invalid `Field`: the label and the value keep
   their own colour, and only `FieldError` is red. An invalid Checkbox, Switch or Radio, which has
-  no border to carry this, keeps its destructive ring at rest and the opaque ring on focus. A
+  no field border to carry this, keeps its destructive ring at rest; on focus its edge stays as it
+  was (red, or the fill on a checked Checkbox or Radio) and its glow turns `ring-destructive/30`. A
   screenshot test of an invalid field will notice.
 - **`Toast`.** The card and its action, cancel and close buttons show the opaque ring. Sonner's own
   translucent shadow, 1.03:1 in dark, is gone.
@@ -228,10 +232,23 @@ elements keeps working and keeps its fainter ring. To match, write
 
 ## 2. Visual and token changes, no edit needed
 
+- **A `selection` role for what is on** (#246). `--selection` and `--selection-foreground` are new:
+  `#1e6af1` (`oklch(0.563 0.216 261.1)`) under white in light, 4.79:1, and the same blue mixed 62%
+  with white (`oklch(0.716 0.133 261.3)`) under neutral-950 in dark, 7.80:1, with `bg-selection`,
+  `text-selection-foreground` and the `focus-ring-selection` utility. A checked Checkbox, a chosen
+  Radio, an on Switch and the Slider range fill with it instead of `primary`; a hovered checked
+  control takes 10% of `foreground` into its fill, an unchecked one does not change on hover, and
+  a press scales the control to 92% (not under reduced motion). Their focus is the soft focus in
+  blue: a `--selection` edge and a 3px glow of it at 30% (34% in dark), which measures 1.53:1 and
+  1.84:1 against the page, below 3:1 by the maintainer's choice (DESIGN records it). `primary`
+  keeps everything else, the Progress bar and the Field card's checked tint included. A screenshot
+  test of these controls will notice. An app that wants the charcoal back declares `--selection`
+  and `--selection-foreground` itself after the import.
+
 - **`--primary` is a charcoal** (#206): `oklch(0.25 0.009 286)` in light, in place of neutral-900,
   and `oklch(0.92 0.004 286)` in dark, in place of neutral-200. `--primary-foreground` is
-  unchanged. Every part that paints the role moves with it: the default Button, a checked Checkbox,
-  Switch and Radio, the Slider range, the Progress bar, the default Badge and `text-primary` links.
+  unchanged. Every part that paints the role moves with it: the default Button, the Progress bar,
+  the default Badge and `text-primary` links (the selection controls moved on to `selection`).
   The default Button is also lit from inside: an inset top light and bottom shade on a flat fill,
   and no outer shadow (`shadow-none` removes them). A screenshot test will notice. An app that wants the old greys declares
   `--primary` itself after the import. `--sidebar-primary` takes the same two values (it was

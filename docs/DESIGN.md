@@ -86,6 +86,7 @@ are exactly:
 | --- | --- |
 | Surfaces | `background`, `card`, `popover`, `muted`, each with a `-foreground` |
 | Emphasis | `primary`, `secondary`, `accent`, each with a `-foreground` |
+| Selection | `selection`, with a `-foreground`: what a control that is on fills with |
 | Status | `success`, `warning`, `info`, `destructive` |
 | Structure | `border`, `input`, `ring`, `overlay` |
 | Shell | `sidebar` and its seven companions, kept because two product shells paint with them |
@@ -98,6 +99,13 @@ are the two tinted literals among the greys: zinc, the scale that holds them, is
 neutral has no hue. Kept dark in dark, the charcoal read 1.41:1 against the page and `text-primary`
 1.27:1, so the role inverts as it always did. `overlay` is the scrim behind a
 Dialog or a Sheet: a purpose, not a pigment.
+
+`selection` is what "on" fills with (#246): a checked Checkbox, a chosen Radio, an on Switch and
+the Slider range, so the charcoal `primary` stays the colour of the main action and a chosen
+option reads as chosen, not as a button. It is the blue the maintainer picked, `#1e6af1`
+(`oklch(0.563 0.216 261.1)`) under white, 4.79:1; in dark the same blue mixed 62% with white in
+sRGB (`oklch(0.716 0.133 261.3)`, `#73a3f6`) under neutral-950, 7.80:1. It paints nothing else: a
+selected row, a menu item or a tab keeps `accent`.
 
 **Never a colour inside a class string.** Outside the roles and the kept scales, the one road left
 for a literal is an arbitrary value — `bg-[#eb5a47]`, `ring-[var(--x)]`, or a colour later in the
@@ -145,7 +153,9 @@ Three values stay literal because they are not steps: pure white (`background`, 
 in light), the translucent white strokes of the dark theme (`border`, `input`, `sidebar-border`),
 and the black scrim `overlay`. One grey is a sanctioned literal: the charcoal of `primary` and
 `sidebar-primary` (#206), a tinted grey from zinc, which is closed. The test pins both roles to its
-two values.
+two values. The selection blue (#246) is the other sanctioned literal: `#1e6af1` falls between
+blue-600 and blue-500, so no step of the kept blue spells it. The test pins both of its values and
+holds the dark one to its derivation (the light blue mixed 62% with white).
 
 **The seventeen hues are for data, not for controls** — a chart series, the colour a user picks
 for an annotation class — which is where a role has nothing to say. They compile as utilities
@@ -188,7 +198,10 @@ The pairs it holds are each `-foreground` on its surface, status ink on its `-su
 `muted-foreground` on `background`, `card`, `popover`, `secondary`, `accent`, `sidebar`, the
 `muted/40` and `muted/50` tints and a checked option's `primary/5`, and `destructive` on itself at
 `/10` (`/20` in dark) over each page surface, and on its hover tint (below), and the destructive
-Button's `destructive-foreground` on `destructive`, at rest and on its hover mix.
+Button's `destructive-foreground` on `destructive`, at rest and on its hover mix, and
+`selection-foreground` on `selection`, at rest and on the hover mix a checked control wears.
+`selection` itself is held at 3:1 against every surface a control sits on (4.39:1 on `muted` in
+light is the tightest), because the fill is what says the control is on (WCAG 1.4.11).
 
 Two light-theme values were moved to clear the line (#60;
 [MIGRATION-0.7](MIGRATION-0.7.md), section 2, records the change for consumers). Dark was already
@@ -336,7 +349,8 @@ The base layer applies `border-border` and `outline-ring/50` to every element �
 overridden at once. `tests/theme/tokens.test.ts` asserts that absence.
 
 **Two focus recipes, chosen by whether the part has a border to darken.** Both are utilities defined
-once in `styles.css`. Never `ring-*` by hand.
+once in `styles.css`, and the soft one has a blue form for the selection controls. Never `ring-*` by
+hand.
 
 - **A part that darkens its own border on focus** (Input, Textarea, Select, Combobox chips,
   InputGroup, NumberStepper, Field cards, Button, Toggle, Badge) wears the **soft focus**: the border
@@ -344,15 +358,23 @@ once in `styles.css`. Never `ring-*` by hand.
   (`ring-3 ring-ring-soft/30`) beside `focus-visible:border-ring-soft`; the two are always written
   together, and `tokens.test.ts` fails when one appears without the other. `--ring-soft` is
   `neutral-400` in light and `neutral-500` in dark.
-- **A part with no border to darken** (Checkbox, Switch, RadioGroup, Slider, Tabs, Accordion,
+- **A selection control** (Checkbox, RadioGroup, Switch and the Slider thumb) wears the soft focus
+  **in the selection blue** (#246, the maintainer's *Halo*): the edge turns `--selection` and a 3px
+  glow of it sits outside, at 30% (34% in dark, where 30% fades more). It is the
+  `focus-ring-selection` utility (`ring-3 ring-selection/30 dark:ring-selection/34`) beside
+  `border-selection` under the same variant; `tokens.test.ts` fails when one appears without the
+  other. On a checked control the edge is already the fill, so the glow is the only change. Hover
+  draws no edge change (the maintainer's note); only a checked control's fill takes 10% of
+  `foreground` (darker in light, lighter in dark), its edge with it.
+- **A part with no border to darken** (Tabs, Accordion,
   Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
   ResizeHandle) wears the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes),
   the `focus-ring` utility (`ring-2 ring-ring!`). It is `!important`, so nothing recolours it while
   it is focused.
 
 Where focus lands on one element and the ring is drawn on another, the same utility rides the
-variant that carries it: `group-focus-visible/checkbox:focus-ring` (Checkbox, Switch, RadioGroup,
-and the line inside ResizeHandle), `has-[:focus-visible]:focus-ring` (Attachment, ScrollArea,
+variant that carries it: `group-focus-visible/checkbox:focus-ring-selection` (Checkbox, Switch,
+RadioGroup), `group-focus-visible/resize-handle:focus-ring` (the line inside ResizeHandle), `has-[:focus-visible]:focus-ring` (Attachment, ScrollArea,
 Table, CodeBlock),
 `has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft` (InputGroup) and
 `focus-within:focus-ring-soft` (Combobox chips). A part that must not draw it (an `Input` inside an
@@ -362,8 +384,10 @@ Table, CodeBlock),
 (`/50` of it in dark). On focus the soft ring turns destructive too
 (`aria-invalid:focus-visible:ring-destructive/30`), so a red border is never framed by a grey ring.
 The label and the value keep their own colour; only `FieldError` is red. A Checkbox, Switch or Radio
-has no border to carry this, so an invalid one keeps its destructive ring at rest and the opaque
-ring on focus.
+has no field border to carry this, so an invalid one keeps its destructive ring at rest (an
+unchecked Checkbox or Radio, and any Switch, a destructive edge too; a checked Checkbox or Radio
+keeps its fill as its edge); on focus the edge stays as it was and the glow turns
+`ring-destructive/30`, never a blue glow around a red edge.
 
 **The soft focus is below 3:1 on purpose.** WCAG 1.4.11 asks 3:1 of a focus indicator, and the
 soft focus does not reach it: it follows the design reference the maintainer supplied (2026-12-06),
@@ -386,6 +410,24 @@ ring is held at 3:1 by `tests/theme/tokens.test.ts`; the soft border is held at 
 set in a real browser, in both themes: the opaque targets must draw one 2px band of 3:1 or more, and
 the soft targets one 3px ring at 30% of `--ring-soft` (or `--destructive` when invalid) beside the
 matching border.
+
+**The selection focus is part of the same exception** (#246). The maintainer compared three ways of
+drawing focus around the selection fill (*Halo*, a 3:1 light-blue outline held off by a band of
+page, and a tinted plate behind the control) and chose Halo knowing it measures below 3:1. On an
+unchecked control the blue edge carries it (4.79:1 in light, 7.80:1 in dark, on the page); on a
+checked one the edge is the fill, so the glow is the only signal, and it is 3.14:1 (light) and
+4.24:1 (dark) against the fill it surrounds. Measured on the role values:
+
+| Surface the control sits on | Glow light (30%) | Glow dark (34%) | Edge light | Edge dark |
+| --- | --- | --- | --- | --- |
+| `background` | 1.53:1 | 1.84:1 | 4.79:1 | 7.80:1 |
+| `card`, `popover` | 1.53:1 | 1.90:1 | 4.79:1 | 7.06:1 |
+| `sidebar` | 1.51:1 | 1.90:1 | 4.59:1 | 7.06:1 |
+| `muted` | 1.50:1 | 1.87:1 | 4.39:1 | 5.96:1 |
+
+`tests/theme/tokens.test.ts` holds the glow at 1.5:1 (light) and 1.8:1 (dark) on the page and the
+edge at 3:1, so neither can fade further, and `focus-ring.spec.ts` holds the 3px glow at 30% or 34%
+of `--selection` beside a `--selection` edge in a real browser.
 
 **The resting field border is below 3:1 on purpose too.** `--input`, the 1px hairline of Input,
 Textarea, Select, InputGroup and NumberStepper at rest, is `neutral-200` in light and white at 12%
