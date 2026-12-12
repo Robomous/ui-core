@@ -19,7 +19,7 @@ import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { openDemo } from "./fixture";
+import { openDemo, settled as transitionsSettled } from "./fixture";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 /**
@@ -142,6 +142,9 @@ test.describe("every demo", () => {
     test(demo, async ({ page }) => {
       for (const theme of THEMES) {
         await openInTheme(page, demo, theme);
+        // A message that opens on mount (FieldError) is still fading in: axe would read its
+        // colour at partial opacity. Wait for the finite transitions, not for a time.
+        await transitionsSettled(page);
         expect(unexplained(await audit(page, demo, theme)), `${demo} in ${theme}`).toEqual([]);
       }
     });

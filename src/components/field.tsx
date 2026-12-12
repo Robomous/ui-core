@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "cn";
@@ -174,16 +174,35 @@ function FieldSeparator({
   );
 }
 
+/** How long the row takes to fold away, in ms: the `duration-140` of `FieldError`'s closed state. */
+const FOLD_MS = 140;
+
 /**
  * The validation error of one field: it sits inside its `Field`, and the call site ties it to the
  * control with `aria-describedby` and sets `aria-invalid` on that control. `errors` takes
  * `{ message }` objects, drops duplicates, and renders one message as text and several as a list.
  * An operation's error (a failed upload or request) is `ErrorMessage`, not this.
+ *
+ * The message does not pop in. Its row opens from nothing to its height in 200ms, and the text
+ * follows a quarter of the way in, so the fields below slide down instead of jumping. The `Field`'s
+ * own gap is folded into the row while it is closed, so mounting it moves nothing.
+ *
+ * - **Always rendered** (`<FieldError errors={errors} />`): it opens when a message arrives and
+ *   folds back in 140ms when the message clears. While it folds, the last message stays on the
+ *   page, `aria-hidden` and `inert`, so a screen reader does not read it again; then it is removed.
+ * - **Rendered conditionally** (`{error && <FieldError>{error}</FieldError>}`): it still opens,
+ *   through `@starting-style`, but it is unmounted with the caller's condition, so it leaves at
+ *   once and the fields below close the gap in one step. Render it always to animate the exit.
+ *
+ * Under `prefers-reduced-motion` the base layer collapses the transitions to a frame: no row or
+ * movement, and the exit still completes. The element is a live region (`role="alert"`) that is
+ * announced when it is mounted with a message, and again when the message changes.
  */
 function FieldError({
   className,
   children,
   errors,
+  onTransitionEnd,
   ...props
 }: React.ComponentProps<"div"> & {
   /**
@@ -214,7 +233,34 @@ function FieldError({
     );
   }, [children, errors]);
 
-  if (!content) {
+  const open = !!content;
+  // The last message, kept so that it can stay on the page while the row folds away.
+  const lastContent = useRef(content);
+  if (content) {
+    lastContent.current = content;
+  }
+  const [exited, setExited] = useState(!open);
+  // A message arriving ends a finished exit: adjusted while rendering, not through an effect.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setExited(false);
+    }
+  }
+  const leaving = !open && !exited && !!lastContent.current;
+
+  // `transitionend` ends the exit as soon as the row is shut; the timer is the fallback for when
+  // it never comes (a background tab, a transition the browser dropped).
+  useEffect(() => {
+    if (!leaving) {
+      return;
+    }
+    const timer = setTimeout(() => setExited(true), FOLD_MS * 2);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+
+  if (!open && !leaving) {
     return null;
   }
 
@@ -222,10 +268,37 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-xs/relaxed font-normal text-destructive", className)}
+      data-closed={leaving || undefined}
+      aria-hidden={leaving || undefined}
+      inert={leaving || undefined}
+      onTransitionEnd={(event) => {
+        onTransitionEnd?.(event);
+        if (
+          leaving &&
+          event.target === event.currentTarget &&
+          event.propertyName === "grid-template-rows"
+        ) {
+          setExited(true);
+        }
+      }}
+      className={cn(
+        "group/field-error grid grid-rows-[1fr] text-xs/relaxed font-normal text-destructive [--field-error-gap:0.5rem] in-data-[slot=field-content]:[--field-error-gap:0.125rem]",
+        "transition-[grid-template-rows,margin-top] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+        "starting:-mt-(--field-error-gap) starting:grid-rows-[0fr] data-closed:-mt-(--field-error-gap) data-closed:grid-rows-[0fr] data-closed:duration-140",
+        className,
+      )}
       {...props}
     >
-      {content}
+      <div
+        data-slot="field-error-content"
+        className={cn(
+          "min-h-0 overflow-hidden transition-[opacity,translate] duration-200 delay-50 ease-[cubic-bezier(0.23,1,0.32,1)]",
+          "starting:-translate-y-1 starting:opacity-0",
+          "group-data-closed/field-error:-translate-y-1 group-data-closed/field-error:opacity-0 group-data-closed/field-error:delay-0 group-data-closed/field-error:duration-100",
+        )}
+      >
+        {open ? content : lastContent.current}
+      </div>
     </div>
   );
 }
