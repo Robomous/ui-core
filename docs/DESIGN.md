@@ -492,8 +492,19 @@ dialog's, a sheet's, a drawer's, a tooltip's, a hover card's. The reader has to 
 find the trigger again, and the frames the animation costs are frames nobody was waiting on.
 `TooltipProvider` defaults `delayDuration` to `0`.
 
+A message that makes room for itself opens and folds rather than popping: `FieldError`'s row
+animates `grid-template-rows` from `0fr` to `1fr` (200ms, `cubic-bezier(0.23, 1, 0.32, 1)`) and the
+text fades and rises 4px a quarter of the way in, so the fields below slide instead of jumping. It
+folds back in 140ms, keeping the last message on the page, `aria-hidden` and `inert`, until the row
+is shut, and the `Field`'s gap is folded into the closed row so that mounting it moves nothing. A
+caller that renders it only while invalid still gets the enter (`@starting-style`) but not the
+exit, because the element leaves with the caller's condition. The message is a live region and
+nothing here is the only carrier of the state: it is text. The browser test samples the next
+field's position on every frame to prove the move is gradual.
+
 `prefers-reduced-motion` sits above all of this: the base layer collapses every animation and
-transition to a single frame under that query, so no component opts in.
+transition to a single frame under that query, so no component opts in. `FieldError`'s row and text
+then change in one step, and its exit still completes (a timer backs up `transitionend`).
 
 ## Accessibility
 

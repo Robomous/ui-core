@@ -37,7 +37,7 @@ For a label on its own, use Label. For an icon, a unit or a button inside the co
 | `Field` | `field` | — |
 | `FieldLabel` | `field-label` | — |
 | `FieldDescription` | `field-description` | — |
-| `FieldError` | `field-error` | The validation error of one field: it sits inside its `Field`, and the call site ties it to the control with `aria-describedby` and sets `aria-invalid` on that control. `errors` takes `{ message }` objects, drops duplicates, and renders one message as text and several as a list. An operation's error (a failed upload or request) is `ErrorMessage`, not this. |
+| `FieldError` | `field-error`, `field-error-content` | The validation error of one field: it sits inside its `Field`, and the call site ties it to the control with `aria-describedby` and sets `aria-invalid` on that control. `errors` takes `{ message }` objects, drops duplicates, and renders one message as text and several as a list. An operation's error (a failed upload or request) is `ErrorMessage`, not this. The message does not pop in. Its row opens from nothing to its height in 200ms, and the text follows a quarter of the way in, so the fields below slide down instead of jumping. The `Field`'s own gap is folded into the row while it is closed, so mounting it moves nothing. - **Always rendered** (`<FieldError errors={errors} />`): it opens when a message arrives and folds back in 140ms when the message clears. While it folds, the last message stays on the page, `aria-hidden` and `inert`, so a screen reader does not read it again; then it is removed. - **Rendered conditionally** (`{error && <FieldError>{error}</FieldError>}`): it still opens, through `@starting-style`, but it is unmounted with the caller's condition, so it leaves at once and the fields below close the gap in one step. Render it always to animate the exit. Under `prefers-reduced-motion` the base layer collapses the transitions to a frame: no row or movement, and the exit still completes. The element is a live region (`role="alert"`) that is announced when it is mounted with a message, and again when the message changes. |
 | `FieldGroup` | `field-group` | — |
 | `FieldLegend` | `field-legend` | — |
 | `FieldSeparator` | `field-separator`, `field-separator-content` | — |
@@ -337,6 +337,66 @@ export default function Errors() {
 }
 ```
 
+#### Opening and folding
+
+`FieldError` opens its row instead of popping in: it grows from nothing to its height in 200ms, the
+text follows a quarter of the way in, and the fields below slide down instead of jumping one line.
+The `Field`'s gap is folded into the row while it is closed, so nothing moves when it mounts.
+
+Render it always, as in Email below (`<FieldError errors={errors} />`), and it also folds when the
+message clears: in 140ms, with the last message kept on the page, `aria-hidden` and `inert`, so a
+screen reader does not read a stale message again. Render it conditionally, as in Username below
+(`{error && <FieldError>{error}</FieldError>}`), and it still opens, but it leaves with your
+condition: the element is gone at once and the fields below close the gap in one step. Under
+`prefers-reduced-motion` neither the row nor the text move, and the exit still completes.
+
+Demo `examples/catalog/src/demos/field/validation.tsx`:
+
+```tsx
+import { useState } from "react";
+import { Field, FieldError, FieldGroup, FieldLabel, Input } from "@robomous/ui-core";
+
+/** The message row opens and folds, and the fields below slide with it. Email renders `FieldError` always, so it opens and folds; Username renders it only while invalid, so it opens and then leaves at once. */
+export default function Validation() {
+  const [email, setEmail] = useState("alex@example.com");
+  const [username, setUsername] = useState("alex");
+
+  const emailError = email.includes("@") ? [] : [{ message: "Enter a full address." }];
+  const usernameError = username.length >= 3 ? "" : "Use at least 3 characters.";
+
+  return (
+    <FieldGroup className="w-full max-w-sm">
+      <Field data-invalid={emailError.length > 0}>
+        <FieldLabel htmlFor="fv-email">Email</FieldLabel>
+        <Input
+          id="fv-email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          aria-invalid={emailError.length > 0}
+          aria-describedby="fv-email-error"
+        />
+        <FieldError id="fv-email-error" errors={emailError} />
+      </Field>
+      <Field data-invalid={!!usernameError}>
+        <FieldLabel htmlFor="fv-username">Username</FieldLabel>
+        <Input
+          id="fv-username"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          aria-invalid={!!usernameError}
+          aria-describedby={usernameError ? "fv-username-error" : undefined}
+        />
+        {usernameError && <FieldError id="fv-username-error">{usernameError}</FieldError>}
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="fv-nickname">Nickname</FieldLabel>
+        <Input id="fv-nickname" />
+      </Field>
+    </FieldGroup>
+  );
+}
+```
+
 #### FieldError or ErrorMessage
 
 `FieldError` is the validation error of one field: it lives inside the `Field`, and the call site
@@ -481,6 +541,7 @@ export default function FieldSetComposition() {
 
 - Wire `htmlFor`, `id` and `aria-describedby` at the call site, where the ids are known.
 - Replace the description with the error while a field is invalid, and clear it when it isn't.
+- Render `FieldError` always, passing `errors`, when you want it to fold as well as open.
 - Use `FieldError` for one field's validation error; use `ErrorMessage` for a failed operation.
 - Wrap related fields, like a radio group, in a `FieldSet` with a `FieldLegend`.
 - Use `responsive` inside a `FieldGroup` that is reused at different widths.
@@ -496,7 +557,8 @@ export default function FieldSetComposition() {
 ### Accessibility
 
 `Field` renders `role="group"` and `FieldSet` a native `<fieldset>`, so related controls are
-announced together. `FieldError` has `role="alert"`, so a new error is read out as it appears.
+announced together. `FieldError` has `role="alert"`, so a new error is read out as it appears. While it folds away it is
+`aria-hidden` and `inert`, so the message that left is not read again.
 Field adds no keyboard behaviour of its own; focus stays with the controls inside it.
 
 ## Related

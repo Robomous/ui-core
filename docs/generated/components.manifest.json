@@ -5029,7 +5029,7 @@
           },
           {
             "name": "FieldError",
-            "description": "The validation error of one field: it sits inside its `Field`, and the call site ties it to the control with `aria-describedby` and sets `aria-invalid` on that control. `errors` takes `{ message }` objects, drops duplicates, and renders one message as text and several as a list. An operation's error (a failed upload or request) is `ErrorMessage`, not this.",
+            "description": "The validation error of one field: it sits inside its `Field`, and the call site ties it to the control with `aria-describedby` and sets `aria-invalid` on that control. `errors` takes `{ message }` objects, drops duplicates, and renders one message as text and several as a list. An operation's error (a failed upload or request) is `ErrorMessage`, not this. The message does not pop in. Its row opens from nothing to its height in 200ms, and the text follows a quarter of the way in, so the fields below slide down instead of jumping. The `Field`'s own gap is folded into the row while it is closed, so mounting it moves nothing. - **Always rendered** (`<FieldError errors={errors} />`): it opens when a message arrives and folds back in 140ms when the message clears. While it folds, the last message stays on the page, `aria-hidden` and `inert`, so a screen reader does not read it again; then it is removed. - **Rendered conditionally** (`{error && <FieldError>{error}</FieldError>}`): it still opens, through `@starting-style`, but it is unmounted with the caller's condition, so it leaves at once and the fields below close the gap in one step. Render it always to animate the exit. Under `prefers-reduced-motion` the base layer collapses the transitions to a frame: no row or movement, and the exit still completes. The element is a live region (`role=\"alert\"`) that is announced when it is mounted with a message, and again when the message changes.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -5051,7 +5051,8 @@
             ],
             "variants": [],
             "dataSlots": [
-              "field-error"
+              "field-error",
+              "field-error-content"
             ],
             "virtualSlots": [],
             "state": [],
@@ -5218,7 +5219,8 @@
           "examples/catalog/src/demos/field/horizontal.tsx",
           "examples/catalog/src/demos/field/invalid.tsx",
           "examples/catalog/src/demos/field/overview.tsx",
-          "examples/catalog/src/demos/field/responsive.tsx"
+          "examples/catalog/src/demos/field/responsive.tsx",
+          "examples/catalog/src/demos/field/validation.tsx"
         ]
       },
       "authored": {
