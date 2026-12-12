@@ -65,7 +65,7 @@ test.describe("FilterBar", () => {
     // Measured once the surface's own entrance (a zoom) has finished.
     await entered(editor);
     const anchor = await box(page.locator('[data-slot="filter-bar-chip"]').first());
-    let surface = await box(editor);
+    const surface = await box(editor);
     expect(Math.abs(surface.x - anchor.x)).toBeLessThanOrEqual(1);
     expect(surface.y).toBeGreaterThanOrEqual(anchor.y + anchor.height);
     await page.keyboard.press("Escape");
@@ -76,15 +76,17 @@ test.describe("FilterBar", () => {
     const owner = page.getByRole("dialog", { name: "Owner" });
     await owner.getByRole("option", { name: /Mateo Ríos/ }).click();
     await expect(item(page, "Owner: Mateo Ríos")).toBeVisible();
+    const ownerChip = page.locator('[data-slot="filter-bar-chip"]', {
+      has: page.getByRole("button", { name: "Owner: Mateo Ríos" }),
+    });
+    // The new chip plays its entrance (a scale) under the open editor, which follows it.
+    await entered(ownerChip);
     await entered(owner);
-    const ownerChip = await box(
-      page.locator('[data-slot="filter-bar-chip"]', {
-        has: page.getByRole("button", { name: "Owner: Mateo Ríos" }),
-      }),
-    );
-    surface = await box(owner);
-    expect(Math.abs(surface.x - ownerChip.x)).toBeLessThanOrEqual(1);
-    expect(surface.y).toBeGreaterThanOrEqual(ownerChip.y + ownerChip.height);
+    const anchored = await box(ownerChip);
+    await expect
+      .poll(async () => Math.abs((await box(owner)).x - anchored.x))
+      .toBeLessThanOrEqual(1);
+    expect((await box(owner)).y).toBeGreaterThanOrEqual(anchored.y + anchored.height);
   });
 
   test("goes through the row, an editor and the menu with the keyboard alone", async ({ page }) => {
@@ -127,6 +129,16 @@ test.describe("FilterBar", () => {
     // Tab leaves the row in one step.
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Clear all" })).toBeFocused();
+  });
+
+  test("follows the row as drawn with the arrows, right to left", async ({ page }) => {
+    await openDemo(page, "filter-bar/overview");
+    await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+    await item(page, "Status: Paid, Overdue").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(item(page, "Owner")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(item(page, "Status: Paid, Overdue")).toBeFocused();
   });
 
   test("puts the search on its own row at 390px and never scrolls the page sideways", async ({

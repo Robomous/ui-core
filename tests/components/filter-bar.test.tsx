@@ -332,6 +332,68 @@ describe("FilterBar", () => {
     expect(onValuesChange).not.toHaveBeenCalled();
   });
 
+  it("keeps a seeded chip under its open editor when its last value goes, then drops it", async () => {
+    // Regression: the chip existed only because it had a value, so unchecking that value pulled
+    // the editor from under the reader and dropped focus on the page.
+    const { user, onValuesChange } = setup({ defaultValues: { client: ["delta"] } });
+    await user.click(inToolbar("Client: Delta"));
+    await user.click(screen.getByRole("option", { name: "Delta" }));
+    expect(onValuesChange).toHaveBeenLastCalledWith({});
+    expect(screen.getByRole("dialog", { name: "Client" })).toBeTruthy();
+    expect(inToolbar("Client: Choose…")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(within(toolbar()).queryByRole("button", { name: /^Client/ })).toBeNull();
+    expect(document.activeElement).toBe(inToolbar("Filter"));
+  });
+
+  it("drops a single-choice chip whose one value is unchosen, and focuses «+ Filter»", async () => {
+    const { user, onValuesChange } = setup();
+    await user.click(inToolbar("Filter"));
+    await user.click(screen.getByRole("menuitem", { name: "Site" }));
+    await user.click(await screen.findByRole("option", { name: "Monterrey" }));
+    expect(document.activeElement).toBe(inToolbar("Site: Monterrey"));
+    await user.click(inToolbar("Site: Monterrey"));
+    await user.click(screen.getByRole("option", { name: "Monterrey" }));
+    expect(onValuesChange).toHaveBeenLastCalledWith({});
+    expect(within(toolbar()).queryByRole("button", { name: /^Site/ })).toBeNull();
+    expect(document.activeElement).toBe(inToolbar("Filter"));
+  });
+
+  it("tells apart two options that share a label, from the keyboard", async () => {
+    // Regression: options were keyed by their label, so the arrows could not reach the second.
+    const onValuesChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <FilterBar
+        showSearch={false}
+        onValuesChange={onValuesChange}
+        filters={[
+          {
+            id: "who",
+            label: "Owner",
+            type: "options",
+            quick: true,
+            options: [
+              { value: "a1", label: "Ana García", description: "Operations" },
+              { value: "a2", label: "Ana García", description: "Sales" },
+            ],
+          },
+        ]}
+      />,
+    );
+    await user.click(inToolbar("Owner"));
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onValuesChange).toHaveBeenLastCalledWith({ who: ["a2"] });
+    await user.keyboard("sales");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+  });
+
+  it("reads a preset the filter does not define as no constraint", () => {
+    setup({ defaultValues: { date: { preset: "from-a-hand-edited-link" } } });
+    expect(inToolbar("Date")).toBeTruthy();
+    expect(within(toolbar()).queryByRole("button", { name: /^Date:/ })).toBeNull();
+  });
+
   it("shows an applied filter's values in the menu", async () => {
     const { user } = setup({ defaultValues: { client: ["polar"] } });
     await user.click(inToolbar("Filter"));

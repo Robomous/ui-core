@@ -137,7 +137,10 @@ function isActive(filter: FilterBarFilter, value: FilterBarValue | undefined): b
   if (Array.isArray(value)) return false;
   if (filter.type === "date-range") {
     const range = value as FilterBarDateRange;
-    return Boolean(range.preset || range.from || range.to);
+    // A preset the filter does not define (a hand-edited link) is no constraint, as the resolver
+    // reads it.
+    if (range.preset) return filter.presets?.some((p) => p.value === range.preset) ?? false;
+    return Boolean(range.from || range.to);
   }
   const range = value as FilterBarNumberRange;
   return range.min != null || range.max != null;
@@ -433,8 +436,12 @@ function OptionsEditor({
           return (
             <CommandItem
               key={option.value}
-              value={option.label}
-              keywords={[option.description ?? "", ...(option.keywords ?? [])].filter(Boolean)}
+              // Keyed by the value, which is unique, not the label, which may repeat (two people of
+              // one name); the search matches the label through the keywords.
+              value={option.value}
+              keywords={[option.label, option.description ?? "", ...(option.keywords ?? [])].filter(
+                Boolean,
+              )}
               aria-checked={on}
               data-checked={!multiple && on ? true : undefined}
               onSelect={() => toggle(option.value)}
@@ -848,7 +855,11 @@ function FilterBar({
   const active = (filter: FilterBarFilter) => isActive(filter, values[filter.id]);
   const quick = filters.filter((filter) => filter.quick);
   const others = filters.filter((filter) => !filter.quick);
-  const extras = others.filter((filter) => active(filter) || added.includes(filter.id));
+  // A chip that is not quick stays while its editor is open, even once its last value is gone, so
+  // the editor is not pulled from under the reader; closing it empty removes it.
+  const extras = others.filter(
+    (filter) => active(filter) || added.includes(filter.id) || openId === filter.id,
+  );
   const items = [
     ...quick.map((filter) => filter.id),
     ...extras.map((filter) => filter.id),
@@ -982,10 +993,14 @@ function FilterBar({
       return;
     }
     const index = items.indexOf(id);
+    // Right to left, the arrows follow the row as it is drawn.
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const forward = rtl ? "ArrowLeft" : "ArrowRight";
+    const back = rtl ? "ArrowRight" : "ArrowLeft";
     const next =
-      event.key === "ArrowRight"
+      event.key === forward
         ? Math.min(index + 1, items.length - 1)
-        : event.key === "ArrowLeft"
+        : event.key === back
           ? Math.max(index - 1, 0)
           : event.key === "Home"
             ? 0
@@ -1106,6 +1121,10 @@ function FilterBar({
         <PopoverContent
           data-slot="filter-bar-editor"
           align="start"
+          // A pill that takes its first value turns into a chip under the open editor, and the
+          // chip's entrance scales it; nothing in layout reports that, so the editor follows its
+          // anchor every frame while open, and lands aligned once the chip has entered.
+          updatePositionStrategy="always"
           aria-label={filter.label}
           className={cn("gap-0 overflow-hidden p-0", EDITOR_WIDTH[filter.type])}
           onCloseAutoFocus={(event) => {
@@ -1121,7 +1140,13 @@ function FilterBar({
             filter={filter}
             value={value}
             onChange={(next) => setFilter(filter, next)}
-            onDone={() => setOpenId(null)}
+            onDone={() => {
+              setOpenId(null);
+              // Closed by a choice rather than by Radix: a chip left empty goes, as on Escape, and
+              // focus lands on the chip, or on «+ Filter» when the chip has gone.
+              setAdded((current) => current.filter((id) => id !== filter.id));
+              pendingFocus.current = [filter.id, ADD];
+            }}
             labels={editorLabels}
             locale={locale}
           />
