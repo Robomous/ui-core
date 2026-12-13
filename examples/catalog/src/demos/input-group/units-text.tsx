@@ -15,12 +15,7 @@ export default function UnitsText() {
       <Field>
         <FieldLabel htmlFor="ig-weight">Weight</FieldLabel>
         <InputGroup>
-          <InputGroupInput
-            id="ig-weight"
-            type="number"
-            defaultValue={20}
-            className="tabular-nums"
-          />
+          <InputGroupInput id="ig-weight" type="number" defaultValue={20} />
           <InputGroupAddon align="inline-end">
             <InputGroupText>kg</InputGroupText>
           </InputGroupAddon>

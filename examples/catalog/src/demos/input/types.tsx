@@ -39,7 +39,6 @@ export default function Types() {
           max={10}
           step={0.5}
           defaultValue={1}
-          className="tabular-nums"
           aria-describedby="in-ty-number-type"
         />
         <FieldDescription id="in-ty-number-type" className="font-mono">

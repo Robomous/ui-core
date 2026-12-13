@@ -8,7 +8,7 @@ import {
   Input,
 } from "@robomous/ui-core";
 
-/** An input with text and a button: one filled piece, its prefix, suffix and action as inset pills. */
+/** An input with text and a button: one outlined piece, split by 1px lines, its prefix and suffix in `muted-foreground`. */
 export default function TextInput() {
   return (
     <FieldGroup className="w-full max-w-md">

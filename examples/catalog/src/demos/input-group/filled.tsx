@@ -11,48 +11,48 @@ import {
 } from "@robomous/ui-core";
 import { SearchIcon } from "@robomous/ui-core/icons";
 
-/** `variant="outline"` is the bordered box of `Input`: a hairline on a faint tint, flat addons, a divider before a segment, a destructive border when invalid. */
-export default function Outline() {
+/** `variant="filled"` is the opt-in compound field: a `muted` fill held by a 1px line, with a segment and a ghost button as inset pills, and a destructive line when invalid. */
+export default function Filled() {
   return (
     <FieldGroup className="w-full max-w-sm">
       <Field>
-        <FieldLabel htmlFor="ig-outline-search">Search</FieldLabel>
-        <InputGroup variant="outline">
+        <FieldLabel htmlFor="ig-filled-search">Search</FieldLabel>
+        <InputGroup variant="filled">
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
-          <InputGroupInput id="ig-outline-search" placeholder="Search frames" />
+          <InputGroupInput id="ig-filled-search" placeholder="Search frames" />
           <InputGroupAddon align="inline-end">
             <InputGroupButton>Go</InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
       </Field>
       <Field>
-        <FieldLabel htmlFor="ig-outline-site">Site</FieldLabel>
-        <InputGroup variant="outline">
+        <FieldLabel htmlFor="ig-filled-site">Site</FieldLabel>
+        <InputGroup variant="filled">
           <InputGroupAddon variant="segment">
             <InputGroupText>https://</InputGroupText>
           </InputGroupAddon>
-          <InputGroupInput id="ig-outline-site" defaultValue="almacen-norte" />
+          <InputGroupInput id="ig-filled-site" defaultValue="almacen-norte" />
           <InputGroupAddon align="inline-end" variant="segment">
             <InputGroupText>.robomous.app</InputGroupText>
           </InputGroupAddon>
         </InputGroup>
       </Field>
       <Field data-invalid>
-        <FieldLabel htmlFor="ig-outline-invalid">Host</FieldLabel>
-        <InputGroup variant="outline">
+        <FieldLabel htmlFor="ig-filled-invalid">Host</FieldLabel>
+        <InputGroup variant="filled">
           <InputGroupAddon variant="segment">
             <InputGroupText>https://</InputGroupText>
           </InputGroupAddon>
           <InputGroupInput
-            id="ig-outline-invalid"
+            id="ig-filled-invalid"
             defaultValue="almacen norte"
             aria-invalid
-            aria-describedby="ig-outline-invalid-error"
+            aria-describedby="ig-filled-invalid-error"
           />
         </InputGroup>
-        <FieldError id="ig-outline-invalid-error">A host name has no spaces.</FieldError>
+        <FieldError id="ig-filled-invalid-error">A host name has no spaces.</FieldError>
       </Field>
     </FieldGroup>
   );

@@ -61,8 +61,9 @@ description to the input with `aria-describedby` so a screen reader reads it on 
 ### Types
 
 `Input` passes `type` straight to the native element, so the browser supplies the right mobile
-keyboard, autofill and basic validation; each field below names its type underneath. Pair
-`type="number"` with `tabular-nums` so digits don't shift as they change.
+keyboard, autofill and basic validation; each field below names its type underneath. A field with
+`type="number"`, or an `inputMode` of `numeric` or `decimal`, sets its digits in tabular figures by
+itself, so they don't shift as they change.
 
 <Preview demo="input/types">
   <Types client:load />

@@ -8,7 +8,7 @@ import {
   InputGroupText,
 } from "@robomous/ui-core";
 
-/** A prefix and a suffix that are not part of the value are segments of their own: inset pills on the fill. */
+/** A prefix and a suffix that are not part of the value are segments of their own: flat, in `muted-foreground`, closed off from the value by a 1px divider. */
 export default function Overview() {
   return (
     <Field className="w-full max-w-md">

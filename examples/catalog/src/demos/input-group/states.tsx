@@ -10,7 +10,7 @@ import {
   InputGroupText,
 } from "@robomous/ui-core";
 
-/** Invalid turns the whole piece's line, and its focus ring, destructive; disabled fades the fill and the line and dims the control. */
+/** Invalid turns the whole piece's border, and its focus ring, destructive; disabled dims the control and the prefix stays readable. */
 export default function States() {
   return (
     <FieldGroup className="w-full max-w-sm">
