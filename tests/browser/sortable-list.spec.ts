@@ -203,9 +203,20 @@ test.describe("SortableList", () => {
     // the list, where the pointer is, resisting past it rather than pushing the
     // list's content further.
     await expect(row).toHaveAttribute("data-dragging", "");
-    const held = (await row.boundingBox())!;
-    expect(held.y + held.height).toBeLessThanOrEqual(box.y + box.height);
-    expect(edge - (held.y + held.height / 2)).toBeLessThan(held.height);
+    // The scroll reaching its end is not the row reaching its place: the row is drawn on the next
+    // frame after the last scroll and after the list reorders under it, so wait for where it is
+    // held, with the pointer still in the band.
+    await expect
+      .poll(async () => {
+        await page.mouse.move(start.x, edge + 1);
+        await page.mouse.move(start.x, edge);
+        const held = (await row.boundingBox())!;
+        return {
+          insideList: held.y + held.height <= box.y + box.height,
+          underPointer: edge - (held.y + held.height / 2) < held.height,
+        };
+      })
+      .toEqual({ insideList: true, underPointer: true });
     expect(
       await viewport.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight),
     ).toBeLessThanOrEqual(1);
