@@ -11,7 +11,7 @@ import { ErrorMessage } from "../../src/components/error";
 import { Spinner } from "../../src/components/spinner";
 
 describe("Badge", () => {
-  it.each(["default", "secondary", "outline", "ghost", "link"] as const)(
+  it.each(["default", "secondary", "outline", "ghost", "link", "count"] as const)(
     "renders the %s variant as the same text, announced the same, with its variant in data",
     (variant) => {
       render(<Badge variant={variant}>Beta</Badge>);

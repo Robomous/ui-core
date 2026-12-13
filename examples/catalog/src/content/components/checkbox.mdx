@@ -135,6 +135,13 @@ announced without the visual tick. The button is 24×24, so it meets the 24px ta
 2.5.8) around the 16px box drawn inside it, and `type="button"` means it never submits a form on
 its own.
 
+Checked (or indeterminate), the box fills with the `selection` blue, which reads at least 3:1
+against every surface, and the tick or dash on it 4.5:1; hovering a checked box shifts the fill.
+Keyboard focus turns the box's edge blue and lights a 3px glow of it around the box: the system's
+soft focus, in blue, below 3:1 against the page by the maintainer's choice (DESIGN, *Surfaces,
+borders and focus*). On a checked box the glow is the only change. An invalid box keeps its red
+ring (and, unchecked, a red edge), and its glow turns red on focus.
+
 <Keyboard
   keys={[
     ["Space", "Toggles the checkbox."],

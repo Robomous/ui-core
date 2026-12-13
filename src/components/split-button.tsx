@@ -133,22 +133,27 @@ function SplitButton({
         onClick={onClick}
         // Neither half scales alone: the group does. (The chevron is a menu trigger, which Button
         // leaves out of the press already.)
-        className="motion-safe:active:not-focus-visible:not-aria-[haspopup]:scale-100"
+        className="border-r-0 focus-visible:-mr-px focus-visible:border-r motion-safe:active:not-focus-visible:not-aria-[haspopup]:scale-100"
       >
         {icon}
         {label}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild disabled={disabled}>
-          {/* A filled button has no border to weld on, so a hairline in the
-              button's own ink marks the seam; an outline one shares its stroke. */}
+          {/* The seam is a still line, half the button's height and centred, never a full-height
+              stroke: the primary button gives up its right border (a filled one keeps a
+              transparent border that would show the page as a full-height gap), and the trigger
+              draws the line. A filled button has no border colour, so the line is its own ink; an
+              outline one uses the border colour. The primary takes the border back, over the
+              trigger's first pixel, only while it is focused, so the focus colour has an edge on
+              every side. */}
           <Button
             variant={variant}
             size={square[size]}
             aria-label={menuLabel}
             className={cn(
-              variant !== "outline" &&
-                "relative before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-current before:opacity-20",
+              "relative before:absolute before:top-1/2 before:left-0 before:h-1/2 before:w-px before:-translate-y-1/2",
+              variant === "outline" ? "before:bg-border" : "before:bg-current before:opacity-20",
             )}
           >
             <ChevronDownIcon />

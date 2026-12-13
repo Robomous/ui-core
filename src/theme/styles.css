@@ -22,7 +22,8 @@
  * chart series, a class colour — not for controls. `slate`, `gray`, `zinc`,
  * `stone`, the tinted neutrals, `black` and `white` produce no CSS. On top,
  * the roles: surfaces (`background`, `card`, `popover`, `muted`), emphasis
- * (`primary`, `secondary`, `accent`), status (`success`, `warning`, `info`,
+ * (`primary`, `secondary`, `accent`), selection (`selection`, what a checked control fills
+ * with, and `selection-ink`, text on a tint of it), status (`success`, `warning`, `info`,
  * `destructive`, each with a `-surface`), structure (`border`, `input`, `ring`, `overlay`) and the
  * `sidebar` family two product shells share. A component or a screen names a
  * role, never a pigment; the value behind a role is this file's business.
@@ -83,6 +84,15 @@
   --muted-foreground: var(--color-neutral-600);
   --accent: var(--color-neutral-100);
   --accent-foreground: var(--color-neutral-900);
+  /* What "on" fills with (#246): a checked Checkbox or Radio, an on Switch, the Slider range.
+     #1e6af1, between blue-600 and blue-500, so a literal: no step of the kept blue is that
+     colour. White reads 4.79:1 on it. */
+  --selection: oklch(0.563 0.216 261.1);
+  --selection-foreground: oklch(1 0 0);
+  /* Text on a tint of the blue (#267): an applied FilterBar chip is `text-selection-ink` on
+     `bg-selection/10`. The blue itself reads 4.18:1 there, under the 4.5:1 a 12px label needs;
+     blue-700 reads 5.96:1 on the page's tint and 5.14:1 on the `/15` hover over `muted`. */
+  --selection-ink: var(--color-blue-700);
 
   /*
    * Status roles. The name is the contract; the value is a detail. Each status
@@ -105,6 +115,10 @@
      red-50, its ink, 5.9:1. */
   --destructive: var(--color-red-700);
   --destructive-foreground: var(--color-red-50);
+  /* What a Progress fills with: a measurement, not the one action (#241). blue-600 reads 4.8:1
+     on the muted track and 5.3:1 on the page. Not `primary`, a charcoal on a grey track reads as
+     a disabled control; not `info` (blue-700), a status with a surface, kept a step apart. */
+  --progress: var(--color-blue-600);
 
   --border: var(--color-neutral-200);
   --input: var(--color-neutral-200);
@@ -166,6 +180,12 @@
   --muted-foreground: var(--color-neutral-400);
   --accent: var(--color-neutral-800);
   --accent-foreground: var(--color-neutral-50);
+  /* The light blue mixed 62% with white in sRGB (#73a3f6), under neutral-950: 7.8:1. */
+  --selection: oklch(0.716 0.133 261.3);
+  --selection-foreground: var(--color-neutral-950);
+  /* blue-300, the step `info` takes in dark: 9.70:1 on the page's tint, 6.44:1 on the hover over
+     `muted`. */
+  --selection-ink: var(--color-blue-300);
 
   --success: var(--color-green-300);
   --success-surface: var(--color-green-950);
@@ -179,6 +199,8 @@
      The Button's ink on it is red-950, 8.4:1 (the literal it replaces read 2.5:1). */
   --destructive: var(--color-red-300);
   --destructive-foreground: var(--color-red-950);
+  /* blue-400: 5.7:1 on the dark muted track and 7.5:1 on the page. */
+  --progress: var(--color-blue-400);
 
   --border: oklch(1 0 0 / 10%);
   --input: oklch(0.922 0 0 / 12%);
@@ -245,6 +267,9 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-selection: var(--selection);
+  --color-selection-foreground: var(--selection-foreground);
+  --color-selection-ink: var(--selection-ink);
   --color-success: var(--success);
   --color-success-surface: var(--success-surface);
   --color-warning: var(--warning);
@@ -253,6 +278,7 @@
   --color-info-surface: var(--info-surface);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-progress: var(--progress);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -354,6 +380,55 @@
 }
 
 /*
+ * ShowMore's fade on the clipped edge. The fold is a registered percentage, so it can be animated:
+ * the component animates it with the height, and the fade melts as the region opens instead of
+ * snapping off. `black` and `transparent` are mask stops, which carry alpha and no colour.
+ */
+@property --show-more-fade {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@utility show-more-fade {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - var(--show-more-fade)),
+    transparent
+  );
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--show-more-fade)), transparent);
+}
+
+/*
+ * ShowMore's sticky control sits on a wash that fades the text out under it. The wash is the colour
+ * of whatever the region sits on, `--show-more-surface`, which is the page by default: set it on
+ * ShowMore (`[--show-more-surface:var(--card)]`) where the region is on a Card, Popover, Sheet or
+ * muted surface, or the wash shows as a band. `transparent` is a gradient stop, which carries alpha
+ * and no colour.
+ */
+@utility show-more-band {
+  background-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--show-more-surface, var(--background)) 45%
+  );
+}
+
+/*
+ * The soft focus in the selection blue (#246), for a control whose "on" is a `selection` fill:
+ * Checkbox, RadioGroupItem and Switch (the Slider thumb shows focus as a core inside its disc,
+ * #249). The edge turns `--selection`
+ * (`border-selection`, always written beside it) and this 3px glow of it sits outside, at 30%,
+ * or 34% on the dark page, where 30% fades more. Like `focus-ring-soft` it is below the 3:1 of
+ * WCAG 1.4.11 on purpose (1.53:1 and 1.84:1 against the page), an exception the maintainer chose
+ * and DESIGN.md records. Not `!important`: an invalid control swaps the colour for
+ * `ring-destructive/30` under the same focus variant.
+ */
+@utility focus-ring-selection {
+  @apply ring-3 ring-selection/30 dark:ring-selection/34;
+}
+
+/*
  * LoadingDots: each dot breathes from faint to full and back, and the three are
  * offset by a fraction of the cycle so the wave travels left to right. Opacity
  * only, so it composites without layout.
@@ -366,6 +441,31 @@
   }
   40% {
     opacity: 1;
+  }
+}
+
+/*
+ * Progress while its length is unknown: stripes that travel (two periods of 12px / sin 45°, so
+ * the loop is seamless), segments that light in turn, and an arc that turns. Linear, so the
+ * motion reads as constant work; under reduced motion the base layer leaves them still.
+ */
+@keyframes progress-stripes {
+  to {
+    transform: translateX(33.94px);
+  }
+}
+@keyframes progress-pulse {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  35% {
+    opacity: 0.85;
+  }
+}
+@keyframes progress-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
