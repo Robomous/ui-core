@@ -33,11 +33,11 @@ async function expectSoftRing(page: Page, shadow: string) {
 }
 
 /**
- * What the field focus reports in `box-shadow` (#270): a 2px ring of `--focus-halo`, in light, which
- * the page's default is. The group draws it; the buttons keep the soft ring.
+ * What the field focus reports in `box-shadow` (#270, #278): a 3px ring of `--focus-halo`. The group
+ * draws it; the buttons keep the soft ring.
  */
 async function expectFieldRing(page: Page, shadow: string) {
-  expect(shadow).toContain(`${await ringColour(page, "focus-halo")} 0px 0px 0px 2px`);
+  expect(shadow).toContain(`${await ringColour(page, "focus-halo")} 0px 0px 0px 3px`);
 }
 
 const boxShadow = (locator: Locator) => locator.evaluate((el) => getComputedStyle(el).boxShadow);

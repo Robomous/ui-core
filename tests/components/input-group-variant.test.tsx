@@ -15,7 +15,7 @@ import { NumberStepper, NumberStepperInput } from "../../src/components/number-s
 import { SearchInput } from "../../src/components/search-input";
 
 describe("InputGroup variant", () => {
-  it("is filled unless asked, and says so on the group", () => {
+  it("is outlined unless asked, and says so on the group", () => {
     render(
       <>
         <InputGroup aria-label="Default">
@@ -24,13 +24,20 @@ describe("InputGroup variant", () => {
         <InputGroup aria-label="Outlined" variant="outline">
           <InputGroupInput aria-label="B" />
         </InputGroup>
+        <InputGroup aria-label="Filled" variant="filled">
+          <InputGroupInput aria-label="C" />
+        </InputGroup>
       </>,
     );
     expect(screen.getByRole("group", { name: "Default" }).getAttribute("data-variant")).toBe(
-      "filled",
+      "outline",
     );
     expect(screen.getByRole("group", { name: "Outlined" }).getAttribute("data-variant")).toBe(
       "outline",
+    );
+    // Relleno stays, as an explicit opt-in.
+    expect(screen.getByRole("group", { name: "Filled" }).getAttribute("data-variant")).toBe(
+      "filled",
     );
   });
 
@@ -63,8 +70,8 @@ describe("InputGroup variant", () => {
 });
 
 /**
- * The text fields built on `InputGroup` keep its `outline` variant (#264): only an `InputGroup`
- * used on its own, and a `ButtonGroup` holding an `Input`, are the filled compound field.
+ * The text fields built on `InputGroup` are outlined, which is also its default since #278; the
+ * `filled` compound field is an explicit opt-in.
  */
 describe("the fields built on InputGroup", () => {
   const variantOf = (control: HTMLElement) =>

@@ -517,16 +517,10 @@ describe("soft focus ring", () => {
     expect(rules).toMatch(/@utility focus-ring-soft\s*\{\s*@apply ring-3 ring-ring-soft\/30;\s*\}/);
   });
 
-  // A ButtonGroup holding an Input is the filled compound field (#264): it has no border to darken,
-  // so the 3px ring comes with a 1px inset line of `--ring-soft` in the border's place. InputGroup
-  // is the same piece in its `filled` variant and keeps the border pair in its `outline` one.
-  const FILLED = ["button-group.tsx"];
-
   it("is never written without its border, nor its border without it", () => {
     const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
     const apart: string[] = [];
     for (const file of readdirSync(dir).filter((name) => name.endsWith(".tsx"))) {
-      if (FILLED.includes(file)) continue;
       const source = readFileSync(dir + file, "utf8");
       const ring = /focus-ring-soft/.test(source);
       const border = /border-ring-soft/.test(source);
@@ -535,28 +529,46 @@ describe("soft focus ring", () => {
     expect(apart).toEqual([]);
   });
 
-  it("is worn on the filled compound field with a 1px line, and a read-only one with the line alone", () => {
+  // Since #278 every field has a real border, so the field focus draws no inner line. The one
+  // exception is the opt-in `filled` InputGroup, which has none to darken: its 1px inset line.
+  it("draws no inner line on a bordered field, and the filled InputGroup alone keeps its 1px line", () => {
     const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
-    for (const file of [...FILLED, "input-group.tsx"]) {
-      const source = readFileSync(dir + file, "utf8");
-      expect(source, `${file} wears the field ring`).toMatch(/focus-visible\]:focus-ring-field/);
-      expect(source, `${file} wears the line with it`).toMatch(/focus-visible\]:focus-line-soft/);
-      expect(source, `${file} drops the 3px ring when read-only`).toMatch(
-        /\[readonly\]:focus-visible\]:ring-0/,
-      );
-      expect(source, `${file} draws no second line`).not.toMatch(/focus-edge-soft/);
-      expect(source, `${file} no longer wears the soft ring on the piece`).not.toMatch(
-        /has-\[(?:>\[data-slot=input|\[data-slot=input-group-control)[^\s\]]*\]:focus-visible\]:focus-ring-soft/,
-      );
-    }
-    expect(
-      readFileSync(dir + "button-group.tsx", "utf8"),
-      "ButtonGroup has no border to darken",
-    ).not.toMatch(/border-ring-soft/);
+    const worn = readdirSync(dir)
+      .filter((name) => name.endsWith(".tsx"))
+      .filter((name) => /focus-line-soft/.test(readFileSync(dir + name, "utf8")));
+    expect(worn).toEqual(["input-group.tsx"]);
+    const group = readFileSync(dir + "input-group.tsx", "utf8");
+    const filled = group.slice(
+      group.indexOf("const FILLED_GROUP"),
+      group.indexOf("const OUTLINE_GROUP"),
+    );
+    const outline = group.slice(
+      group.indexOf("const OUTLINE_GROUP"),
+      group.indexOf("const inputGroupVariants"),
+    );
+    expect(filled, "the filled group wears the line with the ring").toMatch(
+      /focus-visible\]:focus-line-soft/,
+    );
+    expect(outline, "the outline group has a border and no line").not.toMatch(/focus-line-soft/);
+    expect(outline, "the outline group darkens its border").toMatch(
+      /focus-visible\]:border-focus-edge/,
+    );
     const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(rules).toMatch(
       /@utility focus-line-soft\s*\{\s*@apply inset-ring-1 inset-ring-focus-edge;\s*\}/,
     );
+  });
+
+  it("gives a ButtonGroup holding an Input a border to darken and no soft ring of its own", () => {
+    const source = readFileSync(
+      fileURLToPath(new URL("../../src/components/button-group.tsx", import.meta.url)),
+      "utf8",
+    );
+    expect(source).toMatch(/focus-visible\]:border-focus-edge/);
+    expect(source).toMatch(/focus-visible\]:focus-ring-field/);
+    expect(source).toMatch(/\[readonly\]:focus-visible\]:ring-0/);
+    expect(source).not.toMatch(/focus-line-soft|inset-ring/);
+    expect(source).not.toMatch(/border-ring-soft|focus-ring-soft/);
   });
 
   it("is never drawn with a hand-written ring-ring-soft", () => {
@@ -569,73 +581,36 @@ describe("soft focus ring", () => {
 });
 
 /**
- * The field focus (#270, "Línea"): a text field's edge is `--ring-soft` mixed into `--input` (60% in
- * light, 65% in dark) and its ring is `--focus-halo-width` of `--ring-soft` at 26% (light) or 40%
- * (dark), attached to the edge: 2px in light, 1px in dark. Like the soft focus it is below 3:1 on
- * purpose (DESIGN.md, *Surfaces, borders and focus*); what is held is the values and where they are
- * worn, so a text field cannot drift back to the soft focus and an invalid one keeps its 3px.
+ * The field focus (#270, then #278, "Contorno"): every field's edge is the full `--ring-soft` and
+ * its ring is 3px of `--ring-soft` at 30%, attached to the edge, in both themes: the values of the
+ * soft focus, read through the `--focus-*` roles. Like the soft focus it is below 3:1 on purpose
+ * (DESIGN.md, *Surfaces, borders and focus*); what is held is the values and where they are worn,
+ * so a field cannot drift back to a quieter cut and an invalid one keeps its 3px.
  */
 describe("field focus", () => {
   const THEMES = [
-    { theme: "light", header: ":root {", edge: 60, halo: 26, width: "2px" },
-    { theme: "dark", header: ".dark {", edge: 65, halo: 40, width: "1px" },
+    { theme: "light", header: ":root {" },
+    { theme: "dark", header: ".dark {" },
   ] as const;
 
-  for (const { theme, header, edge, halo, width } of THEMES) {
-    it(`mixes --ring-soft ${edge}% into --input for the edge, and rings it at ${halo}% in ${width} in ${theme}`, () => {
+  for (const { theme, header } of THEMES) {
+    it(`is the full --ring-soft for the edge, and a 3px ring of it at 30% in ${theme}`, () => {
       const role = declarations(blockBody(STYLESHEET, header));
-      expect(role.get("focus-edge")).toBe(
-        `color-mix(in oklab, var(--ring-soft) ${edge}%, var(--input))`,
-      );
-      expect(role.get("focus-halo")).toBe(
-        `color-mix(in oklab, var(--ring-soft) ${halo}%, transparent)`,
-      );
-      expect(role.get("focus-halo-width")).toBe(width);
+      expect(role.get("focus-edge")).toBe("var(--ring-soft)");
+      expect(role.get("focus-halo")).toBe("color-mix(in oklab, var(--ring-soft) 30%, transparent)");
+      expect(role.get("focus-halo-width")).toBe("3px");
     });
   }
 
-  /**
-   * The edge as the browser paints it over `under`: `--input` is opaque in light and white at 12% in
-   * dark, and the mix of a translucent colour is translucent, so the edge is composited over the
-   * field's surface.
-   */
-  function edgeOver(header: string, share: number, under: string): Rgb {
-    const role = declarations(blockBody(STYLESHEET, header));
-    const ring = resolve(role.get("ring-soft") ?? "");
-    const below = resolve(role.get(under) ?? "");
-    const input = role.get("input") ?? "";
-    const alpha = input.match(/^oklch\((.+?)\s*\/\s*([\d.]+)%\)$/);
-    const inputRgb = alpha ? resolve(`oklch(${alpha[1]})`) : resolve(input);
-    const inputAlpha = alpha ? Number(alpha[2]) / 100 : 1;
-    const weight = share + (1 - share) * inputAlpha;
-    const ink = ring.map(
-      (channel, i) => (channel * share + inputRgb[i] * (1 - share) * inputAlpha) / weight,
-    ) as Rgb;
-    return over(ink, weight, below);
-  }
-
-  // Measured in the prototype against the page: 1.92:1 in light, 2.74:1 in dark. The edge must not
-  // fade below what the maintainer chose.
-  const EDGE_FLOOR = { light: 1.8, dark: 2.6 };
-  for (const { theme, header, edge } of THEMES) {
+  // The edge is `--ring-soft`, so it keeps what the soft focus is held to: 2.5:1 on the page in
+  // light, 3:1 in dark.
+  const EDGE_FLOOR = { light: 2.5, dark: 3 };
+  for (const { theme, header } of THEMES) {
     it(`keeps the focused edge at ${EDGE_FLOOR[theme]}:1 or more on the page in ${theme}`, () => {
       const role = declarations(blockBody(STYLESHEET, header));
       const page = resolve(role.get("background") ?? "");
-      expect(contrast(edgeOver(header, edge / 100, "background"), page)).toBeGreaterThanOrEqual(
-        EDGE_FLOOR[theme],
-      );
-    });
-  }
-
-  // The filled compound field draws the edge as an inset line over its `muted` fill.
-  const LINE_FLOOR = { light: 1.8, dark: 2.6 };
-  for (const { theme, header, edge } of THEMES) {
-    it(`keeps the focus line at ${LINE_FLOOR[theme]}:1 or more on the page in ${theme}, over the muted fill`, () => {
-      const role = declarations(blockBody(STYLESHEET, header));
-      const page = resolve(role.get("background") ?? "");
-      expect(contrast(edgeOver(header, edge / 100, "muted"), page)).toBeGreaterThanOrEqual(
-        LINE_FLOOR[theme],
-      );
+      const edge = resolve(role.get("ring-soft") ?? "");
+      expect(contrast(edge, page)).toBeGreaterThanOrEqual(EDGE_FLOOR[theme]);
     });
   }
 
@@ -646,7 +621,8 @@ describe("field focus", () => {
     );
   });
 
-  // The text fields wear it; nothing else does, and they wear no soft focus any more.
+  // The fields wear it; nothing else does, and they wear no soft focus. `Select` keeps writing the
+  // soft focus, which has the same values.
   const FIELDS = [
     "input",
     "textarea",
@@ -804,13 +780,15 @@ describe("resting field border", () => {
     });
   }
 
-  it("is the line that the filled compound field draws at rest, with no border", () => {
+  it("is the border of every field at rest, and the line only of the opt-in filled InputGroup", () => {
     const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
-    for (const file of ["button-group.tsx", "input-group.tsx"]) {
-      expect(readFileSync(dir + file, "utf8"), `${file} draws the --input line`).toMatch(
-        /inset-ring-1 inset-ring-input|inset-ring-1 [^"]*inset-ring-input/,
+    for (const file of ["input.tsx", "textarea.tsx", "button-group.tsx", "input-group.tsx"]) {
+      expect(readFileSync(dir + file, "utf8"), `${file} draws the --input border`).toMatch(
+        /(?:border border-input|has-\[>\[data-slot=input\]\]:border-input)/,
       );
     }
+    expect(readFileSync(dir + "button-group.tsx", "utf8")).not.toMatch(/inset-ring/);
+    expect(readFileSync(dir + "input-group.tsx", "utf8")).toMatch(/inset-ring-1 inset-ring-input/);
   });
 });
 
