@@ -1,12 +1,14 @@
 # Migrating to @robomous/ui-core 0.7
 
 No export was removed or renamed, no prop type was narrowed, no prop became required and no
-default variant changed: 0.6 code still type-checks. Two things can need an edit. The package is
+default variant changed: 0.6 code still type-checks; `LoadingDots` is deprecated for `AsciiLoader`
+and still works. Two things can need an edit. The package is
 consumed from client components only, which 0.6 never stated, and `className` on `Switch`,
 `Checkbox` and `RadioGroupItem` now lands on a different element. Several behaviours also moved
 in a way a test, a script or a screen reader can notice: the keys of a vertical `Tabs`, what a
 `Snippet` or `Table` scroller is called, the focus ring, how `DestructiveActionModal` blocks and
-where focus goes when a Dialog or Sheet closes. Section 1 lists what can need an edit; section 2
+where focus goes when a Dialog or Sheet closes. `FilterParamsBar` is deprecated for `FilterBar`
+and goes in 0.8 (section 1 maps it). Section 1 lists what can need an edit; section 2
 is what changes without one; section 3 is what is new; section 4 is how the claim above is
 checked.
 
@@ -20,9 +22,69 @@ client takes over. In a framework with a server-component boundary, import the p
 module that begins with `"use client"`, or from one that a client module imports; do not render
 one of its components from a server component. Server-component support is not planned for 0.7.0.
 
-The pure helpers `readFilterParams` and `writeFilterParams` are the exception: they touch no
-browser global and have no client boundary, so a loader, an action or a server module may import
-them.
+The pure helpers `readFilterBarParams`, `writeFilterBarParams`, `resolveFilterBarDateRange`,
+`readFilterParams` and `writeFilterParams` are the exception: they touch no browser global and have
+no client boundary, so a loader, an action or a server module may import them.
+
+### FilterParamsBar becomes FilterBar
+
+`FilterParamsBar`, `useFilterParams`, `readFilterParams`, `writeFilterParams` and the types
+`FilterDefinition`, `FilterOption` and `FilterValues` are **deprecated in 0.7 and removed in 0.8**
+(#267). They still work, unchanged, through every 0.7 release, and carry `@deprecated`, so an
+editor strikes them through. Move to `FilterBar`, which the maintainer chose to replace it: quick
+filters as pills that turn into chips, several values per filter, date and number ranges, a
+search field and a result count. Nothing needs an edit to upgrade to 0.7; this is the edit 0.8
+will need.
+
+| FilterParamsBar (0.6) | FilterBar (0.7) |
+| --- | --- |
+| `filters: FilterDefinition[]`, each `{ id, label, options }` | `filters: FilterBarFilter[]`, each `{ id, label, type: "options", options }`; add `quick: true` to show it as a pill before it has a value |
+| `values`, `defaultValues`: `{ status: "running" }` | `values`, `defaultValues`: `{ status: ["running"] }`. An options value is an array; `multiple: false` keeps it to one |
+| `onValuesChange(values)`, a cleared filter as `undefined` | `onValuesChange(values)`, a cleared filter left out |
+| `suggestion` (a dashed pill that applies one value) | `quick: true`: the pill opens the filter's checklist |
+| `readonly` with `note` (fixed context) | No equivalent: say the fixed scope outside the bar, in the page's heading or a `Badge` |
+| `addLabel` ("Add filter") | `addLabel` ("Filter"), the «+ Filter» button for the filters that are not quick |
+| `filterByLabel` (the filter picker) | No equivalent: each filter has its own editor |
+| `searchPlaceholder`, `searchLabel(filter)` (the options search) | `optionsSearchLabel(filter)`, its name and, with "…", its placeholder. `searchLabel` and `searchPlaceholder` now name the bar's own search field |
+| `optionsLabel(filter)` | No prop: the list is named by the filter's `label` |
+| `noMatchesLabel`, `matchCountLabel(count)` | `noMatchesLabel`, `matchCountLabel(count)`, the same |
+| `removeLabel(filter)` | `removeLabel(filter)`, the same |
+| `applyLabel`, `fixedLabel(filter)` | No equivalent (no suggestions, no readonly pills) |
+| `filterSetLabel`, `filterRemovedLabel` (announcements) | No prop: focus stays on the chip or pill, whose name says the values, and `resultsLabel(count, total)` speaks the result count once it settles |
+| `useFilterParams(ids)` returns `[values, setValues]` | `useFilterBarParams(filters, { queryParam })` returns `{ values, onValuesChange, query, onQueryChange }`, to spread onto the bar |
+| `readFilterParams(searchParams, ids)` | `readFilterBarParams(searchParams, filters)` |
+| `writeFilterParams(searchParams, values, ids)` | `writeFilterBarParams(searchParams, values, filters)` |
+
+A link keeps working: `?status=running`, the only form `FilterParamsBar` wrote, reads in FilterBar
+as `{ status: ["running"] }`. FilterBar writes several values as a repeated parameter
+(`?status=running&status=error`), which `readFilterParams` would read as its first value only.
+
+Every consumer site in this repository, and what it needs in 0.8:
+
+- `examples/catalog/src/content/components/filter-params.mdx` and the five demos in
+  `examples/catalog/src/demos/filter-params/`: deleted, with `filter-params` taken out of
+  `examples/catalog/src/lib/groups.ts` and its row out of `docs/components/README.md`. The page
+  carries a deprecation callout until then.
+- `tests/components/filter-params.test.tsx`, `tests/lib/filter-params-url.test.ts`,
+  `tests/browser/filter-params.spec.ts`: deleted with the component; FilterBar's tests are
+  `tests/components/filter-bar.test.tsx`, `tests/lib/filter-bar-url.test.ts` and
+  `tests/browser/filter-bar.spec.ts`.
+- `tests/components/kit.test.tsx` (its FilterParamsBar block) and
+  `tests/components/localizable-labels.test.tsx` (*FilterParamsBar words*): the blocks deleted.
+- `tests/browser/a11y.spec.ts`: the two `filter-params/*` entries deleted (FilterBar's are there).
+- `tests/package/router-spa.ts` and `tests/package/consumer.test.ts`: the React Router app keeps a
+  `FilterBar` in `useSearchParams` with `readFilterBarParams` and `writeFilterBarParams`, and the
+  "use client" and server-safety checks name the FilterBar exports instead.
+- `tests/docs/api-extractor.test.ts`, `manifest.test.ts`, `agent-docs.test.ts`: they use
+  `filter-params` as a sample page; point them at `filter-bar`.
+- `src/index.ts`, `src/components/filter-params.tsx`, `src/lib/filter-params-url.ts`: the exports
+  and both files deleted; `src/lib/address.ts` stays, for `useFilterBarParams`.
+- Prose that names it: `README.md`, `docs/DESIGN.md`, `docs/CONTRIBUTING.md`, ADR 0001 (a dated
+  record, left as it is) and `.agents/skills/robomous-component-review/references/severity.md`.
+
+No consumer outside this repository is visible from it. A product should search its sources for
+`FilterParamsBar`, `useFilterParams`, `readFilterParams`, `writeFilterParams`, `FilterDefinition`,
+`FilterOption` and `FilterValues` before it takes 0.8.
 
 ### `className` on Switch, Checkbox and RadioGroupItem
 
@@ -87,6 +149,9 @@ trigger of the menu it sat in, if there was one, then to the new `fallbackFocus`
 otherwise Radix's default runs. The outcome that can differ: a site that relied on focus landing on `<body>` (a skip to the next
 section, a script that read `document.activeElement`) now finds it on the opener.
 
+`DrawerContent` does the same (#223): vaul, like Radix, refocused only a `DrawerTrigger`, so a
+drawer opened from state left focus on `<body>` when it closed. It takes `fallbackFocus` too.
+
 ### Tabs: a vertical list uses Up and Down
 
 `Tabs` forwards `orientation` to Radix; 0.6 only drew it. A `Tabs orientation="vertical"` now
@@ -94,6 +159,32 @@ announces `aria-orientation="vertical"` on the list and moves with ArrowUp and A
 ArrowLeft and ArrowRight, as the WAI-ARIA tabs pattern asks. Home and End are unchanged. A site or
 a test that drove a vertical list with the horizontal arrows now uses the vertical ones. A
 horizontal list is unchanged.
+
+### Collapsible: the region stays mounted, and `className` moves one element in
+
+`CollapsibleContent` now animates: a grid row goes from `0fr` to `1fr` (#228). To do that it stays
+mounted while closed, `inert`, and wraps its children in two elements. Two things can need an edit:
+
+- **Children are no longer unmounted while closed.** A child with an effect, a fetch or a
+  subscription now runs it on first render, closed, not on first open. Render the child
+  conditionally on your own `open` state (`open && <Heavy />`) to keep the old timing. A test that
+  asserted the closed content was absent from the document (`queryByText(...)` is `null`) now
+  asserts it is `inert`, or that `aria-expanded` is `"false"`.
+- **A closed region still takes its parent's gap.** `Collapsible className="flex flex-col gap-2"`
+  put a gap before a region that did not exist; now the region exists at height zero, and the gap
+  stays. Move the space inside it: `<CollapsibleContent className="pt-2">`.
+
+`className` now lands on the inner body that holds the children, not on the Radix node that carries
+`data-slot="collapsible-content"`, so a `flex flex-col gap-2` or padding written there still
+applies to the children, but a class that sized, clipped or animated the region itself no longer
+reaches it: the grid animates the height, and `overflow-hidden` or an `animate-collapsible-*` class
+written here lands on the body and doubles the motion. Delete such classes. `forceMount` on
+`CollapsibleContent` is still accepted and does nothing (it is marked `@deprecated`): the region is
+always mounted.
+Sites in this repository: the four `collapsible` demos moved their `gap` into the region, and the
+docs site's sidebar sections (`examples/catalog/src/components/DocsSidebar.tsx`) dropped their
+`overflow-hidden data-closed:animate-collapsible-up data-open:animate-collapsible-down`.
+Consumer sites were not searched; grep for `CollapsibleContent`.
 
 ### Two focus recipes
 
@@ -108,10 +199,14 @@ they replace the earlier mix of `ring-2 ring-ring/30`, `ring-[3px] ring-ring/50`
   (`ring-3 ring-ring-soft/30`), always written together. It follows the maintainer's design
   reference and is below the 3:1 that WCAG 1.4.11 asks of a focus indicator, on purpose: the
   border is about 2.5:1 on the page in light. DESIGN records the measured values.
-- **The opaque focus**, on every other focusable part (Checkbox, Switch, Radio, Slider, Tabs,
-  Accordion, Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams,
-  Toast): a 2px band of `--ring`, the `focus-ring` utility, `ring-2 ring-ring!`. These parts have
-  no border to carry focus, so the ring alone does, at 3:1 or more.
+- **The soft focus in blue**, on Checkbox, Switch and Radio (#246): the edge
+  takes `--selection` and a 3px ring of it at 30% (34% in dark) sits outside, the
+  `focus-ring-selection` utility beside `border-selection`. Section 2 has the rest of that change.
+  The Slider thumb shows focus as a blue core inside its disc instead (#249, section 2).
+- **The opaque focus**, on every other focusable part (Tabs, Accordion, Breadcrumb, Sidebar,
+  Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast): a 2px band of `--ring`, the
+  `focus-ring` utility, `ring-2 ring-ring!`. These parts have no border to carry focus, so the ring
+  alone does, at 3:1 or more.
 
 What changes for an app:
 
@@ -128,7 +223,8 @@ What changes for an app:
   (`aria-invalid:focus-visible:ring-destructive/30`), so a red border is never framed by a grey
   ring. `FieldLabel` no longer turns red inside an invalid `Field`: the label and the value keep
   their own colour, and only `FieldError` is red. An invalid Checkbox, Switch or Radio, which has
-  no border to carry this, keeps its destructive ring at rest and the opaque ring on focus. A
+  no field border to carry this, keeps its destructive ring at rest; on focus its edge stays as it
+  was (red, or the fill on a checked Checkbox or Radio) and its glow turns `ring-destructive/30`. A
   screenshot test of an invalid field will notice.
 - **`Toast`.** The card and its action, cancel and close buttons show the opaque ring. Sonner's own
   translucent shadow, 1.03:1 in dark, is gone.
@@ -155,6 +251,42 @@ elements keeps working and keeps its fainter ring. To match, write
 - **The gate.** The typed phrase lives below the content, which unmounts when the modal closes, so
   it reopens empty however it closed: Escape, Cancel, or the caller setting `open={false}`. In 0.6
   a caller that closed it by setting `open` reopened it unlocked, with the old phrase still typed.
+- **The prompt and the width.** The phrase to type is a mono chip without quotes, so the input's
+  name reads `To confirm, type the project name my-project` where 0.6 had `“my-project”`; a test
+  that matched the quotes drops them. The input is in mono and 36px tall. The modal is never wider
+  than `max-w-md` (28rem) on any screen; under 640px it used to take the viewport less 2rem.
+
+### LoadingDots is deprecated for AsciiLoader
+
+`LoadingDots` still exports, renders and type-checks exactly as in 0.6, and is marked
+`@deprecated`, so an editor strikes it through. `AsciiLoader` replaces it (section 3): one line
+per call site, taking the label as `children` as `LoadingDots` did.
+
+| Before | After |
+| --- | --- |
+| `<LoadingDots>Saving</LoadingDots>` | `<AsciiLoader variant="dots">Saving</AsciiLoader>` for three dots, or `<AsciiLoader>Saving</AsciiLoader>` for the default braille spinner |
+| `<LoadingDots className="text-warning">…</LoadingDots>` | `<AsciiLoader tone="inherit" className="text-warning">…</AsciiLoader>`: the glyphs take the text colour, as the dots did |
+| `<LoadingDots size={6}>…</LoadingDots>` | drop `size`: the glyphs are text and follow the font size |
+
+What a test or a screen reader notices: the root is `role="status"`, named by its label, where
+`LoadingDots` was an unnamed `aria-live="polite"` span, so query it with
+`getByRole("status", { name: "Saving" })` rather than `[data-slot="loading-dots"]`. The label is
+drawn in Geist Mono. The glyphs step only while the loader is on screen, and hold still under
+`prefers-reduced-motion`.
+
+Sites in this repository:
+
+- `examples/catalog/src/demos/states/loading.tsx`: `<LoadingDots className="text-muted-foreground">`
+  became `<AsciiLoader className="text-muted-foreground">`. Done in this release.
+- `examples/catalog/src/content/sections/states.mdx`, the `progress`, `spinner` and `skeleton`
+  pages, and the JSDoc of `src/components/progress.tsx` named `LoadingDots` as the loader for
+  background work; they name `AsciiLoader`. Done in this release.
+- Kept on purpose until the export is removed: `src/components/loading-dots.tsx` and its export in
+  `src/index.ts`, its keyframes `loading-dot` in `src/theme/styles.css`, its page
+  (`loading-dots.mdx`, now opening with the deprecation) and its six demos, its test in
+  `tests/components/kit.test.tsx`, and its rows in `docs/components/README.md` and
+  `docs/CONTRIBUTING.md` (*the `size` prop*). Removing them is the edit for the release that drops
+  the export. Consumer sites were not searched; grep for `LoadingDots`.
 
 ### Smaller edges
 
@@ -228,10 +360,36 @@ elements keeps working and keeps its fainter ring. To match, write
 
 ## 2. Visual and token changes, no edit needed
 
+- **The Sidebar's motion** (#232): off canvas, the panel slides on `translate` instead of `left`
+  and `right`, and the panel and its gap ease over 200ms with `cubic-bezier(0.23, 1, 0.32, 1)`
+  instead of a linear 200ms. On a desktop, `⌘/Ctrl+B` toggles with no animation at all: the
+  wrapper carries `data-instant` for the frame it changes in. A test that read the collapsed
+  container's `left` reads its `translate` now. A phone's Sheet that holds a `SidebarEdgeTrigger`
+  draws its overflow (`overflow-visible`) so the knob can sit on its edge, and its content scrolls
+  in `SidebarContent`; a Sheet without one is unchanged.
+- **A `selection-ink` role** (#267): text on a tint of `selection`, which FilterBar's chip wears
+  (`text-selection-ink` on `bg-selection/10`). The blue itself reads 4.18:1 on that tint in light,
+  under the 4.5:1 of 12px text. It is blue-700 in light (5.96:1 on the page's tint) and blue-300 in
+  dark (9.70:1). Nothing else paints it, so nothing changes for an app that does not use FilterBar.
+
+- **A `selection` role for what is on** (#246). `--selection` and `--selection-foreground` are new:
+  `#1e6af1` (`oklch(0.563 0.216 261.1)`) under white in light, 4.79:1, and the same blue mixed 62%
+  with white (`oklch(0.716 0.133 261.3)`) under neutral-950 in dark, 7.80:1, with `bg-selection`,
+  `text-selection-foreground` and the `focus-ring-selection` utility. A checked Checkbox, a chosen
+  Radio, an on Switch and the Slider range fill with it instead of `primary`; a hovered checked
+  control takes 10% of `foreground` into its fill, an unchecked one does not change on hover, and
+  a press scales the control to 92% (not under reduced motion). Their focus is the soft focus in
+  blue: a `--selection` edge and a 3px glow of it at 30% (34% in dark), which measures 1.53:1 and
+  1.84:1 against the page, below 3:1 by the maintainer's choice (DESIGN records it). `primary`
+  keeps everything else, the Progress bar and the Field card's checked tint included. A screenshot
+  test of these controls will notice. An app that wants the charcoal back declares `--selection`
+  and `--selection-foreground` itself after the import.
+
 - **`--primary` is a charcoal** (#206): `oklch(0.25 0.009 286)` in light, in place of neutral-900,
   and `oklch(0.92 0.004 286)` in dark, in place of neutral-200. `--primary-foreground` is
-  unchanged. Every part that paints the role moves with it: the default Button, a checked Checkbox,
-  Switch and Radio, the Slider range, the Progress bar, the default Badge and `text-primary` links.
+  unchanged. Every part that paints the role moves with it: the default Button, the default Badge
+  and `text-primary` links (the selection controls moved on to `selection`, the Progress bar to
+  `progress`).
   The default Button is also lit from inside: an inset top light and bottom shade on a flat fill,
   and no outer shadow (`shadow-none` removes them). A screenshot test will notice. An app that wants the old greys declares
   `--primary` itself after the import. `--sidebar-primary` takes the same two values (it was
@@ -249,6 +407,13 @@ elements keeps working and keeps its fainter ring. To match, write
   it was `/20` and `/30`), so the hovered Badge link reads at least 4.5:1. An app that
   wants the old values declares `--destructive` itself after the import. `muted-foreground` is
   unchanged in dark.
+- **The Slider is redrawn** (#249): a 6px track, a 16px disc thumb with a hairline edge in place
+  of the 12px square one, and no hover or press ring. While a thumb is dragged or has keyboard
+  focus, the disc becomes a ring around a blue core and a bubble shows the value above it (beside
+  it, when vertical), written by `Intl.NumberFormat` from the new `format` and `locale` props;
+  `showValue={false}` turns the bubble off. A thumb's focus is that core, no longer a ring. The
+  root is at least 20px tall (wide, when vertical), where it was as tall as the 12px thumb, so a
+  row holding a Slider can grow by 8px. A screenshot test will notice.
 - **The destructive `Button` is solid** (#204). In 0.6 it wore the status tint, red ink on
   `/10` of itself (`/20` in dark), like the destructive `Badge`. It now wears that pair swapped:
   `bg-destructive text-destructive-foreground`, red-700 under red-50 in light and red-300 under
@@ -258,16 +423,82 @@ elements keeps working and keeps its fainter ring. To match, write
   destructive menu item, the modal band and the toasts keep the tint. No edit is needed; a
   screenshot test of a destructive button will notice. There is no tinted button variant: a
   product that needs one opens an issue rather than overriding the class.
+- **Progress fills with `--progress`** (#241), a new role: blue-600 in light, blue-400 in dark,
+  in place of `primary`. It reads 4.82:1 on the muted track in light and 5.73:1 in dark. The fill
+  now moves on a spring driven by the component, not a CSS transition, and a missing or `NaN`
+  `value` draws an indeterminate loop (stripes) where 0.6 drew an empty track; `aria-valuenow` is
+  absent in both, as before. A bare `<Progress value aria-label />` keeps its 4px track, its root
+  and its `className`. A screenshot test will notice the colour; one that captures an
+  indeterminate bar should emulate reduced motion, under which the loop holds still. An app that
+  wants the old colour declares `--progress: var(--primary)` after the import.
 - **Popups follow the page.** The content of `Select`, `Combobox`, `DropdownMenu` and `ContextMenu`
   (and their submenus) carried a literal `dark` class in 0.6, so on a light page they painted dark.
   They now paint on `popover` like `Popover`: light on a light page, dark on a dark one (#100). A
   screenshot test of an open menu on a light page will notice. An app that wants a dark menu adds
   `className="dark"` to the content part.
+- **`Snippet` `inverted` is a soft surface** (#222). In 0.6 it was the foreground colour as a fill,
+  near-black on a light page. It is now `bg-muted/60` with a `border-border/85` border and
+  `text-foreground`, a step toward `muted` in both themes, so no snippet is a dark block. The value
+  is still accepted and still means "the one command the page is about"; a screenshot test of an
+  `inverted` snippet will notice. A site that wants the old fill writes
+  `className="border-transparent bg-foreground text-background"`. New: `overflow="truncate-middle"`
+  (section 3).
+- **A Select's list opens beside its trigger** (#226). `SelectContent.position` defaults to
+  `"popper"` (it was `"item-aligned"`) and `SelectContent.align` to `"start"` (it was `"center"`,
+  which only a popper read), with `side="bottom"`, `sideOffset={6}` and `collisionPadding={12}`: the
+  list opens below the trigger, at least as wide, and flips above it when there is no room. In 0.6
+  it defaulted to `item-aligned` and laid the list over the trigger. It has no exit animation, and
+  enters in 150ms. Items start 12px in (8px before) and their check sits 10px from the trailing
+  edge; the chosen one takes medium weight, and the viewport pads the list 4px whether or not its
+  items sit in a `SelectGroup` (`SelectGroup` lost its own `p-1`, so a list of one group is
+  unchanged; two groups side by side lose the 8px between them, which a `SelectSeparator` gives
+  back). A screenshot test of an open select will notice; ours (`select--overview-open`) changed. A
+  select that should keep the old placement passes `position="item-aligned"`; one in a status bar
+  passes `side="top"`, one at the end of a toolbar `align="end"`. The page-size select of `Table`'s
+  pagination now opens below its trigger, aligned to its end, instead of over it.
+- **`CardFooter` is a muted band** (#221). In 0.6 it was a bare flex row inside the card's padding,
+  and a call site added the gap, the rule and the alignment. It now paints `bg-muted/60` with a top
+  hairline, bled to the card's edges, wraps, and puts its children at the end of the row; a
+  `CardDescription` inside it takes the start and wraps above the actions in a narrow card. A
+  `Card` whose footer is its last child (or the last child of a `form` inside it) drops its bottom
+  padding, so the band reaches the rounded edge. A site that wrote `className="justify-end gap-2
+  border-t"` on the footer keeps working and can drop all three. A site that wrapped the footer in a
+  `form` with `gap-(--card-spacing)` now writes `className="contents"` there, or the band sits
+  below a gap. A footer that is not the last child keeps the card's bottom padding below it. A
+  screenshot test of a card with a footer will notice. No export, prop or `data-slot` changed.
 - **Drawer, SearchInput, ScrollArea, CodeBlock, FilterParamsBar and the three compact controls**
   behave as section 1 describes, and none of them changes how it looks.
 
 ## 3. New
 
+- **The Sidebar's brand row** (#232): **`SidebarBrand`** puts the collapse button at the end of
+  the brand row in `SidebarHeader`, and collapsed to icons shows only its `logo`, which expands the
+  panel. **`SidebarBrandTrigger`** is that logo as a button, shown only while the panel is collapsed
+  on a desktop (in the page's header for `collapsible="offcanvas"`). **`SidebarEdgeTrigger`**, on a
+  phone only, is a tab on the screen's edge that opens the Sheet, or inside `Sidebar` a knob on the
+  Sheet's edge that closes it. `SidebarTrigger` is unchanged and still supported.
+- **`AsciiLoader`** and **`asciiLoaderVariants`**: compact character loaders in Geist Mono,
+  replacing `LoadingDots` (section 1). `variant` picks the glyphs: the frame spinners `braille`
+  (the default), `line`, `arc`, `blocks` and `dots`; `wave`, for an assistant that is thinking;
+  and `bar`, a `role="progressbar"` with a `value` from 0 to 100 whose leading cell rolls through
+  partial glyphs, or an indeterminate sweep without one. `tone` is `accent` (the moving edge in
+  `info`) or `inherit`. Every loader steps on one shared 80 ms clock, only while on screen, and
+  holds still under reduced motion.
+- **`FilterBar`** (#267), with **`useFilterBarParams`**, **`readFilterBarParams`**,
+  **`writeFilterBarParams`**, **`resolveFilterBarDateRange`** and the types `FilterBarFilter`,
+  `FilterBarOptionsFilter`, `FilterBarDateRangeFilter`, `FilterBarNumberRangeFilter`,
+  `FilterBarOption`, `FilterBarDatePreset`, `FilterBarNumberPreset`, `FilterBarValues`,
+  `FilterBarValue`, `FilterBarDateRange`, `FilterBarNumberRange` and `FilterBarParam`: a row of
+  filters over a list, with options, date-range and number-range filters, a search field and a
+  result count, kept in the URL by the hook or, under a router, by the two helpers. It replaces
+  `FilterParamsBar` (section 1). The custom date range is two native date fields until a Calendar
+  exists (#268).
+- **A bottom sheet on `Drawer`** (#223): `DrawerContent variant="sheet"`, with
+  **`DrawerSizeControl`**, **`DrawerSheetBody`** and **`DrawerSheetSection`**, and
+  `drawerContentVariants`. `Drawer` now documents and passes vaul's `snapPoints`, `fadeFromIndex`,
+  `activeSnapPoint`, `setActiveSnapPoint` and `snapToSequentialPoint`, and an uncontrolled sheet
+  opens at its first snap point every time. In the default variant, the content gains
+  `data-variant="default"` and the grip `data-slot="drawer-handle"`; nothing else changes.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, and the types
   `SortableListAnnouncement`, `SortableListChangeDetails` and `SortableListChangeReason`: a list
   the reader puts in order by dragging or with the keyboard, on UI SDK's `createReorder`.
@@ -295,9 +526,11 @@ elements keeps working and keeps its fainter ring. To match, write
   `onValueCommit` once per drag or key, `min`, `max` as a number or a function, `resetValue`).
   It replaces a hand-rolled handle; the panel, its size style and its storage stay the caller's.
   A product that exports a `ResizeHandle` of its own resolves the name clash when it upgrades,
-  for example by importing this one under another name. Enter resets instead of collapsing, and
-  there is no panel group. While a drag runs, the stylesheet keeps the page's cursor through a
-  `data-resize-handle-dragging` attribute on the root element.
+  for example by importing this one under another name. A grip marks the line at rest. With
+  `collapsible`, a round button collapses the panel to a rail and restores its size, and so does
+  Enter (`collapsed` / `defaultCollapsed` / `onCollapsedChange`, `collapseLabel`, `expandLabel`);
+  without it, Enter resets. There is no panel group. While a drag runs, the stylesheet keeps the
+  page's cursor through a `data-resize-handle-dragging` attribute on the root element.
 - **`readFilterParams`** and **`writeFilterParams`**: pure functions on `URLSearchParams` that read
   and write only the named filter ids. With a router, keep the state in the router's search params
   and pass the result to `FilterParamsBar` as `values` and `onValuesChange`:
@@ -319,6 +552,23 @@ elements keeps working and keeps its fainter ring. To match, write
   hydration, so a page that renders it with `renderToString` no longer risks a hydration mismatch.
   A client-only render is unchanged and shows the address's filters from its first render. No edit
   is needed, unless a test of yours reads the filters from server-rendered markup.
+- **`Composer`**, **`ComposerTextarea`**, **`ComposerFooter`**, **`ComposerFormatting`**,
+  **`ComposerCount`**, **`ComposerSubmit`** and the type `ComposerFormat` (#242): a textarea
+  composer for notes and messages, composed from `InputGroup`, `Toggle`, `Button` and
+  `DropdownMenu`. Its footer never wraps: it folds by its own width (the formatting tools become a
+  menu under 380px, send keeps only its icon under 300px). Optional Markdown tools behind an "Aa"
+  toggle, a count (ring and `current / max`) that is always visible and speaks only near and at the
+  limit, and `onSubmit`. It replaces a hand-built `InputGroup` with a block-end addon for a counter
+  and a send button; nothing existing changes.
+- **Progress: `type`, `label`, `stages`, `announce`** (#241), all optional. `type` draws a `bar`
+  (the default), `segments` (a cell per stage) or a `circle`; `label` is a visible caption that
+  names the progressbar and brings the overall percent in a header; `stages` names equal steps,
+  each with its own percent; `announce` speaks stage changes and completion in a polite live
+  region beside the progressbar. `indeterminateLabel` ("Preparing") and `announcementLabel`
+  translate the words, and the type `ProgressAnnouncement` describes what the latter receives. New
+  `data-slot`s: `progress-header`, `progress-label`, `progress-value`, `progress-track`,
+  `progress-stages`, `progress-stage`, `progress-segments`, `progress-ring` and `progress-status`.
+  The role **`--progress`**, with its Tailwind colour `progress`, is new as well.
 - **`--ring-soft`**, with its Tailwind colour `ring-soft`, and the **`focus-ring-soft`** utility:
   the role and the recipe of the soft focus (section 1, *Two focus recipes*). Both are additive;
   `--ring` and `focus-ring` are unchanged.
@@ -335,7 +585,8 @@ elements keeps working and keeps its fainter ring. To match, write
 - **Props:** `Drawer` `autoFocus`; `aria-label` and `aria-labelledby` on `ScrollArea`,
   `AttachmentGroup` and `Snippet`; `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and
   `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; `fallbackFocus` on
-  `DialogContent`, `SheetContent` and `DestructiveActionModal`; and the words a part draws, each
+  `DialogContent`, `SheetContent` and `DestructiveActionModal`; `resource` on
+  `DestructiveActionModal`, which draws the resource as an object before the gate; and the words a part draws, each
   defaulting to the English it had: `TablePagination` `rowsPerPageLabel`, `pageLabel`, `ofLabel`,
   `paginationLabel`, `firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`;
   `Sidebar` `mobileTitle` and `mobileDescription`; and `label` on `SidebarTrigger` and
@@ -369,6 +620,12 @@ elements keeps working and keeps its fainter ring. To match, write
     fallbackFocus={() => listRef.current?.querySelector("button")}
   />
   ```
+- **`Snippet` `overflow="truncate-middle"`** (and `expandLabel`): each line of a
+  long command is cut in the middle so its start and its end both show, and an expand button opens
+  it in place with a short height animation (no animation under reduced motion). The default,
+  `overflow="scroll"`, is the 0.6 behaviour. The text stays whole in the DOM and nothing scrolls, so
+  the mode takes no tab stop. The expand button keeps one name and `aria-expanded` carries the
+  state.
 - **Agent docs in the tarball.** `docs/generated/` ships: `llms.txt`, a Markdown reference per
   component and the component manifest, for the version installed. They also resolve as
   `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`; both are new
@@ -380,17 +637,31 @@ elements keeps working and keeps its fainter ring. To match, write
   `SortableList`, and one that imports the rest of `Combobox` carries no UI SDK (section 4). No
   router, data-fetching or state library was added, and none will be.
 
+- **`CommandHighlight`**, **`CommandFooter`** and **`commandLoadingVariants`** (#227): the parts of
+  a launcher palette. `CommandHighlight`, first inside `CommandList`, is one element behind the
+  selected row that slides between rows only after the arrow keys; while it is mounted the rows
+  paint no selected background of their own. `CommandFooter` lists the keys the palette answers to.
+  `CommandLoading` takes `variant="skeleton"` and `rows` to draw placeholder rows. `CommandDialog`
+  and `DialogContent` take `animated` (default `true`); `animated={false}` drops the open and close
+  animation, scrim included. Inside a `CommandDialog`, rows are 32px tall and padded 12px, and the
+  dialog is `max-w-xl` from the `sm` breakpoint (it was `max-w-md`). A `CommandItem` keeps room for
+  its tick only when it carries `data-checked`, so a row that is never checked no longer ends in
+  14px of empty space.
+
 ## 4. How "nothing removed" is checked
 
 - **Exports.** `tests/docs/public-api.test.ts` compares `src/index.ts` with
   `docs/architecture/public-api-0.6.json`, and `pnpm test:package` compares the *packed* package
   with it: every 0.6 name still exported at runtime, and every name, as the same kind (value or
-  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 16 added, 293
-  in all (`SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListAnnouncement`,
+  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 35 added, 312
+  in all (`AsciiLoader`, `asciiLoaderVariants`, `SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListAnnouncement`,
   `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`,
   `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement`, `ResizeHandle`,
   `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`, `readFilterParams`,
-  `writeFilterParams`, `ComboboxVirtualList`). `./icons` still re-exports all of lucide-react.
+  `writeFilterParams`, `ComboboxVirtualList`, and FilterBar's seventeen: `FilterBar`,
+  `useFilterBarParams`, `readFilterBarParams`, `writeFilterBarParams`,
+  `resolveFilterBarDateRange` and the twelve types section 3 lists). `./icons` still re-exports
+  all of lucide-react.
 - **Props.** `tests/docs/props-compat.test.ts` compares the props every part declares (name, type,
   required, default), each `cva` variant, what each part extends and the `data-slot`s it renders
   with `docs/architecture/props-0.6.json`, written from the `v0.6.0` tag. Any removed prop, narrowed
@@ -399,8 +670,8 @@ elements keeps working and keeps its fainter ring. To match, write
   type removed; no type narrowed (one widened: `Snippet` `onCopy`, section 1); none became
   required; no default changed. Added: the `Drawer`, `ScrollArea`, `AttachmentGroup` and `Snippet`
   props above, the three `data-slot`s of section 1, the three `SortableList` parts, the four
-  `NumberStepper` parts, `ResizeHandle`, `ComboboxVirtualList` and the optional props section 3
-  lists.
+  `NumberStepper` parts, `ResizeHandle`, `ComboboxVirtualList`, `AsciiLoader` and the optional
+  props section 3 lists.
   `node scripts/props-compat.ts --against v0.6.0` reproduces it, and also compares every prop a
   part inherits (260 components), with the same result.
 - **Package.** The packed consumer compiles `./styles.css` with Tailwind 4, finds no `@/` import in

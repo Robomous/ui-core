@@ -16,8 +16,11 @@ import { InputGroup, InputGroupButton, InputGroupInput } from "./input-group.js"
  * `onValueCommitted` (the number, or `null` when the field is empty), `min`, `max`, `step`,
  * `smallStep`, `largeStep`, `snapOnStep`, `allowOutOfRange`, `format` (`Intl.NumberFormatOptions`,
  * for a percentage or a unit), `locale`, `disabled`, `readOnly`, `required`, `name` and `id`. `id`
- * is the id of the input, so a `<label htmlFor>` names it. `className` lands on the root, which
- * sizes the field; the group inside fills it. Uncontrolled, a form reset puts the value back to
+ * is the id of the input, so a `<label htmlFor>` names it. `className` lands on the root. The
+ * field does not fill its column: the control is as wide as its content, `[ - | 12 | + ]`, and the
+ * root is capped at `max-w-44` (11rem); the input is sized by its value between 5ch and 11ch. To
+ * fill a column, give the root `max-w-none *:grow` and the input `flex-1 max-w-none`. Uncontrolled,
+ * a form reset puts the value back to
  * `defaultValue`; controlled, the parent owns the reset.
  */
 function NumberStepper({
@@ -77,12 +80,12 @@ function NumberStepper({
       snapOnStep={snapOnStep}
       allowOutOfRange={allowOutOfRange}
       allowWheelScrub={allowWheelScrub}
-      className={cn("flex w-full min-w-0", className)}
+      className={cn("flex w-fit max-w-44 min-w-0", className)}
       {...props}
     >
       <NumberFieldPrimitive.Group
         render={
-          <InputGroup className="has-[[data-slot=number-stepper-input]:focus-visible]:border-ring-soft has-[[data-slot=number-stepper-input]:focus-visible]:focus-ring-soft" />
+          <InputGroup className="w-auto has-[[data-slot=number-stepper-input]:focus-visible]:border-ring-soft has-[[data-slot=number-stepper-input]:focus-visible]:focus-ring-soft" />
         }
       >
         {children}
@@ -95,14 +98,18 @@ function NumberStepper({
  * The text field. Name it with `aria-label`, or with a `<label htmlFor>` that matches the root's
  * `id`. Set `aria-invalid` and `aria-describedby` at the call site; the group draws the invalid
  * ring. Arrow Up and Arrow Down step, with Shift by `largeStep` and with Alt by `smallStep`; Home
- * and End jump to `min` and `max` when they are set. Enter and blur commit what was typed.
+ * and End jump to `min` and `max` when they are set. Enter and blur commit what was typed. It is
+ * sized by its value, between 5ch and 11ch; give it `flex-1` and `max-w-none` to make it fill.
  */
 function NumberStepperInput({ className, onKeyDown, ...props }: NumberFieldPrimitive.Input.Props) {
   return (
     <NumberFieldPrimitive.Input
       data-slot="number-stepper-input"
       render={<InputGroupInput />}
-      className={cn("text-center tabular-nums", className)}
+      className={cn(
+        "w-auto max-w-[11ch] min-w-[5ch] flex-initial text-center tabular-nums field-sizing-content",
+        className,
+      )}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         // Base UI commits a typed value on blur only; Enter is left to the browser. Committing on
@@ -129,9 +136,20 @@ function NumberStepperInput({ className, onKeyDown, ...props }: NumberFieldPrimi
 }
 
 /**
+ * What the two buttons share: a full-height, 28px-wide cell of the group, split from the value by a
+ * hairline (the side is added per button). Hover is instant, because it fires constantly; only the
+ * press moves, and it moves the icon (100ms), not the cell.
+ */
+const CELL =
+  "h-full w-7 border-0 transition-none active:not-aria-[haspopup]:translate-y-0 active:bg-foreground/10 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:transition-transform [&_svg]:duration-100 active:[&_svg]:scale-85 border-input";
+
+/**
  * The button that lowers the value by one `step`, and the one a pointer can hold to repeat. It is
  * not a tab stop (the primitive gives it `tabIndex={-1}`): keyboard users step with the arrow keys
  * in the input. It disables itself at `min`. The icon is a minus, replaceable through `children`.
+ * It is a full-height cell of the group (28px, `Input`'s height), split from the value by a
+ * hairline; its hover is instant, and a press shrinks the icon over 100ms. The invalid state is
+ * the group's alone: the buttons keep their hairline and take no `aria-invalid`.
  */
 function NumberStepperDecrement({
   className,
@@ -143,11 +161,15 @@ function NumberStepperDecrement({
     <NumberFieldPrimitive.Decrement
       data-slot="number-stepper-decrement"
       aria-label={ariaLabel}
-      render={<InputGroupButton size="icon-xs" />}
-      className={cn("ms-0.5 aria-disabled:pointer-events-none aria-disabled:opacity-50", className)}
+      render={<InputGroupButton size="icon-sm" />}
+      className={cn(
+        CELL,
+        "rounded-s-[calc(var(--radius-md)-1px)] rounded-e-none border-e",
+        className,
+      )}
       {...props}
     >
-      {children ?? <MinusIcon className="pointer-events-none" />}
+      {children ?? <MinusIcon strokeWidth={2.25} className="pointer-events-none size-3.5" />}
     </NumberFieldPrimitive.Decrement>
   );
 }
@@ -156,8 +178,9 @@ function NumberStepperDecrement({
  * The button that raises the value by one `step`, and the one a pointer can hold to repeat. It is
  * not a tab stop (the primitive gives it `tabIndex={-1}`): keyboard users step with the arrow keys
  * in the input. It disables itself at `max`. The icon is a plus, replaceable through `children`.
- * It sits last in the group, so an inline-end `InputGroupAddon` (a unit) placed before it in the
- * tree reads between the value and the button.
+ * It is a full-height cell like the decrement, split from the value by a hairline. It sits last in
+ * the group, so an inline-end `InputGroupAddon` (a unit) placed before it in the tree reads between
+ * the value and the button.
  */
 function NumberStepperIncrement({
   className,
@@ -169,14 +192,15 @@ function NumberStepperIncrement({
     <NumberFieldPrimitive.Increment
       data-slot="number-stepper-increment"
       aria-label={ariaLabel}
-      render={<InputGroupButton size="icon-xs" />}
+      render={<InputGroupButton size="icon-sm" />}
       className={cn(
-        "order-last me-0.5 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+        CELL,
+        "order-last rounded-s-none rounded-e-[calc(var(--radius-md)-1px)] border-s",
         className,
       )}
       {...props}
     >
-      {children ?? <PlusIcon className="pointer-events-none" />}
+      {children ?? <PlusIcon strokeWidth={2.25} className="pointer-events-none size-3.5" />}
     </NumberFieldPrimitive.Increment>
   );
 }

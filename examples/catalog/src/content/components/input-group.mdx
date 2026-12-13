@@ -13,6 +13,7 @@ import ButtonSizes from "@/demos/input-group/button-sizes";
 import Copy from "@/demos/input-group/copy";
 import Overview from "@/demos/input-group/overview";
 import Reveal from "@/demos/input-group/reveal";
+import Segments from "@/demos/input-group/segments";
 import UnitsText from "@/demos/input-group/units-text";
 import WithAddons from "@/demos/input-group/with-addons";
 import WithTextarea from "@/demos/input-group/with-textarea";
@@ -53,8 +54,9 @@ export function FrameSearch() {
 ## Composition
 
 ```text
-InputGroup
+InputGroup  size="default" | "lg"
 ├─ InputGroupAddon  align="inline-start" | "inline-end" | "block-start" | "block-end"
+│                   variant="default" | "segment"
 │  ├─ InputGroupButton
 │  └─ InputGroupText
 ├─ InputGroupInput
@@ -82,6 +84,22 @@ prefix does.
 
 <Preview demo="input-group/units-text">
   <UnitsText client:load />
+</Preview>
+
+### Segments
+
+`variant="segment"` makes an inline addon a segment of its own: a full-height divider, a muted tint
+and 10px of padding on each side. Use it for what is not part of the value, a unit (`kg`), a
+prefix (`https://`) or a suffix (`.robomous.app`), so the reader sees where the value starts and
+ends. An icon that belongs to the value, such as a magnifier, stays a default addon, inside the
+field and untinted. The divider turns destructive when the control is `aria-invalid`.
+
+`size="lg"` makes a single-line group 32px tall, the height of `Button`'s `lg`, and the control
+fills it. The default stays 28px, like `Input`. Both options are opt-in: a group without them
+looks as it always did.
+
+<Preview demo="input-group/segments">
+  <Segments client:load />
 </Preview>
 
 ### Copy a value
@@ -119,7 +137,7 @@ labelled with its `size` value.
 
 `block-start` and `block-end` addons sit above and below an `InputGroupTextarea`, as a header and
 a footer for the text. The group takes its height from the textarea instead of the fixed
-single-line height, as in the message box at the top of the page.
+single-line height.
 
 <Preview demo="input-group/with-textarea">
   <WithTextarea client:load />
@@ -130,12 +148,13 @@ single-line height, as in the message box at the top of the page.
 <Guidelines
   do={[
     "Put the icon first and the action last, as in `inline-start` then `inline-end`.",
-    "Use `InputGroupText` for units, so the unit is not part of the value.",
+    "Use `InputGroupText` for units, so the unit is not part of the value, and `variant=\"segment\"` when the unit should read as its own segment.",
     "Give an icon-only `InputGroupButton` an `aria-label`.",
     "Use `block-end` for the actions of a multi-line control.",
   ]}
   dont={[
     "Don't put a bare `Input` inside; it would draw a second border.",
+    "Don't use `variant=\"segment\"` on an icon that belongs to the value, or on a block addon.",
     "Don't stack several buttons in one inline addon; the field is left too narrow.",
     "Don't use the group's button as the only way to submit; Enter should work too.",
     "Don't rely on the icon addon alone to name the field.",
