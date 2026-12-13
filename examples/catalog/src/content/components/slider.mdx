@@ -121,6 +121,11 @@ Each thumb is a `role="slider"` with `aria-valuemin`, `aria-valuemax` and `aria-
 reader announces the value as it changes. The thumbs of a range are independent tab stops, and each has
 its own name: the slider's name followed by "minimum" and "maximum", or by "n of N" for more than two.
 
+The range fills with the `selection` blue, the colour every control that is on shares. Keyboard
+focus turns the thumb's edge blue and lights a 3px glow of it around the thumb: the system's soft
+focus, in blue, below 3:1 against the page by the maintainer's choice (DESIGN, *Surfaces, borders
+and focus*).
+
 <Keyboard
   keys={[
     ["Arrow Right / Arrow Up", "Increases the value by one step."],
