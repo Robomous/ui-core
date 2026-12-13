@@ -34,14 +34,14 @@ const FIELDS: Field[] = [
   { name: "Textarea", demo: "textarea/overview", control: '[data-slot="textarea"]' },
   { name: "SelectTrigger", demo: "select/overview", control: '[data-slot="select-trigger"]' },
   {
-    name: "InputGroup, filled",
+    name: "InputGroup, default (outline)",
     demo: "input-group/overview",
     control: '[data-slot="input-group-control"]',
     painter: '[data-slot="input-group"]',
   },
   {
-    name: "InputGroup, outline",
-    demo: "input-group/outline",
+    name: "InputGroup, filled (opt-in)",
+    demo: "input-group/filled",
     control: '[data-slot="input-group-control"]',
     painter: '[data-slot="input-group"]',
   },
@@ -131,8 +131,8 @@ const ABSENT: Field[] = [
     painter: '[data-slot="input-group"]',
   },
   {
-    name: "InputGroup outline, invalid",
-    demo: "input-group/outline",
+    name: "InputGroup filled, invalid",
+    demo: "input-group/filled",
     control: '[data-slot="input-group-control"][aria-invalid="true"]',
     painter: '[data-slot="input-group"]',
   },

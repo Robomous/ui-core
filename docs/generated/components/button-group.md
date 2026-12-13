@@ -28,9 +28,9 @@ For one default action with a menu of close variants, use SplitButton. For a set
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `ButtonGroup` | `button-group` | Buttons, text and an input welded into one control. Holding an `Input`, it is the filled compound field: a click on the fill or on a plain `ButtonGroupText` focuses the input, after the caller's own `onClick`; `event.preventDefault()` there keeps focus where it is. |
+| `ButtonGroup` | `button-group` | Buttons, text and an input welded into one control. Holding an `Input`, it is one outlined field, the surface `Input` has, split by 1px lines: a click on the fill or on a plain `ButtonGroupText` focuses the input, after the caller's own `onClick`; `event.preventDefault()` there keeps focus where it is. |
 | `ButtonGroupSeparator` | `button-group-separator` | — |
-| `ButtonGroupText` | `button-group-text` | Text that takes a segment's place: a count, a protocol, a unit. Beside an `Input`, an inset pill. |
+| `ButtonGroupText` | `button-group-text` | Text that takes a segment's place: a count, a protocol, a unit. Beside an `Input` it is a flat piece of the outlined field, `muted-foreground` like a prefix, split off by a 1px line. |
 
 Also exported: `buttonGroupVariants`.
 
@@ -42,7 +42,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Whether the buttons sit in a row (`horizontal`) or a column (`vertical`); the shared border and the corners follow. A group that holds an `Input` is filled instead, and its pieces keep their own corners. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Whether the buttons sit in a row (`horizontal`) or a column (`vertical`); the shared border and the corners follow. A group that holds an `Input` is one outlined field instead, and its pieces are flat and split by 1px lines. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ButtonGroupSeparator
@@ -162,13 +162,15 @@ ButtonGroup
 
 #### Text and input
 
-A group that holds an `Input` is a field, not a row of buttons, and it draws as the filled compound
-field that `InputGroup` draws: a muted fill held by a 1px line, with no border, a 2px inset, and its
-pieces as pills.
-`ButtonGroupText` is the prefix or the suffix (a protocol, a domain, a unit), and `outline` and
-`ghost` buttons are the actions. The input is transparent and grows to fill what the pills leave.
-Focus belongs to the whole group: when the input has it, the field's focus ring wraps the group and the line
-turns darker; a button inside is its own Tab stop and shows its own ring. Pass `asChild` to render the text as a `<label>`
+A group that holds an `Input` is a field, not a row of buttons, and it draws as the one outlined
+surface `Input` and `InputGroup` share: a 1px `--input` border on the faint tint, `rounded-md`, no
+padding and no gap. Its pieces are flat, with no fill, shadow or ring of their own, and a 1px
+`--input` line sits at the start of every piece but the first.
+`ButtonGroupText` is the prefix or the suffix (a protocol, a domain, a unit), in `muted-foreground`
+like any prefix, and `outline` and `ghost` buttons are the actions. The input is transparent and
+grows to fill what the others leave.
+Focus belongs to the whole group: when the input has it, the border takes the focus edge and the
+field's focus ring wraps the group; a button inside is its own Tab stop and shows its own ring. Pass `asChild` to render the text as a `<label>`
 for the input; a click on plain text or on the fill focuses the input too.
 
 Demo `examples/catalog/src/demos/button-group/text-input.tsx`:
@@ -184,7 +186,7 @@ import {
   Input,
 } from "@robomous/ui-core";
 
-/** An input with text and a button: one filled piece, its prefix, suffix and action as inset pills. */
+/** An input with text and a button: one outlined piece, split by 1px lines, its prefix and suffix in `muted-foreground`. */
 export default function TextInput() {
   return (
     <FieldGroup className="w-full max-w-md">
@@ -213,9 +215,9 @@ export default function TextInput() {
 
 #### Invalid and disabled
 
-`aria-invalid` on the input turns the group's line destructive, and its focus ring with it; say why
-in a `FieldError` below it. A disabled input fades the fill and the line and dims itself; the text
-pills stay readable.
+`aria-invalid` on the input turns the group's border destructive, and its focus ring with it; say why
+in a `FieldError` below it. A disabled input fades the fill and the border and dims itself; the
+text pieces stay readable.
 Disable its buttons as well, since the group does not.
 
 Demo `examples/catalog/src/demos/button-group/input-states.tsx`:
@@ -232,7 +234,7 @@ import {
   Input,
 } from "@robomous/ui-core";
 
-/** An invalid input turns the whole group's line destructive; a disabled one fades its fill and line. The message stays in FieldError. */
+/** An invalid input turns the whole group's border destructive; a disabled one fades its fill and border. The message stays in FieldError. */
 export default function InputStates() {
   return (
     <FieldGroup className="w-full max-w-md">
@@ -402,7 +404,7 @@ export default function Sizes() {
 - Don't put more than four or five segments in a group; use a menu instead.
 - Don't mix a `default` button with outline neighbours; only one segment should win attention.
 - Don't use it for a single selection that must stay on; that is a `ToggleGroup`.
-- Don't put a `ButtonGroupSeparator` beside an input; the fill already sets the pieces apart.
+- Don't put a `ButtonGroupSeparator` beside an input; the 1px line between pieces already sets them apart.
 
 ### Accessibility
 
@@ -419,5 +421,5 @@ buttons alone. Each segment keeps its own semantics and tab stop.
 
 - [SplitButton](split-button.md): One clear default action welded to a menu of its close variants. Only `default`, `secondary` and `outline` are offered, so a destructive button never hides in a dropdown.
 - [ToggleGroup](toggle-group.md): A set of Toggles that share one selection model. `type="single"` behaves like radios you can clear, `type="multiple"` like independent pressed buttons.
-- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.
+- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one outlined box, or an opt-in filled piece, with one focus ring.
 - [Button](button.md): The action element. Six variants with one intent each, eight sizes from `xs` to `icon-lg`, and `type="button"` unless asked otherwise.

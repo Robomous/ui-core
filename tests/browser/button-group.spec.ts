@@ -1,10 +1,11 @@
 /**
- * ButtonGroup in a real browser. A group that holds an Input is the filled compound field (#264):
- * one fill with no border between its pieces, the field focus ring on the whole group and never on
- * the input alone, an inner button that keeps its own ring, and invalid and disabled states that
- * belong to the whole piece. A group of buttons alone keeps its shared borders, untouched.
+ * ButtonGroup in a real browser. A group that holds an Input is one outlined field (#278): the
+ * surface of a lone Input (a 1px `--input` border on the faint tint), flat pieces split by 1px
+ * `--input` lines, a `muted-foreground` prefix, the field focus on the whole group and never on the
+ * input alone, an inner button that keeps its own ring, and invalid and disabled states that belong
+ * to the whole piece. A group of buttons alone keeps its shared borders, untouched.
  */
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 import { openDemo, resolveColour, roleColour, settled, shadowLayers } from "./fixture";
 
@@ -18,16 +19,15 @@ const look = (locator: Locator) =>
         style.borderBottomWidth,
         style.borderLeftWidth,
       ],
-      /** Sides that draw a line: wider than 0 and not transparent. */
-      drawn: (["Top", "Right", "Bottom", "Left"] as const).filter(
-        (side) =>
-          style.getPropertyValue(`border-${side.toLowerCase()}-width`) !== "0px" &&
-          style.getPropertyValue(`border-${side.toLowerCase()}-color`) !== "rgba(0, 0, 0, 0)",
-      ),
+      borderColor: style.borderLeftColor,
+      radius: style.borderTopLeftRadius,
+      radiusEnd: style.borderTopRightRadius,
+      color: style.color,
       background: style.backgroundColor,
       shadow: style.boxShadow,
       opacity: style.opacity,
       padding: style.paddingTop,
+      gap: style.columnGap,
       height: el.getBoundingClientRect().height,
     };
   });
@@ -36,18 +36,6 @@ const GROUP = '[data-slot="button-group"]';
 
 /** A ring, read off a box-shadow: `<colour> 0px 0px 0px <n>px`, never inset. */
 const RING = /\s0px 0px 0px [1-9]\d*px(?!\s+inset)/;
-
-/** The width of the field's focus ring (#270): 2px in light, 1px in dark. */
-const fieldRing = (scheme: "light" | "dark") => (scheme === "dark" ? "1px" : "2px");
-
-/** The 1px inset line a filled piece draws (#264), as a resolved `[r, g, b, a]`. */
-async function line(page: Page, locator: Locator) {
-  const { shadow } = await look(locator);
-  const lines = shadowLayers(shadow).filter((layer) => layer.inset && layer.blur === 0);
-  expect(lines, `one inset line in ${shadow}`).toHaveLength(1);
-  expect(lines[0].spread, "the line is 1px").toBe(1);
-  return resolveColour(page, lines[0].colour);
-}
 
 /** The same colour: red, green and blue within a rounding error, and the alpha when both have one. */
 const near = (a: ArrayLike<number>, b: ArrayLike<number>, tolerance = 6) =>
@@ -58,23 +46,66 @@ for (const scheme of ["light", "dark"] as const) {
   test.describe(scheme, () => {
     test.use({ colorScheme: scheme, reducedMotion: "reduce" });
 
-    test("an Input in a group: one filled piece, 28px, with no border on any piece", async ({
+    test("an Input in a group: one outlined piece, 28px, the surface of a lone Input", async ({
+      page,
+    }) => {
+      await openDemo(page, "input/overview");
+      const lone = await look(page.locator('[data-slot="input"]').first());
+
+      await openDemo(page, "button-group/text-input");
+      const group = page.locator(GROUP).first();
+      const resting = await look(group);
+      expect(resting.border, "a 1px border all round").toEqual(["1px", "1px", "1px", "1px"]);
+      expect(
+        near(await resolveColour(page, resting.borderColor), await roleColour(page, "input")),
+        "the border is --input",
+      ).toBe(true);
+      expect(resting.background, "the fill is the lone Input's").toBe(lone.background);
+      expect(resting.radius, "the radius is the lone Input's").toBe(lone.radius);
+      expect(resting.padding, "no padding").toBe("0px");
+      expect(resting.gap, "no gap").toBe("normal");
+      expect(resting.height, "as tall as a lone Input").toBeCloseTo(28, 0);
+      expect(resting.shadow, "no inner line").not.toMatch(/inset/);
+    });
+
+    test("its pieces are flat, square inside the border, and split by 1px --input lines", async ({
       page,
     }) => {
       await openDemo(page, "button-group/text-input");
       const group = page.locator(GROUP).first();
-      const resting = await look(group);
-      expect(resting.border).toEqual(["0px", "0px", "0px", "0px"]);
-      expect(resting.background, "the group is filled").not.toBe("rgba(0, 0, 0, 0)");
-      expect(resting.padding, "a 2px inset").toBe("2px");
-      expect(resting.height).toBeCloseTo(28, 0);
-      expect(
-        near(await line(page, group), await roleColour(page, "input")),
-        "the 1px line of --input holds the fill",
-      ).toBe(true);
+      const pieces = await group.locator(":scope > *").all();
+      expect(pieces).toHaveLength(3);
+      const input = await roleColour(page, "input");
+      for (const [index, piece] of pieces.entries()) {
+        const own = await look(piece);
+        expect(own.background, `piece ${index} has no fill`).toBe("rgba(0, 0, 0, 0)");
+        expect(
+          shadowLayers(own.shadow).filter((layer) => layer.spread !== 0 || layer.blur !== 0),
+          `piece ${index} has no shadow or ring of its own: ${own.shadow}`,
+        ).toEqual([]);
+        // The first piece has no seam; every other one has `border-inline-start` of --input.
+        expect(own.border, `piece ${index}: the seam is the start edge`).toEqual(
+          index === 0 ? ["0px", "0px", "0px", "0px"] : ["0px", "0px", "0px", "1px"],
+        );
+        if (index > 0) {
+          expect(
+            near(await resolveColour(page, own.borderColor), input),
+            `piece ${index}: the seam is --input`,
+          ).toBe(true);
+        }
+        // The outer corners follow the border's inner radius; the middle has none.
+        if (index === 1)
+          expect([own.radius, own.radiusEnd], "the middle is square").toEqual(["0px", "0px"]);
+      }
+      expect((await look(pieces[0])).radius, "the first piece rounds its start").not.toBe("0px");
+      expect((await look(pieces[2])).radiusEnd, "the last piece rounds its end").not.toBe("0px");
+    });
 
-      for (const piece of await group.locator(":scope > *").all()) {
-        expect((await look(piece)).drawn, "no border runs between pieces").toEqual([]);
+    test("the prefix and the suffix are --muted-foreground", async ({ page }) => {
+      await openDemo(page, "button-group/text-input");
+      const muted = await roleColour(page, "muted-foreground");
+      for (const text of await page.locator('[data-slot="button-group-text"]').all()) {
+        expect(near(await resolveColour(page, (await look(text)).color), muted)).toBe(true);
       }
     });
 
@@ -83,19 +114,24 @@ for (const scheme of ["light", "dark"] as const) {
       const group = page.locator(GROUP).first();
       const input = group.getByRole("textbox", { name: "Address" });
 
-      const resting = await line(page, group);
-      expect((await look(group)).shadow).not.toMatch(RING);
+      const resting = await look(group);
+      expect(resting.shadow).not.toMatch(RING);
       await page.keyboard.press("Tab");
       await expect(input).toBeFocused();
       await settled(page);
-      expect((await look(group)).shadow, "the group wears the field ring").toMatch(
-        new RegExp(`\\s0px 0px 0px ${fieldRing(scheme)}(?!\\s+inset)`),
+      const focused = await look(group);
+      expect(focused.shadow, "the group wears the field ring").toMatch(
+        /\s0px 0px 0px 3px(?!\s+inset)/,
       );
-      const focused = await line(page, group);
-      expect(near(focused, await roleColour(page, "focus-edge")), "the line is --focus-edge").toBe(
+      expect(focused.shadow, "and no inner line").not.toMatch(/inset/);
+      const border = await resolveColour(page, focused.borderColor);
+      expect(near(border, await roleColour(page, "focus-edge")), "the border is --focus-edge").toBe(
         true,
       );
-      expect(near(focused, resting), "the line changed from its resting colour").toBe(false);
+      expect(
+        near(border, await resolveColour(page, resting.borderColor)),
+        "the border changed from its resting colour",
+      ).toBe(false);
       expect((await look(input)).shadow, "the input draws no ring of its own").not.toMatch(RING);
     });
 
@@ -113,9 +149,9 @@ for (const scheme of ["light", "dark"] as const) {
       expect((await look(group)).shadow).not.toMatch(RING);
     });
 
-    test("clicking the prefix pill or the empty fill focuses the input", async ({ page }) => {
+    test("clicking the prefix or the empty fill focuses the input", async ({ page }) => {
       await openDemo(page, "button-group/text-input");
-      // A label prefix moves focus natively; a plain text prefix and the fill do it by hand.
+      // A label prefix moves focus natively; a plain text prefix does it by hand.
       const address = page.getByRole("textbox", { name: "Address" });
       await page.getByText("https://").first().click();
       await expect(address).toBeFocused();
@@ -124,14 +160,9 @@ for (const scheme of ["light", "dark"] as const) {
       const input = site.getByRole("textbox", { name: "Site" });
       await site.locator('[data-slot="button-group-text"]').first().click();
       await expect(input).toBeFocused();
-      await address.focus();
-      // The 2px inset at the group's top edge, between the pills.
-      const box = (await site.boundingBox())!;
-      await page.mouse.click(box.x + box.width / 2, box.y + 1);
-      await expect(input).toBeFocused();
     });
 
-    test("an invalid input turns the group's line destructive, and on focus its ring too", async ({
+    test("an invalid input turns the group's border destructive, and on focus its ring too", async ({
       page,
     }) => {
       await openDemo(page, "button-group/text-input");
@@ -140,13 +171,12 @@ for (const scheme of ["light", "dark"] as const) {
       await openDemo(page, "button-group/input-states");
       const invalid = page.locator(GROUP).first();
       const destructive = await roleColour(page, "destructive");
-      const resting = await line(page, invalid);
-      expect(near(resting.slice(0, 3), destructive), "the resting line is destructive").toBe(true);
+      const resting = await look(invalid);
+      const border = await resolveColour(page, resting.borderColor);
+      expect(near(border.slice(0, 3), destructive), "the resting border is destructive").toBe(true);
       // `/50` of it in dark, as `Input`'s border is.
-      expect(resting[3] / 255).toBeCloseTo(scheme === "dark" ? 0.5 : 1, 1);
-      expect((await look(invalid)).background, "the fill stays the field's own").toBe(
-        plain.background,
-      );
+      expect(border[3] / 255).toBeCloseTo(scheme === "dark" ? 0.5 : 1, 1);
+      expect(resting.background, "the fill stays the field's own").toBe(plain.background);
 
       await invalid.getByRole("textbox", { name: "Alert webhook" }).focus();
       await settled(page);
@@ -160,12 +190,12 @@ for (const scheme of ["light", "dark"] as const) {
         "the ring is destructive",
       ).toBe(true);
       expect(
-        near((await line(page, invalid)).slice(0, 3), destructive),
-        "the focused line stays destructive, never the neutral one",
+        near((await resolveColour(page, focused.borderColor)).slice(0, 3), destructive),
+        "the focused border stays destructive, never the neutral one",
       ).toBe(true);
     });
 
-    test("a disabled input fades the fill and dims itself; the prefix stays readable", async ({
+    test("a disabled input fades the fill and the border and dims itself; the prefix stays readable", async ({
       page,
     }) => {
       await openDemo(page, "button-group/input-states");
@@ -173,9 +203,10 @@ for (const scheme of ["light", "dark"] as const) {
       expect((await look(disabled)).background, "the fill fades").not.toBe(
         (await look(enabled)).background,
       );
-      expect((await line(page, disabled))[3], "the line fades with the fill").toBeLessThan(
-        (await line(page, enabled))[3],
-      );
+      expect(
+        (await resolveColour(page, (await look(disabled)).borderColor))[3],
+        "the border fades with the fill",
+      ).toBeLessThan((await resolveColour(page, (await look(enabled)).borderColor))[3]);
       expect((await look(disabled.getByRole("textbox"))).opacity).toBe("0.5");
       expect((await look(disabled.getByRole("button", { name: "Verify" }))).opacity).toBe("0.5");
       // The group itself is not dimmed, so the prefix text keeps its contrast.

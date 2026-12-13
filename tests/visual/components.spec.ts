@@ -49,7 +49,7 @@ const AT_REST = [
   "input/read-only",
   "field/errors",
   "checkbox/overview",
-  "input-group/outline",
+  "input-group/filled",
   "input-group/overview",
   "input-group/segments",
   "input-group/states",
@@ -225,6 +225,30 @@ const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void>
     act: async (page) => {
       await page.getByRole("textbox", { name: "Subdomain" }).focus();
       await expect(page.getByRole("textbox", { name: "Subdomain" })).toBeFocused();
+    },
+  },
+  {
+    demo: "input-group/filled",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.getByRole("textbox", { name: "Search" }).focus();
+      await expect(page.getByRole("textbox", { name: "Search" })).toBeFocused();
+    },
+  },
+  {
+    demo: "number-stepper/overview",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.getByRole("textbox", { name: "Quantity" }).focus();
+      await expect(page.getByRole("textbox", { name: "Quantity" })).toBeFocused();
+    },
+  },
+  {
+    demo: "search-input/overview",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.getByRole("searchbox", { name: "Search" }).focus();
+      await expect(page.getByRole("searchbox", { name: "Search" })).toBeFocused();
     },
   },
   {

@@ -63,13 +63,15 @@ ButtonGroup
 
 ### Text and input
 
-A group that holds an `Input` is a field, not a row of buttons, and it draws as the filled compound
-field that `InputGroup` draws: a muted fill held by a 1px line, with no border, a 2px inset, and its
-pieces as pills.
-`ButtonGroupText` is the prefix or the suffix (a protocol, a domain, a unit), and `outline` and
-`ghost` buttons are the actions. The input is transparent and grows to fill what the pills leave.
-Focus belongs to the whole group: when the input has it, the field's focus ring wraps the group and the line
-turns darker; a button inside is its own Tab stop and shows its own ring. Pass `asChild` to render the text as a `<label>`
+A group that holds an `Input` is a field, not a row of buttons, and it draws as the one outlined
+surface `Input` and `InputGroup` share: a 1px `--input` border on the faint tint, `rounded-md`, no
+padding and no gap. Its pieces are flat, with no fill, shadow or ring of their own, and a 1px
+`--input` line sits at the start of every piece but the first.
+`ButtonGroupText` is the prefix or the suffix (a protocol, a domain, a unit), in `muted-foreground`
+like any prefix, and `outline` and `ghost` buttons are the actions. The input is transparent and
+grows to fill what the others leave.
+Focus belongs to the whole group: when the input has it, the border takes the focus edge and the
+field's focus ring wraps the group; a button inside is its own Tab stop and shows its own ring. Pass `asChild` to render the text as a `<label>`
 for the input; a click on plain text or on the fill focuses the input too.
 
 <Preview demo="button-group/text-input">
@@ -78,9 +80,9 @@ for the input; a click on plain text or on the fill focuses the input too.
 
 ### Invalid and disabled
 
-`aria-invalid` on the input turns the group's line destructive, and its focus ring with it; say why
-in a `FieldError` below it. A disabled input fades the fill and the line and dims itself; the text
-pills stay readable.
+`aria-invalid` on the input turns the group's border destructive, and its focus ring with it; say why
+in a `FieldError` below it. A disabled input fades the fill and the border and dims itself; the
+text pieces stay readable.
 Disable its buttons as well, since the group does not.
 
 <Preview demo="button-group/input-states">
@@ -131,7 +133,7 @@ icon pair (`sm` with `icon-sm`, `lg` with `icon-lg`) to keep the group one heigh
     "Don't put more than four or five segments in a group; use a menu instead.",
     "Don't mix a `default` button with outline neighbours; only one segment should win attention.",
     "Don't use it for a single selection that must stay on; that is a `ToggleGroup`.",
-    "Don't put a `ButtonGroupSeparator` beside an input; the fill already sets the pieces apart.",
+    "Don't put a `ButtonGroupSeparator` beside an input; the 1px line between pieces already sets them apart.",
   ]}
 />
 

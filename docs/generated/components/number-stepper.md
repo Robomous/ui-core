@@ -156,10 +156,10 @@ NumberStepper
 ```
 
 `NumberStepper` renders the Base UI root and its group, drawn as an `InputGroup`, so the height,
-border and focus ring are the ones `Input` has. The buttons are full-height cells, `[ − | 12 | + ]`,
-split from the value by hairlines. Put them on either side of the input, as above, or both after
-it. A unit or a prefix is a child composed with `InputGroupAddon` and `InputGroupText`. There is
-no `size` prop in v1.
+surface (a 1px `--input` border on the faint tint), focus ring and tabular figures are the ones `Input`
+has. The buttons are full-height cells, `[ − | 12 | + ]`, split from the value by hairlines. Put them
+on either side of the input, as above, or both after it. A unit or a prefix is a child composed with
+`InputGroupAddon` and `InputGroupText`. There is no `size` prop in v1.
 
 The field does not fill its column. The control is as wide as its content, and the root is capped
 at `max-w-44` (11rem); the input is sized by its value, between 5ch and 11ch, so a count of two
@@ -551,7 +551,7 @@ and text, never by colour alone. In a right-to-left page the group mirrors; the 
 ## Related
 
 - [Input](input.md): A native text input, 28px tall, with a focus ring on keyboard focus only. `aria-invalid` reads as the invalid state, never a class of its own.
-- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.
+- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one outlined box, or an opt-in filled piece, with one focus ring.
 - [Slider](slider.md): A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.
 - [Field](field.md): Gives a control its structure (label, description, error and layout) while the accessible wiring stays with the call site that knows the ids.
 - [Pagination](pagination.md): A page-by-page control built from real anchors, not buttons, so every step works without JavaScript. `isActive` marks the current page for the eye and for assistive tech together.

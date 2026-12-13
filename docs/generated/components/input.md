@@ -125,8 +125,9 @@ export default function Default() {
 #### Types
 
 `Input` passes `type` straight to the native element, so the browser supplies the right mobile
-keyboard, autofill and basic validation; each field below names its type underneath. Pair
-`type="number"` with `tabular-nums` so digits don't shift as they change. For a count or an amount
+keyboard, autofill and basic validation; each field below names its type underneath. A field with
+`type="number"`, or an `inputMode` of `numeric` or `decimal`, sets its digits in tabular figures by
+itself, so they don't shift as they change. For a count or an amount
 the reader nudges as well as types, such as a quantity, a size or a percentage, use
 `NumberStepper` instead of `type="number"`: it adds minus and plus buttons, bounds, a step and a
 locale-aware parse.
@@ -175,7 +176,6 @@ export default function Types() {
           max={10}
           step={0.5}
           defaultValue={1}
-          className="tabular-nums"
           aria-describedby="in-ty-number-type"
         />
         <FieldDescription id="in-ty-number-type" className="font-mono">
@@ -373,7 +373,7 @@ assistive technology read.
 ## Related
 
 - [Textarea](textarea.md): A native multi-line text control that grows with what is typed through `field-sizing-content`, instead of scrolling inside a fixed height.
-- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one filled piece, or one outlined box, with one focus ring.
+- [InputGroup](input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in one outlined box, or an opt-in filled piece, with one focus ring.
 - [SearchInput](search-input.md): A search field with the magnifier ahead, a clear button once there is text, Escape to clear, an optional ⌘K shortcut and a loading state.
 - [NumberStepper](number-stepper.md): A single-line number field with decrement and increment buttons, a step, bounds, and parsing that follows the locale. Base UI's NumberField drawn as an InputGroup.
 - [Field](field.md): Gives a control its structure (label, description, error and layout) while the accessible wiring stays with the call site that knows the ids.
