@@ -87,6 +87,9 @@ trigger of the menu it sat in, if there was one, then to the new `fallbackFocus`
 otherwise Radix's default runs. The outcome that can differ: a site that relied on focus landing on `<body>` (a skip to the next
 section, a script that read `document.activeElement`) now finds it on the opener.
 
+`DrawerContent` does the same (#223): vaul, like Radix, refocused only a `DrawerTrigger`, so a
+drawer opened from state left focus on `<body>` when it closed. It takes `fallbackFocus` too.
+
 ### Tabs: a vertical list uses Up and Down
 
 `Tabs` forwards `orientation` to Radix; 0.6 only drew it. A `Tabs orientation="vertical"` now
@@ -94,6 +97,32 @@ announces `aria-orientation="vertical"` on the list and moves with ArrowUp and A
 ArrowLeft and ArrowRight, as the WAI-ARIA tabs pattern asks. Home and End are unchanged. A site or
 a test that drove a vertical list with the horizontal arrows now uses the vertical ones. A
 horizontal list is unchanged.
+
+### Collapsible: the region stays mounted, and `className` moves one element in
+
+`CollapsibleContent` now animates: a grid row goes from `0fr` to `1fr` (#228). To do that it stays
+mounted while closed, `inert`, and wraps its children in two elements. Two things can need an edit:
+
+- **Children are no longer unmounted while closed.** A child with an effect, a fetch or a
+  subscription now runs it on first render, closed, not on first open. Render the child
+  conditionally on your own `open` state (`open && <Heavy />`) to keep the old timing. A test that
+  asserted the closed content was absent from the document (`queryByText(...)` is `null`) now
+  asserts it is `inert`, or that `aria-expanded` is `"false"`.
+- **A closed region still takes its parent's gap.** `Collapsible className="flex flex-col gap-2"`
+  put a gap before a region that did not exist; now the region exists at height zero, and the gap
+  stays. Move the space inside it: `<CollapsibleContent className="pt-2">`.
+
+`className` now lands on the inner body that holds the children, not on the Radix node that carries
+`data-slot="collapsible-content"`, so a `flex flex-col gap-2` or padding written there still
+applies to the children, but a class that sized, clipped or animated the region itself no longer
+reaches it: the grid animates the height, and `overflow-hidden` or an `animate-collapsible-*` class
+written here lands on the body and doubles the motion. Delete such classes. `forceMount` on
+`CollapsibleContent` is still accepted and does nothing (it is marked `@deprecated`): the region is
+always mounted.
+Sites in this repository: the four `collapsible` demos moved their `gap` into the region, and the
+docs site's sidebar sections (`examples/catalog/src/components/DocsSidebar.tsx`) dropped their
+`overflow-hidden data-closed:animate-collapsible-up data-open:animate-collapsible-down`.
+Consumer sites were not searched; grep for `CollapsibleContent`.
 
 ### Two focus recipes
 
@@ -267,11 +296,27 @@ elements keeps working and keeps its fainter ring. To match, write
   They now paint on `popover` like `Popover`: light on a light page, dark on a dark one (#100). A
   screenshot test of an open menu on a light page will notice. An app that wants a dark menu adds
   `className="dark"` to the content part.
+- **`CardFooter` is a muted band** (#221). In 0.6 it was a bare flex row inside the card's padding,
+  and a call site added the gap, the rule and the alignment. It now paints `bg-muted/60` with a top
+  hairline, bled to the card's edges, wraps, and puts its children at the end of the row; a
+  `CardDescription` inside it takes the start and wraps above the actions in a narrow card. A
+  `Card` whose footer is its last child (or the last child of a `form` inside it) drops its bottom
+  padding, so the band reaches the rounded edge. A site that wrote `className="justify-end gap-2
+  border-t"` on the footer keeps working and can drop all three. A site that wrapped the footer in a
+  `form` with `gap-(--card-spacing)` now writes `className="contents"` there, or the band sits
+  below a gap. A footer that is not the last child keeps the card's bottom padding below it. A
+  screenshot test of a card with a footer will notice. No export, prop or `data-slot` changed.
 - **Drawer, SearchInput, ScrollArea, CodeBlock, FilterParamsBar and the three compact controls**
   behave as section 1 describes, and none of them changes how it looks.
 
 ## 3. New
 
+- **A bottom sheet on `Drawer`** (#223): `DrawerContent variant="sheet"`, with
+  **`DrawerSizeControl`**, **`DrawerSheetBody`** and **`DrawerSheetSection`**, and
+  `drawerContentVariants`. `Drawer` now documents and passes vaul's `snapPoints`, `fadeFromIndex`,
+  `activeSnapPoint`, `setActiveSnapPoint` and `snapToSequentialPoint`, and an uncontrolled sheet
+  opens at its first snap point every time. In the default variant, the content gains
+  `data-variant="default"` and the grip `data-slot="drawer-handle"`; nothing else changes.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, and the types
   `SortableListAnnouncement`, `SortableListChangeDetails` and `SortableListChangeReason`: a list
   the reader puts in order by dragging or with the keyboard, on UI SDK's `createReorder`.
