@@ -123,6 +123,10 @@
   --focus-edge: color-mix(in oklab, var(--ring-soft) 60%, var(--input));
   --focus-halo: color-mix(in oklab, var(--ring-soft) 26%, transparent);
   --focus-halo-width: 2px;
+  /* The veil a field draws on hover (#272, "Velo"): `--foreground` at 2.5% over the field's own
+     fill, so it tints a field instead of darkening it, whatever the fill is. Dark takes 3.5%,
+     since the same share of a light ink reads fainter over a near-black field. */
+  --field-hover: color-mix(in oklab, var(--foreground) 2.5%, transparent);
   /* The scrim behind a Dialog, a Sheet or a Drawer: a purpose, not a
      pigment. It dims the page enough to set the surface apart and no more —
      a near-black at 40% under a 2px blur — so the reader still sees where
@@ -187,6 +191,7 @@
   --focus-edge: color-mix(in oklab, var(--ring-soft) 65%, var(--input));
   --focus-halo: color-mix(in oklab, var(--ring-soft) 40%, transparent);
   --focus-halo-width: 1px;
+  --field-hover: color-mix(in oklab, var(--foreground) 3.5%, transparent);
   --overlay: oklch(0 0 0 / 60%);
 
   --sidebar: var(--color-neutral-900);
@@ -338,6 +343,20 @@
  */
 @utility focus-ring-field {
   @apply ring-(length:--focus-halo-width) ring-focus-halo;
+}
+
+/*
+ * The hover of a text field (#272, "Velo"): `--field-hover`, a faint veil of `--foreground`, painted
+ * as a `background-image` layer over whatever fill the field rests on, so it never touches the
+ * fill's role. It is the one hover every field shares: `Input`, `Textarea`, the `Select` trigger,
+ * `InputGroup` in both variants, a `ButtonGroup` holding an `Input`, `NumberStepper` and the
+ * `Combobox` field. It is instant: `background-image` is not in `transition-colors`, so a part
+ * that transitions its colours still draws the veil at once, and a field must not add it to its
+ * transition. A field writes it behind `hover:` and the states where it is absent (focused,
+ * disabled, invalid); a read-only field may show it.
+ */
+@utility field-hover {
+  background-image: linear-gradient(var(--field-hover), var(--field-hover));
 }
 
 /*
