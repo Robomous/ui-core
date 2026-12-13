@@ -378,6 +378,14 @@ elements keeps working and keeps its fainter ring. To match, write
   hydration, so a page that renders it with `renderToString` no longer risks a hydration mismatch.
   A client-only render is unchanged and shows the address's filters from its first render. No edit
   is needed, unless a test of yours reads the filters from server-rendered markup.
+- **`Composer`**, **`ComposerTextarea`**, **`ComposerFooter`**, **`ComposerFormatting`**,
+  **`ComposerCount`**, **`ComposerSubmit`** and the type `ComposerFormat` (#242): a textarea
+  composer for notes and messages, composed from `InputGroup`, `Toggle`, `Button` and
+  `DropdownMenu`. Its footer never wraps: it folds by its own width (the formatting tools become a
+  menu under 380px, send keeps only its icon under 300px). Optional Markdown tools behind an "Aa"
+  toggle, a count (ring and `current / max`) that is always visible and speaks only near and at the
+  limit, and `onSubmit`. It replaces a hand-built `InputGroup` with a block-end addon for a counter
+  and a send button; nothing existing changes.
 - **Progress: `type`, `label`, `stages`, `announce`** (#241), all optional. `type` draws a `bar`
   (the default), `segments` (a cell per stage) or a `circle`; `label` is a visible caption that
   names the progressbar and brings the overall percent in a header; `stages` names equal steps,

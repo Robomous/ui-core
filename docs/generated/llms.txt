@@ -24,6 +24,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [SearchInput](components/search-input.md): A search field with the magnifier ahead, a clear button once there is text, Escape to clear, an optional ⌘K shortcut and a loading state.
 - [Textarea](components/textarea.md): A native multi-line text control that grows with what is typed through `field-sizing-content`, instead of scrolling inside a fixed height.
 - [InputGroup](components/input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in a single bordered box with one focus ring.
+- [Composer](components/composer.md): A text composer for a note, a comment or a message. A textarea and a footer that never wraps but folds by its own width, optional Markdown formatting behind an "Aa" toggle, a count that is always visible, and a send button.
 - [Field](components/field.md): Gives a control its structure (label, description, error and layout) while the accessible wiring stays with the call site that knows the ids.
 - [RadioGroup](components/radio-group.md): One tab stop for the whole group. The arrow keys move the selection, not just focus, and `aria-invalid` styles the invalid state.
 - [Checkbox](components/checkbox.md): A box the reader ticks, with an indeterminate state for select-all. Its state is `aria-checked`, and inside a form it still posts its value.
