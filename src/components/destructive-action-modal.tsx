@@ -4,6 +4,7 @@ import * as React from "react";
 import { CircleAlertIcon } from "lucide-react";
 
 import { cn } from "cn";
+import { Badge } from "./badge.js";
 import { Button } from "./button.js";
 import {
   Dialog,
@@ -22,7 +23,10 @@ import { Spinner } from "./spinner.js";
  * disconnect. Submit stays disabled until the reader types `verificationPhrase`
  * exactly — the friction is the feature. `irreversibleDescription` adds the
  * tinted band that names what cannot be undone; leave it out for an action that
- * can be rolled back, and the gate stays while the band goes.
+ * can be rolled back, and the gate stays while the band goes. `resource` draws
+ * what is about to go as an object before the gate: its name in mono, the
+ * environment it lives in and counts of what goes with it, so the reader
+ * recognises it before typing its name.
  *
  * The caller owns `open`: `onConfirm` runs the action, and the caller closes
  * the modal once it settles, or keeps it open with `error` so the reader can
@@ -41,6 +45,7 @@ function DestructiveActionModal({
   title,
   description,
   irreversibleDescription,
+  resource,
   verificationPhrase,
   verificationLabel,
   confirmLabel,
@@ -70,9 +75,25 @@ function DestructiveActionModal({
   description: React.ReactNode;
   /** What cannot be undone, ending in "cannot be undone." Omit it for reversible actions. */
   irreversibleDescription?: React.ReactNode;
+  /**
+   * The resource the action ends, drawn as an object between the description and the gate, and
+   * named by its `name` for assistive technology. `name` is drawn in mono and defaults to
+   * `verificationPhrase`; `detail` is one muted line under it (`Warehouse North · Monterrey`);
+   * `environment` is a warning badge for where it lives (`prod`), so leave it out where the
+   * environment adds no risk; `counts` lists what goes with it, two to four of them
+   * (`[{ label: "Robots", value: 12 }]`); `icon` is a decorative lucide icon for its kind. Omit
+   * `resource` and the modal draws none.
+   */
+  resource?: {
+    name?: React.ReactNode;
+    detail?: React.ReactNode;
+    environment?: string;
+    counts?: { label: React.ReactNode; value: React.ReactNode }[];
+    icon?: React.ReactNode;
+  };
   /** The exact text that unlocks submit: the resource's own name when there is one. */
   verificationPhrase: string;
-  /** What the phrase is, for the prompt: `project name` reads `type the project name "…"`. */
+  /** What the phrase is, for the prompt: `project name` reads `type the project name my-project`. */
   verificationLabel?: string;
   /** Matches the title: `Delete Project`. Never `Confirm` or `OK`. */
   confirmLabel: React.ReactNode;
@@ -117,7 +138,9 @@ function DestructiveActionModal({
         // Loading is a commitment in flight: outside clicks and Escape wait.
         onEscapeKeyDown={(event) => loading && event.preventDefault()}
         onInteractOutside={(event) => loading && event.preventDefault()}
-        className={cn("gap-0 overflow-hidden p-0 sm:max-w-md", className)}
+        // One width on every screen: Tailwind's `md` container (28rem), and never wider than the
+        // viewport less the dialog's margin.
+        className={cn("w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden p-0", className)}
       >
         {/* The gate lives below the content, which unmounts when the modal
             closes, so it reopens empty however it was closed: by the reader,
@@ -136,6 +159,7 @@ function DestructiveActionModal({
               </p>
             )
           }
+          resource={resource && <Resource {...resource} fallbackName={verificationPhrase} />}
           verificationPhrase={verificationPhrase}
           verificationLabel={verificationLabel}
           confirmLabel={confirmLabel}
@@ -149,10 +173,70 @@ function DestructiveActionModal({
   );
 }
 
+/** The resource drawn as an object: icon, name, detail and environment, then its counts. */
+function Resource({
+  name,
+  detail,
+  environment,
+  counts,
+  icon,
+  fallbackName,
+}: NonNullable<React.ComponentProps<typeof DestructiveActionModal>["resource"]> & {
+  fallbackName: string;
+}) {
+  const nameId = React.useId();
+  return (
+    <section
+      data-slot="destructive-action-modal-resource"
+      aria-labelledby={nameId}
+      className="overflow-hidden rounded-lg border bg-muted/30"
+    >
+      <div className="flex items-center gap-3 px-3 py-2.5">
+        {icon && (
+          <span
+            aria-hidden
+            className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-background text-muted-foreground [&_svg]:size-4"
+          >
+            {icon}
+          </span>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span
+            id={nameId}
+            translate="no"
+            className="notranslate truncate font-mono text-sm font-medium text-foreground"
+          >
+            {name ?? fallbackName}
+          </span>
+          {detail && <span className="truncate text-muted-foreground">{detail}</span>}
+        </div>
+        {environment && (
+          <Badge variant="warning" translate="no" className="notranslate font-mono">
+            {environment}
+          </Badge>
+        )}
+      </div>
+      {counts && counts.length > 0 && (
+        <dl className="grid auto-cols-fr grid-flow-col divide-x border-t bg-background/60">
+          {counts.map((count, i) => (
+            <div key={i} className="flex min-w-0 flex-col gap-0.5 px-3 py-2">
+              <dt className="truncate text-muted-foreground">{count.label}</dt>
+              <dd className="truncate font-mono text-sm text-foreground tabular-nums">
+                {count.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
+  );
+}
+
 function ConfirmForm({
   title,
   description,
   band,
+  resource,
   verificationPhrase,
   verificationLabel,
   confirmLabel,
@@ -172,6 +256,8 @@ function ConfirmForm({
 > & {
   /** The tinted band, drawn by the modal; here it only sits in the right place. */
   band: React.ReactNode;
+  /** The resource, drawn by the modal; here it only sits in the right place. */
+  resource: React.ReactNode;
   loading: boolean;
   message: string | null | undefined;
 }) {
@@ -211,11 +297,14 @@ function ConfirmForm({
             {description}
           </DialogDescription>
         </DialogHeader>
+        {resource}
         {band}
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${id}-phrase`} translate="no" className="notranslate">
+          <label htmlFor={`${id}-phrase`} translate="no" className="notranslate leading-6">
             To confirm, type{verificationLabel ? ` the ${verificationLabel}` : ""}{" "}
-            <span className="font-semibold">“{verificationPhrase}”</span>
+            <span className="rounded border bg-muted px-1.5 py-0.5 font-mono font-medium text-foreground">
+              {verificationPhrase}
+            </span>
           </label>
           <Input
             ref={inputRef}
@@ -233,7 +322,7 @@ function ConfirmForm({
             aria-disabled={loading || undefined}
             aria-invalid={message ? true : undefined}
             aria-describedby={message ? `${id}-error` : undefined}
-            className="notranslate h-8 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            className="notranslate h-9 font-mono aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           />
           {message && (
             <p id={`${id}-error`} role="alert" className="text-destructive">

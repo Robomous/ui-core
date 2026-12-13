@@ -37,12 +37,16 @@ const AT_REST = [
   "button/variants",
   "button/sizes",
   "button/disabled",
+  "button-group/text-input",
   "badge/variants",
+  "split-button/default",
   "input/default",
   "input/invalid",
   "input/disabled",
   "field/errors",
   "checkbox/overview",
+  "input-group/overview",
+  "input-group/segments",
   "checkbox/indeterminate",
   "checkbox/disabled",
   "checkbox/invalid",
@@ -53,6 +57,8 @@ const AT_REST = [
   "radio-group/invalid",
   "tabs/variants",
   "alert/variants",
+  "card/footer",
+  "card/form",
   "table/footer",
   "table/pagination",
   "code-block/language-tabs",
@@ -122,10 +128,28 @@ const OPENED: { demo: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
+    demo: "destructive-action-modal/overview",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Delete Project" }).click();
+      await expect(page.getByRole("alertdialog", { name: "Delete Project" })).toBeVisible();
+    },
+  },
+  {
     demo: "dialog/default",
     open: async (page) => {
       await page.getByRole("button", { name: "Open dialog" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
+    },
+  },
+  {
+    // At Half: the first section lit, the second dimmed and inert.
+    demo: "drawer/bottom-sheet",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Show amr-07" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      const half = page.getByRole("radio", { name: "Half" });
+      await half.click();
+      await expect(half).toHaveAttribute("aria-checked", "true");
     },
   },
 ];
@@ -141,8 +165,16 @@ for (const { demo, open } of OPENED) {
   }
 }
 
-/** Mid-interaction: SortableList focused from the keyboard, picked up and mid-drag, and a ResizeHandle focused. */
+/** Mid-interaction: a ButtonGroup input focused, SortableList focused from the keyboard, picked up and mid-drag, and a ResizeHandle focused. */
 const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void> }[] = [
+  {
+    demo: "button-group/text-input",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("textbox", { name: "Address" })).toBeFocused();
+    },
+  },
   {
     demo: "sortable-list/basic",
     suffix: "-focused",
