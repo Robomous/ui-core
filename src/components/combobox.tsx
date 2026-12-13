@@ -82,7 +82,7 @@ function ComboboxInput({
   clearLabel?: string;
 }) {
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <InputGroup variant="outline" className={cn("w-auto", className)}>
       <ComboboxPrimitive.Input render={<InputGroupInput disabled={disabled} />} {...props} />
       <InputGroupAddon align="inline-end">
         {showTrigger && (

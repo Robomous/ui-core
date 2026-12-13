@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { FormEvent } from "react";
+import type { FormEvent, MouseEvent } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -227,6 +227,50 @@ describe("InputGroup anatomy", () => {
   });
 });
 
+describe("InputGroupAddon variant and InputGroup size", () => {
+  it("focuses the control from a segment, as from a default addon", async () => {
+    render(
+      <InputGroup size="lg">
+        <InputGroupInput aria-label="Payload" />
+        <InputGroupAddon align="inline-end" variant="segment">
+          <InputGroupText>kg</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+    await userEvent.click(screen.getByText("kg"));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Payload" }));
+  });
+
+  it("leaves a button inside a segment its own press", async () => {
+    const onClick = vi.fn();
+    render(
+      <InputGroup>
+        <InputGroupAddon variant="segment">
+          <InputGroupButton onClick={onClick}>Max</InputGroupButton>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Amount" />
+      </InputGroup>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Max" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Max" }));
+  });
+
+  it("defaults to the default variant and size, so a group looks as it did", () => {
+    render(
+      <InputGroup aria-label="Plain">
+        <InputGroupAddon>
+          <InputGroupText>USD</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Amount" />
+      </InputGroup>,
+    );
+    expect(screen.getByRole("group", { name: "Plain" }).getAttribute("data-size")).toBe("default");
+    const addon = screen.getByText("USD").closest("[data-slot=input-group-addon]");
+    expect(addon?.getAttribute("data-variant")).toBe("default");
+  });
+});
+
 describe("InputGroupCopyButton", () => {
   afterEach(() => {
     Reflect.deleteProperty(navigator, "clipboard");
@@ -331,46 +375,44 @@ describe("InputGroupCopyButton", () => {
   });
 });
 
-describe("InputGroupAddon variant and InputGroup size", () => {
-  it("focuses the control from a segment, as from a default addon", async () => {
+describe("InputGroup fill", () => {
+  it("focuses the control when the fill around the pieces is clicked", async () => {
     render(
-      <InputGroup size="lg">
-        <InputGroupInput aria-label="Payload" />
-        <InputGroupAddon align="inline-end" variant="segment">
-          <InputGroupText>kg</InputGroupText>
+      <InputGroup aria-label="Site">
+        <InputGroupAddon variant="segment">
+          <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
+        <InputGroupInput aria-label="Host" />
       </InputGroup>,
     );
-    await userEvent.click(screen.getByText("kg"));
-    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Payload" }));
+    await userEvent.click(screen.getByRole("group", { name: "Site" }));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Host" }));
   });
 
-  it("leaves a button inside a segment its own press", async () => {
+  it("runs a caller's onClick, and leaves focus alone when it calls preventDefault", async () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    render(
+      <InputGroup aria-label="Site" onClick={onClick}>
+        <InputGroupInput aria-label="Host" />
+      </InputGroup>,
+    );
+    await userEvent.click(screen.getByRole("group", { name: "Site" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("leaves a click on an inner button to the button", async () => {
     const onClick = vi.fn();
     render(
       <InputGroup>
-        <InputGroupAddon variant="segment">
-          <InputGroupButton onClick={onClick}>Max</InputGroupButton>
+        <InputGroupInput aria-label="Host" />
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton onClick={onClick}>Verify</InputGroupButton>
         </InputGroupAddon>
-        <InputGroupInput aria-label="Amount" />
       </InputGroup>,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Max" }));
+    await userEvent.click(screen.getByRole("button", { name: "Verify" }));
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Max" }));
-  });
-
-  it("defaults to the default variant and size, so a group looks as it did", () => {
-    render(
-      <InputGroup aria-label="Plain">
-        <InputGroupAddon>
-          <InputGroupText>USD</InputGroupText>
-        </InputGroupAddon>
-        <InputGroupInput aria-label="Amount" />
-      </InputGroup>,
-    );
-    expect(screen.getByRole("group", { name: "Plain" }).getAttribute("data-size")).toBe("default");
-    const addon = screen.getByText("USD").closest("[data-slot=input-group-addon]");
-    expect(addon?.getAttribute("data-variant")).toBe("default");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Verify" }));
   });
 });

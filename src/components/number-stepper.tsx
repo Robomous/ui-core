@@ -85,7 +85,10 @@ function NumberStepper({
     >
       <NumberFieldPrimitive.Group
         render={
-          <InputGroup className="w-auto has-[[data-slot=number-stepper-input]:focus-visible]:border-ring-soft has-[[data-slot=number-stepper-input]:focus-visible]:focus-ring-soft" />
+          <InputGroup
+            variant="outline"
+            className="w-auto has-[[data-slot=number-stepper-input]:focus-visible]:border-ring-soft has-[[data-slot=number-stepper-input]:focus-visible]:focus-ring-soft"
+          />
         }
       >
         {children}

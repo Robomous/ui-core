@@ -35,6 +35,12 @@ interface Target {
    * 34% in dark. The rest wear the opaque 2px `focus-ring`.
    */
   soft?: "neutral" | "destructive" | "selection";
+  /**
+   * The filled compound field (InputGroup, a ButtonGroup holding an Input, #264): it has no border
+   * to darken, so its border stays at 0px, and the 3px soft ring is drawn with a 1px inset line of
+   * the same role around the whole piece.
+   */
+  filled?: true;
 }
 
 const TARGETS: Target[] = [
@@ -57,6 +63,38 @@ const TARGETS: Target[] = [
     demo: "input-group/overview",
     focus: '[data-slot="input-group-control"]',
     ring: { closest: '[data-slot="input-group"]' },
+    soft: "neutral",
+    filled: true,
+  },
+  {
+    name: "ButtonGroup with an Input",
+    demo: "button-group/text-input",
+    focus: '[data-slot="input"]',
+    ring: { closest: '[data-slot="button-group"]' },
+    soft: "neutral",
+    filled: true,
+  },
+  // The text fields built on InputGroup keep its `outline` variant: the soft border and ring they
+  // had before #264, on a border that is still there.
+  {
+    name: "SearchInput",
+    demo: "search-input/overview",
+    focus: '[data-slot="input-group-control"]',
+    ring: { closest: '[data-slot="search-input"]' },
+    soft: "neutral",
+  },
+  {
+    name: "NumberStepper",
+    demo: "number-stepper/overview",
+    focus: '[data-slot="number-stepper-input"]',
+    ring: { closest: '[role="group"]' },
+    soft: "neutral",
+  },
+  {
+    name: "Combobox input",
+    demo: "combobox/overview",
+    focus: '[role="combobox"]',
+    ring: { closest: '[role="group"]' },
     soft: "neutral",
   },
   {
@@ -134,6 +172,22 @@ const TARGETS: Target[] = [
     focus: '[data-slot="textarea"][aria-invalid="true"]',
     soft: "destructive",
   },
+  {
+    name: "InputGroup, invalid",
+    demo: "input-group/states",
+    focus: '[data-slot="input-group-control"][aria-invalid="true"]',
+    ring: { closest: '[data-slot="input-group"]' },
+    soft: "destructive",
+    filled: true,
+  },
+  {
+    name: "ButtonGroup with an Input, invalid",
+    demo: "button-group/input-states",
+    focus: '[data-slot="input"][aria-invalid="true"]',
+    ring: { closest: '[data-slot="button-group"]' },
+    soft: "destructive",
+    filled: true,
+  },
   // An invalid checkbox, switch or radio keeps its destructive edge on focus, and its glow turns
   // destructive too, as an invalid field's does: never a blue glow around a red edge.
   {
@@ -195,6 +249,8 @@ interface Measured {
   boxShadow: string;
   /** The border colour of the part that paints the ring. */
   borderColor: string;
+  /** Its border width. */
+  borderWidth: string;
   /** Its fill: on a checked selection control the edge is the fill. */
   fill: string;
   /** Whether the focused control is checked (`aria-checked="true"`). */
@@ -242,6 +298,7 @@ async function tabTo(page: Page, target: Target): Promise<Measured> {
 
     const boxShadow = getComputedStyle(painter).boxShadow;
     const borderColor = getComputedStyle(painter).borderTopColor;
+    const borderWidth = getComputedStyle(painter).borderTopWidth;
 
     // The surfaces behind the ring, outermost first, composited over white.
     const stack: [number, number, number, number][] = [];
@@ -261,7 +318,7 @@ async function tabTo(page: Page, target: Target): Promise<Measured> {
     }
     const fill = getComputedStyle(painter).backgroundColor;
     const checked = active.getAttribute("aria-checked") === "true";
-    return { boxShadow, borderColor, fill, checked, behind };
+    return { boxShadow, borderColor, borderWidth, fill, checked, behind };
   }, target.ring ?? null);
 }
 
@@ -344,7 +401,7 @@ test.describe("soft focus ring", () => {
     for (const theme of THEMES) {
       const soft = target.soft!;
       const alpha = soft === "selection" && theme === "dark" ? 0.34 : 0.3;
-      test(`${target.name} in ${theme}: a 3px ring at ${alpha * 100}% and a border of --${SOFT_ROLE[soft]}`, async ({
+      test(`${target.name} in ${theme}: a 3px ring at ${alpha * 100}% and ${target.filled ? "a 1px inset line, no border" : `a border of --${SOFT_ROLE[soft]}`}`, async ({
         page,
       }) => {
         await openInTheme(page, target.demo, theme);
@@ -352,7 +409,7 @@ test.describe("soft focus ring", () => {
         const role = await roleColour(page, SOFT_ROLE[soft]);
 
         const drawn = layers(measured.boxShadow).filter(
-          (layer) => layer.spread > 0 && layer.blur === 0,
+          (layer) => !layer.inset && layer.spread > 0 && layer.blur === 0,
         );
         expect(
           drawn,
@@ -371,6 +428,23 @@ test.describe("soft focus ring", () => {
           `the ring is the ${soft} role: ${ring.colour} against rgb(${role})`,
         ).toBe(true);
 
+        if (target.filled) {
+          // A filled piece has no border: its 1px inset line takes the border's place, in the same
+          // role as the ring (`--destructive` at 50% in dark, as `Input`'s border is).
+          expect(measured.borderWidth, "the filled piece draws no border").toBe("0px");
+          const lines = layers(measured.boxShadow).filter(
+            (layer) => layer.inset && layer.blur === 0,
+          );
+          expect(lines, `the piece draws one inset line: ${measured.boxShadow}`).toHaveLength(1);
+          expect(lines[0].spread, "the line is 1px").toBe(1);
+          const line = await resolveColour(page, lines[0].colour);
+          expect(
+            near(line, role),
+            `the line is the ${target.soft} role: ${lines[0].colour} against rgb(${role})`,
+          ).toBe(true);
+          if (target.soft === "neutral") expect(line[3], "the line is opaque").toBe(255);
+          return;
+        }
         const border = await resolveColour(page, measured.borderColor);
         if (soft === "destructive" && measured.checked) {
           // A checked invalid Radio: its edge is its `selection` fill, and the glow carries the red.

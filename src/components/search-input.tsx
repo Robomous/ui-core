@@ -125,6 +125,7 @@ function SearchInput({
 
   return (
     <InputGroup
+      variant="outline"
       data-slot="search-input"
       data-disabled={disabled || undefined}
       className={cn("has-disabled:bg-muted", className)}

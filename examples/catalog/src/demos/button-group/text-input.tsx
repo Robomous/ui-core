@@ -8,7 +8,7 @@ import {
   Input,
 } from "@robomous/ui-core";
 
-/** Text and a button flank an input; the group rounds only the first and the last segment. */
+/** An input with text and a button: one filled piece, its prefix, suffix and action as inset pills. */
 export default function TextInput() {
   return (
     <FieldGroup className="w-full max-w-md">

@@ -39,3 +39,65 @@ export async function settled(page: Page): Promise<void> {
     );
   });
 }
+
+/** One layer of a computed `box-shadow`. */
+export interface ShadowLayer {
+  colour: string;
+  blur: number;
+  spread: number;
+  inset: boolean;
+}
+
+/** The layers of a computed `box-shadow`, split on the top-level commas. */
+export function shadowLayers(boxShadow: string): ShadowLayer[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < boxShadow.length; i++) {
+    if (boxShadow[i] === "(") depth++;
+    else if (boxShadow[i] === ")") depth--;
+    else if (boxShadow[i] === "," && depth === 0) {
+      parts.push(boxShadow.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(boxShadow.slice(start).trim());
+  return parts.flatMap((part) => {
+    const match = part.match(
+      /^(.*?)\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px(\s+inset)?$/,
+    );
+    if (!match) return [];
+    return [
+      { colour: match[1], blur: Number(match[4]), spread: Number(match[5]), inset: !!match[6] },
+    ];
+  });
+}
+
+/** What the page computes a colour to, `[r, g, b, a]` in sRGB 0..255: `oklch()` and `var()` included. */
+export async function resolveColour(
+  page: Page,
+  css: string,
+): Promise<[number, number, number, number]> {
+  return page.evaluate((value) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext("2d", { willReadFrequently: true })!;
+    context.fillStyle = "#000";
+    context.fillStyle = value;
+    context.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a] as [number, number, number, number];
+  }, css);
+}
+
+/** The colour of a role (`input`, `ring-soft`, `destructive`) as the page resolves it. */
+export async function roleColour(
+  page: Page,
+  role: string,
+): Promise<[number, number, number, number]> {
+  const value = await page.evaluate(
+    (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
+    `--${role}`,
+  );
+  return resolveColour(page, value);
+}
