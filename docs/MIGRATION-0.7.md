@@ -360,6 +360,13 @@ Sites in this repository:
 
 ## 2. Visual and token changes, no edit needed
 
+- **The Sidebar's motion** (#232): off canvas, the panel slides on `translate` instead of `left`
+  and `right`, and the panel and its gap ease over 200ms with `cubic-bezier(0.23, 1, 0.32, 1)`
+  instead of a linear 200ms. On a desktop, `⌘/Ctrl+B` toggles with no animation at all: the
+  wrapper carries `data-instant` for the frame it changes in. A test that read the collapsed
+  container's `left` reads its `translate` now. A phone's Sheet that holds a `SidebarEdgeTrigger`
+  draws its overflow (`overflow-visible`) so the knob can sit on its edge, and its content scrolls
+  in `SidebarContent`; a Sheet without one is unchanged.
 - **A `selection-ink` role** (#267): text on a tint of `selection`, which FilterBar's chip wears
   (`text-selection-ink` on `bg-selection/10`). The blue itself reads 4.18:1 on that tint in light,
   under the 4.5:1 of 12px text. It is blue-700 in light (5.96:1 on the page's tint) and blue-300 in
@@ -444,6 +451,12 @@ Sites in this repository:
 
 ## 3. New
 
+- **The Sidebar's brand row** (#232): **`SidebarBrand`** puts the collapse button at the end of
+  the brand row in `SidebarHeader`, and collapsed to icons shows only its `logo`, which expands the
+  panel. **`SidebarBrandTrigger`** is that logo as a button, shown only while the panel is collapsed
+  on a desktop (in the page's header for `collapsible="offcanvas"`). **`SidebarEdgeTrigger`**, on a
+  phone only, is a tab on the screen's edge that opens the Sheet, or inside `Sidebar` a knob on the
+  Sheet's edge that closes it. `SidebarTrigger` is unchanged and still supported.
 - **`AsciiLoader`** and **`asciiLoaderVariants`**: compact character loaders in Geist Mono,
   replacing `LoadingDots` (section 1). `variant` picks the glyphs: the frame spinners `braille`
   (the default), `line`, `arc`, `blocks` and `dots`; `wave`, for an assistant that is thinking;

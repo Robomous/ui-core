@@ -5,7 +5,10 @@
 ```tsx
 import {
   Sidebar,
+  SidebarBrand,
+  SidebarBrandTrigger,
   SidebarContent,
+  SidebarEdgeTrigger,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupAction,
@@ -49,7 +52,10 @@ For sections inside one page, use Tabs. For showing where the current page sits,
 | Part | `data-slot` | Description |
 | --- | --- | --- |
 | `Sidebar` | `sidebar`, `sidebar-gap`, `sidebar-container`, `sidebar-inner` | The navigable panel. On every breakpoint `className`, `dir`, `style` and the rest of the props land on the panel surface: the fixed container on a desktop, the `Sheet` content on a phone and the single box of `collapsible="none"`. The generated `id` that the trigger's `aria-controls` names sits on the panel's root (the wrapper around the container on a desktop), so an `id` of yours goes to the container there; on a phone and with `collapsible="none"` it replaces the generated one. |
+| `SidebarBrand` | `sidebar-brand` | The brand row at the top of the panel, in a `SidebarHeader`: your brand or workspace switcher, with the button that collapses the panel at its end. Collapsed to icons, the row is only `logo`, which becomes the button that expands the panel again. In the phone's Sheet the row shows only your content; a `SidebarEdgeTrigger` closes the Sheet there. |
+| `SidebarBrandTrigger` | `sidebar-brand-trigger`, `sidebar-brand-trigger-logo`, `sidebar-brand-trigger-glyph` | The logo as the button that expands a collapsed sidebar. It renders only while the sidebar is collapsed on a desktop: `SidebarBrand` draws it in the icon rail, and for `collapsible="offcanvas"`, where the panel leaves the screen, put it in the page's header. Hovering or focusing it swaps the mark for the glyph of the action. Toggles after your `onClick`, unless that calls `preventDefault`. |
 | `SidebarContent` | `sidebar-content` | — |
+| `SidebarEdgeTrigger` | `sidebar-edge-trigger` | On a phone, where the sidebar is a Sheet and has no edge on screen, the control on an edge. In the page (inside `SidebarInset`, which it is placed against) it is a tab on the screen's edge that opens the Sheet; inside `Sidebar` it is a round knob on the Sheet's edge that closes it. On a desktop it renders nothing. Toggles after your `onClick`, unless that calls `preventDefault`. |
 | `SidebarFooter` | `sidebar-footer` | — |
 | `SidebarGroup` | `sidebar-group` | — |
 | `SidebarGroupAction` | `sidebar-group-action` | — |
@@ -89,12 +95,42 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 | `mobileDescription` | `string` | `"Displays the mobile sidebar."` | The description of the sheet on a phone, `sr-only` like the title. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
+### SidebarBrand
+
+Accepts everything `React.ComponentProps<"div">` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `logo` (required) | `React.ReactNode` | — | The mark shown when the panel is collapsed to icons, where it is the button that expands it. |
+| `label` | `string` | `"Toggle Sidebar"` | The accessible name of the collapse button and of the logo's button. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+
+### SidebarBrandTrigger
+
+Accepts everything `Omit<React.ComponentProps<"button">, "ref">` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Toggle Sidebar"` | The button's accessible name, as `sr-only` text: the button shows only the logo. |
+| `side` | `"left" \| "right"` | `"left"` | The sidebar's `side`, which the glyph shown on hover points from. Inside `Sidebar` the panel's own side is used. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+
 ### SidebarContent
 
 Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+
+### SidebarEdgeTrigger
+
+Accepts everything `React.ComponentProps<"button">` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `"Toggle Sidebar"` | The button's accessible name, as `sr-only` text: the button shows only a chevron. |
+| `side` | `"left" \| "right"` | `"left"` | The screen edge the tab sits on, which should be the sidebar's `side`. Inside `Sidebar` the knob takes the panel's own side. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### SidebarFooter
@@ -307,19 +343,28 @@ Demo `examples/catalog/src/demos/sidebar/overview.tsx`:
 ```tsx
 import {
   Sidebar,
+  SidebarBrand,
   SidebarContent,
+  SidebarEdgeTrigger,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarHeader,
   SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
   SidebarRail,
-  SidebarTrigger,
 } from "@robomous/ui-core";
-import { FolderIcon, HouseIcon, InboxIcon, SettingsIcon } from "@robomous/ui-core/icons";
+import {
+  BotIcon,
+  ChevronsUpDownIcon,
+  FolderIcon,
+  HouseIcon,
+  InboxIcon,
+  SettingsIcon,
+} from "@robomous/ui-core/icons";
 
 const items = [
   { label: "Dashboard", icon: HouseIcon, active: true },
@@ -328,12 +373,43 @@ const items = [
   { label: "Settings", icon: SettingsIcon },
 ];
 
-/** An app shell: a labelled group with an active item, the page beside it and a trigger to collapse the panel. */
+/** The product's mark, on the sidebar's primary role. */
+function Mark() {
+  return (
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+      <BotIcon className="size-4" />
+    </span>
+  );
+}
+
+/**
+ * An app shell: the brand row holds the button that collapses the panel, and collapsed to icons
+ * the logo expands it again. On a phone the panel is a Sheet, opened from a tab on the screen's
+ * edge.
+ */
 export default function Overview() {
   return (
     <div className="h-[22rem] w-full max-w-3xl overflow-hidden rounded-lg border contain-layout">
       <SidebarProvider className="h-full min-h-0">
         <Sidebar collapsible="icon" className="h-full">
+          <SidebarHeader>
+            <SidebarBrand logo={<Mark />}>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton size="lg">
+                    <Mark />
+                    <span className="grid flex-1 text-left leading-tight">
+                      <span className="truncate font-medium">Robomous</span>
+                      <span className="truncate font-mono text-sidebar-foreground/70">
+                        almacen-norte
+                      </span>
+                    </span>
+                    <ChevronsUpDownIcon className="ms-auto" />
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarBrand>
+          </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupLabel>Menu</SidebarGroupLabel>
@@ -352,10 +428,11 @@ export default function Overview() {
             </SidebarGroup>
           </SidebarContent>
           <SidebarRail />
+          <SidebarEdgeTrigger />
         </Sidebar>
         <SidebarInset>
-          <header className="flex h-12 items-center gap-2 border-b px-3">
-            <SidebarTrigger />
+          <header className="flex h-12 items-center gap-2 border-b px-3 max-md:ps-9">
+            <SidebarEdgeTrigger />
             <span className="text-sm font-medium">Dashboard</span>
           </header>
         </SidebarInset>
@@ -370,23 +447,35 @@ export default function Overview() {
 ```tsx
 import {
   Sidebar,
+  SidebarBrand,
   SidebarContent,
+  SidebarEdgeTrigger,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarHeader,
   SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
 } from "@robomous/ui-core";
 import { HouseIcon } from "@robomous/ui-core/icons";
+
+import { Logo } from "./logo";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>
+          <SidebarBrand logo={<Logo />}>
+            <div className="flex items-center gap-2">
+              <Logo />
+              <span className="font-medium">Robomous</span>
+            </div>
+          </SidebarBrand>
+        </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Platform</SidebarGroupLabel>
@@ -402,9 +491,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
+        <SidebarEdgeTrigger />
       </Sidebar>
       <SidebarInset>
-        <SidebarTrigger />
+        <SidebarEdgeTrigger />
         {children}
       </SidebarInset>
     </SidebarProvider>
@@ -433,6 +523,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 SidebarProvider
 ├─ Sidebar
 │  ├─ SidebarHeader / SidebarFooter
+│  │  └─ SidebarBrand        logo; the collapse button at its end, the logo alone when collapsed
 │  ├─ SidebarInput
 │  ├─ SidebarContent
 │  │  └─ SidebarGroup
@@ -446,10 +537,32 @@ SidebarProvider
 │  │              └─ SidebarMenuSub
 │  │                 └─ SidebarMenuSubItem → SidebarMenuSubButton
 │  ├─ SidebarSeparator
-│  └─ SidebarRail
-├─ SidebarTrigger
+│  ├─ SidebarRail
+│  └─ SidebarEdgeTrigger      phone only: the knob on the Sheet's edge that closes it
+├─ SidebarTrigger             the alternative: one toggle in the page's header
 └─ SidebarInset
+   ├─ SidebarEdgeTrigger      phone only: the tab on the screen's edge that opens the Sheet
+   └─ SidebarBrandTrigger     offcanvas: the logo that brings a collapsed panel back
 ```
+
+### The brand row
+
+The control that collapses the panel belongs to the panel: `SidebarBrand`, in `SidebarHeader`,
+puts your brand or workspace switcher on a row with the collapse button at its end. Collapsed to
+icons, the row is only the `logo`, and the logo is the button that expands the panel; hovering or
+focusing it shows the glyph of that action. With `collapsible="offcanvas"` the panel leaves the
+screen, so put a `SidebarBrandTrigger` holding the same logo in the page's header: it shows only
+while the panel is collapsed. The page's header is left to the page.
+
+When one of these controls is used, the other takes its place, and focus moves with it. On a
+desktop, `⌘/Ctrl+B` toggles the panel without animating it: a key pressed again and again should
+not wait for a slide. A pointer toggle eases over 200ms, and off canvas the panel slides on
+`translate`. The phone's Sheet keeps its own enter and exit animation either way.
+
+On a phone the panel is a Sheet and has no edge on screen. A `SidebarEdgeTrigger` in the page is a
+tab on the screen's edge that opens it, and one inside `Sidebar` is a knob on the Sheet's edge that
+closes it; both render nothing on a desktop. The tab is placed against `SidebarInset`, so leave it
+room in the header (`max-md:ps-9`).
 
 ### Examples
 
@@ -560,28 +673,30 @@ export default function Anatomy() {
 #### Collapsing to icons
 
 `collapsible="icon"` shrinks the panel to `--sidebar-width-icon` and keeps only the icons; the
-default, `"offcanvas"`, hides it entirely. The `SidebarTrigger`, the `SidebarRail` along the edge
-and `⌘/Ctrl+B` all call the same `toggleSidebar`. Pass `open` and `onOpenChange` to own the state,
-and `tooltip` on each button to name it while collapsed; the provider already supplies the tooltip
-context, so there is nothing to wrap.
+default, `"offcanvas"`, hides it entirely. The brand row's button, the logo, the `SidebarRail`
+along the edge and `⌘/Ctrl+B` all call the same `toggleSidebar`. Pass `open` and `onOpenChange`
+to own the state, and `tooltip` on each button to name it while collapsed; the provider already
+supplies the tooltip context, so there is nothing to wrap.
 
 Demo `examples/catalog/src/demos/sidebar/collapsing.tsx`:
 
 ```tsx
 import {
   Sidebar,
+  SidebarBrand,
   SidebarContent,
+  SidebarEdgeTrigger,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarHeader,
   SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
   SidebarRail,
-  SidebarTrigger,
 } from "@robomous/ui-core";
-import { FolderIcon, HouseIcon, InboxIcon } from "@robomous/ui-core/icons";
+import { BotIcon, FolderIcon, HouseIcon, InboxIcon } from "@robomous/ui-core/icons";
 import { useState } from "react";
 
 const items = [
@@ -590,7 +705,18 @@ const items = [
   { label: "Inbox", icon: InboxIcon },
 ];
 
-/** `collapsible="icon"` keeps the icons; `tooltip` on each button names it while collapsed. The trigger and the rail toggle it. */
+function Mark() {
+  return (
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+      <BotIcon className="size-4" />
+    </span>
+  );
+}
+
+/**
+ * `collapsible="icon"` keeps the icons; `tooltip` on each button names it while collapsed. The
+ * brand row's button collapses it, and the logo, which is the button while collapsed, expands it.
+ */
 export default function Collapsing() {
   const [open, setOpen] = useState(false);
 
@@ -604,6 +730,14 @@ export default function Collapsing() {
         className="h-full min-h-0 w-full"
       >
         <Sidebar collapsible="icon" className="h-full">
+          <SidebarHeader>
+            <SidebarBrand logo={<Mark />}>
+              <div className="flex items-center gap-2">
+                <Mark />
+                <span className="truncate font-medium">Robomous</span>
+              </div>
+            </SidebarBrand>
+          </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupContent>
@@ -621,10 +755,11 @@ export default function Collapsing() {
             </SidebarGroup>
           </SidebarContent>
           <SidebarRail />
+          <SidebarEdgeTrigger />
         </Sidebar>
         <SidebarInset>
-          <div className="flex h-12 items-center gap-2 border-b px-3">
-            <SidebarTrigger />
+          <div className="flex h-12 items-center gap-2 border-b px-3 max-md:ps-9">
+            <SidebarEdgeTrigger />
             <span className="text-muted-foreground">
               {open ? "Expanded" : "Collapsed to icons"}
             </span>
@@ -647,17 +782,20 @@ Demo `examples/catalog/src/demos/sidebar/inset.tsx`:
 ```tsx
 import {
   Sidebar,
+  SidebarBrand,
+  SidebarBrandTrigger,
   SidebarContent,
+  SidebarEdgeTrigger,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarHeader,
   SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
 } from "@robomous/ui-core";
-import { FolderIcon, HouseIcon, InboxIcon } from "@robomous/ui-core/icons";
+import { BotIcon, FolderIcon, HouseIcon, InboxIcon } from "@robomous/ui-core/icons";
 
 const items = [
   { label: "Dashboard", icon: HouseIcon, active: true },
@@ -665,12 +803,32 @@ const items = [
   { label: "Inbox", icon: InboxIcon },
 ];
 
-/** `variant="inset"` turns the page into a rounded card sitting on the sidebar's own surface. */
+function Mark() {
+  return (
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+      <BotIcon className="size-4" />
+    </span>
+  );
+}
+
+/**
+ * `variant="inset"` turns the page into a rounded card sitting on the sidebar's own surface.
+ * Off canvas, the panel leaves the screen when it collapses, so the logo that brings it back
+ * sits in the page's header.
+ */
 export default function Inset() {
   return (
     <div className="h-[16rem] w-full max-w-2xl overflow-hidden rounded-lg border contain-layout">
       <SidebarProvider persist={false} keyboardShortcut={false} className="h-full min-h-0 w-full">
         <Sidebar variant="inset" className="h-full">
+          <SidebarHeader>
+            <SidebarBrand logo={<Mark />}>
+              <div className="flex items-center gap-2">
+                <Mark />
+                <span className="truncate font-medium">Robomous</span>
+              </div>
+            </SidebarBrand>
+          </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupContent>
@@ -687,10 +845,14 @@ export default function Inset() {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
+          <SidebarEdgeTrigger />
         </Sidebar>
         <SidebarInset>
-          <div className="flex h-12 items-center gap-2 border-b px-3">
-            <SidebarTrigger />
+          <div className="flex h-12 items-center gap-2 border-b px-3 max-md:ps-9">
+            <SidebarEdgeTrigger />
+            <SidebarBrandTrigger>
+              <Mark />
+            </SidebarBrandTrigger>
             <span className="text-sm font-medium">Dashboard</span>
           </div>
         </SidebarInset>
@@ -711,17 +873,20 @@ Demo `examples/catalog/src/demos/sidebar/floating.tsx`:
 ```tsx
 import {
   Sidebar,
+  SidebarBrand,
+  SidebarBrandTrigger,
   SidebarContent,
+  SidebarEdgeTrigger,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarHeader,
   SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
 } from "@robomous/ui-core";
-import { FolderIcon, HouseIcon, InboxIcon } from "@robomous/ui-core/icons";
+import { BotIcon, FolderIcon, HouseIcon, InboxIcon } from "@robomous/ui-core/icons";
 
 const items = [
   { label: "Dashboard", icon: HouseIcon, active: true },
@@ -729,18 +894,40 @@ const items = [
   { label: "Inbox", icon: InboxIcon },
 ];
 
-/** `variant="floating"` lifts the panel off the edge into its own ringed box; `side="right"` docks it opposite the content. */
+function Mark() {
+  return (
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+      <BotIcon className="size-4" />
+    </span>
+  );
+}
+
+/**
+ * `variant="floating"` lifts the panel off the edge into its own ringed box; `side="right"` docks
+ * it opposite the content. The edge controls and the logo's glyph take the same side.
+ */
 export default function Floating() {
   return (
     <div className="h-[16rem] w-full max-w-2xl overflow-hidden rounded-lg border contain-layout">
       <SidebarProvider persist={false} keyboardShortcut={false} className="h-full min-h-0 w-full">
         <SidebarInset>
-          <div className="flex h-12 items-center justify-between gap-2 border-b px-3">
+          <div className="flex h-12 items-center justify-between gap-2 border-b px-3 max-md:pe-9">
             <span className="text-sm font-medium">Dashboard</span>
-            <SidebarTrigger />
+            <SidebarBrandTrigger side="right">
+              <Mark />
+            </SidebarBrandTrigger>
+            <SidebarEdgeTrigger side="right" />
           </div>
         </SidebarInset>
         <Sidebar side="right" variant="floating" className="h-full">
+          <SidebarHeader>
+            <SidebarBrand logo={<Mark />}>
+              <div className="flex items-center gap-2">
+                <Mark />
+                <span className="truncate font-medium">Robomous</span>
+              </div>
+            </SidebarBrand>
+          </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
               <SidebarGroupContent>
@@ -757,7 +944,77 @@ export default function Floating() {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
+          <SidebarEdgeTrigger />
         </Sidebar>
+      </SidebarProvider>
+    </div>
+  );
+}
+```
+
+#### A trigger in the page's header
+
+`SidebarTrigger` is the other way to place the control: one button in the page's header, in every
+state and on every breakpoint, where it opens the phone's Sheet too. Use it when the page's header
+is where the reader already looks for the shell's controls, or when there is no brand row.
+
+Demo `examples/catalog/src/demos/sidebar/header-trigger.tsx`:
+
+```tsx
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarTrigger,
+} from "@robomous/ui-core";
+import { FolderIcon, HouseIcon, InboxIcon, SettingsIcon } from "@robomous/ui-core/icons";
+
+const items = [
+  { label: "Dashboard", icon: HouseIcon, active: true },
+  { label: "Projects", icon: FolderIcon },
+  { label: "Inbox", icon: InboxIcon },
+  { label: "Settings", icon: SettingsIcon },
+];
+
+/** A `SidebarTrigger` in the page's header instead of the brand row: the one control in every state, on every breakpoint. */
+export default function HeaderTrigger() {
+  return (
+    <div className="h-[22rem] w-full max-w-3xl overflow-hidden rounded-lg border contain-layout">
+      <SidebarProvider persist={false} keyboardShortcut={false} className="h-full min-h-0">
+        <Sidebar collapsible="icon" className="h-full">
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Menu</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {items.map(({ label, icon: Icon, active }) => (
+                    <SidebarMenuItem key={label}>
+                      <SidebarMenuButton isActive={active} tooltip={label}>
+                        <Icon />
+                        <span>{label}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+          <SidebarRail />
+        </Sidebar>
+        <SidebarInset>
+          <header className="flex h-12 items-center gap-2 border-b px-3">
+            <SidebarTrigger />
+            <span className="text-sm font-medium">Dashboard</span>
+          </header>
+        </SidebarInset>
       </SidebarProvider>
     </div>
   );
@@ -963,6 +1220,7 @@ export default function Loading() {
 
 - Group related destinations under a `SidebarGroupLabel` and mark the current page with `isActive`.
 - Use `collapsible="icon"` for shells people live in, and give every button a `tooltip`.
+- Put the collapse control on the brand row with `SidebarBrand`, and a `SidebarEdgeTrigger` in the page and in the panel for phones.
 - Wrap an icon-only action in `sr-only` text so its name is announced.
 - Put the signed-in user and workspace switcher in `SidebarHeader` and `SidebarFooter`.
 
@@ -981,10 +1239,14 @@ Navigation links belong in a list: `SidebarMenu` renders a `ul` and each `Sideba
 button, not always a page, so its selected state is yours to word: pass `aria-current` or
 `aria-pressed` yourself. Every raw button renders `type="button"`, so none submits a surrounding
 form. Below 768px the panel becomes a modal `Sheet`, with a visually hidden title, focus trapping
-and Escape to close. `SidebarTrigger` and `SidebarRail` carry a "Toggle Sidebar" name, and announce
-the state with `aria-expanded` and the panel they control with `aria-controls`. Those words are
-props, for another language: `label` on the trigger and the rail, `mobileTitle` and
-`mobileDescription` on `Sidebar` for the Sheet.
+and Escape to close. `SidebarTrigger`, `SidebarRail`, the brand row's collapse button, the logo's
+button (`SidebarBrandTrigger`) and `SidebarEdgeTrigger` all carry a "Toggle Sidebar" name, and
+announce the state with `aria-expanded` and the panel they control with `aria-controls`. Those
+words are props, for another language: `label` on each of them, `mobileTitle` and
+`mobileDescription` on `Sidebar` for the Sheet. The logo inside its button is hidden from
+assistive technology: the button is named by `label`. When the brand row's button and the logo
+trade places, focus moves to the one that appears; on a phone, closing the Sheet returns focus to
+the edge tab that opened it.
 
 | Key | Action |
 | --- | --- |

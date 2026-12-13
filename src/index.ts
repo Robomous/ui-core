@@ -348,7 +348,10 @@ export {
 } from "./components/table.js";
 export {
   Sidebar,
+  SidebarBrand,
+  SidebarBrandTrigger,
   SidebarContent,
+  SidebarEdgeTrigger,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupAction,

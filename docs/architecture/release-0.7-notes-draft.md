@@ -39,12 +39,14 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 - **`CodeBlock` with `switcher="tabs"` and a header** puts the tab row inside the `figcaption`. A selector that assumed the `tablist` is a direct child of the `figure` needs `figure [role="tablist"]`.
 - **`useFilterParams`** returns no filters on the server and in the first render of a hydrating client, then the address's filters, so a server-rendered page no longer risks a hydration mismatch. A client-only render is unchanged.
 - **`SidebarMenuButton`** shows its tooltip only when the sidebar is collapsed on a desktop.
+- **The Sidebar's motion** (#232): off canvas the panel slides on `translate`, the panel and its gap ease out over 200ms, and on a desktop `⌘/Ctrl+B` toggles with no animation.
 
 ## New
 
 - **`AsciiLoader`**: compact character loaders in Geist Mono that replace `LoadingDots`, which is deprecated and still exported. Frame spinners, a glyph wave for "thinking", and a bar that is a `role="progressbar"` with a `value` (rolling through partial glyphs) or an indeterminate sweep without one. One shared 80 ms clock, only while on screen; still under reduced motion.
 - **`NumberStepper`**, **`NumberStepperInput`**, **`NumberStepperDecrement`**, **`NumberStepperIncrement`**: a number field with minus and plus buttons over Base UI's `NumberField`, with step, bounds, press-and-hold and a locale-aware parse.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**: a list reordered by dragging or with the keyboard, on UI SDK's `createReorder`. **Experimental:** it rests on a UI SDK beta, so a minor release may change it.
+- **`SidebarBrand`**, **`SidebarBrandTrigger`** and **`SidebarEdgeTrigger`** (#232): the collapse control on the brand row, the logo that expands a collapsed panel, and on a phone a tab on the screen's edge that opens the Sheet and a knob on its edge that closes it.
 - **A bottom sheet on `Drawer`** (#223): `DrawerContent variant="sheet"` with `DrawerSizeControl`, `DrawerSheetBody` and `DrawerSheetSection`. It settles at vaul's snap points (Peek, Half, Full), shows more as it grows, keeps what a size cannot show `inert`, and resizes from the keyboard.
 - **`readFilterParams`** and **`writeFilterParams`**: keep `FilterParamsBar` state in a router's search params. The package still depends on no router.
 - **Agent docs in the package.** `llms.txt`, a Markdown reference for each of the 56 components and a machine-readable manifest, matched to the installed version. They also resolve as `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`. Every component page now says when to use it and when not to.
