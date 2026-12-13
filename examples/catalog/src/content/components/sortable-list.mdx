@@ -51,6 +51,11 @@ end, and a key with no item is ignored, so adding or removing an item needs no e
 `onValueChange` fires once per move, when the item is dropped, with the new order and a `reason`:
 `"drag"` or `"keyboard"`.
 
+The item itself is what moves. Picked up, it lifts; under a pointer it follows the pointer one to
+one, the items it passes spring out of its way, and let go it settles into its place with a small
+overshoot. From the keyboard it is carried a place per arrow, and the item it passes springs aside.
+Under `prefers-reduced-motion: reduce` nothing springs: each item is simply in its new place.
+
 <Callout title="Items are the list's children" tone="warning">
   Write each `SortableListItem` as a child of the list, directly or inside a Fragment. A child
   without a string `value` prop, such as a component of your own that wraps an item, is not
@@ -63,7 +68,8 @@ end, and a key with no item is ignored, so adding or removing an item needs no e
 ```text
 SortableList
 └─ SortableListItem
-   └─ SortableListHandle   with `handle` on the list
+   ├─ SortableListHandle   with `handle` on the list
+   └─ SortableListRemove   optional, with `handle`
 ```
 
 ## Examples
@@ -87,12 +93,18 @@ shape the whole item is what the reader grabs, so it can hold no button or link 
   <CustomContent client:load />
 </Preview>
 
-### Handle
+### Handle and remove
 
-`handle` moves the grab to a `SortableListHandle` inside each item. The list becomes a plain
-list, the item can hold its own controls, and touch scrolling over the items works as usual. Name
-each handle after its item: `aria-label="Reorder Item 2"`. When a control removes its own item,
-move focus somewhere that remains, as this demo does with the next grip.
+`handle` moves the grab to a `SortableListHandle` inside each item, and touch scrolling over the
+items works as usual. The list becomes a grid: each item is a row, its handle the first cell, and
+an optional `SortableListRemove`, a round ×, the last. Write both as direct children of the item;
+whatever else it holds shares the cell between them. Name each after its item:
+`aria-label="Reorder Item 2"` and `aria-label="Remove Item 2"`.
+
+The list does not own its items, so the remove button's `onClick` takes the item out of your
+order. The list does the rest: the row fades out above the rows closing the gap, so nothing jumps,
+and focus moves to the same cell of the row now in its place, or of the row before when it was the
+last. With no row left, focus goes to the list itself.
 
 <Preview demo="sortable-list/handle">
   <Handle client:load />
@@ -109,7 +121,7 @@ the list holds every item at once.
 
 ### Horizontal
 
-`orientation="horizontal"` lays the items in a row that wraps. Left and Right move focus and the
+`orientation="horizontal"` lays the items of the default shape in a row that wraps. Left and Right move focus and the
 picked-up item along it; Up and Down move the picked-up item a row, and a drop lands by row and
 then by column.
 
@@ -122,7 +134,7 @@ then by column.
 Each step is announced to a screen reader: the pickup, every move, the drop and a cancel.
 `announce` writes those sentences, so you can translate them; return `undefined` for the English
 default. `instructions` is the hint read with each item, and `roleDescription` replaces "sortable
-list" and "sortable item". This demo shows each sentence as well as speaking it.
+list" and "sortable item" in the default shape. This demo shows each sentence as well as speaking it.
 
 <Preview demo="sortable-list/keyboard">
   <KeyboardDemo client:load />
@@ -130,11 +142,10 @@ list" and "sortable item". This demo shows each sentence as well as speaking it.
 
 ### A long list in a ScrollArea
 
-While an item is dragged, a copy of it follows the pointer above the page, and the item marks the
-place it would drop into. Near the top or bottom edge of a scroller, the drag scrolls it, so an
-item can travel the whole list. In the default shape every item takes the drag, so a finger on an
-item drags rather than scrolls: give a list that scrolls `handle`, as here, and keep the default
-shape for short lists.
+Near the top or bottom edge of a scroller, a drag scrolls it, so an item can travel the whole list.
+The dragged item stays inside the list, so the scroller clips it at its edge. In the default shape
+every item takes the drag, so a finger on an item drags rather than scrolls: give a list that
+scrolls `handle`, as here, and keep the default shape for short lists.
 
 <Preview demo="sortable-list/long-list">
   <LongList client:load />
@@ -144,13 +155,13 @@ shape for short lists.
 
 <Guidelines
   do={[
-    "Name the list with `aria-label` or `aria-labelledby`, and each handle after its item.",
-    "Use `handle` when an item needs its own buttons, or when the list scrolls.",
+    "Name the list with `aria-label` or `aria-labelledby`, and each handle and remove button after its item.",
+    "Use `handle` when an item needs a remove button, or when the list scrolls.",
     "Show the result of the order where it matters, as the controlled demo does.",
     "Translate `instructions`, `announce` and `roleDescription` together.",
   ]}
   dont={[
-    "Don't put a button or link in an item without `handle`.",
+    "Don't put a button or link in an item without `handle`, nor any control but SortableListRemove in a row.",
     "Don't use an index or a label that can change as an item's `value`.",
     "Don't use it to sort data by a column; that is a Table.",
     "Don't make reordering the only way to do something a menu could do in one step.",
@@ -161,13 +172,17 @@ shape for short lists.
 
 By default the list is a `listbox` of `option`s with `aria-roledescription` "sortable list" and
 "sortable item". It is one tab stop with roving focus, and each item is described by the keyboard
-instructions. A picked-up item is `aria-selected`, and a disabled one `aria-disabled`. With
-`handle` the list is a `list` of `listitem`s and each handle is a button with the instructions:
-every handle is its own tab stop, and the arrows and letters do nothing until one is picked up.
-Every step is spoken through a live region, and focus stays on the moved item.
+instructions. A picked-up item is `aria-selected`, and a disabled one `aria-disabled`.
 
-The keys below are the default shape's. With `handle`, Tab moves between handles, and the moving
-keys work once a handle has picked its item up.
+With `handle` the list follows the WAI-ARIA grid pattern: a `grid` of `row`s whose cells are the
+handle, the item's content and the remove button. It is one tab stop, held by the cell focused
+last. Each handle is a button described by the instructions, and each remove button names its
+`aria-keyshortcuts`, Delete.
+
+Every step is spoken through the polite live region, once the reader pauses, and focus stays on
+the moved item. When the focused item is removed, focus moves to the item now in its place.
+
+The default shape's keys:
 
 <Keyboard
   keys={[
@@ -178,5 +193,21 @@ keys work once a handle has picked its item up.
     ["Space / Enter", "Picks the focused item up, and drops it."],
     ["Escape", "Puts the picked-up item back where it was."],
     ["A letter", "Moves focus to the next item whose name starts with it."],
+  ]}
+/>
+
+With `handle`, the grid's keys:
+
+<Keyboard
+  keys={[
+    ["Tab / Shift+Tab", "Moves focus into and out of the grid as one stop; cancels a move."],
+    ["ArrowUp / ArrowDown", "Moves focus to the same cell of the row above or below."],
+    ["ArrowLeft / ArrowRight", "Moves focus between a row's handle and its remove button."],
+    ["Home / End", "Moves focus to the row's handle or remove button."],
+    ["Ctrl+Home / Ctrl+End", "Moves focus to the first handle or the last remove button."],
+    ["Space / Enter", "On a handle, picks its item up and drops it; on a remove button, presses it."],
+    ["ArrowUp / ArrowDown, picked up", "Moves the item a place; Home and End, to either end."],
+    ["Escape", "Puts the picked-up item back where it was."],
+    ["Delete / Backspace", "Removes the row, through its remove button."],
   ]}
 />

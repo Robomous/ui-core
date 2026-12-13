@@ -334,5 +334,5 @@ so give status a visible or screen-reader text next to the avatar.
 ## Related
 
 - [Item](item.md): A row with its own media, title, description and actions, for a list where each entry is more than one line of text.
-- [Badge](badge.md): A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.
+- [Badge](badge.md): A small status or count marker with eleven variants. The status ones read as a soft surface plus ink, never a stroke; `count` takes the colour of the control it ends.
 - [Attachment](attachment.md): An uploaded file as a card. `state` drives every part's styling, from a dashed idle drop target through a shimmering upload to a settled `done`.

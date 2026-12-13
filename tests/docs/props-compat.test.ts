@@ -124,6 +124,14 @@ describe("props-compat: classifying a change", () => {
       expect(kinds(before, surface(after))).toEqual(["added: Thing.onCopy"]);
     });
 
+    it("reads a key list Prettier broke over lines (Drawer's snap points)", () => {
+      const after = part({
+        extends: [`Omit< React.ComponentProps<"div">, | "children" | "onCopy" >`],
+        props: { ...part().props, onCopy },
+      });
+      expect(kinds(before, surface(after))).toEqual(["added: Thing.onCopy"]);
+    });
+
     it("is breaking when an added key is a prop the part does not declare", () => {
       const after = part({ extends: [omit("div", '"children" | "onCopy"')] });
       expect(breaking(surface(after))).toEqual(["breaking: Thing"]);

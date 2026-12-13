@@ -114,6 +114,9 @@ const ROLE_NAMES = [
   "muted-foreground",
   "accent",
   "accent-foreground",
+  "selection",
+  "selection-foreground",
+  "selection-ink",
   "success",
   "success-surface",
   "warning",
@@ -122,6 +125,7 @@ const ROLE_NAMES = [
   "info-surface",
   "destructive",
   "destructive-foreground",
+  "progress",
   "border",
   "input",
   "ring",
@@ -186,6 +190,26 @@ function isLooseGrey(value: string): boolean {
 const PRIMARY_LITERALS = { light: "oklch(0.25 0.009 286)", dark: "oklch(0.92 0.004 286)" };
 const CHARCOAL_ROLES = ["primary", "sidebar-primary"];
 
+/**
+ * The selection blue (#246): #1e6af1 in light, between blue-600 and blue-500, so no step of the
+ * kept blue spells it; in dark, the same blue mixed 62% with white in sRGB. Both are pinned here,
+ * and the dark one is held to that derivation.
+ */
+const SELECTION_LITERALS = { light: "oklch(0.563 0.216 261.1)", dark: "oklch(0.716 0.133 261.3)" };
+
+/** The share of `--foreground` a checked control's hover mixes into `--selection`: 0.1 for `_10%`. */
+function selectionHoverShares(): { file: string; share: number }[] {
+  return ["checkbox", "radio-group", "switch"].flatMap((file) => {
+    const shares = [
+      ...component(file).matchAll(
+        /bg-\[color-mix\(in_oklab,var\(--selection\),var\(--foreground\)_(\d+)%\)\]/g,
+      ),
+    ].map((m) => Number(m[1]) / 100);
+    if (shares.length === 0) throw new Error(`${file}.tsx has no hover mix of --selection`);
+    return [...new Set(shares)].map((share) => ({ file, share }));
+  });
+}
+
 describe(":root", () => {
   const root = declarations(blockBody(STYLESHEET, ":root {"));
 
@@ -200,6 +224,14 @@ describe(":root", () => {
     for (const name of ROLE_NAMES.filter((role) => !CHARCOAL_ROLES.includes(role))) {
       expect(isLooseGrey(root.get(name) ?? ""), `--${name} is ${root.get(name)}`).toBe(false);
     }
+  });
+
+  it("pins --selection to the maintainer's blue, under white ink", () => {
+    expect(root.get("selection")).toBe(SELECTION_LITERALS.light);
+    expect(resolve(SELECTION_LITERALS.light).map((c) => Math.round(c * 255))).toEqual([
+      0x1e, 0x6a, 0xf1,
+    ]);
+    expect(root.get("selection-foreground")).toBe("oklch(1 0 0)");
   });
 
   it("gives every role a value, and pins --radius", () => {
@@ -223,6 +255,14 @@ describe(".dark", () => {
     for (const name of ROLE_NAMES.filter((role) => !CHARCOAL_ROLES.includes(role))) {
       expect(isLooseGrey(dark.get(name) ?? ""), `--${name} is ${dark.get(name)}`).toBe(false);
     }
+  });
+
+  it("pins --selection to the light blue mixed 62% with white in sRGB, under neutral-950", () => {
+    expect(dark.get("selection")).toBe(SELECTION_LITERALS.dark);
+    const mixed = over(resolve(SELECTION_LITERALS.light), 0.62, [1, 1, 1]);
+    const spelled = resolve(SELECTION_LITERALS.dark);
+    for (const i of [0, 1, 2]) expect(Math.abs(spelled[i] - mixed[i]) * 255).toBeLessThan(1.5);
+    expect(dark.get("selection-foreground")).toBe("var(--color-neutral-950)");
   });
 
   /**
@@ -351,6 +391,7 @@ describe("contrast", () => {
         ["secondary", "secondary-foreground"],
         ["muted", "muted-foreground"],
         ["accent", "accent-foreground"],
+        ["selection", "selection-foreground"],
         ["sidebar", "sidebar-foreground"],
         ["sidebar-primary", "sidebar-primary-foreground"],
         ["sidebar-accent", "sidebar-accent-foreground"],
@@ -377,6 +418,14 @@ describe("contrast", () => {
       );
       add("muted-foreground on bg-muted/50 over card", muted, over(colour("muted"), 0.5, card));
       add("muted-foreground on bg-primary/5 over card", muted, over(colour("primary"), 0.05, card));
+      // The inverted Snippet's surface, `bg-muted/60` with `text-foreground`, over the page and a card.
+      const foreground = colour("foreground");
+      add(
+        "foreground on bg-muted/60 over background",
+        foreground,
+        over(colour("muted"), 0.6, page),
+      );
+      add("foreground on bg-muted/60 over card", foreground, over(colour("muted"), 0.6, card));
 
       // Destructive ink on the surface it wears: a share of itself over the page.
       const destructive = colour("destructive");
@@ -433,6 +482,29 @@ describe("contrast", () => {
           over(colour("primary"), share, other),
         );
       }
+      // A checked Checkbox, Radio or Switch hovered (#246): `selection` mixed toward `foreground` by
+      // the share read from each component, under its tick, dot or thumb.
+      for (const { file, share } of selectionHoverShares()) {
+        add(
+          `selection-foreground on ${file}'s hover, selection with foreground ${share * 100}%`,
+          colour("selection-foreground"),
+          over(colour("foreground"), share, colour("selection")),
+        );
+      }
+      // An applied FilterBar chip (#267): `selection-ink` on a tint of `selection`, at rest and on
+      // the hover step read from filter-bar.tsx, over every surface a filter row sits on. The blue
+      // itself, `text-selection`, read 4.18:1 on the light page's tint; this is why the role exists.
+      const chip = component("filter-bar");
+      for (const prefix of ["bg-selection", "hover:bg-selection"]) {
+        const step = alphaOf(chip, prefix);
+        for (const surface of ["background", "card", "popover", "sidebar", "muted"]) {
+          add(
+            `selection-ink on FilterBar's ${prefix}/${step * 100} over ${surface}`,
+            colour("selection-ink"),
+            over(colour("selection"), step, colour(surface)),
+          );
+        }
+      }
       add(
         "muted-foreground on bg-destructive tint over background",
         muted,
@@ -482,6 +554,36 @@ describe("focus ring", () => {
   it("is one opaque utility, declared once", () => {
     const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(rules).toMatch(/@utility focus-ring\s*\{\s*@apply ring-2 ring-ring!;\s*\}/);
+  });
+});
+
+/**
+ * WCAG 1.4.11: 3:1 for the part of a Progress that says how far the work has come. That is the
+ * `--progress` fill (#241), read against what borders it: the muted track it fills, and the page
+ * and the card the track sits on, where the fill meets the edge of a thin track.
+ */
+describe("progress fill", () => {
+  const MINIMUM = 3;
+  const SURFACES = ["muted", "background", "card", "popover"];
+
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    it.each(SURFACES)(`is at least 3:1 in ${theme} on %s`, (surface) => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const ratio = contrast(resolve(role.get("progress") ?? ""), resolve(role.get(surface) ?? ""));
+      expect(ratio).toBeGreaterThanOrEqual(MINIMUM);
+    });
+  }
+
+  it("is a step of the kept blue scale in both themes, not a literal", () => {
+    expect(declarations(blockBody(STYLESHEET, ":root {")).get("progress")).toBe(
+      "var(--color-blue-600)",
+    );
+    expect(declarations(blockBody(STYLESHEET, ".dark {")).get("progress")).toBe(
+      "var(--color-blue-400)",
+    );
   });
 });
 
@@ -747,6 +849,153 @@ describe("field hover", () => {
       }
     }
   });
+});
+
+/**
+ * The selection fill (#246) is what says a Checkbox, Radio or Switch is on, so it is held to the
+ * 3:1 of WCAG 1.4.11 against every surface such a control is placed on, and so is what sits on it:
+ * an on Switch's thumb is `selection-foreground`.
+ */
+describe("selection fill", () => {
+  const MINIMUM = 3;
+  const SURFACES = ["background", "card", "popover", "muted", "secondary", "accent", "sidebar"];
+
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    describe(theme, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const selection = resolve(role.get("selection") ?? "");
+
+      it.each(SURFACES)("is at least 3:1 on %s", (surface) => {
+        expect(contrast(selection, resolve(role.get(surface) ?? ""))).toBeGreaterThanOrEqual(
+          MINIMUM,
+        );
+      });
+
+      it("carries the Switch's thumb at 3:1 or more", () => {
+        const thumb = role.get("selection-foreground") ?? "";
+        expect(contrast(resolve(thumb), selection)).toBeGreaterThanOrEqual(MINIMUM);
+      });
+    });
+  }
+});
+
+/**
+ * The selection focus (#246, Halo): a Checkbox, Radio or Switch that takes focus turns
+ * its edge `--selection` and wears `focus-ring-selection`, a 3px glow of the blue at 30% (34% in
+ * dark). It is the soft focus in blue and, like it, below the 3:1 of WCAG 1.4.11 on purpose
+ * (DESIGN.md, *Surfaces, borders and focus*). What these hold: the glow does not fade below what
+ * the maintainer chose, the edge stays at 3:1, and the pair is never written apart.
+ */
+describe("selection focus ring", () => {
+  const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
+  const utility = rules.match(
+    /@utility focus-ring-selection\s*\{\s*@apply ring-3 ring-selection\/(\d+) dark:ring-selection\/(\d+);\s*\}/,
+  );
+  // Measured when the maintainer chose Halo: 1.53:1 in light and 1.84:1 in dark, on the page.
+  const FLOOR = { light: 1.5, dark: 1.8 };
+
+  it("is one 3px glow of --selection, declared once", () => {
+    expect(utility).not.toBeNull();
+  });
+
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    const role = declarations(blockBody(STYLESHEET, header));
+    const page = resolve(role.get("background") ?? "");
+    const selection = resolve(role.get("selection") ?? "");
+
+    it(`keeps the glow at ${FLOOR[theme]}:1 or more on the page in ${theme}`, () => {
+      const alpha = Number(utility?.[theme === "light" ? 1 : 2]) / 100;
+      expect(contrast(over(selection, alpha, page), page)).toBeGreaterThanOrEqual(FLOOR[theme]);
+    });
+
+    it(`keeps the focused edge at 3:1 or more on the page in ${theme}`, () => {
+      expect(contrast(selection, page)).toBeGreaterThanOrEqual(3);
+    });
+  }
+
+  it("is always written beside border-selection under the same variant", () => {
+    const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
+    const apart: string[] = [];
+    for (const file of readdirSync(dir).filter((name) => name.endsWith(".tsx"))) {
+      const source = readFileSync(dir + file, "utf8").replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "");
+      for (const [, variant] of source.matchAll(/([\w/:[\]-]*?)focus-ring-selection\b/g)) {
+        if (!source.includes(`${variant}border-selection`)) apart.push(`${file}: ${variant}`);
+      }
+    }
+    expect(apart).toEqual([]);
+  });
+
+  it("is worn by the three selection controls", () => {
+    for (const file of ["checkbox", "radio-group", "switch"]) {
+      expect(component(file), file).toMatch(/focus-visible[\w/:-]*:focus-ring-selection\b/);
+    }
+  });
+
+  it("is never drawn with a hand-written ring-selection", () => {
+    const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
+    const byHand = readdirSync(dir)
+      .filter((name) => name.endsWith(".tsx"))
+      .filter((name) => /(?<![\w-])ring-selection/.test(readFileSync(dir + name, "utf8")));
+    expect(byHand).toEqual([]);
+  });
+});
+
+/**
+ * The Slider (Burbuja, #249). The range is the selection fill on a track of `foreground` mixed into
+ * the page; while a thumb is dragged or focused its disc (`background` in light, `foreground` in
+ * dark) becomes a ring around a core of the blue, which is how the thumb shows focus, so the core
+ * is held to the 3:1 of WCAG 1.4.11 against the disc. In dark the blue is the lightened one, too
+ * light on a light disc, so the core mixes it toward the page by the share read from slider.tsx.
+ * The bubble is `text-background` on `bg-foreground`, as the tooltip is.
+ */
+describe("slider", () => {
+  const source = component("slider");
+  const share = (pattern: RegExp, what: string) => {
+    const match = source.match(pattern);
+    if (!match) throw new Error(`slider.tsx has no ${what}`);
+    return Number(match[1]) / 100;
+  };
+  const trackShare = share(
+    /bg-\[color-mix\(in_oklab,var\(--foreground\)_(\d+)%,var\(--background\)\)\]/,
+    "track mix",
+  );
+  const coreShare = share(
+    /dark:focus-visible:bg-\[color-mix\(in_oklab,var\(--selection\)_(\d+)%,var\(--background\)\)\]/,
+    "dark core mix",
+  );
+
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    describe(theme, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const colour = (name: string) => resolve(role.get(name) ?? "");
+      const page = colour("background");
+      const selection = colour("selection");
+      const disc = theme === "light" ? page : colour("foreground");
+      const core = theme === "light" ? selection : over(selection, coreShare, page);
+
+      it("draws the range at 3:1 or more against the empty track", () => {
+        const track = over(colour("foreground"), trackShare, page);
+        expect(contrast(selection, track)).toBeGreaterThanOrEqual(3);
+      });
+
+      it("draws the focus core at 3:1 or more against the disc", () => {
+        expect(contrast(core, disc)).toBeGreaterThanOrEqual(3);
+      });
+
+      it("writes the bubble at 4.5:1 or more", () => {
+        expect(contrast(page, colour("foreground"))).toBeGreaterThanOrEqual(4.5);
+      });
+    });
+  }
 });
 
 /**
