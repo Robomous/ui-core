@@ -24,6 +24,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [SearchInput](components/search-input.md): A search field with the magnifier ahead, a clear button once there is text, Escape to clear, an optional ⌘K shortcut and a loading state.
 - [Textarea](components/textarea.md): A native multi-line text control that grows with what is typed through `field-sizing-content`, instead of scrolling inside a fixed height.
 - [InputGroup](components/input-group.md): Wraps a control with addons on any of its four edges (icons, text or buttons) in a single bordered box with one focus ring.
+- [Composer](components/composer.md): A text composer for a note, a comment or a message. A textarea and a footer that never wraps but folds by its own width, optional Markdown formatting behind an "Aa" toggle, a count that is always visible, and a send button.
 - [Field](components/field.md): Gives a control its structure (label, description, error and layout) while the accessible wiring stays with the call site that knows the ids.
 - [RadioGroup](components/radio-group.md): One tab stop for the whole group. The arrow keys move the selection, not just focus, and `aria-invalid` styles the invalid state.
 - [Checkbox](components/checkbox.md): A box the reader ticks, with an indeterminate state for select-all. Its state is `aria-checked`, and inside a form it still posts its value.
@@ -33,6 +34,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [Select](components/select.md): A listbox behind a button, with two trigger heights and a `multiline` mode for a value too long to clamp to one line.
 - [Combobox](components/combobox.md): A filterable list behind a text input. State lives in bare `data-open` / `data-highlighted` attributes; the visuals are ours.
 - [Command](components/command.md): A listbox driven from a search field the reader never leaves, inline or inside a dialog. `CommandDialog`'s title and description are `sr-only` inside the dialog, which is what names it without a visible heading.
+- [FilterBar](components/filter-bar.md): A row of filters over a list. A search, a pill per quick filter that turns into a chip once it holds a value, and «+ Filter» for the rest, with the result count below. Options, date ranges and number ranges, kept in the URL through `useFilterBarParams`.
 - [FilterParams](components/filter-params.md): A filter bar of pills over a searchable list of each filter's options, with suggestions, readonly context and URL-backed state through `useFilterParams` or, with a router, `readFilterParams` and `writeFilterParams`.
 - [SortableList](components/sortable-list.md): Experimental. A list the reader puts in order, by dragging an item or by moving it with the keyboard. Its value is the order, as an array of the items' keys.
 
@@ -47,9 +49,10 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [Alert](components/alert.md): An in-page notice with a plain `default` and four tonal variants, `info`, `success`, `warning` and `destructive`. A variant colours only the icon, with no fill and no tinted border.
 - [Badge](components/badge.md): A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.
 - [Error](components/error.md): An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
-- [Progress](components/progress.md): A determinate progress bar. `value` fills it by its share of `max` (100 unless you say otherwise) and feeds `aria-valuenow`; completion is an amount, not a polarity, so there is no variant.
+- [Progress](components/progress.md): A progress indicator that fills by `value` over `max` and feeds `aria-valuenow`. A `label` names it and brings the overall percent; `stages` names the steps, each with its own percent; `type` draws it as a bar, segments or a ring. The value moves on a spring that keeps up with bursts.
 - [Spinner](components/spinner.md): A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.
-- [LoadingDots](components/loading-dots.md): Three breathing dots for work running in the background, set inline after the words that name it.
+- [AsciiLoader](components/ascii-loader.md): Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.
+- [LoadingDots](components/loading-dots.md): Deprecated in 0.7 for AsciiLoader. Three breathing dots for work running in the background, set inline after the words that name it.
 - [Skeleton](components/skeleton.md): A loading placeholder, an `animate-pulse` block shaped by the `className` you give it, standing in for content that has not arrived yet.
 - [Toast](components/toast.md): A short message about something the reader just did, shown for a moment. `Toaster` follows the `dark` class on `<html>`, and typed toasts carry their status in the icon alone.
 - [Empty](components/empty.md): The panel that says what is missing and what to do about it, in place of a blank list.
@@ -57,7 +60,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 ## Overlays
 
 - [Dialog](components/dialog.md): A modal surface that blocks the page behind it until the reader answers. Radix wires the title and description as its accessible name, and the exit animation stays because nothing is waiting on the trigger.
-- [DestructiveActionModal](components/destructive-action-modal.md): Confirms an action that ends something behind a type-to-confirm gate, with an optional band naming what cannot be undone.
+- [DestructiveActionModal](components/destructive-action-modal.md): Confirms an action that ends something behind a type-to-confirm gate, with the resource drawn as an object and an optional band naming what cannot be undone.
 - [Sheet](components/sheet.md): A panel that slides in from an edge of the viewport, sharing Dialog's overlay, focus trap and exit animation. `side` picks the edge, right by default, for work that needs more room than a dialog.
 - [Drawer](components/drawer.md): A panel that slides in and can be dragged shut, built on vaul rather than Radix. `direction` picks the edge it opens from, and only the bottom drawer gets a drag handle.
 - [Popover](components/popover.md): A small surface anchored to its trigger, for a short task like renaming something in place. It has no exit animation, because the trigger can be pressed again on the next frame.
@@ -83,8 +86,8 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [ResizeHandle](components/resize-handle.md): A window splitter for one edge of one panel. A focusable separator the reader drags, or moves with the arrow keys, to set the panel's size in pixels.
 - [ScrollArea](components/scroll-area.md): A scroll region with its own thin, themeable scrollbar. The viewport inside it is the actual scroll container, not the root element you size.
 - [Accordion](components/accordion.md): A stack of headings that each disclose a region. The arrows, Home and End move between them; `type` decides whether one or many stay open.
-- [Collapsible](components/collapsible.md): One trigger, one region, no styling. The primitive the Accordion is built from, for a disclosure that is not a stack of headings.
-- [ShowMore](components/show-more.md): A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest.
+- [Collapsible](components/collapsible.md): One trigger and one region that opens and closes without moving what follows in one frame, for a disclosure that is not a stack of headings.
+- [ShowMore](components/show-more.md): A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest. It opens and closes by animating its height, and keeps the control where the reader is.
 - [Kbd](components/kbd.md): A real `<kbd>` for a single keystroke, with `KbdGroup` holding several keys together as one chord.
 
 ## Design and architecture

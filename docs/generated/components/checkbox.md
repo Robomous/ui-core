@@ -23,7 +23,7 @@ For a setting that applies the moment it changes, use Switch. For exactly one of
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Checkbox` | `checkbox`, `checkbox-box`, `checkbox-indicator` | `checked="indeterminate"` is `data-state="indeterminate"`, which shadcn's `data-checked` variant does not match, so it is spelled as a bracket here: filled like checked, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen. The control is a 24px button with the 16px box drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the box sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the box is drawn from the button's state. |
+| `Checkbox` | `checkbox`, `checkbox-box`, `checkbox-indicator` | `checked="indeterminate"` is `data-state="indeterminate"`, which shadcn's `data-checked` variant does not match, so the fill is written for "not unchecked": an indeterminate box is filled like a checked one, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen. Checked, the box fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an unchecked box does not change on hover. Invalid, an unchecked box takes a destructive edge and a checked one keeps its fill; both wear the destructive ring, and their focus glow turns destructive. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the box a little (pointer and Space; none under reduced motion). The control is a 24px button with the 16px box drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the box sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the box is drawn from the button's state. |
 
 ## API
 
@@ -405,6 +405,13 @@ A `button` with `role="checkbox"` and `aria-checked` (`true`, `false` or `mixed`
 announced without the visual tick. The button is 24×24, so it meets the 24px target size (WCAG
 2.5.8) around the 16px box drawn inside it, and `type="button"` means it never submits a form on
 its own.
+
+Checked (or indeterminate), the box fills with the `selection` blue, which reads at least 3:1
+against every surface, and the tick or dash on it 4.5:1; hovering a checked box shifts the fill.
+Keyboard focus turns the box's edge blue and lights a 3px glow of it around the box: the system's
+soft focus, in blue, below 3:1 against the page by the maintainer's choice (DESIGN, *Surfaces,
+borders and focus*). On a checked box the glow is the only change. An invalid box keeps its red
+ring (and, unchecked, a red edge), and its glow turns red on focus.
 
 | Key | Action |
 | --- | --- |
