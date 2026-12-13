@@ -335,16 +335,33 @@ The base layer applies `border-border` and `outline-ring/50` to every element â€
 `:focus-visible` rule, because one blanket declaration is how thirteen components' rings were once
 overridden at once. `tests/theme/tokens.test.ts` asserts that absence.
 
-**Two focus recipes, chosen by whether the part has a border to darken.** Both are utilities defined
-once in `styles.css`. Never `ring-*` by hand.
+**Three focus recipes, chosen by what the part is and whether it has a border to darken.** Each is
+a utility defined once in `styles.css`. Never `ring-*` by hand.
 
-- **A part that darkens its own border on focus** (Input, Textarea, Select, Combobox chips,
-  Field cards, Button, Toggle, Badge) wears the **soft focus**: the border takes `--ring-soft` and a
-  3px ring of it at 30% sits outside. It is the `focus-ring-soft` utility
-  (`ring-3 ring-ring-soft/30`) beside `focus-visible:border-ring-soft`; the two are always written
-  together, and `tokens.test.ts` fails when one appears without the other. `--ring-soft` is
-  `neutral-400` in light and `neutral-500` in dark. The one exception is the filled compound field
-  below, which has no border to darken: it wears the ring with a 1px inset line of the same role.
+- **A text field** (Input, Textarea, InputGroup in both variants, a ButtonGroup holding an Input,
+  NumberStepper, the Combobox field) wears the **field focus** (#270, "LÃ­nea"), the soft focus cut
+  quieter. The edge takes `--focus-edge`, `--ring-soft` mixed into the resting `--input`, and a ring
+  of `--focus-halo` is attached to it with no gap. In light the edge is 60% `--ring-soft` and the
+  ring 2px at 26%; in dark the edge is 65% and the ring 1px at 40%:
+
+  | | Light | Dark |
+  | --- | --- | --- |
+  | Edge, `--focus-edge` | `--ring-soft` 60% into `--input` | 65% |
+  | Ring, `--focus-halo` | 2px of `--ring-soft` at 26% | 1px of `--ring-soft` at 40% |
+
+  It is the `focus-ring-field` utility (`ring-(length:--focus-halo-width) ring-focus-halo`) beside
+  `focus-visible:border-focus-edge`; the width is the `--focus-halo-width` variable, so the one rule
+  serves both themes. The soft focus below read too strong on a field: the border jumped all the way
+  to `--ring-soft` and a 3px band sat outside it, which in dark, round a near-black field, read as a
+  glow. The maintainer chose this cut from the input-focus prototype over the soft one. The
+  filled compound field has no border to darken: it wears the ring with a 1px inset line of
+  `--focus-edge` (`focus-line-soft`, which keeps the name it had as the soft focus's line).
+- **A part that darkens its own border on focus and is not a text field** (Select, Field cards,
+  Button, Toggle, Badge) wears the **soft focus**: the border takes `--ring-soft` and a 3px ring of
+  it at 30% sits outside. It is the `focus-ring-soft` utility (`ring-3 ring-ring-soft/30`) beside
+  `focus-visible:border-ring-soft`; the two are always written together, and `tokens.test.ts` fails
+  when one appears without the other. `--ring-soft` is `neutral-400` in light and `neutral-500` in
+  dark.
 - **A part with no border to darken** (Checkbox, Switch, RadioGroup, Slider, Tabs, Accordion,
   Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
   ResizeHandle) wears the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes),
@@ -355,10 +372,10 @@ Where focus lands on one element and the ring is drawn on another, the same util
 variant that carries it: `group-focus-visible/checkbox:focus-ring` (Checkbox, Switch, RadioGroup,
 and the line inside ResizeHandle), `has-[:focus-visible]:focus-ring` (Attachment, ScrollArea,
 Table, CodeBlock),
-`has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft` (InputGroup, in both its
-variants), `has-[>[data-slot=input]:focus-visible]:focus-ring-soft` (a ButtonGroup holding an
+`has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field` (InputGroup, in both its
+variants), `has-[>[data-slot=input]:focus-visible]:focus-ring-field` (a ButtonGroup holding an
 Input) and
-`focus-within:focus-ring-soft` (Combobox chips). A part that must not draw it (an `Input` inside an
+`focus-within:focus-ring-field` (Combobox chips). A part that must not draw it (an `Input` inside an
 `InputGroup` or a `ButtonGroup`, whose group draws it) writes `ring-0`.
 
 **A field built from pieces is one filled piece (#264).** `InputGroup`, and a `ButtonGroup` that
@@ -379,50 +396,55 @@ compound-field prototype. The rule:
   and `outline` and `ghost` buttons become pills; a filled button keeps its own surface.
 - **No border runs between pieces.** The input is transparent and paints no border, fill or ring
   of its own; the gap between pieces is the fill.
-- **Focus is the soft ring and the line, on the whole piece.** When the input is focused the 3px
-  soft ring (`focus-ring-soft`) wraps the container and the 1px line turns `--ring-soft`
+- **Focus is the field ring and the line, on the whole piece.** When the input is focused the field
+  ring (`focus-ring-field`) wraps the container and the 1px line turns `--focus-edge`
   (`focus-line-soft`, an inset ring, so the two compose into one `box-shadow`): the border the piece
   does not have takes the place the border takes on an `Input`. An inner button is its own Tab stop
-  and shows its own ring. A read-only input draws no 3px ring (#210); the line alone is its
-  indicator, one line and never two.
+  and shows its own ring. A read-only input draws no ring (#210); the line alone is its indicator,
+  one line and never two.
 - **Invalid and disabled belong to the whole piece too.** `aria-invalid` on the control turns the
-  line destructive (`/50` of it in dark, as `Input`'s border is), and on focus the ring too
-  (`ring-destructive/30`); the fill keeps the field's own colour, as an `Input`'s does, because the
-  line already says it and a tinted fill would change what the pills and the text sit on. The message
-  stays in `FieldError`. A disabled control fades the fill and the line to half (`bg-muted/50`,
-  `inset-ring-input/50`) and dims itself, as a disabled button does; the text of a prefix or a suffix
-  stays at full contrast, because it still has to be read, as NumberStepper's unit does.
+  line destructive (`/50` of it in dark, as `Input`'s border is), and on focus the ring too (3px of
+  `ring-destructive/30`, as before the field focus); the fill keeps the field's own colour, as an
+  `Input`'s does, because the line already says it and a tinted fill would change what the pills and
+  the text sit on. The message stays in `FieldError`. A disabled control fades the fill and the line
+  to half (`bg-muted/50`, `inset-ring-input/50`) and dims itself, as a disabled button does; the
+  text of a prefix or a suffix stays at full contrast, because it still has to be read, as
+  NumberStepper's unit does.
 - **The fill is the field's.** A click on the fill or on a pill of text focuses the input, as a
   label would.
 
 A group of buttons alone is not a field and keeps its shared borders: every rule above is behind
 `has-[>[data-slot=input]]`.
 
-**`InputGroup` has an `outline` variant, and the text fields use it (#264).** `variant="outline"`
-is the bordered box `InputGroup` was before the filled piece, and what `Input` still is: a
-`border-input` hairline on `bg-input/20` (`/30` in dark), a soft border and ring on focus, a
-destructive border when invalid, flat addons and buttons, and a full-height divider before a
-`segment`. `SearchInput`, `NumberStepper`, the `Combobox` input and the `Command` search field pass
-it: they are a text box first, and sit beside `Input` and `Select` in a form, so they keep the
-border those have. Only an `InputGroup` used on its own (a prefix, a unit, an action around a value)
-and a `ButtonGroup` holding an `Input` are the filled piece. A new field built on `InputGroup`
-chooses `outline` when it should read as an `Input`, and keeps the default when its addons are what
-make it a compound.
+**`InputGroup` has an `outline` variant, and the text fields use it (#264).** `variant="outline"` is
+the bordered box `InputGroup` was before the filled piece, and what `Input` still is: a
+`border-input` hairline on `bg-input/20` (`/30` in dark), the field focus (`--focus-edge` and the
+field ring), a destructive border when invalid, flat addons and buttons, and a full-height divider
+before a `segment`. `SearchInput`, `NumberStepper`, the `Combobox` input and the `Command` search
+field pass it: they are a text box first, and sit beside `Input` and `Select` in a form, so they
+keep the border those have. Only an `InputGroup` used on its own (a prefix, a unit, an action around
+a value) and a `ButtonGroup` holding an `Input` are the filled piece. A new field built on
+`InputGroup` chooses `outline` when it should read as an `Input`, and keeps the default when its
+addons are what make it a compound.
 
 **An invalid field is red and nothing else.** It draws no ring at rest, only its destructive border
-(`/50` of it in dark). On focus the soft ring turns destructive too
+(`/50` of it in dark). On focus the ring turns destructive too
 (`aria-invalid:focus-visible:ring-destructive/30`), so a red border is never framed by a grey ring.
+It is the 3px ring the soft focus drew, whatever the field focus's width: a field that wears the
+field ring restores it with `aria-invalid:focus-visible:ring-3` (and the `has-` and `focus-within`
+spellings of the compound fields and the Combobox), so an invalid field looks as it did before the
+field focus, and `tests/browser/focus-ring.spec.ts` holds it at 3px and `/30` in both themes.
 The label and the value keep their own colour; only `FieldError` is red. A Checkbox, Switch or Radio
 has no border to carry this, so an invalid one keeps its destructive ring at rest and the opaque
 ring on focus.
 
-**The soft focus is below 3:1 on purpose.** WCAG 1.4.11 asks 3:1 of a focus indicator, and the
-soft focus does not reach it: it follows the design reference the maintainer supplied (2026-12-06),
-a border `#a0a0a0` and a ring `#e4e4e4` measured on the image, rather than the opaque ring decided in
-[#93](https://github.com/Robomous/ui-core/issues/93). The border is the indicator and the ring only
-frames it. The exception is the maintainer's, it is recorded here so it is not rediscovered as a
-bug, and the opaque focus above stays at 3:1 for every part that has nothing else to show focus.
-Measured on the role values in `styles.css`:
+**The soft focus and the field focus are below 3:1 on purpose.** WCAG 1.4.11 asks 3:1 of a focus
+indicator, and the soft focus does not reach it: it follows the design reference the maintainer
+supplied (2026-12-06), a border `#a0a0a0` and a ring `#e4e4e4` measured on the image, rather than
+the opaque ring decided in [#93](https://github.com/Robomous/ui-core/issues/93). The border is the
+indicator and the ring only frames it. The exception is the maintainer's, it is recorded here so it
+is not rediscovered as a bug, and the opaque focus above stays at 3:1 for every part that has
+nothing else to show focus. Measured on the role values in `styles.css`:
 
 | Surface the part sits on | `--ring-soft` light | `--ring-soft` dark | `--ring` (opaque) light | `--ring` (opaque) dark |
 | --- | --- | --- | --- | --- |
@@ -431,22 +453,37 @@ Measured on the role values in `styles.css`:
 | `sidebar` | 2.42:1 | 3.79:1 | 4.53:1 | 3.79:1 |
 | `muted`, `secondary`, `accent` | 2.31:1 | 3.19:1 | 4.34:1 | 3.19:1 |
 
-**A read-only field drops even the ring (#210).** A read-only `Input` keeps the soft border on
-keyboard focus and draws no 3px ring, because nothing can be typed into it: the border alone says
-where focus is, at 2.52:1 on `background` in light. A filled `InputGroup` or a `ButtonGroup` around
-one has the 1px `--ring-soft` line in the border's place, and the same absence of the ring. That is
-weaker than the soft focus above, and it is the maintainer's decision (2026-12-11), not an
-oversight. It lives in `input.tsx` (`focus-visible:[&[readonly]]:ring-0`), `input-group.tsx` and
-`button-group.tsx`; `Textarea` and `NumberStepper` do not take part.
+The field focus is quieter still, which is its point. Measured the same way (the edge as the browser
+paints it over the surface, `--input` being white at 12% in dark; the ring over the same surface):
+
+| Surface the field sits on | Edge light | Edge dark | Ring light | Ring dark |
+| --- | --- | --- | --- | --- |
+| `background` | 1.90:1 | 2.76:1 | 1.24:1 | 1.59:1 |
+| `card`, `popover` | 1.90:1 | 2.66:1 | 1.24:1 | 1.62:1 |
+| `muted` | 1.74:1 | 2.41:1 | 1.22:1 | 1.57:1 |
+
+The prototype the maintainer chose from read 1.92:1 and 2.74:1 for the edge on the page, against
+2.59:1 and 4.17:1 for the soft border, and 1.24:1 and 1.59:1 for the ring. It is an exception on the
+same footing as the soft focus, and the maintainer's.
+
+**A read-only field drops even the ring (#210).** A read-only `Input` keeps the `--focus-edge`
+border on keyboard focus and draws no ring, because nothing can be typed into it: the border alone
+says where focus is, at 1.90:1 on `background` in light. A filled `InputGroup` or a `ButtonGroup`
+around one has the 1px `--focus-edge` line in the border's place, and the same absence of the ring.
+That is weaker than the soft focus above, and it is the maintainer's decision (2026-12-11), not an
+oversight; the field focus changed the edge it keeps and nothing else. It lives in `input.tsx`
+(`focus-visible:[&[readonly]]:ring-0`), `input-group.tsx` and `button-group.tsx`; `Textarea` and
+`NumberStepper` do not take part.
 
 The 3px ring at 30% of `neutral-400` over white is `#e3e3e3`, 1.28:1 against the page. The opaque
 ring is held at 3:1 by `tests/theme/tokens.test.ts`; the soft border is held at 2.5:1 in light and
-3:1 in dark so it cannot fade further. The filled piece's focus line is `--ring-soft` over its
-`muted` fill: 2.38:1 in light and 3.19:1 in dark, held at 2.3:1 and 3:1. `tests/browser/focus-ring.spec.ts` tabs to a representative
-set in a real browser, in both themes: the opaque targets must draw one 2px band of 3:1 or more, and
-the soft targets one 3px ring at 30% of `--ring-soft` (or `--destructive` when invalid) beside the
-matching border, or, for the filled compound field, one 1px inset line of the same role and no
-border at all.
+3:1 in dark so it cannot fade further, and the field edge at 1.8:1 and 2.6:1, whether it is the
+border or the filled piece's 1px line over its `muted` fill (1.90:1 and 3.16:1 on the page).
+`tests/browser/focus-ring.spec.ts` tabs to a representative set in a real browser, in both themes:
+the opaque targets must draw one 2px band of 3:1 or more; the soft targets one 3px ring at 30% of
+`--ring-soft` (or `--destructive` when invalid) beside the matching border; the text fields one
+2px (light) or 1px (dark) ring of `--focus-halo` beside a `--focus-edge` border or, for the filled
+compound field, one 1px inset line of the same role and no border at all.
 
 **The resting field border is below 3:1 on purpose too.** `--input`, the 1px hairline of Input,
 Textarea and Select at rest, and the 1px inset line of the filled compound field (InputGroup, a
@@ -456,7 +493,7 @@ it. The maintainer compared four options on the real components
 ([#150](https://github.com/Robomous/ui-core/issues/150)): this hairline, a `neutral-500` outline, a
 tinted well with a `neutral-500` underline, and a `neutral-400` compromise. They kept the hairline.
 A field is identified by its visible label above it, its `bg-input/20` fill and its placement in a
-form, and it shows a darker border and the soft ring as soon as it takes focus. The exception is the
+form, and it shows a darker edge and a ring as soon as it takes focus. The exception is the
 maintainer's, recorded here so it is not rediscovered as a bug. Measured against the surface the
 field sits on:
 
@@ -473,8 +510,9 @@ same one, not a second one.
 
 A field must always carry a visible label (`FieldLabel` or `Label`); a placeholder alone does not
 identify it. `tests/theme/tokens.test.ts` holds `--input` at 1.2:1 or more on the page in both
-themes, and the filled field's line over `muted` too, so neither can fade further. A 3:1 border would make the resting field darker than the soft
-focus border (`--ring-soft`), so changing this decision means reworking the soft focus too.
+themes, and the filled field's line over `muted` too, so neither can fade further. A 3:1 border
+would make the resting field darker than the focus edge (`--focus-edge`) and the soft border
+(`--ring-soft`), so changing this decision means reworking the focus too.
 
 ## Typography
 
