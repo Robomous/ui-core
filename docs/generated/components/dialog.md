@@ -70,6 +70,7 @@ Accepts everything `React.ComponentProps<typeof DialogPrimitive.Content>` does, 
 | `showCloseButton` | `boolean` | `true` | Shows the close button in the corner. Turn it off when the dialog's own buttons close it. |
 | `closeLabel` | `string` | `"Close"` | The accessible name of the corner close button: its text is `sr-only`, the button holds only an icon. |
 | `fallbackFocus` | `React.RefObject<HTMLElement \| null> \| (() => HTMLElement \| null \| undefined)` | — | Where focus goes on close when the element that opened the dialog has left the page, as when a confirm removes the row whose button opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener (or the trigger of the menu it sat in) is still there, focus goes back to it. |
+| `animated` | `boolean` | `true` | Plays the open and close animation, on the surface and on the scrim behind it. Turn it off for a surface toggled from the keyboard many times a day, such as a command palette: it then appears and leaves on the frame it is opened or closed. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DialogDescription
@@ -104,6 +105,7 @@ Accepts everything `React.ComponentProps<typeof DialogPrimitive.Overlay>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `animated` | `boolean` | `true` | Fades the scrim in and out. Off, it appears and leaves on the frame the dialog opens or closes. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DialogPortal
