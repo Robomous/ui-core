@@ -1,6 +1,6 @@
 # Components
 
-Fifty-eight components, one file each in `src/components/`, exported by name from `src/index.ts`.
+Fifty-nine components, one file each in `src/components/`, exported by name from `src/index.ts`.
 The package is built on top of shadcn/ui: a component enters from the shadcn registry through
 `components.json` (`pnpm dlx shadcn@latest add <name>`), is adapted to the rules in
 [DESIGN.md](../DESIGN.md), and is owned here from then on.
