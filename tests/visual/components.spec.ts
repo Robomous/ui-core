@@ -55,6 +55,8 @@ const AT_REST = [
   "radio-group/default",
   "radio-group/disabled",
   "radio-group/invalid",
+  "slider/overview",
+  "slider/vertical",
   "tabs/variants",
   "alert/variants",
   "card/footer",

@@ -23,7 +23,7 @@ For an exact number the reader types, use Input. For a few named choices, use Se
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Slider` | `slider`, `slider-track`, `slider-range`, `slider-thumb` | A Radix thumb is the element with `role="slider"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: "Price minimum" and "Price maximum", or "Price 1 of 3" for more than two values. The range fills with `selection`. A focused thumb wears the soft focus in the selection blue: its edge turns `selection` and `focus-ring-selection` glows outside it. |
+| `Slider` | `slider`, `slider-track`, `slider-range`, `slider-thumb`, `slider-value` | A Radix thumb is the element with `role="slider"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: "Price minimum" and "Price maximum", or "Price 1 of 3" for more than two values. The track is 6px and the range fills with `selection`. Each thumb is a 16px disc with a hairline edge; a hover darkens the hairline and nothing else. While a thumb is dragged, or has keyboard focus, the disc becomes a ring around a blue core and a bubble (`slider-value`) shows its value, written by `Intl.NumberFormat` from `format` and `locale`, above the thumb (beside it when vertical). The bubble is `aria-hidden`: the thumb already says the value, through `aria-valuenow`, and through `aria-valuetext` when `format` is given. |
 
 ## API
 
@@ -36,6 +36,9 @@ Accepts everything `React.ComponentProps<typeof SliderPrimitive.Root>` does, plu
 | `thumbLabels` | `string[]` | — | An accessible name for each thumb of a range, in order, replacing the generated "minimum"/"maximum" or "n of N" names: `["Lowest price", "Highest price"]`. An entry that is left out keeps the generated name. |
 | `min` | `number` | `0` | The lowest value the slider can take. |
 | `max` | `number` | `100` | The highest value the slider can take. |
+| `format` | `Intl.NumberFormatOptions` | — | How the value is written, as `Intl.NumberFormat` options: `{ style: "unit", unit: "percent" }` reads "60%", `{ style: "unit", unit: "meter-per-second", maximumFractionDigits: 1 }` reads "1.6 m/s". It writes the bubble and, when given, each thumb's `aria-valuetext`, so a screen reader hears the unit too. |
+| `locale` | `Intl.LocalesArgument` | — | The locale the value is written in (`"es-ES"` reads "1,6 m/s"). The runtime's when omitted; on a server-rendered page, pass it, or the server and the browser may write different text. |
+| `showValue` | `boolean` | `true` | Shows the value bubble while a thumb is dragged or has keyboard focus. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
@@ -59,7 +62,10 @@ Demo `examples/catalog/src/demos/slider/overview.tsx`:
 import { Label, Slider } from "@robomous/ui-core";
 import { useState } from "react";
 
-/** A continuous value with a live readout: the thumb is the control, the number is the exact value. */
+/**
+ * A continuous value with a live readout: the thumb is the control, the number is the exact value.
+ * While the thumb is dragged or focused, its bubble shows the value too, in `format`'s unit.
+ */
 export default function Overview() {
   const [volume, setVolume] = useState([60]);
 
@@ -74,6 +80,7 @@ export default function Overview() {
         value={volume}
         onValueChange={setVolume}
         step={5}
+        format={{ style: "unit", unit: "percent" }}
       />
     </div>
   );
@@ -100,10 +107,15 @@ export function ThresholdControl() {
 
 ```text
 Slider
+├── slider-track
+│   └── slider-range
+└── slider-thumb (one per value)
+    └── slider-value (the bubble)
 ```
 
 One thumb is drawn per entry in `value` or `defaultValue`. With neither, the slider starts at `[min]`
-with a single thumb.
+with a single thumb. Each thumb carries its value bubble, `slider-value`, which shows while the thumb
+is dragged or has keyboard focus; `showValue={false}` leaves it out.
 
 ### Examples
 
@@ -181,6 +193,66 @@ export default function Commit() {
 }
 ```
 
+#### Units and the value bubble
+
+While the reader drags a thumb, or moves it from the keyboard, a bubble shows its value, written by
+`Intl.NumberFormat`: pass `format` (its options) for a unit or a percentage, and `locale` to fix the
+language, which is the browser's otherwise. Here a top speed in metres per second, written in European
+Spanish ("1,6 m/s"), and a battery reserve in percent. `format` also becomes each thumb's
+`aria-valuetext`, so a screen reader hears "1,6 m/s" where it would hear "1.6".
+
+Demo `examples/catalog/src/demos/slider/format.tsx`:
+
+```tsx
+import { Label, Slider } from "@robomous/ui-core";
+import { useState } from "react";
+
+const SPEED = { style: "unit", unit: "meter-per-second", maximumFractionDigits: 1 } as const;
+const PERCENT = { style: "unit", unit: "percent" } as const;
+
+/** `format` and `locale` write the bubble, and the thumb's `aria-valuetext`, with Intl.NumberFormat. */
+export default function Format() {
+  const [speed, setSpeed] = useState([1.6]);
+  const [reserve, setReserve] = useState([20]);
+  const speedText = new Intl.NumberFormat("es-ES", SPEED).format(speed[0]);
+
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-8 pt-6">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <Label id="slider-format-speed-label">Top speed</Label>
+          <span className="font-medium tabular-nums">{speedText}</span>
+        </div>
+        <Slider
+          aria-labelledby="slider-format-speed-label"
+          value={speed}
+          onValueChange={setSpeed}
+          min={0.2}
+          max={3}
+          step={0.1}
+          locale="es-ES"
+          format={SPEED}
+        />
+      </div>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <Label id="slider-format-reserve-label">Battery reserve</Label>
+          <span className="font-medium tabular-nums">{reserve[0]}%</span>
+        </div>
+        <Slider
+          aria-labelledby="slider-format-reserve-label"
+          value={reserve}
+          onValueChange={setReserve}
+          step={5}
+          locale="en-US"
+          format={PERCENT}
+        />
+      </div>
+    </div>
+  );
+}
+```
+
 #### Range
 
 Two values render two thumbs, and the filled track between them is the selection. `minStepsBetweenThumbs`
@@ -214,6 +286,7 @@ export default function Range() {
         onValueChange={setRange}
         step={5}
         minStepsBetweenThumbs={2}
+        format={{ style: "unit", unit: "percent" }}
       />
     </div>
   );
@@ -296,6 +369,7 @@ export default function Disabled() {
 - Set a `step` that matches how precise the setting really is.
 - Use `onValueCommit` when a change is expensive to apply.
 - Name the slider with `aria-labelledby` pointing at the visible label.
+- Pass `format` when the value has a unit, so the bubble and the screen reader both say it.
 
 **Don't**
 
@@ -303,6 +377,8 @@ export default function Disabled() {
 - Don't use a slider for a few named choices; use a `Select` or `RadioGroup`.
 - Don't use it to show progress; that is a `Progress`, which the reader cannot move.
 - Don't rely on `<label htmlFor>`, which does not reach the thumb.
+- Don't treat the bubble as the readout: it shows only while the thumb is moved.
+- Don't set a Slider flush under a clipping edge: the bubble rises 30px above the thumb.
 
 ### Accessibility
 
@@ -311,9 +387,10 @@ reader announces the value as it changes. The thumbs of a range are independent 
 its own name: the slider's name followed by "minimum" and "maximum", or by "n of N" for more than two.
 
 The range fills with the `selection` blue, the colour every control that is on shares. Keyboard
-focus turns the thumb's edge blue and lights a 3px glow of it around the thumb: the system's soft
-focus, in blue, below 3:1 against the page by the maintainer's choice (DESIGN, *Surfaces, borders
-and focus*).
+focus, like a drag, turns the 16px disc into a ring around a blue core, which reads at least 3:1
+against the disc, and shows the value bubble; a hover only darkens the disc's hairline. The bubble is
+`aria-hidden`, because the thumb already says the value: `aria-valuenow`, and `aria-valuetext` when
+`format` is given. Keyboard focus shows it at once; only a drag fades it in.
 
 | Key | Action |
 | --- | --- |
