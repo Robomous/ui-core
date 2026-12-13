@@ -44,6 +44,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 - **Agent docs in the package.** `llms.txt`, a Markdown reference for each of the 56 components and a machine-readable manifest, matched to the installed version. They also resolve as `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`. Every component page now says when to use it and when not to.
 - **Agent instructions and skills** in the repository: `AGENTS.md`, and skills for UI SDK, building a component and reviewing one.
 - **Verification.** Real-browser tests on the docs site in Chromium and WebKit, an axe audit of every demo in both themes, ARIA-pattern checks with UI SDK's `checkPattern`, visual regression, and CI that runs every suite before a release.
+- **`Composer`** and its parts (#242): a textarea composer whose footer folds by its own width instead of wrapping, with optional Markdown formatting, a count that is always visible, and a send button.
 - **`--ring-soft`** and **`focus-ring-soft`**: the colour role and the utility of the soft focus. `--ring` and `focus-ring` are unchanged.
 - New props:
   - `Drawer` `autoFocus`;
