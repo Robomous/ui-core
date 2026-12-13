@@ -148,7 +148,8 @@ test.describe("every demo", () => {
     test(demo, async ({ page }) => {
       for (const theme of THEMES) {
         await openInTheme(page, demo, theme);
-        // A demo that fades in on mount (EmptyGhost) would be read mid-fade, at a blended colour.
+        // A demo that fades in or opens on mount (EmptyGhost, FieldError) would be read mid-fade, at a
+        // blended colour. Wait for the finite transitions, not for a time.
         await settledFinite(page);
         expect(unexplained(await audit(page, demo, theme)), `${demo} in ${theme}`).toEqual([]);
       }
