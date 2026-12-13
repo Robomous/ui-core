@@ -84,7 +84,7 @@ function NumberStepper({
         render={
           <InputGroup
             variant="outline"
-            className="has-[[data-slot=number-stepper-input]:focus-visible]:border-ring-soft has-[[data-slot=number-stepper-input]:focus-visible]:focus-ring-soft"
+            className="has-[[data-slot=number-stepper-input]:focus-visible]:border-focus-edge has-[[data-slot=number-stepper-input]:focus-visible]:focus-ring-field has-[[data-slot=number-stepper-input][aria-invalid=true]:focus-visible]:ring-3 has-[[data-slot=number-stepper-input][aria-invalid=true]:focus-visible]:ring-destructive/30"
           />
         }
       >
