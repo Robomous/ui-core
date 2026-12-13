@@ -59,6 +59,8 @@ const AT_REST = [
   "slider/vertical",
   "tabs/variants",
   "alert/variants",
+  "snippet/variants",
+  "snippet/truncate-middle",
   "alert/action",
   "card/footer",
   "card/form",
