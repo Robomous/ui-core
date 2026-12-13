@@ -14,21 +14,23 @@ const GROUP_BASE =
   "group/input-group relative flex w-full min-w-0 transition-colors outline-none has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]:not([data-variant=segment])]:[&>input]:pr-1.5 has-[>[data-align=inline-start]:not([data-variant=segment])]:[&>input]:pl-1.5";
 
 /**
- * The `filled` field (#264), which a `ButtonGroup` holding an `Input` shares: a `muted` fill held
- * by a 1px inset line of `--input`, with no border and a 2px inset, so what sits inside reads as
- * pills with no seam between them. Hover draws the field veil (`field-hover`) over the fill. Focus draws the field ring and a 1px
- * inset line of `--focus-edge` around the whole piece; invalid turns the line, and the focus ring
- * (3px, as before), destructive; a read-only control draws the line alone. `rounded-lg` is the pills' `rounded-md`
+ * The `filled` field (#264), an explicit opt-in since #278: a `muted` fill held by a 1px inset line
+ * of `--input`, with no border and a 2px inset, so what sits inside reads as pills with no seam
+ * between them. Hover draws the field veil (`field-hover`) over the fill. Focus draws the field
+ * ring and a 1px inset line of `--focus-edge` around the whole piece, the one field that draws an
+ * inner line, because it has no border to darken; invalid turns the line, and the focus ring,
+ * destructive; a read-only control draws the line alone. `rounded-lg` is the pills' `rounded-md`
  * plus the inset, so the corners stay concentric.
  */
 const FILLED_GROUP =
   "items-stretch gap-0.5 rounded-lg bg-muted p-0.5 inset-ring-1 inset-ring-input hover:not-has-[:focus-visible]:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:not-has-[>textarea:disabled]:field-hover in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control]:focus-visible]:focus-line-soft has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 dark:has-[[data-slot][aria-invalid=true]]:inset-ring-destructive/50 dark:has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive/50 has-[>input:disabled]:bg-muted/50 has-[>input:disabled]:inset-ring-input/50 has-[>textarea:disabled]:bg-muted/50 has-[>textarea:disabled]:inset-ring-input/50 [&>input]:h-auto";
 
 /**
- * The `outline` field: the bordered box `InputGroup` was before #264, and what `Input` still is. A
- * `border-input` hairline on a faint `input` tint, a `--focus-edge` border and the field ring on focus, a destructive
- * border when invalid. For the fields that are a text box first: `SearchInput`, `NumberStepper`,
- * the `Combobox` input and the `Command` search field.
+ * The `outline` field, the default: the surface of every field (#278, "Contorno"), what `Input`
+ * is. A 1px `border-input` on a faint `input` tint, a `--focus-edge` border and the field ring on
+ * focus, a destructive border when invalid. The addons are flat on it and a `segment` is closed off
+ * by a 1px divider. `SearchInput`, `NumberStepper`, the `Combobox` input, the `Command` search
+ * field and `Composer` are built on it.
  */
 const OUTLINE_GROUP =
   "items-center rounded-md border border-input bg-input/20 in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 hover:not-has-[:focus-visible]:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:not-has-[>textarea:disabled]:field-hover has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-focus-edge has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md dark:bg-input/30";
@@ -36,11 +38,13 @@ const OUTLINE_GROUP =
 const inputGroupVariants = cva(GROUP_BASE, {
   variants: {
     /**
-     * The look of the field. `filled` (the default) is the compound field: a `muted` fill held by a
-     * 1px `--input` line, with no border, where what is not the value sits as an inset pill.
-     * `outline` is the bordered box of `Input`, with the addons flat on it and a divider before a
-     * `segment`; the text fields built on the group (`SearchInput`, `NumberStepper`, `Combobox`,
-     * `Command`) use it. A control inside either one paints no border, fill or ring of its own.
+     * The look of the field. `outline` (the default) is the bordered box of `Input`, the surface
+     * every field shares, with the addons flat on it and a 1px divider beside a `segment`; the text
+     * fields built on the group (`SearchInput`, `NumberStepper`, `Combobox`, `Command`, `Composer`)
+     * use it. `filled` is the opt-in compound field: a `muted` fill held by a 1px `--input` line,
+     * with no border, where what is not the value sits as an inset pill. Use it only when the
+     * addons should read as pieces of their own, off the value. A control inside either one paints
+     * no border, fill or ring of its own.
      */
     variant: {
       filled: FILLED_GROUP,
@@ -61,13 +65,13 @@ const inputGroupVariants = cva(GROUP_BASE, {
     { variant: "outline", size: "lg", class: "[&>input]:h-full" },
   ],
   defaultVariants: {
-    variant: "filled",
+    variant: "outline",
     size: "default",
   },
 });
 
 /** The `variant` of the group an addon or a button sits in, which decides how it is drawn. */
-const InputGroupVariantContext = React.createContext<"filled" | "outline">("filled");
+const InputGroupVariantContext = React.createContext<"filled" | "outline">("outline");
 
 /** What a click leaves alone instead of moving focus to the control. */
 const INTERACTIVE = "button, a[href], input, select, textarea, [role=button]";
@@ -82,19 +86,19 @@ function focusControl(group: Element | null) {
 }
 
 /**
- * The field that holds a control and its addons, `filled` or `outline`. A click on the field
+ * The field that holds a control and its addons, `outline` (the default) or `filled`. A click on the field
  * around the pieces focuses the control, after the caller's own `onClick`;
  * `event.preventDefault()` there keeps focus where it is.
  */
 function InputGroup({
   className,
-  variant = "filled",
+  variant = "outline",
   size = "default",
   onClick,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupVariants>) {
   return (
-    <InputGroupVariantContext value={variant ?? "filled"}>
+    <InputGroupVariantContext value={variant ?? "outline"}>
       <div
         data-slot="input-group"
         data-variant={variant}
@@ -141,13 +145,15 @@ const inputGroupAddonVariants = cva(
       /**
        * How the addon relates to the value. `default` sits on the fill beside it, in the same
        * field: an icon, a key hint, a counter. `segment` is a piece of its own, for a unit, a prefix
-       * or a suffix that is not part of the value: an inset pill, raised off the fill, with 10px of
-       * padding. Use it on inline addons; an icon that belongs to the value (a magnifier) stays
-       * `default`. A button inside a segment is the pill itself.
+       * or a suffix that is not part of the value, with 10px of padding. In a `filled` group it is
+       * an inset pill, raised off the fill; in an `outline` group, the default, it is flat and
+       * closed off from the control by a 1px divider. Either way its text is `muted-foreground`.
+       * Use it on inline addons; an icon that belongs to the value (a magnifier) stays `default`.
+       * A button inside a segment is the pill itself.
        */
       variant: {
         default: "",
-        segment: `${INSET_PILL} self-stretch px-2.5 py-0 **:data-[slot=input-group-text]:text-foreground has-[>button]:bg-transparent has-[>button]:px-0 has-[>button]:shadow-none has-[>button]:ring-0 has-[>kbd]:mx-0 dark:has-[>button]:bg-transparent`,
+        segment: `${INSET_PILL} self-stretch px-2.5 py-0 text-muted-foreground has-[>button]:bg-transparent has-[>button]:px-0 has-[>button]:shadow-none has-[>button]:ring-0 has-[>kbd]:mx-0 dark:has-[>button]:bg-transparent`,
       },
     },
     defaultVariants: {
@@ -158,9 +164,10 @@ const inputGroupAddonVariants = cva(
 );
 
 /**
- * The addon of an `outline` group, as it was before #264: flat on the box, a `segment` a tinted
- * piece closed off from the control by a full-height divider. It takes the same `align` and
- * `variant` as the filled addon.
+ * The addon of an `outline` group: flat on the box, with no fill of its own. A `segment` is closed
+ * off from the control by a full-height 1px `--input` divider, `border-inline-end` for the start
+ * addon and `border-inline-start` for the end one, so it reads as a piece of the same field. It
+ * takes the same `align` and `variant` as the filled addon.
  */
 const outlineAddonVariants = cva(
   "flex h-auto cursor-text items-center justify-center gap-1 py-2 text-xs/relaxed font-medium text-muted-foreground select-none group-data-disabled/input-group:[&>svg]:opacity-50 **:data-[slot=kbd]:rounded-[calc(var(--radius-sm)-2px)] **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:text-[0.625rem] [&>svg:not([class*='size-'])]:size-3.5",
@@ -177,19 +184,19 @@ const outlineAddonVariants = cva(
       variant: {
         default: "",
         segment:
-          "self-stretch bg-muted/70 px-2.5 py-0 group-has-[[data-slot][aria-invalid=true]]/input-group:border-destructive/45 has-[>button]:mx-0 has-[>kbd]:mx-0",
+          "self-stretch px-2.5 py-0 group-has-[[data-slot][aria-invalid=true]]/input-group:border-destructive/45 has-[>button]:mx-0 has-[>kbd]:mx-0",
       },
     },
     compoundVariants: [
       {
         align: "inline-start",
         variant: "segment",
-        class: "rounded-s-[calc(var(--radius-md)-1px)] border-e border-input",
+        class: "border-e border-input",
       },
       {
         align: "inline-end",
         variant: "segment",
-        class: "rounded-e-[calc(var(--radius-md)-1px)] border-s border-input",
+        class: "border-s border-input",
       },
     ],
     defaultVariants: {
@@ -201,7 +208,8 @@ const outlineAddonVariants = cva(
 
 /**
  * A part of an `InputGroup`: where it sits (`align`) and how it relates to the value (`variant`).
- * In an `outline` group it is flat on the box, and a `segment` is closed off by a divider.
+ * In an `outline` group, the default, it is flat on the box and a `segment` is closed off by a 1px
+ * divider; in a `filled` group a `segment` is an inset pill.
  */
 function InputGroupAddon({
   className,
@@ -263,9 +271,9 @@ const GHOST_PILL = `${INSET_PILL} bg-clip-border hover:bg-[color-mix(in_oklab,va
  * A `Button` sized to sit inside the group. Its `size` is its own scale, not `Button`'s: `xs`
  * and `sm` are text sizes, and `icon-xs` (24px) and `icon-sm` (28px) are square, one step
  * larger than `Button`'s `icon-xs` (20px) and `icon-sm` (24px) so the target stays easy to hit
- * in a 28px-tall group. In an inline addon of a `filled` group it takes the full height inside the
- * fill, and the default `ghost` is an inset pill, raised off the fill like a `segment`; another
- * `variant` keeps its own surface. In an `outline` group it is a flat button, as before. An
+ * in a 28px-tall group. In an `outline` group, the default, it is a flat button. In an inline addon
+ * of a `filled` group it takes the full height inside the fill, and the default `ghost` is an inset
+ * pill, raised off the fill like a `segment`; another `variant` keeps its own surface. An
  * icon-only button needs an `aria-label`.
  */
 function InputGroupButton({
