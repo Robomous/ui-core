@@ -144,8 +144,9 @@ const ROLE_NAMES = [
 ];
 
 // Declared as a variable in both themes, exposed as no utility. `focus-halo-width` is the width of
-// the field focus ring (#270): 2px in light, 1px in dark.
-const VARIABLE_ONLY = ["brand", "focus-halo-width"];
+// the field focus ring (#270): 2px in light, 1px in dark. `field-hover` is the veil of the field
+// hover (#272); the `field-hover` utility reads it, so it is not a colour utility of its own.
+const VARIABLE_ONLY = ["brand", "focus-halo-width", "field-hover"];
 
 // Tailwind's palette, trimmed to what the design keeps. The values are
 // Tailwind's own and are never restated in styles.css; what this file holds is
@@ -777,6 +778,75 @@ describe("field focus", () => {
         /aria-invalid[^ ]*(?:true\]\])?[^ ]*:(?:focus-visible|focus-within)(?:\])?:ring-3/,
       );
       expect(source, `${file} recolours the ring on invalid focus`).toMatch(/ring-destructive\/30/);
+    }
+  });
+});
+
+/**
+ * The field hover (#272, "Velo"): one veil for every text field, `--foreground` at 2.5% in light and
+ * 3.5% in dark, painted by the one `field-hover` utility as a `background-image` layer over the
+ * field's own fill. What is held is the role in both themes, that the utility is a gradient of that
+ * role and nothing else (an image layer, so `transition-colors` never animates it), that the
+ * fields wear it, and that the darker hovers it replaced do not come back.
+ */
+describe("field hover", () => {
+  for (const { theme, header, share } of [
+    { theme: "light", header: ":root {", share: 2.5 },
+    { theme: "dark", header: ".dark {", share: 3.5 },
+  ] as const) {
+    it(`is --foreground at ${share}% in ${theme}`, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      expect(role.get("field-hover")).toBe(
+        `color-mix(in oklab, var(--foreground) ${share}%, transparent)`,
+      );
+    });
+  }
+
+  it("is one background-image layer of the role, declared once", () => {
+    const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(rules).toMatch(
+      /@utility field-hover\s*\{\s*background-image: linear-gradient\(var\(--field-hover\), var\(--field-hover\)\);\s*\}/,
+    );
+    expect(rules.match(/@utility field-hover/g)).toHaveLength(1);
+  });
+
+  const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
+  const worn = readdirSync(dir)
+    .filter((name) => name.endsWith(".tsx"))
+    .filter((name) => /\bfield-hover\b/.test(readFileSync(dir + name, "utf8")))
+    .map((name) => name.replace(/\.tsx$/, ""))
+    .sort();
+
+  it("is worn by the text fields and by nothing else", () => {
+    expect(worn).toEqual(
+      ["input", "textarea", "select", "input-group", "button-group", "combobox"].sort(),
+    );
+  });
+
+  it("is never transitioned, and replaces the darker hovers", () => {
+    for (const name of worn) {
+      const source = readFileSync(`${dir}${name}.tsx`, "utf8");
+      expect(source, `${name} transitions the veil`).not.toMatch(
+        /transition-(?:all|\[[^\]]*background-image)/,
+      );
+      expect(source, `${name} darkens the field on hover`).not.toMatch(
+        /hover:[^ "]*bg-\[color-mix\(in_oklab,var\(--muted\),var\(--foreground\)_4%\)\]/,
+      );
+    }
+    expect(readFileSync(`${dir}select.tsx`, "utf8")).not.toMatch(/dark:hover:bg-input/);
+  });
+
+  it("is absent while the field is focused, disabled or invalid", () => {
+    // Each field spells the exclusions in its own variant; none may wear the veil bare.
+    for (const name of worn) {
+      const source = readFileSync(`${dir}${name}.tsx`, "utf8");
+      const uses = source.match(/[^\s"`]+:field-hover\b/g) ?? [];
+      expect(uses.length, `${name} wears the veil`).toBeGreaterThan(0);
+      for (const use of uses) {
+        expect(use, `${name}: ${use} is bare on hover`).toMatch(/^hover:/);
+        expect(use, `${name}: ${use} shows while focused`).toMatch(/focus-(?:visible|within)/);
+        expect(use, `${name}: ${use} shows while invalid`).toMatch(/aria-invalid/);
+      }
     }
   });
 });

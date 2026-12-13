@@ -539,12 +539,14 @@ describe("a real Tailwind compile of the consumer's stylesheet", () => {
     expect(css).toMatch(/\.bg-overlay\s*\{[^}]*var\(--overlay\)/);
     // The field focus (#270): the edge and the ring are roles with a dark override, and the ring
     // utility reads the themed width.
-    for (const role of ["focus-edge", "focus-halo", "focus-halo-width"]) {
+    for (const role of ["focus-edge", "focus-halo", "focus-halo-width", "field-hover"]) {
       expect(root, `:root lacks --${role}`).toContain(`--${role}:`);
       expect(dark, `.dark lacks --${role}`).toContain(`--${role}:`);
     }
     expect(css).toMatch(/\.focus-visible\\:border-focus-edge[^{]*\{[^}]*var\(--focus-edge\)/);
     expect(css).toMatch(/\.focus-visible\\:focus-ring-field[^{]*\{[^}]*var\(--focus-halo-width\)/);
+    // The field hover (#272): the veil role is themed and one utility paints it as a layer.
+    expect(css).toMatch(/\.field-hover\s*\{[^}]*linear-gradient\(var\(--field-hover\)/);
   });
 
   it("carries Tailwind's kept scales, and none of the closed ones or a brand utility", () => {

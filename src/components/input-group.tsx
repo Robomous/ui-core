@@ -16,13 +16,13 @@ const GROUP_BASE =
 /**
  * The `filled` field (#264), which a `ButtonGroup` holding an `Input` shares: a `muted` fill held
  * by a 1px inset line of `--input`, with no border and a 2px inset, so what sits inside reads as
- * pills with no seam between them. Hover deepens the fill. Focus draws the field ring and a 1px
+ * pills with no seam between them. Hover draws the field veil (`field-hover`) over the fill. Focus draws the field ring and a 1px
  * inset line of `--focus-edge` around the whole piece; invalid turns the line, and the focus ring
  * (3px, as before), destructive; a read-only control draws the line alone. `rounded-lg` is the pills' `rounded-md`
  * plus the inset, so the corners stay concentric.
  */
 const FILLED_GROUP =
-  "items-stretch gap-0.5 rounded-lg bg-muted p-0.5 inset-ring-1 inset-ring-input hover:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_4%)] in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control]:focus-visible]:focus-line-soft has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 dark:has-[[data-slot][aria-invalid=true]]:inset-ring-destructive/50 dark:has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive/50 has-[>input:disabled]:bg-muted/50 has-[>input:disabled]:inset-ring-input/50 has-[>textarea:disabled]:bg-muted/50 has-[>textarea:disabled]:inset-ring-input/50 [&>input]:h-auto";
+  "items-stretch gap-0.5 rounded-lg bg-muted p-0.5 inset-ring-1 inset-ring-input hover:not-has-[:focus-visible]:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:not-has-[>textarea:disabled]:field-hover in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control]:focus-visible]:focus-line-soft has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 dark:has-[[data-slot][aria-invalid=true]]:inset-ring-destructive/50 dark:has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive/50 has-[>input:disabled]:bg-muted/50 has-[>input:disabled]:inset-ring-input/50 has-[>textarea:disabled]:bg-muted/50 has-[>textarea:disabled]:inset-ring-input/50 [&>input]:h-auto";
 
 /**
  * The `outline` field: the bordered box `InputGroup` was before #264, and what `Input` still is. A
@@ -31,7 +31,7 @@ const FILLED_GROUP =
  * the `Combobox` input and the `Command` search field.
  */
 const OUTLINE_GROUP =
-  "items-center rounded-md border border-input bg-input/20 in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-focus-edge has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md dark:bg-input/30";
+  "items-center rounded-md border border-input bg-input/20 in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 hover:not-has-[:focus-visible]:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:not-has-[>textarea:disabled]:field-hover has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-focus-edge has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md dark:bg-input/30";
 
 const inputGroupVariants = cva(GROUP_BASE, {
   variants: {
@@ -379,7 +379,7 @@ function InputGroupInput({ className, ...props }: React.ComponentProps<"input">)
     <Input
       data-slot="input-group-control"
       className={cn(
-        "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
+        "flex-1 rounded-none border-0 bg-transparent bg-none! shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
         className,
       )}
       {...props}
@@ -392,7 +392,7 @@ function InputGroupTextarea({ className, ...props }: React.ComponentProps<"texta
     <Textarea
       data-slot="input-group-control"
       className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
+        "flex-1 resize-none rounded-none border-0 bg-transparent bg-none! py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
         className,
       )}
       {...props}

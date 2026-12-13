@@ -453,6 +453,33 @@ Input) and
 `focus-within:focus-ring-field` (Combobox chips). A part that must not draw it (an `Input` inside an
 `InputGroup` or a `ButtonGroup`, whose group draws it) writes `ring-0`.
 
+**One hover for every field (#272, "Velo").** A text field answers the pointer with a faint veil,
+not a darker fill: `--field-hover`, `--foreground` at **2.5%** in light and **3.5%** in dark, drawn
+by the `field-hover` utility as a `background-image` layer (`linear-gradient(var(--field-hover),
+var(--field-hover))`) over the field's own fill. It is the same hover on `Input`, `Textarea`, the
+`Select` trigger, `InputGroup` in both variants, a `ButtonGroup` holding an `Input`,
+`NumberStepper` and the `Combobox` field. Three properties follow from it being an image layer:
+
+- **It tints and does not darken.** It works over any resting fill (`input/20`, `muted`, a
+  disabled half-fill) and leaves the fill's role alone, so there is no per-fill hover colour to
+  keep in step. Fields used to disagree: the filled compounds mixed 4% of `--foreground` into the
+  fill, `Select` changed in dark only, and `Input` and `Textarea` did nothing.
+- **It is instant.** Hover is too frequent to animate. `background-image` is not in
+  `transition-colors`, which every field carries for its focus, so the veil appears at once while
+  the border and ring still ease; never add it to a transition.
+- **It is absent when the field is not offering itself**: while it is focused (`focus-visible`, or
+  `focus-within` or a focused control inside a compound), disabled, or invalid (`aria-invalid`, or a
+  compound that holds an invalid control). A read-only field may show it. The pills inside a
+  compound keep their own hover; the veil is on the field behind them.
+
+Each field writes it behind `hover:` with those exclusions
+(`hover:not-focus-visible:not-disabled:not-aria-invalid:field-hover`; a compound spells them with
+`not-has-[...]`). An `Input` or `Textarea` that sits inside a group paints nothing of its own, so it
+sets `bg-none!` and the group draws the one veil. `tests/theme/tokens.test.ts` holds the role in
+both themes, the utility and the parts that wear it, and `tests/browser/field-hover.spec.ts`
+measures the veil per theme on each field, absent when focused, disabled or invalid, and not
+transitioned.
+
 **A field built from pieces is one filled piece (#264).** `InputGroup`, and a `ButtonGroup` that
 holds an `Input`, are the **filled compound field**, the "Relleno" the maintainer chose from the
 compound-field prototype. The rule:
@@ -461,8 +488,8 @@ compound-field prototype. The rule:
   and `rounded-lg`, the pills' `rounded-md` plus the inset so the corners stay concentric. At rest it
   draws a **1px inset line of `--input`** (`inset-ring-1 inset-ring-input`), the boundary a border
   would have been; it is a `box-shadow`, so the piece keeps the heights it had (28px by default,
-  32px at `lg`) and the line sits in the outer pixel of the inset. Hover deepens the fill by 4% of
-  `--foreground`; the line does not move.
+  32px at `lg`) and the line sits in the outer pixel of the inset. Hover is the field veil (below);
+  the line does not move.
 - **What is not the value is an inset pill.** A prefix, a suffix and an action sit on the fill as
   pills: `bg-background`, `shadow-xs` and a 5% `ring-foreground` hairline. In dark the pill is
   lighter than the fill (`--muted` with 10% of `--foreground`), never darker. In `InputGroup` a
