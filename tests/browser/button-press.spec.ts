@@ -66,22 +66,44 @@ for (const half of ["primary", "chevron"] as const) {
 test("SplitButton: the press goes in over 90ms and out over 170ms, transform only", async ({
   page,
 }) => {
-  const { split } = await pressSplit(page, "primary");
-  const timing = () =>
-    split.evaluate((element) =>
-      element
+  await openDemo(page, "split-button/default");
+  const split = page.locator(SPLIT).first();
+  // Record each transition as it starts, from its own `transitionrun`: a poll for a transition
+  // still running races it, since a 90ms or 170ms transition can end before the first sample on a
+  // slow runner.
+  await split.evaluate((element) => {
+    const runs: { property: string; duration: unknown }[] = [];
+    (window as unknown as { __runs: typeof runs }).__runs = runs;
+    element.addEventListener("transitionrun", (event) => {
+      const { propertyName, target } = event as TransitionEvent;
+      if (target !== element) return;
+      const animation = element
         .getAnimations()
-        .filter((animation): animation is CSSTransition => "transitionProperty" in animation)
-        .map((animation) => ({
-          property: animation.transitionProperty,
-          duration: animation.effect?.getComputedTiming().duration,
-        })),
-    );
-  await expect.poll(timing).toEqual([{ property: "scale", duration: 90 }]);
+        .find(
+          (candidate): candidate is CSSTransition =>
+            "transitionProperty" in candidate &&
+            (candidate as CSSTransition).transitionProperty === propertyName,
+        );
+      runs.push({
+        property: propertyName,
+        duration: animation?.effect?.getComputedTiming().duration,
+      });
+    });
+  });
+  const runs = () =>
+    page.evaluate(() => (window as unknown as { __runs: unknown[] }).__runs.slice());
+
+  const point = await centre(split.locator("button").first());
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  await expect.poll(runs).toEqual([{ property: "scale", duration: 90 }]);
   await expect.poll(() => scaleOf(split)).toBe(0.97);
 
   await page.mouse.up();
-  await expect.poll(timing).toEqual([{ property: "scale", duration: 170 }]);
+  await expect.poll(runs).toEqual([
+    { property: "scale", duration: 90 },
+    { property: "scale", duration: 170 },
+  ]);
 });
 
 test("SplitButton: a quick tap on the chevron holds the press for at least 110ms", async ({

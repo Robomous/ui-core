@@ -1,7 +1,7 @@
 /**
  * `@robomous/ui-core` — the Robomous design system, built on top of shadcn/ui.
  *
- * Fifty-eight React components this package owns outright, over Radix, Base UI, cmdk,
+ * Sixty React components this package owns outright, over Radix, Base UI, cmdk,
  * vaul, sonner and UI SDK behaviour, and the one stylesheet they resolve through. A consumer
  * imports exactly:
  *
@@ -53,9 +53,14 @@ export {
   Empty,
   EmptyContent,
   EmptyDescription,
+  EmptyDragItem,
+  EmptyGhost,
+  EmptyGhostSlot,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  type EmptyGhostShape,
+  type EmptyShortcuts,
 } from "./components/empty.js";
 export {
   Attachment,
@@ -136,14 +141,39 @@ export {
   Command,
   CommandDialog,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
+  CommandHighlight,
   CommandInput,
   CommandItem,
   CommandList,
   CommandLoading,
   CommandSeparator,
   CommandShortcut,
+  commandLoadingVariants,
 } from "./components/command.js";
+export {
+  FilterBar,
+  useFilterBarParams,
+  type FilterBarDatePreset,
+  type FilterBarDateRangeFilter,
+  type FilterBarFilter,
+  type FilterBarNumberPreset,
+  type FilterBarNumberRangeFilter,
+  type FilterBarOption,
+  type FilterBarOptionsFilter,
+} from "./components/filter-bar.js";
+export {
+  readFilterBarParams,
+  resolveFilterBarDateRange,
+  writeFilterBarParams,
+  type FilterBarDateRange,
+  type FilterBarNumberRange,
+  type FilterBarParam,
+  type FilterBarValue,
+  type FilterBarValues,
+} from "./lib/filter-bar-url.js";
+// Deprecated in 0.7 for FilterBar, removed in 0.8 (MIGRATION-0.7.md).
 export {
   FilterParamsBar,
   useFilterParams,
@@ -156,6 +186,7 @@ export {
   SortableList,
   SortableListHandle,
   SortableListItem,
+  SortableListRemove,
   type SortableListAnnouncement,
   type SortableListChangeDetails,
   type SortableListChangeReason,
@@ -172,6 +203,7 @@ export {
 export { Kbd, KbdGroup } from "./components/kbd.js";
 export { Spinner } from "./components/spinner.js";
 export { LoadingDots } from "./components/loading-dots.js";
+export { AsciiLoader, asciiLoaderVariants } from "./components/ascii-loader.js";
 export { ErrorMessage, errorMessageVariants } from "./components/error.js";
 export { Snippet, snippetVariants } from "./components/snippet.js";
 export { CodeBlock, type CodeBlockVariant } from "./components/code-block.js";
@@ -203,11 +235,15 @@ export {
   Drawer,
   DrawerClose,
   DrawerContent,
+  drawerContentVariants,
   DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerOverlay,
   DrawerPortal,
+  DrawerSheetBody,
+  DrawerSheetSection,
+  DrawerSizeControl,
   DrawerTitle,
   DrawerTrigger,
 } from "./components/drawer.js";
@@ -295,7 +331,7 @@ export {
   DropdownMenuTrigger,
 } from "./components/dropdown-menu.js";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/tooltip.js";
-export { Progress } from "./components/progress.js";
+export { Progress, type ProgressAnnouncement, type ProgressType } from "./components/progress.js";
 export { Separator } from "./components/separator.js";
 export {
   ResizeHandle,
@@ -322,7 +358,10 @@ export {
 } from "./components/table.js";
 export {
   Sidebar,
+  SidebarBrand,
+  SidebarBrandTrigger,
   SidebarContent,
+  SidebarEdgeTrigger,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupAction,
