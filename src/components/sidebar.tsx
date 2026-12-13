@@ -4,7 +4,15 @@ import * as React from "react";
 import { Slot } from "radix-ui";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import { PanelLeftIcon } from "lucide-react";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PanelLeftCloseIcon,
+  PanelLeftIcon,
+  PanelLeftOpenIcon,
+  PanelRightCloseIcon,
+  PanelRightOpenIcon,
+} from "lucide-react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/button";
@@ -43,6 +51,19 @@ type SidebarContextProps = {
   panelId: string;
 };
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
+
+/** Which of the brand row's two toggles should take focus as it mounts. */
+type FocusHandoff = "brand" | "collapse" | null;
+const SidebarFocusHandoffContext = React.createContext<React.RefObject<FocusHandoff> | null>(null);
+
+/** What a part inside the panel knows about the panel it sits in. */
+type SidebarPanelContextProps = {
+  side: "left" | "right";
+  collapsible: "offcanvas" | "icon" | "none";
+  /** Whether the panel is the phone's Sheet. */
+  mobile: boolean;
+};
+const SidebarPanelContext = React.createContext<SidebarPanelContextProps | null>(null);
 
 /** Inputs that take no typed text, where Ctrl or Cmd+B means nothing else. */
 const NON_TEXT_INPUTS = new Set([
@@ -136,6 +157,20 @@ function SidebarProvider({
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
   }, [isMobile, setOpen, setOpenMobile]);
+  // A toggle from the keyboard shortcut is instant: a key is pressed again and again, and a
+  // panel that slides on every press lags behind the hand. `data-instant` turns the shell's
+  // transitions off for the frame the state changes in, and is gone two frames later. Each press
+  // takes a new number, so a held key that lands between the clear and its render re-arms it.
+  const [instantPress, setInstantPress] = React.useState(0);
+  const [clearedPress, setClearedPress] = React.useState(0);
+  const instant = instantPress !== clearedPress;
+  React.useEffect(() => {
+    if (instantPress === 0) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setClearedPress(instantPress));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [instantPress]);
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
     if (!keyboardShortcut) return;
@@ -143,12 +178,15 @@ function SidebarProvider({
       if (event.defaultPrevented || isEditableTarget(event.target)) return;
       if (event.key === keyboardShortcut && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
+        setInstantPress((press) => press + 1);
         toggleSidebar();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [toggleSidebar, keyboardShortcut]);
+  // Which of the brand row's two toggles takes focus as it mounts (see `useFocusHandoff`).
+  const handoff = React.useRef<FocusHandoff>(null);
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? "expanded" : "collapsed";
@@ -168,25 +206,28 @@ function SidebarProvider({
   // The provider brings the tooltip provider its menu buttons' `tooltip` needs.
   return (
     <SidebarContext.Provider value={contextValue}>
-      <TooltipProvider delayDuration={0}>
-        <div
-          data-slot="sidebar-wrapper"
-          style={
-            {
-              "--sidebar-width": SIDEBAR_WIDTH,
-              "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-              ...style,
-            } as React.CSSProperties
-          }
-          className={cn(
-            "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
-            className,
-          )}
-          {...props}
-        >
-          {children}
-        </div>
-      </TooltipProvider>
+      <SidebarFocusHandoffContext.Provider value={handoff}>
+        <TooltipProvider delayDuration={0}>
+          <div
+            data-slot="sidebar-wrapper"
+            data-instant={instant || undefined}
+            style={
+              {
+                "--sidebar-width": SIDEBAR_WIDTH,
+                "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+                ...style,
+              } as React.CSSProperties
+            }
+            className={cn(
+              "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar data-instant:**:transition-none",
+              className,
+            )}
+            {...props}
+          >
+            {children}
+          </div>
+        </TooltipProvider>
+      </SidebarFocusHandoffContext.Provider>
     </SidebarContext.Provider>
   );
 }
@@ -228,6 +269,14 @@ function Sidebar({
   mobileDescription?: string;
 }) {
   const { isMobile, state, openMobile, setOpenMobile, panelId } = useSidebar();
+  const mobile = isMobile && collapsible !== "none";
+  const panel = React.useMemo<SidebarPanelContextProps>(
+    () => ({ side, collapsible, mobile }),
+    [side, collapsible, mobile],
+  );
+  const content = (
+    <SidebarPanelContext.Provider value={panel}>{children}</SidebarPanelContext.Provider>
+  );
   if (collapsible === "none") {
     return (
       <div
@@ -240,7 +289,7 @@ function Sidebar({
         style={style}
         {...props}
       >
-        {children}
+        {content}
       </div>
     );
   }
@@ -253,7 +302,10 @@ function Sidebar({
           data-mobile="true"
           id={id ?? panelId}
           className={cn(
-            "w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden",
+            // A Sheet holding a `SidebarEdgeTrigger` draws its overflow, so the knob can ride its
+            // edge; its content then scrolls inside `SidebarContent`. Without one, the Sheet
+            // scrolls as it always did.
+            "w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground has-data-[slot=sidebar-edge-trigger]:overflow-visible [&>button]:hidden",
             className,
           )}
           style={
@@ -269,7 +321,7 @@ function Sidebar({
             <SheetTitle>{mobileTitle}</SheetTitle>
             <SheetDescription>{mobileDescription}</SheetDescription>
           </SheetHeader>
-          <div className="flex h-full w-full flex-col">{children}</div>
+          <div className="flex h-full w-full flex-col">{content}</div>
         </SheetContent>
       </Sheet>
     );
@@ -288,7 +340,7 @@ function Sidebar({
       <div
         data-slot="sidebar-gap"
         className={cn(
-          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear",
+          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
           "group-data-[collapsible=offcanvas]:w-0",
           "group-data-[side=right]:rotate-180",
           variant === "floating" || variant === "inset"
@@ -301,7 +353,8 @@ function Sidebar({
         data-side={side}
         id={id}
         className={cn(
-          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",
+          // Off canvas it slides on `translate`, which the compositor runs, rather than on `left`.
+          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[translate,width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:-translate-x-full data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:translate-x-full md:flex",
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
             ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
@@ -316,7 +369,7 @@ function Sidebar({
           data-slot="sidebar-inner"
           className="flex size-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 group-data-[variant=floating]:ring-sidebar-border"
         >
-          {children}
+          {content}
         </div>
       </div>
     </div>
@@ -398,6 +451,234 @@ function SidebarRail({
     />
   );
 }
+/**
+ * The brand row's two toggles take each other's place: using one removes it and mounts the other.
+ * Focus left on a removed button falls to <body>, so the one leaving hands focus to the one
+ * arriving. The handoff is dropped after a frame if nothing took it.
+ *
+ * A ref callback, not an effect: React attaches it as the button enters the page and calls its
+ * cleanup before the button leaves, while it can still hold focus.
+ */
+function useFocusHandoff(me: "brand" | "collapse") {
+  const handoff = React.useContext(SidebarFocusHandoffContext);
+  return React.useCallback(
+    (element: HTMLButtonElement | null) => {
+      if (!element || !handoff) return;
+      if (handoff.current === me) {
+        handoff.current = null;
+        element.focus({ preventScroll: true });
+      }
+      return () => {
+        if (element !== document.activeElement) return;
+        const next = me === "brand" ? "collapse" : "brand";
+        handoff.current = next;
+        requestAnimationFrame(() => {
+          if (handoff.current === next) handoff.current = null;
+        });
+      };
+    },
+    [handoff, me],
+  );
+}
+
+/** Calls the caller's `onClick`, then toggles the sidebar unless that prevented the default. */
+function useToggleProps(onClick: React.MouseEventHandler<HTMLButtonElement> | undefined) {
+  const { toggleSidebar, isMobile, open, openMobile, panelId } = useSidebar();
+  const expanded = isMobile ? openMobile : open;
+  return {
+    type: "button" as const,
+    "aria-expanded": expanded,
+    // The phone's Sheet exists only while open, so it is named only then, as by the trigger.
+    "aria-controls": !isMobile || openMobile ? panelId : undefined,
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event);
+      if (!event.defaultPrevented) toggleSidebar();
+    },
+  };
+}
+
+/**
+ * The brand row at the top of the panel, in a `SidebarHeader`: your brand or workspace switcher,
+ * with the button that collapses the panel at its end. Collapsed to icons, the row is only
+ * `logo`, which becomes the button that expands the panel again. In the phone's Sheet the row
+ * shows only your content; a `SidebarEdgeTrigger` closes the Sheet there.
+ */
+function SidebarBrand({
+  className,
+  logo,
+  label = "Toggle Sidebar",
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** The mark shown when the panel is collapsed to icons, where it is the button that expands it. */
+  logo: React.ReactNode;
+  /** The accessible name of the collapse button and of the logo's button. */
+  label?: string;
+}) {
+  const { state, isMobile } = useSidebar();
+  const panel = React.useContext(SidebarPanelContext);
+  const desktop = !isMobile && !panel?.mobile;
+  const collapsed = desktop && state === "collapsed";
+  if (collapsed && panel?.collapsible === "icon") {
+    return (
+      <div data-slot="sidebar-brand" className={cn("flex", className)} {...props}>
+        <SidebarBrandTrigger label={label}>{logo}</SidebarBrandTrigger>
+      </div>
+    );
+  }
+  return (
+    <div
+      data-slot="sidebar-brand"
+      className={cn("flex min-w-0 items-center gap-1", className)}
+      {...props}
+    >
+      <div className="min-w-0 flex-1">{children}</div>
+      {desktop && !collapsed && panel?.collapsible !== "none" && (
+        <SidebarCollapseButton label={label} side={panel?.side ?? "left"} />
+      )}
+    </div>
+  );
+}
+
+/** The button at the end of the brand row that collapses the panel. */
+function SidebarCollapseButton({ label, side }: { label: string; side: "left" | "right" }) {
+  const ref = useFocusHandoff("collapse");
+  const toggle = useToggleProps(undefined);
+  const Icon = side === "left" ? PanelLeftCloseIcon : PanelRightCloseIcon;
+  return (
+    <button
+      ref={ref}
+      data-sidebar="collapse"
+      data-slot="sidebar-collapse"
+      className="flex size-7 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/60 outline-hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:focus-ring active:scale-96 [&>svg]:size-4"
+      {...toggle}
+    >
+      <Icon aria-hidden />
+      <span className="sr-only">{label}</span>
+    </button>
+  );
+}
+
+/**
+ * The logo as the button that expands a collapsed sidebar. It renders only while the sidebar is
+ * collapsed on a desktop: `SidebarBrand` draws it in the icon rail, and for
+ * `collapsible="offcanvas"`, where the panel leaves the screen, put it in the page's header.
+ * Hovering or focusing it swaps the mark for the glyph of the action. Toggles after your
+ * `onClick`, unless that calls `preventDefault`.
+ */
+function SidebarBrandTrigger({
+  className,
+  onClick,
+  label = "Toggle Sidebar",
+  side = "left",
+  children,
+  ...props
+}: Omit<React.ComponentProps<"button">, "ref"> & {
+  /** The button's accessible name, as `sr-only` text: the button shows only the logo. */
+  label?: string;
+  /**
+   * The sidebar's `side`, which the glyph shown on hover points from. Inside `Sidebar` the
+   * panel's own side is used.
+   * @default "left"
+   */
+  side?: "left" | "right";
+}) {
+  const { state, isMobile } = useSidebar();
+  const panel = React.useContext(SidebarPanelContext);
+  const ref = useFocusHandoff("brand");
+  const toggle = useToggleProps(onClick);
+  if (isMobile || state !== "collapsed") return null;
+  // In the rail it sits on the sidebar's surface, in the page's header on the page's.
+  const inPanel = panel !== null;
+  const Icon = (panel?.side ?? side) === "left" ? PanelLeftOpenIcon : PanelRightOpenIcon;
+  return (
+    <button
+      ref={ref}
+      data-sidebar="brand-trigger"
+      data-slot="sidebar-brand-trigger"
+      data-placement={inPanel ? "panel" : "page"}
+      className={cn(
+        "group/brand-trigger relative grid size-8 shrink-0 place-items-center rounded-md outline-hidden transition-transform duration-100 ease-out focus-visible:focus-ring active:scale-96 *:[grid-area:1/1]",
+        inPanel ? "text-sidebar-foreground" : "text-foreground",
+        className,
+      )}
+      {...props}
+      {...toggle}
+    >
+      {/* The mark is decoration here: the button is named by `label`, not by the logo. */}
+      <span aria-hidden data-slot="sidebar-brand-trigger-logo" className="grid place-items-center">
+        {children}
+      </span>
+      <span
+        aria-hidden
+        data-slot="sidebar-brand-trigger-glyph"
+        className={cn(
+          "grid size-full place-items-center rounded-[inherit] opacity-0 group-hover/brand-trigger:opacity-100 group-focus-visible/brand-trigger:opacity-100 [&>svg]:size-4",
+          inPanel ? "bg-sidebar-accent text-sidebar-accent-foreground" : "bg-muted text-foreground",
+        )}
+      >
+        <Icon />
+      </span>
+      <span className="sr-only">{label}</span>
+    </button>
+  );
+}
+
+/**
+ * On a phone, where the sidebar is a Sheet and has no edge on screen, the control on an edge.
+ * In the page (inside `SidebarInset`, which it is placed against) it is a tab on the screen's
+ * edge that opens the Sheet; inside `Sidebar` it is a round knob on the Sheet's edge that closes
+ * it. On a desktop it renders nothing. Toggles after your `onClick`, unless that calls
+ * `preventDefault`.
+ */
+function SidebarEdgeTrigger({
+  className,
+  onClick,
+  label = "Toggle Sidebar",
+  side: sideProp = "left",
+  ...props
+}: React.ComponentProps<"button"> & {
+  /** The button's accessible name, as `sr-only` text: the button shows only a chevron. */
+  label?: string;
+  /**
+   * The screen edge the tab sits on, which should be the sidebar's `side`. Inside `Sidebar` the
+   * knob takes the panel's own side.
+   * @default "left"
+   */
+  side?: "left" | "right";
+}) {
+  const { isMobile } = useSidebar();
+  const panel = React.useContext(SidebarPanelContext);
+  const toggle = useToggleProps(onClick);
+  if (!isMobile) return null;
+  const knob = panel?.mobile === true;
+  const side = knob ? panel.side : sideProp;
+  // The chevron points where the panel will go: out from the edge to open, back to close.
+  const Icon = (side === "left") === knob ? ChevronLeftIcon : ChevronRightIcon;
+  return (
+    <button
+      data-sidebar="edge-trigger"
+      data-slot="sidebar-edge-trigger"
+      data-placement={knob ? "panel" : "page"}
+      data-side={side}
+      className={cn(
+        "absolute z-30 grid place-items-center bg-background text-muted-foreground outline-hidden select-none focus-visible:focus-ring active:scale-94 [&>svg]:size-4",
+        knob
+          ? // A 24px knob half over the Sheet's edge; its hit area reaches 40px.
+            "top-10 size-6 rounded-full shadow-xs ring-1 ring-sidebar-border after:absolute after:-inset-2 data-[side=left]:-right-3 data-[side=right]:-left-3"
+          : // A tab on the screen's edge, 44px tall for a thumb.
+            "top-0.5 h-11 w-6 shadow-xs ring-1 ring-border data-[side=left]:left-0 data-[side=left]:rounded-r-full data-[side=right]:right-0 data-[side=right]:rounded-l-full",
+        className,
+      )}
+      {...props}
+      {...toggle}
+    >
+      <Icon aria-hidden />
+      <span className="sr-only">{label}</span>
+    </button>
+  );
+}
+
 function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
   return (
     <main
@@ -772,7 +1053,10 @@ function SidebarMenuSubButton({
 }
 export {
   Sidebar,
+  SidebarBrand,
+  SidebarBrandTrigger,
   SidebarContent,
+  SidebarEdgeTrigger,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupAction,

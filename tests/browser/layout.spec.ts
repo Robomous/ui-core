@@ -43,17 +43,16 @@ test("Sidebar is a panel on a desktop and a Sheet on a phone", async ({ page }) 
   const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();
   // The modal Sheet hides the trigger from the accessibility tree, so find it by its slot.
-  await expect(page.locator('[data-slot="sidebar-trigger"]').first()).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
+  await expect(
+    page.locator('[data-slot="sidebar-edge-trigger"][data-placement="page"]').first(),
+  ).toHaveAttribute("aria-expanded", "true");
   await expect(sheet.getByRole("button", { name: "Dashboard" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
 });
 
 test("an open Sidebar's trigger announces it without looking pressed", async ({ page }) => {
-  await openDemo(page, "sidebar/overview");
+  await openDemo(page, "sidebar/header-trigger");
   // The rail shares the name, so take the trigger by its slot.
   const toggle = page.locator('[data-slot="sidebar-trigger"]').first();
   await expect(toggle).toHaveAccessibleName("Toggle Sidebar");

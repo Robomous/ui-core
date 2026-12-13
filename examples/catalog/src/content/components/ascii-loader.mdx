@@ -1,0 +1,155 @@
+---
+title: AsciiLoader
+description: Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.
+related: [spinner, progress, skeleton, loading-dots]
+whenToUse: Work is running in the background or an assistant is thinking, and the words that name it, such as "Deploying" or "Thinking", sit in a line of text or a transcript. With a `value`, a bar that reads like a terminal's.
+whenNotToUse: For a spinner inside a button or beside a control, use Spinner. For a progress bar that fills a container, use Progress. For content whose shape is known, use Skeleton.
+builtOn:
+  - name: native HTML
+    docsUrl: https://developer.mozilla.org/docs/Web/Accessibility/ARIA/Roles/status_role
+---
+
+import Indeterminate from "@/demos/ascii-loader/indeterminate";
+import InList from "@/demos/ascii-loader/in-list";
+import Overview from "@/demos/ascii-loader/overview";
+import Progress from "@/demos/ascii-loader/progress";
+import Spinners from "@/demos/ascii-loader/spinners";
+import Steps from "@/demos/ascii-loader/steps";
+import Thinking from "@/demos/ascii-loader/thinking";
+import Tones from "@/demos/ascii-loader/tones";
+
+<Preview demo="ascii-loader/overview" hero>
+  <Overview client:load />
+</Preview>
+
+## Usage
+
+```tsx
+import { AsciiLoader } from "@robomous/ui-core";
+
+export function DeployStatus({ percent }: { percent?: number }) {
+  return (
+    <AsciiLoader variant="bar" value={percent}>
+      Deploying warehouse-north
+    </AsciiLoader>
+  );
+}
+```
+
+<Callout title="The label is the status">
+  The glyphs are decoration and hidden from assistive technology; the words you pass as `children`
+  are what is announced. Use a verb in the present tense, and never keep a loader after the work
+  finishes: `Saved` beside a spinner says the opposite of what happened.
+</Callout>
+
+## Composition
+
+```text
+AsciiLoader           inline span: role="status", or role="progressbar" for a bar with a value
+├─ glyphs             fixed 1ch cells in Geist Mono, aria-hidden; data-running while it steps
+└─ label              children, in mono; sr-only with showLabel={false}
+```
+
+## Examples
+
+### Spinners
+
+Five frame spinners for work of unknown length: `braille` (the default), `line`, `arc`, `blocks`
+and `dots`. They differ only in the glyphs they cycle through, so pick the one that suits the
+surface: `line` reads as a terminal, `dots` as a quiet line of text.
+
+<Preview demo="ascii-loader/spinners">
+  <Spinners client:load />
+</Preview>
+
+### Progress
+
+`variant="bar"` with a `value` from 0 to 100 is a determinate bar, `[#######-··]  74%`. When the
+value changes, the bar rolls to it over 600 ms, its leading cell climbing the ramp `·.:-=+*#`, while
+`aria-valuenow` takes the new value at once. The number is right-aligned in four cells, so the bar
+never moves as it grows.
+
+<Preview demo="ascii-loader/progress">
+  <Progress client:load />
+</Preview>
+
+### Indeterminate
+
+Leave out `value`, or pass `null`, and the bar sweeps a `<=>` along its track. It is a status, not a
+progressbar, because there is no value to announce. Switch to a `value` as soon as you have one.
+
+<Preview demo="ascii-loader/indeterminate">
+  <Indeterminate client:load />
+</Preview>
+
+### Thinking
+
+`variant="wave"` sends a sine through ten cells drawn on a `·.oO` ramp. Put it where the reply will
+appear, with a label such as `Thinking` or `Searching the runbook`.
+
+<Preview demo="ascii-loader/thinking">
+  <Thinking client:load />
+</Preview>
+
+### Colour
+
+The moving edge is the only accent: `tone="accent"`, the default, paints it with `info`, the track
+with `muted-foreground` and the filled part with `foreground`. `tone="inherit"` draws every glyph in
+the text colour, so a colour utility on the loader tints the label and the glyphs together. Use it
+for a status-coloured line, or on a solid surface the accent would sink into.
+
+<Preview demo="ascii-loader/tones">
+  <Tones client:load />
+</Preview>
+
+### Steps of a job
+
+In a sequence, give the loader only to the step in flight. Finished steps get a check and waiting
+ones stay muted, so the reader sees where the job is without a progress bar.
+
+<Preview demo="ascii-loader/steps">
+  <Steps client:load />
+</Preview>
+
+### In a list
+
+In a list the loader replaces a status only while it is changing. When the run finishes, swap it for
+a `Badge`, so every row ends in a settled state.
+
+<Preview demo="ascii-loader/in-list">
+  <InList client:load />
+</Preview>
+
+## Guidelines
+
+<Guidelines
+  do={[
+    "Name the work in flight: \"Deploying\", \"Uploading 312 frames\".",
+    "Pass a `value` to the bar as soon as you can measure the work.",
+    "Swap the loader for a settled status as soon as the work finishes or fails.",
+    "Use `tone=\"inherit\"` when the line has a status colour of its own.",
+  ]}
+  dont={[
+    "Don't use it with a finished verb such as \"Saved\".",
+    "Don't use it without words; the glyphs alone say nothing.",
+    "Don't put it inside a button; use a `Spinner` in the icon slot.",
+    "Don't stretch it to fill a container; that is a `Progress` bar.",
+  ]}
+/>
+
+## Accessibility
+
+A spinner, the wave and the indeterminate bar are a polite `role="status"` region named by the
+label, so it is announced when it appears and again when its words change. A bar with a `value` is
+a `role="progressbar"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`, named by the same
+label. The glyphs, the brackets and the drawn number are `aria-hidden` in every variant.
+
+Every loader on the page steps on one shared 80 ms clock, and only while it is on screen. Off
+screen, or under `prefers-reduced-motion`, a spinner holds a still frame in the track colour and a
+bar draws its value without rolling to it, so the label and the number carry the meaning on their
+own. The cells are a fixed `1ch` wide with tabular numbers, so a glyph change never moves the text
+beside it.
+
+The edge paints with `info`, which reads 6.8:1 on the page in light and 10.9:1 in dark (6.5:1 and
+9.8:1 on `muted/50`). Against the filled glyphs it is closer, 2.6:1 and 1.7:1, so the edge is told
+from the fill by its glyph as well as its colour.
