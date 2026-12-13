@@ -37,6 +37,7 @@ export const GROUPS: Record<string, string[]> = {
     "error",
     "progress",
     "spinner",
+    "ascii-loader",
     "loading-dots",
     "skeleton",
     "toast",
