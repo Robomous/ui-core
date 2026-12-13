@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@robomous/ui-core";
 
-/** A header, a body and a footer on one spacing scale. */
+/** A header, a body and a footer band: the context at the start, the actions at the end. */
 export default function Overview() {
   return (
     <Card className="w-full max-w-sm">
@@ -19,9 +19,10 @@ export default function Overview() {
       <CardContent>
         <p>The body holds the content.</p>
       </CardContent>
-      <CardFooter className="gap-2">
-        <Button>Save</Button>
+      <CardFooter>
+        <CardDescription>Edited 2 minutes ago</CardDescription>
         <Button variant="outline">Cancel</Button>
+        <Button>Save</Button>
       </CardFooter>
     </Card>
   );

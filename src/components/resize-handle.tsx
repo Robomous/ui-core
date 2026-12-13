@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon } from "lucide-react";
 
 import { cn } from "cn";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip.js";
 
 /** What moved the value: a pointer drag, a key, a reset (Enter or double click), or Escape mid-drag. */
 type ResizeHandleChangeReason = "drag" | "keyboard" | "reset" | "cancel";
@@ -70,10 +72,16 @@ function releaseSession(current: DragSession) {
  * panel, its size style, where the size is stored and any animation; the handle owns the
  * interaction and announces the size through `aria-valuenow` and `aria-valuetext`.
  *
- * It is not a panel group: there are no percentages, no nesting and no collapsing. Enter and a
- * double click reset to `resetValue` instead of collapsing the pane. Works controlled (`value` and
- * `onValueChange`) or uncontrolled (`defaultValue`). While a drag is in progress the handle carries
- * `data-dragging`, and the page keeps the resize cursor and selects no text.
+ * It is not a panel group: there are no percentages and no nesting. A grip on the line says it
+ * moves. Enter and a double click reset to `resetValue`. With `collapsible`, a round button at the
+ * head of the line collapses the panel to a rail and brings it back at the size it had, and Enter
+ * does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse
+ * work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`).
+ * A collapsible handle and its button sit in a seam (`data-slot="resize-handle-seam"`) that takes
+ * the handle's place in the layout; `className` and the other props still go to the handle, so a
+ * class that places or hides it goes on an element around it.
+ * While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize
+ * cursor and selects no text.
  */
 function ResizeHandle({
   className,
@@ -91,6 +99,12 @@ function ResizeHandle({
   orientation = "vertical",
   getValueText,
   disabled = false,
+  collapsible = false,
+  collapsed: collapsedProp,
+  defaultCollapsed = false,
+  onCollapsedChange,
+  collapseLabel = "Collapse panel",
+  expandLabel = "Expand panel",
   tabIndex,
   onPointerDown,
   onPointerMove,
@@ -153,15 +167,48 @@ function ResizeHandle({
    * `"horizontal"` for a lying one that resizes a height (Up and Down arrows).
    */
   orientation?: "vertical" | "horizontal";
-  /** The text a screen reader reads for a size. Defaults to "N pixels". */
-  getValueText?: (value: number) => string;
+  /**
+   * The text a screen reader reads for a size. Defaults to "N pixels", and to "Collapsed" while
+   * the panel is collapsed.
+   */
+  getValueText?: (value: number, state: { collapsed: boolean }) => string;
   /** Stops the handle from responding to pointer and keys and takes it out of the tab order. */
   disabled?: boolean;
+  /**
+   * Adds a round button at the head of the line that collapses the panel to a rail and brings it
+   * back at the size it had. Enter toggles it too, instead of resetting. The panel is yours: draw
+   * its rail while it is collapsed.
+   */
+  collapsible?: boolean;
+  /** Whether the panel is collapsed, when the parent owns it. Use with `onCollapsedChange`. */
+  collapsed?: boolean;
+  /** Whether the panel starts collapsed, when the handle owns it. */
+  defaultCollapsed?: boolean;
+  /** Called when the button or Enter collapses the panel (`true`) or restores it (`false`). */
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /** The collapse button's name while the panel is open, such as "Collapse details". */
+  collapseLabel?: string;
+  /** The collapse button's name while the panel is collapsed, such as "Expand details". */
+  expandLabel?: string;
 }) {
   const controlled = valueProp !== undefined;
   const [internal, setInternal] = React.useState<number | undefined>(defaultValue);
   const value = controlled ? valueProp : (internal ?? min);
   const resetValue = resetValueProp ?? defaultValue;
+
+  const [internalCollapsed, setInternalCollapsed] = React.useState(defaultCollapsed);
+  // The writing direction, read from the page once the seam is in it, for the tooltip's side.
+  const seamRef = React.useRef<HTMLDivElement>(null);
+  const [rtl, setRtl] = React.useState(false);
+  React.useEffect(() => {
+    if (seamRef.current) setRtl(getComputedStyle(seamRef.current).direction === "rtl");
+  }, [collapsible]);
+  const collapsed = collapsible && (collapsedProp ?? internalCollapsed);
+  /** Collapses or restores the panel; the size it had is kept, so it comes back as it was. */
+  const setCollapsed = (next: boolean) => {
+    if (collapsedProp === undefined) setInternalCollapsed(next);
+    onCollapsedChange?.(next);
+  };
 
   // The ceiling as last read, for `aria-valuemax` when it comes from a function or the viewport.
   // A number is used as it is, so a changed `max` shows on the next render.
@@ -223,7 +270,9 @@ function ResizeHandle({
   const clampTo = (size: number, top: number) => Math.min(Math.max(size, min), top);
   // What is announced: the value, inside the range as it was last read. A window that shrank below
   // the value shows the ceiling until the next key or drag moves from there.
-  const shown = clampTo(value, ceiling ?? Number.POSITIVE_INFINITY);
+  // A collapsed panel is at its rail, below the range: the handle reports the bottom of the range
+  // and says "Collapsed" in words.
+  const shown = collapsed ? min : clampTo(value, ceiling ?? Number.POSITIVE_INFINITY);
 
   /** Reports a new size, and holds it when the handle owns the value. */
   const change = (next: number, details: ResizeHandleChangeDetails) => {
@@ -288,7 +337,7 @@ function ResizeHandle({
     current.pending = Math.round(clampTo(current.startValue + delta, current.ceiling));
   };
 
-  return (
+  const separator = (
     <div
       data-slot="resize-handle"
       role="separator"
@@ -297,12 +346,19 @@ function ResizeHandle({
       aria-valuenow={shown}
       aria-valuemin={min}
       aria-valuemax={ceiling}
-      aria-valuetext={getValueText ? getValueText(shown) : `${shown} pixels`}
+      aria-valuetext={
+        getValueText
+          ? getValueText(shown, { collapsed })
+          : collapsed
+            ? "Collapsed"
+            : `${shown} pixels`
+      }
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : (tabIndex ?? 0)}
       data-orientation={orientation}
       data-side={side}
       data-dragging={dragging ? "" : undefined}
+      data-collapsed={collapsed ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={cn(
         "group/resize-handle relative z-10 shrink-0 touch-none outline-hidden select-none",
@@ -313,6 +369,9 @@ function ResizeHandle({
         "data-vertical:-ms-1 data-vertical:-me-5 data-vertical:w-6 data-vertical:cursor-col-resize data-vertical:self-stretch",
         "data-horizontal:-mt-1 data-horizontal:-mb-5 data-horizontal:h-6 data-horizontal:cursor-row-resize data-horizontal:w-full",
         "data-disabled:pointer-events-none",
+        // A collapsed panel is not dragged open: its button, or Enter, brings it back. The handle
+        // lets the pointer through to the rail it overlaps.
+        "data-collapsed:pointer-events-none",
         className,
       )}
       onFocus={(event) => {
@@ -321,7 +380,7 @@ function ResizeHandle({
       }}
       onPointerDown={(event) => {
         onPointerDown?.(event);
-        if (event.defaultPrevented || disabled || session.current) return;
+        if (event.defaultPrevented || disabled || collapsed || session.current) return;
         if (event.pointerType === "mouse" && event.button !== 0) return;
         const element = event.currentTarget;
         // Escape abandons the drag and puts the size back. It is heard on the window in the capture
@@ -383,7 +442,7 @@ function ResizeHandle({
       }}
       onDoubleClick={(event) => {
         onDoubleClick?.(event);
-        if (event.defaultPrevented || disabled || resetValue === undefined) return;
+        if (event.defaultPrevented || disabled || collapsed || resetValue === undefined) return;
         settle(resetValue, "reset");
       }}
       onKeyDown={(event) => {
@@ -392,6 +451,15 @@ function ResizeHandle({
         // Control or Meta is the browser's or the page's shortcut, not a resize.
         if (event.defaultPrevented || disabled || session.current) return;
         if (event.altKey || event.ctrlKey || event.metaKey) return;
+        // With `collapsible`, Enter collapses the panel and restores it, as the APG's splitter
+        // does. While it is collapsed, that is the only key it answers.
+        if (collapsible && event.key === "Enter") {
+          event.preventDefault();
+          // A held key toggles once, not on every repeat.
+          if (!event.repeat) setCollapsed(!collapsed);
+          return;
+        }
+        if (collapsed) return;
         const amount = event.shiftKey ? largeStep : step;
         const sign = growthSign(event.currentTarget);
         let target: number | undefined;
@@ -423,14 +491,98 @@ function ResizeHandle({
           "pointer-events-none absolute rounded-full bg-border transition-[background-color,box-shadow]",
           "group-data-vertical/resize-handle:inset-y-0 group-data-vertical/resize-handle:start-0.75 group-data-vertical/resize-handle:w-0.5",
           "group-data-horizontal/resize-handle:inset-x-0 group-data-horizontal/resize-handle:top-0.75 group-data-horizontal/resize-handle:h-0.5",
-          // The line brightens after a short hover, so passing over it does not flash it, and at
-          // once on focus and while dragging. Focus also draws the ring, so the change is a shape
-          // as well as a colour.
-          "group-hover/resize-handle:bg-ring group-hover/resize-handle:delay-150",
+          // The line darkens a little after a short hover, so passing over it does not flash it,
+          // and at once while dragging: a fifth of the way from the border to the text, never the
+          // focus colour. Focus draws the opaque ring and the ring colour, so the change is a
+          // shape as well as a colour.
+          "group-hover/resize-handle:bg-[color-mix(in_oklch,var(--border),var(--foreground)_18%)] group-hover/resize-handle:delay-150",
+          "group-data-dragging/resize-handle:bg-[color-mix(in_oklch,var(--border),var(--foreground)_18%)] group-data-dragging/resize-handle:delay-0",
           "group-focus-visible/resize-handle:bg-ring group-focus-visible/resize-handle:delay-0 group-focus-visible/resize-handle:focus-ring",
-          "group-data-dragging/resize-handle:bg-ring group-data-dragging/resize-handle:delay-0",
         )}
       />
+      <span
+        data-slot="resize-handle-grip"
+        aria-hidden
+        className={cn(
+          // A short bar on the line, there at rest, so the reader sees the edge moves without
+          // hovering it. It darkens with the hover and the drag; a collapsed panel has none.
+          "pointer-events-none absolute rounded-full bg-[color-mix(in_oklch,var(--border),var(--foreground)_22%)] transition-[background-color]",
+          "group-data-vertical/resize-handle:start-0.5 group-data-vertical/resize-handle:top-1/2 group-data-vertical/resize-handle:h-7 group-data-vertical/resize-handle:w-1 group-data-vertical/resize-handle:-translate-y-1/2",
+          "group-data-horizontal/resize-handle:top-0.5 group-data-horizontal/resize-handle:left-1/2 group-data-horizontal/resize-handle:h-1 group-data-horizontal/resize-handle:w-7 group-data-horizontal/resize-handle:-translate-x-1/2",
+          "group-hover/resize-handle:bg-[color-mix(in_oklch,var(--border),var(--foreground)_40%)] group-hover/resize-handle:delay-150",
+          "group-data-dragging/resize-handle:bg-[color-mix(in_oklch,var(--border),var(--foreground)_55%)] group-data-dragging/resize-handle:delay-0",
+          "group-data-collapsed/resize-handle:hidden",
+        )}
+      />
+    </div>
+  );
+
+  if (!collapsible) return separator;
+
+  const label = collapsed ? expandLabel : collapseLabel;
+  // The chevron points the way the edge goes: into the panel to collapse it, back out to restore
+  // it. A vertical one mirrors in a right-to-left page.
+  const towardsEnd = (side === "start") !== collapsed;
+  const Chevron =
+    orientation === "vertical"
+      ? towardsEnd
+        ? ChevronRightIcon
+        : ChevronLeftIcon
+      : towardsEnd
+        ? ChevronDownIcon
+        : ChevronUpIcon;
+
+  return (
+    <div
+      ref={seamRef}
+      data-slot="resize-handle-seam"
+      data-orientation={orientation}
+      data-collapsed={collapsed ? "" : undefined}
+      className="relative z-10 flex shrink-0 data-horizontal:w-full data-horizontal:flex-col data-vertical:self-stretch"
+    >
+      {separator}
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              data-slot="resize-handle-collapse"
+              aria-label={label}
+              aria-expanded={!collapsed}
+              aria-controls={controls}
+              disabled={disabled}
+              onClick={() => setCollapsed(!collapsed)}
+              className={cn(
+                // A 24px knob centred on the line, at the head of the seam.
+                "absolute z-20 grid size-6 place-items-center rounded-full bg-background text-muted-foreground shadow-xs ring-1 ring-border outline-none",
+                "transition-[background-color,color,scale] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.92]",
+                "focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50",
+                orientation === "vertical" ? "top-2 -left-3" : "-top-3 start-3",
+              )}
+            >
+              <Chevron
+                aria-hidden
+                className={cn("size-3.5", orientation === "vertical" && "cn-rtl-flip")}
+              />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent
+            // Away from the panel: the side the handle's start faces, mirrored in a
+            // right-to-left page.
+            side={
+              orientation === "vertical"
+                ? (side === "start") !== rtl
+                  ? "left"
+                  : "right"
+                : side === "start"
+                  ? "top"
+                  : "bottom"
+            }
+          >
+            {label}
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     </div>
   );
 }

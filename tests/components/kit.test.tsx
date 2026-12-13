@@ -120,6 +120,23 @@ describe("Snippet", () => {
     expect(screen.getByText("Copied")).toBeTruthy();
   });
 
+  it("copies the whole command from a cut snippet, and announces it", async () => {
+    const writeText = stubClipboard();
+    const command = "robomous deploy --project warehouse-north --env prod --confirm";
+    render(<Snippet overflow="truncate-middle" text={command} />);
+    await userEvent.click(screen.getByRole("button", { name: "Copy to clipboard" }));
+    expect(writeText).toHaveBeenCalledWith(command);
+    expect(await screen.findByText("Copied")).toBeTruthy();
+  });
+
+  it("does not say Copied from a cut snippet when the write is rejected", async () => {
+    stubRejectingClipboard();
+    render(<Snippet overflow="truncate-middle" text="make flash --all" />);
+    await userEvent.click(screen.getByRole("button", { name: "Copy to clipboard" }));
+    expect(await screen.findByText("Copy failed")).toBeTruthy();
+    expect(screen.queryByText("Copied")).toBeNull();
+  });
+
   it("joins a multi-line snippet with newlines, and honours copyText", async () => {
     const writeText = stubClipboard();
     const { rerender } = render(<Snippet text={["cd fleet", "make flash"]} />);

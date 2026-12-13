@@ -19,6 +19,7 @@ export default function Range() {
         onValueChange={setRange}
         step={5}
         minStepsBetweenThumbs={2}
+        format={{ style: "unit", unit: "percent" }}
       />
     </div>
   );
