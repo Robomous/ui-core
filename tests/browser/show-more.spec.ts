@@ -99,6 +99,54 @@ async function press(page: Page, options: PressOptions = {}): Promise<Frame[]> {
   );
 }
 
+/**
+ * Presses the control, holds the height animation at its first frame and seeks it to each fraction
+ * of its duration, reading the region's height there, then lets it play out and reads where it
+ * lands. Sampling a running animation on frames depends on how fast the machine paints: a loaded
+ * runner can paint the whole of it between two samples. A held one is read at the points the test
+ * chose, so the height can be compared with the animation's own timeline at each of them.
+ */
+async function sweepOpening(page: Page, fractions: number[]): Promise<Frame[]> {
+  return page.evaluate(
+    async ({ fractions, region, row }) => {
+      const content = document.querySelector(region)!;
+      const button = document.querySelector(row)!.querySelector("button")!;
+      const read = (progress: number): Frame => ({
+        region: content.getBoundingClientRect().height,
+        trigger: button.getBoundingClientRect().top,
+        progress,
+      });
+      const before = read(0);
+      button.click();
+      // The component starts the animation in a layout effect of the commit the press causes: wait
+      // for it to exist, a frame at a time, rather than assume it is there.
+      let animation: Animation | undefined;
+      while (
+        !(animation = content.getAnimations().find((item) => item.id === "show-more-height"))
+      ) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      animation.pause();
+      await animation.ready;
+      const duration = Number(animation.effect!.getComputedTiming().duration);
+      const frames = [before];
+      for (const fraction of fractions) {
+        animation.currentTime = fraction * duration;
+        // The paused animation holds still, so a read is the layout at this point of the timeline;
+        // the next frame having rendered says the engine has applied the seek before it is read.
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        frames.push(read(animation.effect!.getComputedTiming().progress ?? 1));
+      }
+      animation.play();
+      await animation.finished;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      frames.push(read(1));
+      return frames;
+    },
+    { fractions, region: REGION, row: ROW },
+  );
+}
+
 /** Room above and below the demo, so the page can scroll as far as a collapse needs. */
 async function addRoom(page: Page) {
   await page.evaluate(() => {
@@ -122,7 +170,7 @@ test.describe("ShowMore motion", () => {
   });
 
   test("opening moves the height through frames with no jump", async ({ page }) => {
-    const frames = await press(page);
+    const frames = await sweepOpening(page, [0, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9]);
     const heights = frames.map((frame) => frame.region);
     const distance = heights[heights.length - 1] - heights[0];
     expect(distance, "opening makes the region taller").toBeGreaterThan(200);
@@ -133,6 +181,13 @@ test.describe("ShowMore motion", () => {
       frames.some((frame) => frame.progress > 0.02 && frame.progress < 0.98),
       "it was seen part of the way",
     ).toBe(true);
+    // Between the start and the end there are several heights, not one step from one to the other.
+    const between = new Set(
+      heights.filter(
+        (height) => height > heights[0] + 1 && height < heights[heights.length - 1] - 1,
+      ),
+    );
+    expect(between.size, "the height passed through places in between").toBeGreaterThanOrEqual(3);
   });
 
   test("the control sticks to the bottom of the viewport while the rest is shown", async ({
