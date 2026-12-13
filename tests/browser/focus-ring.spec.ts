@@ -29,12 +29,15 @@ interface Target {
   ring?: { inside: string } | { closest: string };
   /**
    * A part that darkens its own border and wears the soft focus (`focus-ring-soft`): a 3px ring
-   * at 30% of `--ring-soft`, or of `--destructive` when the control is invalid. A text field
-   * (`"field"`, #270) wears the quieter field focus (`focus-ring-field`): `--focus-edge` and a ring
-   * of `--focus-halo`, 2px in light and 1px in dark; invalid, it keeps the soft 3px, so it is
-   * `"destructive"`. The rest wear the opaque 2px `focus-ring`.
+   * at 30% of `--ring-soft`, or of `--destructive` when the control is invalid. A selection
+   * control (Checkbox, Radio, Switch) wears it in the selection blue
+   * (`focus-ring-selection`): its edge turns `--selection` and the ring is `--selection` at 30%,
+   * 34% in dark. A text field (`"field"`, #270) wears the quieter field focus
+   * (`focus-ring-field`): `--focus-edge` and a ring of `--focus-halo`, 2px in light and 1px in
+   * dark; invalid, it keeps the soft 3px, so it is `"destructive"`. The rest wear the opaque 2px
+   * `focus-ring`.
    */
-  soft?: "neutral" | "destructive" | "field";
+  soft?: "neutral" | "destructive" | "selection" | "field";
   /**
    * The filled compound field (InputGroup, a ButtonGroup holding an Input, #264): it has no border
    * to darken, so its border stays at 0px, and the 3px soft ring is drawn with a 1px inset line of
@@ -111,18 +114,21 @@ const TARGETS: Target[] = [
     demo: "checkbox/overview",
     focus: '[data-slot="checkbox"]',
     ring: { inside: '[data-slot="checkbox-box"]' },
+    soft: "selection",
   },
   {
     name: "Switch",
     demo: "switch/overview",
     focus: '[data-slot="switch"]',
     ring: { inside: '[data-slot="switch-track"]' },
+    soft: "selection",
   },
   {
     name: "RadioGroupItem",
     demo: "radio-group/overview",
     focus: '[data-slot="radio-group-item"]',
     ring: { inside: '[data-slot="radio-group-circle"]' },
+    soft: "selection",
   },
   {
     name: "SelectTrigger",
@@ -130,7 +136,7 @@ const TARGETS: Target[] = [
     focus: '[data-slot="select-trigger"]',
     soft: "neutral",
   },
-  { name: "Slider thumb", demo: "slider/overview", focus: '[data-slot="slider-thumb"]' },
+  // The Slider thumb shows focus as a blue core inside its disc, not a ring: slider.spec.ts.
   // The handle's box is an invisible 24px target; the ring is drawn around the 2px line inside it.
   {
     name: "ResizeHandle",
@@ -208,25 +214,28 @@ const TARGETS: Target[] = [
     ring: { closest: '[data-slot="input-group"]' },
     soft: "destructive",
   },
-  // A checkbox, a switch and a radio have no border to darken: an invalid one keeps the opaque
-  // ring on focus.
+  // An invalid checkbox, switch or radio keeps its destructive edge on focus, and its glow turns
+  // destructive too, as an invalid field's does: never a blue glow around a red edge.
   {
     name: "Checkbox, invalid",
     demo: "checkbox/invalid",
     focus: '[data-slot="checkbox"][aria-invalid="true"]',
     ring: { inside: '[data-slot="checkbox-box"]' },
+    soft: "destructive",
   },
   {
     name: "Switch, invalid",
     demo: "switch/invalid",
     focus: '[data-slot="switch"][aria-invalid="true"]',
     ring: { inside: '[data-slot="switch-track"]' },
+    soft: "destructive",
   },
   {
     name: "RadioGroupItem, invalid",
     demo: "radio-group/invalid",
     focus: '[data-slot="radio-group-item"][aria-invalid="true"]',
     ring: { inside: '[data-slot="radio-group-circle"]' },
+    soft: "destructive",
   },
 ];
 
@@ -268,6 +277,10 @@ interface Measured {
   borderColor: string;
   /** Its border width. */
   borderWidth: string;
+  /** Its fill: on a checked selection control the edge is the fill. */
+  fill: string;
+  /** Whether the focused control is checked (`aria-checked="true"`). */
+  checked: boolean;
   /** What is behind it: the surfaces up the tree composited, sRGB 0..255. */
   behind: [number, number, number];
 }
@@ -329,7 +342,9 @@ async function tabTo(page: Page, target: Target): Promise<Measured> {
         b * alpha + behind[2] * (1 - alpha),
       ];
     }
-    return { boxShadow, borderColor, borderWidth, behind };
+    const fill = getComputedStyle(painter).backgroundColor;
+    const checked = active.getAttribute("aria-checked") === "true";
+    return { boxShadow, borderColor, borderWidth, fill, checked, behind };
   }, target.ring ?? null);
 }
 
@@ -405,22 +420,23 @@ test.describe("focus ring", () => {
 
 /**
  * The soft focus (`focus-ring-soft`): a 3px ring at 30% of `--ring-soft`, or of `--destructive`
- * on an invalid field, and a border that has taken the same role. It is below 3:1 against the
+ * on an invalid field, and a border that has taken the same role. A selection control wears it in
+ * blue (`focus-ring-selection`, 30% of `--selection`, 34% in dark). It is below 3:1 against the
  * page on purpose (DESIGN.md, *Surfaces, borders and focus*); what is held here is that the chain
  * is the one the design reference shows, in a real browser, in both themes.
  */
+const SOFT_ROLE = { neutral: "ring-soft", destructive: "destructive", selection: "selection" };
 test.describe("soft focus ring", () => {
-  for (const target of TARGETS.filter((t) => t.soft === "neutral" || t.soft === "destructive")) {
+  for (const target of TARGETS.filter((t) => t.soft && t.soft !== "field")) {
     for (const theme of THEMES) {
-      test(`${target.name} in ${theme}: a 3px ring at 30% and ${target.filled ? "a 1px inset line, no border" : `a border of ${target.soft === "destructive" ? "--destructive" : "--ring-soft"}`}`, async ({
+      const soft = target.soft as "neutral" | "destructive" | "selection";
+      const alpha = soft === "selection" && theme === "dark" ? 0.34 : 0.3;
+      test(`${target.name} in ${theme}: a 3px ring at ${alpha * 100}% and ${target.filled ? "a 1px inset line, no border" : `a border of --${SOFT_ROLE[soft]}`}`, async ({
         page,
       }) => {
         await openInTheme(page, target.demo, theme);
         const measured = await tabTo(page, target);
-        const role = await roleColour(
-          page,
-          target.soft === "destructive" ? "destructive" : "ring-soft",
-        );
+        const role = await roleColour(page, SOFT_ROLE[soft]);
 
         const drawn = layers(measured.boxShadow).filter(
           (layer) => !layer.inset && layer.spread > 0 && layer.blur === 0,
@@ -433,10 +449,13 @@ test.describe("soft focus ring", () => {
         expect(ring.spread, "the ring is 3px").toBe(3);
 
         const colour = await resolveColour(page, ring.colour);
-        expect(colour[3] / 255, `the ring is 30%: ${ring.colour}`).toBeCloseTo(0.3, 1);
+        expect(colour[3] / 255, `the ring is ${alpha * 100}%: ${ring.colour}`).toBeCloseTo(
+          alpha,
+          1,
+        );
         expect(
           near(colour, role),
-          `the ring is the ${target.soft} role: ${ring.colour} against rgb(${role})`,
+          `the ring is the ${soft} role: ${ring.colour} against rgb(${role})`,
         ).toBe(true);
 
         if (target.filled) {
@@ -457,7 +476,13 @@ test.describe("soft focus ring", () => {
           return;
         }
         const border = await resolveColour(page, measured.borderColor);
-        if (target.soft === "destructive") {
+        if (soft === "destructive" && measured.checked) {
+          // A checked invalid Radio: its edge is its `selection` fill, and the glow carries the red.
+          expect(
+            near(border, await roleColour(page, "selection")),
+            `a checked control's edge is its fill: ${measured.borderColor} on ${measured.fill}`,
+          ).toBe(true);
+        } else if (soft === "destructive") {
           // `--destructive` in light, `/50` of it in dark: red either way, never the neutral grey.
           expect(
             border[0] - border[1],
@@ -466,7 +491,7 @@ test.describe("soft focus ring", () => {
         } else {
           expect(
             near(border, role),
-            `the border takes --ring-soft: ${measured.borderColor} against rgb(${role})`,
+            `the border takes --${SOFT_ROLE[soft]}: ${measured.borderColor} against rgb(${role})`,
           ).toBe(true);
         }
       });
@@ -605,23 +630,5 @@ test.describe("focus ring, where it must not show or must stand apart", () => {
       (layer) => layer.spread === 2,
     );
     expect(rings, "no focus ring after a pointer click").toEqual([]);
-  });
-
-  test("Slider thumb: focus looks different from hover", async ({ page }) => {
-    await openInTheme(page, "slider/overview", "light");
-    const thumb = '[data-slot="slider-thumb"]';
-    await page.locator(thumb).first().hover();
-    await settled(page);
-    const [hover] = layers(await shadowOf(page, thumb)).filter((layer) => layer.spread > 0);
-    expect(hover, "hover draws a ring").toBeDefined();
-    expect(
-      (await resolveColour(page, hover.colour))[3],
-      "the hover ring is translucent",
-    ).toBeLessThan(255);
-
-    await page.mouse.move(0, 0);
-    await tabTo(page, { name: "Slider thumb", demo: "slider/overview", focus: thumb });
-    const [focus] = layers(await shadowOf(page, thumb)).filter((layer) => layer.spread > 0);
-    expect((await resolveColour(page, focus.colour))[3], "the focus ring is opaque").toBe(255);
   });
 });

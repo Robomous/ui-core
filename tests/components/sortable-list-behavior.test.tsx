@@ -16,6 +16,7 @@ import {
   sortableList,
   type SortableListOptions,
 } from "../../src/behaviors/sortable-list";
+import { REFLOW, SETTLE, spring } from "../../src/behaviors/reorder-motion";
 
 const { Root, Item, Handle } = createParts(sortableList, {
   root: "ul",
@@ -74,6 +75,29 @@ const press = async (keys: string) => {
   await userEvent.keyboard(keys);
   await act(() => settle());
 };
+
+describe("spring", () => {
+  const stops = (easing: string) => easing.slice("linear(".length, -1).split(", ").map(Number);
+
+  it("bakes a spring into a `linear()` easing from 0 to 1, and says how long it takes", () => {
+    for (const { easing, duration } of [REFLOW, SETTLE, spring(300, 20)]) {
+      const points = stops(easing);
+      expect(easing).toMatch(/^linear\(0, .*, 1\)$/);
+      expect(points.length).toBeLessThanOrEqual(50);
+      expect(duration).toBeGreaterThan(100);
+      expect(duration).toBeLessThanOrEqual(2000);
+    }
+  });
+
+  it("overshoots on landing, a little more than the items making room do", () => {
+    const peak = (easing: string) => Math.max(...stops(easing));
+    expect(peak(SETTLE.easing)).toBeGreaterThan(1.02);
+    expect(peak(SETTLE.easing)).toBeLessThan(1.1);
+    expect(peak(REFLOW.easing)).toBeLessThan(peak(SETTLE.easing));
+    // Critically damped, a spring never passes its target.
+    expect(peak(spring(400, 40).easing)).toBeLessThanOrEqual(1);
+  });
+});
 
 describe("moveItem", () => {
   it("moves one key and keeps the others in order", () => {
@@ -193,7 +217,7 @@ describe("SortableList behaviour", () => {
     screen.getByRole("option", { name: "Alpha" }).focus();
     await press(" ");
     await waitFor(() =>
-      expect(document.querySelector("[data-ui-sdk-announcer]")?.textContent).toBe(
+      expect(document.querySelector('[data-ui-sdk-announcer=""]')?.textContent).toBe(
         "Holding Alpha, 1/3",
       ),
     );
@@ -221,17 +245,28 @@ describe("SortableList behaviour", () => {
     expect(problems.length, "if type-ahead now passes, drop this exception").toBe(1);
   });
 
-  it("with handle, is a plain list whose handles take the keys", async () => {
+  it("with handle, is a grid of rows whose handles take the keys, one tab stop between them", async () => {
     const onValueChange = vi.fn();
     render(<List handle defaultValue={["a", "b", "c"]} onValueChange={onValueChange} />);
-    expect(screen.getByRole("list", { name: "Steps" })).toBeTruthy();
-    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getByRole("grid", { name: "Steps" })).toBeTruthy();
+    expect(screen.getAllByRole("row")).toHaveLength(3);
     expect(screen.queryByRole("option")).toBeNull();
+    const grips = () => screen.getAllByRole("button", { name: /^Reorder / });
+    expect(grips().map((grip) => grip.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
 
     screen.getByRole("button", { name: "Reorder Alpha" }).focus();
     await press(" {ArrowDown} ");
     expect(onValueChange.mock.calls[0]?.[0]).toEqual(["b", "a", "c"]);
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Reorder Alpha" }));
+
+    // Not picked up, Up and Down move focus between the rows, and the tab stop with it.
+    await press("{ArrowUp}");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Reorder Bravo" }));
+    expect(grips().map((grip) => grip.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
+    await press("{ArrowDown}{ArrowDown}");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Reorder Charlie" }));
+    expect(grips().map((grip) => grip.getAttribute("tabindex"))).toEqual(["-1", "-1", "0"]);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
   });
 
   it("runs horizontally with Left and Right", async () => {

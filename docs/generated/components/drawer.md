@@ -14,6 +14,10 @@ import {
   DrawerFooter,
   DrawerTitle,
   DrawerDescription,
+  DrawerSizeControl,
+  DrawerSheetBody,
+  DrawerSheetSection,
+  drawerContentVariants,
 } from "@robomous/ui-core";
 ```
 
@@ -34,26 +38,36 @@ For a desktop-first screen, use Sheet or Dialog. For a long scrolling form, use 
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Drawer` | — | A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. The root renders no element: it holds the open state of the drawer. Renders no element; `drawer` is not in the page. |
+| `Drawer` | — | A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. The root renders no element: it holds the open state of the drawer and, when it has `snapPoints`, the size it is at. Renders no element; `drawer` is not in the page. |
 | `DrawerPortal` | — | Moves the drawer's overlay and content to the end of the body. Renders no element; `drawer-portal` is not in the page. |
 | `DrawerOverlay` | `drawer-overlay` | — |
 | `DrawerTrigger` | `drawer-trigger` | — |
 | `DrawerClose` | `drawer-close` | — |
-| `DrawerContent` | `drawer-portal`, `drawer-content`, `drawer-body` | — |
+| `DrawerContent` | `drawer-portal`, `drawer-content`, `drawer-handle`, `drawer-body` | — |
 | `DrawerHeader` | `drawer-header` | — |
 | `DrawerFooter` | `drawer-footer` | — |
 | `DrawerTitle` | `drawer-title` | — |
 | `DrawerDescription` | `drawer-description` | — |
+| `DrawerSizeControl` | `drawer-size-control` | Moves a bottom sheet between its snap points without dragging it: one toggle per size, so a keyboard, a switch or a screen reader can resize it. Renders nothing in a drawer with no `snapPoints`. |
+| `DrawerSheetBody` | `drawer-sheet-body` | The body of a bottom sheet, under its header. It scrolls only at the last snap point: below that, the sheet shows what fits and a drag on the body moves the sheet instead of the content. |
+| `DrawerSheetSection` | `drawer-sheet-section` | A part of a bottom sheet's body that only a large enough size shows. Below that size it is dimmed and `inert`, so Tab never lands on a control the sheet is not showing; it lights up as the sheet settles on a size that shows it. |
+
+Also exported: `drawerContentVariants`.
 
 ## API
 
 ### Drawer
 
-Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Root>` does, plus:
+Accepts everything `Omit< React.ComponentProps<typeof DrawerPrimitive.Root>, | "snapPoints" | "fadeFromIndex" | "activeSnapPoint" | "setActiveSnapPoint" | "snapToSequentialPoint" >` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `autoFocus` | `boolean` | `true` | Whether opening the drawer moves focus into it. Pass `false` for a drawer whose first field would raise an unwanted on-screen keyboard on a phone; focus then stays on the trigger. |
+| `snapPoints` | `SnapPoint[]` | — | The sizes a bottom sheet settles at, smallest first. A number is a fraction of the window's height (`0.5`, `1`); a string is pixels (`"220px"`), measured as vaul does: from the bottom of the window as if the content filled it, so a sheet that stops short of the top shows that much less. Use with `DrawerContent variant="sheet"`. |
+| `fadeFromIndex` | `number` | — | The index in `snapPoints` from which the overlay dims the page. Below it the page behind the sheet stays clear. |
+| `activeSnapPoint` | `SnapPoint \| null` | — | The snap point the sheet is at, for a controlled size. Leave it out and the drawer keeps the size itself, opening at the first snap point every time. |
+| `setActiveSnapPoint` | `(snapPoint: SnapPoint \| null) => void` | — | Called with the snap point the reader moved the sheet to, by drag or by `DrawerSizeControl`. |
+| `snapToSequentialPoint` | `boolean` | `false` | Moves one snap point per flick, however fast, so a hard flick down from the largest size lands on the next one rather than closing the sheet. |
 
 ### DrawerPortal
 
@@ -91,6 +105,8 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Content>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `variant` | `"default" \| "sheet"` | `"default"` | `default` is a panel sized by its content from any edge, whose body scrolls and opts out of the drag. `sheet` is a bottom sheet for a drawer with `snapPoints`: as tall as the window less a 4rem gap, it rises to each snap point, drags from anywhere that is not scrolling, and holds `DrawerSizeControl` and `DrawerSheetBody` directly. |
+| `fallbackFocus` | `React.RefObject<HTMLElement \| null> \| (() => HTMLElement \| null \| undefined)` | — | Where focus goes on close when the element that opened the drawer has left the page. A ref, or a function called at close time that returns the element. Used only then: while the opener is still there, focus goes back to it. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DrawerHeader
@@ -125,6 +141,33 @@ Accepts everything `React.ComponentProps<typeof DrawerPrimitive.Description>` do
 | --- | --- | --- | --- |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
+### DrawerSizeControl
+
+Accepts everything `Omit<React.ComponentProps<"div">, "children">` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `labels` (required) | `string[]` | — | The name of each size, in the order of `snapPoints`: `["Peek", "Half", "Full"]`. |
+| `label` | `string` | `"Size"` | The accessible name of the group of sizes. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+
+### DrawerSheetBody
+
+Accepts everything `React.ComponentProps<"div">` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+
+### DrawerSheetSection
+
+Accepts everything `React.ComponentProps<"section">` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `from` (required) | `number` | — | The index in `snapPoints` of the smallest size that shows this section. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+
 ## Variants
 
 None.
@@ -136,6 +179,7 @@ None.
 ## Composition
 
 - **Behaviour from:** `vaul`
+- **Composes:** `ToggleGroup`
 - **`asChild`:** `DrawerOverlay`, `DrawerTrigger`, `DrawerClose`, `DrawerContent`, `DrawerTitle`, `DrawerDescription`
 
 ## Guide
@@ -236,6 +280,21 @@ Drawer                        direction="bottom" by default
    ├─ …your body
    └─ DrawerFooter
       └─ DrawerClose
+```
+
+A bottom sheet puts its snap points on the root and its sizing parts in the content:
+
+```text
+Drawer                        snapPoints={["220px", 0.56, 1]}, fadeFromIndex, snapToSequentialPoint
+└─ DrawerContent              variant="sheet": grip, no scroller of its own
+   ├─ DrawerHeader
+   │  ├─ DrawerTitle
+   │  ├─ DrawerDescription
+   │  └─ DrawerClose
+   ├─ DrawerSizeControl       labels={["Peek", "Half", "Full"]}
+   └─ DrawerSheetBody         scrolls only at the last snap point
+      ├─ DrawerSheetSection   from={1}: inert below Half
+      └─ DrawerSheetSection   from={2}: inert below Full
 ```
 
 ### Examples
@@ -403,6 +462,170 @@ export default function Directions() {
 }
 ```
 
+#### A bottom sheet: Peek, Half, Full
+
+`variant="sheet"` on `DrawerContent` and `snapPoints` on `Drawer` make the size a state. The sheet
+rises to the first snap point; a drag on the grip, or anywhere on a body that is not scrolling,
+moves it, and a flick picks the next size. `snapToSequentialPoint` keeps it to one size per flick,
+so a hard flick down from Full lands on Half and only a pull from Peek closes it. `fadeFromIndex`
+leaves the page behind clear at Peek and dims it from Half.
+
+The body shows more as the sheet grows. Each `DrawerSheetSection` names the smallest size that
+shows it (`from`, an index in `snapPoints`); below it the section is dimmed and `inert`, so Tab
+never lands on a control the sheet is not showing. `DrawerSheetBody` scrolls only at the last size,
+so below it a drag on the body moves the sheet rather than the content.
+
+`DrawerSizeControl` gives the same sizes to the keyboard and to assistive technology, so resizing
+never depends on the drag. An uncontrolled sheet opens at its first size every time; pass
+`activeSnapPoint` and `setActiveSnapPoint` to own it.
+
+The sheet stops 4rem short of the top of the window. vaul measures a pixel snap point as if the
+content filled the window, so `"220px"` shows 156px of sheet; add the space the home indicator
+takes on a phone (`env(safe-area-inset-bottom)`) when Peek must clear it.
+
+Demo `examples/catalog/src/demos/drawer/bottom-sheet.tsx`:
+
+```tsx
+import {
+  Badge,
+  Button,
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerSheetBody,
+  DrawerSheetSection,
+  DrawerSizeControl,
+  DrawerTitle,
+  Progress,
+} from "@robomous/ui-core";
+import { BatteryMediumIcon, CrosshairIcon, PauseIcon, XIcon } from "@robomous/ui-core/icons";
+import { useState } from "react";
+
+/**
+ * Peek shows the grip, the header and the size control. A pixel snap point counts the 4rem gap
+ * the sheet leaves above itself, so 220px shows 156px of sheet.
+ */
+const snapPoints = ["220px", 0.56, 1];
+
+const telemetry = [
+  ["Speed", "1.4 m/s"],
+  ["Payload", "18 kg"],
+  ["Uptime", "6 h 12 min"],
+  ["Odometer", "12.8 km"],
+];
+
+const events = [
+  ["09:41:12", "Picked SKU 88-201 at B-12-03"],
+  ["09:40:47", "Arrived at aisle B-12"],
+  ["09:39:58", "Yielded to amr-03 at crossing C4"],
+  ["09:38:30", "Picked SKU 41-077 at A-07-11"],
+  ["09:37:02", "Picked SKU 41-019 at A-07-02"],
+  ["09:35:44", "Route recalculated: aisle A-09 blocked"],
+  ["09:34:10", "Picked SKU 12-550 at A-03-08"],
+  ["09:32:51", "Started pick list PL-2291"],
+];
+
+/**
+ * A bottom sheet over a map: it rises to Peek, and grows to Half and Full by a drag on the grip,
+ * a flick, or the size control. Each size shows more; what it cannot show is inert, and the body
+ * scrolls only at Full. A pull down from Peek closes it.
+ */
+export default function BottomSheet() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="outline" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        Show amr-07
+      </Button>
+      <Drawer
+        open={open}
+        onOpenChange={setOpen}
+        snapPoints={snapPoints}
+        // The page behind stays clear at Peek and dims from Half.
+        fadeFromIndex={1}
+        // One size per flick: a hard flick down from Full lands on Half, not on closed.
+        snapToSequentialPoint
+      >
+        <DrawerContent variant="sheet">
+          <DrawerHeader className="flex-row items-start gap-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <div className="flex items-center gap-2">
+                <DrawerTitle className="font-mono text-base font-semibold">amr-07</DrawerTitle>
+                <Badge variant="success">On mission</Badge>
+              </div>
+              <DrawerDescription className="truncate">
+                Aisle B-12 · <span className="tabular-nums">78%</span> battery
+              </DrawerDescription>
+            </div>
+            <DrawerClose asChild>
+              <Button variant="ghost" size="icon-lg" aria-label="Close" className="-mt-1 -mr-1">
+                <XIcon />
+              </Button>
+            </DrawerClose>
+          </DrawerHeader>
+          <DrawerSizeControl labels={["Peek", "Half", "Full"]} label="Sheet size" />
+          <DrawerSheetBody>
+            <DrawerSheetSection from={1} aria-label="Mission">
+              <div className="flex flex-col gap-2 rounded-xl border p-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-medium">
+                    Pick list <span className="font-mono">PL-2291</span>
+                  </span>
+                  <span className="text-muted-foreground tabular-nums">ETA 4 min</span>
+                </div>
+                <Progress value={(14 / 22) * 100} aria-label="Mission progress" />
+                <p className="text-muted-foreground tabular-nums">
+                  14 of 22 picks · to <span className="font-mono">Dock 3</span>
+                </p>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <Button variant="outline" className="h-11 flex-col gap-0.5">
+                  <PauseIcon />
+                  Pause
+                </Button>
+                <Button variant="outline" className="h-11 flex-col gap-0.5">
+                  <BatteryMediumIcon />
+                  Send to dock
+                </Button>
+                <Button variant="outline" className="h-11 flex-col gap-0.5">
+                  <CrosshairIcon />
+                  Locate
+                </Button>
+              </div>
+            </DrawerSheetSection>
+            <DrawerSheetSection from={2} aria-label="Telemetry and events">
+              <dl className="grid grid-cols-2 gap-2">
+                {telemetry.map(([term, value]) => (
+                  <div
+                    key={term}
+                    className="flex flex-col gap-0.5 rounded-lg bg-muted/50 px-3 py-2"
+                  >
+                    <dt className="text-muted-foreground">{term}</dt>
+                    <dd className="font-mono text-sm tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <h3 className="font-medium">Events</h3>
+              <ol className="flex flex-col divide-y rounded-xl border">
+                {events.map(([time, text]) => (
+                  <li key={time} className="flex gap-3 px-3 py-2">
+                    <span className="font-mono text-muted-foreground tabular-nums">{time}</span>
+                    <span>{text}</span>
+                  </li>
+                ))}
+              </ol>
+            </DrawerSheetSection>
+          </DrawerSheetBody>
+        </DrawerContent>
+      </Drawer>
+    </>
+  );
+}
+```
+
 #### A required choice
 
 `dismissible={false}` disables dragging, Escape and outside clicks, for a decision the reader must
@@ -461,6 +684,7 @@ export default function Required() {
 - Cap the content width with a `mx-auto max-w-sm` column so wide screens don't stretch it.
 - Put the primary action first in `DrawerFooter`; the buttons stack and fill the width.
 - Offer a visible `DrawerClose` as well as the drag, since dragging is not discoverable.
+- Give a bottom sheet a `DrawerSizeControl`, and put what only a larger size shows in a `DrawerSheetSection`.
 
 **Don't**
 
@@ -472,8 +696,11 @@ export default function Required() {
 ### Accessibility
 
 vaul builds on the Radix Dialog, so the drawer has `role="dialog"`, is labelled by `DrawerTitle`
-and described by `DrawerDescription`, traps focus and restores it on close. Dragging is an
-enhancement; every drawer needs a button or Escape as well.
+and described by `DrawerDescription`, and traps focus. On close, focus goes back to whatever
+opened the drawer, a `DrawerTrigger` or a button that set `open`; if that element has left the
+page, it goes to `fallbackFocus` on `DrawerContent`. Dragging is an enhancement; every drawer needs
+a button or Escape as well, and a bottom sheet needs `DrawerSizeControl` to change size without a
+drag. Its sizes are a radio group: arrows move between them and Space or Enter picks one.
 
 The content is capped at 80% of the viewport height for a drawer from the top or bottom, and what
 it holds scrolls inside it. The scroller opts out of dragging (`data-vaul-no-drag`), so a swipe on
@@ -490,6 +717,8 @@ keyboard on a phone: focus then stays on the trigger, and the reader reaches the
 | Tab | Moves focus to the next control inside the drawer. |
 | Shift+Tab | Moves focus to the previous control. |
 | Escape | Closes the drawer, unless it is `dismissible={false}`. |
+| Arrow keys | Move between the sizes of a bottom sheet's `DrawerSizeControl`. |
+| Space / Enter | Moves the bottom sheet to the focused size. |
 
 ## Related
 
