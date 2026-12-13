@@ -486,11 +486,16 @@ test.describe("soft focus ring", () => {
             `a checked control's edge is its fill: ${measured.borderColor} on ${measured.fill}`,
           ).toBe(true);
         } else if (soft === "destructive") {
-          // `--destructive` in light, `/50` of it in dark: red either way, never the neutral grey.
+          // `--destructive` in light, `/50` of it in dark, the same in every field and control, so
+          // an invalid InputGroup never reads louder than the Input beside it (#282).
           expect(
-            border[0] - border[1],
-            `the border stays destructive: ${measured.borderColor}`,
-          ).toBeGreaterThan(40);
+            near(border, role, 8),
+            `the border stays destructive: ${measured.borderColor} against rgb(${role})`,
+          ).toBe(true);
+          expect(
+            border[3] / 255,
+            `the border is ${theme === "dark" ? "50%" : "opaque"}: ${measured.borderColor}`,
+          ).toBeCloseTo(theme === "dark" ? 0.5 : 1, 1);
         } else {
           expect(
             near(border, role),
