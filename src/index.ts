@@ -185,6 +185,7 @@ export {
   SortableList,
   SortableListHandle,
   SortableListItem,
+  SortableListRemove,
   type SortableListAnnouncement,
   type SortableListChangeDetails,
   type SortableListChangeReason,

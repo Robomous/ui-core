@@ -591,6 +591,8 @@ rather than scaling in a frame. `tests/browser/button-press.spec.ts` holds all o
 transition to a single frame under that query, so no component opts in. A transform that is a
 *state* (the press scale) is the exception that proves the rule: a frame-long scale is still a
 scale, so it is written under `motion-safe:` and never applied.
+The one motion CSS cannot reach, SortableList's springs, played with the Web Animations API from
+`src/behaviors/reorder-motion.ts`, reads the query itself and does not play.
 
 ## Accessibility
 
