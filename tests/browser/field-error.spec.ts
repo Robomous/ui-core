@@ -33,12 +33,22 @@ async function holdTransitions(page: Page) {
   });
 }
 
-/** Lets every held transition finish, so what unmounts at the end of an exit does. */
+/**
+ * Lets every held transition finish, so what unmounts at the end of an exit does, and returns once
+ * the engine has told the page so. A finished transition's `transitionend` is delivered a frame
+ * after `finish()`, and the row ends its exit on any `transitionend` of its own rows: left to
+ * arrive after the next change, the end of the opening transition cuts the exit short.
+ */
 async function release(page: Page) {
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const held = (window as Tracked).__held ?? [];
-    for (const animation of held) animation.finish();
+    const released = [...held];
     held.length = 0;
+    for (const animation of released) animation.finish();
+    await Promise.all(released.map((animation) => animation.finished.catch(() => undefined)));
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
   });
 }
 
@@ -62,12 +72,22 @@ async function sweep(page: Page, locator: Locator, fractions: number[]) {
     // A pause is pending until the engine's next frame; seeking before then lets the clock move
     // on (Firefox reads a few pixels in at the first sample).
     await Promise.all(held.map((animation) => animation.ready));
+    // Ready says the pause was decided, not that a frame has been drawn with it: Firefox can still
+    // answer the first layout read with the transition's running state, a few pixels in. A frame
+    // rendered with the seek applied says the engine has taken the hold. Few frames, and none per
+    // sample: the exit's fallback timer unmounts the row 280ms after the change.
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     const row = held.find(
       (animation) => (animation as CSSTransition).transitionProperty === "grid-template-rows",
     )!;
     const duration = Number(row.effect!.getComputedTiming().duration);
-    const tops = points.map((fraction) => {
+    const seek = (fraction: number) => {
       for (const animation of held) animation.currentTime = fraction * duration;
+    };
+    seek(0);
+    await frame();
+    const tops = points.map((fraction) => {
+      seek(fraction);
       return el.getBoundingClientRect().top;
     });
     return { duration, tops };
@@ -86,7 +106,8 @@ function expectGradual(tops: number[], from: number, to: number) {
   expect(Math.abs(tops[0]! - from), message).toBeLessThan(Math.abs(to - from) * 0.25);
   expect(tops[tops.length - 1], message).toBeCloseTo(to, 0);
   for (let index = 1; index < tops.length; index++) {
-    expect(sign * (tops[index]! - tops[index - 1]!), message).toBeGreaterThanOrEqual(-0.01);
+    // Firefox lays out in 1/60 px: two samples a hair apart may land either side of a rounding.
+    expect(sign * (tops[index]! - tops[index - 1]!), message).toBeGreaterThanOrEqual(-0.05);
   }
   const inside = distinct(tops).filter(
     (value) => Math.min(from, to) + 1 < value && value < Math.max(from, to) - 1,
