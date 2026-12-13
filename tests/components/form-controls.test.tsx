@@ -3,9 +3,9 @@
  * on an element that is not a native input, so a screen reader loses them silently when that
  * attribute stops moving. Tested by role and value, never by class string.
  */
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Checkbox } from "../../src/components/checkbox";
 import { Label } from "../../src/components/label";
@@ -166,5 +166,141 @@ describe("Slider", () => {
     render(<Slider defaultValue={[20, 80]} />);
     expect(screen.getByRole("slider", { name: "Minimum" })).toBeTruthy();
     expect(screen.getByRole("slider", { name: "Maximum" })).toBeTruthy();
+  });
+
+  describe("value bubble", () => {
+    const valueOf = (thumb: HTMLElement) =>
+      thumb.querySelector<HTMLElement>('[data-slot="slider-value"]');
+
+    it("writes the value with Intl.NumberFormat in the locale, and says it as aria-valuetext", () => {
+      render(
+        <Slider
+          aria-label="Top speed"
+          defaultValue={[1.6]}
+          max={3}
+          step={0.1}
+          locale="es-ES"
+          format={{ style: "unit", unit: "meter-per-second", maximumFractionDigits: 1 }}
+        />,
+      );
+      const thumb = screen.getByRole("slider", { name: "Top speed" });
+      const expected = new Intl.NumberFormat("es-ES", {
+        style: "unit",
+        unit: "meter-per-second",
+        maximumFractionDigits: 1,
+      }).format(1.6);
+      expect(expected).toContain("1,6");
+      expect(valueOf(thumb)?.textContent).toBe(expected);
+      // The bubble repeats what the thumb already says, so it is hidden from assistive technology.
+      expect(valueOf(thumb)?.getAttribute("aria-hidden")).toBe("true");
+      expect(thumb.getAttribute("aria-valuenow")).toBe("1.6");
+      expect(thumb.getAttribute("aria-valuetext")).toBe(expected);
+    });
+
+    it("follows the value as the keyboard moves it, uncontrolled", async () => {
+      const user = userEvent.setup();
+      const onValueChange = vi.fn();
+      render(
+        <Slider
+          aria-label="Reserve"
+          defaultValue={[40]}
+          step={5}
+          format={{ style: "unit", unit: "percent" }}
+          locale="en-US"
+          onValueChange={onValueChange}
+        />,
+      );
+      const thumb = screen.getByRole("slider", { name: "Reserve" });
+      thumb.focus();
+      await user.keyboard("{ArrowRight}");
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenLastCalledWith([45]);
+      expect(thumb.getAttribute("aria-valuenow")).toBe("45");
+      expect(valueOf(thumb)?.textContent).toBe("45%");
+      expect(thumb.getAttribute("aria-valuetext")).toBe("45%");
+    });
+
+    it("shows the caller's value when controlled, and only that", async () => {
+      const user = userEvent.setup();
+      const onValueChange = vi.fn();
+      const { rerender } = render(
+        <Slider aria-label="Gain" value={[30]} onValueChange={onValueChange} />,
+      );
+      const thumb = screen.getByRole("slider", { name: "Gain" });
+      thumb.focus();
+      await user.keyboard("{ArrowRight}");
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenLastCalledWith([31]);
+      // Nothing moves until the caller passes the new value.
+      expect(thumb.getAttribute("aria-valuenow")).toBe("30");
+      expect(valueOf(thumb)?.textContent).toBe("30");
+
+      rerender(<Slider aria-label="Gain" value={[31]} onValueChange={onValueChange} />);
+      expect(thumb.getAttribute("aria-valuenow")).toBe("31");
+      expect(valueOf(thumb)?.textContent).toBe("31");
+    });
+
+    it("gives each thumb of a range its own bubble", () => {
+      render(<Slider aria-label="Window" defaultValue={[8, 18]} max={24} />);
+      expect(screen.getAllByRole("slider").map((thumb) => valueOf(thumb)?.textContent)).toEqual([
+        "8",
+        "18",
+      ]);
+    });
+
+    it("leaves aria-valuetext to Radix when no format is given", () => {
+      render(<Slider aria-label="Plain" defaultValue={[12]} />);
+      expect(screen.getByRole("slider", { name: "Plain" }).hasAttribute("aria-valuetext")).toBe(
+        false,
+      );
+    });
+
+    it("draws no bubble with showValue={false}", () => {
+      render(<Slider aria-label="Quiet" defaultValue={[12]} showValue={false} />);
+      expect(valueOf(screen.getByRole("slider", { name: "Quiet" }))).toBeNull();
+    });
+
+    it("marks the slider as dragged from pointer down until the pointer is released", () => {
+      const onPointerDown = vi.fn();
+      render(<Slider aria-label="Drag" defaultValue={[50]} onPointerDown={onPointerDown} />);
+      const thumb = screen.getByRole("slider", { name: "Drag" });
+      const root = thumb.closest<HTMLElement>('[data-slot="slider"]')!;
+      expect(root.hasAttribute("data-dragging")).toBe(false);
+      fireEvent.pointerDown(thumb, { pointerId: 1, button: 0 });
+      expect(onPointerDown).toHaveBeenCalledTimes(1);
+      expect(root.hasAttribute("data-dragging")).toBe(true);
+      fireEvent.lostPointerCapture(thumb, { pointerId: 1 });
+      expect(root.hasAttribute("data-dragging")).toBe(false);
+
+      // A drag whose capture loss never reaches the root still ends on pointer up.
+      fireEvent.pointerDown(thumb, { pointerId: 2, button: 0 });
+      expect(root.hasAttribute("data-dragging")).toBe(true);
+      fireEvent.pointerUp(thumb, { pointerId: 2 });
+      expect(root.hasAttribute("data-dragging")).toBe(false);
+    });
+
+    it("does not mark a secondary-button press as a drag", () => {
+      render(<Slider aria-label="Menu" defaultValue={[50]} />);
+      const thumb = screen.getByRole("slider", { name: "Menu" });
+      fireEvent.pointerDown(thumb, { pointerId: 1, button: 2 });
+      expect(thumb.closest('[data-slot="slider"]')?.hasAttribute("data-dragging")).toBe(false);
+    });
+
+    it("does not mark a drag the caller prevented, nor one on a disabled slider", () => {
+      const { rerender } = render(
+        <Slider
+          aria-label="Held"
+          defaultValue={[50]}
+          onPointerDown={(event) => event.preventDefault()}
+        />,
+      );
+      const root = () => screen.getByRole("slider").closest<HTMLElement>('[data-slot="slider"]')!;
+      fireEvent.pointerDown(screen.getByRole("slider"), { pointerId: 1 });
+      expect(root().hasAttribute("data-dragging")).toBe(false);
+
+      rerender(<Slider aria-label="Held" defaultValue={[50]} disabled />);
+      fireEvent.pointerDown(root(), { pointerId: 1 });
+      expect(root().hasAttribute("data-dragging")).toBe(false);
+    });
   });
 });
