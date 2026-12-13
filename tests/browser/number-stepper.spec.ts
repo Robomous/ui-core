@@ -1,7 +1,7 @@
 /**
  * NumberStepper in a real browser: what jsdom cannot do. A pointer held on a button repeats on a
  * timer and has to stop at the bound; the focus ring is computed from CSS on the group and the
- * buttons; the width of the text must not move the layout; and a right-to-left page mirrors the
+ * buttons; the width of the text sizes the field within a ceiling and moves nothing after it; and a right-to-left page mirrors the
  * group.
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
@@ -128,24 +128,54 @@ test("the focus ring shows on the input's group and on each button", async ({ pa
   }
 });
 
-test("the width of the value does not move the field", async ({ page }) => {
+test("the value sizes the field up to a ceiling, and moves nothing after it", async ({ page }) => {
   await openDemo(page, "number-stepper/overview");
   const field = input(page, "Quantity");
   const group = page.locator('[data-slot="number-stepper"] [data-slot="input-group"]');
   const hint = page.locator("#ns-quantity-hint");
   const measure = async () => ({
-    group: await group.boundingBox(),
+    group: (await group.boundingBox())!,
     hint: await hint.boundingBox(),
-    field: await field.boundingBox(),
   });
 
-  const before = await measure();
-  for (const text of ["1", "500", "12345678901234567890"]) {
-    await field.fill(text);
-    const after = await measure();
-    expect(after.group, `the group at "${text}"`).toEqual(before.group);
-    expect(after.hint, `what follows the group at "${text}"`).toEqual(before.hint);
-    expect(after.field, `the field at "${text}"`).toEqual(before.field);
+  // The input is sized by its text, up to a ceiling: the root stops at 11rem (176px).
+  await field.fill("10");
+  const short = await measure();
+  expect(short.group.width, "a short value is far from the ceiling").toBeLessThan(120);
+  await field.fill("12345678901234567890");
+  const long = await measure();
+  expect(long.group.width, "a long value widens the field").toBeGreaterThan(short.group.width);
+  expect(long.group.width, "a very long value is capped").toBeLessThanOrEqual(176);
+
+  // What follows the group never moves.
+  expect(long.hint).toEqual(short.hint);
+});
+
+test("the control does not fill its column", async ({ page }) => {
+  await openDemo(page, "number-stepper/overview");
+  const group = page.locator('[data-slot="number-stepper"] [data-slot="input-group"]');
+  const column = page.locator('[data-slot="field"]');
+  expect((await group.boundingBox())!.width).toBeLessThan((await column.boundingBox())!.width / 2);
+});
+
+test("invalid paints the container only: the buttons keep their hairlines and draw no ring", async ({
+  page,
+}) => {
+  await openDemo(page, "number-stepper/invalid");
+  const group = page.locator('[data-slot="number-stepper"] [data-slot="input-group"]');
+  const decrement = page.getByRole("button", { name: "Decrease quantity" });
+  const increment = page.getByRole("button", { name: "Increase quantity" });
+  const colour = (locator: Locator, property: string) =>
+    locator.evaluate((el, name) => getComputedStyle(el).getPropertyValue(name), property);
+
+  const destructive = await ringColour(page, "destructive");
+  const input = await ringColour(page, "input");
+  expect(await colour(group, "border-top-color"), "the group is destructive").toBe(destructive);
+  expect(await colour(decrement, "border-inline-end-color")).toBe(input);
+  expect(await colour(increment, "border-inline-start-color")).toBe(input);
+  // No ring: whatever shadow they report is fully transparent.
+  for (const button of [decrement, increment]) {
+    expect(await boxShadow(button)).toMatch(/^(none|(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?)+)$/);
   }
 });
 
