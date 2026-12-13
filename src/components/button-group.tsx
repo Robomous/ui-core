@@ -18,10 +18,10 @@ const FILLED = [
   // The fill with its 1px line, its hover, and the states of the whole piece.
   "has-[>[data-slot=input]]:gap-0.5 has-[>[data-slot=input]]:rounded-lg has-[>[data-slot=input]]:bg-muted has-[>[data-slot=input]]:p-0.5 has-[>[data-slot=input]]:inset-ring-1 has-[>[data-slot=input]]:inset-ring-input has-[>[data-slot=input]]:transition-colors",
   "hover:has-[>[data-slot=input]:not([aria-invalid=true]):not(:disabled)]:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_4%)]",
-  // Focus: the 3px ring and the 1px line, on the whole piece. Read-only draws the line alone.
-  "has-[>[data-slot=input]:focus-visible]:focus-ring-soft has-[>[data-slot=input]:focus-visible]:focus-line-soft has-[>[data-slot=input][readonly]:focus-visible]:ring-0",
+  // Focus: the field ring and the 1px line, on the whole piece. Read-only draws the line alone.
+  "has-[>[data-slot=input]:focus-visible]:focus-ring-field has-[>[data-slot=input]:focus-visible]:focus-line-soft has-[>[data-slot=input][readonly]:focus-visible]:ring-0",
   // Invalid: the line and, on focus, the ring turn destructive (`/50` of the line in dark, as `Input`).
-  "has-[>[data-slot=input][aria-invalid=true]]:inset-ring-destructive has-[>[data-slot=input][aria-invalid=true]:focus-visible]:inset-ring-destructive has-[>[data-slot=input][aria-invalid=true]:focus-visible]:ring-destructive/30 dark:has-[>[data-slot=input][aria-invalid=true]]:inset-ring-destructive/50 dark:has-[>[data-slot=input][aria-invalid=true]:focus-visible]:inset-ring-destructive/50",
+  "has-[>[data-slot=input][aria-invalid=true]]:inset-ring-destructive has-[>[data-slot=input][aria-invalid=true]:focus-visible]:inset-ring-destructive has-[>[data-slot=input][aria-invalid=true]:focus-visible]:ring-3 has-[>[data-slot=input][aria-invalid=true]:focus-visible]:ring-destructive/30 dark:has-[>[data-slot=input][aria-invalid=true]]:inset-ring-destructive/50 dark:has-[>[data-slot=input][aria-invalid=true]:focus-visible]:inset-ring-destructive/50",
   "has-[>[data-slot=input]:disabled]:bg-muted/50 has-[>[data-slot=input]:disabled]:inset-ring-input/50",
   // The input: transparent, with no border and no ring; it stretches to the tallest piece.
   "[&>[data-slot=input]]:h-auto [&>[data-slot=input]]:min-h-6 [&>[data-slot=input]]:border-0 [&>[data-slot=input]]:bg-transparent [&>[data-slot=input]]:shadow-none [&>[data-slot=input]]:ring-0 [&>[data-slot=input]:focus-visible]:ring-0 dark:[&>[data-slot=input]]:bg-transparent",

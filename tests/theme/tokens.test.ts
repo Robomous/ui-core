@@ -130,6 +130,8 @@ const ROLE_NAMES = [
   "input",
   "ring",
   "ring-soft",
+  "focus-edge",
+  "focus-halo",
   "overlay",
   "sidebar",
   "sidebar-foreground",
@@ -141,8 +143,9 @@ const ROLE_NAMES = [
   "sidebar-ring",
 ];
 
-// Declared as a variable in both themes, exposed as no utility.
-const VARIABLE_ONLY = ["brand"];
+// Declared as a variable in both themes, exposed as no utility. `focus-halo-width` is the width of
+// the field focus ring (#270): 2px in light, 1px in dark.
+const VARIABLE_ONLY = ["brand", "focus-halo-width"];
 
 // Tailwind's palette, trimmed to what the design keeps. The values are
 // Tailwind's own and are never restated in styles.css; what this file holds is
@@ -209,7 +212,7 @@ function selectionHoverShares(): { file: string; share: number }[] {
 describe(":root", () => {
   const root = declarations(blockBody(STYLESHEET, ":root {"));
 
-  it("declares every role, the brand variable and --radius, and nothing else", () => {
+  it("declares every role, the variables and --radius, and nothing else", () => {
     // No neutral scale of our own: the greys come from Tailwind's theme.
     expect([...root.keys()].sort()).toEqual([...ROLE_NAMES, ...VARIABLE_ONLY, "radius"].sort());
   });
@@ -241,7 +244,7 @@ describe(":root", () => {
 describe(".dark", () => {
   const dark = declarations(blockBody(STYLESHEET, ".dark {"));
 
-  it("declares every role and the brand variable, and nothing else", () => {
+  it("declares every role and the variables, and nothing else", () => {
     expect([...dark.keys()].sort()).toEqual([...ROLE_NAMES, ...VARIABLE_ONLY].sort());
   });
 
@@ -637,12 +640,15 @@ describe("soft focus ring", () => {
     const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
     for (const file of [...FILLED, "input-group.tsx"]) {
       const source = readFileSync(dir + file, "utf8");
-      expect(source, `${file} wears the soft ring`).toMatch(/focus-visible\]:focus-ring-soft/);
+      expect(source, `${file} wears the field ring`).toMatch(/focus-visible\]:focus-ring-field/);
       expect(source, `${file} wears the line with it`).toMatch(/focus-visible\]:focus-line-soft/);
       expect(source, `${file} drops the 3px ring when read-only`).toMatch(
         /\[readonly\]:focus-visible\]:ring-0/,
       );
       expect(source, `${file} draws no second line`).not.toMatch(/focus-edge-soft/);
+      expect(source, `${file} no longer wears the soft ring on the piece`).not.toMatch(
+        /has-\[(?:>\[data-slot=input|\[data-slot=input-group-control)[^\s\]]*\]:focus-visible\]:focus-ring-soft/,
+      );
     }
     expect(
       readFileSync(dir + "button-group.tsx", "utf8"),
@@ -650,25 +656,9 @@ describe("soft focus ring", () => {
     ).not.toMatch(/border-ring-soft/);
     const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(rules).toMatch(
-      /@utility focus-line-soft\s*\{\s*@apply inset-ring-1 inset-ring-ring-soft;\s*\}/,
+      /@utility focus-line-soft\s*\{\s*@apply inset-ring-1 inset-ring-focus-edge;\s*\}/,
     );
   });
-
-  // The line against the fill it is drawn over: the focus indicator of the filled field.
-  const LINE_FLOOR = { light: 2.3, dark: 3 };
-  for (const [theme, header] of [
-    ["light", ":root {"],
-    ["dark", ".dark {"],
-  ] as const) {
-    it(`keeps the focus line at ${LINE_FLOOR[theme]}:1 or more on the muted fill in ${theme}`, () => {
-      const role = declarations(blockBody(STYLESHEET, header));
-      const ratio = contrast(
-        resolve(role.get("ring-soft") ?? ""),
-        resolve(role.get("muted") ?? ""),
-      );
-      expect(ratio).toBeGreaterThanOrEqual(LINE_FLOOR[theme]);
-    });
-  }
 
   it("is never drawn with a hand-written ring-ring-soft", () => {
     const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
@@ -676,6 +666,118 @@ describe("soft focus ring", () => {
       .filter((name) => name.endsWith(".tsx"))
       .filter((name) => /(?<!focus-)ring-ring-soft/.test(readFileSync(dir + name, "utf8")));
     expect(byHand).toEqual([]);
+  });
+});
+
+/**
+ * The field focus (#270, "Línea"): a text field's edge is `--ring-soft` mixed into `--input` (60% in
+ * light, 65% in dark) and its ring is `--focus-halo-width` of `--ring-soft` at 26% (light) or 40%
+ * (dark), attached to the edge: 2px in light, 1px in dark. Like the soft focus it is below 3:1 on
+ * purpose (DESIGN.md, *Surfaces, borders and focus*); what is held is the values and where they are
+ * worn, so a text field cannot drift back to the soft focus and an invalid one keeps its 3px.
+ */
+describe("field focus", () => {
+  const THEMES = [
+    { theme: "light", header: ":root {", edge: 60, halo: 26, width: "2px" },
+    { theme: "dark", header: ".dark {", edge: 65, halo: 40, width: "1px" },
+  ] as const;
+
+  for (const { theme, header, edge, halo, width } of THEMES) {
+    it(`mixes --ring-soft ${edge}% into --input for the edge, and rings it at ${halo}% in ${width} in ${theme}`, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      expect(role.get("focus-edge")).toBe(
+        `color-mix(in oklab, var(--ring-soft) ${edge}%, var(--input))`,
+      );
+      expect(role.get("focus-halo")).toBe(
+        `color-mix(in oklab, var(--ring-soft) ${halo}%, transparent)`,
+      );
+      expect(role.get("focus-halo-width")).toBe(width);
+    });
+  }
+
+  /**
+   * The edge as the browser paints it over `under`: `--input` is opaque in light and white at 12% in
+   * dark, and the mix of a translucent colour is translucent, so the edge is composited over the
+   * field's surface.
+   */
+  function edgeOver(header: string, share: number, under: string): Rgb {
+    const role = declarations(blockBody(STYLESHEET, header));
+    const ring = resolve(role.get("ring-soft") ?? "");
+    const below = resolve(role.get(under) ?? "");
+    const input = role.get("input") ?? "";
+    const alpha = input.match(/^oklch\((.+?)\s*\/\s*([\d.]+)%\)$/);
+    const inputRgb = alpha ? resolve(`oklch(${alpha[1]})`) : resolve(input);
+    const inputAlpha = alpha ? Number(alpha[2]) / 100 : 1;
+    const weight = share + (1 - share) * inputAlpha;
+    const ink = ring.map(
+      (channel, i) => (channel * share + inputRgb[i] * (1 - share) * inputAlpha) / weight,
+    ) as Rgb;
+    return over(ink, weight, below);
+  }
+
+  // Measured in the prototype against the page: 1.92:1 in light, 2.74:1 in dark. The edge must not
+  // fade below what the maintainer chose.
+  const EDGE_FLOOR = { light: 1.8, dark: 2.6 };
+  for (const { theme, header, edge } of THEMES) {
+    it(`keeps the focused edge at ${EDGE_FLOOR[theme]}:1 or more on the page in ${theme}`, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const page = resolve(role.get("background") ?? "");
+      expect(contrast(edgeOver(header, edge / 100, "background"), page)).toBeGreaterThanOrEqual(
+        EDGE_FLOOR[theme],
+      );
+    });
+  }
+
+  // The filled compound field draws the edge as an inset line over its `muted` fill.
+  const LINE_FLOOR = { light: 1.8, dark: 2.6 };
+  for (const { theme, header, edge } of THEMES) {
+    it(`keeps the focus line at ${LINE_FLOOR[theme]}:1 or more on the page in ${theme}, over the muted fill`, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const page = resolve(role.get("background") ?? "");
+      expect(contrast(edgeOver(header, edge / 100, "muted"), page)).toBeGreaterThanOrEqual(
+        LINE_FLOOR[theme],
+      );
+    });
+  }
+
+  it("is one ring of the themed width in --focus-halo, declared once", () => {
+    const rules = STYLESHEET.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(rules).toMatch(
+      /@utility focus-ring-field\s*\{\s*@apply ring-\(length:--focus-halo-width\) ring-focus-halo;\s*\}/,
+    );
+  });
+
+  // The text fields wear it; nothing else does, and they wear no soft focus any more.
+  const FIELDS = ["input", "textarea", "input-group", "button-group", "number-stepper", "combobox"];
+  const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
+  const worn = readdirSync(dir)
+    .filter((name) => name.endsWith(".tsx"))
+    .filter((name) => /focus-ring-field/.test(readFileSync(dir + name, "utf8")))
+    .map((name) => name.replace(/\.tsx$/, ""))
+    .sort();
+
+  it("is worn by the text fields and by nothing else", () => {
+    expect(worn).toEqual([...FIELDS].sort());
+  });
+
+  it("keeps the soft ring and its border off a text field", () => {
+    // ButtonGroup still dresses the Buttons inside it, and the combobox's pills have no focus ring.
+    for (const file of ["input", "textarea", "input-group", "number-stepper", "combobox"]) {
+      const source = readFileSync(`${dir}${file}.tsx`, "utf8");
+      expect(source, `${file} wears the soft ring`).not.toMatch(/focus-ring-soft/);
+      expect(source, `${file} takes the soft border`).not.toMatch(/border-ring-soft/);
+    }
+  });
+
+  it("restores the 3px ring that an invalid field has always had", () => {
+    // The field ring is thinner, so `ring-destructive/30` alone would recolour a 2px or 1px band.
+    for (const file of ["input", "textarea", "input-group", "button-group", "combobox"]) {
+      const source = readFileSync(`${dir}${file}.tsx`, "utf8");
+      expect(source, `${file} restores 3px on invalid focus`).toMatch(
+        /aria-invalid[^ ]*(?:true\]\])?[^ ]*:(?:focus-visible|focus-within)(?:\])?:ring-3/,
+      );
+      expect(source, `${file} recolours the ring on invalid focus`).toMatch(/ring-destructive\/30/);
+    }
   });
 });
 

@@ -128,6 +128,15 @@
      3px ring of it at 30% sits outside. It is not an indicator by itself (2.6:1 border, 1.3:1
      ring on the page); see DESIGN.md, Surfaces, borders and focus. */
   --ring-soft: var(--color-neutral-400);
+  /* The focus of a text field, a quieter cut of the soft focus (#270): the edge is `--ring-soft`
+     mixed 60% into the resting `--input`, so it stays a step above the hairline instead of
+     jumping to the full grey, and the ring is 2px of `--ring-soft` at 26%, attached to the edge.
+     Edge 1.9:1 and ring 1.2:1 on the page; below 3:1 on purpose, as the soft focus is (DESIGN.md,
+     Surfaces, borders and focus). Dark thins the ring to 1px: a wider band round a near-black
+     field reads as a glow. */
+  --focus-edge: color-mix(in oklab, var(--ring-soft) 60%, var(--input));
+  --focus-halo: color-mix(in oklab, var(--ring-soft) 26%, transparent);
+  --focus-halo-width: 2px;
   /* The scrim behind a Dialog, a Sheet or a Drawer: a purpose, not a
      pigment. It dims the page enough to set the surface apart and no more —
      a near-black at 40% under a 2px blur — so the reader still sees where
@@ -197,6 +206,9 @@
   --input: oklch(0.922 0 0 / 12%);
   --ring: var(--color-neutral-500);
   --ring-soft: var(--color-neutral-500);
+  --focus-edge: color-mix(in oklab, var(--ring-soft) 65%, var(--input));
+  --focus-halo: color-mix(in oklab, var(--ring-soft) 40%, transparent);
+  --focus-halo-width: 1px;
   --overlay: oklch(0 0 0 / 60%);
 
   --sidebar: var(--color-neutral-900);
@@ -271,6 +283,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-soft: var(--ring-soft);
+  --color-focus-edge: var(--focus-edge);
+  --color-focus-halo: var(--focus-halo);
   --color-overlay: var(--overlay);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -322,30 +336,47 @@
 
 /*
  * The soft focus, for a part that also darkens its own border on focus
- * (`focus-visible:border-ring-soft`): a field, a Button, a Toggle, a Tab. The border
+ * (`focus-visible:border-ring-soft`): a Select, a Button, a Toggle, a Tab, a Field card. The border
  * carries the change and this 3px ring at 30% of `--ring-soft` frames it. It is the
  * look of the design reference and it is deliberately below the 3:1 of WCAG 1.4.11
  * (border about 2.6:1, ring about 1.3:1 on the page), an exception the maintainer
  * accepted and DESIGN.md records. A part with no border to darken keeps the
  * opaque `focus-ring` above. Unlike it, this colour is not `!important`: an
  * `aria-invalid` part swaps it for `aria-invalid:focus-visible:ring-destructive/30`.
- * The filled compound field (InputGroup, a ButtonGroup holding an Input, #264) has no
- * border either; it wears this ring with `focus-line-soft` below.
+ * The text fields no longer wear it: they wear the quieter `focus-ring-field` below.
  */
 @utility focus-ring-soft {
   @apply ring-3 ring-ring-soft/30;
 }
 
 /*
- * The line of the soft focus on the filled compound field (#264): a 1px inset line of
- * `--ring-soft` inside the piece, drawn with the 3px `focus-ring-soft` ring outside it.
- * The piece has no border to darken, so this line is the border's place; it is the
- * line of `--input` at rest, darkened. It is an inset ring, so it composes with the
- * 3px ring (one `box-shadow`). A read-only field draws no 3px ring (#210): there the
- * line alone says where focus is.
+ * The focus of a text field (#270): `Input`, `Textarea`, `InputGroup`, a `ButtonGroup` holding an
+ * `Input`, `NumberStepper` and the `Combobox` field. It is the soft focus cut quieter. The edge
+ * is `--focus-edge` (`focus-visible:border-focus-edge`, a mix of `--ring-soft` into `--input`)
+ * and this ring is `--focus-halo-width` of `--focus-halo`, attached to the edge with no gap: 2px
+ * at 26% of `--ring-soft` in light, 1px at 40% in dark, where a wider band reads as a glow. The
+ * width is a variable so the utility is one rule for both themes. Like `focus-ring-soft` the
+ * colour is not `!important`; an `aria-invalid` field swaps it for
+ * `aria-invalid:focus-visible:ring-destructive/30` and restores today's 3px with
+ * `aria-invalid:focus-visible:ring-3`, so an invalid field looks as it always did. A read-only
+ * field draws no ring (`ring-0` under the same variant): the edge alone says where focus is.
+ * A part that is not a text field keeps `focus-ring-soft` or `focus-ring`.
+ */
+@utility focus-ring-field {
+  @apply ring-(length:--focus-halo-width) ring-focus-halo;
+}
+
+/*
+ * The edge of the field focus on the filled compound field (#264): a 1px inset line of
+ * `--focus-edge` inside the piece, with the `focus-ring-field` ring outside it. The piece has
+ * no border to darken, so this line is the border's place; it is the line of `--input` at
+ * rest, darkened. It is an inset ring, so it composes with the outer ring (one `box-shadow`).
+ * A read-only field draws no outer ring (#210): there the line alone says where focus is.
+ * Only the compound fields wear it, so it names the field focus although it keeps the name it
+ * was given as the soft one's line.
  */
 @utility focus-line-soft {
-  @apply inset-ring-1 inset-ring-ring-soft;
+  @apply inset-ring-1 inset-ring-focus-edge;
 }
 
 /*

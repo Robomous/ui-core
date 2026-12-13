@@ -16,22 +16,22 @@ const GROUP_BASE =
 /**
  * The `filled` field (#264), which a `ButtonGroup` holding an `Input` shares: a `muted` fill held
  * by a 1px inset line of `--input`, with no border and a 2px inset, so what sits inside reads as
- * pills with no seam between them. Hover deepens the fill. Focus draws the 3px soft ring and a 1px
- * inset line of `--ring-soft` around the whole piece; invalid turns the line, and the focus ring,
- * destructive; a read-only control draws the line alone. `rounded-lg` is the pills' `rounded-md`
+ * pills with no seam between them. Hover deepens the fill. Focus draws the field ring and a 1px
+ * inset line of `--focus-edge` around the whole piece; invalid turns the line, and the focus ring
+ * (3px, as before), destructive; a read-only control draws the line alone. `rounded-lg` is the pills' `rounded-md`
  * plus the inset, so the corners stay concentric.
  */
 const FILLED_GROUP =
-  "items-stretch gap-0.5 rounded-lg bg-muted p-0.5 inset-ring-1 inset-ring-input hover:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_4%)] in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft has-[[data-slot=input-group-control]:focus-visible]:focus-line-soft has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 dark:has-[[data-slot][aria-invalid=true]]:inset-ring-destructive/50 dark:has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive/50 has-[>input:disabled]:bg-muted/50 has-[>input:disabled]:inset-ring-input/50 has-[>textarea:disabled]:bg-muted/50 has-[>textarea:disabled]:inset-ring-input/50 [&>input]:h-auto";
+  "items-stretch gap-0.5 rounded-lg bg-muted p-0.5 inset-ring-1 inset-ring-input hover:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_4%)] in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control]:focus-visible]:focus-line-soft has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 dark:has-[[data-slot][aria-invalid=true]]:inset-ring-destructive/50 dark:has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive/50 has-[>input:disabled]:bg-muted/50 has-[>input:disabled]:inset-ring-input/50 has-[>textarea:disabled]:bg-muted/50 has-[>textarea:disabled]:inset-ring-input/50 [&>input]:h-auto";
 
 /**
  * The `outline` field: the bordered box `InputGroup` was before #264, and what `Input` still is. A
- * `border-input` hairline on a faint `input` tint, a soft border and ring on focus, a destructive
+ * `border-input` hairline on a faint `input` tint, a `--focus-edge` border and the field ring on focus, a destructive
  * border when invalid. For the fields that are a text box first: `SearchInput`, `NumberStepper`,
  * the `Combobox` input and the `Command` search field.
  */
 const OUTLINE_GROUP =
-  "items-center rounded-md border border-input bg-input/20 in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-ring-soft has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md dark:bg-input/30";
+  "items-center rounded-md border border-input bg-input/20 in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-focus-edge has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md dark:bg-input/30";
 
 const inputGroupVariants = cva(GROUP_BASE, {
   variants: {

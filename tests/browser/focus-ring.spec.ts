@@ -32,9 +32,12 @@ interface Target {
    * at 30% of `--ring-soft`, or of `--destructive` when the control is invalid. A selection
    * control (Checkbox, Radio, Switch) wears it in the selection blue
    * (`focus-ring-selection`): its edge turns `--selection` and the ring is `--selection` at 30%,
-   * 34% in dark. The rest wear the opaque 2px `focus-ring`.
+   * 34% in dark. A text field (`"field"`, #270) wears the quieter field focus
+   * (`focus-ring-field`): `--focus-edge` and a ring of `--focus-halo`, 2px in light and 1px in
+   * dark; invalid, it keeps the soft 3px, so it is `"destructive"`. The rest wear the opaque 2px
+   * `focus-ring`.
    */
-  soft?: "neutral" | "destructive" | "selection";
+  soft?: "neutral" | "destructive" | "selection" | "field";
   /**
    * The filled compound field (InputGroup, a ButtonGroup holding an Input, #264): it has no border
    * to darken, so its border stays at 0px, and the 3px soft ring is drawn with a 1px inset line of
@@ -51,19 +54,19 @@ const TARGETS: Target[] = [
     focus: '[data-slot="button"][data-variant="destructive"]',
     soft: "neutral",
   },
-  { name: "Input", demo: "input/overview", focus: '[data-slot="input"]', soft: "neutral" },
+  { name: "Input", demo: "input/overview", focus: '[data-slot="input"]', soft: "field" },
   {
     name: "Textarea",
     demo: "textarea/overview",
     focus: '[data-slot="textarea"]',
-    soft: "neutral",
+    soft: "field",
   },
   {
     name: "InputGroup",
     demo: "input-group/overview",
     focus: '[data-slot="input-group-control"]',
     ring: { closest: '[data-slot="input-group"]' },
-    soft: "neutral",
+    soft: "field",
     filled: true,
   },
   {
@@ -71,31 +74,31 @@ const TARGETS: Target[] = [
     demo: "button-group/text-input",
     focus: '[data-slot="input"]',
     ring: { closest: '[data-slot="button-group"]' },
-    soft: "neutral",
+    soft: "field",
     filled: true,
   },
-  // The text fields built on InputGroup keep its `outline` variant: the soft border and ring they
-  // had before #264, on a border that is still there.
+  // The text fields built on InputGroup keep its `outline` variant: the field focus on a border
+  // that is still there.
   {
     name: "SearchInput",
     demo: "search-input/overview",
     focus: '[data-slot="input-group-control"]',
     ring: { closest: '[data-slot="search-input"]' },
-    soft: "neutral",
+    soft: "field",
   },
   {
     name: "NumberStepper",
     demo: "number-stepper/overview",
     focus: '[data-slot="number-stepper-input"]',
     ring: { closest: '[role="group"]' },
-    soft: "neutral",
+    soft: "field",
   },
   {
     name: "Combobox input",
     demo: "combobox/overview",
     focus: '[role="combobox"]',
     ring: { closest: '[role="group"]' },
-    soft: "neutral",
+    soft: "field",
   },
   {
     name: "Checkbox",
@@ -187,6 +190,20 @@ const TARGETS: Target[] = [
     ring: { closest: '[data-slot="button-group"]' },
     soft: "destructive",
     filled: true,
+  },
+  {
+    name: "NumberStepper, invalid",
+    demo: "number-stepper/invalid",
+    focus: '[data-slot="number-stepper-input"][aria-invalid="true"]',
+    ring: { closest: '[role="group"]' },
+    soft: "destructive",
+  },
+  {
+    name: "InputGroup outline, invalid",
+    demo: "input-group/outline",
+    focus: '[data-slot="input-group-control"][aria-invalid="true"]',
+    ring: { closest: '[data-slot="input-group"]' },
+    soft: "destructive",
   },
   // An invalid checkbox, switch or radio keeps its destructive edge on focus, and its glow turns
   // destructive too, as an invalid field's does: never a blue glow around a red edge.
@@ -356,6 +373,10 @@ async function roleColour(page: Page, role: string): Promise<[number, number, nu
 const near = (a: ArrayLike<number>, b: ArrayLike<number>, tolerance = 6) =>
   [0, 1, 2].every((i) => Math.abs(a[i] - b[i]) <= tolerance);
 
+/** The same colour with its alpha: `--focus-edge` and `--focus-halo` are translucent in dark. */
+const nearRgba = (a: ArrayLike<number>, b: ArrayLike<number>, tolerance = 6) =>
+  near(a, b, tolerance) && Math.abs(a[3] - b[3]) <= 8;
+
 test.describe("focus ring", () => {
   for (const target of TARGETS.filter((t) => !t.soft)) {
     for (const theme of THEMES) {
@@ -397,9 +418,9 @@ test.describe("focus ring", () => {
  */
 const SOFT_ROLE = { neutral: "ring-soft", destructive: "destructive", selection: "selection" };
 test.describe("soft focus ring", () => {
-  for (const target of TARGETS.filter((t) => t.soft)) {
+  for (const target of TARGETS.filter((t) => t.soft && t.soft !== "field")) {
     for (const theme of THEMES) {
-      const soft = target.soft!;
+      const soft = target.soft as "neutral" | "destructive" | "selection";
       const alpha = soft === "selection" && theme === "dark" ? 0.34 : 0.3;
       test(`${target.name} in ${theme}: a 3px ring at ${alpha * 100}% and ${target.filled ? "a 1px inset line, no border" : `a border of --${SOFT_ROLE[soft]}`}`, async ({
         page,
@@ -464,6 +485,120 @@ test.describe("soft focus ring", () => {
             `the border takes --${SOFT_ROLE[soft]}: ${measured.borderColor} against rgb(${role})`,
           ).toBe(true);
         }
+      });
+    }
+  }
+});
+
+/**
+ * The field focus (#270, "Línea"): a text field's edge is `--focus-edge` and its ring, attached to
+ * the edge with no gap, is `--focus-halo-width` of `--focus-halo`: 2px at 26% of `--ring-soft` in
+ * light, 1px at 40% in dark. The filled compound field draws the edge as a 1px inset line instead of
+ * a border. It is below 3:1 on purpose, like the soft focus (DESIGN.md, *Surfaces, borders and
+ * focus*); what is held is the chain in a real browser, in both themes.
+ */
+test.describe("field focus ring", () => {
+  const WIDTH = { light: 2, dark: 1 } as const;
+  const ALPHA = { light: 0.26, dark: 0.4 } as const;
+
+  for (const target of TARGETS.filter((t) => t.soft === "field")) {
+    for (const theme of THEMES) {
+      test(`${target.name} in ${theme}: a ${WIDTH[theme]}px ring at ${ALPHA[theme] * 100}% on ${target.filled ? "a 1px inset line" : "a border"} of --focus-edge`, async ({
+        page,
+      }) => {
+        await openInTheme(page, target.demo, theme);
+        const measured = await tabTo(page, target);
+
+        const drawn = layers(measured.boxShadow).filter(
+          (layer) => !layer.inset && layer.spread > 0 && layer.blur === 0,
+        );
+        expect(
+          drawn,
+          `${target.name} draws no ring: box-shadow is ${measured.boxShadow}`,
+        ).toHaveLength(1);
+        const [ring] = drawn;
+        expect(ring.spread, `the ring is ${WIDTH[theme]}px`).toBe(WIDTH[theme]);
+        const colour = await resolveColour(page, ring.colour);
+        expect(colour[3] / 255, `the ring is ${ALPHA[theme] * 100}%: ${ring.colour}`).toBeCloseTo(
+          ALPHA[theme],
+          1,
+        );
+        const halo = await roleColour(page, "focus-halo");
+        expect(
+          nearRgba(colour, halo),
+          `the ring is --focus-halo: ${ring.colour} against rgba(${halo})`,
+        ).toBe(true);
+
+        const edge = await roleColour(page, "focus-edge");
+        if (target.filled) {
+          expect(measured.borderWidth, "the filled piece draws no border").toBe("0px");
+          const lines = layers(measured.boxShadow).filter(
+            (layer) => layer.inset && layer.blur === 0,
+          );
+          expect(lines, `the piece draws one inset line: ${measured.boxShadow}`).toHaveLength(1);
+          expect(lines[0].spread, "the line is 1px").toBe(1);
+          const line = await resolveColour(page, lines[0].colour);
+          expect(
+            nearRgba(line, edge),
+            `the line is --focus-edge: ${lines[0].colour} against rgba(${edge})`,
+          ).toBe(true);
+          return;
+        }
+        expect(measured.borderWidth, "the field keeps its 1px border").toBe("1px");
+        const border = await resolveColour(page, measured.borderColor);
+        expect(
+          nearRgba(border, edge),
+          `the border is --focus-edge: ${measured.borderColor} against rgba(${edge})`,
+        ).toBe(true);
+      });
+    }
+  }
+});
+
+/**
+ * A read-only text field keeps its edge on focus and draws no ring (#210): the edge alone says where
+ * focus is. The field focus changes the edge to `--focus-edge` and nothing else. `Textarea` and
+ * `NumberStepper` do not take part in #210 (DESIGN.md), so they are not held here.
+ */
+test.describe("field focus ring, read-only", () => {
+  const READ_ONLY: Target[] = [
+    {
+      name: "InputGroup, read-only",
+      demo: "input/read-only",
+      focus: '[data-slot="input-group-control"][readonly]',
+      ring: { closest: '[data-slot="input-group"]' },
+      soft: "field",
+      filled: true,
+    },
+    {
+      name: "SearchInput, read-only",
+      demo: "search-input/read-only",
+      focus: '[data-slot="input-group-control"][readonly]',
+      ring: { closest: '[data-slot="search-input"]' },
+      soft: "field",
+    },
+  ];
+
+  for (const target of READ_ONLY) {
+    for (const theme of THEMES) {
+      test(`${target.name} in ${theme}: the edge is --focus-edge and no ring is drawn`, async ({
+        page,
+      }) => {
+        await openInTheme(page, target.demo, theme);
+        const measured = await tabTo(page, target);
+        const rings = layers(measured.boxShadow).filter(
+          (layer) => !layer.inset && layer.spread > 0 && layer.blur === 0,
+        );
+        expect(rings, `a read-only field draws no ring: ${measured.boxShadow}`).toEqual([]);
+
+        const edge = await roleColour(page, "focus-edge");
+        const lines = layers(measured.boxShadow).filter((layer) => layer.inset && layer.blur === 0);
+        const painted = target.filled
+          ? await resolveColour(page, lines[0]?.colour ?? "transparent")
+          : await resolveColour(page, measured.borderColor);
+        expect(nearRgba(painted, edge), `the edge is --focus-edge: ${measured.boxShadow}`).toBe(
+          true,
+        );
       });
     }
   }

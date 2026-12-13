@@ -1,6 +1,6 @@
 /**
  * ButtonGroup in a real browser. A group that holds an Input is the filled compound field (#264):
- * one fill with no border between its pieces, the soft focus ring on the whole group and never on
+ * one fill with no border between its pieces, the field focus ring on the whole group and never on
  * the input alone, an inner button that keeps its own ring, and invalid and disabled states that
  * belong to the whole piece. A group of buttons alone keeps its shared borders, untouched.
  */
@@ -34,8 +34,11 @@ const look = (locator: Locator) =>
 
 const GROUP = '[data-slot="button-group"]';
 
-/** The 3px soft ring, read off a box-shadow: `<colour> 0px 0px 0px 3px`, never inset. */
-const RING = /\s0px 0px 0px 3px(?!\s+inset)/;
+/** A ring, read off a box-shadow: `<colour> 0px 0px 0px <n>px`, never inset. */
+const RING = /\s0px 0px 0px [1-9]\d*px(?!\s+inset)/;
+
+/** The width of the field's focus ring (#270): 2px in light, 1px in dark. */
+const fieldRing = (scheme: "light" | "dark") => (scheme === "dark" ? "1px" : "2px");
 
 /** The 1px inset line a filled piece draws (#264), as a resolved `[r, g, b, a]`. */
 async function line(page: Page, locator: Locator) {
@@ -85,9 +88,11 @@ for (const scheme of ["light", "dark"] as const) {
       await page.keyboard.press("Tab");
       await expect(input).toBeFocused();
       await settled(page);
-      expect((await look(group)).shadow, "the group wears the soft ring").toMatch(RING);
+      expect((await look(group)).shadow, "the group wears the field ring").toMatch(
+        new RegExp(`\\s0px 0px 0px ${fieldRing(scheme)}(?!\\s+inset)`),
+      );
       const focused = await line(page, group);
-      expect(near(focused, await roleColour(page, "ring-soft")), "the line is --ring-soft").toBe(
+      expect(near(focused, await roleColour(page, "focus-edge")), "the line is --focus-edge").toBe(
         true,
       );
       expect(near(focused, resting), "the line changed from its resting colour").toBe(false);

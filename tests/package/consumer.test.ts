@@ -511,8 +511,20 @@ describe("a real Tailwind compile of the consumer's stylesheet", () => {
     // `@theme inline` writes the role straight into the utility rather than
     // emitting a --color-* variable, so what to look for is the role variable in
     // both theme blocks and a utility that reads it.
-    const root = css.match(/:root\s*\{[^}]*\}/)?.[0] ?? "";
-    const dark = css.match(/\.dark\s*\{[^}]*\}/)?.[0] ?? "";
+    // A role spelled with `color-mix()` (`--focus-edge`, `--focus-halo`) is compiled with an
+    // `@supports` fallback nested in the block, so the block is read by brace depth.
+    const blockOf = (header: RegExp): string => {
+      const start = css.search(header);
+      if (start < 0) return "";
+      let depth = 0;
+      for (let i = css.indexOf("{", start); i < css.length; i++) {
+        if (css[i] === "{") depth++;
+        else if (css[i] === "}" && --depth === 0) return css.slice(start, i + 1);
+      }
+      return "";
+    };
+    const root = blockOf(/:root\s*\{/);
+    const dark = blockOf(/\.dark\s*\{/);
     for (const role of ["success", "success-surface", "warning", "info", "overlay"]) {
       expect(root, `:root lacks --${role}`).toContain(`--${role}:`);
       expect(dark, `.dark lacks --${role}`).toContain(`--${role}:`);
@@ -525,6 +537,14 @@ describe("a real Tailwind compile of the consumer's stylesheet", () => {
     expect(css).toMatch(/--color-green-50:\s*oklch\(/);
     expect(css).toMatch(/\.text-success\s*\{[^}]*var\(--success\)/);
     expect(css).toMatch(/\.bg-overlay\s*\{[^}]*var\(--overlay\)/);
+    // The field focus (#270): the edge and the ring are roles with a dark override, and the ring
+    // utility reads the themed width.
+    for (const role of ["focus-edge", "focus-halo", "focus-halo-width"]) {
+      expect(root, `:root lacks --${role}`).toContain(`--${role}:`);
+      expect(dark, `.dark lacks --${role}`).toContain(`--${role}:`);
+    }
+    expect(css).toMatch(/\.focus-visible\\:border-focus-edge[^{]*\{[^}]*var\(--focus-edge\)/);
+    expect(css).toMatch(/\.focus-visible\\:focus-ring-field[^{]*\{[^}]*var\(--focus-halo-width\)/);
   });
 
   it("carries Tailwind's kept scales, and none of the closed ones or a brand utility", () => {

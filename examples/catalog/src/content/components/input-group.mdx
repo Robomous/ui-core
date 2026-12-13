@@ -121,7 +121,7 @@ well.
 ### Outline
 
 `variant="outline"` draws the group as the bordered box `Input` is: a `--input` hairline on a faint
-tint, a soft border and ring on focus, a destructive border when invalid. Its addons and buttons are
+tint, a quiet edge and ring on focus, a destructive border when invalid. Its addons and buttons are
 flat on the box, with no pill, and a `segment` is closed off from the control by a full-height
 divider. Use it for a field that is a text box first and sits beside `Input` and `Select` in a form;
 `SearchInput`, `NumberStepper`, the `Combobox` input and the `Command` search field do. Keep the
@@ -138,7 +138,7 @@ A read-only value with its action attached is the common case for links, IDs and
 for a check, says "Copied" in a polite live region (or "Copy failed" when the browser refuses the
 write, and `onCopyError` runs), and keeps one accessible name, `copyLabel`, so nothing is announced
 twice. Name it by what it copies when a page has several. A read-only input keeps its place in the
-tab order and its text stays selectable; on keyboard focus the group's line darkens but no soft ring
+tab order and its text stays selectable; on keyboard focus the group's line darkens but no focus ring
 is drawn, since there is nothing to edit.
 
 <Preview demo="input-group/copy">

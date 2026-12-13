@@ -32,6 +32,14 @@ async function expectSoftRing(page: Page, shadow: string) {
   expect(shadow).toContain(`oklab(${lightness} 0 0 / 0.3) 0px 0px 0px 3px`);
 }
 
+/**
+ * What the field focus reports in `box-shadow` (#270): a 2px ring of `--focus-halo`, in light, which
+ * the page's default is. The group draws it; the buttons keep the soft ring.
+ */
+async function expectFieldRing(page: Page, shadow: string) {
+  expect(shadow).toContain(`${await ringColour(page, "focus-halo")} 0px 0px 0px 2px`);
+}
+
 const boxShadow = (locator: Locator) => locator.evaluate((el) => getComputedStyle(el).boxShadow);
 
 test("holding a button repeats, and stops at the bound with the button disabled", async ({
@@ -101,10 +109,10 @@ test("the focus ring shows on the input's group and on each button", async ({ pa
 
   expect(await boxShadow(group)).toBe("none");
 
-  // Keyboard focus into the input: the group draws the soft ring, in the ring-soft role.
+  // Keyboard focus into the input: the group draws the field ring, in the focus-halo role.
   await page.keyboard.press("Tab");
   await expect(field).toBeFocused();
-  await expectSoftRing(page, await boxShadow(group));
+  await expectFieldRing(page, await boxShadow(group));
 
   // The buttons are not tab stops, so they take focus from script after a key press, which is the
   // case `:focus-visible` treats as keyboard focus.
