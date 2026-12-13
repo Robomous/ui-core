@@ -57,7 +57,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 ## Overlays
 
 - [Dialog](components/dialog.md): A modal surface that blocks the page behind it until the reader answers. Radix wires the title and description as its accessible name, and the exit animation stays because nothing is waiting on the trigger.
-- [DestructiveActionModal](components/destructive-action-modal.md): Confirms an action that ends something behind a type-to-confirm gate, with an optional band naming what cannot be undone.
+- [DestructiveActionModal](components/destructive-action-modal.md): Confirms an action that ends something behind a type-to-confirm gate, with the resource drawn as an object and an optional band naming what cannot be undone.
 - [Sheet](components/sheet.md): A panel that slides in from an edge of the viewport, sharing Dialog's overlay, focus trap and exit animation. `side` picks the edge, right by default, for work that needs more room than a dialog.
 - [Drawer](components/drawer.md): A panel that slides in and can be dragged shut, built on vaul rather than Radix. `direction` picks the edge it opens from, and only the bottom drawer gets a drag handle.
 - [Popover](components/popover.md): A small surface anchored to its trigger, for a short task like renaming something in place. It has no exit animation, because the trigger can be pressed again on the next frame.
