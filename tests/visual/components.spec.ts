@@ -75,6 +75,8 @@ const AT_REST = [
   "resize-handle/overview",
   "resize-handle/horizontal",
   "resize-handle/disabled",
+  "progress/types",
+  "progress/indeterminate",
 ];
 
 for (const demo of AT_REST) {
