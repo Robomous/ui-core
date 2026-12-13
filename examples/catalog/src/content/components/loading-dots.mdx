@@ -1,9 +1,9 @@
 ---
 title: LoadingDots
-description: Three breathing dots for work running in the background, set inline after the words that name it.
-related: [spinner, progress, skeleton, badge]
-whenToUse: Work of unknown length is running in the background, and the words that name it, such as "Saving", sit in a line of text.
-whenNotToUse: For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress.
+description: Deprecated in 0.7 for AsciiLoader. Three breathing dots for work running in the background, set inline after the words that name it.
+related: [ascii-loader, spinner, progress, skeleton]
+whenToUse: Only in code that already uses it. It is deprecated in 0.7; new code uses AsciiLoader.
+whenNotToUse: For new code, use AsciiLoader (`variant="dots"` keeps three dots). For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress.
 builtOn:
   - name: native HTML
     docsUrl: https://developer.mozilla.org/docs/Web/HTML/Element/span
@@ -15,6 +15,15 @@ import Overview from "@/demos/loading-dots/overview";
 import Steps from "@/demos/loading-dots/steps";
 import Tones from "@/demos/loading-dots/tones";
 import WithText from "@/demos/loading-dots/with-text";
+
+<Callout title="Deprecated: use AsciiLoader">
+  `LoadingDots` is deprecated in 0.7 and still exported. `AsciiLoader` replaces it:
+  `<AsciiLoader variant="dots">Saving</AsciiLoader>` keeps three dots after the label, and its other
+  variants add frame spinners, a determinate bar and a wave for an assistant that is thinking. The
+  guidance on this page moved to [AsciiLoader](/components/ascii-loader), and
+  [MIGRATION-0.7](https://github.com/Robomous/ui-core/blob/main/docs/MIGRATION-0.7.md) lists the edit
+  for each use.
+</Callout>
 
 <Preview demo="loading-dots/overview" hero>
   <Overview client:load />

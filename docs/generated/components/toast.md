@@ -356,4 +356,4 @@ in place of the faint shadow Sonner paints on a focused button.
 - [Alert](alert.md): An in-page notice with a plain `default` and four tonal variants, `info`, `success`, `warning` and `destructive`. A variant colours only the icon, with no fill and no tinted border.
 - [Error](error.md): An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 - [Dialog](dialog.md): A modal surface that blocks the page behind it until the reader answers. Radix wires the title and description as its accessible name, and the exit animation stays because nothing is waiting on the trigger.
-- [DestructiveActionModal](destructive-action-modal.md): Confirms an action that ends something behind a type-to-confirm gate, with an optional band naming what cannot be undone.
+- [DestructiveActionModal](destructive-action-modal.md): Confirms an action that ends something behind a type-to-confirm gate, with the resource drawn as an object and an optional band naming what cannot be undone.

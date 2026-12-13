@@ -108,7 +108,7 @@ a prop named for what it says (`copyLabel`, `moreLabel`, `firstPageLabel`, `mobi
 the English text as its default and a JSDoc, so another language needs no fork. `Snippet`,
 `ShowMore`, `TablePagination`, `SidebarTrigger`, `SidebarRail`, `Sidebar`, `CommandDialog`,
 `DialogContent`, `SheetContent`, `Combobox`, the ellipses of `Pagination` and `Breadcrumb`,
-`Spinner`, `SearchInput`, `ErrorMessage`, `CodeBlock` and `FilterParamsBar` follow it. A name that
+`Spinner`, `SearchInput`, `ErrorMessage`, `CodeBlock`, `FilterParamsBar` and `FilterBar` follow it. A name that
 depends on data is a function of it (`lineLabel`, `searchLabel`), and a `sr-only` lead-in carries
 its own punctuation (`removedLabel="Removed:"`). A part that adds a literal word is not done until
 it has the prop.
