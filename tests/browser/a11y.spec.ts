@@ -19,7 +19,7 @@ import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { openDemo, settled as transitionsSettled } from "./fixture";
+import { openDemo, settled as settledFinite } from "./fixture";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 /**
@@ -79,7 +79,13 @@ const EXCEPTIONS: Exception[] = [
     rule: "aria-hidden-focus",
     matches: (f) =>
       f.state === "open" &&
-      ["dropdown-menu/basic", "context-menu/basic", "select/overview"].includes(f.demo) &&
+      [
+        "dropdown-menu/basic",
+        "context-menu/basic",
+        "select/overview",
+        // «+ Filter», a modal DropdownMenu.
+        "filter-bar/controlled",
+      ].includes(f.demo) &&
       f.target.startsWith("astro-island"),
     because:
       "false positive: while a modal menu or listbox is open, Radix hides the rest of the page " +
@@ -142,9 +148,9 @@ test.describe("every demo", () => {
     test(demo, async ({ page }) => {
       for (const theme of THEMES) {
         await openInTheme(page, demo, theme);
-        // A message that opens on mount (FieldError) is still fading in: axe would read its
-        // colour at partial opacity. Wait for the finite transitions, not for a time.
-        await transitionsSettled(page);
+        // A demo that fades in or opens on mount (EmptyGhost, FieldError) would be read mid-fade, at a
+        // blended colour. Wait for the finite transitions, not for a time.
+        await settledFinite(page);
         expect(unexplained(await audit(page, demo, theme)), `${demo} in ${theme}`).toEqual([]);
       }
     });
@@ -250,6 +256,17 @@ const OPEN_STATES: OpenState[] = [
     },
   },
   {
+    // At Full, so every section is shown and audited.
+    demo: "drawer/bottom-sheet",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Show amr-07" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      const full = page.getByRole("radio", { name: "Full" });
+      await full.click();
+      await expect(full).toHaveAttribute("aria-checked", "true");
+    },
+  },
+  {
     demo: "dropdown-menu/basic",
     open: async (page) => {
       await page.getByRole("button", { name: "Alex Morgan" }).click();
@@ -310,6 +327,36 @@ const OPEN_STATES: OpenState[] = [
       await expect(page.locator('[data-slot="hover-card-content"]')).toBeVisible();
     },
   },
+  // FilterBar's editors, one of each type, and its «+ Filter» menu.
+  {
+    demo: "filter-bar/overview",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Status: Paid, Overdue" }).click();
+      await expect(page.getByRole("listbox", { name: "Status" })).toBeVisible();
+    },
+  },
+  {
+    demo: "filter-bar/date-range",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Created: Last 7 days" }).click();
+      await page.getByRole("radio", { name: "Custom range" }).click();
+      await expect(page.getByLabel("From")).toBeVisible();
+    },
+  },
+  {
+    demo: "filter-bar/number-range",
+    open: async (page) => {
+      await page.getByRole("button", { name: /^Battery:/ }).click();
+      await expect(page.getByRole("textbox", { name: "Minimum" })).toBeVisible();
+    },
+  },
+  {
+    demo: "filter-bar/controlled",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Filter", exact: true }).click();
+      await expect(page.getByRole("menu")).toBeVisible();
+    },
+  },
   {
     demo: "filter-params/overview",
     open: async (page) => {
@@ -340,7 +387,7 @@ const OPEN_STATES: OpenState[] = [
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await page.mouse.down();
       await page.mouse.move(box.x + box.width / 2, box.y + box.height, { steps: 4 });
-      await expect(page.locator("[data-drag-preview]")).toHaveCount(1);
+      await expect(page.locator("[data-dragging]")).toHaveCount(1);
     },
   },
   {
@@ -358,7 +405,11 @@ const OPEN_STATES: OpenState[] = [
     await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
   }),
   ...commandStates("command/inline", "Search a command", "new"),
-  ...commandStates("command/overview", "Search items", "fruit"),
+  ...commandStates("command/keywords", "Search items", "fruit"),
+  ...commandStates("command/overview", "Search records or run an action", "robot", async (page) => {
+    await page.getByRole("button", { name: /Search or jump to/ }).click();
+    await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+  }),
   ...commandStates("command/popover", "Search fruit", "blue", async (page) => {
     await page.getByRole("combobox", { name: "Fruit" }).click();
     await expect(page.getByRole("combobox", { name: "Search fruit" })).toBeVisible();

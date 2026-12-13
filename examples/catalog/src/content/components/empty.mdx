@@ -7,11 +7,16 @@ whenNotToUse: For a failure, use ErrorMessage or Alert. For content that is stil
 builtOn:
   - name: native HTML
     docsUrl: https://developer.mozilla.org/docs/Web/HTML/Element/div
+  - name: HTML drag and drop
+    docsUrl: https://developer.mozilla.org/docs/Web/API/HTML_Drag_and_Drop_API
 ---
 
 import Actions from "@/demos/empty/actions";
 import Compact from "@/demos/empty/compact";
 import DefaultMedia from "@/demos/empty/default-media";
+import GhostDrop from "@/demos/empty/ghost-drop";
+import GhostShapes from "@/demos/empty/ghost-shapes";
+import GhostSlots from "@/demos/empty/ghost-slots";
 import Icon from "@/demos/empty/icon";
 import NoResults from "@/demos/empty/no-results";
 import Overview from "@/demos/empty/overview";
@@ -66,8 +71,13 @@ Empty
 │  ├─ EmptyMedia            variant="default" | "icon"
 │  ├─ EmptyTitle
 │  └─ EmptyDescription
-└─ EmptyContent             optional, the action or actions
+├─ EmptyContent             optional, the action or actions
+│  └─ EmptyDragItem         optional, a record the reader drags onto a slot (a button too)
+└─ EmptyGhost               optional, shape="cards" | "rows" | "tiles" | "table"
+   └─ EmptyGhostSlot        optional, when the slots are the content the reader fills
 ```
+
+`Empty` takes `shortcuts`, keys that do what its buttons do while focus is inside it.
 
 ## Examples
 
@@ -117,6 +127,65 @@ the padding with `className` and shrink the title to match the surface around it
   <Compact client:load />
 </Preview>
 
+### The silhouette of what is coming
+
+`EmptyGhost` draws the dashed outline of the content that will fill the space, laid out as that
+content will be: `cards`, `rows`, `tiles` or `table`. It is static, with no shimmer, so it never
+reads as loading, and it fades toward the bottom so the message above stays the lead. It fades in
+once when it appears and never loops. It is a drawing, hidden from screen readers; the copy above
+it says what belongs here.
+
+<Preview demo="empty/ghost-shapes">
+  <GhostShapes client:load />
+</Preview>
+
+### Fill it with a file
+
+With `onFileDrop`, the silhouette takes a dropped file. `accept` names the files it takes, as
+`<input accept>` does; the first `targets` slots light up and show `hint` while a file is over it.
+A file `accept` refuses goes to `onFileReject`, and a screen reader hears why (`rejectedLabel`
+rewords it). While the silhouette is on the page, a file dropped beside it does nothing, instead
+of the browser opening it.
+
+Dragging is never the only way. A drag needs a pointer, and native drag and drop is unreliable on
+touch screens, so every drop has a button beside it, and a key where one fits: here N, from
+`shortcuts`, creates a project. `EmptyDragItem` is a record the reader can drag (here a sample
+file) and also a button that does the same thing when pressed. Some browsers will not start a drag
+from a button at all; there it is the press that works, which is one more reason it must.
+
+```tsx
+<Empty shortcuts={{ n: () => create() }}>
+  <EmptyHeader>…</EmptyHeader>
+  <EmptyContent>
+    <Button onClick={() => create()} aria-keyshortcuts="N">Create project</Button>
+    <Button variant="outline" onClick={openPicker}>Import from YAML</Button>
+  </EmptyContent>
+  <EmptyGhost
+    shape="cards"
+    accept=".yaml,.yml"
+    hint="Your project, here"
+    onFileDrop={(files) => create(files[0].name)}
+    onFileReject={(files) => toast.error(`${files[0].name} isn't a project YAML`)}
+  />
+</Empty>
+```
+
+<Preview demo="empty/ghost-drop">
+  <GhostDrop client:load />
+</Preview>
+
+### Fill the slots with records
+
+When the slots are themselves the content (six docks, a seating plan), give `EmptyGhost`
+`EmptyGhostSlot` children and an `aria-label`: it becomes a list a screen reader can walk. A slot
+with `onRecordDrop` takes an `EmptyDragItem` dragged onto it, and `filled` turns it solid. When a
+slot fills, it pops into place once, in 180 ms; under reduced motion it appears at once. A record
+that leaves while focused hands focus to the next one, so the keyboard stays in the empty state.
+
+<Preview demo="empty/ghost-slots">
+  <GhostSlots client:load />
+</Preview>
+
 ## Guidelines
 
 <Guidelines
@@ -125,12 +194,16 @@ the padding with `className` and shrink the title to match the surface around it
     "Use the description to say why it matters or how to fill it, in one sentence.",
     "Offer one primary action that creates the first item.",
     "Explain a filtered-empty list differently from a never-filled one.",
+    "Give `EmptyGhost` the shape of the content that will replace it, slot for slot.",
+    "Put a button beside every drop, and show a shortcut's key with `Kbd`.",
   ]}
   dont={[
     "Don't leave a list blank with no explanation.",
     "Don't use an empty state to report a failure; use `ErrorMessage` or an `Alert`.",
     "Don't put several competing buttons of the same weight in `EmptyContent`.",
     "Don't write \"Nothing here\"; tell the reader what would be here.",
+    "Don't make a drag the only way to fill the empty state.",
+    "Don't use `EmptyGhost` while content loads; that is a `Skeleton`.",
   ]}
 />
 
@@ -140,3 +213,19 @@ the padding with `className` and shrink the title to match the surface around it
 ordinary text in the document flow. That makes the copy do the work, so it should make sense without
 the icon. The icon inside `EmptyMedia` is decorative, and any action in `EmptyContent` is a normal
 button or link in the tab order.
+
+A drawn `EmptyGhost` is `aria-hidden`; one with `EmptyGhostSlot` children is a `list` of
+`listitem`s named by its `aria-label`, so write what an empty slot means inside it (a visually
+hidden "free"). A rejected file is announced through a polite status region. `EmptyDragItem` is a
+`<button>`: drag is the pointer's shortcut, and pressing it does the same thing. Shortcuts are heard
+only while focus is inside the `Empty`, never while the reader types in a field or holds ⌘, Ctrl or
+Alt, so they do not steal a browser's or a screen reader's keys. Name the key on its button with
+`aria-keyshortcuts`.
+
+<Keyboard
+  keys={[
+    ["Tab / Shift+Tab", "Moves between the actions and the draggable records."],
+    ["Enter / Space", "On a record, places it as a drop would; on an action, runs it."],
+    ["A key in `shortcuts`", "Runs its action while focus is inside the empty state (N, Backspace)."],
+  ]}
+/>
