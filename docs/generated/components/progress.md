@@ -18,7 +18,7 @@ Work has a known amount, such as an upload, an export or a batch with named step
 
 ## When not to use
 
-For a wait too short to measure or with no place for a caption, use Spinner or LoadingDots. For a value the reader sets, use Slider.
+For a wait too short to measure or with no place for a caption, use Spinner or AsciiLoader. For a value the reader sets, use Slider.
 
 ## Anatomy
 
@@ -400,6 +400,6 @@ drawn at once and the loops hold still.
 ## Related
 
 - [Spinner](spinner.md): A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.
-- [LoadingDots](loading-dots.md): Three breathing dots for work running in the background, set inline after the words that name it.
+- [AsciiLoader](ascii-loader.md): Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.
 - [Skeleton](skeleton.md): A loading placeholder, an `animate-pulse` block shaped by the `className` you give it, standing in for content that has not arrived yet.
 - [Slider](slider.md): A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.
