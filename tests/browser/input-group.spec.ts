@@ -325,3 +325,33 @@ for (const scheme of ["light", "dark"] as const) {
     }
   });
 }
+
+/**
+ * The group draws the invalid focus ring, not the control inside it: an `Input` or `Textarea`
+ * restores a 3px destructive ring on `aria-invalid:focus-visible`, which outranks the group
+ * control's `focus-visible:ring-0`, so the control needs its own `aria-invalid:focus-visible:ring-0`.
+ * Without it a second 3px ring is drawn inside the group, over the footer or the neighbouring pills.
+ */
+test.describe("an invalid control inside a group", () => {
+  const CONTROLS = [
+    {
+      demo: "input-group/states",
+      control: '[data-slot="input-group-control"][aria-invalid="true"]',
+    },
+    {
+      demo: "input-group/outline",
+      control: '[data-slot="input-group-control"][aria-invalid="true"]',
+    },
+    { demo: "number-stepper/invalid", control: '[data-slot="number-stepper-input"]' },
+  ];
+  for (const { demo, control } of CONTROLS) {
+    test(`${demo}: draws no ring of its own when focused`, async ({ page }) => {
+      await openDemo(page, demo);
+      const field = page.locator(control).first();
+      await field.focus();
+      await settled(page);
+      const shadow = await field.evaluate((element) => getComputedStyle(element).boxShadow);
+      expect(ring(shadow), `the control's own shadow: ${shadow}`).toEqual([]);
+    });
+  }
+});

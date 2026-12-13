@@ -325,12 +325,14 @@ function Composer({
   return (
     <ComposerContext.Provider value={context}>
       <InputGroup
+        variant="outline"
         data-slot="composer"
         data-disabled={disabled ? "" : undefined}
-        // The textarea keeps its own slot, so the group's focus and invalid rings are written
-        // against it here as InputGroup writes them against its control.
+        // The surface is a Textarea's: the `outline` group. The textarea keeps its own slot, so the
+        // field focus and the invalid ring are written against it here, as the group writes them
+        // against its control.
         className={cn(
-          "h-auto flex-col has-[[data-slot=composer-textarea]:focus-visible]:border-ring-soft has-[[data-slot=composer-textarea]:focus-visible]:focus-ring-soft has-[[data-slot][aria-invalid=true]]:has-[[data-slot=composer-textarea]:focus-visible]:ring-destructive/30",
+          "h-auto flex-col items-stretch has-[[data-slot=composer-textarea]:focus-visible]:border-focus-edge has-[[data-slot=composer-textarea]:focus-visible]:focus-ring-field has-[[data-slot=composer-textarea][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=composer-textarea]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=composer-textarea]:focus-visible]:ring-destructive/30",
           className,
         )}
         {...props}
@@ -426,7 +428,7 @@ function ComposerTextarea({
 }
 
 /**
- * The composer's footer: one row at any width, under a hairline. It never wraps; it folds by its
+ * The composer's footer: one row at any width, under a 1px line of `--input`, the textarea's own edge. It never wraps; it folds by its
  * own width, which it exposes as the `composer` container: under 380px `ComposerFormatting`
  * becomes one menu and under 300px `ComposerSubmit` keeps only its icon. `ComposerFormatting`
  * sits at the start and everything after it at the end.
@@ -437,7 +439,7 @@ function ComposerFooter({ className, ...props }: React.ComponentProps<typeof Inp
       align="block-end"
       data-slot="composer-footer"
       className={cn(
-        "@container/composer cursor-default flex-nowrap justify-end gap-2 border-t p-1 whitespace-nowrap [.border-t]:pt-1",
+        "@container/composer cursor-default flex-nowrap justify-end gap-2 border-t border-input p-1 whitespace-nowrap [.border-t]:pt-1",
         className,
       )}
       {...props}

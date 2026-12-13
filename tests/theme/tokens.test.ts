@@ -749,7 +749,15 @@ describe("field focus", () => {
   });
 
   // The text fields wear it; nothing else does, and they wear no soft focus any more.
-  const FIELDS = ["input", "textarea", "input-group", "button-group", "number-stepper", "combobox"];
+  const FIELDS = [
+    "input",
+    "textarea",
+    "input-group",
+    "button-group",
+    "number-stepper",
+    "combobox",
+    "composer",
+  ];
   const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
   const worn = readdirSync(dir)
     .filter((name) => name.endsWith(".tsx"))
@@ -772,7 +780,14 @@ describe("field focus", () => {
 
   it("restores the 3px ring that an invalid field has always had", () => {
     // The field ring is thinner, so `ring-destructive/30` alone would recolour a 2px or 1px band.
-    for (const file of ["input", "textarea", "input-group", "button-group", "combobox"]) {
+    for (const file of [
+      "input",
+      "textarea",
+      "input-group",
+      "button-group",
+      "combobox",
+      "composer",
+    ]) {
       const source = readFileSync(`${dir}${file}.tsx`, "utf8");
       expect(source, `${file} restores 3px on invalid focus`).toMatch(
         /aria-invalid[^ ]*(?:true\]\])?[^ ]*:(?:focus-visible|focus-within)(?:\])?:ring-3/,

@@ -100,6 +100,15 @@ const TARGETS: Target[] = [
     ring: { closest: '[role="group"]' },
     soft: "field",
   },
+  // A Composer is a Textarea with its actions inside (#273): the outline group wears the field focus
+  // for a textarea that keeps its own slot.
+  {
+    name: "Composer",
+    demo: "composer/overview",
+    focus: '[data-slot="composer-textarea"]',
+    ring: { closest: '[data-slot="composer"]' },
+    soft: "field",
+  },
   {
     name: "Checkbox",
     demo: "checkbox/overview",

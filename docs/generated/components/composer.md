@@ -33,7 +33,7 @@ For free text that is part of a larger form with its own submit, use Textarea. F
 | --- | --- | --- |
 | `Composer` | `composer` | A text composer for a note, a comment or a message: a textarea and a footer that is one row at any width. Built from `InputGroup`, `Button`, `Toggle` and `DropdownMenu`; the parts read the text, the limit and the formatting state from here. The footer folds by the composer's own width, not the window's: under 380px the formatting tools collapse into one menu, and under 300px the send button keeps only its icon. The count is a ring and a `current / max` figure, always visible. Put it in a `Field` with a `FieldLabel` whose `htmlFor` is the `ComposerTextarea`'s `id`. |
 | `ComposerCount` | `composer-count` | The count: a ring that fills with the text and a `current / max` figure in tabular numbers, both always visible. Muted while there is room, warning in the last tenth (at most the last 20 characters), destructive at the limit. When the limit refuses text the ring pulses once (not under reduced motion). A polite live region speaks as the count enters the last stretch, reaches the limit, or refuses text, never on every keystroke; the textarea is described by `countLabel`. Needs `maxLength` on `Composer`. |
-| `ComposerFooter` | `composer-footer` | The composer's footer: one row at any width, under a hairline. It never wraps; it folds by its own width, which it exposes as the `composer` container: under 380px `ComposerFormatting` becomes one menu and under 300px `ComposerSubmit` keeps only its icon. `ComposerFormatting` sits at the start and everything after it at the end. |
+| `ComposerFooter` | `composer-footer` | The composer's footer: one row at any width, under a 1px line of `--input`, the textarea's own edge. It never wraps; it folds by its own width, which it exposes as the `composer` container: under 380px `ComposerFormatting` becomes one menu and under 300px `ComposerSubmit` keeps only its icon. `ComposerFormatting` sits at the start and everything after it at the end. |
 | `ComposerFormatting` | `composer-formatting`, `composer-toolbar` | The formatting control: an "Aa" toggle that shows or hides five Markdown tools (bold, italic, code, list, link) in a toolbar, one tab stop with the arrow keys between the tools. Under 380px of footer the toggle and the tools fold into one menu. A tool formats the textarea's selection and keeps it; mounting this part also turns on the ⌘/Ctrl shortcuts. |
 | `ComposerSubmit` | `composer-submit` | The send button: an icon and a label, and only the icon under 300px of footer (the label stays its accessible name). A press calls `onSubmit` on `Composer` with the text. `type="button"` unless asked. |
 | `ComposerTextarea` | `composer-textarea` | The composer's textarea: it grows with the text from 72px to 240px, then scrolls. The text, the limit and `disabled` come from `Composer`; pass `id` for the `FieldLabel` and anything a `<textarea>` takes. With `ComposerFormatting` mounted, ⌘/Ctrl+B, I, E and K format the selection. |
@@ -200,13 +200,18 @@ export function IncidentNote({ onPost }: { onPost: (text: string) => void }) {
 ### Composition
 
 ```text
-Composer                     InputGroup: the border, the focus and the invalid state
+Composer                     InputGroup, outline: a Textarea's edge, focus, hover and invalid state
 ├─ ComposerTextarea          grows from 72px to 240px, then scrolls
-└─ ComposerFooter            one row under a hairline; the `composer` container
+└─ ComposerFooter            one row under a 1px line; the `composer` container
    ├─ ComposerFormatting     "Aa" toggle and the tools; one menu under 380px
    ├─ ComposerCount          ring and current / max, always visible
    └─ ComposerSubmit         icon and label; the icon alone under 300px
 ```
+
+A Composer reads as a `Textarea` with its actions inside it: the same 1px edge and faint tint, the
+same radius, the same focus (the edge darkens and a ring attaches to it) and the same faint veil on
+hover, and an invalid one keeps its destructive edge and 3px ring. The footer is separated from the
+text by a 1px line of that edge.
 
 Every part is optional except the textarea. Leave out `ComposerFormatting` for plain text (the
 shortcuts go with it), and `ComposerCount` when there is no `maxLength`.

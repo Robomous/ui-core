@@ -228,6 +228,26 @@ const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void>
     },
   },
   {
+    demo: "composer/overview",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.getByRole("textbox", { name: "Incident note" }).focus();
+      await expect(page.getByRole("textbox", { name: "Incident note" })).toBeFocused();
+    },
+  },
+  {
+    demo: "composer/invalid",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Post note" }).click();
+      await page.getByRole("textbox", { name: "Incident note" }).focus();
+      await expect(page.getByRole("textbox", { name: "Incident note" })).toHaveAttribute(
+        "aria-invalid",
+        "true",
+      );
+    },
+  },
+  {
     demo: "input/read-only",
     suffix: "-focused",
     act: async (page) => {

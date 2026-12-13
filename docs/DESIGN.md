@@ -400,7 +400,7 @@ a utility defined once in `styles.css`, and the soft one has a blue form for the
 Never `ring-*` by hand.
 
 - **A text field** (Input, Textarea, InputGroup in both variants, a ButtonGroup holding an Input,
-  NumberStepper, the Combobox field) wears the **field focus** (#270, "Línea"), the soft focus cut
+  NumberStepper, the Combobox field, Composer) wears the **field focus** (#270, "Línea"), the soft focus cut
   quieter. The edge takes `--focus-edge`, `--ring-soft` mixed into the resting `--input`, and a ring
   of `--focus-halo` is attached to it with no gap. In light the edge is 60% `--ring-soft` and the
   ring 2px at 26%; in dark the edge is 65% and the ring 1px at 40%:
@@ -450,7 +450,8 @@ Table, CodeBlock),
 `has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field` (InputGroup, in both its
 variants), `has-[>[data-slot=input]:focus-visible]:focus-ring-field` (a ButtonGroup holding an
 Input) and
-`focus-within:focus-ring-field` (Combobox chips). A part that must not draw it (an `Input` inside an
+`has-[[data-slot=composer-textarea]:focus-visible]:focus-ring-field` (Composer, whose textarea
+keeps its own slot) and `focus-within:focus-ring-field` (Combobox chips). A part that must not draw it (an `Input` inside an
 `InputGroup` or a `ButtonGroup`, whose group draws it) writes `ring-0`.
 
 **One hover for every field (#272, "Velo").** A text field answers the pointer with a faint veil,
@@ -458,7 +459,7 @@ not a darker fill: `--field-hover`, `--foreground` at **2.5%** in light and **3.
 by the `field-hover` utility as a `background-image` layer (`linear-gradient(var(--field-hover),
 var(--field-hover))`) over the field's own fill. It is the same hover on `Input`, `Textarea`, the
 `Select` trigger, `InputGroup` in both variants, a `ButtonGroup` holding an `Input`,
-`NumberStepper` and the `Combobox` field. Three properties follow from it being an image layer:
+`NumberStepper`, the `Combobox` field and `Composer` (through its `InputGroup`). Three properties follow from it being an image layer:
 
 - **It tints and does not darken.** It works over any resting fill (`input/20`, `muted`, a
   disabled half-fill) and leaves the fill's role alone, so there is no per-fill hover colour to
@@ -522,8 +523,9 @@ A group of buttons alone is not a field and keeps its shared borders: every rule
 the bordered box `InputGroup` was before the filled piece, and what `Input` still is: a
 `border-input` hairline on `bg-input/20` (`/30` in dark), the field focus (`--focus-edge` and the
 field ring), a destructive border when invalid, flat addons and buttons, and a full-height divider
-before a `segment`. `SearchInput`, `NumberStepper`, the `Combobox` input and the `Command` search
-field pass it: they are a text box first, and sit beside `Input` and `Select` in a form, so they
+before a `segment`. `SearchInput`, `NumberStepper`, the `Combobox` input, the `Command` search
+field and `Composer` (#273, a `Textarea` with its actions in a footer under a 1px line of `--input`)
+pass it: they are a text box first, and sit beside `Input` and `Select` in a form, so they
 keep the border those have. Only an `InputGroup` used on its own (a prefix, a unit, an action around
 a value) and a `ButtonGroup` holding an `Input` are the filled piece. A new field built on
 `InputGroup` chooses `outline` when it should read as an `Input`, and keeps the default when its
