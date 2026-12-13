@@ -19,7 +19,7 @@ import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { openDemo } from "./fixture";
+import { openDemo, settled as settledFinite } from "./fixture";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 /**
@@ -148,6 +148,8 @@ test.describe("every demo", () => {
     test(demo, async ({ page }) => {
       for (const theme of THEMES) {
         await openInTheme(page, demo, theme);
+        // A demo that fades in on mount (EmptyGhost) would be read mid-fade, at a blended colour.
+        await settledFinite(page);
         expect(unexplained(await audit(page, demo, theme)), `${demo} in ${theme}`).toEqual([]);
       }
     });
