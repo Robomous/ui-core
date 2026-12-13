@@ -15,7 +15,9 @@ import Disabled from "@/demos/select/disabled";
 import Groups from "@/demos/select/groups";
 import Multiline from "@/demos/select/multiline";
 import Overview from "@/demos/select/overview";
+import Placement from "@/demos/select/placement";
 import Position from "@/demos/select/position";
+import Side from "@/demos/select/side";
 import Sizes from "@/demos/select/sizes";
 import WithIcons from "@/demos/select/with-icons";
 
@@ -46,6 +48,12 @@ export function FruitPicker() {
 <Callout title="Give the trigger a name">
   `SelectTrigger` shows the chosen value but not a label. Name it with `aria-label`, or put it in a
   `Field` and point a `FieldLabel` at it with `htmlFor` and the trigger's `id`.
+</Callout>
+
+<Callout title="Where the list opens">
+  The list opens below the trigger, aligned to its start and at least as wide, and flips above it
+  when there is no room below. Where below is the wrong place, pick the side with `side` and
+  `align` on `SelectContent`, as the examples under *Side* and *In place* do.
 </Callout>
 
 ## Composition
@@ -113,12 +121,34 @@ one line, overflowing the box, so the prop does both jobs together.
   <Multiline client:load />
 </Preview>
 
+### Side
+
+`side` on `SelectContent` picks the side of the trigger the list opens on: `bottom` (the default),
+`top`, `right` or `left`. `align` lines it up with the trigger's `start` (the default), `center` or
+`end`, and `sideOffset` sets the gap in pixels. Whatever the side, the list flips to the opposite
+one when it would not fit, keeping `collisionPadding` (12px) from the edge of the viewport.
+
+<Preview demo="select/side">
+  <Side client:load />
+</Preview>
+
+### In place
+
+Choose the side for the place the select sits in, and check it there. A select in a status bar at
+the foot of a window opens upward, over the work rather than off the window. A filter at the end of
+a toolbar opens below and aligned to its end, so the list stays under the toolbar instead of
+running past it.
+
+<Preview demo="select/placement">
+  <Placement client:load />
+</Preview>
+
 ### Position
 
-`SelectContent` defaults to `position="item-aligned"`, which lays the list over the trigger so the
-selected option sits where the value was, as a native select does. `position="popper"` opens below
-the trigger like a menu and matches its width. Use it in toolbars, where covering the trigger
-would hide the context.
+`SelectContent` defaults to `position="popper"`: the list opens beside the trigger and leaves it in
+view. `position="item-aligned"` lays the list over the trigger instead, so the selected option sits
+where the value was, as a native select does. It hides the trigger and ignores `side`, `align` and
+`sideOffset`; keep it for a select that stands alone, where nothing around it needs to stay visible.
 
 <Preview demo="select/position">
   <Position client:load />
@@ -141,12 +171,14 @@ nearby why the choice is locked.
     "Preselect the common choice with `defaultValue`, or give `SelectValue` a placeholder.",
     "Group long lists with `SelectGroup` and `SelectLabel`.",
     "Make the trigger full width inside a form so its edge lines up with the inputs around it.",
+    "Pick `side` and `align` for where the select sits: `top` in a status bar, `end` at the end of a toolbar.",
   ]}
   dont={[
     "Don't use a select for two or three options the reader should compare; use a `RadioGroup`.",
     "Don't hide an action in a select; commands belong in a `DropdownMenu`.",
     "Don't put long lists with search needs in a select; use a `Combobox`.",
     "Don't leave the trigger without a label or an `aria-label`.",
+    "Don't add the placeholder as an option; it belongs to `SelectValue` and shows only while nothing is chosen.",
   ]}
 />
 
@@ -154,6 +186,9 @@ nearby why the choice is locked.
 
 Radix renders the trigger as a `button` with `role="combobox"` and `aria-expanded`, and the open list
 as a `listbox` of `option`s, so a screen reader announces the value and the position in the list.
+The chosen option carries `aria-selected` and a check, and its weight rises, so the mark is not
+colour alone. The list leaves on the frame a choice or Escape closes it, with no exit animation,
+and focus goes back to the trigger.
 Inside a `<form>`, pass `name` and Radix adds a hidden native `<select>` so the value posts.
 
 <Keyboard

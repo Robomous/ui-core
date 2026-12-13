@@ -298,6 +298,6 @@ accessibility tree.
 
 ## Related
 
-- [Collapsible](collapsible.md): One trigger, one region, no styling. The primitive the Accordion is built from, for a disclosure that is not a stack of headings.
+- [Collapsible](collapsible.md): One trigger and one region that opens and closes without moving what follows in one frame, for a disclosure that is not a stack of headings.
 - [Accordion](accordion.md): A stack of headings that each disclose a region. The arrows, Home and End move between them; `type` decides whether one or many stay open.
 - [ScrollArea](scroll-area.md): A scroll region with its own thin, themeable scrollbar. The viewport inside it is the actual scroll container, not the root element you size.

@@ -89,9 +89,12 @@ function AlertDescription({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-// The action takes its own column, so the text wraps before it instead of
-// running under it. Its box is one title line tall and centres what it holds,
-// so a small button or an icon button lines up with the first line of text.
+/**
+ * The action takes its own column, so the text wraps before it instead of running under it. Its
+ * box is one title line tall and centres what it holds, so a small button or an icon button lines
+ * up with the first line of text. A button that resolves the notice is `variant="secondary"`
+ * `size="sm"`; a dismiss button is a `ghost` icon button.
+ */
 function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
