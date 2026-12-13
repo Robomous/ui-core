@@ -88,6 +88,7 @@ are exactly:
 | Emphasis | `primary`, `secondary`, `accent`, each with a `-foreground` |
 | Selection | `selection`, with a `-foreground`: what a control that is on fills with; `selection-ink`, text on a tint of it |
 | Status | `success`, `warning`, `info`, `destructive` |
+| Measure | `progress` |
 | Structure | `border`, `input`, `ring`, `overlay` |
 | Shell | `sidebar` and its seven companions, kept because two product shells paint with them |
 
@@ -112,6 +113,12 @@ selected row, a menu item or a tab keeps `accent`.
 under the 4.5:1 a 12px label needs, so the ink is a step darker in light, blue-700 (5.96:1 on the
 page's tint, 5.14:1 on the `/15` hover over `muted`, the tightest), and a step lighter in dark,
 blue-300 (9.70:1, and 6.44:1 at the tightest). Both are steps of the kept blue, not literals.
+
+`progress` is what a Progress fills with (#241): a measurement, not the one action, so it is not
+`primary`, whose charcoal on a grey track reads as a disabled control. It is blue-600 in light and
+blue-400 in dark, kept palette steps, a step apart from `info` (blue-700, blue-300) so a bar is not
+read as a status. It sits on the `muted` track and reads 4.82:1 on it and 5.26:1 on the page in
+light, 5.73:1 and 7.51:1 in dark, above the 3:1 of WCAG 1.4.11; `tokens.test.ts` holds the pairs.
 
 **Never a colour inside a class string.** Outside the roles and the kept scales, the one road left
 for a literal is an arbitrary value — `bg-[#eb5a47]`, `ring-[var(--x)]`, or a colour later in the
@@ -337,8 +344,10 @@ reports itself with a toast or a Badge while its button stays `default`.
   `default` plus four status variants (`info`, `success`, `warning`, `destructive`) that colour
   only the icon.
 - **Toaster** and `toast` — the outcome of something the reader just did.
-- **Progress** — how much of a known quantity is done. No polarity, no variant; it forwards its
-  `value` to the Radix root so `aria-valuenow` is announced with nothing asked of the caller.
+- **Progress** — how much of a known quantity is done, or a loop while the quantity is unknown.
+  No polarity, no variant: `type` changes the drawing (bar, segments, ring), never the meaning. It
+  forwards its `value` to the Radix root so `aria-valuenow` is announced with nothing asked of the
+  caller, and with `announce` it speaks stage changes in a polite region of its own.
 
 ## Surfaces, borders and focus
 
@@ -365,7 +374,7 @@ hand.
   (`ring-3 ring-ring-soft/30`) beside `focus-visible:border-ring-soft`; the two are always written
   together, and `tokens.test.ts` fails when one appears without the other. `--ring-soft` is
   `neutral-400` in light and `neutral-500` in dark.
-- **A selection control** (Checkbox, RadioGroup, Switch and the Slider thumb) wears the soft focus
+- **A selection control** (Checkbox, RadioGroup, Switch) wears the soft focus
   **in the selection blue** (#246, the maintainer's *Halo*): the edge turns `--selection` and a 3px
   glow of it sits outside, at 30% (34% in dark, where 30% fades more). It is the
   `focus-ring-selection` utility (`ring-3 ring-selection/30 dark:ring-selection/34`) beside
@@ -373,6 +382,12 @@ hand.
   other. On a checked control the edge is already the fill, so the glow is the only change. Hover
   draws no edge change (the maintainer's note); only a checked control's fill takes 10% of
   `foreground` (darker in light, lighter in dark), its edge with it.
+- **The Slider thumb** (#249, the maintainer's *Burbuja*) shows focus inside itself: on keyboard
+  focus, as during a drag, its 16px disc becomes a 4px ring around a 6px core of the selection blue
+  and a bubble shows the value. The core is `selection` in light and, in dark, the lightened blue
+  mixed 70% toward the page, because the disc there is `foreground`: 4.79:1 and about 4.4:1
+  against the disc, so the Slider clears 3:1 and is not part of the exception below. A hover only
+  darkens the disc's hairline.
 - **A part with no border to darken** (Tabs, Accordion,
   Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
   ResizeHandle, FilterBar's chip) wears the **opaque focus**: a 2px ring of `--ring`
@@ -581,7 +596,8 @@ scale, so it is written under `motion-safe:` and never applied.
   part is for layout. The cost is that the margin the target borrows (4px each side of a
   `Checkbox`) must be free: keep compact controls at least 24px apart centre to centre and
   another target out of that margin. `tests/browser/target-size.spec.ts` measures it.
-- **A component announces its own state.** `Progress` forwards `value`; Dialog and Sheet are
+- **A component announces its own state.** `Progress` forwards `value` and, with `announce`,
+  speaks its stage; Dialog and Sheet are
   labelled by their title and described by their description through Radix's own ids.
 - **Field is anatomy, not wiring.** `Field`, `FieldLabel`, `FieldDescription`, `FieldError` and
   the rest give a control its structure and layout. The relationships are the call site's, written

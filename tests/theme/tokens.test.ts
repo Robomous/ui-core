@@ -125,6 +125,7 @@ const ROLE_NAMES = [
   "info-surface",
   "destructive",
   "destructive-foreground",
+  "progress",
   "border",
   "input",
   "ring",
@@ -545,6 +546,36 @@ describe("focus ring", () => {
 });
 
 /**
+ * WCAG 1.4.11: 3:1 for the part of a Progress that says how far the work has come. That is the
+ * `--progress` fill (#241), read against what borders it: the muted track it fills, and the page
+ * and the card the track sits on, where the fill meets the edge of a thin track.
+ */
+describe("progress fill", () => {
+  const MINIMUM = 3;
+  const SURFACES = ["muted", "background", "card", "popover"];
+
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    it.each(SURFACES)(`is at least 3:1 in ${theme} on %s`, (surface) => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const ratio = contrast(resolve(role.get("progress") ?? ""), resolve(role.get(surface) ?? ""));
+      expect(ratio).toBeGreaterThanOrEqual(MINIMUM);
+    });
+  }
+
+  it("is a step of the kept blue scale in both themes, not a literal", () => {
+    expect(declarations(blockBody(STYLESHEET, ":root {")).get("progress")).toBe(
+      "var(--color-blue-600)",
+    );
+    expect(declarations(blockBody(STYLESHEET, ".dark {")).get("progress")).toBe(
+      "var(--color-blue-400)",
+    );
+  });
+});
+
+/**
  * The soft focus: a part that darkens its own border on focus writes
  * `focus-visible:border-ring-soft` with `focus-visible:focus-ring-soft`, a 3px ring at 30%
  * of `--ring-soft`. It is the maintainer's reference and it is below the 3:1 of WCAG 1.4.11 on
@@ -629,7 +660,7 @@ describe("selection fill", () => {
 });
 
 /**
- * The selection focus (#246, Halo): a Checkbox, Radio, Switch or Slider thumb that takes focus turns
+ * The selection focus (#246, Halo): a Checkbox, Radio or Switch that takes focus turns
  * its edge `--selection` and wears `focus-ring-selection`, a 3px glow of the blue at 30% (34% in
  * dark). It is the soft focus in blue and, like it, below the 3:1 of WCAG 1.4.11 on purpose
  * (DESIGN.md, *Surfaces, borders and focus*). What these hold: the glow does not fade below what
@@ -677,8 +708,8 @@ describe("selection focus ring", () => {
     expect(apart).toEqual([]);
   });
 
-  it("is worn by the four selection controls", () => {
-    for (const file of ["checkbox", "radio-group", "switch", "slider"]) {
+  it("is worn by the three selection controls", () => {
+    for (const file of ["checkbox", "radio-group", "switch"]) {
       expect(component(file), file).toMatch(/focus-visible[\w/:-]*:focus-ring-selection\b/);
     }
   });
@@ -690,6 +721,58 @@ describe("selection focus ring", () => {
       .filter((name) => /(?<![\w-])ring-selection/.test(readFileSync(dir + name, "utf8")));
     expect(byHand).toEqual([]);
   });
+});
+
+/**
+ * The Slider (Burbuja, #249). The range is the selection fill on a track of `foreground` mixed into
+ * the page; while a thumb is dragged or focused its disc (`background` in light, `foreground` in
+ * dark) becomes a ring around a core of the blue, which is how the thumb shows focus, so the core
+ * is held to the 3:1 of WCAG 1.4.11 against the disc. In dark the blue is the lightened one, too
+ * light on a light disc, so the core mixes it toward the page by the share read from slider.tsx.
+ * The bubble is `text-background` on `bg-foreground`, as the tooltip is.
+ */
+describe("slider", () => {
+  const source = component("slider");
+  const share = (pattern: RegExp, what: string) => {
+    const match = source.match(pattern);
+    if (!match) throw new Error(`slider.tsx has no ${what}`);
+    return Number(match[1]) / 100;
+  };
+  const trackShare = share(
+    /bg-\[color-mix\(in_oklab,var\(--foreground\)_(\d+)%,var\(--background\)\)\]/,
+    "track mix",
+  );
+  const coreShare = share(
+    /dark:focus-visible:bg-\[color-mix\(in_oklab,var\(--selection\)_(\d+)%,var\(--background\)\)\]/,
+    "dark core mix",
+  );
+
+  for (const [theme, header] of [
+    ["light", ":root {"],
+    ["dark", ".dark {"],
+  ] as const) {
+    describe(theme, () => {
+      const role = declarations(blockBody(STYLESHEET, header));
+      const colour = (name: string) => resolve(role.get(name) ?? "");
+      const page = colour("background");
+      const selection = colour("selection");
+      const disc = theme === "light" ? page : colour("foreground");
+      const core = theme === "light" ? selection : over(selection, coreShare, page);
+
+      it("draws the range at 3:1 or more against the empty track", () => {
+        const track = over(colour("foreground"), trackShare, page);
+        expect(contrast(selection, track)).toBeGreaterThanOrEqual(3);
+      });
+
+      it("draws the focus core at 3:1 or more against the disc", () => {
+        expect(contrast(core, disc)).toBeGreaterThanOrEqual(3);
+      });
+
+      it("writes the bubble at 4.5:1 or more", () => {
+        expect(contrast(page, colour("foreground"))).toBeGreaterThanOrEqual(4.5);
+      });
+    });
+  }
 });
 
 /**
