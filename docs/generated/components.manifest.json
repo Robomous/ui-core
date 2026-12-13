@@ -259,7 +259,7 @@
           },
           {
             "name": "AlertAction",
-            "description": "",
+            "description": "The action takes its own column, so the text wraps before it instead of running under it. Its box is one title line tall and centres what it holds, so a small button or an icon button lines up with the first line of text. A button that resolves the notice is `variant=\"secondary\"` `size=\"sm\"`; a dismiss button is a `ghost` icon button.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -309,6 +309,126 @@
         ],
         "whenToUse": "The reader needs to know about a condition on the page, such as a failed sync or a plan about to expire, and the notice should sit next to the content it concerns.",
         "whenNotToUse": "For the result of something the reader just did, use Toast. For a problem with one field, use Field with its FieldError; for a failed operation, use ErrorMessage."
+      }
+    },
+    {
+      "slug": "ascii-loader",
+      "import": "@robomous/ui-core",
+      "source": "src/components/ascii-loader.tsx",
+      "docsPage": "examples/catalog/src/content/components/ascii-loader.mdx",
+      "extracted": {
+        "exports": [
+          "AsciiLoader",
+          "asciiLoaderVariants"
+        ],
+        "parts": [
+          {
+            "name": "AsciiLoader",
+            "description": "A compact character loader for work in flight, set inline with the words that name it: a frame spinner, a glyph wave for an assistant that is thinking, or a bar, `[#######-··] 74%`, whose leading cell fills through a ramp of partial glyphs so progress rolls rather than jumps. The glyphs are decoration and hidden from assistive technology; `children` is the label. A spinner, the wave and the indeterminate bar are a polite `role=\"status\"` region named by the label. A bar with a `value` is a `role=\"progressbar\"` with `aria-valuenow`. Every loader on the page steps on one shared 80 ms clock, and only while it is on screen: off screen, or under `prefers-reduced-motion`, a spinner holds a still frame and a bar shows its value without rolling to it.",
+            "extends": [
+              "Omit<React.ComponentProps<\"span\">, \"role\">"
+            ],
+            "props": [
+              {
+                "name": "variant",
+                "type": "\"braille\" | \"line\" | \"arc\" | \"blocks\" | \"dots\" | \"wave\" | \"bar\"",
+                "default": "\"braille\"",
+                "required": false,
+                "description": "What the glyphs draw. `braille`, `line`, `arc`, `blocks` and `dots` are frame spinners for work of unknown length; `wave` is a glyph wave for an assistant that is thinking; `bar` is a progress bar, determinate with a `value` and an indeterminate sweep without one."
+              },
+              {
+                "name": "tone",
+                "type": "\"accent\" | \"inherit\"",
+                "default": "\"accent\"",
+                "required": false,
+                "description": "Who colours the glyphs. `accent` paints the moving edge `info`, the track `muted-foreground` and the filled part `foreground`, whatever the text colour. `inherit` draws every glyph in the current text colour, for a status-coloured line or a solid surface the accent would sink into."
+              },
+              {
+                "name": "value",
+                "type": "number | null",
+                "default": "",
+                "required": false,
+                "description": "The bar's progress, from 0 to 100, clamped. A number makes `variant=\"bar\"` determinate; `null`, or no value, draws the indeterminate sweep. Other variants ignore it."
+              },
+              {
+                "name": "showLabel",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Whether the label is drawn. `false` keeps it for assistive technology only, for a loader whose surroundings already say what is loading."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [
+              {
+                "name": "variant",
+                "values": [
+                  "braille",
+                  "line",
+                  "arc",
+                  "blocks",
+                  "dots",
+                  "wave",
+                  "bar"
+                ],
+                "default": "braille"
+              },
+              {
+                "name": "tone",
+                "values": [
+                  "accent",
+                  "inherit"
+                ],
+                "default": "accent"
+              }
+            ],
+            "dataSlots": [
+              "ascii-loader-label",
+              "ascii-loader"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          }
+        ],
+        "helpers": [
+          "asciiLoaderVariants"
+        ],
+        "types": [],
+        "foundation": [],
+        "composes": [],
+        "demos": [
+          "examples/catalog/src/demos/ascii-loader/in-list.tsx",
+          "examples/catalog/src/demos/ascii-loader/indeterminate.tsx",
+          "examples/catalog/src/demos/ascii-loader/overview.tsx",
+          "examples/catalog/src/demos/ascii-loader/progress.tsx",
+          "examples/catalog/src/demos/ascii-loader/spinners.tsx",
+          "examples/catalog/src/demos/ascii-loader/steps.tsx",
+          "examples/catalog/src/demos/ascii-loader/thinking.tsx",
+          "examples/catalog/src/demos/ascii-loader/tones.tsx"
+        ]
+      },
+      "authored": {
+        "title": "AsciiLoader",
+        "category": "Feedback",
+        "summary": "Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.",
+        "related": [
+          "spinner",
+          "progress",
+          "skeleton",
+          "loading-dots"
+        ],
+        "builtOn": [
+          "native HTML"
+        ],
+        "whenToUse": "Work is running in the background or an assistant is thinking, and the words that name it, such as \"Deploying\" or \"Thinking\", sit in a line of text or a transcript. With a `value`, a bar that reads like a terminal's.",
+        "whenNotToUse": "For a spinner inside a button or beside a control, use Spinner. For a progress bar that fills a container, use Progress. For content whose shape is known, use Skeleton."
       }
     },
     {
@@ -867,10 +987,10 @@
             "props": [
               {
                 "name": "variant",
-                "type": "\"default\" | \"secondary\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"quiet\" | \"outline\" | \"ghost\" | \"link\"",
+                "type": "\"default\" | \"secondary\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"quiet\" | \"outline\" | \"ghost\" | \"link\" | \"count\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": "The badge's emphasis. `default` is the primary colour; `secondary`, `quiet`, `outline`, `ghost` and `link` are quieter; `destructive` marks a negative state; `success`, `warning` and `info` use their status roles."
+                "description": "The badge's emphasis. `default` is the primary colour; `secondary`, `quiet`, `outline`, `ghost` and `link` are quieter; `destructive` marks a negative state; `success`, `warning` and `info` use their status roles. `count` is for a number or a short word that belongs to the control it ends: it takes its colour from the host and, as the host's last child, sits in a pocket at its trailing edge (see below)."
               },
               {
                 "name": "asChild",
@@ -900,7 +1020,8 @@
                   "quiet",
                   "outline",
                   "ghost",
-                  "link"
+                  "link",
+                  "count"
                 ],
                 "default": "default"
               }
@@ -925,6 +1046,8 @@
           "examples/catalog/src/demos/badge/as-link.tsx",
           "examples/catalog/src/demos/badge/counts.tsx",
           "examples/catalog/src/demos/badge/in-context.tsx",
+          "examples/catalog/src/demos/badge/in-hosts.tsx",
+          "examples/catalog/src/demos/badge/in-menu.tsx",
           "examples/catalog/src/demos/badge/overview.tsx",
           "examples/catalog/src/demos/badge/variants.tsx",
           "examples/catalog/src/demos/badge/with-icon.tsx"
@@ -933,7 +1056,7 @@
       "authored": {
         "title": "Badge",
         "category": "Feedback",
-        "summary": "A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.",
+        "summary": "A small status or count marker with eleven variants. The status ones read as a soft surface plus ink, never a stroke; `count` takes the colour of the control it ends.",
         "related": [
           "alert",
           "button",
@@ -943,7 +1066,7 @@
         "builtOn": [
           "Radix Slot"
         ],
-        "whenToUse": "A short label states a status or a count, such as `finished` or `3 new`, next to the thing it describes.",
+        "whenToUse": "A short label states a status or a count, such as `finished` or `3 new`, next to the thing it describes. A number at the end of a Button, tab, menu item or sidebar row is `variant=\"count\"`.",
         "whenNotToUse": "For a message the reader has to read, use Alert. For something the reader presses, use Button."
       }
     },
@@ -1510,7 +1633,7 @@
           },
           {
             "name": "CardFooter",
-            "description": "",
+            "description": "The card's closing band: a muted surface with a top hairline, bled to the card's edges. Put the actions in it as direct children, and the context for them (when it changed, how many) in a `CardDescription`, which takes the start of the row and pushes the actions to the end. In a narrow card the metadata wraps onto its own line above the actions. Make it the card's last child, or the last child of the `form` that wraps the fields: the card then drops its bottom padding and the band follows the card's rounded corners.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -1631,6 +1754,7 @@
         "demos": [
           "examples/catalog/src/demos/card/compact.tsx",
           "examples/catalog/src/demos/card/cover-image.tsx",
+          "examples/catalog/src/demos/card/footer.tsx",
           "examples/catalog/src/demos/card/form.tsx",
           "examples/catalog/src/demos/card/overview.tsx",
           "examples/catalog/src/demos/card/stat-tile.tsx",
@@ -1666,7 +1790,7 @@
         "parts": [
           {
             "name": "Checkbox",
-            "description": "`checked=\"indeterminate\"` is `data-state=\"indeterminate\"`, which shadcn's `data-checked` variant does not match, so it is spelled as a bracket here: filled like checked, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen. The control is a 24px button with the 16px box drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the box sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the box is drawn from the button's state.",
+            "description": "`checked=\"indeterminate\"` is `data-state=\"indeterminate\"`, which shadcn's `data-checked` variant does not match, so the fill is written for \"not unchecked\": an indeterminate box is filled like a checked one, with a dash instead of the tick, so a partly chosen select-all never reads as fully chosen. Checked, the box fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an unchecked box does not change on hover. Invalid, an unchecked box takes a destructive edge and a checked one keeps its fill; both wear the destructive ring, and their focus glow turns destructive. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the box a little (pointer and Space; none under reduced motion). The control is a 24px button with the 16px box drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the box sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the box is drawn from the button's state.",
             "extends": [
               "React.ComponentProps<typeof CheckboxPrimitive.Root>"
             ],
@@ -1963,11 +2087,18 @@
         "parts": [
           {
             "name": "Collapsible",
-            "description": "",
+            "description": "One trigger and one region, with no styling of its own. The region opens and closes without moving what follows it in one frame: it grows and shrinks, so the page below it moves with it.",
             "extends": [
               "React.ComponentProps<typeof CollapsiblePrimitive.Root>"
             ],
             "props": [
+              {
+                "name": "defaultOpen",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Whether the region starts open, when not controlled."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -2015,22 +2146,31 @@
           },
           {
             "name": "CollapsibleContent",
-            "description": "",
+            "description": "The region. It stays mounted while closed, so it can animate both ways, and is `inert` then: nothing in it takes focus and a screen reader skips it. A closed region has no height but still takes the gap its parent lays out between children, so put the space around it inside (`className=\"pt-2\"`) rather than in a `gap` on the root.",
             "extends": [
               "React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>"
             ],
             "props": [
               {
+                "name": "forceMount",
+                "type": "true",
+                "default": "",
+                "required": false,
+                "description": "Does nothing: the region is always mounted, so it can animate."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
+                "description": "Lands on the element that holds the children, so a layout (`flex flex-col gap-2`) or padding written here applies to them, and the region animates as one piece."
               }
             ],
             "variants": [],
             "dataSlots": [
-              "collapsible-content"
+              "collapsible-content",
+              "collapsible-content-grid",
+              "collapsible-content-body"
             ],
             "virtualSlots": [],
             "state": [],
@@ -2054,7 +2194,7 @@
       "authored": {
         "title": "Collapsible",
         "category": "Layout & shell",
-        "summary": "One trigger, one region, no styling. The primitive the Accordion is built from, for a disclosure that is not a stack of headings.",
+        "summary": "One trigger and one region that opens and closes without moving what follows in one frame, for a disclosure that is not a stack of headings.",
         "related": [
           "accordion",
           "show-more",
@@ -2602,7 +2742,10 @@
           "CommandGroup",
           "CommandItem",
           "CommandShortcut",
-          "CommandSeparator"
+          "CommandSeparator",
+          "CommandHighlight",
+          "CommandFooter",
+          "commandLoadingVariants"
         ],
         "parts": [
           {
@@ -2650,7 +2793,7 @@
           },
           {
             "name": "CommandDialog",
-            "description": "",
+            "description": "A `Command` in a modal dialog: the command palette. Its rows are a little taller and wider than inline ones. A palette toggled from the keyboard many times a day should pass `animated={false}`, so it opens and closes on the frame the key is pressed.",
             "extends": [
               "React.ComponentProps<typeof Dialog>"
             ],
@@ -2682,6 +2825,13 @@
                 "default": "false",
                 "required": false,
                 "description": "Shows the dialog's close button; a palette closes with Escape or a choice, so it is off by default."
+              },
+              {
+                "name": "animated",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Plays the dialog's open and close animation, on the surface and on the scrim behind it. Turn it off for a palette toggled with a shortcut such as Cmd/Ctrl+K: it then appears and leaves on the frame the key is pressed, however soon it is pressed again."
               }
             ],
             "variants": [],
@@ -2774,11 +2924,25 @@
           },
           {
             "name": "CommandLoading",
-            "description": "Shown while asynchronous items are on their way: mount it while loading and unmount it when the items arrive. The status region of the enclosing `Command` says `loadingLabel` for as long as it is mounted, so a screen reader hears that results are coming. Its children are the visible message; cmdk hides them from assistive technology and names the `progressbar` with `label`.",
+            "description": "Shown while asynchronous items are on their way: mount it while loading and unmount it when the items arrive. The status region of the enclosing `Command` says `loadingLabel` for as long as it is mounted, so a screen reader hears that results are coming. Its children are the visible message, or the heading over the `skeleton` rows; cmdk hides them from assistive technology and names the `progressbar` with `label`.",
             "extends": [
               "React.ComponentProps<typeof CommandPrimitive.Loading>"
             ],
             "props": [
+              {
+                "name": "variant",
+                "type": "\"text\" | \"skeleton\"",
+                "default": "\"text\"",
+                "required": false,
+                "description": "`text` shows its children as a centred message. `skeleton` draws `rows` placeholder rows shaped like the items on their way, under its children set as a group heading, so the list keeps its shape while it loads."
+              },
+              {
+                "name": "rows",
+                "type": "number",
+                "default": "3",
+                "required": false,
+                "description": "How many placeholder rows the `skeleton` variant draws."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -2787,9 +2951,19 @@
                 "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
-            "variants": [],
+            "variants": [
+              {
+                "name": "variant",
+                "values": [
+                  "text",
+                  "skeleton"
+                ],
+                "default": "text"
+              }
+            ],
             "dataSlots": [
-              "command-loading"
+              "command-loading",
+              "command-loading-row"
             ],
             "virtualSlots": [],
             "state": [],
@@ -2886,21 +3060,93 @@
             "virtualSlots": [],
             "state": [],
             "asChild": true
+          },
+          {
+            "name": "CommandHighlight",
+            "description": "One element behind the selected row, in place of each row painting its own background. It slides to the next row (140ms, a transition, so a held arrow key retargets it mid-flight) only when a navigation key moved the selection; a pointer, a keystroke in the search or results that arrive move it on the same frame. Put it first inside `CommandList`, so it scrolls with the rows. It is decoration, hidden from assistive technology: `aria-selected` on the row says which is selected.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "command-highlight"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "CommandFooter",
+            "description": "A band across the foot of a palette that lists the keys it answers to: the arrows, Enter and Escape, each with its word. Put it after `CommandList`. Its children follow the three, for a key of your own such as the shortcut that toggles the palette.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "navigateLabel",
+                "type": "string",
+                "default": "\"Navigate\"",
+                "required": false,
+                "description": "The word beside the arrow keys."
+              },
+              {
+                "name": "selectLabel",
+                "type": "string",
+                "default": "\"Select\"",
+                "required": false,
+                "description": "The word beside Enter: what choosing a row does, such as \"Open\" or \"Run\"."
+              },
+              {
+                "name": "closeLabel",
+                "type": "string | null",
+                "default": "\"Close\"",
+                "required": false,
+                "description": "The word beside Escape. `null` leaves the key out, for a list that Escape does not close."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "command-footer"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
           }
         ],
-        "helpers": [],
+        "helpers": [
+          "commandLoadingVariants"
+        ],
         "types": [],
         "foundation": [
           "cmdk"
         ],
         "composes": [
           "Dialog",
-          "InputGroup"
+          "InputGroup",
+          "Kbd",
+          "Skeleton"
         ],
         "demos": [
           "examples/catalog/src/demos/command/async-search.tsx",
           "examples/catalog/src/demos/command/dialog.tsx",
           "examples/catalog/src/demos/command/inline.tsx",
+          "examples/catalog/src/demos/command/keywords.tsx",
           "examples/catalog/src/demos/command/large-collection.tsx",
           "examples/catalog/src/demos/command/overview.tsx",
           "examples/catalog/src/demos/command/popover.tsx"
@@ -2922,6 +3168,342 @@
         ],
         "whenToUse": "The reader finds and runs an action by typing, such as a command palette in a dialog or an inline list narrowed from a search field.",
         "whenNotToUse": "For choosing a value in a form, use Combobox or Select. For a short list of actions opened from a button, use DropdownMenu."
+      }
+    },
+    {
+      "slug": "composer",
+      "import": "@robomous/ui-core",
+      "source": "src/components/composer.tsx",
+      "docsPage": "examples/catalog/src/content/components/composer.mdx",
+      "extracted": {
+        "exports": [
+          "Composer",
+          "ComposerCount",
+          "ComposerFooter",
+          "ComposerFormatting",
+          "ComposerSubmit",
+          "ComposerTextarea",
+          "ComposerFormat"
+        ],
+        "parts": [
+          {
+            "name": "Composer",
+            "description": "A text composer for a note, a comment or a message: a textarea and a footer that is one row at any width. Built from `InputGroup`, `Button`, `Toggle` and `DropdownMenu`; the parts read the text, the limit and the formatting state from here. The footer folds by the composer's own width, not the window's: under 380px the formatting tools collapse into one menu, and under 300px the send button keeps only its icon. The count is a ring and a `current / max` figure, always visible. Put it in a `Field` with a `FieldLabel` whose `htmlFor` is the `ComposerTextarea`'s `id`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"div\">, \"defaultValue\" | \"onSubmit\">"
+            ],
+            "props": [
+              {
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The text, to control it. Pair it with `onValueChange`."
+              },
+              {
+                "name": "defaultValue",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The text an uncontrolled composer starts with."
+              },
+              {
+                "name": "onValueChange",
+                "type": "(value: string) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new text on every change: typing, a format and a submit that clears."
+              },
+              {
+                "name": "maxLength",
+                "type": "number",
+                "default": "",
+                "required": false,
+                "description": "The most characters the text may hold. The textarea refuses what does not fit, the count shows it, and a refused key pulses the ring and is announced."
+              },
+              {
+                "name": "formatting",
+                "type": "boolean",
+                "default": "",
+                "required": false,
+                "description": "Whether the formatting tools are shown beside the \"Aa\" toggle, to control it."
+              },
+              {
+                "name": "defaultFormatting",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Whether the formatting tools start shown, when `formatting` is not controlled."
+              },
+              {
+                "name": "onFormattingChange",
+                "type": "(formatting: boolean) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs when the reader shows or hides the formatting tools."
+              },
+              {
+                "name": "onSubmit",
+                "type": "(value: string) => boolean | void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the text when `ComposerSubmit` is pressed. An uncontrolled composer clears afterwards unless this returns `false`, which keeps the text (to show a validation error)."
+              },
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Disables the textarea and every control in the footer."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer"
+            ],
+            "virtualSlots": [],
+            "state": [
+              {
+                "prop": "formatting",
+                "defaultProp": "defaultFormatting",
+                "onChange": "onFormattingChange"
+              },
+              {
+                "prop": "value",
+                "defaultProp": "defaultValue",
+                "onChange": "onValueChange"
+              }
+            ],
+            "asChild": false
+          },
+          {
+            "name": "ComposerCount",
+            "description": "The count: a ring that fills with the text and a `current / max` figure in tabular numbers, both always visible. Muted while there is room, warning in the last tenth (at most the last 20 characters), destructive at the limit. When the limit refuses text the ring pulses once (not under reduced motion). A polite live region speaks as the count enters the last stretch, reaches the limit, or refuses text, never on every keystroke; the textarea is described by `countLabel`. Needs `maxLength` on `Composer`.",
+            "extends": [
+              "React.ComponentProps<\"span\">"
+            ],
+            "props": [
+              {
+                "name": "countLabel",
+                "type": "(length: number, max: number) => string",
+                "default": "(length, max) => `${length} of ${max} characters`",
+                "required": false,
+                "description": "What describes the textarea: how many characters it holds of how many."
+              },
+              {
+                "name": "nearLimitLabel",
+                "type": "(remaining: number) => string",
+                "default": "(remaining) => remaining === 1 ? \"1 character left\" : `${remaining} characters left`",
+                "required": false,
+                "description": "What is announced as the count enters the last stretch."
+              },
+              {
+                "name": "limitLabel",
+                "type": "(max: number) => string",
+                "default": "(max) => `Character limit of ${max} reached`",
+                "required": false,
+                "description": "What is announced when the text reaches the limit."
+              },
+              {
+                "name": "refusedLabel",
+                "type": "(lost: number, max: number) => string",
+                "default": "(lost, max) => lost > 1 ? `Limit of ${max} characters: ${lost} characters did not fit` : `Limit of ${max} characters`",
+                "required": false,
+                "description": "What is announced when the limit refuses typed or pasted text."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer-count"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "ComposerFooter",
+            "description": "The composer's footer: one row at any width, under a hairline. It never wraps; it folds by its own width, which it exposes as the `composer` container: under 380px `ComposerFormatting` becomes one menu and under 300px `ComposerSubmit` keeps only its icon. `ComposerFormatting` sits at the start and everything after it at the end.",
+            "extends": [
+              "React.ComponentProps<typeof InputGroupAddon>"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer-footer"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "ComposerFormatting",
+            "description": "The formatting control: an \"Aa\" toggle that shows or hides five Markdown tools (bold, italic, code, list, link) in a toolbar, one tab stop with the arrow keys between the tools. Under 380px of footer the toggle and the tools fold into one menu. A tool formats the textarea's selection and keeps it; mounting this part also turns on the ⌘/Ctrl shortcuts.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Formatting\"",
+                "required": false,
+                "description": "The accessible name of the toolbar and of the menu that replaces it when narrow."
+              },
+              {
+                "name": "toggleLabel",
+                "type": "string",
+                "default": "\"Markdown formatting\"",
+                "required": false,
+                "description": "The accessible name of the \"Aa\" toggle, whose pressed state says whether the tools show."
+              },
+              {
+                "name": "formatLabels",
+                "type": "Partial<Record<ComposerFormat, string>>",
+                "default": "",
+                "required": false,
+                "description": "The names of the tools, each defaulting to its English name."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer-formatting",
+              "composer-toolbar"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "ComposerSubmit",
+            "description": "The send button: an icon and a label, and only the icon under 300px of footer (the label stays its accessible name). A press calls `onSubmit` on `Composer` with the text. `type=\"button\"` unless asked.",
+            "extends": [
+              "Omit<React.ComponentProps<typeof Button>, \"type\">"
+            ],
+            "props": [
+              {
+                "name": "icon",
+                "type": "React.ReactNode",
+                "default": "<SendIcon />",
+                "required": false,
+                "description": "The icon before the label, and all that shows when the footer is narrow."
+              },
+              {
+                "name": "type",
+                "type": "\"button\" | \"submit\" | \"reset\"",
+                "default": "\"button\"",
+                "required": false,
+                "description": "`button` unless asked, so a composer inside a form does not submit it twice."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer-submit"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": true
+          },
+          {
+            "name": "ComposerTextarea",
+            "description": "The composer's textarea: it grows with the text from 72px to 240px, then scrolls. The text, the limit and `disabled` come from `Composer`; pass `id` for the `FieldLabel` and anything a `<textarea>` takes. With `ComposerFormatting` mounted, ⌘/Ctrl+B, I, E and K format the selection.",
+            "extends": [
+              "Omit<React.ComponentProps<\"textarea\">, \"value\" | \"defaultValue\" | \"maxLength\" | \"disabled\">"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "composer-textarea"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          }
+        ],
+        "helpers": [
+          "ComposerFormat"
+        ],
+        "types": [
+          "ComposerFormat"
+        ],
+        "foundation": [],
+        "composes": [
+          "Button",
+          "DropdownMenu",
+          "InputGroup",
+          "Toggle"
+        ],
+        "demos": [
+          "examples/catalog/src/demos/composer/count.tsx",
+          "examples/catalog/src/demos/composer/disabled.tsx",
+          "examples/catalog/src/demos/composer/formatting.tsx",
+          "examples/catalog/src/demos/composer/invalid.tsx",
+          "examples/catalog/src/demos/composer/narrow.tsx",
+          "examples/catalog/src/demos/composer/overview.tsx",
+          "examples/catalog/src/demos/composer/thread.tsx"
+        ]
+      },
+      "authored": {
+        "title": "Composer",
+        "category": "Forms",
+        "summary": "A text composer for a note, a comment or a message. A textarea and a footer that never wraps but folds by its own width, optional Markdown formatting behind an \"Aa\" toggle, a count that is always visible, and a send button.",
+        "related": [
+          "textarea",
+          "input-group",
+          "field",
+          "toggle",
+          "dropdown-menu"
+        ],
+        "builtOn": [
+          "native HTML",
+          "Radix Toggle",
+          "Radix Dropdown Menu"
+        ],
+        "whenToUse": "The reader writes a note, a comment or a message and sends it from the field, with a character limit to watch and perhaps a little Markdown.",
+        "whenNotToUse": "For free text that is part of a larger form with its own submit, use Textarea. For a single line with actions inside its border, use InputGroup."
       }
     },
     {
@@ -3385,7 +3967,7 @@
         "parts": [
           {
             "name": "DestructiveActionModal",
-            "description": "A confirmation for an action that ends something: delete, revoke, rotate, disconnect. Submit stays disabled until the reader types `verificationPhrase` exactly — the friction is the feature. `irreversibleDescription` adds the tinted band that names what cannot be undone; leave it out for an action that can be rolled back, and the gate stays while the band goes. The caller owns `open`: `onConfirm` runs the action, and the caller closes the modal once it settles, or keeps it open with `error` so the reader can retry without losing their place. It is a Dialog with `role=\"alertdialog\"`: a confirmation that interrupts the reader and wants an answer. The typed input, not the least destructive button, takes focus on open, and an outside click still dismisses it (except while `loading`). The gate always reopens empty, however the modal closed.",
+            "description": "A confirmation for an action that ends something: delete, revoke, rotate, disconnect. Submit stays disabled until the reader types `verificationPhrase` exactly — the friction is the feature. `irreversibleDescription` adds the tinted band that names what cannot be undone; leave it out for an action that can be rolled back, and the gate stays while the band goes. `resource` draws what is about to go as an object before the gate: its name in mono, the environment it lives in and counts of what goes with it, so the reader recognises it before typing its name. The caller owns `open`: `onConfirm` runs the action, and the caller closes the modal once it settles, or keeps it open with `error` so the reader can retry without losing their place. It is a Dialog with `role=\"alertdialog\"`: a confirmation that interrupts the reader and wants an answer. The typed input, not the least destructive button, takes focus on open, and an outside click still dismisses it (except while `loading`). The gate always reopens empty, however the modal closed.",
             "extends": [],
             "props": [
               {
@@ -3438,6 +4020,13 @@
                 "description": "What cannot be undone, ending in \"cannot be undone.\" Omit it for reversible actions."
               },
               {
+                "name": "resource",
+                "type": "{ name?: React.ReactNode; detail?: React.ReactNode; environment?: string; counts?: { label: React.ReactNode; value: React.ReactNode }[]; icon?: React.ReactNode; }",
+                "default": "",
+                "required": false,
+                "description": "The resource the action ends, drawn as an object between the description and the gate, and named by its `name` for assistive technology. `name` is drawn in mono and defaults to `verificationPhrase`; `detail` is one muted line under it (`Warehouse North · Monterrey`); `environment` is a warning badge for where it lives (`prod`), so leave it out where the environment adds no risk; `counts` lists what goes with it, two to four of them (`[{ label: \"Robots\", value: 12 }]`); `icon` is a decorative lucide icon for its kind. Omit `resource` and the modal draws none."
+              },
+              {
                 "name": "verificationPhrase",
                 "type": "string",
                 "default": "",
@@ -3449,7 +4038,7 @@
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": "What the phrase is, for the prompt: `project name` reads `type the project name \"…\"`."
+                "description": "What the phrase is, for the prompt: `project name` reads `type the project name my-project`."
               },
               {
                 "name": "confirmLabel",
@@ -3521,6 +4110,7 @@
         "types": [],
         "foundation": [],
         "composes": [
+          "Badge",
           "Button",
           "Dialog",
           "Input",
@@ -3538,7 +4128,7 @@
       "authored": {
         "title": "DestructiveActionModal",
         "category": "Overlays",
-        "summary": "Confirms an action that ends something behind a type-to-confirm gate, with an optional band naming what cannot be undone.",
+        "summary": "Confirms an action that ends something behind a type-to-confirm gate, with the resource drawn as an object and an optional band naming what cannot be undone.",
         "related": [
           "dialog",
           "alert",
@@ -3641,6 +4231,13 @@
                 "default": "",
                 "required": false,
                 "description": "Where focus goes on close when the element that opened the dialog has left the page, as when a confirm removes the row whose button opened it. A ref, or a function called at close time that returns the element. Used only then: while the opener (or the trigger of the menu it sat in) is still there, focus goes back to it."
+              },
+              {
+                "name": "animated",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Plays the open and close animation, on the surface and on the scrim behind it. Turn it off for a surface toggled from the keyboard many times a day, such as a command palette: it then appears and leaves on the frame it is opened or closed."
               },
               {
                 "name": "className",
@@ -3749,6 +4346,13 @@
               "React.ComponentProps<typeof DialogPrimitive.Overlay>"
             ],
             "props": [
+              {
+                "name": "animated",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Fades the scrim in and out. Off, it appears and leaves on the frame the dialog opens or closes."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -3878,14 +4482,18 @@
           "DrawerHeader",
           "DrawerFooter",
           "DrawerTitle",
-          "DrawerDescription"
+          "DrawerDescription",
+          "DrawerSizeControl",
+          "DrawerSheetBody",
+          "DrawerSheetSection",
+          "drawerContentVariants"
         ],
         "parts": [
           {
             "name": "Drawer",
-            "description": "A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. The root renders no element: it holds the open state of the drawer.",
+            "description": "A panel that slides in from an edge and can be dragged shut, on vaul. Opening it moves focus to the first focusable control inside the content, or to the content itself when it has none, as a Dialog and a Sheet do. vaul leaves this off; here it is on. The root renders no element: it holds the open state of the drawer and, when it has `snapPoints`, the size it is at.",
             "extends": [
-              "React.ComponentProps<typeof DrawerPrimitive.Root>"
+              "Omit< React.ComponentProps<typeof DrawerPrimitive.Root>, | \"snapPoints\" | \"fadeFromIndex\" | \"activeSnapPoint\" | \"setActiveSnapPoint\" | \"snapToSequentialPoint\" >"
             ],
             "props": [
               {
@@ -3894,6 +4502,41 @@
                 "default": "true",
                 "required": false,
                 "description": "Whether opening the drawer moves focus into it. Pass `false` for a drawer whose first field would raise an unwanted on-screen keyboard on a phone; focus then stays on the trigger."
+              },
+              {
+                "name": "snapPoints",
+                "type": "SnapPoint[]",
+                "default": "",
+                "required": false,
+                "description": "The sizes a bottom sheet settles at, smallest first. A number is a fraction of the window's height (`0.5`, `1`); a string is pixels (`\"220px\"`), measured as vaul does: from the bottom of the window as if the content filled it, so a sheet that stops short of the top shows that much less. Use with `DrawerContent variant=\"sheet\"`."
+              },
+              {
+                "name": "fadeFromIndex",
+                "type": "number",
+                "default": "",
+                "required": false,
+                "description": "The index in `snapPoints` from which the overlay dims the page. Below it the page behind the sheet stays clear."
+              },
+              {
+                "name": "activeSnapPoint",
+                "type": "SnapPoint | null",
+                "default": "",
+                "required": false,
+                "description": "The snap point the sheet is at, for a controlled size. Leave it out and the drawer keeps the size itself, opening at the first snap point every time."
+              },
+              {
+                "name": "setActiveSnapPoint",
+                "type": "(snapPoint: SnapPoint | null) => void",
+                "default": "",
+                "required": false,
+                "description": "Called with the snap point the reader moved the sheet to, by drag or by `DrawerSizeControl`."
+              },
+              {
+                "name": "snapToSequentialPoint",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Moves one snap point per flick, however fast, so a hard flick down from the largest size lands on the next one rather than closing the sheet."
               }
             ],
             "variants": [],
@@ -4002,6 +4645,20 @@
             ],
             "props": [
               {
+                "name": "variant",
+                "type": "\"default\" | \"sheet\"",
+                "default": "\"default\"",
+                "required": false,
+                "description": "`default` is a panel sized by its content from any edge, whose body scrolls and opts out of the drag. `sheet` is a bottom sheet for a drawer with `snapPoints`: as tall as the window less a 4rem gap, it rises to each snap point, drags from anywhere that is not scrolling, and holds `DrawerSizeControl` and `DrawerSheetBody` directly."
+              },
+              {
+                "name": "fallbackFocus",
+                "type": "React.RefObject<HTMLElement | null> | (() => HTMLElement | null | undefined)",
+                "default": "",
+                "required": false,
+                "description": "Where focus goes on close when the element that opened the drawer has left the page. A ref, or a function called at close time that returns the element. Used only then: while the opener is still there, focus goes back to it."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -4013,6 +4670,7 @@
             "dataSlots": [
               "drawer-portal",
               "drawer-content",
+              "drawer-handle",
               "drawer-body"
             ],
             "virtualSlots": [],
@@ -4110,15 +4768,110 @@
             "virtualSlots": [],
             "state": [],
             "asChild": true
+          },
+          {
+            "name": "DrawerSizeControl",
+            "description": "Moves a bottom sheet between its snap points without dragging it: one toggle per size, so a keyboard, a switch or a screen reader can resize it. Renders nothing in a drawer with no `snapPoints`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"div\">, \"children\">"
+            ],
+            "props": [
+              {
+                "name": "labels",
+                "type": "string[]",
+                "default": "",
+                "required": true,
+                "description": "The name of each size, in the order of `snapPoints`: `[\"Peek\", \"Half\", \"Full\"]`."
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Size\"",
+                "required": false,
+                "description": "The accessible name of the group of sizes."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "drawer-size-control"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DrawerSheetBody",
+            "description": "The body of a bottom sheet, under its header. It scrolls only at the last snap point: below that, the sheet shows what fits and a drag on the body moves the sheet instead of the content.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "drawer-sheet-body"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DrawerSheetSection",
+            "description": "A part of a bottom sheet's body that only a large enough size shows. Below that size it is dimmed and `inert`, so Tab never lands on a control the sheet is not showing; it lights up as the sheet settles on a size that shows it.",
+            "extends": [
+              "React.ComponentProps<\"section\">"
+            ],
+            "props": [
+              {
+                "name": "from",
+                "type": "number",
+                "default": "",
+                "required": true,
+                "description": "The index in `snapPoints` of the smallest size that shows this section."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "drawer-sheet-section"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
           }
         ],
-        "helpers": [],
+        "helpers": [
+          "drawerContentVariants"
+        ],
         "types": [],
         "foundation": [
           "vaul"
         ],
-        "composes": [],
+        "composes": [
+          "ToggleGroup"
+        ],
         "demos": [
+          "examples/catalog/src/demos/drawer/bottom-sheet.tsx",
           "examples/catalog/src/demos/drawer/bottom.tsx",
           "examples/catalog/src/demos/drawer/directions.tsx",
           "examples/catalog/src/demos/drawer/overview.tsx",
@@ -4615,7 +5368,12 @@
           "EmptyTitle",
           "EmptyDescription",
           "EmptyContent",
-          "EmptyMedia"
+          "EmptyMedia",
+          "EmptyGhost",
+          "EmptyGhostSlot",
+          "EmptyDragItem",
+          "EmptyGhostShape",
+          "EmptyShortcuts"
         ],
         "parts": [
           {
@@ -4625,6 +5383,13 @@
               "React.ComponentProps<\"div\">"
             ],
             "props": [
+              {
+                "name": "shortcuts",
+                "type": "EmptyShortcuts",
+                "default": "",
+                "required": false,
+                "description": "Keys that do what a button in the empty state does, heard while focus is inside it: `{ n: createProject, Backspace: undo }`. A key is ignored while the reader types in a field, with ⌘, Ctrl or Alt held, when it repeats, or when a handler inside already took it. Show the key beside its button with `Kbd`, so a sighted reader can find it."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -4771,16 +5536,193 @@
             "virtualSlots": [],
             "state": [],
             "asChild": false
+          },
+          {
+            "name": "EmptyGhost",
+            "description": "",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "shape",
+                "type": "\"cards\" | \"rows\" | \"tiles\" | \"table\"",
+                "default": "\"cards\"",
+                "required": false,
+                "description": "The layout of the content the silhouette stands in for: `cards` is a two-column grid of cards, `rows` a list, `tiles` a three-column grid of small places (docks, seats, bays), and `table` a table's header and rows inside one frame."
+              },
+              {
+                "name": "slots",
+                "type": "number",
+                "default": "",
+                "required": false,
+                "description": "How many slots the silhouette draws when it has no children: 4 `cards`, 4 `rows`, 6 `tiles`, 2 `table` rows. Draw as many as fill the space the content will take."
+              },
+              {
+                "name": "targets",
+                "type": "number",
+                "default": "1",
+                "required": false,
+                "description": "How many of the first drawn slots a drop fills; they light up while a file is over the silhouette. Only for a drawn silhouette: with `EmptyGhostSlot` children, each slot shows its own drop."
+              },
+              {
+                "name": "hint",
+                "type": "React.ReactNode",
+                "default": "",
+                "required": false,
+                "description": "What appears in the lit slots while a file is over the silhouette: \"Your project, here\". Only for a drawn silhouette, like `targets`."
+              },
+              {
+                "name": "accept",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The files the silhouette takes, as `<input accept>` writes them: `\".yaml,.yml\"`. Left out, it takes every file."
+              },
+              {
+                "name": "onFileDrop",
+                "type": "(files: File[]) => void",
+                "default": "",
+                "required": false,
+                "description": "Called with the dropped files that match `accept`. Setting it makes the silhouette a drop target for files."
+              },
+              {
+                "name": "onFileReject",
+                "type": "(files: File[]) => void",
+                "default": "",
+                "required": false,
+                "description": "Called with the dropped files that don't match `accept`, after they are announced."
+              },
+              {
+                "name": "onRecordDrop",
+                "type": "(value: string) => void",
+                "default": "",
+                "required": false,
+                "description": "Called with the key of a record (`EmptyDragItem`'s `value`) dropped on the silhouette."
+              },
+              {
+                "name": "rejectedLabel",
+                "type": "(names: string[], accept: string | undefined) => string",
+                "default": "defaultRejectedLabel",
+                "required": false,
+                "description": "The sentence a screen reader hears when files are rejected. The English default names the files and what `accept` takes; replace it to translate."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [
+              {
+                "name": "shape",
+                "values": [
+                  "cards",
+                  "rows",
+                  "tiles",
+                  "table"
+                ],
+                "default": "cards"
+              }
+            ],
+            "dataSlots": [
+              "empty-ghost-slot",
+              "empty-ghost",
+              "empty-ghost-list"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "EmptyGhostSlot",
+            "description": "",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "filled",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Whether content has landed in the slot. It turns solid, and when it turns from `false` to `true` it pops into place once (not under reduced motion)."
+              },
+              {
+                "name": "onRecordDrop",
+                "type": "(value: string) => void",
+                "default": "",
+                "required": false,
+                "description": "Called with the key of a record (`EmptyDragItem`'s `value`) dropped on the slot. Setting it makes an empty slot a drop target; a filled one takes nothing."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "empty-ghost-slot"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "EmptyDragItem",
+            "description": "",
+            "extends": [
+              "Omit<React.ComponentProps<typeof Button>, \"value\" | \"asChild\">"
+            ],
+            "props": [
+              {
+                "name": "value",
+                "type": "string",
+                "default": "",
+                "required": true,
+                "description": "The key of the record it carries: what a slot's or the silhouette's `onRecordDrop` receives."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "empty-drag-item"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
           }
         ],
-        "helpers": [],
-        "types": [],
+        "helpers": [
+          "EmptyGhostShape",
+          "EmptyShortcuts"
+        ],
+        "types": [
+          "EmptyGhostShape",
+          "EmptyShortcuts"
+        ],
         "foundation": [],
-        "composes": [],
+        "composes": [
+          "Button"
+        ],
         "demos": [
           "examples/catalog/src/demos/empty/actions.tsx",
           "examples/catalog/src/demos/empty/compact.tsx",
           "examples/catalog/src/demos/empty/default-media.tsx",
+          "examples/catalog/src/demos/empty/ghost-drop.tsx",
+          "examples/catalog/src/demos/empty/ghost-shapes.tsx",
+          "examples/catalog/src/demos/empty/ghost-slots.tsx",
           "examples/catalog/src/demos/empty/icon.tsx",
           "examples/catalog/src/demos/empty/no-results.tsx",
           "examples/catalog/src/demos/empty/overview.tsx"
@@ -4797,7 +5739,8 @@
           "alert"
         ],
         "builtOn": [
-          "native HTML"
+          "native HTML",
+          "HTML drag and drop"
         ],
         "whenToUse": "A list, a table or a page has nothing to show yet, and the reader needs to know what is missing and what to do about it.",
         "whenNotToUse": "For a failure, use ErrorMessage or Alert. For content that is still loading, use Skeleton."
@@ -5029,7 +5972,7 @@
           },
           {
             "name": "FieldError",
-            "description": "The validation error of one field: it sits inside its `Field`, and the call site ties it to the control with `aria-describedby` and sets `aria-invalid` on that control. `errors` takes `{ message }` objects, drops duplicates, and renders one message as text and several as a list. An operation's error (a failed upload or request) is `ErrorMessage`, not this.",
+            "description": "The validation error of one field: it sits inside its `Field`, and the call site ties it to the control with `aria-describedby` and sets `aria-invalid` on that control. `errors` takes `{ message }` objects, drops duplicates, and renders one message as text and several as a list. An operation's error (a failed upload or request) is `ErrorMessage`, not this. The message does not pop in. Its row opens from nothing to its height in 200ms, and the text follows a quarter of the way in, so the fields below slide down instead of jumping. The `Field`'s own gap is folded into the row while it is closed, so mounting it moves nothing. - **Always rendered** (`<FieldError errors={errors} />`): it opens when a message arrives and folds back in 140ms when the message clears. While it folds, the last message stays on the page, `aria-hidden` and `inert`, so a screen reader does not read it again; then it is removed. - **Rendered conditionally** (`{error && <FieldError>{error}</FieldError>}`): it still opens, through `@starting-style`, but it is unmounted with the caller's condition, so it leaves at once and the fields below close the gap in one step. Render it always to animate the exit. Under `prefers-reduced-motion` the base layer collapses the transitions to a frame: no row or movement, and the exit still completes. The element is a live region (`role=\"alert\"`) that is announced when it is mounted with a message, and again when the message changes.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -5051,7 +5994,8 @@
             ],
             "variants": [],
             "dataSlots": [
-              "field-error"
+              "field-error",
+              "field-error-content"
             ],
             "virtualSlots": [],
             "state": [],
@@ -5218,7 +6162,8 @@
           "examples/catalog/src/demos/field/horizontal.tsx",
           "examples/catalog/src/demos/field/invalid.tsx",
           "examples/catalog/src/demos/field/overview.tsx",
-          "examples/catalog/src/demos/field/responsive.tsx"
+          "examples/catalog/src/demos/field/responsive.tsx",
+          "examples/catalog/src/demos/field/validation.tsx"
         ]
       },
       "authored": {
@@ -5237,6 +6182,419 @@
         ],
         "whenToUse": "A form control needs its label, description and error laid out together, or related controls need one legend.",
         "whenNotToUse": "For a label on its own, use Label. For an icon, a unit or a button inside the control's border, use InputGroup. For an operation's error, such as a failed upload or request, use ErrorMessage."
+      }
+    },
+    {
+      "slug": "filter-bar",
+      "import": "@robomous/ui-core",
+      "source": "src/components/filter-bar.tsx",
+      "docsPage": "examples/catalog/src/content/components/filter-bar.mdx",
+      "extracted": {
+        "exports": [
+          "FilterBar",
+          "useFilterBarParams",
+          "FilterBarDatePreset",
+          "FilterBarDateRange",
+          "FilterBarDateRangeFilter",
+          "FilterBarFilter",
+          "FilterBarNumberPreset",
+          "FilterBarNumberRange",
+          "FilterBarNumberRangeFilter",
+          "FilterBarOption",
+          "FilterBarOptionsFilter",
+          "FilterBarValue",
+          "FilterBarValues"
+        ],
+        "parts": [
+          {
+            "name": "FilterBar",
+            "description": "A row of filters over a list: a search field, a pill per quick filter, and «+ Filter» for the rest. A filter that holds a value turns, in place, into a tinted chip with its values and a remove button, and pressing the chip reopens its editor anchored to it. Under the row, the result count and Clear all. Three kinds of filter, set by `type`: `options` (a checklist with search), `date-range` (presets and two native date fields) and `number-range` (quick ranges and a minimum and a maximum). The pills and chips are one toolbar: one Tab stop, the arrows, Home and End move along it, and Delete or Backspace removes the focused chip. The bar filters nothing itself: read `values` and `query` and filter the rows, and pass `resultCount`. Controlled with `values` and `onValuesChange` (`useFilterBarParams` keeps them in the URL), or left to itself with `defaultValues`; the search text likewise with `query`, `defaultQuery` and `onQueryChange`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"div\">, \"children\" | \"defaultValue\">"
+            ],
+            "props": [
+              {
+                "name": "filters",
+                "type": "FilterBarFilter[]",
+                "default": "",
+                "required": true,
+                "description": "The filters the bar offers, in order: each has an `id`, a `label` and a `type`."
+              },
+              {
+                "name": "values",
+                "type": "FilterBarValues",
+                "default": "",
+                "required": false,
+                "description": "The applied filters by id, to control the bar. Pair it with `onValuesChange`."
+              },
+              {
+                "name": "defaultValues",
+                "type": "FilterBarValues",
+                "default": "",
+                "required": false,
+                "description": "The applied filters a bar that is not controlled starts with."
+              },
+              {
+                "name": "onValuesChange",
+                "type": "(values: FilterBarValues) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with every applied filter whenever one is set, changed or removed. A filter with no value is left out, never written as an empty array or range."
+              },
+              {
+                "name": "query",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The search text, to control the field. Pair it with `onQueryChange`."
+              },
+              {
+                "name": "defaultQuery",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The search text a field that is not controlled starts with."
+              },
+              {
+                "name": "onQueryChange",
+                "type": "(query: string) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new search text on every change, including its clear button and Clear all."
+              },
+              {
+                "name": "showSearch",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Draws the search field ahead of the filters. On by default."
+              },
+              {
+                "name": "resultCount",
+                "type": "number",
+                "default": "",
+                "required": false,
+                "description": "How many rows match. Shown, and announced once it settles, under the row."
+              },
+              {
+                "name": "totalCount",
+                "type": "number",
+                "default": "",
+                "required": false,
+                "description": "How many rows there are in all, for «26 of 128 results»."
+              },
+              {
+                "name": "locale",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The locale dates and numbers are written in. The runtime's by default."
+              },
+              {
+                "name": "searchLabel",
+                "type": "string",
+                "default": "\"Search\"",
+                "required": false,
+                "description": "The accessible name of the search field."
+              },
+              {
+                "name": "searchPlaceholder",
+                "type": "string",
+                "default": "\"Search…\"",
+                "required": false,
+                "description": "The hint in the empty search field."
+              },
+              {
+                "name": "clearSearchLabel",
+                "type": "string",
+                "default": "\"Clear search\"",
+                "required": false,
+                "description": "The accessible name of the search field's clear button."
+              },
+              {
+                "name": "filtersLabel",
+                "type": "string",
+                "default": "\"Filters\"",
+                "required": false,
+                "description": "The accessible name of the toolbar of pills and chips."
+              },
+              {
+                "name": "addLabel",
+                "type": "string",
+                "default": "\"Filter\"",
+                "required": false,
+                "description": "The text of the button that opens the filters that are not quick."
+              },
+              {
+                "name": "moreFiltersLabel",
+                "type": "string",
+                "default": "\"More filters\"",
+                "required": false,
+                "description": "The heading of that menu."
+              },
+              {
+                "name": "chipHint",
+                "type": "string",
+                "default": "\"Enter edits the filter. Delete removes it.\"",
+                "required": false,
+                "description": "How a chip is used from the keyboard, read as the chip's description."
+              },
+              {
+                "name": "removeLabel",
+                "type": "(filter: string) => string",
+                "default": "(filter) => `Remove ${filter} filter`",
+                "required": false,
+                "description": "The accessible name of a chip's remove button, from the filter's label."
+              },
+              {
+                "name": "emptyValueLabel",
+                "type": "string",
+                "default": "\"Choose…\"",
+                "required": false,
+                "description": "What a chip says before it holds a value."
+              },
+              {
+                "name": "clearAllLabel",
+                "type": "string",
+                "default": "\"Clear all\"",
+                "required": false,
+                "description": "The text of the button that removes every filter and the search text."
+              },
+              {
+                "name": "resultsLabel",
+                "type": "(count: number, total: number | undefined) => string",
+                "default": "(count, total) => total === undefined ? `${count} ${count === 1 ? \"result\" : \"results\"}` : `${count} of ${total} results`",
+                "required": false,
+                "description": "The result count, from the matching rows and, when `totalCount` is set, all of them."
+              },
+              {
+                "name": "optionsSearchLabel",
+                "type": "(filter: string) => string",
+                "default": "(filter) => `Search ${filter}`",
+                "required": false,
+                "description": "The accessible name (and, with an ellipsis, the placeholder) of an options search."
+              },
+              {
+                "name": "noMatchesLabel",
+                "type": "string",
+                "default": "\"No matches\"",
+                "required": false,
+                "description": "What an options list says when no option matches the search."
+              },
+              {
+                "name": "matchCountLabel",
+                "type": "(count: number) => string",
+                "default": "",
+                "required": false,
+                "description": "What an options list announces as the search narrows it, from how many options match."
+              },
+              {
+                "name": "selectedCountLabel",
+                "type": "(count: number) => string",
+                "default": "(count) => (count === 0 ? \"Choose one or more\" : `${count} selected`)",
+                "required": false,
+                "description": "The footer of a checklist, from how many options are chosen."
+              },
+              {
+                "name": "clearFilterLabel",
+                "type": "string",
+                "default": "\"Clear\"",
+                "required": false,
+                "description": "The button in a checklist's footer that unchecks every option."
+              },
+              {
+                "name": "anyDateLabel",
+                "type": "string",
+                "default": "\"Any date\"",
+                "required": false,
+                "description": "The first choice of a date filter: no constraint."
+              },
+              {
+                "name": "customDateLabel",
+                "type": "string",
+                "default": "\"Custom range\"",
+                "required": false,
+                "description": "The last choice of a date filter, which opens the two date fields."
+              },
+              {
+                "name": "fromLabel",
+                "type": "string",
+                "default": "\"From\"",
+                "required": false,
+                "description": "The label of the first date field."
+              },
+              {
+                "name": "toLabel",
+                "type": "string",
+                "default": "\"To\"",
+                "required": false,
+                "description": "The label of the second date field."
+              },
+              {
+                "name": "dateOrderLabel",
+                "type": "string",
+                "default": "\"From is after To, so nothing will match.\"",
+                "required": false,
+                "description": "The error under the date fields when the first day is after the last."
+              },
+              {
+                "name": "rangesLabel",
+                "type": "string",
+                "default": "\"Quick ranges\"",
+                "required": false,
+                "description": "The accessible name of a number filter's quick ranges."
+              },
+              {
+                "name": "minLabel",
+                "type": "string",
+                "default": "\"Minimum\"",
+                "required": false,
+                "description": "The label of the minimum field."
+              },
+              {
+                "name": "maxLabel",
+                "type": "string",
+                "default": "\"Maximum\"",
+                "required": false,
+                "description": "The label of the maximum field."
+              },
+              {
+                "name": "noLimitLabel",
+                "type": "string",
+                "default": "\"No limit\"",
+                "required": false,
+                "description": "The hint in an empty maximum field."
+              },
+              {
+                "name": "rangeOrderLabel",
+                "type": "string",
+                "default": "\"The minimum is above the maximum, so nothing will match.\"",
+                "required": false,
+                "description": "The error under the number fields when the minimum is above the maximum."
+              },
+              {
+                "name": "decrementLabel",
+                "type": "(field: string) => string",
+                "default": "(field) => `Decrease ${field}`",
+                "required": false,
+                "description": "The accessible name of a number field's minus button, from the field's label."
+              },
+              {
+                "name": "incrementLabel",
+                "type": "(field: string) => string",
+                "default": "(field) => `Increase ${field}`",
+                "required": false,
+                "description": "The accessible name of a number field's plus button, from the field's label."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "filter-bar-chip",
+              "filter-bar-pill",
+              "filter-bar-trigger",
+              "filter-bar-remove",
+              "filter-bar-editor",
+              "filter-bar",
+              "filter-bar-row",
+              "filter-bar-search",
+              "filter-bar-filters",
+              "filter-bar-add",
+              "filter-bar-footer"
+            ],
+            "virtualSlots": [],
+            "state": [
+              {
+                "prop": "query",
+                "defaultProp": "defaultQuery",
+                "onChange": "onQueryChange"
+              },
+              {
+                "prop": "values",
+                "defaultProp": "defaultValues",
+                "onChange": "onValuesChange"
+              }
+            ],
+            "asChild": false
+          }
+        ],
+        "helpers": [
+          "useFilterBarParams",
+          "FilterBarDatePreset",
+          "FilterBarDateRange",
+          "FilterBarDateRangeFilter",
+          "FilterBarFilter",
+          "FilterBarNumberPreset",
+          "FilterBarNumberRange",
+          "FilterBarNumberRangeFilter",
+          "FilterBarOption",
+          "FilterBarOptionsFilter",
+          "FilterBarValue",
+          "FilterBarValues"
+        ],
+        "types": [
+          "FilterBarDatePreset",
+          "FilterBarDateRange",
+          "FilterBarDateRangeFilter",
+          "FilterBarFilter",
+          "FilterBarNumberPreset",
+          "FilterBarNumberRange",
+          "FilterBarNumberRangeFilter",
+          "FilterBarOption",
+          "FilterBarOptionsFilter",
+          "FilterBarValue",
+          "FilterBarValues"
+        ],
+        "foundation": [],
+        "composes": [
+          "Button",
+          "Command",
+          "DropdownMenu",
+          "Field",
+          "Input",
+          "Label",
+          "NumberStepper",
+          "Popover",
+          "RadioGroup",
+          "SearchInput",
+          "ToggleGroup"
+        ],
+        "demos": [
+          "examples/catalog/src/demos/filter-bar/controlled.tsx",
+          "examples/catalog/src/demos/filter-bar/date-range.tsx",
+          "examples/catalog/src/demos/filter-bar/narrow.tsx",
+          "examples/catalog/src/demos/filter-bar/number-range.tsx",
+          "examples/catalog/src/demos/filter-bar/options.tsx",
+          "examples/catalog/src/demos/filter-bar/overview.tsx",
+          "examples/catalog/src/demos/filter-bar/uncontrolled.tsx",
+          "examples/catalog/src/demos/filter-bar/url.tsx"
+        ]
+      },
+      "authored": {
+        "title": "FilterBar",
+        "category": "Forms",
+        "summary": "A row of filters over a list. A search, a pill per quick filter that turns into a chip once it holds a value, and «+ Filter» for the rest, with the result count below. Options, date ranges and number ranges, kept in the URL through `useFilterBarParams`.",
+        "related": [
+          "search-input",
+          "command",
+          "popover",
+          "table",
+          "filter-params"
+        ],
+        "builtOn": [
+          "Radix Popover",
+          "Radix Dropdown Menu",
+          "cmdk",
+          "Base UI Number Field"
+        ],
+        "whenToUse": "A list or a table needs several filters a reader combines and reads back at a glance, with a search beside them and a count of what matches.",
+        "whenNotToUse": "For one choice in a form, use Select or Combobox. For free text alone, use SearchInput. For a command palette, use Command."
       }
     },
     {
@@ -5593,6 +6951,13 @@
             ],
             "props": [
               {
+                "name": "size",
+                "type": "\"default\" | \"lg\"",
+                "default": "\"default\"",
+                "required": false,
+                "description": "The height of a single-line group: `default` is 28px, like `Input`; `lg` is 32px, like `Button`'s `lg`, and the control fills it. A group with a block addon or a textarea takes its height from its content and ignores this."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -5600,7 +6965,16 @@
                 "description": "Classes added to the part, merged after its own through `cn`."
               }
             ],
-            "variants": [],
+            "variants": [
+              {
+                "name": "size",
+                "values": [
+                  "default",
+                  "lg"
+                ],
+                "default": "default"
+              }
+            ],
             "dataSlots": [
               "input-group"
             ],
@@ -5623,6 +6997,13 @@
                 "description": "Where the addon sits: before or after the control on its row (`inline-start`, `inline-end`), or on a row of its own above or below it (`block-start`, `block-end`)."
               },
               {
+                "name": "variant",
+                "type": "\"default\" | \"segment\"",
+                "default": "\"default\"",
+                "required": false,
+                "description": "How the addon relates to the value. `default` sits beside it, in the same field. `segment` is a segment of its own, for a unit, a prefix or a suffix that is not part of the value: a full-height divider, a muted tint and 10px of padding. Use it on inline addons; an icon that belongs to the value (a magnifier) stays `default`."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -5640,6 +7021,14 @@
                   "block-end"
                 ],
                 "default": "inline-start"
+              },
+              {
+                "name": "variant",
+                "values": [
+                  "default",
+                  "segment"
+                ],
+                "default": "default"
               }
             ],
             "dataSlots": [
@@ -5857,6 +7246,7 @@
           "examples/catalog/src/demos/input-group/copy.tsx",
           "examples/catalog/src/demos/input-group/overview.tsx",
           "examples/catalog/src/demos/input-group/reveal.tsx",
+          "examples/catalog/src/demos/input-group/segments.tsx",
           "examples/catalog/src/demos/input-group/units-text.tsx",
           "examples/catalog/src/demos/input-group/with-addons.tsx",
           "examples/catalog/src/demos/input-group/with-textarea.tsx"
@@ -5935,6 +7325,7 @@
           "textarea",
           "input-group",
           "search-input",
+          "number-stepper",
           "field"
         ],
         "builtOn": [
@@ -6498,18 +7889,18 @@
       "authored": {
         "title": "LoadingDots",
         "category": "Feedback",
-        "summary": "Three breathing dots for work running in the background, set inline after the words that name it.",
+        "summary": "Deprecated in 0.7 for AsciiLoader. Three breathing dots for work running in the background, set inline after the words that name it.",
         "related": [
+          "ascii-loader",
           "spinner",
           "progress",
-          "skeleton",
-          "badge"
+          "skeleton"
         ],
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "Work of unknown length is running in the background, and the words that name it, such as \"Saving\", sit in a line of text.",
-        "whenNotToUse": "For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress."
+        "whenToUse": "Only in code that already uses it. It is deprecated in 0.7; new code uses AsciiLoader.",
+        "whenNotToUse": "For new code, use AsciiLoader (`variant=\"dots\"` keeps three dots). For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress."
       }
     },
     {
@@ -6527,7 +7918,7 @@
         "parts": [
           {
             "name": "NumberStepper",
-            "description": "A single-line number field with a decrement and an increment button, a step, bounds, and parsing that follows the locale. It is Base UI's `NumberField` drawn as an `InputGroup`, so a unit or a label is a child composed with `InputGroupAddon` and `InputGroupText`. The root takes the primitive's props as they are: `value` / `defaultValue` and `onValueChange` / `onValueCommitted` (the number, or `null` when the field is empty), `min`, `max`, `step`, `smallStep`, `largeStep`, `snapOnStep`, `allowOutOfRange`, `format` (`Intl.NumberFormatOptions`, for a percentage or a unit), `locale`, `disabled`, `readOnly`, `required`, `name` and `id`. `id` is the id of the input, so a `<label htmlFor>` names it. `className` lands on the root, which sizes the field; the group inside fills it. Uncontrolled, a form reset puts the value back to `defaultValue`; controlled, the parent owns the reset.",
+            "description": "A single-line number field with a decrement and an increment button, a step, bounds, and parsing that follows the locale. It is Base UI's `NumberField` drawn as an `InputGroup`, so a unit or a label is a child composed with `InputGroupAddon` and `InputGroupText`. The root takes the primitive's props as they are: `value` / `defaultValue` and `onValueChange` / `onValueCommitted` (the number, or `null` when the field is empty), `min`, `max`, `step`, `smallStep`, `largeStep`, `snapOnStep`, `allowOutOfRange`, `format` (`Intl.NumberFormatOptions`, for a percentage or a unit), `locale`, `disabled`, `readOnly`, `required`, `name` and `id`. `id` is the id of the input, so a `<label htmlFor>` names it. `className` lands on the root. The field does not fill its column: the control is as wide as its content, `[ - | 12 | + ]`, and the root is capped at `max-w-44` (11rem); the input is sized by its value between 5ch and 11ch. To fill a column, give the root `max-w-none *:grow` and the input `flex-1 max-w-none`. Uncontrolled, a form reset puts the value back to `defaultValue`; controlled, the parent owns the reset.",
             "extends": [
               "NumberFieldPrimitive.Root.Props"
             ],
@@ -6598,7 +7989,7 @@
           },
           {
             "name": "NumberStepperDecrement",
-            "description": "The button that lowers the value by one `step`, and the one a pointer can hold to repeat. It is not a tab stop (the primitive gives it `tabIndex={-1}`): keyboard users step with the arrow keys in the input. It disables itself at `min`. The icon is a minus, replaceable through `children`.",
+            "description": "The button that lowers the value by one `step`, and the one a pointer can hold to repeat. It is not a tab stop (the primitive gives it `tabIndex={-1}`): keyboard users step with the arrow keys in the input. It disables itself at `min`. The icon is a minus, replaceable through `children`. It is a full-height cell of the group (28px, `Input`'s height), split from the value by a hairline; its hover is instant, and a press shrinks the icon over 100ms. The invalid state is the group's alone: the buttons keep their hairline and take no `aria-invalid`.",
             "extends": [
               "NumberFieldPrimitive.Decrement.Props"
             ],
@@ -6621,7 +8012,7 @@
           },
           {
             "name": "NumberStepperIncrement",
-            "description": "The button that raises the value by one `step`, and the one a pointer can hold to repeat. It is not a tab stop (the primitive gives it `tabIndex={-1}`): keyboard users step with the arrow keys in the input. It disables itself at `max`. The icon is a plus, replaceable through `children`. It sits last in the group, so an inline-end `InputGroupAddon` (a unit) placed before it in the tree reads between the value and the button.",
+            "description": "The button that raises the value by one `step`, and the one a pointer can hold to repeat. It is not a tab stop (the primitive gives it `tabIndex={-1}`): keyboard users step with the arrow keys in the input. It disables itself at `max`. The icon is a plus, replaceable through `children`. It is a full-height cell like the decrement, split from the value by a hairline. It sits last in the group, so an inline-end `InputGroupAddon` (a unit) placed before it in the tree reads between the value and the button.",
             "extends": [
               "NumberFieldPrimitive.Increment.Props"
             ],
@@ -6644,7 +8035,7 @@
           },
           {
             "name": "NumberStepperInput",
-            "description": "The text field. Name it with `aria-label`, or with a `<label htmlFor>` that matches the root's `id`. Set `aria-invalid` and `aria-describedby` at the call site; the group draws the invalid ring. Arrow Up and Arrow Down step, with Shift by `largeStep` and with Alt by `smallStep`; Home and End jump to `min` and `max` when they are set. Enter and blur commit what was typed.",
+            "description": "The text field. Name it with `aria-label`, or with a `<label htmlFor>` that matches the root's `id`. Set `aria-invalid` and `aria-describedby` at the call site; the group draws the invalid ring. Arrow Up and Arrow Down step, with Shift by `largeStep` and with Alt by `smallStep`; Home and End jump to `min` and `max` when they are set. Enter and blur commit what was typed. It is sized by its value, between 5ch and 11ch; give it `flex-1` and `max-w-none` to make it fill.",
             "extends": [
               "NumberFieldPrimitive.Input.Props"
             ],
@@ -7179,12 +8570,14 @@
       "docsPage": "examples/catalog/src/content/components/progress.mdx",
       "extracted": {
         "exports": [
-          "Progress"
+          "Progress",
+          "ProgressAnnouncement",
+          "ProgressType"
         ],
         "parts": [
           {
             "name": "Progress",
-            "description": "A determinate progress bar. `value` fills it by its share of `max`, and the bar and the ARIA state always agree: a `max` that is not a number above 0 counts as 100, a `value` above `max` or below 0 is held to the nearer end, and a `value` that is missing or not a number is indeterminate. This component draws no indeterminate motion, so an indeterminate bar is an empty track with no `aria-valuenow`; use `Spinner` or `LoadingDots` for work you cannot measure.",
+            "description": "A progress indicator. `value` fills it by its share of `max`, and the drawing and the ARIA state always agree: a `max` that is not a number above 0 counts as 100, a `value` above `max` or below 0 is held to the nearer end, and a `value` that is missing or not a number is indeterminate, drawn as a loop with no `aria-valuenow`. With no `label` and no `stages`, a `bar` is the bare 4px track of 0.6 and the root is that track. A `label` adds a header with the caption (which names the progressbar) and the overall percent; `stages` names the steps of the work, each with its own percent. `type` draws it as one track (`bar`), a cell per stage (`segments`) or a ring (`circle`). The value moves on a spring that keeps up with bursts of updates and counts up in tabular numbers; reduced motion draws it at once.",
             "extends": [
               "React.ComponentProps<typeof ProgressPrimitive.Root>"
             ],
@@ -7197,6 +8590,48 @@
                 "description": "The value that counts as full. Anything that is not a number above 0 counts as 100."
               },
               {
+                "name": "type",
+                "type": "ProgressType",
+                "default": "\"bar\"",
+                "required": false,
+                "description": "How it draws: `bar`, one track; `segments`, one cell per stage (ten unnamed cells when there are no `stages`); `circle`, a ring with the caption and the percent beside it."
+              },
+              {
+                "name": "label",
+                "type": "React.ReactNode",
+                "default": "",
+                "required": false,
+                "description": "The visible caption: what is progressing. It names the progressbar (unless `aria-label` or `aria-labelledby` is passed) and brings a header with the overall percent."
+              },
+              {
+                "name": "stages",
+                "type": "string[]",
+                "default": "",
+                "required": false,
+                "description": "The names of the steps of the work, in order, each an equal share of it. On `bar` they are a legend under the track, on `segments` one cell each; every stage shows a check once done and its own percent while it is the current one. Ignored by `circle`."
+              },
+              {
+                "name": "announce",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Speak stage changes and completion in a polite live region beside the progressbar, never per value. Turn it on for the one progress a view is about, not for every row of a list."
+              },
+              {
+                "name": "indeterminateLabel",
+                "type": "React.ReactNode",
+                "default": "\"Preparing\"",
+                "required": false,
+                "description": "What the header says in place of the percent while the value is indeterminate."
+              },
+              {
+                "name": "announcementLabel",
+                "type": "(announcement: ProgressAnnouncement) => string",
+                "default": "defaultAnnouncement",
+                "required": false,
+                "description": "The words `announce` speaks, from the stage and the name. Defaults to English."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -7206,24 +8641,41 @@
             ],
             "variants": [],
             "dataSlots": [
+              "progress-value",
+              "progress-label",
+              "progress-ring",
+              "progress-indicator",
+              "progress-header",
+              "progress-segments",
+              "progress-track",
+              "progress-stages",
               "progress",
-              "progress-indicator"
+              "progress-status"
             ],
             "virtualSlots": [],
             "state": [],
             "asChild": true
           }
         ],
-        "helpers": [],
-        "types": [],
+        "helpers": [
+          "ProgressAnnouncement",
+          "ProgressType"
+        ],
+        "types": [
+          "ProgressAnnouncement",
+          "ProgressType"
+        ],
         "foundation": [
           "radix-ui/Progress"
         ],
         "composes": [],
         "demos": [
+          "examples/catalog/src/demos/progress/indeterminate.tsx",
           "examples/catalog/src/demos/progress/overview.tsx",
+          "examples/catalog/src/demos/progress/several.tsx",
           "examples/catalog/src/demos/progress/stages.tsx",
           "examples/catalog/src/demos/progress/thickness.tsx",
+          "examples/catalog/src/demos/progress/types.tsx",
           "examples/catalog/src/demos/progress/upload.tsx",
           "examples/catalog/src/demos/progress/value.tsx"
         ]
@@ -7231,18 +8683,18 @@
       "authored": {
         "title": "Progress",
         "category": "Feedback",
-        "summary": "A determinate progress bar. `value` fills it by its share of `max` (100 unless you say otherwise) and feeds `aria-valuenow`; completion is an amount, not a polarity, so there is no variant.",
+        "summary": "A progress indicator that fills by `value` over `max` and feeds `aria-valuenow`. A `label` names it and brings the overall percent; `stages` names the steps, each with its own percent; `type` draws it as a bar, segments or a ring. The value moves on a spring that keeps up with bursts.",
         "related": [
           "spinner",
-          "loading-dots",
+          "ascii-loader",
           "skeleton",
           "slider"
         ],
         "builtOn": [
           "Radix Progress"
         ],
-        "whenToUse": "Work has a known amount, such as an upload or an export, and the reader can watch how far it has come.",
-        "whenNotToUse": "For work you cannot measure, use Spinner or LoadingDots. For a value the reader sets, use Slider."
+        "whenToUse": "Work has a known amount, such as an upload, an export or a batch with named steps, and the reader can watch how far it has come.",
+        "whenNotToUse": "For a wait too short to measure or with no place for a caption, use Spinner or AsciiLoader. For a value the reader sets, use Slider."
       }
     },
     {
@@ -7287,7 +8739,7 @@
           },
           {
             "name": "RadioGroupItem",
-            "description": "The control is a 24px button with the 16px circle drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the circle sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the circle is drawn from the button's state.",
+            "description": "The control is a 24px button with the 16px circle drawn inside it, because WCAG 2.5.8 measures the element that takes the press. A negative margin gives the 4px back to the layout, so the circle sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the circle is drawn from the button's state. Chosen, the circle fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an unchosen circle does not change on hover. Invalid, an unchosen circle takes a destructive edge and a chosen one keeps its fill; both wear the destructive ring, and their focus glow turns destructive. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the circle a little (none under reduced motion).",
             "extends": [
               "React.ComponentProps<typeof RadioGroupPrimitive.Item>"
             ],
@@ -7357,7 +8809,7 @@
         "parts": [
           {
             "name": "ResizeHandle",
-            "description": "A window splitter for one edge of one panel: a focusable `role=\"separator\"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages, no nesting and no collapsing. Enter and a double click reset to `resetValue` instead of collapsing the pane. Works controlled (`value` and `onValueChange`) or uncontrolled (`defaultValue`). While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text.",
+            "description": "A window splitter for one edge of one panel: a focusable `role=\"separator\"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages and no nesting. A grip on the line says it moves. Enter and a double click reset to `resetValue`. With `collapsible`, a round button at the head of the line collapses the panel to a rail and brings it back at the size it had, and Enter does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`). A collapsible handle and its button sit in a seam (`data-slot=\"resize-handle-seam\"`) that takes the handle's place in the layout; `className` and the other props still go to the handle, so a class that places or hides it goes on an element around it. While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text.",
             "extends": [
               "Omit<React.ComponentProps<\"div\">, \"defaultValue\" | \"onChange\" | \"aria-label\" | \"children\">"
             ],
@@ -7455,10 +8907,10 @@
               },
               {
                 "name": "getValueText",
-                "type": "(value: number) => string",
+                "type": "(value: number, state: { collapsed: boolean }) => string",
                 "default": "",
                 "required": false,
-                "description": "The text a screen reader reads for a size. Defaults to \"N pixels\"."
+                "description": "The text a screen reader reads for a size. Defaults to \"N pixels\", and to \"Collapsed\" while the panel is collapsed."
               },
               {
                 "name": "disabled",
@@ -7466,6 +8918,48 @@
                 "default": "false",
                 "required": false,
                 "description": "Stops the handle from responding to pointer and keys and takes it out of the tab order."
+              },
+              {
+                "name": "collapsible",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Adds a round button at the head of the line that collapses the panel to a rail and brings it back at the size it had. Enter toggles it too, instead of resetting. The panel is yours: draw its rail while it is collapsed."
+              },
+              {
+                "name": "collapsed",
+                "type": "boolean",
+                "default": "",
+                "required": false,
+                "description": "Whether the panel is collapsed, when the parent owns it. Use with `onCollapsedChange`."
+              },
+              {
+                "name": "defaultCollapsed",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Whether the panel starts collapsed, when the handle owns it."
+              },
+              {
+                "name": "onCollapsedChange",
+                "type": "(collapsed: boolean) => void",
+                "default": "",
+                "required": false,
+                "description": "Called when the button or Enter collapses the panel (`true`) or restores it (`false`)."
+              },
+              {
+                "name": "collapseLabel",
+                "type": "string",
+                "default": "\"Collapse panel\"",
+                "required": false,
+                "description": "The collapse button's name while the panel is open, such as \"Collapse details\"."
+              },
+              {
+                "name": "expandLabel",
+                "type": "string",
+                "default": "\"Expand panel\"",
+                "required": false,
+                "description": "The collapse button's name while the panel is collapsed, such as \"Expand details\"."
               },
               {
                 "name": "className",
@@ -7478,10 +8972,18 @@
             "variants": [],
             "dataSlots": [
               "resize-handle",
-              "resize-handle-line"
+              "resize-handle-line",
+              "resize-handle-grip",
+              "resize-handle-seam",
+              "resize-handle-collapse"
             ],
             "virtualSlots": [],
             "state": [
+              {
+                "prop": "collapsed",
+                "defaultProp": "defaultCollapsed",
+                "onChange": "onCollapsedChange"
+              },
               {
                 "prop": "value",
                 "defaultProp": "defaultValue",
@@ -7500,8 +9002,11 @@
           "ResizeHandleChangeReason"
         ],
         "foundation": [],
-        "composes": [],
+        "composes": [
+          "Tooltip"
+        ],
         "demos": [
+          "examples/catalog/src/demos/resize-handle/collapse.tsx",
           "examples/catalog/src/demos/resize-handle/disabled.tsx",
           "examples/catalog/src/demos/resize-handle/horizontal.tsx",
           "examples/catalog/src/demos/resize-handle/overview.tsx",
@@ -7848,7 +9353,7 @@
           },
           {
             "name": "SelectContent",
-            "description": "",
+            "description": "The list. It opens beside the trigger, never over it: below and aligned to its start unless the call site picks another `side` or `align`, and on the opposite side when there is no room. It has no exit animation, so it is gone on the frame a choice or Escape closes it.",
             "extends": [
               "React.ComponentProps<typeof SelectPrimitive.Content>"
             ],
@@ -7856,16 +9361,37 @@
               {
                 "name": "position",
                 "type": "\"item-aligned\" | \"popper\"",
-                "default": "\"item-aligned\"",
+                "default": "\"popper\"",
                 "required": false,
-                "description": "`item-aligned` opens the list over the trigger so the selected option sits on it, as a native select does; `popper` opens it beside the trigger like a popover."
+                "description": "`popper` opens the list beside the trigger, at least as wide as it. `item-aligned` opens it over the trigger so the selected option sits where the value was, as a native select does; it hides the trigger and ignores `side`, `align` and `sideOffset`."
+              },
+              {
+                "name": "side",
+                "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+                "default": "\"bottom\"",
+                "required": false,
+                "description": "The side of the trigger the list opens on. Pick it for the place: `top` in a status bar at the foot of a window, `bottom` in a form or a toolbar. It flips to the opposite side when there is no room."
               },
               {
                 "name": "align",
                 "type": "\"start\" | \"center\" | \"end\"",
-                "default": "\"center\"",
+                "default": "\"start\"",
                 "required": false,
-                "description": "How the list lines up with the trigger. It applies to `popper`; `item-aligned` ignores it."
+                "description": "How the list lines up with the trigger along that side: `end` for a filter at the end of a toolbar."
+              },
+              {
+                "name": "sideOffset",
+                "type": "number",
+                "default": "6",
+                "required": false,
+                "description": "The gap between the trigger and the list, in pixels."
+              },
+              {
+                "name": "collisionPadding",
+                "type": "React.ComponentProps<typeof SelectPrimitive.Content>[\"collisionPadding\"]",
+                "default": "12",
+                "required": false,
+                "description": "How close to the edge of the viewport the list may come before it flips or shifts, in pixels."
               },
               {
                 "name": "className",
@@ -8094,7 +9620,9 @@
           "examples/catalog/src/demos/select/groups.tsx",
           "examples/catalog/src/demos/select/multiline.tsx",
           "examples/catalog/src/demos/select/overview.tsx",
+          "examples/catalog/src/demos/select/placement.tsx",
           "examples/catalog/src/demos/select/position.tsx",
+          "examples/catalog/src/demos/select/side.tsx",
           "examples/catalog/src/demos/select/sizes.tsx",
           "examples/catalog/src/demos/select/with-icons.tsx"
         ]
@@ -8471,7 +9999,7 @@
         "parts": [
           {
             "name": "ShowMore",
-            "description": "A long region shown in part, with one control to reveal the rest. The content keeps its place in the document while collapsed — clipped, not removed — so find-in-page and a screen reader still reach it.",
+            "description": "A long region shown in part, with one control to reveal the rest. The content keeps its place in the document while collapsed — clipped, not removed — so find-in-page and a screen reader still reach it. It opens and closes by animating its height, and while it is open the control sticks to the bottom of the viewport, so it is in reach from anywhere in the text.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -8498,6 +10026,13 @@
                 "description": "Runs with the new state when the reader presses the control."
               },
               {
+                "name": "anchor",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Keeps the reader where they are. While the rest is shown, the control sticks to the bottom of the viewport, and closing scrolls the page along with the collapse so the control stays under the pointer. Turn it off where the control must not stick, such as inside a region that scrolls under a fixed footer, or where the page must not be scrolled for the reader. The wash behind the sticky control is the page's colour. On another surface, such as a Card, a Popover or a Sheet, set `--show-more-surface` on `ShowMore` to that surface's role, for example `className=\"[--show-more-surface:var(--card)]\"`."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -8521,7 +10056,7 @@
           },
           {
             "name": "ShowMoreContent",
-            "description": "The region. Collapsed, it stops at `collapsedHeight` and fades out over its last few lines, which says \"this continues\" without a word.",
+            "description": "The region. Collapsed, it stops at `collapsedHeight` and fades out over its last lines, which says \"this continues\" without a word. Opening and closing animate the height and the fade together, and a press halfway turns the motion around from where it is. What lies below the fold is out of the tab order while collapsed (`tabindex=\"-1\"`), though it stays in the document and in the accessibility tree.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -8551,7 +10086,7 @@
           },
           {
             "name": "ShowMoreTrigger",
-            "description": "The control: a small pill on a hairline that runs the width of the region, so it reads as a fold in the content rather than one more button in it.",
+            "description": "The control: a small pill on a hairline that runs the width of the region, so it reads as a fold in the content rather than one more button in it. While the rest is shown it sticks to the bottom of the viewport.",
             "extends": [
               "Omit<React.ComponentProps<\"button\">, \"children\">"
             ],
@@ -8594,6 +10129,8 @@
           "Button"
         ],
         "demos": [
+          "examples/catalog/src/demos/show-more/anchored.tsx",
+          "examples/catalog/src/demos/show-more/card.tsx",
           "examples/catalog/src/demos/show-more/default.tsx",
           "examples/catalog/src/demos/show-more/list.tsx",
           "examples/catalog/src/demos/show-more/overview.tsx",
@@ -8604,7 +10141,7 @@
       "authored": {
         "title": "ShowMore",
         "category": "Layout & shell",
-        "summary": "A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest.",
+        "summary": "A long region shown in part, faded at its fold, with one control on a hairline to reveal the rest. It opens and closes by animating its height, and keeps the control where the reader is.",
         "related": [
           "collapsible",
           "accordion",
@@ -8625,7 +10162,10 @@
       "extracted": {
         "exports": [
           "Sidebar",
+          "SidebarBrand",
+          "SidebarBrandTrigger",
           "SidebarContent",
+          "SidebarEdgeTrigger",
           "SidebarFooter",
           "SidebarGroup",
           "SidebarGroupAction",
@@ -8712,6 +10252,82 @@
             "asChild": false
           },
           {
+            "name": "SidebarBrand",
+            "description": "The brand row at the top of the panel, in a `SidebarHeader`: your brand or workspace switcher, with the button that collapses the panel at its end. Collapsed to icons, the row is only `logo`, which becomes the button that expands the panel again. In the phone's Sheet the row shows only your content; a `SidebarEdgeTrigger` closes the Sheet there.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "logo",
+                "type": "React.ReactNode",
+                "default": "",
+                "required": true,
+                "description": "The mark shown when the panel is collapsed to icons, where it is the button that expands it."
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Toggle Sidebar\"",
+                "required": false,
+                "description": "The accessible name of the collapse button and of the logo's button."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "sidebar-brand"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "SidebarBrandTrigger",
+            "description": "The logo as the button that expands a collapsed sidebar. It renders only while the sidebar is collapsed on a desktop: `SidebarBrand` draws it in the icon rail, and for `collapsible=\"offcanvas\"`, where the panel leaves the screen, put it in the page's header. Hovering or focusing it swaps the mark for the glyph of the action. Toggles after your `onClick`, unless that calls `preventDefault`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"button\">, \"ref\">"
+            ],
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Toggle Sidebar\"",
+                "required": false,
+                "description": "The button's accessible name, as `sr-only` text: the button shows only the logo."
+              },
+              {
+                "name": "side",
+                "type": "\"left\" | \"right\"",
+                "default": "\"left\"",
+                "required": false,
+                "description": "The sidebar's `side`, which the glyph shown on hover points from. Inside `Sidebar` the panel's own side is used."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "sidebar-brand-trigger",
+              "sidebar-brand-trigger-logo",
+              "sidebar-brand-trigger-glyph"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
             "name": "SidebarContent",
             "description": "",
             "extends": [
@@ -8729,6 +10345,43 @@
             "variants": [],
             "dataSlots": [
               "sidebar-content"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "SidebarEdgeTrigger",
+            "description": "On a phone, where the sidebar is a Sheet and has no edge on screen, the control on an edge. In the page (inside `SidebarInset`, which it is placed against) it is a tab on the screen's edge that opens the Sheet; inside `Sidebar` it is a round knob on the Sheet's edge that closes it. On a desktop it renders nothing. Toggles after your `onClick`, unless that calls `preventDefault`.",
+            "extends": [
+              "React.ComponentProps<\"button\">"
+            ],
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Toggle Sidebar\"",
+                "required": false,
+                "description": "The button's accessible name, as `sr-only` text: the button shows only a chevron."
+              },
+              {
+                "name": "side",
+                "type": "\"left\" | \"right\"",
+                "default": "\"left\"",
+                "required": false,
+                "description": "The screen edge the tab sits on, which should be the sidebar's `side`. Inside `Sidebar` the knob takes the panel's own side."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "sidebar-edge-trigger"
             ],
             "virtualSlots": [],
             "state": [],
@@ -9401,6 +11054,7 @@
           "examples/catalog/src/demos/sidebar/anatomy.tsx",
           "examples/catalog/src/demos/sidebar/collapsing.tsx",
           "examples/catalog/src/demos/sidebar/floating.tsx",
+          "examples/catalog/src/demos/sidebar/header-trigger.tsx",
           "examples/catalog/src/demos/sidebar/inset.tsx",
           "examples/catalog/src/demos/sidebar/loading.tsx",
           "examples/catalog/src/demos/sidebar/outline.tsx",
@@ -9479,7 +11133,7 @@
         "related": [
           "spinner",
           "progress",
-          "loading-dots",
+          "ascii-loader",
           "empty"
         ],
         "builtOn": [
@@ -9501,7 +11155,7 @@
         "parts": [
           {
             "name": "Slider",
-            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values.",
+            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values. The track is 6px and the range fills with `selection`. Each thumb is a 16px disc with a hairline edge; a hover darkens the hairline and nothing else. While a thumb is dragged, or has keyboard focus, the disc becomes a ring around a blue core and a bubble (`slider-value`) shows its value, written by `Intl.NumberFormat` from `format` and `locale`, above the thumb (beside it when vertical). The bubble is `aria-hidden`: the thumb already says the value, through `aria-valuenow`, and through `aria-valuetext` when `format` is given.",
             "extends": [
               "React.ComponentProps<typeof SliderPrimitive.Root>"
             ],
@@ -9528,6 +11182,27 @@
                 "description": "The highest value the slider can take."
               },
               {
+                "name": "format",
+                "type": "Intl.NumberFormatOptions",
+                "default": "",
+                "required": false,
+                "description": "How the value is written, as `Intl.NumberFormat` options: `{ style: \"unit\", unit: \"percent\" }` reads \"60%\", `{ style: \"unit\", unit: \"meter-per-second\", maximumFractionDigits: 1 }` reads \"1.6 m/s\". It writes the bubble and, when given, each thumb's `aria-valuetext`, so a screen reader hears the unit too."
+              },
+              {
+                "name": "locale",
+                "type": "Intl.LocalesArgument",
+                "default": "",
+                "required": false,
+                "description": "The locale the value is written in (`\"es-ES\"` reads \"1,6 m/s\"). The runtime's when omitted; on a server-rendered page, pass it, or the server and the browser may write different text."
+              },
+              {
+                "name": "showValue",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Shows the value bubble while a thumb is dragged or has keyboard focus."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -9540,7 +11215,8 @@
               "slider",
               "slider-track",
               "slider-range",
-              "slider-thumb"
+              "slider-thumb",
+              "slider-value"
             ],
             "virtualSlots": [],
             "state": [
@@ -9562,6 +11238,7 @@
         "demos": [
           "examples/catalog/src/demos/slider/commit.tsx",
           "examples/catalog/src/demos/slider/disabled.tsx",
+          "examples/catalog/src/demos/slider/format.tsx",
           "examples/catalog/src/demos/slider/min-max.tsx",
           "examples/catalog/src/demos/slider/overview.tsx",
           "examples/catalog/src/demos/slider/range.tsx",
@@ -9607,7 +11284,7 @@
                 "type": "\"default\" | \"inverted\" | \"info\" | \"success\" | \"warning\" | \"error\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": "The snippet's colours. `default` is bordered, `inverted` swaps foreground and background, and `info`, `success`, `warning` and `error` use their status roles."
+                "description": "The snippet's colours. `default` is bordered on the page colour, `inverted` is a soft surface one step toward `muted` in light and in dark (it was the foreground colour as a fill before 0.7), and `info`, `success`, `warning` and `error` use their status roles."
               },
               {
                 "name": "text",
@@ -9617,11 +11294,18 @@
                 "description": "The command to show and copy: a string, or an array of lines for a short block."
               },
               {
+                "name": "overflow",
+                "type": "\"scroll\" | \"truncate-middle\"",
+                "default": "\"scroll\"",
+                "required": false,
+                "description": "What a command wider than the snippet does. `scroll` keeps one line and scrolls it sideways, under an edge fade. `truncate-middle` cuts each line in the middle, so its start and its end both show, and an expand button opens the whole command in place."
+              },
+              {
                 "name": "\"aria-label\"",
                 "type": "string",
                 "default": "",
                 "required": false,
-                "description": "Names the command for assistive technology while it overflows and takes a tab stop (a `region`). Defaults to \"Command\", or \"Snippet\" without the prompt. Pass it to tell several snippets on a page apart; it names the scrolling text, not the container."
+                "description": "Names the command for assistive technology while it overflows and takes a tab stop (a `region`). Defaults to \"Command\", or \"Snippet\" without the prompt. Pass it to tell several snippets on a page apart; it names the scrolling text, not the container. Only `overflow=\"scroll\"` scrolls, so only it uses this."
               },
               {
                 "name": "\"aria-labelledby\"",
@@ -9687,6 +11371,13 @@
                 "description": "What the polite live region announces when the copy failed."
               },
               {
+                "name": "expandLabel",
+                "type": "string",
+                "default": "\"Show the full command\"",
+                "required": false,
+                "description": "The expand button's name (`overflow=\"truncate-middle\"`). It does not change when the command opens: `aria-expanded` says which state it is in."
+              },
+              {
                 "name": "className",
                 "type": "string",
                 "default": "",
@@ -9732,6 +11423,7 @@
           "examples/catalog/src/demos/snippet/multi-line.tsx",
           "examples/catalog/src/demos/snippet/no-prompt.tsx",
           "examples/catalog/src/demos/snippet/overview.tsx",
+          "examples/catalog/src/demos/snippet/truncate-middle.tsx",
           "examples/catalog/src/demos/snippet/variants.tsx"
         ]
       },
@@ -9761,6 +11453,7 @@
           "SortableList",
           "SortableListHandle",
           "SortableListItem",
+          "SortableListRemove",
           "SortableListAnnouncement",
           "SortableListChangeDetails",
           "SortableListChangeReason"
@@ -9768,7 +11461,7 @@
         "parts": [
           {
             "name": "SortableList",
-            "description": "Experimental. It rests on UI SDK, a beta held at an exact version, so a minor release may change its parts, props or `data-slot`s; the release's migration guide names any such change. A list whose order the reader changes: drag an item, or focus it, press Space, move it with the arrows and press Space again. Each item is a `SortableListItem` with a stable, unique `value`, written as a child of the list (directly or inside a Fragment): a child without a string `value` prop, such as a component that wraps an item, is not rendered. The list renders them in the order `value` (or `defaultValue`) gives, and asks for a new order through `onValueChange` once per move. An item the order leaves out goes at the end, and a key with no item is ignored, so adding or removing an item just works. Name it with `aria-label` or `aria-labelledby`. An item can hold no button or link of its own unless the list has `handle`: then each item is a plain list item and its `SortableListHandle` is what the reader drags and moves.",
+            "description": "Experimental. It rests on UI SDK, a beta held at an exact version, so a minor release may change its parts, props or `data-slot`s; the release's migration guide names any such change. A list whose order the reader changes: drag an item, or focus it, press Space, move it with the arrows and press Space again. Each item is a `SortableListItem` with a stable, unique `value`, written as a child of the list (directly or inside a Fragment): a child without a string `value` prop, such as a component that wraps an item, is not rendered. The list renders them in the order `value` (or `defaultValue`) gives, and asks for a new order through `onValueChange` once per move. An item the order leaves out goes at the end, and a key with no item is ignored, so adding or removing an item just works. Name it with `aria-label` or `aria-labelledby`. The item itself is what moves: picked up, it lifts and follows the pointer, the others spring out of its way, and let go it settles into its place. Under reduced motion nothing springs. An item can hold no button or link of its own unless the list has `handle`: then the list is a grid, each item a row, its `SortableListHandle` is what the reader drags and moves, and a `SortableListRemove` may remove it.",
             "extends": [
               "Omit<React.ComponentProps<\"ul\">, \"children\" | \"defaultValue\" | \"onChange\" | \"role\">",
               "{ \"aria-label\": string } | { \"aria-labelledby\": string }"
@@ -9800,14 +11493,14 @@
                 "type": "\"vertical\" | \"horizontal\"",
                 "default": "\"vertical\"",
                 "required": false,
-                "description": "Which way the items run: `horizontal` moves them with Left and Right."
+                "description": "Which way the items run: `horizontal` moves them with Left and Right. For the default shape; a list with `handle` is a grid whose rows run down."
               },
               {
                 "name": "handle",
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": "Drag and move items by their `SortableListHandle` instead of the whole item."
+                "description": "Drag and move items by their `SortableListHandle` instead of the whole item. The list becomes a grid of rows, one tab stop, so a row can also hold a `SortableListRemove`."
               },
               {
                 "name": "disabled",
@@ -9842,7 +11535,7 @@
                 "type": "{ list?: string; item?: string }",
                 "default": "",
                 "required": false,
-                "description": "What a screen reader calls the list and its items, in place of \"sortable list\" and \"sortable item\". Translate it with `instructions` and `announce`."
+                "description": "What a screen reader calls the list and its items, in place of \"sortable list\" and \"sortable item\". Translate it with `instructions` and `announce`. The default shape only: a list with `handle` is read as a grid of rows."
               },
               {
                 "name": "className",
@@ -9868,7 +11561,7 @@
           },
           {
             "name": "SortableListHandle",
-            "description": "The grip a reader drags an item by, in a SortableList with `handle`. It is a button, so it needs a name that says which item it moves: `aria-label=\"Reorder Mosaic\"`. It is disabled with its item, never on its own, so it stays focusable and says why it does nothing.",
+            "description": "The grip a reader drags an item by, in a SortableList with `handle`: the first cell of its row. It is a button, so it needs a name that says which item it moves: `aria-label=\"Reorder Mosaic\"`. It is disabled with its item, never on its own, so it stays focusable and says why it does nothing.",
             "extends": [
               "Omit<React.ComponentProps<\"button\">, \"type\" | \"value\" | \"disabled\">"
             ],
@@ -9890,6 +11583,7 @@
             ],
             "variants": [],
             "dataSlots": [
+              "sortable-list-cell",
               "sortable-list-handle"
             ],
             "virtualSlots": [],
@@ -9898,7 +11592,7 @@
           },
           {
             "name": "SortableListItem",
-            "description": "One entry of a SortableList. `value` is its stable key, the string the order is made of; `disabled` keeps it in place (it can't be picked up, the others move past it). Without `handle` on the list, the whole item is what the reader drags and moves, so it holds text, icons or a Badge, never a control.",
+            "description": "One entry of a SortableList. `value` is its stable key, the string the order is made of; `disabled` keeps it in place (it can't be picked up, the others move past it). Without `handle` on the list, the whole item is what the reader drags and moves, so it holds text, icons or a Badge, never a control. With `handle`, it is a row: its `SortableListHandle` and `SortableListRemove` are cells of their own, written as its direct children, and the rest of what it holds shares the cell between them. That cell is read, not reached by the arrows, so it holds no control of its own.",
             "extends": [
               "Omit<React.ComponentProps<\"li\">, \"value\" | \"role\">"
             ],
@@ -9928,6 +11622,37 @@
             "variants": [],
             "dataSlots": [
               "sortable-list-item"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "SortableListRemove",
+            "description": "The round × that removes its row, in a SortableList with `handle`: the last cell of the row. The list does not own its items, so `onClick` takes the item out of the order you render. The list gives the button its place in the grid: the arrows reach it, Delete on any cell of its row presses it, and when its row goes, focus moves to the row now in its place while the row fades out above the others closing the gap. It needs a name that says which item it removes: `aria-label=\"Remove Mosaic\"`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"button\">, \"type\" | \"value\">"
+            ],
+            "props": [
+              {
+                "name": "\"aria-label\"",
+                "type": "string",
+                "default": "",
+                "required": true,
+                "description": "Names the item it removes: `Remove Mosaic`."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "sortable-list-cell",
+              "sortable-list-remove"
             ],
             "virtualSlots": [],
             "state": [],
@@ -10035,7 +11760,7 @@
         "category": "Feedback",
         "summary": "A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.",
         "related": [
-          "loading-dots",
+          "ascii-loader",
           "progress",
           "skeleton",
           "button"
@@ -10059,7 +11784,7 @@
         "parts": [
           {
             "name": "SplitButton",
-            "description": "One clear default action welded to a menu of its close variants: `Deploy` beside `Deploy to preview`. Children are the menu's items — mirror the primary action as the first one, so a keyboard or screen-reader user meets the same set. Only `default`, `secondary` and `outline` are offered: a destructive action hidden in a dropdown is a sharp edge.",
+            "description": "One clear default action welded to a menu of its close variants: `Deploy` beside `Deploy to preview`. Children are the menu's items — mirror the primary action as the first one, so a keyboard or screen-reader user meets the same set. Only `default`, `secondary` and `outline` are offered: a destructive action hidden in a dropdown is a sharp edge. A pointer press on either half scales the whole split as one object (`data-pressed` on the root), never a half alone.",
             "extends": [
               "Omit<React.ComponentProps<\"div\">, \"onClick\">"
             ],
@@ -10189,7 +11914,7 @@
         "parts": [
           {
             "name": "Switch",
-            "description": "The control is a 24px-tall button with the track drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 14px `sm` track and the 16.6px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the track sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the track is drawn from the button's state.",
+            "description": "The control is a 24px-tall button with the track drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 14px `sm` track and the 16.6px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the track sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the track is drawn from the button's state. On, the track fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an off track does not change on hover. An invalid switch keeps a destructive edge, on or off. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the track a little (none under reduced motion).",
             "extends": [
               "React.ComponentProps<typeof SwitchPrimitive.Root>"
             ],

@@ -37,13 +37,19 @@ const AT_REST = [
   "button/variants",
   "button/sizes",
   "button/disabled",
+  "button-group/text-input",
   "badge/variants",
+  "badge/counts",
+  "badge/in-hosts",
+  "split-button/default",
   "input/default",
   "input/invalid",
   "input/disabled",
   "input/read-only",
   "field/errors",
   "checkbox/overview",
+  "input-group/overview",
+  "input-group/segments",
   "checkbox/indeterminate",
   "checkbox/disabled",
   "checkbox/invalid",
@@ -52,13 +58,21 @@ const AT_REST = [
   "radio-group/default",
   "radio-group/disabled",
   "radio-group/invalid",
+  "slider/overview",
+  "slider/vertical",
   "tabs/variants",
   "alert/variants",
+  "snippet/variants",
+  "snippet/truncate-middle",
+  "alert/action",
+  "card/footer",
+  "card/form",
   "table/footer",
   "table/pagination",
   "code-block/language-tabs",
   "code-block/added-removed",
   "sortable-list/basic",
+  "empty/ghost-shapes",
   "sortable-list/disabled",
   "sortable-list/handle",
   "number-stepper/overview",
@@ -70,6 +84,18 @@ const AT_REST = [
   "resize-handle/overview",
   "resize-handle/horizontal",
   "resize-handle/disabled",
+  "ascii-loader/overview",
+  "ascii-loader/spinners",
+  "ascii-loader/tones",
+  "filter-bar/overview",
+  "filter-bar/narrow",
+  "filter-bar/number-range",
+  "composer/formatting",
+  "composer/count",
+  "composer/narrow",
+  "resize-handle/collapse",
+  "progress/types",
+  "progress/indeterminate",
 ];
 
 for (const demo of AT_REST) {
@@ -121,10 +147,50 @@ const OPENED: { demo: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
+    demo: "filter-bar/overview",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Status: Paid, Overdue" }).click();
+      await expect(page.getByRole("listbox", { name: "Status" })).toBeVisible();
+    },
+  },
+  {
+    demo: "filter-bar/date-range",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Created: Last 7 days" }).click();
+      await page.getByRole("radio", { name: "Custom range" }).click();
+      await expect(page.getByLabel("From")).toBeVisible();
+    },
+  },
+  {
+    demo: "filter-bar/number-range",
+    open: async (page) => {
+      await page.getByRole("button", { name: /^Battery:/ }).click();
+      await expect(page.getByRole("textbox", { name: "Minimum" })).toBeVisible();
+    },
+  },
+  {
+    demo: "destructive-action-modal/overview",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Delete Project" }).click();
+      await expect(page.getByRole("alertdialog", { name: "Delete Project" })).toBeVisible();
+    },
+  },
+  {
     demo: "dialog/default",
     open: async (page) => {
       await page.getByRole("button", { name: "Open dialog" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
+    },
+  },
+  {
+    // At Half: the first section lit, the second dimmed and inert.
+    demo: "drawer/bottom-sheet",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Show amr-07" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      const half = page.getByRole("radio", { name: "Half" });
+      await half.click();
+      await expect(half).toHaveAttribute("aria-checked", "true");
     },
   },
 ];
@@ -140,7 +206,7 @@ for (const { demo, open } of OPENED) {
   }
 }
 
-/** Mid-interaction: SortableList focused from the keyboard, picked up and mid-drag, and a ResizeHandle focused. */
+/** Mid-interaction: a read-only field and a ButtonGroup input focused, SortableList focused from the keyboard, picked up and mid-drag, and a ResizeHandle focused. */
 const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void> }[] = [
   {
     demo: "input/read-only",
@@ -148,6 +214,14 @@ const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void>
     act: async (page) => {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("textbox", { name: "Account ID" })).toBeFocused();
+    },
+  },
+  {
+    demo: "button-group/text-input",
+    suffix: "-focused",
+    act: async (page) => {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("textbox", { name: "Address" })).toBeFocused();
     },
   },
   {
@@ -164,6 +238,19 @@ const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void>
     act: async (page) => {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("separator", { name: "Resize details" })).toBeFocused();
+    },
+  },
+  {
+    demo: "resize-handle/collapse",
+    suffix: "-collapsed",
+    act: async (page) => {
+      await page.getByRole("button", { name: "Collapse details" }).click();
+      await expect(page.getByRole("button", { name: "Expand details" })).toBeVisible();
+      // The pointer leaves and the button lets go of focus, so neither its tooltip nor a ring is
+      // in the shot: this is the collapsed seam at rest.
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await expect(page.getByRole("tooltip")).toHaveCount(0);
     },
   },
   {
@@ -185,7 +272,7 @@ const MOVING: { demo: string; suffix: string; act: (page: Page) => Promise<void>
       await page.mouse.move(x, box.y + box.height / 2);
       await page.mouse.down();
       await page.mouse.move(x, box.y + box.height * 1.9, { steps: 6 });
-      await expect(page.locator("[data-drag-preview]")).toHaveCount(1);
+      await expect(page.locator("[data-dragging]")).toHaveCount(1);
     },
   },
 ];
@@ -206,6 +293,7 @@ const RESPONSIVE: { demo: string; width: number; suffix: string }[] = [
   { demo: "sidebar/overview", width: 1280, suffix: "-desktop" },
   { demo: "sidebar/overview", width: 375, suffix: "-phone" },
   { demo: "table/overview", width: 375, suffix: "-phone" },
+  { demo: "filter-bar/overview", width: 390, suffix: "-phone" },
 ];
 
 for (const { demo, width, suffix } of RESPONSIVE) {

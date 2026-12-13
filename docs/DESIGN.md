@@ -2,7 +2,7 @@
 
 ## Purpose and ownership
 
-`@robomous/ui-core` is fifty-seven React components this repository owns outright, over behaviour from
+`@robomous/ui-core` is sixty React components this repository owns outright, over behaviour from
 Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster` and
 UI SDK under `SortableList` and `ComboboxVirtualList` — and the one stylesheet they resolve
 through. The package is **built on top of shadcn/ui**: a component starts as an item of the shadcn
@@ -32,7 +32,7 @@ adding a component, tests, releasing) is in [CONTRIBUTING.md](CONTRIBUTING.md).
 src/components/*.tsx   the components, one file each, exported by name from src/index.ts
 src/behaviors/*.ts     interaction logic beyond a primitive, without classes (ADR 0001, section 4)
 src/hooks/*            the hooks the components are built on (useIsMobile, useKeyboardScrollStop)
-src/lib/*              helpers shared by components (the clipboard, the filter-params URL helpers)
+src/lib/*              helpers shared by components (clipboard, address, filter URL helpers)
 src/icons.ts           lucide-react re-exported whole, the ./icons subpath
 src/theme/styles.css   the one visual contract: tokens, the trimmed Tailwind palette, base layer
 src/theme/shadcn.css   shadcn's utility and variant layer, vendored byte for byte, never edited
@@ -86,7 +86,9 @@ are exactly:
 | --- | --- |
 | Surfaces | `background`, `card`, `popover`, `muted`, each with a `-foreground` |
 | Emphasis | `primary`, `secondary`, `accent`, each with a `-foreground` |
+| Selection | `selection`, with a `-foreground`: what a control that is on fills with; `selection-ink`, text on a tint of it |
 | Status | `success`, `warning`, `info`, `destructive` |
+| Measure | `progress` |
 | Structure | `border`, `input`, `ring`, `overlay` |
 | Shell | `sidebar` and its seven companions, kept because two product shells paint with them |
 
@@ -98,6 +100,25 @@ are the two tinted literals among the greys: zinc, the scale that holds them, is
 neutral has no hue. Kept dark in dark, the charcoal read 1.41:1 against the page and `text-primary`
 1.27:1, so the role inverts as it always did. `overlay` is the scrim behind a
 Dialog or a Sheet: a purpose, not a pigment.
+
+`selection` is what "on" fills with (#246): a checked Checkbox, a chosen Radio, an on Switch and
+the Slider range, so the charcoal `primary` stays the colour of the main action and a chosen
+option reads as chosen, not as a button. It is the blue the maintainer picked, `#1e6af1`
+(`oklch(0.563 0.216 261.1)`) under white, 4.79:1; in dark the same blue mixed 62% with white in
+sRGB (`oklch(0.716 0.133 261.3)`, `#73a3f6`) under neutral-950, 7.80:1. It paints nothing else: a
+selected row, a menu item or a tab keeps `accent`.
+
+`selection-ink` is text on a tint of that blue (#267): an applied FilterBar chip is
+`text-selection-ink` on `bg-selection/10`. The blue itself read 4.18:1 on the light page's tint,
+under the 4.5:1 a 12px label needs, so the ink is a step darker in light, blue-700 (5.96:1 on the
+page's tint, 5.14:1 on the `/15` hover over `muted`, the tightest), and a step lighter in dark,
+blue-300 (9.70:1, and 6.44:1 at the tightest). Both are steps of the kept blue, not literals.
+
+`progress` is what a Progress fills with (#241): a measurement, not the one action, so it is not
+`primary`, whose charcoal on a grey track reads as a disabled control. It is blue-600 in light and
+blue-400 in dark, kept palette steps, a step apart from `info` (blue-700, blue-300) so a bar is not
+read as a status. It sits on the `muted` track and reads 4.82:1 on it and 5.26:1 on the page in
+light, 5.73:1 and 7.51:1 in dark, above the 3:1 of WCAG 1.4.11; `tokens.test.ts` holds the pairs.
 
 **Never a colour inside a class string.** Outside the roles and the kept scales, the one road left
 for a literal is an arbitrary value — `bg-[#eb5a47]`, `ring-[var(--x)]`, or a colour later in the
@@ -145,7 +166,9 @@ Three values stay literal because they are not steps: pure white (`background`, 
 in light), the translucent white strokes of the dark theme (`border`, `input`, `sidebar-border`),
 and the black scrim `overlay`. One grey is a sanctioned literal: the charcoal of `primary` and
 `sidebar-primary` (#206), a tinted grey from zinc, which is closed. The test pins both roles to its
-two values.
+two values. The selection blue (#246) is the other sanctioned literal: `#1e6af1` falls between
+blue-600 and blue-500, so no step of the kept blue spells it. The test pins both of its values and
+holds the dark one to its derivation (the light blue mixed 62% with white).
 
 **The seventeen hues are for data, not for controls** — a chart series, the colour a user picks
 for an annotation class — which is where a role has nothing to say. They compile as utilities
@@ -188,7 +211,11 @@ The pairs it holds are each `-foreground` on its surface, status ink on its `-su
 `muted-foreground` on `background`, `card`, `popover`, `secondary`, `accent`, `sidebar`, the
 `muted/40` and `muted/50` tints and a checked option's `primary/5`, and `destructive` on itself at
 `/10` (`/20` in dark) over each page surface, and on its hover tint (below), and the destructive
-Button's `destructive-foreground` on `destructive`, at rest and on its hover mix.
+Button's `destructive-foreground` on `destructive`, at rest and on its hover mix, and
+`selection-foreground` on `selection`, at rest and on the hover mix a checked control wears, and
+`selection-ink` on FilterBar's `selection` tint and its hover step over every page surface.
+`selection` itself is held at 3:1 against every surface a control sits on (4.39:1 on `muted` in
+light is the tightest), because the fill is what says the control is on (WCAG 1.4.11).
 
 Two light-theme values were moved to clear the line (#60;
 [MIGRATION-0.7](MIGRATION-0.7.md), section 2, records the change for consumers). Dark was already
@@ -278,7 +305,34 @@ a `/15` step of the ink for the anchor hover. Focus is the catalog's one ring, n
 has no surface role: it wears the destructive tint — the role over `/10` of itself (`/20` in
 dark), with a `/15` hover (`/25` in dark) — as does every other destructive variant or state but
 the Button's. `quiet` is `muted` — a state that exists without asking for attention. Geometry is
-untouched by every variant.
+untouched by every status variant.
+
+### The Badge's `count` variant (#243)
+
+A number, or a short word such as `New`, that belongs to the control it ends. It is a variant
+rather than the Badge's new default because the other variants have a life of their own (a chip in
+a row, a status, a link) where the host's ink does not exist, and because changing `default` would
+move every Badge in every consumer.
+
+**The colour is the host's.** `count` paints no colour of its own: its ink is inherited and its
+surface is `bg-current/14`, a wash of that ink (`/18` on a solid Button, where a lighter wash
+vanishes; `/8` in a destructive menu item, whose own `/10` tint leaves the usual wash 4.15:1).
+It follows every Button variant, hover, selection and theme with no restatement. A highlighted
+menu item repaints its descendants with `accent-foreground`, the ink the badge already wears,
+which is what erased a `default` Badge there. An inactive tab dims its label to 60% and a wash of
+that read 4.30:1, so the count there takes the full `foreground`. `tests/theme/badge-contrast.test.ts`
+holds every host pair at 4.5:1 from the stylesheet and `tests/browser/badge-pocket.spec.ts`
+measures them in a browser.
+
+**The geometry is a pocket.** 20px tall, 11px type (the other variants' is 10px), 6px of side
+padding, a 4px radius, and 8px to the label in a Button (the others sit 4px away). As its host's last child it sits at the
+trailing edge with the same inset above, below and after it (4px; 3px in a Button `xs` or `sm`),
+and its radius is the host's minus the inset, so the two curves are concentric (*Radius*). The
+host gives up its end padding with one `has-[>[data-slot=badge][data-variant=count]:last-child]`
+rule (`Button`, `TabsTrigger`, `DropdownMenuItem`, `ContextMenuItem`, `SidebarMenuButton`), and the
+badge steps its height and type to the host's size. Anywhere else, including a table cell, it is a
+rounded chip. A `link` Button holding a Badge does not underline on hover: an underline propagates
+into the badge's text and a child cannot opt out of it, so the label dims to `text-primary/80`.
 
 ## Action hierarchy
 
@@ -307,6 +361,10 @@ zone. In a dense list where the action repeats on every row, that weight is the 
 `ghost` icon button with a destructive menu item, or one destructive action after selection.
 Focus is the catalog's one ring.
 
+**Inside an Alert, the action is `secondary` at `size="sm"`, and the dismiss icon stays `ghost`.** The
+Alert has no fill, so the quiet filled button reads as an action without taking the page's `default`
+and without a second border beside the alert's hairline.
+
 **A status is not a step in the action hierarchy.** There is no `success` Button; a saved form
 reports itself with a toast or a Badge while its button stays `default`.
 
@@ -317,8 +375,10 @@ reports itself with a toast or a Badge while its button stays `default`.
   `default` plus four status variants (`info`, `success`, `warning`, `destructive`) that colour
   only the icon.
 - **Toaster** and `toast` — the outcome of something the reader just did.
-- **Progress** — how much of a known quantity is done. No polarity, no variant; it forwards its
-  `value` to the Radix root so `aria-valuenow` is announced with nothing asked of the caller.
+- **Progress** — how much of a known quantity is done, or a loop while the quantity is unknown.
+  No polarity, no variant: `type` changes the drawing (bar, segments, ring), never the meaning. It
+  forwards its `value` to the Radix root so `aria-valuenow` is announced with nothing asked of the
+  caller, and with `announce` it speaks stage changes in a polite region of its own.
 
 ## Surfaces, borders and focus
 
@@ -336,7 +396,8 @@ The base layer applies `border-border` and `outline-ring/50` to every element �
 overridden at once. `tests/theme/tokens.test.ts` asserts that absence.
 
 **Two focus recipes, chosen by whether the part has a border to darken.** Both are utilities defined
-once in `styles.css`. Never `ring-*` by hand.
+once in `styles.css`, and the soft one has a blue form for the selection controls. Never `ring-*` by
+hand.
 
 - **A part that darkens its own border on focus** (Input, Textarea, Select, Combobox chips,
   InputGroup, NumberStepper, Field cards, Button, Toggle, Badge) wears the **soft focus**: the border
@@ -344,15 +405,29 @@ once in `styles.css`. Never `ring-*` by hand.
   (`ring-3 ring-ring-soft/30`) beside `focus-visible:border-ring-soft`; the two are always written
   together, and `tokens.test.ts` fails when one appears without the other. `--ring-soft` is
   `neutral-400` in light and `neutral-500` in dark.
-- **A part with no border to darken** (Checkbox, Switch, RadioGroup, Slider, Tabs, Accordion,
+- **A selection control** (Checkbox, RadioGroup, Switch) wears the soft focus
+  **in the selection blue** (#246, the maintainer's *Halo*): the edge turns `--selection` and a 3px
+  glow of it sits outside, at 30% (34% in dark, where 30% fades more). It is the
+  `focus-ring-selection` utility (`ring-3 ring-selection/30 dark:ring-selection/34`) beside
+  `border-selection` under the same variant; `tokens.test.ts` fails when one appears without the
+  other. On a checked control the edge is already the fill, so the glow is the only change. Hover
+  draws no edge change (the maintainer's note); only a checked control's fill takes 10% of
+  `foreground` (darker in light, lighter in dark), its edge with it.
+- **The Slider thumb** (#249, the maintainer's *Burbuja*) shows focus inside itself: on keyboard
+  focus, as during a drag, its 16px disc becomes a 4px ring around a 6px core of the selection blue
+  and a bubble shows the value. The core is `selection` in light and, in dark, the lightened blue
+  mixed 70% toward the page, because the disc there is `foreground`: 4.79:1 and about 4.4:1
+  against the disc, so the Slider clears 3:1 and is not part of the exception below. A hover only
+  darkens the disc's hairline.
+- **A part with no border to darken** (Tabs, Accordion,
   Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
-  ResizeHandle) wears the **opaque focus**: a 2px ring of `--ring` (`neutral-500` in both themes),
-  the `focus-ring` utility (`ring-2 ring-ring!`). It is `!important`, so nothing recolours it while
-  it is focused.
+  ResizeHandle, FilterBar's chip) wears the **opaque focus**: a 2px ring of `--ring`
+  (`neutral-500` in both themes), the `focus-ring` utility (`ring-2 ring-ring!`). It is
+  `!important`, so nothing recolours it while it is focused.
 
 Where focus lands on one element and the ring is drawn on another, the same utility rides the
-variant that carries it: `group-focus-visible/checkbox:focus-ring` (Checkbox, Switch, RadioGroup,
-and the line inside ResizeHandle), `has-[:focus-visible]:focus-ring` (Attachment, ScrollArea,
+variant that carries it: `group-focus-visible/checkbox:focus-ring-selection` (Checkbox, Switch,
+RadioGroup), `group-focus-visible/resize-handle:focus-ring` (the line inside ResizeHandle), `has-[:focus-visible]:focus-ring` (Attachment, ScrollArea,
 Table, CodeBlock),
 `has-[[data-slot=input-group-control]:focus-visible]:focus-ring-soft` (InputGroup) and
 `focus-within:focus-ring-soft` (Combobox chips). A part that must not draw it (an `Input` inside an
@@ -362,8 +437,10 @@ Table, CodeBlock),
 (`/50` of it in dark). On focus the soft ring turns destructive too
 (`aria-invalid:focus-visible:ring-destructive/30`), so a red border is never framed by a grey ring.
 The label and the value keep their own colour; only `FieldError` is red. A Checkbox, Switch or Radio
-has no border to carry this, so an invalid one keeps its destructive ring at rest and the opaque
-ring on focus.
+has no field border to carry this, so an invalid one keeps its destructive ring at rest (an
+unchecked Checkbox or Radio, and any Switch, a destructive edge too; a checked Checkbox or Radio
+keeps its fill as its edge); on focus the edge stays as it was and the glow turns
+`ring-destructive/30`, never a blue glow around a red edge.
 
 **The soft focus is below 3:1 on purpose.** WCAG 1.4.11 asks 3:1 of a focus indicator, and the
 soft focus does not reach it: it follows the design reference the maintainer supplied (2026-12-06),
@@ -393,6 +470,24 @@ ring is held at 3:1 by `tests/theme/tokens.test.ts`; the soft border is held at 
 set in a real browser, in both themes: the opaque targets must draw one 2px band of 3:1 or more, and
 the soft targets one 3px ring at 30% of `--ring-soft` (or `--destructive` when invalid) beside the
 matching border.
+
+**The selection focus is part of the same exception** (#246). The maintainer compared three ways of
+drawing focus around the selection fill (*Halo*, a 3:1 light-blue outline held off by a band of
+page, and a tinted plate behind the control) and chose Halo knowing it measures below 3:1. On an
+unchecked control the blue edge carries it (4.79:1 in light, 7.80:1 in dark, on the page); on a
+checked one the edge is the fill, so the glow is the only signal, and it is 3.14:1 (light) and
+4.24:1 (dark) against the fill it surrounds. Measured on the role values:
+
+| Surface the control sits on | Glow light (30%) | Glow dark (34%) | Edge light | Edge dark |
+| --- | --- | --- | --- | --- |
+| `background` | 1.53:1 | 1.84:1 | 4.79:1 | 7.80:1 |
+| `card`, `popover` | 1.53:1 | 1.90:1 | 4.79:1 | 7.06:1 |
+| `sidebar` | 1.51:1 | 1.90:1 | 4.59:1 | 7.06:1 |
+| `muted` | 1.50:1 | 1.87:1 | 4.39:1 | 5.96:1 |
+
+`tests/theme/tokens.test.ts` holds the glow at 1.5:1 (light) and 1.8:1 (dark) on the page and the
+edge at 3:1, so neither can fade further, and `focus-ring.spec.ts` holds the 3px glow at 30% or 34%
+of `--selection` beside a `--selection` edge in a real browser.
 
 **The resting field border is below 3:1 on purpose too.** `--input`, the 1px hairline of Input,
 Textarea, Select, InputGroup and NumberStepper at rest, is `neutral-200` in light and white at 12%
@@ -489,7 +584,8 @@ next menu is read as an interaction outside the closing one and swallowed.
 
 **A surface whose trigger can be pressed again on the next frame leaves on the frame it is
 dismissed.** That is `DropdownMenuContent` and `DropdownMenuSubContent`, `ContextMenuContent` and
-`ContextMenuSubContent`, and `PopoverContent`: none of them carries an exit animation. The test for
+`ContextMenuSubContent`, `PopoverContent` and `SelectContent`: none of them carries an exit
+animation. The test for
 each one gives any exit-animation utility a real `animation-name` and a live `getComputedStyle`, so
 a surface that lingers fails the way it does in a browser — the next press does not land — and each
 file first proves the fixture bites on that component before reading its absence as a pass.
@@ -499,8 +595,50 @@ dialog's, a sheet's, a drawer's, a tooltip's, a hover card's. The reader has to 
 find the trigger again, and the frames the animation costs are frames nobody was waiting on.
 `TooltipProvider` defaults `delayDuration` to `0`.
 
+A message that makes room for itself opens and folds rather than popping: `FieldError`'s row
+animates `grid-template-rows` from `0fr` to `1fr` (200ms, `cubic-bezier(0.23, 1, 0.32, 1)`) and the
+text fades and rises 4px a quarter of the way in, so the fields below slide instead of jumping. It
+folds back in 140ms, keeping the last message on the page, `aria-hidden` and `inert`, until the row
+is shut, and the `Field`'s gap is folded into the closed row so that mounting it moves nothing. A
+caller that renders it only while invalid still gets the enter (`@starting-style`) but not the
+exit, because the element leaves with the caller's condition. The message is a live region and
+nothing here is the only carrier of the state: it is text. The browser test samples the next
+field's position on every frame to prove the move is gradual.
+
+**A control's change of state moves a little, and never ahead of the state.** Checkbox, RadioGroupItem
+and Switch show their new state with a short transition on `clip-path`, `scale` and `opacity`, or
+`transform`, never on layout: a tick revealed from the left (150ms), a radio dot scaling in from 0.6
+with opacity (150ms), a switch thumb sliding (180ms, 150ms back). All use the strong ease-out,
+`cubic-bezier(0.23, 1, 0.32, 1)`, and all stay under 200ms. Unchecking is faster or instant: the tick
+and the dot are cut on the same frame. The motion is a transition, not a keyframe animation, so a
+second press retargets it from where it is, and the indicator is always mounted, so a control that
+renders already checked plays nothing. `aria-checked` and `data-state` are set before the first frame,
+so the motion delays neither what a screen reader reads nor what a keyboard toggle does.
+`tests/browser/state-motion.spec.ts` holds the curve, the durations, the instant uncheck and the
+collapse under reduced motion.
+
+**A press is felt by scaling the whole piece (#261).** A pointer-pressed Button scales to 0.97 from
+its centre: 90ms in, 170ms out, `cubic-bezier(0.23, 1, 0.32, 1)`, on `scale` only (the colour and
+shadow transitions keep their 150ms). It is `:active:not(:focus-visible)`, so a keyboard press
+never animates: a key press is not the pointer feedback this is for. A Button
+that is a menu trigger (`aria-haspopup`) stays still: Radix opens the menu on `pointerdown`,
+which makes the page inert and ends `:active` that same frame, so the scale would be a one-frame
+twitch, and the menu measures its trigger as it opens. The menu appearing is that press's
+feedback. A `SplitButton` scales as one object, the root and never a half: its own
+`data-pressed` is set on `pointerdown` on either half and held until the pointer is released and
+at least 110ms, because CSS `:active` cannot carry a press that opens a menu. The menu stays
+aligned (within 1px) with the chevron it opens from, scaled or not. A `ButtonGroup` of independent
+buttons keeps the press per button. Under `prefers-reduced-motion` nothing scales (`motion-safe:`),
+rather than scaling in a frame. `tests/browser/button-press.spec.ts` holds all of it.
+
 `prefers-reduced-motion` sits above all of this: the base layer collapses every animation and
-transition to a single frame under that query, so no component opts in.
+transition to a single frame under that query, so no component opts in. A transform that is a
+*state* (the press scale) is the exception that proves the rule: a frame-long scale is still a
+scale, so it is written under `motion-safe:` and never applied.
+The one motion CSS cannot reach, SortableList's springs, played with the Web Animations API from
+`src/behaviors/reorder-motion.ts`, reads the query itself and does not play.
+`FieldError`'s row and text then change in one step, and its exit still completes (a timer backs up
+`transitionend`).
 
 ## Accessibility
 
@@ -523,7 +661,8 @@ transition to a single frame under that query, so no component opts in.
   part is for layout. The cost is that the margin the target borrows (4px each side of a
   `Checkbox`) must be free: keep compact controls at least 24px apart centre to centre and
   another target out of that margin. `tests/browser/target-size.spec.ts` measures it.
-- **A component announces its own state.** `Progress` forwards `value`; Dialog and Sheet are
+- **A component announces its own state.** `Progress` forwards `value` and, with `announce`,
+  speaks its stage; Dialog and Sheet are
   labelled by their title and described by their description through Radix's own ids.
 - **Field is anatomy, not wiring.** `Field`, `FieldLabel`, `FieldDescription`, `FieldError` and
   the rest give a control its structure and layout. The relationships are the call site's, written

@@ -195,9 +195,12 @@ export function sameMembers(before: string, after: string): boolean {
   return a.size === b.size && [...a].every((member) => b.has(member));
 }
 
-/** `Omit<Base, "a" | "b">` as its base and omitted keys; any other type is its own base. */
+/**
+ * `Omit<Base, "a" | "b">` as its base and omitted keys; any other type is its own base. Prettier
+ * breaks a long key list over lines with a leading `|`, which the source text keeps.
+ */
 function parseBase(type: string): { base: string; omitted: string[] } {
-  const match = /^Omit<(.+),\s*((?:"[^"]*"(?:\s*\|\s*)?)+)>$/.exec(type);
+  const match = /^Omit<\s*(.+),\s*\|?\s*((?:"[^"]*"(?:\s*\|\s*)?)+)\s*>$/.exec(type);
   if (!match) return { base: type, omitted: [] };
   return {
     base: match[1]!.trim(),

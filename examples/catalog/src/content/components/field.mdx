@@ -16,6 +16,7 @@ import Horizontal from "@/demos/field/horizontal";
 import Invalid from "@/demos/field/invalid";
 import Overview from "@/demos/field/overview";
 import Responsive from "@/demos/field/responsive";
+import Validation from "@/demos/field/validation";
 
 <Preview demo="field/overview" hero>
   <Overview client:load />
@@ -100,6 +101,23 @@ libraries produce. `children` win over `errors` when both are given.
   <Errors client:load />
 </Preview>
 
+### Opening and folding
+
+`FieldError` opens its row instead of popping in: it grows from nothing to its height in 200ms, the
+text follows a quarter of the way in, and the fields below slide down instead of jumping one line.
+The `Field`'s gap is folded into the row while it is closed, so nothing moves when it mounts.
+
+Render it always, as in Email below (`<FieldError errors={errors} />`), and it also folds when the
+message clears: in 140ms, with the last message kept on the page, `aria-hidden` and `inert`, so a
+screen reader does not read a stale message again. Render it conditionally, as in Username below
+(`{error && <FieldError>{error}</FieldError>}`), and it still opens, but it leaves with your
+condition: the element is gone at once and the fields below close the gap in one step. Under
+`prefers-reduced-motion` neither the row nor the text move, and the exit still completes.
+
+<Preview demo="field/validation">
+  <Validation client:load />
+</Preview>
+
 ### FieldError or ErrorMessage
 
 `FieldError` is the validation error of one field: it lives inside the `Field`, and the call site
@@ -145,6 +163,7 @@ splits them into parts, with a label when the parts need a name.
   do={[
     "Wire `htmlFor`, `id` and `aria-describedby` at the call site, where the ids are known.",
     "Replace the description with the error while a field is invalid, and clear it when it isn't.",
+    "Render `FieldError` always, passing `errors`, when you want it to fold as well as open.",
     "Use `FieldError` for one field's validation error; use `ErrorMessage` for a failed operation.",
     "Wrap related fields, like a radio group, in a `FieldSet` with a `FieldLegend`.",
     "Use `responsive` inside a `FieldGroup` that is reused at different widths.",
@@ -161,5 +180,6 @@ splits them into parts, with a label when the parts need a name.
 ## Accessibility
 
 `Field` renders `role="group"` and `FieldSet` a native `<fieldset>`, so related controls are
-announced together. `FieldError` has `role="alert"`, so a new error is read out as it appears.
+announced together. `FieldError` has `role="alert"`, so a new error is read out as it appears. While it folds away it is
+`aria-hidden` and `inert`, so the message that left is not read again.
 Field adds no keyboard behaviour of its own; focus stays with the controls inside it.

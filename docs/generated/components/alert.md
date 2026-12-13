@@ -26,7 +26,7 @@ For the result of something the reader just did, use Toast. For a problem with o
 | `Alert` | `alert` | — |
 | `AlertTitle` | `alert-title` | — |
 | `AlertDescription` | `alert-description` | — |
-| `AlertAction` | `alert-action` | — |
+| `AlertAction` | `alert-action` | The action takes its own column, so the text wraps before it instead of running under it. Its box is one title line tall and centres what it holds, so a small button or an icon button lines up with the first line of text. A button that resolves the notice is `variant="secondary"` `size="sm"`; a dismiss button is a `ghost` icon button. |
 
 ## API
 
@@ -188,7 +188,9 @@ export default function Variants() {
 
 `AlertAction` takes a column of its own on the right, so the title and description wrap before it
 instead of running underneath. Its box is one title line tall, which lines a small button or an
-icon button up with the first line of text. Use it for the one thing that resolves the notice.
+icon button up with the first line of text. Use it for the one thing that resolves the notice, as a
+`secondary` small `Button`: the alert has no fill, so the quiet filled button reads as an action
+without competing with the page's `default` one.
 
 Demo `examples/catalog/src/demos/alert/action.tsx`:
 
@@ -196,7 +198,7 @@ Demo `examples/catalog/src/demos/alert/action.tsx`:
 import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from "@robomous/ui-core";
 import { TriangleAlertIcon } from "@robomous/ui-core/icons";
 
-/** `AlertAction` sits top-right; the alert gains the padding to clear it on its own. */
+/** `AlertAction` takes a column of its own on the right; the text wraps before it, and a small button lines up with the title. */
 export default function Action() {
   return (
     <Alert variant="warning" className="w-full max-w-md">
@@ -204,7 +206,7 @@ export default function Action() {
       <AlertTitle>Connection lost</AlertTitle>
       <AlertDescription>We could not reach the server.</AlertDescription>
       <AlertAction>
-        <Button variant="outline" size="sm">
+        <Button variant="secondary" size="sm">
           Retry
         </Button>
       </AlertAction>
@@ -348,7 +350,7 @@ export default function Details() {
 
 - Lead with a title that states the condition, and use the description for cause and next step.
 - Match the variant to the severity: `warning` for what needs attention, `destructive` for what failed.
-- Put the one resolving action in `AlertAction` instead of burying it in the description.
+- Put the one resolving action in `AlertAction` instead of burying it in the description, as a `secondary` `Button`.
 - Place an alert next to the content it concerns, not at the top of an unrelated page.
 
 **Don't**
@@ -357,6 +359,7 @@ export default function Details() {
 - Don't stack several alerts on one view; merge them or keep the most severe.
 - Don't rely on colour alone. The title must say what is wrong.
 - Don't use `destructive` for a field-level problem; use the field's `FieldError`.
+- Don't make an alert's action `default`, the page's one high-emphasis button, or `outline`, which draws a box inside the alert's own hairline.
 
 ### Accessibility
 
@@ -369,5 +372,5 @@ normal button in the tab order, so an icon-only one needs an `aria-label`.
 
 - [Error](error.md): An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 - [Toast](toast.md): A short message about something the reader just did, shown for a moment. `Toaster` follows the `dark` class on `<html>`, and typed toasts carry their status in the icon alone.
-- [Badge](badge.md): A small status or count marker with ten variants. The status ones read as a soft surface plus ink, never a stroke.
+- [Badge](badge.md): A small status or count marker with eleven variants. The status ones read as a soft surface plus ink, never a stroke; `count` takes the colour of the control it ends.
 - [Empty](empty.md): The panel that says what is missing and what to do about it, in place of a blank list.
