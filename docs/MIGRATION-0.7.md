@@ -87,6 +87,9 @@ trigger of the menu it sat in, if there was one, then to the new `fallbackFocus`
 otherwise Radix's default runs. The outcome that can differ: a site that relied on focus landing on `<body>` (a skip to the next
 section, a script that read `document.activeElement`) now finds it on the opener.
 
+`DrawerContent` does the same (#223): vaul, like Radix, refocused only a `DrawerTrigger`, so a
+drawer opened from state left focus on `<body>` when it closed. It takes `fallbackFocus` too.
+
 ### Tabs: a vertical list uses Up and Down
 
 `Tabs` forwards `orientation` to Radix; 0.6 only drew it. A `Tabs orientation="vertical"` now
@@ -94,6 +97,32 @@ announces `aria-orientation="vertical"` on the list and moves with ArrowUp and A
 ArrowLeft and ArrowRight, as the WAI-ARIA tabs pattern asks. Home and End are unchanged. A site or
 a test that drove a vertical list with the horizontal arrows now uses the vertical ones. A
 horizontal list is unchanged.
+
+### Collapsible: the region stays mounted, and `className` moves one element in
+
+`CollapsibleContent` now animates: a grid row goes from `0fr` to `1fr` (#228). To do that it stays
+mounted while closed, `inert`, and wraps its children in two elements. Two things can need an edit:
+
+- **Children are no longer unmounted while closed.** A child with an effect, a fetch or a
+  subscription now runs it on first render, closed, not on first open. Render the child
+  conditionally on your own `open` state (`open && <Heavy />`) to keep the old timing. A test that
+  asserted the closed content was absent from the document (`queryByText(...)` is `null`) now
+  asserts it is `inert`, or that `aria-expanded` is `"false"`.
+- **A closed region still takes its parent's gap.** `Collapsible className="flex flex-col gap-2"`
+  put a gap before a region that did not exist; now the region exists at height zero, and the gap
+  stays. Move the space inside it: `<CollapsibleContent className="pt-2">`.
+
+`className` now lands on the inner body that holds the children, not on the Radix node that carries
+`data-slot="collapsible-content"`, so a `flex flex-col gap-2` or padding written there still
+applies to the children, but a class that sized, clipped or animated the region itself no longer
+reaches it: the grid animates the height, and `overflow-hidden` or an `animate-collapsible-*` class
+written here lands on the body and doubles the motion. Delete such classes. `forceMount` on
+`CollapsibleContent` is still accepted and does nothing (it is marked `@deprecated`): the region is
+always mounted.
+Sites in this repository: the four `collapsible` demos moved their `gap` into the region, and the
+docs site's sidebar sections (`examples/catalog/src/components/DocsSidebar.tsx`) dropped their
+`overflow-hidden data-closed:animate-collapsible-up data-open:animate-collapsible-down`.
+Consumer sites were not searched; grep for `CollapsibleContent`.
 
 ### Two focus recipes
 
@@ -155,6 +184,10 @@ elements keeps working and keeps its fainter ring. To match, write
 - **The gate.** The typed phrase lives below the content, which unmounts when the modal closes, so
   it reopens empty however it closed: Escape, Cancel, or the caller setting `open={false}`. In 0.6
   a caller that closed it by setting `open` reopened it unlocked, with the old phrase still typed.
+- **The prompt and the width.** The phrase to type is a mono chip without quotes, so the input's
+  name reads `To confirm, type the project name my-project` where 0.6 had `“my-project”`; a test
+  that matched the quotes drops them. The input is in mono and 36px tall. The modal is never wider
+  than `max-w-md` (28rem) on any screen; under 640px it used to take the viewport less 2rem.
 
 ### Smaller edges
 
@@ -231,7 +264,7 @@ elements keeps working and keeps its fainter ring. To match, write
 - **`--primary` is a charcoal** (#206): `oklch(0.25 0.009 286)` in light, in place of neutral-900,
   and `oklch(0.92 0.004 286)` in dark, in place of neutral-200. `--primary-foreground` is
   unchanged. Every part that paints the role moves with it: the default Button, a checked Checkbox,
-  Switch and Radio, the Slider range, the Progress bar, the default Badge and `text-primary` links.
+  Switch and Radio, the Slider range, the default Badge and `text-primary` links.
   The default Button is also lit from inside: an inset top light and bottom shade on a flat fill,
   and no outer shadow (`shadow-none` removes them). A screenshot test will notice. An app that wants the old greys declares
   `--primary` itself after the import. `--sidebar-primary` takes the same two values (it was
@@ -258,16 +291,40 @@ elements keeps working and keeps its fainter ring. To match, write
   destructive menu item, the modal band and the toasts keep the tint. No edit is needed; a
   screenshot test of a destructive button will notice. There is no tinted button variant: a
   product that needs one opens an issue rather than overriding the class.
+- **Progress fills with `--progress`** (#241), a new role: blue-600 in light, blue-400 in dark,
+  in place of `primary`. It reads 4.82:1 on the muted track in light and 5.73:1 in dark. The fill
+  now moves on a spring driven by the component, not a CSS transition, and a missing or `NaN`
+  `value` draws an indeterminate loop (stripes) where 0.6 drew an empty track; `aria-valuenow` is
+  absent in both, as before. A bare `<Progress value aria-label />` keeps its 4px track, its root
+  and its `className`. A screenshot test will notice the colour; one that captures an
+  indeterminate bar should emulate reduced motion, under which the loop holds still. An app that
+  wants the old colour declares `--progress: var(--primary)` after the import.
 - **Popups follow the page.** The content of `Select`, `Combobox`, `DropdownMenu` and `ContextMenu`
   (and their submenus) carried a literal `dark` class in 0.6, so on a light page they painted dark.
   They now paint on `popover` like `Popover`: light on a light page, dark on a dark one (#100). A
   screenshot test of an open menu on a light page will notice. An app that wants a dark menu adds
   `className="dark"` to the content part.
+- **`CardFooter` is a muted band** (#221). In 0.6 it was a bare flex row inside the card's padding,
+  and a call site added the gap, the rule and the alignment. It now paints `bg-muted/60` with a top
+  hairline, bled to the card's edges, wraps, and puts its children at the end of the row; a
+  `CardDescription` inside it takes the start and wraps above the actions in a narrow card. A
+  `Card` whose footer is its last child (or the last child of a `form` inside it) drops its bottom
+  padding, so the band reaches the rounded edge. A site that wrote `className="justify-end gap-2
+  border-t"` on the footer keeps working and can drop all three. A site that wrapped the footer in a
+  `form` with `gap-(--card-spacing)` now writes `className="contents"` there, or the band sits
+  below a gap. A footer that is not the last child keeps the card's bottom padding below it. A
+  screenshot test of a card with a footer will notice. No export, prop or `data-slot` changed.
 - **Drawer, SearchInput, ScrollArea, CodeBlock, FilterParamsBar and the three compact controls**
   behave as section 1 describes, and none of them changes how it looks.
 
 ## 3. New
 
+- **A bottom sheet on `Drawer`** (#223): `DrawerContent variant="sheet"`, with
+  **`DrawerSizeControl`**, **`DrawerSheetBody`** and **`DrawerSheetSection`**, and
+  `drawerContentVariants`. `Drawer` now documents and passes vaul's `snapPoints`, `fadeFromIndex`,
+  `activeSnapPoint`, `setActiveSnapPoint` and `snapToSequentialPoint`, and an uncontrolled sheet
+  opens at its first snap point every time. In the default variant, the content gains
+  `data-variant="default"` and the grip `data-slot="drawer-handle"`; nothing else changes.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, and the types
   `SortableListAnnouncement`, `SortableListChangeDetails` and `SortableListChangeReason`: a list
   the reader puts in order by dragging or with the keyboard, on UI SDK's `createReorder`.
@@ -321,6 +378,15 @@ elements keeps working and keeps its fainter ring. To match, write
   hydration, so a page that renders it with `renderToString` no longer risks a hydration mismatch.
   A client-only render is unchanged and shows the address's filters from its first render. No edit
   is needed, unless a test of yours reads the filters from server-rendered markup.
+- **Progress: `type`, `label`, `stages`, `announce`** (#241), all optional. `type` draws a `bar`
+  (the default), `segments` (a cell per stage) or a `circle`; `label` is a visible caption that
+  names the progressbar and brings the overall percent in a header; `stages` names equal steps,
+  each with its own percent; `announce` speaks stage changes and completion in a polite live
+  region beside the progressbar. `indeterminateLabel` ("Preparing") and `announcementLabel`
+  translate the words, and the type `ProgressAnnouncement` describes what the latter receives. New
+  `data-slot`s: `progress-header`, `progress-label`, `progress-value`, `progress-track`,
+  `progress-stages`, `progress-stage`, `progress-segments`, `progress-ring` and `progress-status`.
+  The role **`--progress`**, with its Tailwind colour `progress`, is new as well.
 - **`--ring-soft`**, with its Tailwind colour `ring-soft`, and the **`focus-ring-soft`** utility:
   the role and the recipe of the soft focus (section 1, *Two focus recipes*). Both are additive;
   `--ring` and `focus-ring` are unchanged.
@@ -337,7 +403,8 @@ elements keeps working and keeps its fainter ring. To match, write
 - **Props:** `Drawer` `autoFocus`; `aria-label` and `aria-labelledby` on `ScrollArea`,
   `AttachmentGroup` and `Snippet`; `Snippet` `onCopyError`, `copyLabel`, `copiedLabel` and
   `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; `fallbackFocus` on
-  `DialogContent`, `SheetContent` and `DestructiveActionModal`; and the words a part draws, each
+  `DialogContent`, `SheetContent` and `DestructiveActionModal`; `resource` on
+  `DestructiveActionModal`, which draws the resource as an object before the gate; and the words a part draws, each
   defaulting to the English it had: `TablePagination` `rowsPerPageLabel`, `pageLabel`, `ofLabel`,
   `paginationLabel`, `firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`;
   `Sidebar` `mobileTitle` and `mobileDescription`; and `label` on `SidebarTrigger` and

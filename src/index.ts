@@ -193,11 +193,15 @@ export {
   Drawer,
   DrawerClose,
   DrawerContent,
+  drawerContentVariants,
   DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerOverlay,
   DrawerPortal,
+  DrawerSheetBody,
+  DrawerSheetSection,
+  DrawerSizeControl,
   DrawerTitle,
   DrawerTrigger,
 } from "./components/drawer.js";
@@ -285,7 +289,7 @@ export {
   DropdownMenuTrigger,
 } from "./components/dropdown-menu.js";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/tooltip.js";
-export { Progress } from "./components/progress.js";
+export { Progress, type ProgressAnnouncement, type ProgressType } from "./components/progress.js";
 export { Separator } from "./components/separator.js";
 export {
   ResizeHandle,
