@@ -30,8 +30,9 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
   - While `loading`, the input is `readOnly` and the buttons are `aria-disabled` instead of `disabled`, so focus stays inside.
   - An `error` moves focus to the input.
   - It always reopens with an empty phrase.
+  - The phrase to type is a mono chip without quotes, and the modal is never wider than 28rem (`max-w-md`), on a phone too. A new optional `resource` draws what goes as an object: its name in mono, an environment badge and counts.
 - **`Dialog` and `Sheet`** return focus to whatever opened them when there is no trigger, on every close path. One opened from a menu item returns focus to the button that opened the menu.
-- **`Drawer`** takes focus when it opens. Pass `autoFocus={false}` to opt out.
+- **`Drawer`** takes focus when it opens. Pass `autoFocus={false}` to opt out. Opened from state, with no `DrawerTrigger`, it returns focus to whatever opened it (#223).
 - **`Snippet` and `CodeBlock` copy** announce "Copied" (or "Copy failed") in a polite live region. `Snippet` checks the button and calls `onCopy` only when the clipboard accepted the write; a rejected write calls the new `onCopyError`.
 - **`SearchInput`** clears on Escape even when a parent already called `preventDefault`, as Radix Dialog does.
 - **Scrollers are tab stops while they overflow:** `ScrollArea`, `AttachmentGroup`, `Snippet`, `Table` and the code in `CodeBlock`, when nothing inside them is already tabbable. Name them with `aria-label` or `aria-labelledby`. A `CodeBlock` that fits is no longer a tab stop.
@@ -43,10 +44,13 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 
 - **`NumberStepper`**, **`NumberStepperInput`**, **`NumberStepperDecrement`**, **`NumberStepperIncrement`**: a number field with minus and plus buttons over Base UI's `NumberField`, with step, bounds, press-and-hold and a locale-aware parse.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**: a list reordered by dragging or with the keyboard, on UI SDK's `createReorder`. **Experimental:** it rests on a UI SDK beta, so a minor release may change it.
+- **A bottom sheet on `Drawer`** (#223): `DrawerContent variant="sheet"` with `DrawerSizeControl`, `DrawerSheetBody` and `DrawerSheetSection`. It settles at vaul's snap points (Peek, Half, Full), shows more as it grows, keeps what a size cannot show `inert`, and resizes from the keyboard.
 - **`readFilterParams`** and **`writeFilterParams`**: keep `FilterParamsBar` state in a router's search params. The package still depends on no router.
 - **Agent docs in the package.** `llms.txt`, a Markdown reference for each of the 56 components and a machine-readable manifest, matched to the installed version. They also resolve as `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`. Every component page now says when to use it and when not to.
 - **Agent instructions and skills** in the repository: `AGENTS.md`, and skills for UI SDK, building a component and reviewing one.
 - **Verification.** Real-browser tests on the docs site in Chromium and WebKit, an axe audit of every demo in both themes, ARIA-pattern checks with UI SDK's `checkPattern`, visual regression, and CI that runs every suite before a release.
+- **`Composer`** and its parts (#242): a textarea composer whose footer folds by its own width instead of wrapping, with optional Markdown formatting, a count that is always visible, and a send button.
+- **Progress with named stages** (#241): `type` (`bar`, `segments`, `circle`), `label`, `stages` and `announce`, a spring that keeps up with bursts, an indeterminate loop, and a new `--progress` role (blue-600, blue-400 in dark) in place of `primary`.
 - **`--selection`**, **`--selection-foreground`** and **`focus-ring-selection`**: the colour of what is on, and its focus.
 - **`--ring-soft`** and **`focus-ring-soft`**: the colour role and the utility of the soft focus. `--ring` and `focus-ring` are unchanged.
 - New props:

@@ -2,7 +2,7 @@
 
 ## Purpose and ownership
 
-`@robomous/ui-core` is fifty-seven React components this repository owns outright, over behaviour from
+`@robomous/ui-core` is fifty-eight React components this repository owns outright, over behaviour from
 Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster` and
 UI SDK under `SortableList` and `ComboboxVirtualList` — and the one stylesheet they resolve
 through. The package is **built on top of shadcn/ui**: a component starts as an item of the shadcn
@@ -88,6 +88,7 @@ are exactly:
 | Emphasis | `primary`, `secondary`, `accent`, each with a `-foreground` |
 | Selection | `selection`, with a `-foreground`: what a control that is on fills with |
 | Status | `success`, `warning`, `info`, `destructive` |
+| Measure | `progress` |
 | Structure | `border`, `input`, `ring`, `overlay` |
 | Shell | `sidebar` and its seven companions, kept because two product shells paint with them |
 
@@ -106,6 +107,12 @@ option reads as chosen, not as a button. It is the blue the maintainer picked, `
 (`oklch(0.563 0.216 261.1)`) under white, 4.79:1; in dark the same blue mixed 62% with white in
 sRGB (`oklch(0.716 0.133 261.3)`, `#73a3f6`) under neutral-950, 7.80:1. It paints nothing else: a
 selected row, a menu item or a tab keeps `accent`.
+
+`progress` is what a Progress fills with (#241): a measurement, not the one action, so it is not
+`primary`, whose charcoal on a grey track reads as a disabled control. It is blue-600 in light and
+blue-400 in dark, kept palette steps, a step apart from `info` (blue-700, blue-300) so a bar is not
+read as a status. It sits on the `muted` track and reads 4.82:1 on it and 5.26:1 on the page in
+light, 5.73:1 and 7.51:1 in dark, above the 3:1 of WCAG 1.4.11; `tokens.test.ts` holds the pairs.
 
 **Never a colour inside a class string.** Outside the roles and the kept scales, the one road left
 for a literal is an arbitrary value — `bg-[#eb5a47]`, `ring-[var(--x)]`, or a colour later in the
@@ -330,8 +337,10 @@ reports itself with a toast or a Badge while its button stays `default`.
   `default` plus four status variants (`info`, `success`, `warning`, `destructive`) that colour
   only the icon.
 - **Toaster** and `toast` — the outcome of something the reader just did.
-- **Progress** — how much of a known quantity is done. No polarity, no variant; it forwards its
-  `value` to the Radix root so `aria-valuenow` is announced with nothing asked of the caller.
+- **Progress** — how much of a known quantity is done, or a loop while the quantity is unknown.
+  No polarity, no variant: `type` changes the drawing (bar, segments, ring), never the meaning. It
+  forwards its `value` to the Radix root so `aria-valuenow` is announced with nothing asked of the
+  caller, and with `announce` it speaks stage changes in a polite region of its own.
 
 ## Surfaces, borders and focus
 
@@ -540,8 +549,24 @@ dialog's, a sheet's, a drawer's, a tooltip's, a hover card's. The reader has to 
 find the trigger again, and the frames the animation costs are frames nobody was waiting on.
 `TooltipProvider` defaults `delayDuration` to `0`.
 
+**A press is felt by scaling the whole piece (#261).** A pointer-pressed Button scales to 0.97 from
+its centre: 90ms in, 170ms out, `cubic-bezier(0.23, 1, 0.32, 1)`, on `scale` only (the colour and
+shadow transitions keep their 150ms). It is `:active:not(:focus-visible)`, so a keyboard press
+never animates: a key press is not the pointer feedback this is for. A Button
+that is a menu trigger (`aria-haspopup`) stays still: Radix opens the menu on `pointerdown`,
+which makes the page inert and ends `:active` that same frame, so the scale would be a one-frame
+twitch, and the menu measures its trigger as it opens. The menu appearing is that press's
+feedback. A `SplitButton` scales as one object, the root and never a half: its own
+`data-pressed` is set on `pointerdown` on either half and held until the pointer is released and
+at least 110ms, because CSS `:active` cannot carry a press that opens a menu. The menu stays
+aligned (within 1px) with the chevron it opens from, scaled or not. A `ButtonGroup` of independent
+buttons keeps the press per button. Under `prefers-reduced-motion` nothing scales (`motion-safe:`),
+rather than scaling in a frame. `tests/browser/button-press.spec.ts` holds all of it.
+
 `prefers-reduced-motion` sits above all of this: the base layer collapses every animation and
-transition to a single frame under that query, so no component opts in.
+transition to a single frame under that query, so no component opts in. A transform that is a
+*state* (the press scale) is the exception that proves the rule: a frame-long scale is still a
+scale, so it is written under `motion-safe:` and never applied.
 
 ## Accessibility
 
@@ -564,7 +589,8 @@ transition to a single frame under that query, so no component opts in.
   part is for layout. The cost is that the margin the target borrows (4px each side of a
   `Checkbox`) must be free: keep compact controls at least 24px apart centre to centre and
   another target out of that margin. `tests/browser/target-size.spec.ts` measures it.
-- **A component announces its own state.** `Progress` forwards `value`; Dialog and Sheet are
+- **A component announces its own state.** `Progress` forwards `value` and, with `announce`,
+  speaks its stage; Dialog and Sheet are
   labelled by their title and described by their description through Radix's own ids.
 - **Field is anatomy, not wiring.** `Field`, `FieldLabel`, `FieldDescription`, `FieldError` and
   the rest give a control its structure and layout. The relationships are the call site's, written
