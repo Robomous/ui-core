@@ -44,9 +44,9 @@ const look = (locator: Locator) =>
 const drawn = (shadow: string) =>
   shadowLayers(shadow).filter((layer) => layer.colour.replace(/\s/g, "") !== "rgba(0,0,0,0)");
 
-/** The 3px soft ring: the one outset layer with a spread. */
+/** The focus ring: an outset layer with a spread. The field's is 2px in light and 1px in dark. */
 const ring = (shadow: string) =>
-  shadowLayers(shadow).filter((layer) => !layer.inset && layer.blur === 0 && layer.spread === 3);
+  shadowLayers(shadow).filter((layer) => !layer.inset && layer.blur === 0 && layer.spread > 0);
 
 /** The 1px inset line a filled piece draws (#264), as a resolved `[r, g, b, a]`. */
 async function line(page: Page, locator: Locator) {
@@ -66,9 +66,9 @@ for (const scheme of ["light", "dark"] as const) {
   test.describe(`a read-only value with a copy button, ${scheme}`, () => {
     test.use({ colorScheme: scheme, reducedMotion: "reduce" });
 
-    test("keyboard focus darkens the group's line and draws no 3px ring", async ({ page }) => {
+    test("keyboard focus darkens the group's line and draws no ring", async ({ page }) => {
       // The filled group has no border to darken (#264): the 1px line is the focus indicator, from
-      // `--input` at rest to `--ring-soft`, and never the soft 3px ring (#210).
+      // `--input` at rest to `--focus-edge`, and never a ring (#210).
       await openDemo(page, "input/read-only");
       const group = page.locator('[data-slot="input-group"]');
       expect(near(await line(page, group), await roleColour(page, "input"))).toBe(true);
@@ -78,12 +78,12 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page.getByRole("textbox", { name: "Account ID" })).toBeFocused();
       await settled(page);
       expect(
-        near(await line(page, group), await roleColour(page, "ring-soft")),
+        near(await line(page, group), await roleColour(page, "focus-edge")),
         "the line is the focus indicator",
       ).toBe(true);
       expect(
         ring((await look(group)).shadow),
-        "no 3px ring around a value that cannot be edited",
+        "no ring around a value that cannot be edited",
       ).toEqual([]);
     });
 
@@ -131,7 +131,7 @@ for (const scheme of ["light", "dark"] as const) {
       expect((await look(pill)).borderWidth, "the segment pill has no divider").toBe("0px");
     });
 
-    test("focusing the input rings the whole group and draws the 1px --ring-soft line, not the input", async ({
+    test("focusing the input rings the whole group and draws the 1px --focus-edge line, not the input", async ({
       page,
     }) => {
       await openDemo(page, "input-group/with-addons");
@@ -142,9 +142,11 @@ for (const scheme of ["light", "dark"] as const) {
       await page.keyboard.press("Tab");
       await expect(input).toBeFocused();
       await settled(page);
-      expect(ring((await look(group)).shadow), "the group wears the soft ring").toHaveLength(1);
+      const rings = ring((await look(group)).shadow);
+      expect(rings, "the group wears the field ring").toHaveLength(1);
+      expect(rings[0].spread, "2px in light, 1px in dark").toBe(scheme === "dark" ? 1 : 2);
       const focused = await line(page, group);
-      expect(near(focused, await roleColour(page, "ring-soft")), "the line is --ring-soft").toBe(
+      expect(near(focused, await roleColour(page, "focus-edge")), "the line is --focus-edge").toBe(
         true,
       );
       expect(near(focused, resting), "the line changed from its resting colour").toBe(false);
