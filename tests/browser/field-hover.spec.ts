@@ -63,6 +63,12 @@ const FIELDS: Field[] = [
     control: '[role="combobox"]',
     painter: '[role="group"]',
   },
+  {
+    name: "Composer",
+    demo: "composer/overview",
+    control: '[data-slot="composer-textarea"]',
+    painter: '[data-slot="composer"]',
+  },
 ];
 
 /** A field in a state where the veil must be absent. */
@@ -101,6 +107,12 @@ const ABSENT: Field[] = [
     demo: "combobox/disabled",
     control: '[role="combobox"]:disabled',
     painter: '[role="group"]',
+  },
+  {
+    name: "Composer, disabled",
+    demo: "composer/disabled",
+    control: '[data-slot="composer-textarea"]:disabled',
+    painter: '[data-slot="composer"]',
   },
   {
     name: "Input, invalid",
