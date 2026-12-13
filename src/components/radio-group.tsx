@@ -48,11 +48,15 @@ function RadioGroupItem({
         data-slot="radio-group-circle"
         className="pointer-events-none relative flex size-4 shrink-0 rounded-full border border-muted-foreground/80 transition-transform duration-120 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-enabled/radio-group-item:group-active/radio-group-item:scale-92 dark:group-data-unchecked/radio-group-item:bg-input/30 group-data-checked/radio-group-item:border-selection group-data-checked/radio-group-item:bg-selection group-data-checked/radio-group-item:text-selection-foreground group-enabled/radio-group-item:group-hover/radio-group-item:group-data-checked/radio-group-item:border-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-enabled/radio-group-item:group-hover/radio-group-item:group-data-checked/radio-group-item:bg-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-hover/field:group-enabled/radio-group-item:group-data-checked/radio-group-item:border-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-hover/field:group-enabled/radio-group-item:group-data-checked/radio-group-item:bg-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-focus-visible/radio-group-item:border-selection group-focus-visible/radio-group-item:focus-ring-selection group-aria-invalid/radio-group-item:group-data-unchecked/radio-group-item:border-destructive group-aria-invalid/radio-group-item:ring-2 group-aria-invalid/radio-group-item:ring-destructive/20 dark:group-aria-invalid/radio-group-item:group-data-unchecked/radio-group-item:border-destructive/50 dark:group-aria-invalid/radio-group-item:ring-destructive/40 group-aria-invalid/radio-group-item:group-focus-visible/radio-group-item:ring-3 group-aria-invalid/radio-group-item:group-focus-visible/radio-group-item:ring-destructive/30 dark:group-aria-invalid/radio-group-item:group-focus-visible/radio-group-item:ring-destructive/30 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:group-data-unchecked/radio-group-item:border-muted-foreground/80"
       >
+        {/* Always mounted, so choosing is a transition and not an animation that would replay on
+            every mount: the dot scales in from 0.6 with opacity in 150ms when the item turns
+            checked, and is gone on the same frame when another is chosen. */}
         <RadioGroupPrimitive.Indicator
+          forceMount
           data-slot="radio-group-indicator"
           className="flex size-4 items-center justify-center"
         >
-          <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-selection-foreground" />
+          <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 scale-60 rounded-full bg-selection-foreground opacity-0 group-data-checked/radio-group-item:scale-100 group-data-checked/radio-group-item:opacity-100 group-data-checked/radio-group-item:transition-[scale,opacity] group-data-checked/radio-group-item:duration-150 group-data-checked/radio-group-item:ease-[cubic-bezier(0.23,1,0.32,1)]" />
         </RadioGroupPrimitive.Indicator>
       </span>
     </RadioGroupPrimitive.Item>

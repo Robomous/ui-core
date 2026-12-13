@@ -38,9 +38,14 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
         data-slot="checkbox-box"
         className="pointer-events-none flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-muted-foreground/80 transition-transform duration-120 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-enabled/checkbox:group-active/checkbox:scale-92 dark:group-data-unchecked/checkbox:bg-input/30 group-not-data-unchecked/checkbox:border-selection group-not-data-unchecked/checkbox:bg-selection group-not-data-unchecked/checkbox:text-selection-foreground group-enabled/checkbox:group-hover/checkbox:group-not-data-unchecked/checkbox:border-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-enabled/checkbox:group-hover/checkbox:group-not-data-unchecked/checkbox:bg-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-hover/field:group-enabled/checkbox:group-not-data-unchecked/checkbox:border-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-hover/field:group-enabled/checkbox:group-not-data-unchecked/checkbox:bg-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-focus-visible/checkbox:border-selection group-focus-visible/checkbox:focus-ring-selection group-aria-invalid/checkbox:group-data-unchecked/checkbox:border-destructive group-aria-invalid/checkbox:ring-2 group-aria-invalid/checkbox:ring-destructive/20 dark:group-aria-invalid/checkbox:group-data-unchecked/checkbox:border-destructive/50 dark:group-aria-invalid/checkbox:ring-destructive/40 group-aria-invalid/checkbox:group-focus-visible/checkbox:ring-3 group-aria-invalid/checkbox:group-focus-visible/checkbox:ring-destructive/30 dark:group-aria-invalid/checkbox:group-focus-visible/checkbox:ring-destructive/30 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:group-data-unchecked/checkbox:border-muted-foreground/80"
       >
+        {/* Always mounted, so checking is a transition and not an animation that would replay on
+            every mount: the tick is clipped away while unchecked and revealed from the left in
+            150ms when the state turns checked or indeterminate. Unchecking clips it on the same
+            frame. The state is already set when the reveal starts, so nothing waits for it. */}
         <CheckboxPrimitive.Indicator
+          forceMount
           data-slot="checkbox-indicator"
-          className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
+          className="grid place-content-center text-current transition-[clip-path] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [clip-path:inset(0_0_0_0)] data-unchecked:[clip-path:inset(0_100%_0_0)] data-unchecked:transition-none [&>svg]:size-3.5"
         >
           <CheckIcon className="group-data-[state=indeterminate]/checkbox:hidden" />
           <MinusIcon className="hidden group-data-[state=indeterminate]/checkbox:block" />
