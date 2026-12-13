@@ -59,6 +59,7 @@ const AT_REST = [
   "slider/vertical",
   "tabs/variants",
   "alert/variants",
+  "alert/action",
   "card/footer",
   "card/form",
   "table/footer",
