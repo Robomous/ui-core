@@ -45,6 +45,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `size` | `"default" \| "lg"` | `"default"` | The height of a single-line group: `default` is 28px, like `Input`; `lg` is 32px, like `Button`'s `lg`, and the control fills it. A group with a block addon or a textarea takes its height from its content and ignores this. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### InputGroupAddon
@@ -54,6 +55,7 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Where the addon sits: before or after the control on its row (`inline-start`, `inline-end`), or on a row of its own above or below it (`block-start`, `block-end`). |
+| `variant` | `"default" \| "segment"` | `"default"` | How the addon relates to the value. `default` sits beside it, in the same field. `segment` is a segment of its own, for a unit, a prefix or a suffix that is not part of the value: a full-height divider, a muted tint and 10px of padding. Use it on inline addons; an icon that belongs to the value (a magnifier) stays `default`. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### InputGroupButton
@@ -93,7 +95,9 @@ Accepts everything `React.ComponentProps<"textarea">` does, plus:
 
 ## Variants
 
+- `InputGroup` `size`: `default` (default), `lg`
 - `InputGroupAddon` `align`: `inline-start` (default), `inline-end`, `block-start`, `block-end`
+- `InputGroupAddon` `variant`: `default` (default), `segment`
 - `InputGroupButton` `size`: `xs` (default), `sm`, `icon-xs`, `icon-sm`
 
 ## State
@@ -112,42 +116,38 @@ Demo `examples/catalog/src/demos/input-group/overview.tsx`:
 
 ```tsx
 import {
+  Field,
+  FieldDescription,
+  FieldLabel,
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
+  InputGroupInput,
   InputGroupText,
-  InputGroupTextarea,
 } from "@robomous/ui-core";
-import { ArrowUpIcon } from "@robomous/ui-core/icons";
-import { useState } from "react";
 
-/** The textarea fills the group, a `block-start` addon labels it, and a `block-end` addon holds the action. */
+/** A prefix and a suffix that are not part of the value are segments of their own, set off by a divider and a tint. */
 export default function Overview() {
-  const [message, setMessage] = useState("");
-
   return (
-    <InputGroup className="w-full max-w-lg">
-      <InputGroupAddon align="block-start">
-        <InputGroupText>Message</InputGroupText>
-      </InputGroupAddon>
-      <InputGroupTextarea
-        value={message}
-        onChange={(event) => setMessage(event.target.value)}
-        placeholder="Write a message."
-        aria-label="Message"
-      />
-      <InputGroupAddon align="block-end">
-        <InputGroupButton
-          variant="default"
-          size="icon-xs"
-          className="ml-auto rounded-full"
-          aria-label="Send"
-          disabled={message.trim() === ""}
-        >
-          <ArrowUpIcon />
-        </InputGroupButton>
-      </InputGroupAddon>
-    </InputGroup>
+    <Field className="w-full max-w-md">
+      <FieldLabel htmlFor="ig-subdomain">Subdomain</FieldLabel>
+      <InputGroup size="lg">
+        <InputGroupAddon variant="segment">
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput
+          id="ig-subdomain"
+          defaultValue="almacen-norte"
+          spellCheck={false}
+          aria-describedby="ig-subdomain-hint"
+        />
+        <InputGroupAddon align="inline-end" variant="segment">
+          <InputGroupText>.robomous.app</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+      <FieldDescription id="ig-subdomain-hint">
+        Lowercase letters, numbers and hyphens.
+      </FieldDescription>
+    </Field>
   );
 }
 ```
@@ -184,8 +184,9 @@ export function FrameSearch() {
 ### Composition
 
 ```text
-InputGroup
+InputGroup  size="default" | "lg"
 ├─ InputGroupAddon  align="inline-start" | "inline-end" | "block-start" | "block-end"
+│                   variant="default" | "segment"
 │  ├─ InputGroupButton
 │  └─ InputGroupText
 ├─ InputGroupInput
@@ -298,6 +299,86 @@ export default function UnitsText() {
           </InputGroupAddon>
           <InputGroupInput id="ig-site" placeholder="example.com" />
         </InputGroup>
+      </Field>
+    </FieldGroup>
+  );
+}
+```
+
+#### Segments
+
+`variant="segment"` makes an inline addon a segment of its own: a full-height divider, a muted tint
+and 10px of padding on each side. Use it for what is not part of the value, a unit (`kg`), a
+prefix (`https://`) or a suffix (`.robomous.app`), so the reader sees where the value starts and
+ends. An icon that belongs to the value, such as a magnifier, stays a default addon, inside the
+field and untinted. The divider turns destructive when the control is `aria-invalid`.
+
+`size="lg"` makes a single-line group 32px tall, the height of `Button`'s `lg`, and the control
+fills it. The default stays 28px, like `Input`. Both options are opt-in: a group without them
+looks as it always did.
+
+Demo `examples/catalog/src/demos/input-group/segments.tsx`:
+
+```tsx
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@robomous/ui-core";
+
+/** A segment at the default 28px and at `size="lg"` (32px), and the divider turning destructive when the control is invalid. */
+export default function Segments() {
+  return (
+    <FieldGroup className="w-full max-w-sm">
+      <Field>
+        <FieldLabel htmlFor="ig-seg-default">Payload</FieldLabel>
+        <InputGroup>
+          <InputGroupInput
+            id="ig-seg-default"
+            inputMode="decimal"
+            defaultValue="1200"
+            className="tabular-nums"
+          />
+          <InputGroupAddon align="inline-end" variant="segment">
+            <InputGroupText>kg</InputGroupText>
+          </InputGroupAddon>
+        </InputGroup>
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="ig-seg-lg">Payload, large</FieldLabel>
+        <InputGroup size="lg">
+          <InputGroupInput
+            id="ig-seg-lg"
+            inputMode="decimal"
+            defaultValue="1200"
+            className="tabular-nums"
+          />
+          <InputGroupAddon align="inline-end" variant="segment">
+            <InputGroupText>kg</InputGroupText>
+          </InputGroupAddon>
+        </InputGroup>
+      </Field>
+      <Field data-invalid>
+        <FieldLabel htmlFor="ig-seg-invalid">Maximum payload</FieldLabel>
+        <InputGroup size="lg">
+          <InputGroupInput
+            id="ig-seg-invalid"
+            inputMode="decimal"
+            defaultValue="1800"
+            aria-invalid
+            aria-describedby="ig-seg-invalid-error"
+            className="tabular-nums"
+          />
+          <InputGroupAddon align="inline-end" variant="segment">
+            <InputGroupText>kg</InputGroupText>
+          </InputGroupAddon>
+        </InputGroup>
+        <FieldError id="ig-seg-invalid-error">The Kiva K2 carries up to 1500 kg.</FieldError>
       </Field>
     </FieldGroup>
   );
@@ -464,7 +545,7 @@ export default function ButtonSizes() {
 
 `block-start` and `block-end` addons sit above and below an `InputGroupTextarea`, as a header and
 a footer for the text. The group takes its height from the textarea instead of the fixed
-single-line height, as in the message box at the top of the page.
+single-line height.
 
 Demo `examples/catalog/src/demos/input-group/with-textarea.tsx`:
 
@@ -519,13 +600,14 @@ export default function WithTextarea() {
 **Do**
 
 - Put the icon first and the action last, as in `inline-start` then `inline-end`.
-- Use `InputGroupText` for units, so the unit is not part of the value.
+- Use `InputGroupText` for units, so the unit is not part of the value, and `variant="segment"` when the unit should read as its own segment.
 - Give an icon-only `InputGroupButton` an `aria-label`.
 - Use `block-end` for the actions of a multi-line control.
 
 **Don't**
 
 - Don't put a bare `Input` inside; it would draw a second border.
+- Don't use `variant="segment"` on an icon that belongs to the value, or on a block addon.
 - Don't stack several buttons in one inline addon; the field is left too narrow.
 - Don't use the group's button as the only way to submit; Enter should work too.
 - Don't rely on the icon addon alone to name the field.

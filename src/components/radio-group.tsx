@@ -20,6 +20,13 @@ function RadioGroup({
  * the element that takes the press. A negative margin gives the 4px back to the layout, so the
  * circle sits where it always did. `className` lands on the button, so it takes layout (margin,
  * alignment); the circle is drawn from the button's state.
+ *
+ * Chosen, the circle fills with `selection`, and a hover over it (or over its `Field`) mixes 10%
+ * of `foreground` into the fill (darker in light, lighter in dark); an unchosen circle does not
+ * change on hover. Invalid, an unchosen circle takes a destructive edge and a chosen one keeps its
+ * fill; both wear the destructive ring, and their focus glow turns destructive. Focus is the soft
+ * focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside
+ * it. A press gives the circle a little (none under reduced motion).
  */
 function RadioGroupItem({
   className,
@@ -39,13 +46,13 @@ function RadioGroupItem({
     >
       <span
         data-slot="radio-group-circle"
-        className="pointer-events-none relative flex size-4 shrink-0 rounded-full border border-muted-foreground/80 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:group-not-data-checked/radio-group-item:border-muted-foreground/80 group-focus-visible/radio-group-item:border-ring group-focus-visible/radio-group-item:focus-ring group-aria-invalid/radio-group-item:border-destructive group-aria-invalid/radio-group-item:ring-2 group-aria-invalid/radio-group-item:ring-destructive/20 group-aria-invalid/radio-group-item:group-aria-checked/radio-group-item:border-primary dark:bg-input/30 dark:group-aria-invalid/radio-group-item:border-destructive/50 dark:group-aria-invalid/radio-group-item:ring-destructive/40 group-data-checked/radio-group-item:border-primary group-data-checked/radio-group-item:bg-primary group-data-checked/radio-group-item:text-primary-foreground group-has-[:focus-visible]/field-label:group-data-checked/radio-group-item:border-primary dark:group-data-checked/radio-group-item:bg-primary"
+        className="pointer-events-none relative flex size-4 shrink-0 rounded-full border border-muted-foreground/80 transition-transform duration-120 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:group-enabled/radio-group-item:group-active/radio-group-item:scale-92 dark:group-data-unchecked/radio-group-item:bg-input/30 group-data-checked/radio-group-item:border-selection group-data-checked/radio-group-item:bg-selection group-data-checked/radio-group-item:text-selection-foreground group-enabled/radio-group-item:group-hover/radio-group-item:group-data-checked/radio-group-item:border-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-enabled/radio-group-item:group-hover/radio-group-item:group-data-checked/radio-group-item:bg-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-hover/field:group-enabled/radio-group-item:group-data-checked/radio-group-item:border-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-hover/field:group-enabled/radio-group-item:group-data-checked/radio-group-item:bg-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] group-focus-visible/radio-group-item:border-selection group-focus-visible/radio-group-item:focus-ring-selection group-aria-invalid/radio-group-item:group-data-unchecked/radio-group-item:border-destructive group-aria-invalid/radio-group-item:ring-2 group-aria-invalid/radio-group-item:ring-destructive/20 dark:group-aria-invalid/radio-group-item:group-data-unchecked/radio-group-item:border-destructive/50 dark:group-aria-invalid/radio-group-item:ring-destructive/40 group-aria-invalid/radio-group-item:group-focus-visible/radio-group-item:ring-3 group-aria-invalid/radio-group-item:group-focus-visible/radio-group-item:ring-destructive/30 dark:group-aria-invalid/radio-group-item:group-focus-visible/radio-group-item:ring-destructive/30 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:group-data-unchecked/radio-group-item:border-muted-foreground/80"
       >
         <RadioGroupPrimitive.Indicator
           data-slot="radio-group-indicator"
           className="flex size-4 items-center justify-center"
         >
-          <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground" />
+          <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-selection-foreground" />
         </RadioGroupPrimitive.Indicator>
       </span>
     </RadioGroupPrimitive.Item>
