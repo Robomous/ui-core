@@ -69,6 +69,7 @@ const AT_REST = [
   "code-block/language-tabs",
   "code-block/added-removed",
   "sortable-list/basic",
+  "empty/ghost-shapes",
   "sortable-list/disabled",
   "sortable-list/handle",
   "number-stepper/overview",
