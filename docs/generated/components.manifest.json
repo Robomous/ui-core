@@ -3090,7 +3090,7 @@
           },
           {
             "name": "ComposerFooter",
-            "description": "The composer's footer: one row at any width, under a hairline. It never wraps; it folds by its own width, which it exposes as the `composer` container: under 380px `ComposerFormatting` becomes one menu and under 300px `ComposerSubmit` keeps only its icon. `ComposerFormatting` sits at the start and everything after it at the end.",
+            "description": "The composer's footer: one row at any width, under a 1px line of `--input`, the textarea's own edge. It never wraps; it folds by its own width, which it exposes as the `composer` container: under 380px `ComposerFormatting` becomes one menu and under 300px `ComposerSubmit` keeps only its icon. `ComposerFormatting` sits at the start and everything after it at the end.",
             "extends": [
               "React.ComponentProps<typeof InputGroupAddon>"
             ],

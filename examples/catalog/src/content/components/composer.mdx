@@ -67,13 +67,18 @@ export function IncidentNote({ onPost }: { onPost: (text: string) => void }) {
 ## Composition
 
 ```text
-Composer                     InputGroup: the border, the focus and the invalid state
+Composer                     InputGroup, outline: a Textarea's edge, focus, hover and invalid state
 ├─ ComposerTextarea          grows from 72px to 240px, then scrolls
-└─ ComposerFooter            one row under a hairline; the `composer` container
+└─ ComposerFooter            one row under a 1px line; the `composer` container
    ├─ ComposerFormatting     "Aa" toggle and the tools; one menu under 380px
    ├─ ComposerCount          ring and current / max, always visible
    └─ ComposerSubmit         icon and label; the icon alone under 300px
 ```
+
+A Composer reads as a `Textarea` with its actions inside it: the same 1px edge and faint tint, the
+same radius, the same focus (the edge darkens and a ring attaches to it) and the same faint veil on
+hover, and an invalid one keeps its destructive edge and 3px ring. The footer is separated from the
+text by a 1px line of that edge.
 
 Every part is optional except the textarea. Leave out `ComposerFormatting` for plain text (the
 shortcuts go with it), and `ComposerCount` when there is no `maxLength`.
