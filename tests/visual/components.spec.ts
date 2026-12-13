@@ -39,6 +39,8 @@ const AT_REST = [
   "button/disabled",
   "button-group/text-input",
   "badge/variants",
+  "badge/counts",
+  "badge/in-hosts",
   "split-button/default",
   "input/default",
   "input/invalid",
