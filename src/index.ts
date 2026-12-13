@@ -103,6 +103,7 @@ export {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
+  InputGroupCopyButton,
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
