@@ -36,7 +36,7 @@
  * | CodeBlock (tabs switcher) | tabs | passes |
  * | DestructiveActionModal | alertdialog | passes (focus returned to the opener, #64) |
  * | NumberStepper | spinbutton | no `checkPattern` pattern; keys asserted in number-stepper.test.tsx. Deviation of the primitive: a textbox with `aria-roledescription`, no `role="spinbutton"` or `aria-valuenow` |
- * | ResizeHandle | window splitter | no `checkPattern` pattern; roles and keys asserted in resize-handle.test.tsx. Deviations by decision: Enter resets instead of collapsing, and the value is in pixels with `aria-valuetext` |
+ * | ResizeHandle | window splitter | no `checkPattern` pattern; roles and keys asserted in resize-handle.test.tsx. Enter collapses and restores a `collapsible` handle, and resets one that is not; deviation by decision: the value is in pixels with `aria-valuetext` |
  *
  * Not applicable: `menubar`, `toolbar`, `tree` (no such component), `listbox`
  * (no standalone listbox; Select and Command cover its use). DestructiveActionModal

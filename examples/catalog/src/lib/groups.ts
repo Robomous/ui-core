@@ -16,6 +16,7 @@ export const GROUPS: Record<string, string[]> = {
     "search-input",
     "textarea",
     "input-group",
+    "composer",
     "field",
     "radio-group",
     "checkbox",
