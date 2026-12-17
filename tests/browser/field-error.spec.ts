@@ -6,12 +6,24 @@
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { openDemo } from "./fixture";
+import { openDemo, settled } from "./fixture";
 
 type Tracked = Window & { __tops?: number[]; __stop?: boolean; __held?: Animation[] };
 
 const top = (locator: Locator) => locator.evaluate((el) => el.getBoundingClientRect().top);
 const distinct = (samples: number[]) => [...new Set(samples)];
+
+/**
+ * Opens the validation demo and waits for the page to have drawn a frame. WebKit starts a
+ * transition (and applies an `@starting-style`) only from a style the page has already rendered:
+ * a change that lands before the first frame after hydration gets none, and a machine busy enough
+ * to starve the page of frames (many WebKit pages in parallel) makes that the common case, not the
+ * rare one (#284). The component was right: its row only appeared without its motion.
+ */
+async function openValidation(page: Page) {
+  await openDemo(page, "field/validation");
+  await settled(page);
+}
 
 /**
  * Holds every CSS transition at its first frame the moment it is created (`transitionrun`), so a
@@ -121,7 +133,7 @@ test.describe("motion allowed", () => {
   test("the field below slides down as the message opens, and back as it folds", async ({
     page,
   }) => {
-    await openDemo(page, "field/validation");
+    await openValidation(page);
     await holdTransitions(page);
     const email = page.getByLabel("Email");
     const username = page.getByRole("group").filter({ hasText: "Username" });
@@ -150,7 +162,7 @@ test.describe("motion allowed", () => {
   test("the last message stays while it folds, and is no alert a reader can reach", async ({
     page,
   }) => {
-    await openDemo(page, "field/validation");
+    await openValidation(page);
     await holdTransitions(page);
     const email = page.getByLabel("Email");
     await email.fill("alex");
@@ -169,7 +181,7 @@ test.describe("motion allowed", () => {
   });
 
   test("a conditionally rendered error still opens, and leaves at once", async ({ page }) => {
-    await openDemo(page, "field/validation");
+    await openValidation(page);
     await holdTransitions(page);
     const username = page.getByLabel("Username");
     const nickname = page.getByRole("group").filter({ hasText: "Nickname" });
@@ -227,7 +239,7 @@ test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("the row does not animate, and the exit still completes", async ({ page }) => {
-    await openDemo(page, "field/validation");
+    await openValidation(page);
     const email = page.getByLabel("Email");
     const username = page.getByRole("group").filter({ hasText: "Username" });
     const rest = await top(username);
