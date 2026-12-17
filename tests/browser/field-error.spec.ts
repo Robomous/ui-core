@@ -65,18 +65,30 @@ async function release(page: Page) {
 }
 
 /**
- * Once an action has started the row's transition, seeks every held transition to each fraction
+ * Once an action has started the row's transitions, seeks every held transition to each fraction
  * of the row's duration and returns that duration with the `locator`'s top at each of them. The
  * transitions stay held: `release` lets them finish.
+ *
+ * It starts only when every transition the page is running has been held, not just the row's
+ * `grid-template-rows`. A row moves on two (`grid-template-rows` and an 8px `margin-top`), and the
+ * engine announces them as separate events: Firefox on a slow runner delivered the first while the
+ * second was still running free, and the first sample read 8px in, the whole of the margin (CI,
+ * #285).
  */
 async function sweep(page: Page, locator: Locator, fractions: number[]) {
   await expect
     .poll(() =>
-      page.evaluate(() =>
-        ((window as Tracked).__held ?? []).some(
+      page.evaluate(() => {
+        const held = (window as Tracked).__held ?? [];
+        const rows = held.some(
           (animation) => (animation as CSSTransition).transitionProperty === "grid-template-rows",
-        ),
-      ),
+        );
+        const free = document
+          .getAnimations()
+          .filter((animation) => animation instanceof CSSTransition)
+          .filter((animation) => !held.includes(animation) && animation.playState === "running");
+        return rows && free.length === 0;
+      }),
     )
     .toBe(true);
   return locator.evaluate(async (el, points) => {
