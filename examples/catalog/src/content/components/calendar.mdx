@@ -1,0 +1,164 @@
+---
+title: Calendar
+description: A month of days to read and to choose from, one day or a range, as ISO dates. A grid with the WAI-ARIA date picker keys, words from Intl and no date library.
+related: [popover, filter-bar, input, button]
+whenToUse: The reader chooses a day or a span of days and benefits from seeing the month around it, such as a due date, a booking or a custom date range.
+whenNotToUse: For a date the reader already knows and types, such as a birth date, use an Input with `type="date"`. For a few named spans like "Last 7 days", use RadioGroup or ToggleGroup. To choose a time of day, use Select or Input.
+builtOn:
+  - name: Native HTML and Intl
+    docsUrl: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl
+  - name: WAI-ARIA date picker dialog pattern
+    docsUrl: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/
+---
+
+import Controlled from "@/demos/calendar/controlled";
+import DatePicker from "@/demos/calendar/date-picker";
+import Limits from "@/demos/calendar/limits";
+import Locale from "@/demos/calendar/locale";
+import Overview from "@/demos/calendar/overview";
+import Range from "@/demos/calendar/range";
+
+<Preview demo="calendar/overview" hero>
+  <Overview client:load />
+</Preview>
+
+## Usage
+
+```tsx
+import { Calendar } from "@robomous/ui-core";
+
+export function DueDate() {
+  const [due, setDue] = useState<string>();
+  return <Calendar value={due} onValueChange={setDue} />;
+}
+```
+
+A day is an ISO date, `yyyy-mm-dd`, and a month is `yyyy-mm`. They are the shape
+`<input type="date">` and `FilterBar` already keep, so a value moves between them untouched, and a
+router or a loader can read it from a URL.
+
+<Callout title="The calendar fills no box and draws no border">
+  It is `w-fit`, seven columns of 2rem. Put it in a Popover, a Card or a `border p-3` of your own;
+  `FilterBar` does the first. In a page that is rendered on a server and hydrated in a browser, give
+  it a `locale` and either a `defaultMonth` or a `value`: with neither, the month and the words come
+  from the runtime, which may not be the same on both sides.
+</Callout>
+
+## Composition
+
+`Calendar` is one part. It renders a header (the two month buttons and the month, which is a polite
+live region), then a `table` with `role="grid"`: weekday column headers and a `gridcell` for every
+day, each holding a button named by its full date. Its slots are `calendar`, `calendar-header`,
+`calendar-previous`, `calendar-next`, `calendar-caption`, `calendar-grid`, `calendar-weekday`,
+`calendar-week`, `calendar-cell` and `calendar-day`.
+
+- **Value:** `mode="single"` (the default) takes `value`, `defaultValue` and `onValueChange` of one
+  ISO date. `mode="range"` takes a `{ from, to }` of them; `to` is missing until the second click.
+- **Month:** `month`, `defaultMonth` and `onMonthChange`, as `yyyy-mm`. Without them it opens on the
+  chosen day's month, else on today's.
+- **Limits:** `min`, `max` and `isDateDisabled`.
+- **Words:** `locale`, `weekStartsOn`, `previousMonthLabel`, `nextMonthLabel`, `rangeStartLabel` and
+  `rangeEndLabel`.
+- **`today`** fixes the day taken as today, for a demo, a test or a screenshot.
+
+Days outside the month are left empty rather than shown from the next one, so a day belongs to one
+month and one click means one thing. Every month is six rows tall, so a Popover around it does not
+jump when the reader moves.
+
+## Examples
+
+### Range
+
+The first click starts the range and the second ends it; a second day before the first swaps the
+two, and a third click starts again. While one end is chosen, the days up to the one under the
+pointer or the focus are drawn as a quiet preview. A screen reader hears "Start of range" and "End
+of range" on the two ends, and every day in between is `aria-selected`.
+
+<Preview demo="calendar/range">
+  <Range client:load />
+</Preview>
+
+### Controlled
+
+`value` and `month` are yours when you pass them, and the calendar moves only when you do. A range
+the page owns is a `{ from, to }` object, which is also what `FilterBar` keeps for a custom range.
+
+<Preview demo="calendar/controlled">
+  <Controlled client:load />
+</Preview>
+
+### Limits
+
+`min` and `max` take ISO dates and `isDateDisabled` takes a function of one. A day that cannot be
+chosen stays in the grid, dimmed, named and reachable by arrow, with `aria-disabled`, so the
+keyboard does not jump over it and a screen reader says why nothing happens. The arrows stop at the
+months the limits allow.
+
+<Preview demo="calendar/limits">
+  <Limits client:load />
+</Preview>
+
+### Locale
+
+The month, the weekday names and the full dates a screen reader hears are written by `Intl` for the
+`locale`. The first day of the week follows the locale too, from the engine's own data, unless
+`weekStartsOn` says otherwise (`0` is Sunday).
+
+<Preview demo="calendar/locale">
+  <Locale client:load />
+</Preview>
+
+### In a Popover
+
+A date field is a button and a Popover around a Calendar. Close it from `onValueChange`; Radix
+returns focus to the button.
+
+<Preview demo="calendar/date-picker">
+  <DatePicker client:load />
+</Preview>
+
+## Guidelines
+
+<Guidelines
+  do={[
+    "Keep the value as an ISO date and format it for the reader only where it is shown.",
+    "Pass `locale` and `weekStartsOn` when the page is not in English, and translate the two buttons.",
+    "Use `min`, `max` and `isDateDisabled` for days that cannot be chosen, instead of hiding the choice afterwards.",
+    "Say what the reader is choosing in the label of whatever holds the calendar: a Popover trigger, a heading.",
+  ]}
+  dont={[
+    "Don't use it to type a date the reader knows by heart; an `Input` with `type=\"date\"` is faster.",
+    "Don't put a time in the value; it is a calendar day, with no time zone.",
+    "Don't pass a `Date` object, or a date-fns locale: the value is a string and the locale a BCP 47 tag.",
+    "Don't rely on the month the server rendered when the page may hydrate in another locale or on another day.",
+  ]}
+/>
+
+## Accessibility
+
+It follows the WAI-ARIA date picker pattern's grid. The days are a `grid` named by the month shown
+above it, with column headers that carry the full weekday name as `abbr`, and each day is a button
+named by its full date ("Wednesday, December 16, 2026"). The month is announced when it changes.
+Today is `aria-current="date"`, and a chosen day, or every day of a range, is `aria-selected`.
+
+Only one day is a tab stop, the chosen one, else today, else the first, and the arrow keys move
+focus between days, so the grid costs one Tab. Moving past the end of a month shows the next one
+and keeps focus on its day. A day that cannot be chosen is `aria-disabled`, not `disabled`, so it
+stays focusable. The two month buttons are named and, at a limit, `aria-disabled` while keeping
+focus. In a right-to-left page the arrows mirror: the left arrow goes to the next day.
+
+Selection is never colour alone: the chosen days are filled, today has a dot and a heavier weight,
+and a range's ends are named. There is no month or year dropdown; Page Up and Page Down move a
+month and Shift with them a year.
+
+<Keyboard
+  keys={[
+    ["Arrow Left / Arrow Right", "Moves focus to the day before or after (mirrored in right-to-left)."],
+    ["Arrow Up / Arrow Down", "Moves focus to the same weekday a week before or after."],
+    ["Home / End", "Moves focus to the first or the last day of the week."],
+    ["Page Up / Page Down", "Moves focus to the same day a month before or after."],
+    ["Shift + Page Up / Page Down", "Moves focus to the same day a year before or after."],
+    ["Enter / Space", "Chooses the focused day; in a range, the first press starts it and the second ends it."],
+    ["Tab", "Moves focus out of the grid."],
+  ]}
+/>
