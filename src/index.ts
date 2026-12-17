@@ -30,6 +30,7 @@ export { Toggle, toggleVariants } from "./components/toggle.js";
 export { ToggleGroup, ToggleGroupItem } from "./components/toggle-group.js";
 export {
   Calendar,
+  type CalendarMarker,
   type CalendarProps,
   type CalendarRange,
   type CalendarRangeProps,

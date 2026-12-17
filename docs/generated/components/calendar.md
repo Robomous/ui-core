@@ -5,6 +5,7 @@
 ```tsx
 import { Calendar } from "@robomous/ui-core";
 import type {
+  CalendarMarker,
   CalendarProps,
   CalendarRange,
   CalendarRangeProps,
@@ -29,9 +30,9 @@ For a date the reader already knows and types, such as a birth date, use an Inpu
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Calendar` | `calendar`, `calendar-header`, `calendar-previous`, `calendar-caption`, `calendar-next`, `calendar-grid`, `calendar-weekday`, `calendar-week`, `calendar-cell`, `calendar-day`, `calendar-spare` | A month of days to read and to choose from: a header with the month and the two buttons that move it, then a grid of its days. It chooses one day (`mode="single"`) or a first and a last (`mode="range"`), as ISO dates (`yyyy-mm-dd`), the shape `<input type="date">` and `FilterBar` keep, so a value moves between them untouched. It follows the WAI-ARIA date picker pattern. The days are a grid with one tab stop. The arrows move a day or a week, Home and End go to the start and the end of the week, and Page Up and Page Down move a month (a year with Shift); Enter and Space choose. The month is announced when it changes. A day outside `min`/`max`, or that `isDateDisabled` rules out, stays in the grid, named and focusable, and cannot be chosen. Months, weekdays and day names come from `Intl` for the `locale`, so the component has no date library. The words of its two buttons and of a range's ends are props. |
+| `Calendar` | `calendar`, `calendar-header`, `calendar-caption`, `calendar-previous`, `calendar-next`, `calendar-grid`, `calendar-weekday`, `calendar-week`, `calendar-cell`, `calendar-day`, `calendar-spare` | A month of days to read and to choose from: a header with the month and the two buttons that move it, then a grid of its days. It chooses one day (`mode="single"`) or a first and a last (`mode="range"`), as ISO dates (`yyyy-mm-dd`), the shape `<input type="date">` and `FilterBar` keep, so a value moves between them untouched. It follows the WAI-ARIA date picker pattern. The days are a grid with one tab stop. The arrows move a day or a week, Home and End go to the start and the end of the week, and Page Up and Page Down move a month (a year with Shift); Enter and Space choose. The month is announced when it changes. A day outside `min`/`max`, or that `isDateDisabled` rules out, stays in the grid, named and focusable, and cannot be chosen. Months, weekdays and day names come from `Intl` for the `locale`, so the component has no date library. The words of its two buttons and of a range's ends are props. The month sits at the start of the header with both buttons at the end. Days are circles, today wears a ring, a range is a band rounded into its two ends, and a day in `markers` carries a dot. |
 
-Also exported: `CalendarProps`, `CalendarRange`, `CalendarRangeProps`, `CalendarSingleProps`.
+Also exported: `CalendarMarker`, `CalendarProps`, `CalendarRange`, `CalendarRangeProps`, `CalendarSingleProps`.
 
 ## API
 
@@ -49,6 +50,8 @@ Accepts everything `CalendarProps` & `CalendarBaseProps` does, plus:
 | `isDateDisabled` | `(date: string) => boolean` | — | Called with each day, as `yyyy-mm-dd`; return `true` for one that cannot be chosen. |
 | `locale` | `string` | — | The locale the month, the weekdays and the day names are written in (a BCP 47 tag such as `"es-MX"`). The runtime's by default. A page rendered on a server and hydrated in a browser with another locale should pass it, so both write the same words. |
 | `weekStartsOn` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | — | The weekday a week starts on, `0` for Sunday to `6` for Saturday. The locale's own by default: Monday in most of Europe, Sunday in the United States. |
+| `weekdayFormat` | `"narrow" \| "short"` | `"narrow"` | How the weekdays over the grid are written: `narrow`, one letter ("M"), or `short`, an abbreviation ("Mon"). A screen reader hears the full name either way. |
+| `markers` | `CalendarMarker[]` | — | Days that carry something, an event or a deadline, drawn as a dot under the number. Each `label` is added to its day's name, which a screen reader hears; a legend saying what the dots are is the page's to write. |
 | `today` | `string` | — | The day taken as today, as `yyyy-mm-dd`. The reader's own date by default; set it for a demo, a test or a screenshot that must not change from one day to the next. |
 | `previousMonthLabel` | `string` | `"Previous month"` | The name of the button that shows the month before. |
 | `nextMonthLabel` | `string` | `"Next month"` | The name of the button that shows the month after. |
@@ -105,27 +108,32 @@ router or a loader can read it from a URL.
 
 > **Note: The calendar fills no box and draws no border**
 >
-> It is `w-fit`, seven columns of 2rem. Put it in a Popover, a Card or a `border p-3` of your own;
-> `FilterBar` does the first. In a page that is rendered on a server and hydrated in a browser, give
-> it a `locale` and either a `defaultMonth` or a `value`: with neither, the month and the words come
-> from the runtime, which may not be the same on both sides.
+> It is `w-fit`, seven columns of 2.375rem. Put it in a Popover, a Card or a `border p-3` of your
+> own; `FilterBar` does the first. In a page that is rendered on a server and hydrated in a browser,
+> give it a `locale` and either a `defaultMonth` or a `value`: with neither, the month and the words
+> come from the runtime, which may not be the same on both sides.
 
 ### Composition
 
-`Calendar` is one part. It renders a header (the two month buttons and the month, which is a polite
-live region), then a `table` with `role="grid"`: weekday column headers and a `gridcell` for every
-day, each holding a button named by its full date. Its slots are `calendar`, `calendar-header`,
-`calendar-previous`, `calendar-next`, `calendar-caption`, `calendar-grid`, `calendar-weekday`,
-`calendar-week`, `calendar-cell` and `calendar-day`.
+`Calendar` is one part. It renders a header (the month, which is a polite live region, at its start
+and the two month buttons together at its end), then a `table` with `role="grid"`: weekday column
+headers and a `gridcell` for every day, each holding a button named by its full date. Its slots are
+`calendar`, `calendar-header`, `calendar-previous`, `calendar-next`, `calendar-caption`,
+`calendar-grid`, `calendar-weekday`, `calendar-week`, `calendar-cell` and `calendar-day`.
 
 - **Value:** `mode="single"` (the default) takes `value`, `defaultValue` and `onValueChange` of one
   ISO date. `mode="range"` takes a `{ from, to }` of them; `to` is missing until the second click.
 - **Month:** `month`, `defaultMonth` and `onMonthChange`, as `yyyy-mm`. Without them it opens on the
   chosen day's month, else on today's.
 - **Limits:** `min`, `max` and `isDateDisabled`.
-- **Words:** `locale`, `weekStartsOn`, `previousMonthLabel`, `nextMonthLabel`, `rangeStartLabel` and
-  `rangeEndLabel`.
+- **Words:** `locale`, `weekStartsOn`, `weekdayFormat` (`narrow`, one letter, by default, or
+  `short`), `previousMonthLabel`, `nextMonthLabel`, `rangeStartLabel` and `rangeEndLabel`.
+- **Markers:** `markers`, a list of `{ date, label }`, puts a dot under each day and adds its label
+  to the day's name.
 - **`today`** fixes the day taken as today, for a demo, a test or a screenshot.
+
+Days are circles and today wears a ring. A range is a band rounded into its two ends and at the
+edge of each week, in the `selection` tint; its ends are filled with `selection`.
 
 Days outside the month are left empty rather than shown from the next one, so a day belongs to one
 month and one click means one thing. Every month is six rows tall, so a Popover around it does not
@@ -137,8 +145,9 @@ jump when the reader moves.
 
 The first click starts the range and the second ends it; a second day before the first swaps the
 two, and a third click starts again. While one end is chosen, the days up to the one under the
-pointer or the focus are drawn as a quiet preview. A screen reader hears "Start of range" and "End
-of range" on the two ends, and every day in between is `aria-selected`.
+pointer or the focus are drawn as a quiet preview, which reaches under the end it grows from. A
+screen reader hears "Start of range" and "End of range" on the two ends, and every day in between is
+`aria-selected`.
 
 Demo `examples/catalog/src/demos/calendar/range.tsx`:
 
@@ -257,6 +266,92 @@ export default function Locale() {
 }
 ```
 
+#### Markers
+
+A day that carries something, an event or a deadline, wears a dot under its number, in the day's
+own ink, so it turns white on a chosen end. The dot is never alone: the marker's `label` is added to
+the day's name ("Friday, November 27, 2026, Black Friday"), and the page writes a legend for the
+eye. Here the calendar sits under a range field, with the legend and how long the range runs.
+
+Demo `examples/catalog/src/demos/calendar/markers.tsx`:
+
+```tsx
+import { useState } from "react";
+import { CalendarIcon, ChevronDownIcon } from "lucide-react";
+import {
+  Button,
+  Calendar,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  type CalendarRange,
+} from "@robomous/ui-core";
+
+const EVENTS = [
+  { date: "2026-11-27", label: "Black Friday" },
+  { date: "2026-11-30", label: "Cyber Monday" },
+];
+
+const format = (options: Intl.DateTimeFormatOptions) => {
+  const formatter = new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" });
+  return (day: string) => formatter.format(new Date(`${day}T00:00:00Z`));
+};
+const short = format({ month: "short", day: "numeric" });
+const dated = format({ weekday: "short", month: "short", day: "numeric" });
+const days = (from: string, to: string) =>
+  Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
+
+/** A range field: the days that carry an event wear a dot and say so to a screen reader, a legend says what the dots are, and a line under it says how long the range runs. */
+export default function Markers() {
+  const [range, setRange] = useState<CalendarRange>({ from: "2026-11-23", to: "2026-11-30" });
+  const { from, to } = range;
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="secondary" size="lg" className="w-72 justify-start text-sm font-normal">
+          <CalendarIcon data-icon="inline-start" className="text-muted-foreground" />
+          <span className="text-muted-foreground">Runs</span>
+          <span className="ms-auto font-medium tabular-nums">
+            {from ? `${short(from)} – ${to ? short(to) : "…"}` : "Pick dates"}
+          </span>
+          <ChevronDownIcon data-icon="inline-end" className="text-muted-foreground" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" aria-label="Runs" className="w-auto gap-3 p-3">
+        <Calendar
+          mode="range"
+          today="2026-11-08"
+          min="2026-11-08"
+          weekStartsOn={0}
+          locale="en-US"
+          markers={EVENTS}
+          value={range}
+          onValueChange={setRange}
+        />
+        <ul aria-label="Events" className="flex flex-col gap-1.5 px-2 text-muted-foreground">
+          {EVENTS.map((event) => (
+            <li key={event.date} className="flex items-center gap-2">
+              <span aria-hidden className="size-1 rounded-full bg-current" />
+              {event.label} · {short(event.date)}
+            </li>
+          ))}
+        </ul>
+        <p className="px-2 pb-1 text-muted-foreground tabular-nums">
+          {from && to ? (
+            <>
+              {days(from, to)} days · ends{" "}
+              <strong className="font-semibold text-foreground">{dated(to)}</strong>
+            </>
+          ) : (
+            "Pick the last day"
+          )}
+        </p>
+      </PopoverContent>
+    </Popover>
+  );
+}
+```
+
 #### In a Popover
 
 A date field is a button and a Popover around a Calendar. Close it from `onValueChange`; Radix
@@ -322,9 +417,10 @@ export default function DatePicker() {
 ### Accessibility
 
 It follows the WAI-ARIA date picker pattern's grid. The days are a `grid` named by the month shown
-above it, with column headers that carry the full weekday name as `abbr`, and each day is a button
-named by its full date ("Wednesday, December 16, 2026"). The month is announced when it changes.
-Today is `aria-current="date"`, and a chosen day, or every day of a range, is `aria-selected`.
+above it, with column headers that show one letter and carry the full weekday name as `abbr`, and
+each day is a button named by its full date ("Wednesday, December 16, 2026"). The month is announced
+when it changes. Today is `aria-current="date"`, and a chosen day, or every day of a range, is
+`aria-selected`.
 
 Only one day is a tab stop, the chosen one, else today, else the first, and the arrow keys move
 focus between days, so the grid costs one Tab. Moving past the end of a month shows the next one
@@ -332,9 +428,9 @@ and keeps focus on its day. A day that cannot be chosen is `aria-disabled`, not 
 stays focusable. The two month buttons are named and, at a limit, `aria-disabled` while keeping
 focus. In a right-to-left page the arrows mirror: the left arrow goes to the next day.
 
-Selection is never colour alone: the chosen days are filled, today has a dot and a heavier weight,
-and a range's ends are named. There is no month or year dropdown; Page Up and Page Down move a
-month and Shift with them a year.
+Selection is never colour alone: the chosen days are filled, today has a ring and
+`aria-current="date"`, a range's ends are named, and a marked day's label is in its name. There is
+no month or year dropdown; Page Up and Page Down move a month and Shift with them a year.
 
 | Key | Action |
 | --- | --- |

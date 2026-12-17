@@ -1570,6 +1570,7 @@
       "extracted": {
         "exports": [
           "Calendar",
+          "CalendarMarker",
           "CalendarProps",
           "CalendarRange",
           "CalendarRangeProps",
@@ -1578,7 +1579,7 @@
         "parts": [
           {
             "name": "Calendar",
-            "description": "A month of days to read and to choose from: a header with the month and the two buttons that move it, then a grid of its days. It chooses one day (`mode=\"single\"`) or a first and a last (`mode=\"range\"`), as ISO dates (`yyyy-mm-dd`), the shape `<input type=\"date\">` and `FilterBar` keep, so a value moves between them untouched. It follows the WAI-ARIA date picker pattern. The days are a grid with one tab stop. The arrows move a day or a week, Home and End go to the start and the end of the week, and Page Up and Page Down move a month (a year with Shift); Enter and Space choose. The month is announced when it changes. A day outside `min`/`max`, or that `isDateDisabled` rules out, stays in the grid, named and focusable, and cannot be chosen. Months, weekdays and day names come from `Intl` for the `locale`, so the component has no date library. The words of its two buttons and of a range's ends are props.",
+            "description": "A month of days to read and to choose from: a header with the month and the two buttons that move it, then a grid of its days. It chooses one day (`mode=\"single\"`) or a first and a last (`mode=\"range\"`), as ISO dates (`yyyy-mm-dd`), the shape `<input type=\"date\">` and `FilterBar` keep, so a value moves between them untouched. It follows the WAI-ARIA date picker pattern. The days are a grid with one tab stop. The arrows move a day or a week, Home and End go to the start and the end of the week, and Page Up and Page Down move a month (a year with Shift); Enter and Space choose. The month is announced when it changes. A day outside `min`/`max`, or that `isDateDisabled` rules out, stays in the grid, named and focusable, and cannot be chosen. Months, weekdays and day names come from `Intl` for the `locale`, so the component has no date library. The words of its two buttons and of a range's ends are props. The month sits at the start of the header with both buttons at the end. Days are circles, today wears a ring, a range is a band rounded into its two ends, and a day in `markers` carries a dot.",
             "extends": [
               "CalendarProps",
               "CalendarBaseProps"
@@ -1641,6 +1642,20 @@
                 "description": "The weekday a week starts on, `0` for Sunday to `6` for Saturday. The locale's own by default: Monday in most of Europe, Sunday in the United States."
               },
               {
+                "name": "weekdayFormat",
+                "type": "\"narrow\" | \"short\"",
+                "default": "\"narrow\"",
+                "required": false,
+                "description": "How the weekdays over the grid are written: `narrow`, one letter (\"M\"), or `short`, an abbreviation (\"Mon\"). A screen reader hears the full name either way."
+              },
+              {
+                "name": "markers",
+                "type": "CalendarMarker[]",
+                "default": "",
+                "required": false,
+                "description": "Days that carry something, an event or a deadline, drawn as a dot under the number. Each `label` is added to its day's name, which a screen reader hears; a legend saying what the dots are is the page's to write."
+              },
+              {
                 "name": "today",
                 "type": "string",
                 "default": "",
@@ -1694,8 +1709,8 @@
             "dataSlots": [
               "calendar",
               "calendar-header",
-              "calendar-previous",
               "calendar-caption",
+              "calendar-previous",
               "calendar-next",
               "calendar-grid",
               "calendar-weekday",
@@ -1721,12 +1736,14 @@
           }
         ],
         "helpers": [
+          "CalendarMarker",
           "CalendarProps",
           "CalendarRange",
           "CalendarRangeProps",
           "CalendarSingleProps"
         ],
         "types": [
+          "CalendarMarker",
           "CalendarProps",
           "CalendarRange",
           "CalendarRangeProps",
@@ -1741,6 +1758,7 @@
           "examples/catalog/src/demos/calendar/date-picker.tsx",
           "examples/catalog/src/demos/calendar/limits.tsx",
           "examples/catalog/src/demos/calendar/locale.tsx",
+          "examples/catalog/src/demos/calendar/markers.tsx",
           "examples/catalog/src/demos/calendar/overview.tsx",
           "examples/catalog/src/demos/calendar/range.tsx"
         ]

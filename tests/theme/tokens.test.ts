@@ -509,9 +509,13 @@ describe("contrast", () => {
       // `selection`, and hovering one lays the hover step over that band. Both steps are read from
       // calendar.tsx.
       const calendar = component("calendar");
-      const band = Number(calendar.match(/data-range-middle:bg-selection\/(\d+)/)?.[1]) / 100;
+      // The band is drawn on the cell's ::before.
+      const band =
+        Number(calendar.match(/data-range-middle:before:bg-selection\/(\d+)/)?.[1]) / 100;
       const bandHover = alphaOf(calendar, "hover:bg-selection");
-      expect(band, "no data-range-middle:bg-selection/<n> in calendar.tsx").toBeGreaterThan(0);
+      expect(band, "no data-range-middle:before:bg-selection/<n> in calendar.tsx").toBeGreaterThan(
+        0,
+      );
       for (const surface of ["background", "card", "popover", "muted"]) {
         const under = over(colour("selection"), band, colour(surface));
         add(

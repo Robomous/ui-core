@@ -537,8 +537,11 @@ Sites in this repository:
   result count, kept in the URL by the hook or, under a router, by the two helpers. It replaces
   `FilterParamsBar` (section 1). The custom date range is chosen on a `Calendar` (#268).
 - **`Calendar`** (#268), with the types `CalendarProps`, `CalendarSingleProps`,
-  `CalendarRangeProps` and `CalendarRange`: a month grid that chooses one day or a range, as ISO
-  dates, with the WAI-ARIA date picker keys and words from `Intl`. It adds no dependency.
+  `CalendarRangeProps`, `CalendarRange` and `CalendarMarker`: a month grid that chooses one day or
+  a range, as ISO dates, with the WAI-ARIA date picker keys and words from `Intl`. Its days are
+  circles, today wears a ring, `markers` puts a dot under a day and adds its label to the day's
+  name, and `weekdayFormat` writes the weekdays in one letter (`narrow`, the default) or
+  abbreviated (`short`). It adds no dependency.
   FilterBar's custom date range uses it in place of two native date fields; its `values` and its
   URL format do not change, and `fromLabel` and `toLabel` now name the two ends of the range for a
   screen reader.

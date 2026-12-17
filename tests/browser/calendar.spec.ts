@@ -81,7 +81,8 @@ for (const scheme of ["light", "dark"] as const) {
       const paint = (name: string) =>
         day(page, name).evaluate((button) => ({
           button: getComputedStyle(button).backgroundColor,
-          cell: getComputedStyle(button.parentElement!).backgroundColor,
+          // The band is drawn under the day, on the cell's ::before.
+          cell: getComputedStyle(button.parentElement!, "::before").backgroundColor,
         }));
       const start = await paint("Wednesday, December 9, 2026");
       const middle = await paint("Saturday, December 12, 2026");
@@ -97,6 +98,21 @@ for (const scheme of ["light", "dark"] as const) {
     });
   });
 }
+
+test("a preview's band reaches under the end it grows from", async ({ page }) => {
+  await openDemo(page, "calendar/range");
+  // A third click starts the range again: 21 December is its only end.
+  await day(page, "Monday, December 21, 2026").click();
+  await day(page, "Thursday, December 24, 2026").hover();
+  await expect(page.locator('[data-slot="calendar-cell"][data-range-preview]')).toHaveCount(4);
+  const band = (name: string) =>
+    day(page, name).evaluate(
+      (button) => getComputedStyle(button.parentElement!, "::before").backgroundColor,
+    );
+  const anchor = await band("Monday, December 21, 2026");
+  expect(anchor).not.toBe("rgba(0, 0, 0, 0)");
+  expect(await band("Wednesday, December 23, 2026")).toBe(anchor);
+});
 
 test("in a right-to-left page the left arrow goes to the next day", async ({ page }) => {
   await openDemo(page, "calendar/overview");
