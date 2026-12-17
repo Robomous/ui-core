@@ -93,6 +93,10 @@ const AT_REST = [
   "filter-bar/overview",
   "filter-bar/narrow",
   "filter-bar/number-range",
+  "calendar/overview",
+  "calendar/range",
+  "calendar/limits",
+  "calendar/locale",
   "composer/formatting",
   "composer/count",
   "composer/narrow",
@@ -159,9 +163,11 @@ const OPENED: { demo: string; open: (page: Page) => Promise<void> }[] = [
   {
     demo: "filter-bar/date-range",
     open: async (page) => {
+      // The calendar marks the reader's today, which the bar cannot be told: hold the clock.
+      await page.clock.setFixedTime(new Date("2026-12-16T12:00:00"));
       await page.getByRole("button", { name: "Created: Last 7 days" }).click();
       await page.getByRole("radio", { name: "Custom range" }).click();
-      await expect(page.getByLabel("From")).toBeVisible();
+      await expect(page.getByRole("grid", { name: "December 2026" })).toBeVisible();
     },
   },
   {

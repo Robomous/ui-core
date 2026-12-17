@@ -32,7 +32,7 @@ const created: FilterBarDateRangeFilter = {
 };
 
 /**
- * A date range: presets, then a custom range of two native date fields. `values` keeps the
+ * A date range: presets, then a custom range chosen on a Calendar. `values` keeps the
  * preset's name; `resolveFilterBarDateRange` turns it into days where the rows are filtered.
  */
 export default function DateRange() {

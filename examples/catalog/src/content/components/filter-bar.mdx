@@ -115,12 +115,12 @@ closes the editor. The chip shows two values and «+n»; its description says th
 
 ### Date range
 
-Presets first, then a custom range of two native date fields (a Calendar is
-[#268](https://github.com/Robomous/ui-core/issues/268)). A preset keeps its `value` in `values`
+Presets first, then a custom range chosen on a [Calendar](/components/calendar/): the first click
+is the first day, the second the last, and a second day before the first swaps the two. A preset keeps its `value` in `values`
 and in the URL, so a link to "Last 7 days" still means the last seven days tomorrow; give each
 preset a `range()` and `resolveFilterBarDateRange` turns the value into days where the rows are
-filtered. Choosing the custom range starts from the preset's days. A first day after the last is
-flagged under the fields.
+filtered. Choosing the custom range starts from the preset's days. A range a link gives with its
+first day after its last is flagged under the calendar, which never makes one itself.
 
 <Preview demo="filter-bar/date-range">
   <DateRange client:load />

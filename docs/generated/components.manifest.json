@@ -1563,6 +1563,207 @@
       }
     },
     {
+      "slug": "calendar",
+      "import": "@robomous/ui-core",
+      "source": "src/components/calendar.tsx",
+      "docsPage": "examples/catalog/src/content/components/calendar.mdx",
+      "extracted": {
+        "exports": [
+          "Calendar",
+          "CalendarProps",
+          "CalendarRange",
+          "CalendarRangeProps",
+          "CalendarSingleProps"
+        ],
+        "parts": [
+          {
+            "name": "Calendar",
+            "description": "A month of days to read and to choose from: a header with the month and the two buttons that move it, then a grid of its days. It chooses one day (`mode=\"single\"`) or a first and a last (`mode=\"range\"`), as ISO dates (`yyyy-mm-dd`), the shape `<input type=\"date\">` and `FilterBar` keep, so a value moves between them untouched. It follows the WAI-ARIA date picker pattern. The days are a grid with one tab stop. The arrows move a day or a week, Home and End go to the start and the end of the week, and Page Up and Page Down move a month (a year with Shift); Enter and Space choose. The month is announced when it changes. A day outside `min`/`max`, or that `isDateDisabled` rules out, stays in the grid, named and focusable, and cannot be chosen. Months, weekdays and day names come from `Intl` for the `locale`, so the component has no date library. The words of its two buttons and of a range's ends are props.",
+            "extends": [
+              "CalendarProps",
+              "CalendarBaseProps"
+            ],
+            "props": [
+              {
+                "name": "month",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The month on show, as `yyyy-mm`. Controlled: pair it with `onMonthChange`. Without it the calendar opens on `defaultMonth`, else on the month of the chosen day, else on today's."
+              },
+              {
+                "name": "defaultMonth",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The month an uncontrolled calendar opens on, as `yyyy-mm`."
+              },
+              {
+                "name": "onMonthChange",
+                "type": "(month: string) => void",
+                "default": "",
+                "required": false,
+                "description": "Called with the new month, as `yyyy-mm`, when the reader moves to another one."
+              },
+              {
+                "name": "min",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The first day that can be chosen, as `yyyy-mm-dd`. Earlier days are shown but disabled."
+              },
+              {
+                "name": "max",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The last day that can be chosen, as `yyyy-mm-dd`. Later days are shown but disabled."
+              },
+              {
+                "name": "isDateDisabled",
+                "type": "(date: string) => boolean",
+                "default": "",
+                "required": false,
+                "description": "Called with each day, as `yyyy-mm-dd`; return `true` for one that cannot be chosen."
+              },
+              {
+                "name": "locale",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The locale the month, the weekdays and the day names are written in (a BCP 47 tag such as `\"es-MX\"`). The runtime's by default. A page rendered on a server and hydrated in a browser with another locale should pass it, so both write the same words."
+              },
+              {
+                "name": "weekStartsOn",
+                "type": "0 | 1 | 2 | 3 | 4 | 5 | 6",
+                "default": "",
+                "required": false,
+                "description": "The weekday a week starts on, `0` for Sunday to `6` for Saturday. The locale's own by default: Monday in most of Europe, Sunday in the United States."
+              },
+              {
+                "name": "today",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The day taken as today, as `yyyy-mm-dd`. The reader's own date by default; set it for a demo, a test or a screenshot that must not change from one day to the next."
+              },
+              {
+                "name": "previousMonthLabel",
+                "type": "string",
+                "default": "\"Previous month\"",
+                "required": false,
+                "description": "The name of the button that shows the month before."
+              },
+              {
+                "name": "nextMonthLabel",
+                "type": "string",
+                "default": "\"Next month\"",
+                "required": false,
+                "description": "The name of the button that shows the month after."
+              },
+              {
+                "name": "rangeStartLabel",
+                "type": "string",
+                "default": "\"Start of range\"",
+                "required": false,
+                "description": "Added to the name of the first day of a range, which a screen reader hears."
+              },
+              {
+                "name": "rangeEndLabel",
+                "type": "string",
+                "default": "\"End of range\"",
+                "required": false,
+                "description": "Added to the name of the last day of a range, which a screen reader hears."
+              },
+              {
+                "name": "mode",
+                "type": "\"single\" | \"range\"",
+                "default": "\"single\"",
+                "required": false,
+                "description": "`single` chooses one day; `range` chooses a first and a last."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "calendar",
+              "calendar-header",
+              "calendar-previous",
+              "calendar-caption",
+              "calendar-next",
+              "calendar-grid",
+              "calendar-weekday",
+              "calendar-week",
+              "calendar-cell",
+              "calendar-day",
+              "calendar-spare"
+            ],
+            "virtualSlots": [],
+            "state": [
+              {
+                "prop": "month",
+                "defaultProp": "defaultMonth",
+                "onChange": "onMonthChange"
+              },
+              {
+                "prop": "value",
+                "defaultProp": "defaultValue",
+                "onChange": "onValueChange"
+              }
+            ],
+            "asChild": false
+          }
+        ],
+        "helpers": [
+          "CalendarProps",
+          "CalendarRange",
+          "CalendarRangeProps",
+          "CalendarSingleProps"
+        ],
+        "types": [
+          "CalendarProps",
+          "CalendarRange",
+          "CalendarRangeProps",
+          "CalendarSingleProps"
+        ],
+        "foundation": [],
+        "composes": [
+          "Button"
+        ],
+        "demos": [
+          "examples/catalog/src/demos/calendar/controlled.tsx",
+          "examples/catalog/src/demos/calendar/date-picker.tsx",
+          "examples/catalog/src/demos/calendar/limits.tsx",
+          "examples/catalog/src/demos/calendar/locale.tsx",
+          "examples/catalog/src/demos/calendar/overview.tsx",
+          "examples/catalog/src/demos/calendar/range.tsx"
+        ]
+      },
+      "authored": {
+        "title": "Calendar",
+        "category": "Forms",
+        "summary": "A month of days to read and to choose from, one day or a range, as ISO dates. A grid with the WAI-ARIA date picker keys, words from Intl and no date library.",
+        "related": [
+          "popover",
+          "filter-bar",
+          "input",
+          "button"
+        ],
+        "builtOn": [
+          "Native HTML and Intl",
+          "WAI-ARIA date picker dialog pattern"
+        ],
+        "whenToUse": "The reader chooses a day or a span of days and benefits from seeing the month around it, such as a due date, a booking or a custom date range.",
+        "whenNotToUse": "For a date the reader already knows and types, such as a birth date, use an Input with `type=\"date\"`. For a few named spans like \"Last 7 days\", use RadioGroup or ToggleGroup. To choose a time of day, use Select or Input."
+      }
+    },
+    {
       "slug": "card",
       "import": "@robomous/ui-core",
       "source": "src/components/card.tsx",
@@ -6208,7 +6409,7 @@
         "parts": [
           {
             "name": "FilterBar",
-            "description": "A row of filters over a list: a search field, a pill per quick filter, and «+ Filter» for the rest. A filter that holds a value turns, in place, into a tinted chip with its values and a remove button, and pressing the chip reopens its editor anchored to it. Under the row, the result count and Clear all. Three kinds of filter, set by `type`: `options` (a checklist with search), `date-range` (presets and two native date fields) and `number-range` (quick ranges and a minimum and a maximum). The pills and chips are one toolbar: one Tab stop, the arrows, Home and End move along it, and Delete or Backspace removes the focused chip. The bar filters nothing itself: read `values` and `query` and filter the rows, and pass `resultCount`. Controlled with `values` and `onValuesChange` (`useFilterBarParams` keeps them in the URL), or left to itself with `defaultValues`; the search text likewise with `query`, `defaultQuery` and `onQueryChange`.",
+            "description": "A row of filters over a list: a search field, a pill per quick filter, and «+ Filter» for the rest. A filter that holds a value turns, in place, into a tinted chip with its values and a remove button, and pressing the chip reopens its editor anchored to it. Under the row, the result count and Clear all. Three kinds of filter, set by `type`: `options` (a checklist with search), `date-range` (presets and a calendar) and `number-range` (quick ranges and a minimum and a maximum). The pills and chips are one toolbar: one Tab stop, the arrows, Home and End move along it, and Delete or Backspace removes the focused chip. The bar filters nothing itself: read `values` and `query` and filter the rows, and pass `resultCount`. Controlled with `values` and `onValuesChange` (`useFilterBarParams` keeps them in the URL), or left to itself with `defaultValues`; the search text likewise with `query`, `defaultQuery` and `onQueryChange`.",
             "extends": [
               "Omit<React.ComponentProps<\"div\">, \"children\" | \"defaultValue\">"
             ],
@@ -6414,28 +6615,28 @@
                 "type": "string",
                 "default": "\"Custom range\"",
                 "required": false,
-                "description": "The last choice of a date filter, which opens the two date fields."
+                "description": "The last choice of a date filter, which opens the calendar."
               },
               {
                 "name": "fromLabel",
                 "type": "string",
                 "default": "\"From\"",
                 "required": false,
-                "description": "The label of the first date field."
+                "description": "Added to the name of the first day of a custom range, which a screen reader hears."
               },
               {
                 "name": "toLabel",
                 "type": "string",
                 "default": "\"To\"",
                 "required": false,
-                "description": "The label of the second date field."
+                "description": "Added to the name of the last day of a custom range, which a screen reader hears."
               },
               {
                 "name": "dateOrderLabel",
                 "type": "string",
                 "default": "\"From is after To, so nothing will match.\"",
                 "required": false,
-                "description": "The error under the date fields when the first day is after the last."
+                "description": "The error under the calendar when the range it is given starts after it ends, as a link can say. The calendar itself never makes one: it puts the two days in order."
               },
               {
                 "name": "rangesLabel",
@@ -6554,10 +6755,10 @@
         "foundation": [],
         "composes": [
           "Button",
+          "Calendar",
           "Command",
           "DropdownMenu",
           "Field",
-          "Input",
           "Label",
           "NumberStepper",
           "Popover",
