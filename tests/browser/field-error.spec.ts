@@ -97,9 +97,11 @@ async function sweep(page: Page, locator: Locator, fractions: number[]) {
     // on (Firefox reads a few pixels in at the first sample).
     await Promise.all(held.map((animation) => animation.ready));
     // Ready says the pause was decided, not that a frame has been drawn with it: Firefox can still
-    // answer the first layout read with the transition's running state, a few pixels in. A frame
-    // rendered with the seek applied says the engine has taken the hold. Few frames, and none per
-    // sample: the exit's fallback timer unmounts the row 280ms after the change.
+    // answer the first layout reads with the transition's running state, a few pixels in, and on a
+    // loaded runner one frame was not always enough (CI, #285). A held transition at a fixed time
+    // lays out the same on every frame, so the engine has taken the hold once two frames in a row
+    // read the same top. Few frames, and none per sample: the exit's fallback timer unmounts the
+    // row 280ms after the change.
     const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     const row = held.find(
       (animation) => (animation as CSSTransition).transitionProperty === "grid-template-rows",
@@ -109,7 +111,13 @@ async function sweep(page: Page, locator: Locator, fractions: number[]) {
       for (const animation of held) animation.currentTime = fraction * duration;
     };
     seek(0);
-    await frame();
+    let previous = Number.NaN;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      await frame();
+      const top = el.getBoundingClientRect().top;
+      if (top === previous) break;
+      previous = top;
+    }
     const tops = points.map((fraction) => {
       seek(fraction);
       return el.getBoundingClientRect().top;
