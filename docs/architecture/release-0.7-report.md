@@ -84,11 +84,13 @@ their pull requests.
 | `pnpm test:visual --no-build` (Docker) | 194 passed, one per baseline (1.3 min) |
 
 The one skipped unit test is `tests/docs/skills.test.ts`'s check of the linked `ui-sdk` skill, which
-`it.skipIf(!linked)` leaves out when `pnpm skills:sync` has not run in the worktree. CI on #285 and
-#286 had run `checks`, `package` and `visual` green when this was written; Firefox, which CI runs
-and this macOS cannot, had failed twice on #285's own spec for two causes found and fixed in that
-pull request (an unheld `margin-top` transition, then a first layout read taken one frame too
-early), and its third run was pending.
+`it.skipIf(!linked)` leaves out when `pnpm skills:sync` has not run in the worktree.
+
+CI passed every job on #285 and #286, Firefox included (`checks`, `package`, `visual`, four
+Chromium shards, `browser (webkit)` and `browser (firefox)`). Firefox, which CI runs and this macOS
+cannot, had failed twice on #285's own spec for two causes found and fixed in that pull request (an
+unheld `margin-top` transition, then a first layout read taken one frame too early); its third run
+passed.
 
 **The 0.6 surface.** `public-api-0.6.json` against `src/index.ts`: 277 exports in 0.6, all present as
 the same kind; 345 now, 68 added. `node scripts/props-compat.ts --against v0.6.0` reports
