@@ -6,17 +6,21 @@ hand after the tag, with the maintainer's approval, and paste everything below t
 
 ---
 
-No export, prop or variant key is removed or renamed, and no prop type is narrowed, so 0.6 code still type-checks. What changes is how the kit is verified and documented, plus a few behaviours a screen reader, a test or a stylesheet can notice. [MIGRATION-0.7.md](https://github.com/Robomous/ui-core/blob/v0.7.0/docs/MIGRATION-0.7.md) lists each one and the edit it needs, if any.
+No export, prop or variant key is removed or renamed, and no prop type is narrowed, so 0.6 code still type-checks. What changes is how the kit is verified and documented, a redrawn field (one surface, one focus, one hover), a new filter row that replaces `FilterParamsBar` (deprecated, removed in 0.8), and a few behaviours a screen reader, a test or a stylesheet can notice. [MIGRATION-0.7.md](https://github.com/Robomous/ui-core/blob/v0.7.0/docs/MIGRATION-0.7.md) lists each one and the edit it needs, if any.
 
 ## Check these
 
 - **The package is for client components only.** React Server Components are not supported in 0.7.0. Import it from a module that begins with `"use client"`. `readFilterParams` and `writeFilterParams` are pure and may be imported on the server.
+- **`FilterParamsBar` is deprecated for `FilterBar`** (#267) and goes in 0.8. `FilterParamsBar`, `useFilterParams`, `readFilterParams`, `writeFilterParams`, `FilterDefinition`, `FilterOption` and `FilterValues` carry `@deprecated` and keep working. MIGRATION-0.7.md maps every prop and says that a `?status=x` link reads the same in both.
 - **`className` on `Switch`, `Checkbox` and `RadioGroupItem`** now lands on a 24px button, with the drawn control inside it. A `className` that styled the colour, border or size of what is drawn targets `*:data-[slot=switch-track]`, `*:data-[slot=checkbox-box]` or `*:data-[slot=radio-group-circle]` instead.
 - **Focus is two recipes, chosen by whether the part has a border to darken.**
-  - Input, Textarea, Select, Combobox chips, InputGroup, NumberStepper, Field cards, Button, Toggle and Badge wear the **soft focus**: the border takes the new `--ring-soft` role and a 3px ring of it at 30% sits outside (`focus-ring-soft`). It follows the maintainer's design reference and is below the 3:1 WCAG 1.4.11 asks of a focus indicator, on purpose; DESIGN, *Surfaces, borders and focus*, records the measured values.
+  - Select, Field cards, Button, Toggle and Badge wear the **soft focus**: the border takes the new `--ring-soft` role and a 3px ring of it at 30% sits outside (`focus-ring-soft`). Every text field (Input, Textarea, SearchInput, InputGroup, a ButtonGroup that holds an Input, NumberStepper, Composer and the Combobox field) wears the **field focus**, the same values as two roles, `--focus-edge` and `--focus-halo` (`focus-ring-field`), so a field and a Select focus alike. It follows the maintainer's design reference and is below the 3:1 WCAG 1.4.11 asks of a focus indicator, on purpose; DESIGN, *Surfaces, borders and focus*, records the measured values.
   - Checkbox, Switch and Radio wear the **soft focus in blue**: a `--selection` edge and a 3px glow of it at 30% (34% in dark), `focus-ring-selection`. It is below 3:1 against the page (1.53:1 and 1.84:1), by the maintainer's choice.
   - Every other focusable part (Tabs, Accordion, Sidebar, Toast and the scrollers among them) wears the **opaque focus**: a 2px ring of `--ring`, neutral-500, the `focus-ring` utility. Its colour is `!important`, so a `className` cannot recolour it.
   - `Button` and `Badge` status variants no longer draw their own faint ring.
+- **One surface and one hover for every field** (#278, #272): a 1px `--input` edge over `bg-input/20` (`/30` in dark), prefixes, suffixes and placeholders in `--muted-foreground`, and a faint instant hover veil (`--field-hover`). `InputGroup`'s default `variant` is now `outline`; `filled` is an explicit opt-in. A selector or a screenshot that expected the old filled default notices.
+- **A pressed `Button` scales to 0.97** instead of moving down 1px, and a `SplitButton` scales as one object (#261). Keyboard presses and reduced motion never scale.
+- **`FieldError` opens and folds its row** instead of popping in (#263); its `role="alert"` element is now a grid wrapper around a new `field-error-content` slot.
 - **An invalid field is red and nothing else**: a destructive border with no ring at rest, and a soft destructive ring on focus, never a grey ring over a red border. Its label and value keep their own colour; only `FieldError` is red. A Checkbox, Switch or Radio has no field border to carry this, so an invalid one keeps its destructive ring, and its glow turns red on focus.
 - **Menus follow the page.** `Select`, `Combobox`, `DropdownMenu` and `ContextMenu` popups no longer force the dark theme: on a light page they are light, like `Popover`. Add `className="dark"` to the content part to keep a dark menu.
 - **A charcoal primary** (#206): `--primary` is `oklch(0.25 0.009 286)` in light and `oklch(0.92 0.004 286)` in dark, and the default Button is lit from inside (a top light, a bottom shade, no outer shadow). Ink on it reads 15:1 at rest and about 10:1 on hover in light. Every part that paints `primary` follows, and `--sidebar-primary` takes the same charcoal (it was shadcn's blue in dark).
@@ -43,6 +47,9 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 
 ## New
 
+- **`FilterBar`**, **`useFilterBarParams`**, **`readFilterBarParams`**, **`writeFilterBarParams`**, **`resolveFilterBarDateRange`** (#267): a row of filters over a list. A pill search, a pill per quick filter that turns in place into a tinted chip once it holds a value, «+ Filter» for the rest, and the result count with «Clear all» below. Options (a checklist with search, counts and icons), date-range and number-range filters; one APG toolbar; kept in the URL by the hook or, under a router, by the two helpers.
+- **`Calendar`** (#268): a month grid that chooses a day or a range as ISO dates, with the WAI-ARIA date picker keys, `min`, `max`, `isDateDisabled`, a `locale` and no date library. FilterBar's custom date range uses it.
+- **`--selection-ink`**: text on a tint of `selection`, 5.96:1 in light where the blue itself read 4.18:1.
 - **`AsciiLoader`**: compact character loaders in Geist Mono that replace `LoadingDots`, which is deprecated and still exported. Frame spinners, a glyph wave for "thinking", and a bar that is a `role="progressbar"` with a `value` (rolling through partial glyphs) or an indeterminate sweep without one. One shared 80 ms clock, only while on screen; still under reduced motion.
 - **`NumberStepper`**, **`NumberStepperInput`**, **`NumberStepperDecrement`**, **`NumberStepperIncrement`**: a number field with minus and plus buttons over Base UI's `NumberField`, with step, bounds, press-and-hold and a locale-aware parse.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, **`SortableListRemove`**: a list reordered by dragging or with the keyboard, on UI SDK's `createReorder`; the item itself moves, the others spring aside, and with `handle` a row can carry a round × that removes it. **Experimental:** it rests on a UI SDK beta, so a minor release may change it.
@@ -50,13 +57,15 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 - **`SidebarBrand`**, **`SidebarBrandTrigger`** and **`SidebarEdgeTrigger`** (#232): the collapse control on the brand row, the logo that expands a collapsed panel, and on a phone a tab on the screen's edge that opens the Sheet and a knob on its edge that closes it.
 - **A bottom sheet on `Drawer`** (#223): `DrawerContent variant="sheet"` with `DrawerSizeControl`, `DrawerSheetBody` and `DrawerSheetSection`. It settles at vaul's snap points (Peek, Half, Full), shows more as it grows, keeps what a size cannot show `inert`, and resizes from the keyboard.
 - **`readFilterParams`** and **`writeFilterParams`**: keep `FilterParamsBar` state in a router's search params. The package still depends on no router.
-- **Agent docs in the package.** `llms.txt`, a Markdown reference for each of the 56 components and a machine-readable manifest, matched to the installed version. They also resolve as `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`. Every component page now says when to use it and when not to.
+- **Agent docs in the package.** `llms.txt`, a Markdown reference for each of the 61 components and a machine-readable manifest, matched to the installed version. They also resolve as `@robomous/ui-core/llms.txt` and `@robomous/ui-core/components.manifest.json`. Every component page now says when to use it and when not to.
 - **Agent instructions and skills** in the repository: `AGENTS.md`, and skills for UI SDK, building a component and reviewing one.
 - **Verification.** Real-browser tests on the docs site in Chromium and WebKit, an axe audit of every demo in both themes, ARIA-pattern checks with UI SDK's `checkPattern`, visual regression, and CI that runs every suite before a release.
 - **`Composer`** and its parts (#242): a textarea composer whose footer folds by its own width instead of wrapping, with optional Markdown formatting, a count that is always visible, and a send button.
 - **Progress with named stages** (#241): `type` (`bar`, `segments`, `circle`), `label`, `stages` and `announce`, a spring that keeps up with bursts, an indeterminate loop, and a new `--progress` role (blue-600, blue-400 in dark) in place of `primary`.
 - **`--selection`**, **`--selection-foreground`** and **`focus-ring-selection`**: the colour of what is on, and its focus.
 - **`--ring-soft`** and **`focus-ring-soft`**: the colour role and the utility of the soft focus. `--ring` and `focus-ring` are unchanged.
+- **`ResizeHandle`** gains a resting grip and, with `collapsible`, a button that collapses the panel to a rail and brings it back at its width (`collapsed`, `defaultCollapsed`, `onCollapsedChange`, `collapseLabel`, `expandLabel`) (#235).
+- **Smaller additions:** `Collapsible` opens and closes by animating a grid row with no layout jump; `ShowMore` animates its height with an edge fade and an anchored trigger; `Command` is a launcher palette with a sliding highlight, a footer and a skeleton; `Snippet` takes `overflow="truncate-middle"`; `Badge` has a `count` variant that sits in its host's pocket; `CardFooter` is a muted band bled to the card's edges; `Select`'s list opens beside its trigger (`position="popper"`, `align="start"` by default).
 - New props:
   - `Slider` `format`, `locale` and `showValue`;
   - `Drawer` `autoFocus`;
@@ -79,7 +88,7 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 ## Changed
 
 - **Dependencies:** `@ui-sdk/core` and `@ui-sdk/react` are runtime dependencies, pinned to `0.1.0-beta.24`. Only `SortableList` imports them: a bundle that imports `Button` carries neither.
-- **Size:** the tarball grows from 125 KB to 448 KB because the agent docs ship in it. A `Button`-only bundle is 52,589 B minified, from 53,831 B.
+- **Size:** the tarball grows from 125 KB to 737 KB (291 files) because the agent docs ship in it. A `Button`-only bundle is 52,589 B minified, from 53,831 B.
 - **Docs:**
   - A new ADR records how a component chooses its foundation and when UI SDK is allowed.
   - The component audit and the advanced-component evaluation are under `docs/architecture/`.

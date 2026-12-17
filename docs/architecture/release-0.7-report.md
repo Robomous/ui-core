@@ -30,6 +30,116 @@ package tests; `pnpm test:browser` passed 584 in Chromium; the 86 visual baselin
 from scratch and 12 changed, the invalid states, the open Combobox and NumberStepper's overview; CI
 passed every job, WebKit included.
 
+## Rerun on 2026-12-17
+
+The sections below record the first runs, on `1d0ee3a` and `341eba4` (2026-12-05 and 2026-12-06).
+A great deal merged after them: the maintainer's catalog review ([#213](https://github.com/Robomous/ui-core/issues/213),
+closed) turned into about forty pull requests, and this section is the rerun that supersedes the
+numbers below where the two differ. Everything here comes from a command run for this report, on
+macOS with Node 24.21 and pnpm 12.3.4, in the worktree of branch `feat/268-calendar` at `8d43820`:
+`main` at `717d4ca` plus [#286](https://github.com/Robomous/ui-core/pull/286) (Calendar, closes
+[#268](https://github.com/Robomous/ui-core/issues/268)). The other open pull request,
+[#285](https://github.com/Robomous/ui-core/pull/285) (closes
+[#284](https://github.com/Robomous/ui-core/issues/284)), changes one test file. When both merge,
+this section describes `main`.
+
+**The milestone.** 136 issues: 134 closed, 2 open, [#43](https://github.com/Robomous/ui-core/issues/43)
+and the epic [#44](https://github.com/Robomous/ui-core/issues/44), which close with the release
+(`gh api repos/Robomous/ui-core/milestones/1`). 135 pull requests merged since the `v0.6.0` tag
+(`gh pr list --state merged --search "merged:>=2026-11-04"`), 394 commits and 1,002 files changed
+(`git diff --shortstat v0.6.0 main`: 108,277 insertions, 16,333 deletions). Every closed issue has a
+merged pull request. Two issues were closed without one on 2026-12-17, with a comment each:
+[#244](https://github.com/Robomous/ui-core/issues/244) (FilterParamsBar *Agrupar*, superseded by
+FilterBar, #267) and #213 (the review's tracker, every decision of which had landed).
+[#284](https://github.com/Robomous/ui-core/issues/284) and #268 have no milestone and close with
+their pull requests.
+
+**What the milestone grew into after the first runs**, none of it a regression and all of it in
+`docs/MIGRATION-0.7.md`:
+
+- **FilterBar** ([#267](https://github.com/Robomous/ui-core/issues/267)) replaces `FilterParamsBar`,
+  which is deprecated in 0.7 and removed in 0.8; **Calendar** (#268).
+- **The field redrawn** by the maintainer's choices: one surface (#278), one focus (#270), one
+  hover (#272), a filled compound as an opt-in (#264), Composer drawn as a Textarea (#273), the
+  `selection` role and its Halo focus (#246), and the colour roles `--focus-edge`, `--focus-halo`,
+  `--field-hover` and `--selection-ink`.
+- **New or redrawn components:** AsciiLoader (#224), the Drawer bottom sheet (#223), EmptyGhost
+  (#247), Progress stages (#241), SortableList *Directo* (#230), a Slider with a value bubble (#249),
+  ResizeHandle with a grip and a collapse (#235), the Sidebar brand row (#232), the Command
+  launcher (#227), and animated Collapsible, ShowMore and FieldError (#228, #229, #263).
+- **Motion tests stabilised** ([#276](https://github.com/Robomous/ui-core/issues/276),
+  [#280](https://github.com/Robomous/ui-core/issues/280) and #284): three timing-flaky specs and
+  one WebKit rendering quirk, each diagnosed rather than skipped.
+
+| Command | Result |
+| --- | --- |
+| `pnpm verify:full` | exit 0 (`verify`, then `test:browser`, then `test:visual --no-build`, with Docker running) |
+| `pnpm format:check` | all files use Prettier style |
+| `pnpm lint` (`eslint .`, `tsc --noEmit`) | clean |
+| `pnpm test` | 75 files, 1,607 tests passed, 1 skipped (28.1 s) |
+| `pnpm build` | clean |
+| `pnpm docs:check` | 61 components and 292 parts extracted; manifest current; agent docs current (62 files); `astro check` 0 errors; site built |
+| `pnpm test:package` | 1 file, 33 tests passed (14.5 s) |
+| `pnpm test:browser` (Chromium) | 1,063 passed, none failed or flaky (1.5 min), every demo axe-audited in both themes |
+| `pnpm test:visual --no-build` (Docker) | 194 passed, one per baseline (1.3 min) |
+
+The one skipped unit test is `tests/docs/skills.test.ts`'s check of the linked `ui-sdk` skill, which
+`it.skipIf(!linked)` leaves out when `pnpm skills:sync` has not run in the worktree.
+
+CI passed every job on #285 and #286, Firefox included (`checks`, `package`, `visual`, four
+Chromium shards, `browser (webkit)` and `browser (firefox)`). Firefox, which CI runs and this macOS
+cannot, had failed twice on #285's own spec for two causes found and fixed in that pull request (an
+unheld `margin-top` transition, then a first layout read taken one frame too early); its third run
+passed.
+
+**The 0.6 surface.** `public-api-0.6.json` against `src/index.ts`: 277 exports in 0.6, all present as
+the same kind; 345 now, 68 added. `node scripts/props-compat.ts --against v0.6.0` reports
+breaking 3, behaviour 3, widened 3, added 157, and `tests/docs/props-compat.test.ts` passes, which
+means each is named in `docs/MIGRATION-0.7.md`:
+
+- *Breaking 3* are `Drawer.snapPoints`, `activeSnapPoint` and `setActiveSnapPoint`, whose type is
+  now written through a local alias, `SnapPoint = number | string`. The set of accepted values is
+  the same, so no 0.6 call site stops compiling; the extractor reads the alias as a different type.
+- *Behaviour 3* are `FieldTitle`'s `data-slot` (`field-label` is now `field-title`) and
+  `SelectContent`'s defaults (`position` `"popper"` and `align` `"start"`, the list opens beside
+  its trigger, #226), both chosen by the maintainer.
+- *Widened 3* are `Badge.variant` (adds `count`, in its type and in its variants) and `Snippet.onCopy`.
+
+The first report said "breaking 0, behaviour 0". That is no longer true of the raw tool output, and
+the honest reading is that the guarantee changed from "no 0.6 usage changes" to "no 0.6 usage stops
+compiling or loses an export, and every changed default, slot and key is listed". A consumer who
+selects `data-slot="field-label"` on a `FieldTitle`, or relies on `SelectContent` aligning to the
+selected item, notices.
+
+**Dependencies.** `package.json` at `v0.6.0` against now: the runtime dependencies are the same two
+additions as before (`@ui-sdk/core` and `@ui-sdk/react`, `0.1.0-beta.24`, exact) and nothing
+removed or re-ranged; Calendar adds none (ADR 0001, *Calendar evaluation*). Dev dependencies:
+`@playwright/test` 1.65.2 and `@axe-core/playwright` 4.14.1 added, and `react`, `react-dom`,
+`tailwindcss` and `typescript` moved to the workspace catalog.
+
+| | 0.6.0 | now (`pnpm pack`) |
+| --- | --- | --- |
+| Tarball | 125,047 B | 737,245 B |
+| Files | 179 | 291 |
+| Unpacked | 562,913 B | 3,513,344 B |
+
+The tarball is 5.9 times 0.6's, from the agent docs (`docs/generated` now holds a page for each of
+61 components) and a larger `src`, which ships. The bundle sizes below were not remeasured for this
+section, so they are the first run's and say nothing about the fields redrawn since.
+
+**Gaps this rerun found, and what was done.**
+
+| Gap | Where | Action |
+| --- | --- | --- |
+| `docs/MIGRATION-0.7.md` section 4 said 313 exports; the true count was 345 | migration guide | Corrected in the pull request that carries this report |
+| Three visual or behaviour changes were in no document: the Button press scale (#261), `FieldError`'s row (#263) and the field hover veil (#272) | migration guide, notes draft | Added to both |
+| The notes draft predated FilterBar, Calendar, ResizeHandle's collapse and the field redraw | notes draft | Added; sizes and the count of 56 components updated to 737 KB and 61 |
+| `FilterParamsBar` has no removal date outside #267 | notes draft | The notes now say "removed in 0.8" under *Check these* |
+
+**Still the maintainer's.** Merge #285 and #286, rerun this section's table on the release commit
+(CI does it on the tag), bump `version`, run `pnpm docs:agents`, commit `chore(release): 0.7.0`,
+tag `v0.7.0`, push, and create the GitHub release from the notes draft. None of that was done here.
+
 ## Summary
 
 - The milestone has 54 issues. 52 are closed, each by a merged pull request. The two open ones are
@@ -397,6 +507,14 @@ consumer, or a decision by the maintainer in the component's issue.
 ## Version recommendation
 
 **0.7.0**, a minor release of a pre-1.0 package.
+
+The rerun on 2026-12-17 does not change it. What it adds to the case: the surface still loses
+nothing (345 exports, 277 of them 0.6's), the one deprecation (`FilterParamsBar`, removed in 0.8)
+has a successor and a migration entry, and the changes a consumer's screenshot or selector notices
+(the field redraw, `FieldTitle`'s slot, `SelectContent`'s defaults, the Button press) are all in
+`docs/MIGRATION-0.7.md`. A pre-1.0 minor may carry them. What would change the recommendation is a
+0.6 export removed or a 0.6 prop that stops compiling; `props-compat` and `public-api` fail the
+build on either.
 
 - No breaking change in the surface that SemVer covers. REL-01
   ([#41](https://github.com/Robomous/ui-core/issues/41)) found 0 breaking exports and 0
