@@ -1,16 +1,14 @@
 ---
 import PageHeader from "@/components/PageHeader.astro";
+import { Stage } from "@/components/cards/Stage";
+import { SCENES } from "@/components/cards/scenes";
 import Docs from "@/layouts/Docs.astro";
 import { buildNav } from "@/lib/nav";
+import "@/components/cards/cards.css";
 
 const { groups, components } = await buildNav();
-// Every component page opens on an overview demo; the index draws it as the
-// component's picture.
-const demos = import.meta.glob<{ default: (props: object) => unknown }>(
-  "/src/demos/*/overview.tsx",
-  { eager: true },
-);
 const anchor = (label: string) => label.toLowerCase().replaceAll(/[^a-z]+/g, "-");
+const slugOf = (href: string) => href.split("/").pop()!;
 const description = `${components.length} owned components over Radix, Base UI, cmdk and vaul behaviour. Anatomy is composed at the call site; geometry and colour are the component's.`;
 const outline = groups.map((group) => ({ depth: 2, slug: anchor(group.label), text: group.label }));
 ---
@@ -37,7 +35,7 @@ const outline = groups.map((group) => ({ depth: 2, slug: anchor(group.label), te
     <section
       id={anchor(group.label)}
       aria-labelledby={`${anchor(group.label)}-title`}
-      class="flex scroll-mt-16 flex-col gap-5 border-t px-(--gutter) py-10"
+      class="flex scroll-mt-16 flex-col gap-6 border-t px-(--gutter) py-10"
     >
       <h2
         id={`${anchor(group.label)}-title`}
@@ -48,40 +46,71 @@ const outline = groups.map((group) => ({ depth: 2, slug: anchor(group.label), te
           {group.links.length}
         </span>
       </h2>
-      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {group.links.map((component) => {
-          const Demo = demos[`/src/demos/${component.href.split("/").pop()}/overview.tsx`]?.default;
-          return (
-            <li class="group/card relative flex flex-col overflow-hidden rounded-xl border bg-(--canvas) transition-colors duration-150 hover:border-foreground/15">
-              <!-- The component itself, its page's opening demo rendered once
-                   on the server and drawn at a little over half size: a
-                   picture, inert, so the card stays one link. A tall demo is
-                   cropped, so the stage fades out at both edges rather than
-                   cutting it. -->
-              <div
-                aria-hidden="true"
-                inert
-                class="flex h-44 items-center justify-center overflow-hidden border-b select-none [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]"
+      <ul class="grid grid-cols-[minmax(0,1fr)] gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        {group.links.map((component) => (
+          <li data-card={slugOf(component.href)} class="relative flex flex-col gap-3">
+            <!-- The component's card scene (src/components/cards): one example
+                 of it, drawn in the card kit, at rest in the state its
+                 interaction ends in. A picture, inert, so the card stays one
+                 link; hovering or focusing the card plays the interaction. -->
+            <div aria-hidden="true" inert class="select-none">
+              <Stage scene={SCENES[slugOf(component.href)]!} />
+            </div>
+            <div class="flex flex-col gap-1 px-0.5">
+              <a
+                href={component.href}
+                class="text-[0.9375rem] font-medium outline-none after:absolute after:inset-0 focus-visible:after:focus-ring"
               >
-                {Demo && (
-                  <div class="flex w-[30rem] shrink-0 justify-center text-xs/relaxed [zoom:0.55]">
-                    <Demo />
-                  </div>
-                )}
-              </div>
-              <div class="flex flex-col gap-0.5 px-4 py-3">
-                <a
-                  href={component.href}
-                  class="text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:focus-ring"
-                >
-                  {component.title}
-                </a>
-                <span class="truncate text-xs text-muted-foreground">{component.description}</span>
-              </div>
-            </li>
-          );
-        })}
+                {component.title}
+              </a>
+              <span class="line-clamp-2 text-sm text-pretty text-muted-foreground">
+                {component.description}
+              </span>
+            </div>
+          </li>
+        ))}
       </ul>
     </section>
   ))}
 </Docs>
+
+<script>
+  import { playPointer, type Playback } from "@/components/cards/pointer";
+
+  // At rest a card shows the end state of its scene, still ("done"). Hovering or focusing it
+  // replays the scene from the state before it: one pointer walks the targets and each step
+  // changes at its moment. Leaving returns to the still end state on the frame. Under reduced
+  // motion nothing plays: the end state is the picture.
+  const cards = [...document.querySelectorAll<HTMLElement>("[data-card]")];
+  const stageOf = (card: HTMLElement) => card.querySelector<HTMLElement>("[data-stage]")!;
+  const playing = new Map<HTMLElement, Playback>();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const snap = (card: HTMLElement, phase?: "done") => {
+    playing.get(card)?.cancel();
+    playing.delete(card);
+    const stage = stageOf(card);
+    stage.setAttribute("data-reset", "");
+    stage.removeAttribute("data-restart");
+    if (phase) stage.dataset.phase = phase;
+    else stage.removeAttribute("data-phase");
+    void stage.offsetWidth;
+    stage.removeAttribute("data-reset");
+  };
+  const play = (card: HTMLElement) => {
+    if (reduce.matches) return;
+    const stage = stageOf(card);
+    snap(card);
+    stage.setAttribute("data-restart", "");
+    void stage.offsetWidth;
+    stage.dataset.phase = "do";
+    playing.set(card, playPointer(stage));
+  };
+  cards.forEach((card) => {
+    snap(card, "done");
+    card.addEventListener("pointerenter", () => play(card));
+    card.addEventListener("pointerleave", () => snap(card, "done"));
+    card.addEventListener("focusin", () => play(card));
+    card.addEventListener("focusout", () => snap(card, "done"));
+  });
+</script>
