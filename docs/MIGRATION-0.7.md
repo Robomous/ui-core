@@ -314,9 +314,12 @@ component uses the scale. What a screen shows, 0.6 against 0.7:
 | A menu row | 8px | 4px (the menu's less 4px) |
 | Dialog | 18px | 8px (an overlay) |
 | Sheet | square | 8px on the corners that face the page |
-| Switch | a capsule, a round thumb | the same, now a control's corner on a short track |
+| Switch (#294, "Tecla") | a 28×16.6 capsule (`sm` 24×14), a round thumb | a 36×20 trough (`sm` 28×16), a capsule at a control's 10px, holding a round key 2px inside |
 | Progress, ScrollArea's thumb, ResizeHandle's line and grip, Drawer's handle | round | 2px (half a mark) |
 | TableFrame's tray | 22px | 16px (the card's 8px plus its padding) |
+
+The Switch also grows with its redesign (#294): a row that set its height or width around the old
+track gains a few pixels; the 24px target is unchanged.
 
 Tailwind's own scale is the app's too, since the stylesheet is its Tailwind theme. `--radius` is
 `0.5rem` (it was `0.625rem`) and the steps keep Tailwind's own proportions, so they land on
@@ -343,13 +346,13 @@ Four kinds of site can notice:
 - **An app that sets `--radius`** after the import now scales the role radii too (mark × 0.5,
   control × 1.25, surface and overlay × 1), and `0` still squares every corner. That holds on
   `:root` only: the roles resolve there, so a `--radius` set on a subtree no longer reaches the
-  components inside it (it still moves Tailwind's `rounded-*` there). Set the role variables on
-  the subtree instead (`--radius-control: 6px`). A `--radius-control` below about half the
-  Switch's track (8.3px) turns its capsule into a rounded square. To put a role
-  back near its 0.6 size, set the role: `--radius-control: 8px` gives Button, Input and the other
-  controls their 0.6 corner, `--radius-surface: 10px` Card, Popover and the menus theirs, and
-  `--radius-overlay: 18px` the Dialog its. The 0.6 shapes no role holds (a round Badge, a square
-  Sheet) are not restored this way; a `className` does that, below.
+  components inside it (it still moves Tailwind's `rounded-*` there). Set the role variables on the
+  subtree instead (`--radius-control: 6px`). A `--radius-control` below half the Switch's trough
+  (10px) turns its capsule into a rounded square. To put a role back near its 0.6 size, set the
+  role: `--radius-control: 8px` gives Button, Input and the other controls their 0.6 corner,
+  `--radius-surface: 10px` Card, Popover and the menus theirs, and `--radius-overlay: 18px` the
+  Dialog its. The 0.6 shapes no role holds (a round Badge, a square Sheet) are not restored this
+  way; a `className` does that, below.
 - **A `className` that rounded a part** (`rounded-full` on a Badge, `rounded-xl` on a Card) still
   wins over the component's own corner: `cn` knows the role utilities, so it replaces them. It now
   breaks the rule; drop it, or keep it as a deliberate exception.

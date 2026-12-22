@@ -643,3 +643,35 @@ test.describe("focus ring, where it must not show or must stand apart", () => {
     expect(rings, "no focus ring after a pointer click").toEqual([]);
   });
 });
+
+/**
+ * A checked, invalid Switch under a pointer (#294): the hover mixes `foreground` into the checked
+ * fill and its edge, but an invalid switch keeps its destructive edge on or off (DESIGN,
+ * *Surfaces, borders and focus*), so the hover's edge must never outrank `aria-invalid`.
+ */
+test.describe("an invalid switch keeps its red edge under a hover", () => {
+  for (const theme of THEMES) {
+    test(`Switch, invalid, checked and hovered, in ${theme}`, async ({ page }) => {
+      await openInTheme(page, "switch/invalid", theme);
+      const toggle = page.getByRole("switch");
+      await toggle.click();
+      await expect(toggle).toBeChecked();
+      await toggle.hover();
+      await settled(page);
+      const track = toggle.locator('[data-slot="switch-track"]');
+      await track.evaluate((el) =>
+        Promise.allSettled(el.getAnimations().map((animation) => animation.finished)),
+      );
+      const edge = await resolveColour(
+        page,
+        await track.evaluate((el) => getComputedStyle(el).borderTopColor),
+      );
+      const destructive = await roleColour(page, "destructive");
+      expect(near(edge, destructive, 8), `the edge stays destructive: rgba(${edge})`).toBe(true);
+      expect(edge[3] / 255, "opaque in light, 50% in dark").toBeCloseTo(
+        theme === "dark" ? 0.5 : 1,
+        1,
+      );
+    });
+  }
+});

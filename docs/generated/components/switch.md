@@ -23,7 +23,7 @@ For a choice that is saved later with a Save button, use Checkbox. For a tool in
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `Switch` | `switch`, `switch-track`, `switch-thumb` | The control is a 24px-tall button with the track drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 14px `sm` track and the 16.6px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the track sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the track is drawn from the button's state. On, the track fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an off track does not change on hover. An invalid switch keeps a destructive edge, on or off. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the track a little (none under reduced motion). The track takes a control's corner, which on a track this short is a capsule, and the thumb that corner less the track's 1px border, so it is a circle concentric with the track's ends (#290). |
+| `Switch` | `switch`, `switch-track`, `switch-thumb` | "Tecla" (#294): a raised key in a trough. The trough is a control (`rounded-control`, 10px, a capsule at this height, #290) inset with a hairline edge, 36×20 (`sm` 28×16); the key fills its height, 2px in from the trough's edge, so its corner is the trough's less 2px and the two stay concentric: at the default radii the key is round. Below about half the trough's height a retuned `--radius-control` makes both rounded squares. Off, the trough is `foreground` at 10% over `background` (14% in dark) and the key is the page colour (a light grey in dark): in light its edge, `foreground` at 55%, carries the key's boundary against the trough; in dark its fill does, and the edge is `background`. On, the trough fills with `selection` and the key turns `selection-foreground`, sliding across in 180ms on the strong ease-in-out while the fill and edge fade with it. A hover over a checked trough (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark), and an off trough does not change on hover. An invalid switch keeps a destructive edge and ring, on or off, hovered or not. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside the trough's corners. A press gives the trough 0.97 (none under reduced motion, where the key also moves without a transition). The control is a 24px-tall button with the trough drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 16px `sm` trough and the 20px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the row is as tall as the trough. `className` lands on the button, so it takes layout (margin, alignment); the trough and the key are drawn from the button's state. |
 
 ## API
 
@@ -33,7 +33,7 @@ Accepts everything `React.ComponentProps<typeof SwitchPrimitive.Root>` does, plu
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `"sm" \| "default"` | `"default"` | The switch's size: `sm` draws a smaller track and thumb. |
+| `size` | `"sm" \| "default"` | `"default"` | The switch's size: `sm` draws a smaller trough and key. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants
@@ -194,7 +194,7 @@ export default function InForm() {
 
 #### Sizes
 
-`size` takes `default` or `sm`, carried as `data-size` so the thumb scales with the track. Use `sm`
+`size` takes `default` or `sm`, carried as `data-size` so the key scales with the trough. Use `sm`
 where the row is dense, such as a table cell or a sidebar list; the demo shows both sizes side by side.
 
 Demo `examples/catalog/src/demos/switch/sizes.tsx`:
@@ -308,14 +308,17 @@ export default function Disabled() {
 
 A `button` with `role="switch"` and `aria-checked`, so a screen reader announces "on" or "off" rather
 than "pressed". The button itself is 24px tall, so it meets the 24px target size (WCAG 2.5.8) even
-though the track drawn inside it is 14px or 16.6px; the row is no taller than the track. A `Label`
+though the trough drawn inside it is 16px or 20px; the row is no taller than the trough. A `Label`
 with `htmlFor` makes the text a target too.
 
-On, the track fills with the `selection` blue, which reads at least 3:1 against every surface, under
-a light thumb; hovering it shifts the fill. Keyboard focus turns the track's edge blue and lights a
-3px glow of it around the track: the system's soft focus, in blue, below 3:1 against the page by the
-maintainer's choice (DESIGN, *Surfaces, borders and focus*). An invalid switch keeps its red edge
-and ring, and its glow turns red on focus.
+The switch is a raised key in a trough. Off, the key sits at the start, and the key's edge (light)
+or fill (dark) reads at least 3:1 against the trough; on, the trough fills with the `selection`
+blue, which reads at least 3:1 against every surface, and the key slides to the end; hovering an
+on switch shifts the fill. Position and fill both carry the state, so it never rests on colour
+alone. Keyboard focus turns the trough's edge blue and lights a 3px glow of it around the trough:
+the system's soft focus, in blue, below 3:1 against the page by the maintainer's choice (DESIGN,
+*Surfaces, borders and focus*). An invalid switch keeps its red edge and ring, and its glow turns
+red on focus.
 
 | Key | Action |
 | --- | --- |

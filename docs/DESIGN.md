@@ -283,11 +283,12 @@ is squarer than a free-standing control.
   and NumberStepper round only their outer corners, to the control's radius.
 - **A control at 20px is a mark.** A Button of size `xs` or `icon-xs` and the sidebar group's 20px
   action sit beside a Badge at a Badge's height; a control's 10px would make them pills.
-- **The Switch is a capsule**: its track is a control, and on a 16.6px track (14px at `sm`) 10px is
-  past half its height, so the ends are round and the thumb, the track's corner less its 1px
-  border, is a circle. The maintainer accepted it as the consequence of the role. It stays a
-  capsule only while `--radius-control` is at least about half the track's height (8.3px, 7px at
-  `sm`); an app that sets it lower gets a rounded-square track and thumb.
+- **The Switch is a capsule** (#294, "Tecla"): a trough with a hairline edge, 36×20 (`sm` 28×16),
+  holding a raised key 2px inside it. The trough is a control, and at 20px tall 10px is half its
+  height, so its ends are round; the key, the trough's corner less the 2px inset, is a circle.
+  The maintainer accepted it as the consequence of the role. It stays a capsule only while
+  `--radius-control` is at least half the trough's height (10px, 8px at `sm`); an app that sets it
+  lower gets a rounded-square trough and key.
 - **A track is half a mark** (`rounded-[calc(var(--radius-mark)/2)]`, 2px): Progress, ScrollArea's
   thumb, ResizeHandle's line and grip, Drawer's handle, Empty's bars.
 - **TableFrame is the one corner derived from what it holds**: the table's card keeps a surface's
@@ -803,9 +804,11 @@ field's position on every frame to prove the move is gradual.
 **A control's change of state moves a little, and never ahead of the state.** Checkbox, RadioGroupItem
 and Switch show their new state with a short transition on `clip-path`, `scale` and `opacity`, or
 `transform`, never on layout: a tick revealed from the left (150ms), a radio dot scaling in from 0.6
-with opacity (150ms), a switch thumb sliding (180ms, 150ms back). All use the strong ease-out,
-`cubic-bezier(0.23, 1, 0.32, 1)`, and all stay under 200ms. Unchecking is faster or instant: the tick
-and the dot are cut on the same frame. The motion is a transition, not a keyframe animation, so a
+with opacity (150ms), a switch's key sliding (180ms each way, with the trough's fill). The tick and
+the dot use the strong ease-out, `cubic-bezier(0.23, 1, 0.32, 1)`; the key travels from one end to
+the other, so it takes the strong ease-in-out, `cubic-bezier(0.77, 0, 0.175, 1)`, a physical key
+that starts and lands. All stay under 200ms. Unchecking the tick and the dot is instant:
+both are cut on the same frame. The motion is a transition, not a keyframe animation, so a
 second press retargets it from where it is, and the indicator is always mounted, so a control that
 renders already checked plays nothing. `aria-checked` and `data-state` are set before the first frame,
 so the motion delays neither what a screen reader reads nor what a keyboard toggle does.
@@ -842,7 +845,7 @@ The one motion CSS cannot reach, SortableList's springs, played with the Web Ani
   composite widgets. Radix and Base UI guarantee it; the tests exercise it.
 - **Focus is always visible**, per *Surfaces, borders and focus*.
 - **No colour-only communication.**
-- **A compact control is a 24px target (WCAG 2.5.8).** `Switch` (`sm` is 24×14, `default` 28×16.6),
+- **A compact control is a 24px target (WCAG 2.5.8).** `Switch` (`sm` is 28×16, `default` 36×20),
   `Checkbox` and `RadioGroupItem` (16×16) are drawn under 24px, so each is a button of at least
   24px (24 tall for `Switch`, 24×24 for the others) with the visible track, box or circle
   (`switch-track`, `checkbox-box`, `radio-group-circle`) drawn inside it. A negative margin gives
