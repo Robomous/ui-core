@@ -34,7 +34,7 @@ export default function Placement() {
   const robots = ROBOTS.filter((robot) => status === "all" || robot.status === status);
 
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-xl border bg-card">
+    <div className="w-full max-w-md overflow-hidden rounded-lg border bg-card">
       <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
         <span className="font-medium">Fleet · almacen-norte</span>
         <Select value={status} onValueChange={(value) => setStatus(value as typeof status)}>

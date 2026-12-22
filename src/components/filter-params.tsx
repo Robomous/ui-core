@@ -97,7 +97,7 @@ function useFilterParams(ids: string[]): [FilterValues, (next: FilterValues) => 
 }
 
 const pill =
-  "inline-flex h-7 max-w-full items-center gap-1 rounded-full border px-2.5 text-xs/relaxed whitespace-nowrap";
+  "inline-flex h-7 max-w-full items-center gap-1 rounded-sm border px-2.5 text-xs/relaxed whitespace-nowrap";
 
 /**
  * What a screen reader is not otherwise told: how many options match, or that
@@ -233,7 +233,7 @@ function FilterParamsBar({
           }}
         >
           <PopoverTrigger asChild>
-            <Button ref={triggerRef} variant="outline" className="h-7 rounded-full pr-3 pl-2.5">
+            <Button ref={triggerRef} variant="outline" className="h-7 rounded-sm pr-3 pl-2.5">
               <ListFilterIcon data-icon="inline-start" />
               {addLabel}
             </Button>
@@ -342,7 +342,7 @@ function FilterParamsBar({
                         type="button"
                         aria-label={fixedLabel(filter.label)}
                         aria-describedby={`${noteId}-${filter.id}`}
-                        className="-mr-1 grid size-5 place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring"
+                        className="-mr-1 grid size-5 place-items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring"
                       >
                         <InfoIcon aria-hidden className="size-3.5" />
                       </button>
@@ -367,7 +367,7 @@ function FilterParamsBar({
                     keepFocusInBar(event.currentTarget);
                     setValue(filter, undefined);
                   }}
-                  className="-mr-1 grid size-5 place-items-center rounded-full text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:focus-ring"
+                  className="-mr-1 grid size-5 place-items-center rounded-sm text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:focus-ring"
                 >
                   <XIcon aria-hidden className="size-3" />
                 </button>

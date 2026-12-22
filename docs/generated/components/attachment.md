@@ -322,7 +322,8 @@ export default function Actions() {
 #### Sizes
 
 `default`, `sm` and `xs` step the padding and the media tile down together; `xs` also tightens the
-corner radius. Use `xs` for chips in a message composer and `default` in a form.
+tile's corner, while every size keeps a control's 4px outside. Use `xs` for chips in a message
+composer and `default` in a form.
 
 Demo `examples/catalog/src/demos/attachment/sizes.tsx`:
 

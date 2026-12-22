@@ -27,8 +27,9 @@ const TableCaptionContext = React.createContext<((id: string | null) => void) | 
 
 /**
  * The tray a table can sit in: a muted, rounded surface with an optional `TableFrameHeader` above
- * the table, for its name on the left and a status line on the right. The tray's corner is the
- * table's plus the tray's padding, so the two curves share a centre. A `TableFrameTitle` names the
+ * the table, for its name on the left and a status line on the right. The tray has a surface's
+ * corner and the table's card inside it that corner less the tray's 8px padding (square at the
+ * default scale), so the two curves share a centre. A `TableFrameTitle` names the
  * table inside it for assistive technology, unless the table carries its own label.
  */
 function TableFrame({ className, ...props }: React.ComponentProps<"div">) {
@@ -40,7 +41,7 @@ function TableFrame({ className, ...props }: React.ComponentProps<"div">) {
       <div
         data-slot="table-frame"
         className={cn(
-          "flex w-full flex-col rounded-[calc(var(--radius-xl)+--spacing(2))] bg-muted/70 p-2 ring-1 ring-foreground/5 has-[>[data-slot=table-frame-header]]:pt-0 dark:bg-muted/40",
+          "flex w-full flex-col rounded-lg bg-muted/70 p-2 *:data-[slot=table-card]:rounded-[calc(var(--radius-lg)-8px)] ring-1 ring-foreground/5 has-[>[data-slot=table-frame-header]]:pt-0 dark:bg-muted/40",
           className,
         )}
         {...props}
@@ -108,7 +109,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     // a mask erases everything at its element's edges, border and ring included.
     <div
       data-slot="table-card"
-      className="relative w-full overflow-hidden rounded-xl border bg-card has-[>[data-slot=table-container]:focus-visible]:focus-ring"
+      className="relative w-full overflow-hidden rounded-lg border bg-card has-[>[data-slot=table-container]:focus-visible]:focus-ring"
     >
       <div
         ref={containerRef}

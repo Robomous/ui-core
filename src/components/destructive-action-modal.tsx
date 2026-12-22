@@ -302,7 +302,7 @@ function ConfirmForm({
         <div className="flex flex-col gap-2">
           <label htmlFor={`${id}-phrase`} translate="no" className="notranslate leading-6">
             To confirm, type{verificationLabel ? ` the ${verificationLabel}` : ""}{" "}
-            <span className="rounded border bg-muted px-1.5 py-0.5 font-mono font-medium text-foreground">
+            <span className="rounded-sm border bg-muted px-1.5 py-0.5 font-mono font-medium text-foreground">
               {verificationPhrase}
             </span>
           </label>

@@ -22,10 +22,15 @@ import { cn } from "cn";
  * host gives up its end padding to make that inset (a `has-[>[data-slot=badge]…:last-child]`
  * rule on Button, TabsTrigger, DropdownMenuItem, ContextMenuItem and SidebarMenuButton); the
  * badge steps its height, radius and type to the host's size. Anywhere else it is a plain
- * rounded-rectangle chip with a 4px radius.
+ * rectangle with the 2px corner of a mark (`rounded-sm`), as every Badge has.
  */
 const countVariant = [
-  "h-5 min-w-5 gap-1.25 rounded-[calc(var(--radius-md)-0.25rem)] px-1.5 text-[0.6875rem] leading-none tabular-nums",
+  "h-5 min-w-5 gap-1.25 rounded-sm px-1.5 text-[0.6875rem] leading-none tabular-nums",
+  // In a host the corner is the host's less the inset (#290): 0 in a default or lg Button, a
+  // sidebar row, a tab and a menu item at the default scale, 1px in an sm Button.
+  "group-data-[size=default]/button:rounded-[calc(var(--radius-md)-0.25rem)] group-data-[size=lg]/button:rounded-[calc(var(--radius-md)-0.25rem)]",
+  "in-data-[slot=tabs-trigger]:rounded-[calc(var(--radius-md)-6px)] group-data-[slot=sidebar-menu-button]/menu-button:rounded-[calc(var(--radius-md)-4px)]",
+  "in-data-[slot=dropdown-menu-item]:rounded-[calc(var(--radius-lg)-8px)] in-data-[slot=context-menu-item]:rounded-[calc(var(--radius-lg)-8px)]",
   "bg-current/14 [a]:hover:bg-current/20",
   // A solid host paints the wash over its own ink's opposite, so it takes a little more.
   "group-data-[variant=default]/button:bg-current/18 group-data-[variant=destructive]/button:bg-current/18",
@@ -45,7 +50,7 @@ const countVariant = [
 ].join(" ");
 
 const badgeVariants = cva(
-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-[0.625rem] font-medium whitespace-nowrap transition-all focus-visible:border-ring-soft focus-visible:focus-ring-soft has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 [&>svg]:pointer-events-none [&>svg]:size-2.5!",
+  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border border-transparent px-2 py-0.5 text-[0.625rem] font-medium whitespace-nowrap transition-all focus-visible:border-ring-soft focus-visible:focus-ring-soft has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 [&>svg]:pointer-events-none [&>svg]:size-2.5!",
   {
     variants: {
       /**

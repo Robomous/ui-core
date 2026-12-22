@@ -48,11 +48,12 @@ function expectPocket(p: Pocket, label: string, tolerance = 0.5) {
   expect(Math.abs(p.end - p.top), `${label}: end ${p.end}, top ${p.top}`).toBeLessThan(
     tolerance + 0.01,
   );
-  // The radius is the host's minus the inset; a tab's insets are 3px at the end and about 3.5px
-  // above and below, so the mean inset is the one to subtract.
+  // The radius is the host's minus the inset, and never below 0 (#290: a 4px host around a 4px
+  // inset leaves a square pocket); a tab's insets are 3px at the end and about 3.5px above and
+  // below, so the mean inset is the one to subtract.
   const inset = (p.top + p.bottom + p.end) / 3;
   expect(
-    Math.abs(p.radius - (p.hostRadius - inset)),
+    Math.abs(p.radius - Math.max(0, p.hostRadius - inset)),
     `${label}: radius ${p.radius} is concentric with ${p.hostRadius} minus an inset of ${inset}`,
   ).toBeLessThanOrEqual(tolerance + 0.01);
 }

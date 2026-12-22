@@ -44,7 +44,6 @@ export default function Overview() {
             <TableHead className="w-10">
               <Checkbox
                 aria-label="Select all"
-                className="rounded-full"
                 checked={all ? true : selected.length > 0 ? "indeterminate" : false}
                 onCheckedChange={(checked) =>
                   setSelected(checked === true ? people.map((person) => person.id) : [])
@@ -77,7 +76,6 @@ export default function Overview() {
                 <TableCell>
                   <Checkbox
                     aria-label={`Select ${person.name}`}
-                    className="rounded-full"
                     checked={checked}
                     onCheckedChange={(value) =>
                       setSelected((current) =>

@@ -36,7 +36,7 @@ For a list whose entries have no shared columns, use Item. For one record shown 
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `TableFrame` | `table-frame` | The tray a table can sit in: a muted, rounded surface with an optional `TableFrameHeader` above the table, for its name on the left and a status line on the right. The tray's corner is the table's plus the tray's padding, so the two curves share a centre. A `TableFrameTitle` names the table inside it for assistive technology, unless the table carries its own label. |
+| `TableFrame` | `table-frame` | The tray a table can sit in: a muted, rounded surface with an optional `TableFrameHeader` above the table, for its name on the left and a status line on the right. The tray has a surface's corner and the table's card inside it that corner less the tray's 8px padding (square at the default scale), so the two curves share a centre. A `TableFrameTitle` names the table inside it for assistive technology, unless the table carries its own label. |
 | `TableFrameHeader` | `table-frame-header` | — |
 | `TableFrameTitle` | `table-frame-title` | — |
 | `Table` | `table-card`, `table-container`, `table` | A bordered, rounded card around a native table. The card is the scroll container too, so a wide table scrolls inside its own corners instead of taking the page with it. Rows are divided by hairlines only, the header sits on a faintly muted band and reads quieter than the data (muted ink at normal weight, an optional leading icon per column), and a badge in a cell reads at the cell's own size. While the table is wider than its card and no cell holds a control Tab reaches, the card's scroller takes a tab stop of its own, so the arrow keys can scroll it. It is a `region` named like the table: by `aria-label`, `aria-labelledby`, the title of a `TableFrame` or its `TableCaption`. Name a table that can overflow; an unnamed one is focusable but announces nothing about what it holds. |
@@ -230,7 +230,6 @@ export default function Overview() {
             <TableHead className="w-10">
               <Checkbox
                 aria-label="Select all"
-                className="rounded-full"
                 checked={all ? true : selected.length > 0 ? "indeterminate" : false}
                 onCheckedChange={(checked) =>
                   setSelected(checked === true ? people.map((person) => person.id) : [])
@@ -263,7 +262,6 @@ export default function Overview() {
                 <TableCell>
                   <Checkbox
                     aria-label={`Select ${person.name}`}
-                    className="rounded-full"
                     checked={checked}
                     onCheckedChange={(value) =>
                       setSelected((current) =>
@@ -346,14 +344,14 @@ TableFrame              optional: the muted tray around the table
 #### Frame
 
 `TableFrame` seats the table on a muted tray with a `TableFrameHeader` above it: the table's name
-on the left in a `TableFrameTitle`, a status line on the right. The tray's corner is the table's
-radius plus the tray's padding, so the two curves stay concentric. The title becomes the table's
+on the left in a `TableFrameTitle`, a status line on the right. The tray has a surface's corner and
+the table's card inside it that corner less the tray's padding, so the two curves stay concentric. The title becomes the table's
 accessible name on its own; an `aria-label` on the `Table` still wins. A `TableHead` takes a
 leading icon as its first child, set inline before the label at 14px. A `Badge` in a cell reads at
 the cell's size and weight, so a status sits level with the text beside it.
 
-The hero above is a frame: circular checkboxes (`rounded-full` on each `Checkbox`), icons in the
-header, and the last column in muted ink because it is context, not data.
+The hero above is a frame: a checkbox on each row, icons in the header, and the last column in
+muted ink because it is context, not data.
 
 #### Wide data
 

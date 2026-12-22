@@ -2,9 +2,10 @@
 
 No export was removed or renamed, no prop type was narrowed, no prop became required and no
 default variant changed: 0.6 code still type-checks; `LoadingDots` is deprecated for `AsciiLoader`
-and still works. Two things can need an edit. The package is
-consumed from client components only, which 0.6 never stated, and `className` on `Switch`,
-`Checkbox` and `RadioGroupItem` now lands on a different element. Several behaviours also moved
+and still works. Three things can need an edit. The package is
+consumed from client components only, which 0.6 never stated; `className` on `Switch`,
+`Checkbox` and `RadioGroupItem` now lands on a different element; and the radius scale, which an
+app's own `rounded-*` utilities share, is smaller (Escala). Several behaviours also moved
 in a way a test, a script or a screen reader can notice: the keys of a vertical `Tabs`, what a
 `Snippet` or `Table` scroller is called, the focus ring, how `DestructiveActionModal` blocks and
 where focus goes when a Dialog or Sheet closes. `FilterParamsBar` is deprecated for `FilterBar`
@@ -291,6 +292,54 @@ Sites in this repository:
   `docs/CONTRIBUTING.md` (*the `size` prop*). Removing them is the edit for the release that drops
   the export. Consumer sites were not searched; grep for `LoadingDots`.
 
+### The radius scale: one corner language, Escala
+
+Every corner follows one rule (#290; DESIGN, *Radius*): 2px for a mark or a track (`rounded-sm`),
+4px for a control (`rounded-md`), 6px for a surface (`rounded-lg`), 8px for an overlay
+(`rounded-xl`), and an inner corner its parent's less the inset. To land the tiers on four steps
+in a row, `--radius` is `0.375rem` (it was `0.625rem`) and the `@theme inline` steps are a third
+of it apart:
+
+| Step | 0.6 | 0.7 |
+| --- | --- | --- |
+| `rounded-sm` | 6px (× 0.6) | 2px (÷ 3) |
+| `rounded-md` | 8px (× 0.8) | 4px (× 2⁄3) |
+| `rounded-lg` | 10px (× 1) | 6px (× 1) |
+| `rounded-xl` | 14px (× 1.4) | 8px (× 4⁄3) |
+| `rounded-2xl` | 18px (× 1.8) | 10px (× 5⁄3) |
+| `rounded-3xl` | 22px (× 2.2) | 12px (× 2) |
+| `rounded-4xl` | 26px (× 2.6) | 14px (× 7⁄3) |
+
+The scale is the app's too, since the stylesheet is its Tailwind theme, so three kinds of site
+change:
+
+- **An app's own markup on the scale** (`rounded-lg` on a card of its own) is smaller with no edit,
+  and stays in step with the components. A site that needs its 0.6 size writes it out
+  (`rounded-[10px]`).
+- **An app that sets `--radius`** after the import gets the new proportions: its value is now the
+  surface's radius, and every step is a fixed third of it apart. No value of `--radius` restores
+  0.6: the steps are spaced differently (`0.625rem` gives `rounded-lg` its 10px back, but
+  `rounded-sm`, `md` and `xl` become 3.3, 6.7 and 13.3px against 0.6's 6, 8 and 14), and the parts
+  sit on other steps anyway (a Badge is `rounded-sm`, a Dialog `rounded-xl`). Set `--radius` to
+  scale the new language as a whole, or `0` for square corners. An app that needs 0.6's corners
+  on its own markup writes them as values (`rounded-[10px]`); a component's corner is its tier
+  and is not meant to be put back.
+- **A `className` that rounded a part** (`rounded-full` on a Badge, `rounded-xl` on a Card) still
+  wins over the component's own radius, and now breaks the rule. Drop it, or keep it as a
+  deliberate exception. The parts that were round are a 2px mark now: Badge, Kbd, a FilterBar or
+  FilterParams chip or pill, Progress's track, ScrollArea's thumb, ResizeHandle's line and grip,
+  Drawer's handle, the toast's X; ShowMore's trigger, SortableListRemove, ResizeHandle's collapse
+  button and SidebarEdgeTrigger are 4px controls. RadioGroup, Avatar, LoadingDots and Spinner stay
+  round; Switch and Slider are unchanged here. Sheet, square in 0.6, rounds the corners that face
+  the page (8px); Accordion and Field's choice card are 6px surfaces; TableFrame's tray is 6px with
+  a square card inside it (it was the card's radius plus the padding). Calendar (PR #286) is
+  pending a decision on whether its round days and range band follow the rule.
+
+Sites in this repository: the docs site's demos used the scale for their frames and follow it; the
+Table hero dropped `rounded-full` from its checkboxes, the Skeleton table demo's badge placeholder
+is `rounded-sm`, and four demo frames moved from `rounded-xl` to `rounded-lg`. Consumer sites were
+not searched; grep for `--radius` and for `rounded-` on a component from this package.
+
 ### Smaller edges
 
 - **`ScrollArea` and `AttachmentGroup` are keyboard-scrollable and nameable.** Both take
@@ -465,7 +514,7 @@ Sites in this repository:
   `className="dark"` to the content part.
 - **`InputGroup` has a new `variant`, and a segment is flat** (#264, #278). `variant` is
   `"outline"` (the default, the bordered box of 0.6) or `"filled"`, a new opt-in: a `muted` fill
-  held by a 1px inset line of `--input`, with no border, a 2px inset and `rounded-lg`, where a
+  held by a 1px inset line of `--input`, with no border, a 2px inset and `rounded-md`, where a
   `variant="segment"` addon and a `ghost` `InputGroupButton` are inset pills. **The default does not
   change look**, with one exception: a `segment` addon in an `outline` group no longer has a tinted
   `muted` fill, so it reads as a flat piece closed off by the same 1px `--input` divider. The group

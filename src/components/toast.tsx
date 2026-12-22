@@ -155,11 +155,11 @@ const toastClassNames = {
   actionButton: `-my-0.5! h-6! rounded-md! border! border-border! bg-popover! px-2! dark:bg-transparent! text-xs! font-medium! text-foreground! hover:bg-foreground/5! ${focus} ${press}`,
   cancelButton: `-my-0.5! h-6! rounded-md! bg-transparent! px-2! text-xs! font-medium! text-foreground/75! hover:bg-foreground/5! hover:text-foreground! ${focus} ${press}`,
   // The X is last in the row, and in the DOM too (`useCloseButtonLast`):
-  // a disc one title line tall that darkens on hover, its hit area grown past the
+  // a mark one title line tall that darkens on hover, its hit area grown past the
   // 20px it draws. The ink is mixed opaque rather than given an alpha:
   // the X's two strokes overlap, and a translucent stroke doubles up
   // into a dark knot where they cross.
-  closeButton: `relative! inset-auto! size-5! shrink-0! rounded-full! border-0! bg-foreground/8! text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))]! after:absolute after:-inset-2 hover:bg-foreground/12! hover:text-foreground! ${focus} ${press}`,
+  closeButton: `relative! inset-auto! size-5! shrink-0! rounded-sm! border-0! bg-foreground/8! text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))]! after:absolute after:-inset-2 hover:bg-foreground/12! hover:text-foreground! ${focus} ${press}`,
 } satisfies NonNullable<NonNullable<ToasterProps["toastOptions"]>["classNames"]>;
 
 type ToastClassNames = NonNullable<NonNullable<ToasterProps["toastOptions"]>["classNames"]>;

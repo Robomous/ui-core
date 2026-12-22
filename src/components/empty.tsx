@@ -49,7 +49,7 @@ function Empty({
     <div
       data-slot="empty"
       className={cn(
-        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed px-6 py-16 text-center text-balance",
+        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-lg border-dashed px-6 py-16 text-center text-balance",
         className,
       )}
       onKeyDown={(event) => {
@@ -192,7 +192,7 @@ const EmptyGhostContext = React.createContext<{ shape: EmptyGhostShape; list: bo
   list: false,
 });
 
-const bar = "h-1.5 rounded-full bg-muted transition-opacity duration-150 ease-out";
+const bar = "h-1.5 rounded-sm bg-muted transition-opacity duration-150 ease-out";
 
 /** A no-break space: read as nothing, but it changes a live region's text. */
 const NBSP = String.fromCharCode(0xa0);

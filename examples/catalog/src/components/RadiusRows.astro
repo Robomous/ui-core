@@ -2,20 +2,31 @@
 import Classes from "@/components/Classes.astro";
 import SpecTable from "@/components/SpecTable.astro";
 
-// Every step derives from `--radius: 0.625rem` in `@theme inline`; the pixel
-// values are what that resolves to at the default root size.
+// Escala (#290): every step derives from `--radius: 0.375rem` in `@theme inline`, a third
+// of it apart; the pixel values are what that resolves to at the default root size.
 const ROWS = [
   {
-    classes: "rounded-xs",
+    classes: "rounded-sm",
     size: "2px",
-    usage: "Kbd, a Tooltip's chip. Tailwind's own, below the derived scale.",
+    usage: "A mark or a track: Badge, Kbd, Checkbox, a chip, Progress, the xs Button.",
   },
-  { classes: "rounded-sm", size: "6px", usage: "The xs Button, an Item, the smallest Attachment." },
-  { classes: "rounded-md", size: "8px", usage: "Button, Input, Select, a menu item, a Toggle." },
-  { classes: "rounded-lg", size: "10px", usage: "Card, Alert, Popover, a menu, a Select list." },
-  { classes: "rounded-xl", size: "14px", usage: "Dialog, Drawer, Command, Empty." },
-  { classes: "rounded-2xl", size: "18px", usage: "Open for a product's larger surfaces." },
-  { classes: "rounded-full", size: "∞", usage: "Badge, Avatar, Switch, the theme control." },
+  {
+    classes: "rounded-md",
+    size: "4px",
+    usage: "A control: Button, Input, Select, a Tabs list, Tooltip, a sidebar row.",
+  },
+  {
+    classes: "rounded-lg",
+    size: "6px",
+    usage: "A surface: Card, Alert, Popover, a menu, Command, Empty, a table, Toast.",
+  },
+  { classes: "rounded-xl", size: "8px", usage: "An overlay: Dialog, Drawer." },
+  { classes: "rounded-2xl", size: "10px", usage: "Open for a product's larger surfaces." },
+  {
+    classes: "rounded-full",
+    size: "∞",
+    usage: "Only where the circle is the meaning: RadioGroup, Avatar, Spinner.",
+  },
 ] as const;
 ---
 

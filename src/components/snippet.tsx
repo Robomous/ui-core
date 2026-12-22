@@ -35,7 +35,7 @@ const snippetVariants = cva(
 
 /** The icon buttons beside the text: the snippet's own ink, a little quieter until hovered. */
 const ACTION =
-  "shrink-0 self-center text-inherit opacity-70 hover:bg-current/10 hover:text-inherit hover:opacity-100 group-data-[overflow=truncate-middle]/snippet:self-start";
+  "shrink-0 self-center rounded-[calc(var(--radius-md)-5px)] text-inherit opacity-70 hover:bg-current/10 hover:text-inherit hover:opacity-100 group-data-[overflow=truncate-middle]/snippet:self-start";
 
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const OPEN_MS = 260;

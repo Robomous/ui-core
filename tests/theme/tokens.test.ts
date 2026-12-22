@@ -238,7 +238,7 @@ describe(":root", () => {
     for (const [name, value] of root) {
       expect(value, `--${name} is declared empty`).not.toBe("");
     }
-    expect(root.get("radius")).toBe("0.625rem");
+    expect(root.get("radius")).toBe("0.375rem");
   });
 });
 
@@ -324,14 +324,16 @@ describe("@theme", () => {
     expect(inline.get("--font-mono")).toBe("'Geist Mono Variable', monospace");
   });
 
-  it("derives every radius step from --radius", () => {
-    expect(inline.get("--radius-sm")).toBe("calc(var(--radius) * 0.6)");
-    expect(inline.get("--radius-md")).toBe("calc(var(--radius) * 0.8)");
+  // Escala (#290): a third of --radius per step, so mark, control, surface and overlay are
+  // sm, md, lg and xl, at 2, 4, 6 and 8px.
+  it("derives every radius step from --radius, a third of it apart", () => {
+    expect(inline.get("--radius-sm")).toBe("calc(var(--radius) / 3)");
+    expect(inline.get("--radius-md")).toBe("calc(var(--radius) * 2 / 3)");
     expect(inline.get("--radius-lg")).toBe("var(--radius)");
-    expect(inline.get("--radius-xl")).toBe("calc(var(--radius) * 1.4)");
-    expect(inline.get("--radius-2xl")).toBe("calc(var(--radius) * 1.8)");
-    expect(inline.get("--radius-3xl")).toBe("calc(var(--radius) * 2.2)");
-    expect(inline.get("--radius-4xl")).toBe("calc(var(--radius) * 2.6)");
+    expect(inline.get("--radius-xl")).toBe("calc(var(--radius) * 4 / 3)");
+    expect(inline.get("--radius-2xl")).toBe("calc(var(--radius) * 5 / 3)");
+    expect(inline.get("--radius-3xl")).toBe("calc(var(--radius) * 2)");
+    expect(inline.get("--radius-4xl")).toBe("calc(var(--radius) * 7 / 3)");
   });
 });
 

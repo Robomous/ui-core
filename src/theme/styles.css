@@ -145,7 +145,12 @@
      a near-black at 40% under a 2px blur — so the reader still sees where
      they came from. Dark mode dims harder, since the page is dark already. */
   --overlay: oklch(0.145 0 0 / 40%);
-  --radius: 0.625rem;
+  /* The corner of a surface (#290, "Escala"): the radius follows the part's size. `@theme inline`
+     steps the scale by a third of it, 2px apart, so the four tiers are four steps in a row:
+     `rounded-sm` 2px for a mark (Badge, Kbd, Checkbox, a chip, a track), `rounded-md` 4px for a
+     control, `rounded-lg` 6px for a surface, `rounded-xl` 8px for an overlay. A part inside
+     another is concentric: its parent's step less the inset, never more than its parent. */
+  --radius: 0.375rem;
 
   --sidebar: var(--color-neutral-50);
   --sidebar-foreground: var(--color-neutral-950);
@@ -299,13 +304,13 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --radius-sm: calc(var(--radius) / 3);
+  --radius-md: calc(var(--radius) * 2 / 3);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 4 / 3);
+  --radius-2xl: calc(var(--radius) * 5 / 3);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 7 / 3);
 }
 
 /*

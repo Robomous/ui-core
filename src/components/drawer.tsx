@@ -192,7 +192,7 @@ const drawerContentVariants = cva(
         // A bottom sheet: as tall as the window less a 4rem gap under the status bar, so at its
         // largest size the page still shows above it. Snap points decide how much of it is up.
         sheet:
-          "inset-x-0 bottom-0 mx-auto h-[calc(100dvh-4rem)] w-full max-w-120 rounded-t-2xl border border-b-0 border-border bg-popover shadow-lg outline-none",
+          "inset-x-0 bottom-0 mx-auto h-[calc(100dvh-4rem)] w-full max-w-120 rounded-t-xl border border-b-0 border-border bg-popover shadow-lg outline-none",
       },
     },
     defaultVariants: {
@@ -250,7 +250,7 @@ function DrawerContent({
               <div
                 aria-hidden
                 data-slot="drawer-handle"
-                className="mx-auto mt-2 mb-1.5 h-1.25 w-9 shrink-0 rounded-full bg-muted-foreground/35"
+                className="mx-auto mt-2 mb-1.5 h-1.25 w-9 shrink-0 rounded-sm bg-muted-foreground/35"
               />
               {children}
             </>
@@ -259,7 +259,7 @@ function DrawerContent({
               <div
                 aria-hidden
                 data-slot="drawer-handle"
-                className="mx-auto mt-4 hidden h-1.5 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block"
+                className="mx-auto mt-4 hidden h-1.5 w-[100px] shrink-0 rounded-sm bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block"
               />
               {/* The scroller sits inside the content, not on it: the surface drawn by the
                 content's ::before must stay put while the body scrolls. vaul drags a
