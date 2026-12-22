@@ -11,6 +11,7 @@ import InlineText from "@/components/InlineText.astro";
 import Keyboard from "@/components/Keyboard.astro";
 import PageHeader from "@/components/PageHeader.astro";
 import Preview from "@/components/Preview.astro";
+import ProseTable from "@/components/ProseTable.astro";
 import Docs from "@/layouts/Docs.astro";
 import { componentApi } from "@/lib/api";
 import { plain } from "@/lib/nav";
@@ -70,7 +71,9 @@ const outline = [
     <BuiltOn builtOn={entry.data.builtOn} />
   </PageHeader>
   <div class="docs-prose px-(--gutter)">
-    <Content components={{ Preview, Callout, Guidelines, Keyboard, pre: CodeBlock }} />
+    <Content
+      components={{ Preview, Callout, Guidelines, Keyboard, pre: CodeBlock, table: ProseTable }}
+    />
     <h2 id="api-reference">API Reference</h2>
   </div>
   <div class="px-(--gutter) pb-12">

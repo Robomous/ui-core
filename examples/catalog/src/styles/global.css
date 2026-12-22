@@ -185,6 +185,13 @@ html.dark {
 .docs-prose table:not(:is([data-demo], [data-block]) *) {
   @apply my-4 w-full text-sm;
 }
+/* A table wider than the column scrolls in its own box (ProseTable), never the page. */
+.docs-prose .prose-table {
+  @apply my-4 overflow-x-auto rounded-sm outline-none focus-visible:focus-ring;
+}
+.docs-prose .prose-table > table:not(:is([data-demo], [data-block]) *) {
+  @apply my-0;
+}
 .docs-prose th:not(:is([data-demo], [data-block]) *) {
   @apply border-b py-2 pr-4 text-left font-medium text-muted-foreground;
 }
