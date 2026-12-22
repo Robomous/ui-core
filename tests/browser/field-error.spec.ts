@@ -3,12 +3,22 @@
  * here: the field below the message is read at several points of the row's transition, and it
  * must travel gradually, not in one step, and come back. Every wait is for a state, never for a
  * time.
+ *
+ * The page's clock is held while its transitions are: the exit's fallback timer (twice the fold,
+ * 280ms) would otherwise unmount the row mid-sweep whenever the machine is slow enough for the
+ * sweep to take longer than that (#291), and only the row's own `transitionend`, which `release`
+ * brings, may end the exit here.
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { openDemo } from "./fixture";
 
-type Tracked = Window & { __tops?: number[]; __stop?: boolean; __held?: Animation[] };
+type Tracked = Window & {
+  __tops?: number[];
+  __stop?: boolean;
+  __held?: Animation[];
+  __frame?: () => Promise<void>;
+};
 
 const top = (locator: Locator) => locator.evaluate((el) => el.getBoundingClientRect().top);
 const distinct = (samples: number[]) => [...new Set(samples)];
@@ -17,11 +27,19 @@ const distinct = (samples: number[]) => [...new Set(samples)];
  * Holds every CSS transition at its first frame the moment it is created (`transitionrun`), so a
  * test can seek it to any point and read the layout there. Sampling a running animation on
  * frames depends on how fast the machine paints; a held one does not.
+ *
+ * It holds the page's clock too (installed by `openHeld`), so no page timer fires while the
+ * transitions are held. That clock holds `requestAnimationFrame` with it, so `__frame` waits for a
+ * frame on the document timeline instead, which the clock does not drive: a 1ms animation
+ * finishes once a frame has gone by.
  */
 async function holdTransitions(page: Page) {
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1_000)));
   await page.evaluate(() => {
     const held: Animation[] = [];
     (window as Tracked).__held = held;
+    (window as Tracked).__frame = () =>
+      document.documentElement.animate(null, { duration: 1 }).finished.then(() => undefined);
     document.addEventListener("transitionrun", (event) => {
       for (const animation of (event.target as Element).getAnimations()) {
         if (!held.includes(animation)) {
@@ -46,18 +64,25 @@ async function release(page: Page) {
     held.length = 0;
     for (const animation of released) animation.finish();
     await Promise.all(released.map((animation) => animation.finished.catch(() => undefined)));
-    await new Promise<void>((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-    );
+    const frame = (window as Tracked).__frame!;
+    await frame();
+    await frame();
   });
 }
 
+/** Opens the demo with the page's clock installed, for `holdTransitions` to pause. */
+async function openHeld(page: Page, demo: string) {
+  await page.clock.install();
+  await openDemo(page, demo);
+  await holdTransitions(page);
+}
+
 /**
- * Once an action has started the row's transition, seeks every held transition to each fraction
- * of the row's duration and returns that duration with the `locator`'s top at each of them. The
- * transitions stay held: `release` lets them finish.
+ * Resolves once the row's transition has started and is held. A change starts it on the next
+ * frame, so a `release` sent before then has nothing to finish, and the transition that starts
+ * after it stays held.
  */
-async function sweep(page: Page, locator: Locator, fractions: number[]) {
+async function rowHeld(page: Page) {
   await expect
     .poll(() =>
       page.evaluate(() =>
@@ -67,6 +92,15 @@ async function sweep(page: Page, locator: Locator, fractions: number[]) {
       ),
     )
     .toBe(true);
+}
+
+/**
+ * Once an action has started the row's transition, seeks every held transition to each fraction
+ * of the row's duration and returns that duration with the `locator`'s top at each of them. The
+ * transitions stay held: `release` lets them finish.
+ */
+async function sweep(page: Page, locator: Locator, fractions: number[]) {
+  await rowHeld(page);
   return locator.evaluate(async (el, points) => {
     const held = (window as Tracked).__held ?? [];
     // A pause is pending until the engine's next frame; seeking before then lets the clock move
@@ -74,9 +108,8 @@ async function sweep(page: Page, locator: Locator, fractions: number[]) {
     await Promise.all(held.map((animation) => animation.ready));
     // Ready says the pause was decided, not that a frame has been drawn with it: Firefox can still
     // answer the first layout read with the transition's running state, a few pixels in. A frame
-    // rendered with the seek applied says the engine has taken the hold. Few frames, and none per
-    // sample: the exit's fallback timer unmounts the row 280ms after the change.
-    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    // rendered with the seek applied says the engine has taken the hold.
+    const frame = (window as Tracked).__frame!;
     const row = held.find(
       (animation) => (animation as CSSTransition).transitionProperty === "grid-template-rows",
     )!;
@@ -121,8 +154,7 @@ test.describe("motion allowed", () => {
   test("the field below slides down as the message opens, and back as it folds", async ({
     page,
   }) => {
-    await openDemo(page, "field/validation");
-    await holdTransitions(page);
+    await openHeld(page, "field/validation");
     const email = page.getByLabel("Email");
     const username = page.getByRole("group").filter({ hasText: "Username" });
     await expect(page.locator('[data-slot="field-error"]')).toHaveCount(0);
@@ -150,14 +182,15 @@ test.describe("motion allowed", () => {
   test("the last message stays while it folds, and is no alert a reader can reach", async ({
     page,
   }) => {
-    await openDemo(page, "field/validation");
-    await holdTransitions(page);
+    await openHeld(page, "field/validation");
     const email = page.getByLabel("Email");
     await email.fill("alex");
     await expect(page.getByRole("alert")).toHaveText("Enter a full address.");
+    await rowHeld(page);
     await release(page);
 
     await email.fill("alex@example.com");
+    await rowHeld(page);
     const leaving = page.locator('[data-slot="field-error"]');
     // Held mid-fold: still on the page, and out of the accessibility tree.
     await expect(leaving).toHaveAttribute("aria-hidden", "true");
@@ -169,8 +202,7 @@ test.describe("motion allowed", () => {
   });
 
   test("a conditionally rendered error still opens, and leaves at once", async ({ page }) => {
-    await openDemo(page, "field/validation");
-    await holdTransitions(page);
+    await openHeld(page, "field/validation");
     const username = page.getByLabel("Username");
     const nickname = page.getByRole("group").filter({ hasText: "Nickname" });
     const rest = await top(nickname);
