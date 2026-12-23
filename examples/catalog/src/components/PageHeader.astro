@@ -13,6 +13,9 @@ interface Props {
 
 const { title, description, headings = [] } = Astro.props;
 const outline = headings.filter((heading) => heading.depth === 2);
+// A component's name is one word ("DestructiveActionModal") wider than a 320px screen at this
+// size: it may break between its capitalised words, and only where it has to.
+const words = title.split(/(?<=[a-z])(?=[A-Z])/);
 
 // The key names where the page sits on the sheet (`01.03 ACTIONS`); see keyFor.
 const key = keyFor(await navFor(Astro.request), normalise(Astro.url.pathname));
@@ -25,7 +28,18 @@ const key = keyFor(await navFor(Astro.request), normalise(Astro.url.pathname));
   <div class="sheet-rule sheet-ph-rule" aria-hidden="true">
     <span class="sheet-rule-label">---</span>
   </div>
-  <h1 class="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{title}</h1>
+  <h1 class="text-3xl font-semibold tracking-tight text-balance md:text-4xl">
+    {words.map((word, i) =>
+      i > 0 ? (
+        <>
+          <wbr />
+          {word}
+        </>
+      ) : (
+        word
+      ),
+    )}
+  </h1>
   <div class="max-w-3xl">
     <Lede text={description} />
   </div>
