@@ -27,10 +27,11 @@ const TableCaptionContext = React.createContext<((id: string | null) => void) | 
 
 /**
  * The tray a table can sit in: a muted, rounded surface with an optional `TableFrameHeader` above
- * the table, for its name on the left and a status line on the right. The tray has a surface's
- * corner and the table's card inside it that corner less the tray's 8px padding (square at the
- * default scale), so the two curves share a centre. A `TableFrameTitle` names the
- * table inside it for assistive technology, unless the table carries its own label.
+ * the table, for its name on the left and a status line on the right. The table's card keeps a
+ * surface's corner and the tray's is that plus the tray's 8px padding (16px at the default radii),
+ * so the two curves share a centre: the one corner derived from what it holds. A
+ * `TableFrameTitle` names the table inside it for assistive technology, unless the table carries
+ * its own label.
  */
 function TableFrame({ className, ...props }: React.ComponentProps<"div">) {
   const titleId = React.useId();
@@ -41,7 +42,7 @@ function TableFrame({ className, ...props }: React.ComponentProps<"div">) {
       <div
         data-slot="table-frame"
         className={cn(
-          "flex w-full flex-col rounded-lg bg-muted/70 p-2 *:data-[slot=table-card]:rounded-[calc(var(--radius-lg)-8px)] ring-1 ring-foreground/5 has-[>[data-slot=table-frame-header]]:pt-0 dark:bg-muted/40",
+          "flex w-full flex-col rounded-[calc(var(--radius-surface)+8px)] bg-muted/70 p-2 ring-1 ring-foreground/5 has-[>[data-slot=table-frame-header]]:pt-0 dark:bg-muted/40",
           className,
         )}
         {...props}
@@ -109,7 +110,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     // a mask erases everything at its element's edges, border and ring included.
     <div
       data-slot="table-card"
-      className="relative w-full overflow-hidden rounded-lg border bg-card has-[>[data-slot=table-container]:focus-visible]:focus-ring"
+      className="relative w-full overflow-hidden rounded-surface border bg-card has-[>[data-slot=table-container]:focus-visible]:focus-ring"
     >
       <div
         ref={containerRef}
@@ -355,7 +356,7 @@ function TablePagination({
           <div className="flex items-center justify-between gap-4">
             <div aria-live="polite" className="flex items-center gap-1 text-muted-foreground">
               {loading ? (
-                <Skeleton className="h-3.5 w-24 rounded-sm bg-muted-foreground/20" />
+                <Skeleton className="h-3.5 w-24 rounded-mark bg-muted-foreground/20" />
               ) : paged ? (
                 <>
                   <span className="text-foreground">
@@ -396,7 +397,7 @@ function TablePagination({
                   <div className="flex w-24 shrink-0 items-center justify-end gap-1">
                     {pageLabel}
                     {loading ? (
-                      <Skeleton className="h-3.5 w-12 shrink-0 rounded-sm bg-muted-foreground/20" />
+                      <Skeleton className="h-3.5 w-12 shrink-0 rounded-mark bg-muted-foreground/20" />
                     ) : (
                       <>
                         <span className="text-foreground">{page}</span>

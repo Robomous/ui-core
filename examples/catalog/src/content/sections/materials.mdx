@@ -27,12 +27,17 @@ has no shadow at all; a Dialog gets the most, a long soft shadow over a light sc
 
 ## Radius
 
-The radius follows the part's size: 2px for a mark or a track, 4px for a control, 6px for a
-surface, 8px for an overlay. `--radius: 0.375rem` is set in the stylesheet, and every step is
-derived from it in `@theme inline`, a third of it apart, so the four tiers are `rounded-sm`,
-`rounded-md`, `rounded-lg` and `rounded-xl`. A part nested inside another takes its parent's
-radius less the inset, never more, so the corners stay concentric. A circle is kept only where the
-circle is the meaning.
+Every corner is named by the part's role: 4px for a mark (`rounded-mark`), 10px for a control
+(`rounded-control`), 8px for a surface (`rounded-surface`) and 8px for an overlay
+(`rounded-overlay`). A control is rounder than the surface that holds it, on purpose. A part
+nested inside another takes its parent's radius less the inset, never below 0, so the corners stay
+concentric: a menu row 4px inside its menu is 4px, squarer than a free-standing control. A track
+is half a mark, and a circle is kept only where the circle is the meaning.
+
+Each role is a fraction of `--radius: 0.5rem`, so setting `--radius` scales every corner, and
+setting one role (`--radius-control: 6px`) retunes it alone. Tailwind's own `rounded-sm` to
+`rounded-4xl` stay in order for an app's own layouts (4, 6, 8, 12px and up); no component uses
+them.
 
 The exception is an arbitrary value left in a component. That is geometry, not radius: a one-off
 measurement that doesn't belong to any scale.

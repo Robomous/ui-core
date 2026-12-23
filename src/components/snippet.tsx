@@ -10,7 +10,7 @@ import { CopyIconSwap, useCopy } from "@/lib/clipboard";
 import { Button } from "./button.js";
 
 const snippetVariants = cva(
-  "flex w-fit max-w-full min-w-64 items-center gap-2 rounded-md border py-1 pr-1 pl-3 font-mono text-xs/5",
+  "flex w-fit max-w-full min-w-64 items-center gap-2 rounded-control border py-1 pr-1 pl-3 font-mono text-xs/5",
   {
     variants: {
       /**
@@ -35,7 +35,7 @@ const snippetVariants = cva(
 
 /** The icon buttons beside the text: the snippet's own ink, a little quieter until hovered. */
 const ACTION =
-  "shrink-0 self-center rounded-[calc(var(--radius-md)-5px)] text-inherit opacity-70 hover:bg-current/10 hover:text-inherit hover:opacity-100 group-data-[overflow=truncate-middle]/snippet:self-start";
+  "shrink-0 self-center rounded-[max(0px,var(--radius-control)-5px)] text-inherit opacity-70 hover:bg-current/10 hover:text-inherit hover:opacity-100 group-data-[overflow=truncate-middle]/snippet:self-start";
 
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const OPEN_MS = 260;
@@ -192,7 +192,7 @@ function ScrollText({
       tabIndex={needsStop ? 0 : undefined}
       // Stated inline so the overflow the hook reads does not depend on the stylesheet.
       style={{ overflowX: "auto" }}
-      className="min-w-0 flex-1 rounded-sm py-1 supports-[animation-timeline:scroll()]:scroll-fade-x font-[inherit] whitespace-pre outline-none focus-visible:mask-none focus-visible:focus-ring"
+      className="min-w-0 flex-1 rounded-mark py-1 supports-[animation-timeline:scroll()]:scroll-fade-x font-[inherit] whitespace-pre outline-none focus-visible:mask-none focus-visible:focus-ring"
     >
       {lines.map((line, index) => (
         <div key={index}>

@@ -194,12 +194,13 @@ export function FrameSearch() {
 
 > **Note: The focus belongs to the group**
 >
-> The group is the surface `Input` has: a 1px `--input` border on the faint tint, `rounded-md`, with
-> flat addons. Use `InputGroupInput` and `InputGroupTextarea`, not a bare `Input`: they drop their
-> own border, fill and ring, so the group draws one focus ring, around the whole piece, and its
-> border takes the focus edge, when the control inside has focus. Clicking the field, or an addon
-> that isn't a button, a link or a field, focuses the `InputGroupInput` or `InputGroupTextarea`, after running the part's
-> own `onClick`. Call `event.preventDefault()` there to keep focus where it is.
+> The group is the surface `Input` has: a 1px `--input` border on the faint tint, a control's
+> corner, with flat addons. Use `InputGroupInput` and `InputGroupTextarea`, not a bare `Input`:
+> they drop their own border, fill and ring, so the group draws one focus ring, around the whole
+> piece, and its border takes the focus edge, when the control inside has focus. Clicking the
+> field, or an addon that isn't a button, a link or a field, focuses the `InputGroupInput` or
+> `InputGroupTextarea`, after running the part's own `onClick`. Call `event.preventDefault()` there
+> to keep focus where it is.
 
 ### Composition
 

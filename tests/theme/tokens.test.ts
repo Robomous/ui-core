@@ -238,7 +238,7 @@ describe(":root", () => {
     for (const [name, value] of root) {
       expect(value, `--${name} is declared empty`).not.toBe("");
     }
-    expect(root.get("radius")).toBe("0.375rem");
+    expect(root.get("radius")).toBe("0.5rem");
   });
 });
 
@@ -324,16 +324,47 @@ describe("@theme", () => {
     expect(inline.get("--font-mono")).toBe("'Geist Mono Variable', monospace");
   });
 
-  // Escala (#290): a third of --radius per step, so mark, control, surface and overlay are
-  // sm, md, lg and xl, at 2, 4, 6 and 8px.
-  it("derives every radius step from --radius, a third of it apart", () => {
-    expect(inline.get("--radius-sm")).toBe("calc(var(--radius) / 3)");
-    expect(inline.get("--radius-md")).toBe("calc(var(--radius) * 2 / 3)");
+  // Tailwind's own scale, for an app's layouts (#290): at the default --radius it is Tailwind's
+  // stock 4, 6, 8, 12, 16, 24 and 32px, in order. No component uses it.
+  it("derives every radius step from --radius, in order", () => {
+    expect(inline.get("--radius-sm")).toBe("calc(var(--radius) * 0.5)");
+    expect(inline.get("--radius-md")).toBe("calc(var(--radius) * 0.75)");
     expect(inline.get("--radius-lg")).toBe("var(--radius)");
-    expect(inline.get("--radius-xl")).toBe("calc(var(--radius) * 4 / 3)");
-    expect(inline.get("--radius-2xl")).toBe("calc(var(--radius) * 5 / 3)");
-    expect(inline.get("--radius-3xl")).toBe("calc(var(--radius) * 2)");
-    expect(inline.get("--radius-4xl")).toBe("calc(var(--radius) * 7 / 3)");
+    expect(inline.get("--radius-xl")).toBe("calc(var(--radius) * 1.5)");
+    expect(inline.get("--radius-2xl")).toBe("calc(var(--radius) * 2)");
+    expect(inline.get("--radius-3xl")).toBe("calc(var(--radius) * 3)");
+    expect(inline.get("--radius-4xl")).toBe("calc(var(--radius) * 4)");
+  });
+
+  /** Every `@theme { … }` block (not `@theme inline`), in source order. */
+  function themeBlocks(): string[] {
+    const blocks: string[] = [];
+    let from = 0;
+    for (;;) {
+      const at = STYLESHEET.indexOf("@theme {", from);
+      if (at === -1) return blocks;
+      blocks.push(blockBody(STYLESHEET.slice(at), "@theme {"));
+      from = at + 1;
+    }
+  }
+
+  // The role radii (#290), the corner contract: a mark 4px, a control 10px, a surface 8px, an
+  // overlay 8px at the default --radius. In `@theme`, not `@theme inline`, so `rounded-control`
+  // reads `var(--radius-control)` and an app retunes a role by setting the variable.
+  it("declares the four role radii as fractions of --radius, outside @theme inline", () => {
+    const roles = themeBlocks()
+      .map(rawDeclarations)
+      .find((block) => block.has("--radius-control"));
+    expect(roles, "no @theme block declares the role radii").toBeDefined();
+    expect(Object.fromEntries(roles ?? [])).toEqual({
+      "--radius-mark": "calc(var(--radius) * 0.5)",
+      "--radius-control": "calc(var(--radius) * 1.25)",
+      "--radius-surface": "var(--radius)",
+      "--radius-overlay": "var(--radius)",
+    });
+    for (const role of ["mark", "control", "surface", "overlay"]) {
+      expect(inline.has(`--radius-${role}`), `--radius-${role} is inlined`).toBe(false);
+    }
   });
 });
 

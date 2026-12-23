@@ -213,7 +213,7 @@ function SortableList({
         data-vaul-no-drag=""
         className={cn(
           // Positioned, so a removed item's exit is drawn where the item was.
-          "relative flex flex-col gap-1.5 rounded-lg outline-none data-horizontal:flex-row data-horizontal:flex-wrap",
+          "relative flex flex-col gap-1.5 rounded-surface outline-none data-horizontal:flex-row data-horizontal:flex-wrap",
           // A grid whose last row was removed holds the focus that row had: show it.
           handle && "empty:min-h-9 focus-visible:focus-ring",
           className,
@@ -296,7 +296,7 @@ function SortableListItem({
       disabled={disabled || listDisabled}
       aria-describedby={handle ? undefined : instructionsId}
       className={cn(
-        "relative flex min-h-9 items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-sm text-card-foreground outline-none",
+        "relative flex min-h-9 items-center gap-2 rounded-control border bg-card px-3 py-1.5 text-sm text-card-foreground outline-none",
         "focus-visible:border-ring focus-visible:focus-ring",
         // Picked up, the item lifts: a little larger, with a shadow, above the others.
         "transition-[scale,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",

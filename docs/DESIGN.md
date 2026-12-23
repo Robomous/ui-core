@@ -253,50 +253,83 @@ large marks and misses 4.5:1 for body copy, which is one more reason it paints n
 
 ### Radius
 
-**One corner language, "Escala" (#290): the radius follows the part's size and nesting.** The
-maintainer chose it over a square language and a single small radius, so the components read in
-the same hand as the drafting sheet of the docs (#288).
+**Every corner is named by the part's role (#290).** Four role radii in `styles.css` are the
+contract, and a component writes its role's utility, never a step of Tailwind's scale or a pixel
+value. The maintainer chose the values in a radius playground: **controls are rounder than the
+surfaces that hold them**, on purpose, and a part inside a surface stays concentric with it, so it
+is squarer than a free-standing control.
 
-| Tier | Step | Radius | Parts |
-| --- | --- | --- | --- |
-| Mark | `rounded-sm` | 2px | Badge, Kbd, Checkbox, a chip or a pill (Combobox, FilterBar, FilterParams), the toast's X, a Button of size `xs` or `icon-xs` |
-| Control | `rounded-md` | 4px | Button, Input, Textarea, Select's trigger, Toggle, a Tabs list, Tooltip, a SortableList item, an Attachment, a sidebar row |
-| Surface | `rounded-lg` | 6px | Card, Accordion, Field's choice card, Popover, HoverCard, a menu, Select's and Combobox's lists, Command, Alert, CodeBlock, Empty, a table's card and TableFrame, Toast, the inset Sidebar |
-| Overlay | `rounded-xl` | 8px | Dialog (and CommandDialog), Drawer, Sheet |
+| Role | Utility | Variable | Default | Parts |
+| --- | --- | --- | --- | --- |
+| Mark | `rounded-mark` | `--radius-mark` | 4px | Badge, Kbd, Checkbox, a chip or a pill (Combobox, FilterBar, FilterParams), the toast's X, a Button of size `xs` or `icon-xs`, Item's media, a Breadcrumb link's focus |
+| Control | `rounded-control` | `--radius-control` | 10px | Button, Input, Textarea, Select's trigger, the Combobox field, Toggle and ToggleGroup, InputGroup, NumberStepper, ButtonGroup's field and text, a Tabs list, Tooltip, the Slider's value, the Switch, Item, Snippet, Attachment, a SortableList item, Empty's icon tile, a sidebar row, Skeleton |
+| Surface | `rounded-surface` | `--radius-surface` | 8px | Card, Accordion, Alert, Field's choice card, Popover, HoverCard, a menu, Select's and Combobox's lists, Command, CodeBlock, Empty, a table's card, SortableList, AttachmentGroup, Toast, the floating and inset Sidebar |
+| Overlay | `rounded-overlay` | `--radius-overlay` | 8px | Dialog (and CommandDialog), Drawer, Sheet |
 
-- **A Button of size `xs` or `icon-xs` is a mark, on purpose.** At 20px it is a Badge's height, and
-  the radius follows size, not the component: the other Button sizes are controls (4px).
-- **Tracks** have 2px ends (`rounded-sm`): Progress, ScrollArea's thumb, ResizeHandle's line and
-  grip, Drawer's handle, Empty's bars. The Switch and Slider are redesigned apart and keep theirs
-  until then.
-- **Nested corners are concentric**: a part in its parent's corner takes the parent's step less the
-  inset, written as that arithmetic (`rounded-[calc(var(--radius-lg)-4px)]` for a menu row 4px
-  inside its list), so it stays concentric if `--radius` changes. Below 0 it is 0, never larger
-  than its parent: a tab trigger (the list's less 3px), the filled InputGroup's pills (less 2px), a
-  chip's remove button, Attachment's media tile, Snippet's and CodeBlock's buttons, a `count`
-  Badge in its host. A part flush with its parent's edge takes the parent's step on that edge
-  (Card's header and footer, Dialog's footer). An overlay on the screen's edge rounds only the
-  corners that face the page and keeps the edges flush with the screen square: a Sheet from the
-  right is `rounded-l-xl`, the Drawer's bottom sheet `rounded-t-xl`, the sidebar's edge tab
-  `rounded-r-md`.
-- **Every radius stays within the four tiers.** A container is never derived upward from what it
-  holds: TableFrame's tray is a surface (6px) and the table's card inside it is that less the
-  tray's 8px padding, square at the default scale. (0.6 drew the tray as the card's radius plus
-  the padding, which here would be 14px, above the largest tier.)
+- **Nested corners are concentric**: a part in its parent's corner takes the parent's role less
+  the inset, never below 0, written as that arithmetic so it follows a retuned role:
+  `rounded-[max(0px,var(--radius-surface)-4px)]` for a menu row 4px inside its menu (4px at the
+  default). The same rule draws a tab trigger (the list's less 3px), the filled InputGroup's
+  pills and buttons (less 2px), the outline InputGroup's buttons (less the 5px that its border
+  and the addon's padding hold them in), the joined pieces of a ButtonGroup field and
+  NumberStepper (less the 1px border), a chip's remove button, Attachment's media tile, Snippet's
+  and CodeBlock's buttons, a Kbd in a Tooltip, a sidebar row's action and badge, the Switch's
+  thumb and a `count` Badge in its host. A part flush with its parent's edge takes the parent's
+  role on that edge (Card's header, footer and cover image, Dialog's footer).
+- **An overlay on the screen's edge** rounds only the corners that face the page and keeps the
+  edges flush with the screen square: a Sheet from the right is `rounded-l-overlay`, the Drawer's
+  bottom sheet `rounded-t-overlay`, the sidebar's edge tab `rounded-r-control`.
+- **Joined groups keep their inner corners square**: ButtonGroup, ToggleGroup with `spacing={0}`
+  and NumberStepper round only their outer corners, to the control's radius.
+- **A control at 20px is a mark.** A Button of size `xs` or `icon-xs` and the sidebar group's 20px
+  action sit beside a Badge at a Badge's height; a control's 10px would make them pills.
+- **The Switch is a capsule**: its track is a control, and on a 16.6px track (14px at `sm`) 10px is
+  past half its height, so the ends are round and the thumb, the track's corner less its 1px
+  border, is a circle. The maintainer accepted it as the consequence of the role. It stays a
+  capsule only while `--radius-control` is at least about half the track's height (8.3px, 7px at
+  `sm`); an app that sets it lower gets a rounded-square track and thumb.
+- **A track is half a mark** (`rounded-[calc(var(--radius-mark)/2)]`, 2px): Progress, ScrollArea's
+  thumb, ResizeHandle's line and grip, Drawer's handle, Empty's bars.
+- **TableFrame is the one corner derived from what it holds**: the table's card keeps a surface's
+  corner and the tray's is that plus its 8px padding (`rounded-[calc(var(--radius-surface)+8px)]`,
+  16px), so the two curves share a centre.
 - **A circle stays only where the circle is the meaning**: RadioGroup's indicator, Avatar,
-  LoadingDots, Spinner.
+  LoadingDots, Spinner. The Slider's track and thumb keep theirs until its redesign.
 - **Pending: Calendar.** Its open redesign (PR #286) draws round days and a pill-shaped range
-  band; whether they follow this rule is for the maintainer to decide before either merges.
+  band; whether they follow the roles is for the maintainer to decide before either merges.
 - **Focus rings follow the shape**: they are box-shadows (`focus-ring`, `focus-ring-soft`,
   `focus-ring-field`), never an `outline` or a clip.
 
-`--radius: 0.375rem` (6px, the surface) lives in the stylesheet and every step derives from it in
-`@theme inline`, a third of it apart: `radius-sm` at ÷ 3, `radius-md` at × 2⁄3, `radius-lg` at
-× 1, `radius-xl` at × 4⁄3, through `radius-4xl` at × 7⁄3 (2, 4, 6, 8, 10, 12, 14px). The four tiers
-are four steps in a row, so a component names its tier with a utility, never a pixel value; the
-steps past `xl` are for a product's larger surfaces. A consumer who sets `--radius` scales the whole
-language and keeps its proportions; `0` makes every corner square. `rounded-full` is for the
-circles above, and `rounded-xs` is Tailwind's own 2px, kept for the Tooltip's arrow.
+**The roles are in `@theme`, not `@theme inline`**, so `rounded-control` compiles to
+`border-radius: var(--radius-control)` and every side utility (`rounded-t-overlay`,
+`rounded-s-mark`) is generated too. Each is a fraction of `--radius` (`0.5rem`): mark × 0.5,
+control × 1.25, surface and overlay × 1. An app retunes them after the import:
+
+```css
+:root {
+  --radius: 0.375rem; /* every corner, in proportion: 3, 7.5, 6 and 6px */
+  --radius-control: 6px; /* one role alone; its concentric parts follow */
+}
+.dense-panel {
+  --radius-surface: 4px; /* a role inside one subtree */
+}
+```
+
+**`--radius` retunes the roles on `:root` only.** The roles are declared on `:root` and resolve
+there, so a `--radius` set on a subtree moves Tailwind's `rounded-md` inside it (that utility
+reads `--radius` where it is used) but not a component's `rounded-control`. To retune the
+components inside one subtree, set the role variables there (`--radius-control`,
+`--radius-surface`…); their concentric children follow. `--radius: 0` on `:root` squares every
+corner. `cn` knows the four role utilities
+(`src/lib/utils.ts`, compiled by `pnpm cn:tables` from `scripts/cn-config.ts`), so a caller's
+`rounded-full` on a part replaces its `rounded-control`; an app that merges classes with its own
+tailwind-merge adds the four names to its `theme.radius` the same way.
+
+**Tailwind's `rounded-sm` … `rounded-4xl` are the app's.** They stay in order and derive from
+`--radius` in `@theme inline` at Tailwind's own proportions (× 0.5, 0.75, 1, 1.5, 2, 3 and 4: 4,
+6, 8, 12, 16, 24 and 32px, Tailwind's stock values), for an app's own layouts. No component uses
+them, and their values say nothing about a role: `rounded-md` is not a control. `rounded-full` is
+for the circles above, and `rounded-xs` is Tailwind's own 2px, kept for the Tooltip's arrow.
 
 The other arbitrary values that remain in `src/components/` are geometry, not radius or type: a
 `max-w-[calc(100%-2rem)]`, a `translate-y-[calc(-50%_-_2px)]`, a `p-[3px]` on a tab list. Each is
@@ -368,14 +401,15 @@ holds every host pair at 4.5:1 from the stylesheet and `tests/browser/badge-pock
 measures them in a browser.
 
 **The geometry is a pocket.** 20px tall, 11px type (the other variants' is 10px), 6px of side
-padding, a mark's 2px radius, and 8px to the label in a Button (the others sit 4px away). As its
+padding, a mark's 4px radius, and 8px to the label in a Button (the others sit 4px away). As its
 host's last child it sits at the trailing edge with the same inset above, below and after it (4px;
 3px in a Button `xs` or `sm`), and its radius is the host's minus the inset, never below 0, so the
-two curves are concentric (*Radius*; 0 in most hosts at the default scale, 1px in an `sm` Button).
+two curves are concentric (*Radius*; at the default radii 6px in a Button or a sidebar row, 7px in
+an `sm` Button, 4px in a tab, 1px in an `xs` Button and square in a menu item).
 The host gives up its end padding with one `has-[>[data-slot=badge][data-variant=count]:last-child]`
 rule (`Button`, `TabsTrigger`, `DropdownMenuItem`, `ContextMenuItem`, `SidebarMenuButton`), and the
 badge steps its height and type to the host's size. Anywhere else, including a table cell, it is a
-chip with a mark's 2px corner. A `link` Button holding a Badge does not underline on hover: an
+chip with a mark's 4px corner. A `link` Button holding a Badge does not underline on hover: an
 underline propagates into the badge's text and a child cannot opt out of it, so the label dims to
 `text-primary/80`.
 
@@ -534,21 +568,22 @@ well with an inset line, lifted pills and foreground prefixes. The maintainer ch
 from the field-colour prototype: the first language, for all of them. The rule:
 
 - **At rest, every field is a 1px `--input` border on the faint `input` tint**: `bg-input/20` in
-  light (`#fafafa` on white) and `dark:bg-input/30` in dark (`#111111`), `rounded-md`. `Input`,
+  light (`#fafafa` on white) and `dark:bg-input/30` in dark (`#111111`), `rounded-control`. `Input`,
   `Textarea`, `Select`, `InputGroup`, a `ButtonGroup` holding an `Input`, `SearchInput`,
   `NumberStepper`, the `Combobox` field and `Composer` all measure the same fill and the same
   border, in both themes (`tests/browser/field-contorno.spec.ts`).
 - **A compound is flat.** `InputGroup` (its default variant is `outline`) and a `ButtonGroup` that
   holds an `Input` have no `muted` well, no padding and no gap. The control inside paints no
   border, fill or ring of its own; the addons and the pieces are transparent, with no shadow or
-  ring, and square inside the clip. The radius is the field's `rounded-md`, so the corners stay
-  concentric.
+  ring, and square inside the clip. The radius is the field's `rounded-control`, so the corners
+  stay concentric.
 - **Pieces are split by a 1px `--input` line.** In an `InputGroup`, a `segment` addon is closed off
   by `border-inline-end` (the start addon) or `border-inline-start` (the end addon). In a
   `ButtonGroup`, every flat piece but the first (the input, a `ButtonGroupText`, an `outline` or
   `ghost` button) has `border-inline-start`, and a `ButtonGroupSeparator` is not needed beside an
-  input. The pieces at the two ends round their outer corners to `--radius-md` less the border, so
-  they sit inside the border without a clip, which would also cut a focused button's ring.
+  input. The pieces at the two ends round their outer corners to `--radius-control` less the
+  border, so they sit inside the border without a clip, which would also cut a focused button's
+  ring.
 - **Prefixes, suffixes and placeholders are `--muted-foreground`, everywhere**: `InputGroupText`,
   `InputGroupAddon`, `ButtonGroupText` beside an `Input`, and the placeholder of every control. A
   button inside the field is an action and keeps its own ink.
@@ -569,10 +604,11 @@ behind `has-[>[data-slot=input]]`.
 
 **`InputGroup` has a `filled` variant, an opt-in (#264, #278).** `variant="filled"` is the Relleno
 compound field the maintainer chose before Contorno: a `muted` fill held by a 1px inset line of
-`--input`, with no border and a 2px inset (a control's `rounded-md`), where a `segment` addon and a
-`ghost` `InputGroupButton` sit as inset pills (`bg-background`, `shadow-xs` and a 5%
-`ring-foreground` hairline; lighter than the fill in dark), their corner the field's less the inset. It has no border to darken, so it draws the field ring
-with a 1px inset line of `--focus-edge`. It is the default no longer: it does not match the surface
+`--input`, with no border and a 2px inset (a control's `rounded-control`), where a `segment` addon
+and a `ghost` `InputGroupButton` sit as inset pills (`bg-background`, `shadow-xs` and a 5%
+`ring-foreground` hairline; lighter than the fill in dark), their corner the field's less the
+inset. It has no border to darken, so it draws the field ring with a 1px inset line of
+`--focus-edge`. It is the default no longer: it does not match the surface
 `Input` and `Select` share, so choose it only for a field whose addons are the point and which
 does not sit in a form of text fields. The text on a segment is `--muted-foreground` there too.
 

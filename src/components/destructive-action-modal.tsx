@@ -152,7 +152,7 @@ function DestructiveActionModal({
             irreversibleDescription && (
               <p
                 data-slot="destructive-action-modal-band"
-                className="flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2.5 text-destructive dark:bg-destructive/20"
+                className="flex items-start gap-2 rounded-surface bg-destructive/10 px-3 py-2.5 text-destructive dark:bg-destructive/20"
               >
                 <CircleAlertIcon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
                 <span>{irreversibleDescription}</span>
@@ -189,13 +189,13 @@ function Resource({
     <section
       data-slot="destructive-action-modal-resource"
       aria-labelledby={nameId}
-      className="overflow-hidden rounded-lg border bg-muted/30"
+      className="overflow-hidden rounded-surface border bg-muted/30"
     >
       <div className="flex items-center gap-3 px-3 py-2.5">
         {icon && (
           <span
             aria-hidden
-            className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-background text-muted-foreground [&_svg]:size-4"
+            className="flex size-8 shrink-0 items-center justify-center rounded-control border bg-background text-muted-foreground [&_svg]:size-4"
           >
             {icon}
           </span>
@@ -302,7 +302,7 @@ function ConfirmForm({
         <div className="flex flex-col gap-2">
           <label htmlFor={`${id}-phrase`} translate="no" className="notranslate leading-6">
             To confirm, type{verificationLabel ? ` the ${verificationLabel}` : ""}{" "}
-            <span className="rounded-sm border bg-muted px-1.5 py-0.5 font-mono font-medium text-foreground">
+            <span className="rounded-mark border bg-muted px-1.5 py-0.5 font-mono font-medium text-foreground">
               {verificationPhrase}
             </span>
           </label>

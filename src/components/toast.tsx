@@ -152,14 +152,14 @@ const toastClassNames = {
   // difference, they centre on the title too. The action is a chip of
   // the popover's white on the lifted card (bare in dark, where the
   // popover sits below the card); the cancel stays bare.
-  actionButton: `-my-0.5! h-6! rounded-md! border! border-border! bg-popover! px-2! dark:bg-transparent! text-xs! font-medium! text-foreground! hover:bg-foreground/5! ${focus} ${press}`,
-  cancelButton: `-my-0.5! h-6! rounded-md! bg-transparent! px-2! text-xs! font-medium! text-foreground/75! hover:bg-foreground/5! hover:text-foreground! ${focus} ${press}`,
+  actionButton: `-my-0.5! h-6! rounded-control! border! border-border! bg-popover! px-2! dark:bg-transparent! text-xs! font-medium! text-foreground! hover:bg-foreground/5! ${focus} ${press}`,
+  cancelButton: `-my-0.5! h-6! rounded-control! bg-transparent! px-2! text-xs! font-medium! text-foreground/75! hover:bg-foreground/5! hover:text-foreground! ${focus} ${press}`,
   // The X is last in the row, and in the DOM too (`useCloseButtonLast`):
   // a mark one title line tall that darkens on hover, its hit area grown past the
   // 20px it draws. The ink is mixed opaque rather than given an alpha:
   // the X's two strokes overlap, and a translucent stroke doubles up
   // into a dark knot where they cross.
-  closeButton: `relative! inset-auto! size-5! shrink-0! rounded-sm! border-0! bg-foreground/8! text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))]! after:absolute after:-inset-2 hover:bg-foreground/12! hover:text-foreground! ${focus} ${press}`,
+  closeButton: `relative! inset-auto! size-5! shrink-0! rounded-mark! border-0! bg-foreground/8! text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))]! after:absolute after:-inset-2 hover:bg-foreground/12! hover:text-foreground! ${focus} ${press}`,
 } satisfies NonNullable<NonNullable<ToasterProps["toastOptions"]>["classNames"]>;
 
 type ToastClassNames = NonNullable<NonNullable<ToasterProps["toastOptions"]>["classNames"]>;
@@ -194,7 +194,7 @@ const Toaster = ({ className, style, icons: iconsProp, toastOptions, ...props }:
           "--normal-bg": "color-mix(in oklch, var(--muted) 50%, var(--popover))",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius-lg)",
+          "--border-radius": "var(--radius-surface)",
           // Wider than sonner's 356px, so a title still has room beside an
           // action and the X on one line.
           "--width": "400px",

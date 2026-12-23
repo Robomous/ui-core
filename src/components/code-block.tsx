@@ -215,8 +215,8 @@ function CodeBlock({
   const copyText = lines.filter((_, index) => !removedLines.includes(index + 1)).join("\n");
 
   const header = name || (switchable && switcher === "select") || actions;
-  // Concentric with the figure's 6px: 7px in from its corner on its own (1px of border and
-  // `top-1.5 right-1.5`), 5px from its end in the header row (the border and `pr-1`).
+  // Concentric with the figure's surface corner: 7px in from its corner on its own (1px of border
+  // and `top-1.5 right-1.5`), 5px from its end in the header row (the border and `pr-1`).
   const copyButton = (
     <Button
       variant="ghost"
@@ -225,7 +225,9 @@ function CodeBlock({
       data-copied={copy.copied || undefined}
       className={cn(
         "text-muted-foreground data-copied:text-success",
-        header ? "rounded-[calc(var(--radius-lg)-5px)]" : "rounded-[calc(var(--radius-lg)-7px)]",
+        header
+          ? "rounded-[max(0px,var(--radius-surface)-5px)]"
+          : "rounded-[max(0px,var(--radius-surface)-7px)]",
       )}
       onClick={() => copy.copy(copyText)}
     >
@@ -274,7 +276,7 @@ function CodeBlock({
           aria-controls={index === variantIndex ? `${id}-panel` : undefined}
           tabIndex={index === variantIndex ? 0 : -1}
           onClick={() => setVariantIndex(index)}
-          className="h-6 rounded-[calc(var(--radius-lg)-5px)] px-2 font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:focus-ring aria-selected:bg-muted aria-selected:text-foreground"
+          className="h-6 rounded-[max(0px,var(--radius-surface)-5px)] px-2 font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:focus-ring aria-selected:bg-muted aria-selected:text-foreground"
         >
           {item.label}
         </button>
@@ -287,7 +289,7 @@ function CodeBlock({
       id={id}
       data-slot="code-block"
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-lg border bg-background text-xs has-[>pre:focus-visible]:focus-ring",
+        "relative flex flex-col overflow-hidden rounded-surface border bg-background text-xs has-[>pre:focus-visible]:focus-ring",
         className,
       )}
       {...props}

@@ -300,6 +300,11 @@ A token is a role. Declare it in `:root` and `.dark` in `src/theme/styles.css`, 
 `examples/catalog/src/components/ColorRoles.astro`. If it is not a role — if the name describes a
 pigment rather than a purpose — it does not belong here.
 
+A corner is a role too (DESIGN, *Radius*). A new role radius is declared in the role `@theme` block
+of `styles.css` as a fraction of `--radius`, added to `RADIUS_ROLES` in `scripts/cn-config.ts`
+(then `pnpm cn:tables`, so a caller's `className` still replaces it) and to the role test in
+`tests/theme/tokens.test.ts`, and given a row in `examples/catalog/src/components/RadiusRows.astro`.
+
 ## Tests
 
 Assert what a screen would lose: roles, focus, `aria-*`, what a click or a keypress does. Query by

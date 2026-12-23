@@ -488,7 +488,7 @@ function ResizeHandle({
         data-slot="resize-handle-line"
         aria-hidden
         className={cn(
-          "pointer-events-none absolute rounded-sm bg-border transition-[background-color,box-shadow]",
+          "pointer-events-none absolute rounded-[calc(var(--radius-mark)/2)] bg-border transition-[background-color,box-shadow]",
           "group-data-vertical/resize-handle:inset-y-0 group-data-vertical/resize-handle:start-0.75 group-data-vertical/resize-handle:w-0.5",
           "group-data-horizontal/resize-handle:inset-x-0 group-data-horizontal/resize-handle:top-0.75 group-data-horizontal/resize-handle:h-0.5",
           // The line darkens a little after a short hover, so passing over it does not flash it,
@@ -506,7 +506,7 @@ function ResizeHandle({
         className={cn(
           // A short bar on the line, there at rest, so the reader sees the edge moves without
           // hovering it. It darkens with the hover and the drag; a collapsed panel has none.
-          "pointer-events-none absolute rounded-sm bg-[color-mix(in_oklch,var(--border),var(--foreground)_22%)] transition-[background-color]",
+          "pointer-events-none absolute rounded-[calc(var(--radius-mark)/2)] bg-[color-mix(in_oklch,var(--border),var(--foreground)_22%)] transition-[background-color]",
           "group-data-vertical/resize-handle:start-0.5 group-data-vertical/resize-handle:top-1/2 group-data-vertical/resize-handle:h-7 group-data-vertical/resize-handle:w-1 group-data-vertical/resize-handle:-translate-y-1/2",
           "group-data-horizontal/resize-handle:top-0.5 group-data-horizontal/resize-handle:left-1/2 group-data-horizontal/resize-handle:h-1 group-data-horizontal/resize-handle:w-7 group-data-horizontal/resize-handle:-translate-x-1/2",
           "group-hover/resize-handle:bg-[color-mix(in_oklch,var(--border),var(--foreground)_40%)] group-hover/resize-handle:delay-150",
@@ -554,7 +554,7 @@ function ResizeHandle({
               onClick={() => setCollapsed(!collapsed)}
               className={cn(
                 // A 24px knob centred on the line, at the head of the seam.
-                "absolute z-20 grid size-6 place-items-center rounded-md bg-background text-muted-foreground shadow-xs ring-1 ring-border outline-none",
+                "absolute z-20 grid size-6 place-items-center rounded-control bg-background text-muted-foreground shadow-xs ring-1 ring-border outline-none",
                 "transition-[background-color,color,scale] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.92]",
                 "focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50",
                 orientation === "vertical" ? "top-2 -left-3" : "-top-3 start-3",

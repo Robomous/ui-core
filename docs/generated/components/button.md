@@ -134,8 +134,8 @@ export default function Variants() {
 #### Sizes
 
 Four text heights on one baseline. `default` fits a form, `sm` a toolbar or table row, `xs` an
-inline chip of actions, `lg` a page's lone call to action. The small sizes step down the radius
-scale with them, so corners stay proportional.
+inline chip of actions, `lg` a page's lone call to action. Every size has a control's corner but
+`xs` and `icon-xs`, which at 20px take a mark's, like the Badge they stand beside.
 
 Demo `examples/catalog/src/demos/button/sizes.tsx`:
 

@@ -58,6 +58,14 @@ describe("cn", () => {
     }
   });
 
+  it("knows every role radius the stylesheet declares, and no other", () => {
+    const css = readFileSync(path.join(ROOT, "src/theme/styles.css"), "utf8");
+    const declared = [...css.matchAll(/--radius-([a-z]+):/g)]
+      .map((m) => m[1])
+      .filter((name) => !/^(xs|sm|md|lg|xl)$/.test(name));
+    expect([...new Set(declared)].sort()).toEqual([...RADIUS_ROLES].sort());
+  });
+
   it("merges with the tables a fresh `pnpm cn:tables` writes", () => {
     const out = mkdtempSync(path.join(tmpdir(), "cn-tables-"));
     try {

@@ -9,10 +9,11 @@ import { Separator } from "@/components/separator";
 
 /**
  * A group that holds an `Input` is one outlined field (#278, "Contorno"), the surface `Input` and
- * `InputGroup` share: a 1px `--input` border, the faint `input` tint (`/30` in dark), `rounded-md`,
- * no padding and no gap. Its pieces are flat: transparent, with no shadow or ring of their own, the
- * outer pieces rounded to sit inside the border (`--radius-md` less its 1px) and the rest square,
- * and split by a 1px `--input` line at the start of every piece but the first. The text and a
+ * `InputGroup` share: a 1px `--input` border, the faint `input` tint (`/30` in dark), a control's
+ * corner (`rounded-control`), no padding and no gap. Its pieces are flat: transparent, with no
+ * shadow or ring of their own, the outer pieces rounded to sit inside the border
+ * (`--radius-control` less its 1px) and the rest square, and split by a 1px `--input` line at the
+ * start of every piece but the first. The text and a
  * prefix are `muted-foreground`. Focus, invalid and disabled belong to the whole group: the border
  * takes `--focus-edge` and the field ring sits outside it, with no inner line. A button the group
  * holds keeps its own focus ring. Every rule is behind `has-[>[data-slot=input]]`, so a group of
@@ -20,7 +21,7 @@ import { Separator } from "@/components/separator";
  */
 const OUTLINED = [
   // The surface, its hover (the field veil) and the states of the whole piece.
-  "has-[>[data-slot=input]]:rounded-md has-[>[data-slot=input]]:border has-[>[data-slot=input]]:border-input has-[>[data-slot=input]]:bg-input/20 has-[>[data-slot=input]]:transition-colors dark:has-[>[data-slot=input]]:bg-input/30",
+  "has-[>[data-slot=input]]:rounded-control has-[>[data-slot=input]]:border has-[>[data-slot=input]]:border-input has-[>[data-slot=input]]:bg-input/20 has-[>[data-slot=input]]:transition-colors dark:has-[>[data-slot=input]]:bg-input/30",
   "hover:has-[>[data-slot=input]:not([aria-invalid=true]):not(:disabled)]:not-has-[:focus-visible]:field-hover",
   // Focus: the border takes `--focus-edge` and the field ring sits outside it. Read-only: the edge alone.
   "has-[>[data-slot=input]:focus-visible]:border-focus-edge has-[>[data-slot=input]:focus-visible]:focus-ring-field has-[>[data-slot=input][readonly]:focus-visible]:ring-0",
@@ -33,7 +34,7 @@ const OUTLINED = [
   "has-[>[data-slot=input]]:[&>[data-slot=button-group-text]]:bg-transparent has-[>[data-slot=input]]:[&>[data-slot=button-group-text]]:shadow-none has-[>[data-slot=input]]:[&>[data-slot=button-group-text]]:text-muted-foreground dark:has-[>[data-slot=input]]:[&>[data-slot=button-group-text]]:bg-transparent",
   "has-[>[data-slot=input]]:[&>[data-slot=button]:is([data-variant=outline],[data-variant=ghost])]:bg-transparent has-[>[data-slot=input]]:[&>[data-slot=button]:is([data-variant=outline],[data-variant=ghost])]:shadow-none dark:has-[>[data-slot=input]]:[&>[data-slot=button]:is([data-variant=outline],[data-variant=ghost])]:bg-transparent",
   // The corners: the outer pieces follow the border's inner radius, the rest are square.
-  "has-[>[data-slot=input]]:[&>*]:rounded-none has-[>[data-slot=input]]:[&>*:first-child]:rounded-s-[calc(var(--radius-md)-1px)] has-[>[data-slot=input]]:[&>*:last-child]:rounded-e-[calc(var(--radius-md)-1px)]",
+  "has-[>[data-slot=input]]:[&>*]:rounded-none has-[>[data-slot=input]]:[&>*:first-child]:rounded-s-[max(0px,var(--radius-control)-1px)] has-[>[data-slot=input]]:[&>*:last-child]:rounded-e-[max(0px,var(--radius-control)-1px)]",
   // The seams: a 1px line at the start of every flat piece but the first, and no other border.
   "has-[>[data-slot=input]]:[&>:is([data-slot=input],[data-slot=button-group-text],[data-slot=button]:is([data-variant=outline],[data-variant=ghost])):first-child]:border-0 has-[>[data-slot=input]]:[&>:is([data-slot=input],[data-slot=button-group-text],[data-slot=button]:is([data-variant=outline],[data-variant=ghost])):not(:first-child)]:border-y-0 has-[>[data-slot=input]]:[&>:is([data-slot=input],[data-slot=button-group-text],[data-slot=button]:is([data-variant=outline],[data-variant=ghost])):not(:first-child)]:border-e-0 has-[>[data-slot=input]]:[&>:is([data-slot=input],[data-slot=button-group-text],[data-slot=button]:is([data-variant=outline],[data-variant=ghost])):not(:first-child)]:border-s has-[>[data-slot=input]]:[&>:is([data-slot=input],[data-slot=button-group-text],[data-slot=button]:is([data-variant=outline],[data-variant=ghost])):not(:first-child):not(:focus-visible)]:border-input",
   // Every button a step shorter, so the 1px border keeps the group at the height it had.
@@ -41,7 +42,7 @@ const OUTLINED = [
 ].join(" ");
 
 const buttonGroupVariants = cva(
-  `group/button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1 ${OUTLINED}`,
+  `group/button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-control [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1 ${OUTLINED}`,
   {
     variants: {
       /**
@@ -51,9 +52,9 @@ const buttonGroupVariants = cva(
        */
       orientation: {
         horizontal:
-          "not-has-[>[data-slot=input]]:[&>*:not(:first-child)]:rounded-l-none not-has-[>[data-slot=input]]:[&>*:not(:first-child)]:border-l-0 not-has-[>[data-slot=input]]:[&>*:not(:last-child)]:rounded-r-none not-has-[>[data-slot=input]]:[&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-md!",
+          "not-has-[>[data-slot=input]]:[&>*:not(:first-child)]:rounded-l-none not-has-[>[data-slot=input]]:[&>*:not(:first-child)]:border-l-0 not-has-[>[data-slot=input]]:[&>*:not(:last-child)]:rounded-r-none not-has-[>[data-slot=input]]:[&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-control!",
         vertical:
-          "flex-col not-has-[>[data-slot=input]]:[&>*:not(:first-child)]:rounded-t-none not-has-[>[data-slot=input]]:[&>*:not(:first-child)]:border-t-0 not-has-[>[data-slot=input]]:[&>*:not(:last-child)]:rounded-b-none not-has-[>[data-slot=input]]:[&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-md!",
+          "flex-col not-has-[>[data-slot=input]]:[&>*:not(:first-child)]:rounded-t-none not-has-[>[data-slot=input]]:[&>*:not(:first-child)]:border-t-0 not-has-[>[data-slot=input]]:[&>*:not(:last-child)]:rounded-b-none not-has-[>[data-slot=input]]:[&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-control!",
       },
     },
     defaultVariants: {
@@ -124,7 +125,7 @@ function ButtonGroupText({
     <Comp
       data-slot="button-group-text"
       className={cn(
-        "flex items-center gap-2 rounded-md border bg-muted px-2.5 text-xs/relaxed font-medium group-has-[>[data-slot=input]]/button-group:cursor-text group-has-[>[data-slot=input]]/button-group:select-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        "flex items-center gap-2 rounded-control border bg-muted px-2.5 text-xs/relaxed font-medium group-has-[>[data-slot=input]]/button-group:cursor-text group-has-[>[data-slot=input]]/button-group:select-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

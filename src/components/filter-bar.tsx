@@ -316,11 +316,11 @@ const LEAVE = `pointer-events-none animate-out fade-out-0 zoom-out-94 fill-mode-
  * ring, drawn when its trigger has keyboard focus.
  */
 const chipFrame =
-  "inline-flex h-8 max-w-full items-center rounded-sm bg-selection/10 text-selection-ink transition-colors duration-150 hover:bg-selection/15 has-[[data-slot=filter-bar-trigger]:focus-visible]:focus-ring";
+  "inline-flex h-8 max-w-full items-center rounded-mark bg-selection/10 text-selection-ink transition-colors duration-150 hover:bg-selection/15 has-[[data-slot=filter-bar-trigger]:focus-visible]:focus-ring";
 
 /** A quick filter with no value: an outlined pill, with the soft focus on its own border. */
 const pillFrame =
-  "inline-flex h-8 max-w-full items-center rounded-sm border border-border bg-background text-foreground shadow-xs transition-colors duration-150 hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/60 has-[[data-slot=filter-bar-trigger]:focus-visible]:border-ring-soft has-[[data-slot=filter-bar-trigger]:focus-visible]:focus-ring-soft";
+  "inline-flex h-8 max-w-full items-center rounded-mark border border-border bg-background text-foreground shadow-xs transition-colors duration-150 hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/60 has-[[data-slot=filter-bar-trigger]:focus-visible]:border-ring-soft has-[[data-slot=filter-bar-trigger]:focus-visible]:focus-ring-soft";
 
 const iconSlot = "flex shrink-0 text-muted-foreground [&_svg]:size-3.5";
 
@@ -380,7 +380,7 @@ function OptionTick({ on }: { on: boolean }) {
     <span
       aria-hidden
       className={cn(
-        "flex size-3.5 shrink-0 items-center justify-center rounded-sm border",
+        "flex size-3.5 shrink-0 items-center justify-center rounded-mark border",
         on
           ? "border-selection bg-selection text-selection-foreground"
           : "border-muted-foreground/80 dark:bg-input/30",
@@ -1079,7 +1079,7 @@ function FilterBar({
                 aria-keyshortcuts={chip ? "Delete Backspace" : undefined}
                 className={cn(
                   "flex h-full min-w-0 items-center gap-2 text-xs whitespace-nowrap outline-none",
-                  chip ? "rounded-s-sm ps-3 pe-1.5" : "rounded-sm px-3",
+                  chip ? "rounded-s-mark ps-3 pe-1.5" : "rounded-mark px-3",
                 )}
               >
                 {chip ? (
@@ -1111,7 +1111,7 @@ function FilterBar({
                 tabIndex={-1}
                 aria-label={removeLabel(filter.label)}
                 onClick={() => remove(filter, "pointer")}
-                className="me-1 flex size-6 shrink-0 items-center justify-center rounded-[calc(var(--radius-sm)-4px)] outline-none hover:bg-selection/15"
+                className="me-1 flex size-6 shrink-0 items-center justify-center rounded-[max(0px,var(--radius-mark)-4px)] outline-none hover:bg-selection/15"
               >
                 <XIcon aria-hidden className="size-3.5" />
               </button>
@@ -1196,7 +1196,7 @@ function FilterBar({
               aria-label={searchLabel}
               placeholder={searchPlaceholder}
               clearLabel={clearSearchLabel}
-              className="h-8 rounded-sm ps-1 shadow-xs"
+              className="h-8 rounded-mark ps-1 shadow-xs"
             />
           </div>
         )}
@@ -1220,7 +1220,7 @@ function FilterBar({
                   data-slot="filter-bar-add"
                   data-filter-bar-item={ADD}
                   tabIndex={tabStop === ADD ? 0 : -1}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-dashed border-muted-foreground/50 px-3 text-xs text-muted-foreground transition-colors duration-150 outline-none hover:border-muted-foreground hover:text-foreground focus-visible:border-ring-soft focus-visible:focus-ring-soft aria-expanded:border-muted-foreground aria-expanded:text-foreground"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-mark border border-dashed border-muted-foreground/50 px-3 text-xs text-muted-foreground transition-colors duration-150 outline-none hover:border-muted-foreground hover:text-foreground focus-visible:border-ring-soft focus-visible:focus-ring-soft aria-expanded:border-muted-foreground aria-expanded:text-foreground"
                 >
                   <PlusIcon aria-hidden className="size-3.5" />
                   {addLabel}

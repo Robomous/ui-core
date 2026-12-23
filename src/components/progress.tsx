@@ -395,7 +395,7 @@ function Progress({
               >
                 <div
                   data-slot="progress-track"
-                  className="relative h-1.5 overflow-hidden rounded-sm bg-muted"
+                  className="relative h-1.5 overflow-hidden rounded-[calc(var(--radius-mark)/2)] bg-muted"
                 >
                   <div
                     ref={(node) => {
@@ -439,7 +439,9 @@ function Progress({
         ref={fill}
         data-slot="progress-indicator"
         className={cn(
-          bare ? "size-full flex-1 bg-progress" : "absolute inset-0 rounded-sm bg-progress",
+          bare
+            ? "size-full flex-1 bg-progress"
+            : "absolute inset-0 rounded-[calc(var(--radius-mark)/2)] bg-progress",
           drawn,
         )}
         style={{ transform: `translateX(-${100 - first}%)` }}
@@ -460,7 +462,7 @@ function Progress({
         ) : null}
         <div
           data-slot="progress-track"
-          className="relative h-2 overflow-hidden rounded-sm bg-muted"
+          className="relative h-2 overflow-hidden rounded-[calc(var(--radius-mark)/2)] bg-muted"
         >
           {indicator}
           {stripes}
@@ -493,7 +495,7 @@ function Progress({
         className={cn(
           "group/progress",
           bare
-            ? "relative flex h-1 w-full items-center overflow-x-hidden rounded-sm bg-muted"
+            ? "relative flex h-1 w-full items-center overflow-x-hidden rounded-[calc(var(--radius-mark)/2)] bg-muted"
             : type === "circle"
               ? "flex items-center gap-2 text-xs"
               : "flex w-full flex-col gap-2 text-xs",

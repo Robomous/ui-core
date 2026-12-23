@@ -167,7 +167,7 @@ function NumberStepperDecrement({
       render={<InputGroupButton size="icon-sm" />}
       className={cn(
         CELL,
-        "rounded-s-[calc(var(--radius-md)-1px)] rounded-e-none border-e",
+        "rounded-s-[max(0px,var(--radius-control)-1px)] rounded-e-none border-e",
         className,
       )}
       {...props}
@@ -198,7 +198,7 @@ function NumberStepperIncrement({
       render={<InputGroupButton size="icon-sm" />}
       className={cn(
         CELL,
-        "order-last rounded-s-none rounded-e-[calc(var(--radius-md)-1px)] border-s",
+        "order-last rounded-s-none rounded-e-[max(0px,var(--radius-control)-1px)] border-s",
         className,
       )}
       {...props}

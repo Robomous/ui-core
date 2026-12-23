@@ -148,12 +148,11 @@
      a near-black at 40% under a 2px blur — so the reader still sees where
      they came from. Dark mode dims harder, since the page is dark already. */
   --overlay: oklch(0.145 0 0 / 40%);
-  /* The corner of a surface (#290, "Escala"): the radius follows the part's size. `@theme inline`
-     steps the scale by a third of it, 2px apart, so the four tiers are four steps in a row:
-     `rounded-sm` 2px for a mark (Badge, Kbd, Checkbox, a chip, a track), `rounded-md` 4px for a
-     control, `rounded-lg` 6px for a surface, `rounded-xl` 8px for an overlay. A part inside
-     another is concentric: its parent's step less the inset, never more than its parent. */
-  --radius: 0.375rem;
+  /* The corner of a surface (#290), and the one knob of every corner: the four role radii in the
+     second `@theme` block below are fixed fractions of it, and so is Tailwind's `rounded-sm` …
+     `rounded-4xl` scale in `@theme inline`. Set it to scale every corner at once; `0` squares
+     them all. */
+  --radius: 0.5rem;
 
   --sidebar: var(--color-neutral-50);
   --sidebar-foreground: var(--color-neutral-950);
@@ -307,13 +306,36 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-sm: calc(var(--radius) / 3);
-  --radius-md: calc(var(--radius) * 2 / 3);
+  /* Tailwind's own radius scale, kept in order for an app's layouts: at the default `--radius`
+     it is Tailwind's stock 4, 6, 8, 12, 16, 24 and 32px. No component uses it; they use the
+     role radii below. */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 4 / 3);
-  --radius-2xl: calc(var(--radius) * 5 / 3);
-  --radius-3xl: calc(var(--radius) * 2);
-  --radius-4xl: calc(var(--radius) * 7 / 3);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 3);
+  --radius-4xl: calc(var(--radius) * 4);
+}
+
+/*
+ * The role radii (#290), the corner contract: every component names its corner by role, never by
+ * a step of the scale, so a step can be read as an app's own and a role retuned without touching
+ * the other. A Badge or Kbd is a mark, a Button or Input a control, a Card or menu a surface, a
+ * Dialog or Sheet an overlay (DESIGN.md, *Radius*, has the full map). Controls are rounder than
+ * the surfaces that hold them on purpose; a part inside another is concentric with it, written as
+ * `rounded-[max(0px,var(--radius-surface)-4px)]` for a menu row 4px inside its menu.
+ *
+ * In `@theme` rather than `@theme inline`: each utility (`rounded-control`, `rounded-t-overlay`…)
+ * then reads the variable, so an app retunes a role by setting it, on `:root` for the whole app
+ * or on an element for what is inside it, and every concentric corner follows. Each is a fraction
+ * of `--radius`, resolved on `:root`: 4, 10, 8 and 8px at its default.
+ */
+@theme {
+  --radius-mark: calc(var(--radius) * 0.5);
+  --radius-control: calc(var(--radius) * 1.25);
+  --radius-surface: var(--radius);
+  --radius-overlay: var(--radius);
 }
 
 /*

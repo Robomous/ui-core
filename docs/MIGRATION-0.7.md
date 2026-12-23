@@ -4,8 +4,9 @@ No export was removed or renamed, no prop type was narrowed, no prop became requ
 default variant changed: 0.6 code still type-checks; `LoadingDots` is deprecated for `AsciiLoader`
 and still works. Three things can need an edit. The package is
 consumed from client components only, which 0.6 never stated; `className` on `Switch`,
-`Checkbox` and `RadioGroupItem` now lands on a different element; and the radius scale, which an
-app's own `rounded-*` utilities share, is smaller (Escala). Several behaviours also moved
+`Checkbox` and `RadioGroupItem` now lands on a different element; and the corners changed: every
+component names its corner by role (`rounded-control`), and Tailwind's radius scale, which an
+app's own `rounded-*` utilities share, has new values. Several behaviours also moved
 in a way a test, a script or a screen reader can notice: the keys of a vertical `Tabs`, what a
 `Snippet` or `Table` scroller is called, the focus ring, how `DestructiveActionModal` blocks and
 where focus goes when a Dialog or Sheet closes. `FilterParamsBar` is deprecated for `FilterBar`
@@ -292,53 +293,76 @@ Sites in this repository:
   `docs/CONTRIBUTING.md` (*the `size` prop*). Removing them is the edit for the release that drops
   the export. Consumer sites were not searched; grep for `LoadingDots`.
 
-### The radius scale: one corner language, Escala
+### Corners: the role radii
 
-Every corner follows one rule (#290; DESIGN, *Radius*): 2px for a mark or a track (`rounded-sm`),
-4px for a control (`rounded-md`), 6px for a surface (`rounded-lg`), 8px for an overlay
-(`rounded-xl`), and an inner corner its parent's less the inset. To land the tiers on four steps
-in a row, `--radius` is `0.375rem` (it was `0.625rem`) and the `@theme inline` steps are a third
-of it apart:
+Every component names its corner by role (#290; DESIGN, *Radius*), with four new utilities on four
+new variables: a mark is `rounded-mark` (4px), a control `rounded-control` (10px), a surface
+`rounded-surface` (8px) and an overlay `rounded-overlay` (8px). Controls are rounder than the
+surfaces that hold them on purpose, and an inner corner is its parent's less the inset, never
+below 0. In 0.6, as in the shadcn registry, each component picked a step of one scale; now no
+component uses the scale. What a screen shows, 0.6 against 0.7:
+
+| Part | 0.6 | 0.7 |
+| --- | --- | --- |
+| Button, Input, Textarea, Select's trigger, Toggle, Tooltip | 8px | 10px (a control) |
+| A Button of size `xs` or `icon-xs` | 6px | 4px (a mark) |
+| Badge, the toast's X, a FilterBar or FilterParams chip or pill | round | 4px (a mark) |
+| Kbd, Checkbox | 2px, 4px | 4px (a mark) |
+| A Tabs list, its trigger | 10px, 8px | 10px, 7px (the list's less 3px) |
+| Card, Alert, Popover, a menu, Select's and Combobox's lists, Toast | 10px | 8px (a surface) |
+| Command, a table's card | 14px | 8px (a surface) |
+| A menu row | 8px | 4px (the menu's less 4px) |
+| Dialog | 18px | 8px (an overlay) |
+| Sheet | square | 8px on the corners that face the page |
+| Switch | a capsule, a round thumb | the same, now a control's corner on a short track |
+| Progress, ScrollArea's thumb, ResizeHandle's line and grip, Drawer's handle | round | 2px (half a mark) |
+| TableFrame's tray | 22px | 16px (the card's 8px plus its padding) |
+
+Tailwind's own scale is the app's too, since the stylesheet is its Tailwind theme. `--radius` is
+`0.5rem` (it was `0.625rem`) and the steps keep Tailwind's own proportions, so they land on
+Tailwind's stock values:
 
 | Step | 0.6 | 0.7 |
 | --- | --- | --- |
-| `rounded-sm` | 6px (× 0.6) | 2px (÷ 3) |
-| `rounded-md` | 8px (× 0.8) | 4px (× 2⁄3) |
-| `rounded-lg` | 10px (× 1) | 6px (× 1) |
-| `rounded-xl` | 14px (× 1.4) | 8px (× 4⁄3) |
-| `rounded-2xl` | 18px (× 1.8) | 10px (× 5⁄3) |
-| `rounded-3xl` | 22px (× 2.2) | 12px (× 2) |
-| `rounded-4xl` | 26px (× 2.6) | 14px (× 7⁄3) |
+| `rounded-sm` | 6px (× 0.6) | 4px (× 0.5) |
+| `rounded-md` | 8px (× 0.8) | 6px (× 0.75) |
+| `rounded-lg` | 10px (× 1) | 8px (× 1) |
+| `rounded-xl` | 14px (× 1.4) | 12px (× 1.5) |
+| `rounded-2xl` | 18px (× 1.8) | 16px (× 2) |
+| `rounded-3xl` | 22px (× 2.2) | 24px (× 3) |
+| `rounded-4xl` | 26px (× 2.6) | 32px (× 4) |
 
-The scale is the app's too, since the stylesheet is its Tailwind theme, so three kinds of site
-change:
+Four kinds of site can notice:
 
-- **An app's own markup on the scale** (`rounded-lg` on a card of its own) is smaller with no edit,
-  and stays in step with the components. A site that needs its 0.6 size writes it out
-  (`rounded-[10px]`).
-- **An app that sets `--radius`** after the import gets the new proportions: its value is now the
-  surface's radius, and every step is a fixed third of it apart. No value of `--radius` restores
-  0.6: the steps are spaced differently (`0.625rem` gives `rounded-lg` its 10px back, but
-  `rounded-sm`, `md` and `xl` become 3.3, 6.7 and 13.3px against 0.6's 6, 8 and 14), and the parts
-  sit on other steps anyway (a Badge is `rounded-sm`, a Dialog `rounded-xl`). Set `--radius` to
-  scale the new language as a whole, or `0` for square corners. An app that needs 0.6's corners
-  on its own markup writes them as values (`rounded-[10px]`); a component's corner is its tier
-  and is not meant to be put back.
+- **An app's own markup on the scale** (`rounded-lg` on a card of its own) changes with no edit:
+  2px smaller up to `2xl`, larger at `3xl` and `4xl`. To keep 0.6's steps, restate them after the
+  import, which leaves the components alone:
+  `@theme inline { --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-xl: 14px; }`
+  (and `2xl` to `4xl` at 18, 22 and 26px). A card of the app's own that sits beside a Card reads
+  the same with `rounded-surface`.
+- **An app that sets `--radius`** after the import now scales the role radii too (mark × 0.5,
+  control × 1.25, surface and overlay × 1), and `0` still squares every corner. That holds on
+  `:root` only: the roles resolve there, so a `--radius` set on a subtree no longer reaches the
+  components inside it (it still moves Tailwind's `rounded-*` there). Set the role variables on
+  the subtree instead (`--radius-control: 6px`). A `--radius-control` below about half the
+  Switch's track (8.3px) turns its capsule into a rounded square. To put a role
+  back near its 0.6 size, set the role: `--radius-control: 8px` gives Button, Input and the other
+  controls their 0.6 corner, `--radius-surface: 10px` Card, Popover and the menus theirs, and
+  `--radius-overlay: 18px` the Dialog its. The 0.6 shapes no role holds (a round Badge, a square
+  Sheet) are not restored this way; a `className` does that, below.
 - **A `className` that rounded a part** (`rounded-full` on a Badge, `rounded-xl` on a Card) still
-  wins over the component's own radius, and now breaks the rule. Drop it, or keep it as a
-  deliberate exception. The parts that were round are a 2px mark now: Badge, Kbd, a FilterBar or
-  FilterParams chip or pill, Progress's track, ScrollArea's thumb, ResizeHandle's line and grip,
-  Drawer's handle, the toast's X; ShowMore's trigger, SortableListRemove, ResizeHandle's collapse
-  button and SidebarEdgeTrigger are 4px controls. RadioGroup, Avatar, LoadingDots and Spinner stay
-  round; Switch and Slider are unchanged here. Sheet, square in 0.6, rounds the corners that face
-  the page (8px); Accordion and Field's choice card are 6px surfaces; TableFrame's tray is 6px with
-  a square card inside it (it was the card's radius plus the padding). Calendar (PR #286) is
-  pending a decision on whether its round days and range band follow the rule.
+  wins over the component's own corner: `cn` knows the role utilities, so it replaces them. It now
+  breaks the rule; drop it, or keep it as a deliberate exception.
+- **An app that merges classes with its own tailwind-merge** and writes a role utility of its own
+  (`rounded-control`) adds `mark`, `control`, `surface` and `overlay` to its `theme.radius`, or a
+  later `rounded-full` will not replace it. The package's `cn` export already knows them.
 
-Sites in this repository: the docs site's demos used the scale for their frames and follow it; the
-Table hero dropped `rounded-full` from its checkboxes, the Skeleton table demo's badge placeholder
-is `rounded-sm`, and four demo frames moved from `rounded-xl` to `rounded-lg`. Consumer sites were
-not searched; grep for `--radius` and for `rounded-` on a component from this package.
+Sites in this repository: the docs site's demo frames are on Tailwind's scale and follow it (four
+moved from `rounded-xl` to `rounded-lg`); the Table hero dropped `rounded-full` from its
+checkboxes; the Skeleton table demo's badge placeholder and the Materials page's samples use the
+role utilities. Calendar (PR #286) is pending a decision on whether its round days and range band
+follow the roles. Consumer sites were not searched; grep for `--radius` and for `rounded-` on a
+component from this package.
 
 ### Smaller edges
 
@@ -514,7 +538,7 @@ not searched; grep for `--radius` and for `rounded-` on a component from this pa
   `className="dark"` to the content part.
 - **`InputGroup` has a new `variant`, and a segment is flat** (#264, #278). `variant` is
   `"outline"` (the default, the bordered box of 0.6) or `"filled"`, a new opt-in: a `muted` fill
-  held by a 1px inset line of `--input`, with no border, a 2px inset and `rounded-md`, where a
+  held by a 1px inset line of `--input`, with no border, a 2px inset and a control's corner, where a
   `variant="segment"` addon and a `ghost` `InputGroupButton` are inset pills. **The default does not
   change look**, with one exception: a `segment` addon in an `outline` group no longer has a tinted
   `muted` fill, so it reads as a flat piece closed off by the same 1px `--input` divider. The group
@@ -524,11 +548,11 @@ not searched; grep for `--radius` and for `rounded-` on a component from this pa
   `Composer` are outlined, as before.
 - **A `ButtonGroup` that holds an `Input` is one outlined field** (#264, #278): the input drops its
   border, fill and ring, and the group takes the border of an `Input` (1px `--input`, the faint
-  tint, `rounded-md`, no padding or gap). Its pieces are flat and split by a 1px `--input` line,
-  `ButtonGroupText` is `muted-foreground`, an `outline` or `ghost` button loses its fill, and the
-  field focus wraps the group. A click on a plain `ButtonGroupText` or on the field focuses the
-  input. A group of buttons alone is unchanged. The ButtonGroup page no longer shows a separator
-  welding a button to a menu chevron; that is `SplitButton`.
+  tint, a control's corner, no padding or gap). Its pieces are flat and split by a 1px `--input`
+  line, `ButtonGroupText` is `muted-foreground`, an `outline` or `ghost` button loses its fill, and
+  the field focus wraps the group. A click on a plain `ButtonGroupText` or on the field focuses
+  the input. A group of buttons alone is unchanged. The ButtonGroup page no longer shows a
+  separator welding a button to a menu chevron; that is `SplitButton`.
 - **`Snippet` `inverted` is a soft surface** (#222). In 0.6 it was the foreground colour as a fill,
   near-black on a light page. It is now `bg-muted/60` with a `border-border/85` border and
   `text-foreground`, a step toward `muted` in both themes, so no snippet is a dark block. The value

@@ -246,7 +246,7 @@ export default function TableSkeleton() {
                 <Skeleton className="h-4 w-28" />
               </TableCell>
               <TableCell>
-                <Skeleton className="h-5 w-16 rounded-sm" />
+                <Skeleton className="h-5 w-16 rounded-mark" />
               </TableCell>
               <TableCell>
                 <Skeleton className="ml-auto h-4 w-10" />

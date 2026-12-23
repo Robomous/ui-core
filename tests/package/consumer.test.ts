@@ -507,6 +507,19 @@ describe("a real Tailwind compile of the consumer's stylesheet", () => {
     expect(css).toContain(".cn-rtl-flip");
   });
 
+  it("names every corner by role, through a variable the consumer can set (#290)", () => {
+    // `@theme`, not `@theme inline`: the utility reads the variable, and the variable is emitted.
+    expect(css).toMatch(/\.rounded-control\s*\{\s*border-radius:\s*var\(--radius-control\)/);
+    expect(css).toMatch(/\.rounded-surface\s*\{\s*border-radius:\s*var\(--radius-surface\)/);
+    expect(css).toMatch(/--radius-control:\s*calc\(var\(--radius\) \* 1\.25\)/);
+    // A concentric corner is the role less the inset, never below 0.
+    expect(css).toContain("max(0px, var(--radius-surface) - 4px)");
+    // `cn`'s compiled tables sit in the scanned `lib` but are kept out of the scan: they name
+    // every utility Tailwind has, and none of them is ours.
+    expect(css).not.toContain(".table-column-group");
+    expect(css).not.toContain(".break-before-avoid-page");
+  });
+
   it("carries the semantic roles, in light and dark, and resolves utilities through them", () => {
     // `@theme inline` writes the role straight into the utility rather than
     // emitting a --color-* variable, so what to look for is the role variable in

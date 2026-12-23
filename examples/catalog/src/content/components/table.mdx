@@ -78,11 +78,11 @@ TableFrame              optional: the muted tray around the table
 ### Frame
 
 `TableFrame` seats the table on a muted tray with a `TableFrameHeader` above it: the table's name
-on the left in a `TableFrameTitle`, a status line on the right. The tray has a surface's corner and
-the table's card inside it that corner less the tray's padding, so the two curves stay concentric. The title becomes the table's
-accessible name on its own; an `aria-label` on the `Table` still wins. A `TableHead` takes a
-leading icon as its first child, set inline before the label at 14px. A `Badge` in a cell reads at
-the cell's size and weight, so a status sits level with the text beside it.
+on the left in a `TableFrameTitle`, a status line on the right. The table's card keeps a surface's
+corner and the tray's is that plus the tray's padding, so the two curves stay concentric. The
+title becomes the table's accessible name on its own; an `aria-label` on the `Table` still wins. A
+`TableHead` takes a leading icon as its first child, set inline before the label at 14px. A `Badge`
+in a cell reads at the cell's size and weight, so a status sits level with the text beside it.
 
 The hero above is a frame: a checkbox on each row, icons in the header, and the last column in
 muted ink because it is context, not data.
