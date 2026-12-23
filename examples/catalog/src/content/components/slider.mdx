@@ -74,7 +74,9 @@ value. One thumb is drawn per entry in `value` or `defaultValue`; with neither, 
 
 The whole row takes the pointer: a press puts the value where it lands (the nearest thumb of a
 range moves), and a drag follows it. On a touch screen a finger has to travel 4px along the slider
-before it drags, so a swipe across it still scrolls the page.
+before it drags, so a swipe across it still scrolls the page. A touch that first moves 4px across
+the slider stays the page's for the whole gesture: it never becomes a drag or a tap, even when the
+page cannot scroll.
 
 ## Examples
 

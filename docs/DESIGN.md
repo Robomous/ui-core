@@ -945,6 +945,8 @@ The one motion CSS cannot reach, SortableList's springs, played with the Web Ani
   32px row (48px wide when vertical), takes the press: anywhere on it sets the nearest thumb and
   starts a drag. The cursor is `ew-resize` (`ns-resize` vertical) under a fine pointer, and a touch
   scrolls the page across the axis (`touch-pan-y`, `touch-pan-x`) until it has moved 4px along it.
+  A touch that first moves 4px across the axis stays a pan for the whole gesture: never a drag,
+  and never a tap that sets the value on release, even when the browser does not scroll.
 - **A component announces its own state.** `Progress` forwards `value` and, with `announce`,
   speaks its stage; Dialog and Sheet are
   labelled by their title and described by their description through Radix's own ids.
