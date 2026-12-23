@@ -3,7 +3,7 @@ import {
   DataTableColumnHeader,
   DataTableContent,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Model = { name: string; task: string; params: number; score: number };
 

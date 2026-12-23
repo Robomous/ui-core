@@ -27,7 +27,7 @@ The reader decides an order that matters, such as pipeline steps, priorities or 
 
 ## When not to use
 
-The order is a sort the data already has, such as by date or by score; sort a Table instead. Don't use it to pick items; that is a Checkbox list or a Combobox.
+The order is a sort the data already has, such as by date or by score; sort a DataTable instead. Don't use it to pick items; that is a Checkbox list or a Combobox.
 
 ## Anatomy
 
@@ -462,7 +462,7 @@ export default function LongList() {
 
 - Don't put a button or link in an item without `handle`, nor any control but SortableListRemove in a row.
 - Don't use an index or a label that can change as an item's `value`.
-- Don't use it to sort data by a column; that is a Table.
+- Don't use it to sort data by a column; that is a DataTable.
 - Don't make reordering the only way to do something a menu could do in one step.
 
 ### Accessibility

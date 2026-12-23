@@ -1,12 +1,12 @@
-import { Button } from "@robomous/ui-core";
 import {
+  Button,
   DataTable,
   DataTableContent,
   DataTableSelectionCount,
   DataTableToolbar,
   createDataTableColumnHelper,
   useDataTable,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Dataset = { name: string; images: number; locked: boolean };
 

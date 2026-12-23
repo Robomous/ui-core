@@ -13,6 +13,9 @@ import {
   DataTableColumnHeader,
   DataTableContent,
   DataTableFilter,
+  DataTableFrame,
+  DataTableFrameHeader,
+  DataTableFrameTitle,
   DataTablePagination,
   DataTableSelectionCount,
   DataTableToolbar,
@@ -22,7 +25,7 @@ import {
   type DataTablePaginationState,
   type DataTableRowSelectionState,
   type DataTableSortingState,
-} from "../../src/data-table";
+} from "../../src/index";
 
 type Payment = { id: string; email: string; status: string; amount: number };
 
@@ -766,5 +769,209 @@ describe("DataTable: pagination", () => {
       </DataTable>,
     );
     expect(screen.getByText("1/4 chosen")).toBeTruthy();
+  });
+});
+
+describe("DataTablePagination: the pager", () => {
+  it("names the four pager buttons, and disables each end where it is", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const button = (name: string) => screen.getByRole("button", { name });
+    expect(button("First page")).toHaveProperty("disabled", true);
+    expect(button("Previous page")).toHaveProperty("disabled", true);
+    expect(button("Next page")).toHaveProperty("disabled", false);
+    expect(button("Last page")).toHaveProperty("disabled", false);
+    await user.click(button("Last page"));
+    expect(button("Next page")).toHaveProperty("disabled", true);
+    expect(button("Last page")).toHaveProperty("disabled", true);
+    expect(button("First page")).toHaveProperty("disabled", false);
+  });
+
+  it("announces the range in a polite live region", () => {
+    render(<Harness defaultPagination={{ pageIndex: 1, pageSize: 10 }} />);
+    expect(screen.getByText("11–20").parentElement?.getAttribute("aria-live")).toBe("polite");
+  });
+
+  it("disables the pager while the count loads, and draws no range", () => {
+    render(
+      <DataTable columns={COLUMNS} data={PAYMENTS}>
+        <DataTableContent aria-label="Payments">
+          <DataTablePagination loading />
+        </DataTableContent>
+      </DataTable>,
+    );
+    for (const name of ["First page", "Previous page", "Next page", "Last page"]) {
+      expect(screen.getByRole("button", { name })).toHaveProperty("disabled", true);
+    }
+    expect(screen.queryByText("1–10")).toBeNull();
+  });
+
+  it("takes every word it draws from props", async () => {
+    const user = userEvent.setup();
+    render(
+      <DataTable
+        columns={COLUMNS}
+        data={PAYMENTS}
+        defaultPagination={{ pageIndex: 1, pageSize: 10 }}
+      >
+        <DataTableContent aria-label="Payments">
+          <DataTablePagination
+            rowsPerPageLabel="Lignes par page"
+            pageLabel="Page"
+            ofLabel="sur"
+            paginationLabel="Pagination des résultats"
+            firstPageLabel="Première page"
+            previousPageLabel="Page précédente"
+            nextPageLabel="Page suivante"
+            lastPageLabel="Dernière page"
+          />
+        </DataTableContent>
+      </DataTable>,
+    );
+    expect(screen.getByRole("group", { name: "Pagination des résultats" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Lignes par page" })).toBeTruthy();
+    expect(screen.getByText("11–20").parentElement?.textContent).toContain("sur");
+    expect(screen.getByText("Page 2 sur 3")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Next page" })).toBeNull();
+    for (const name of ["Première page", "Page précédente", "Page suivante", "Dernière page"]) {
+      expect(screen.getByRole("button", { name })).toBeTruthy();
+    }
+    await user.click(screen.getByRole("button", { name: "Page suivante" }));
+    expect(screen.getByText("21–25")).toBeTruthy();
+    expect(screen.queryByText("of")).toBeNull();
+  });
+});
+
+describe("DataTableFrame", () => {
+  function Framed({ label, title = true }: { label?: string; title?: boolean }) {
+    return (
+      <DataTable columns={COLUMNS} data={FEW}>
+        <DataTableFrame>
+          {title ? (
+            <DataTableFrameHeader>
+              <DataTableFrameTitle>Fleet monitor</DataTableFrameTitle>
+            </DataTableFrameHeader>
+          ) : null}
+          <DataTableContent aria-label={label} />
+        </DataTableFrame>
+      </DataTable>
+    );
+  }
+
+  it("names the table after its title", () => {
+    render(<Framed />);
+    expect(screen.getByRole("table", { name: "Fleet monitor" })).toBeTruthy();
+  });
+
+  it("leaves an aria-label on the table in charge", () => {
+    render(<Framed label="Robots" />);
+    expect(screen.getByRole("table", { name: "Robots" })).toBeTruthy();
+  });
+
+  it("adds no reference when the frame has no title", () => {
+    render(<Framed title={false} />);
+    expect(screen.getByRole("table").hasAttribute("aria-labelledby")).toBe(false);
+  });
+});
+
+describe("DataTable: a table the reader only reads", () => {
+  type Line = { item: string; qty: number; price: number };
+  const LINES: Line[] = [
+    { item: "Bolts", qty: 2, price: 20 },
+    { item: "Nuts", qty: 1, price: 15.5 },
+    { item: "Washers", qty: 4, price: 32 },
+  ];
+  const line = createDataTableColumnHelper<Line>();
+  const LINE_COLUMNS = line.columns([
+    line.accessor("item", { header: "Item", footer: "Total" }),
+    line.accessor("qty", { header: "Qty", meta: { align: "end" } }),
+    line.accessor("price", {
+      header: "Price",
+      footer: ({ table }) =>
+        table.getFilteredRowModel().rows.reduce((sum, row) => sum + row.original.price, 0),
+      meta: { align: "end" },
+    }),
+  ]);
+
+  it("draws plain headers with sortable={false}: no button, no menu, the rows in data order", () => {
+    render(
+      <DataTable columns={LINE_COLUMNS} data={LINES} sortable={false} paginated={false}>
+        <DataTableContent aria-label="Order" />
+      </DataTable>,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Item" }).hasAttribute("aria-sort")).toBe(
+      false,
+    );
+  });
+
+  it("keeps every row on one page with paginated={false}", () => {
+    render(
+      <DataTable columns={COLUMNS} data={PAYMENTS} paginated={false}>
+        <DataTableContent aria-label="Payments" />
+      </DataTable>,
+    );
+    expect(emails()).toHaveLength(25);
+  });
+
+  it("shows only the first page without paginated={false}, which is what the prop is for", () => {
+    render(
+      <DataTable columns={COLUMNS} data={PAYMENTS}>
+        <DataTableContent aria-label="Payments" />
+      </DataTable>,
+    );
+    expect(emails()).toHaveLength(10);
+  });
+
+  it("writes a summary row from the columns' footer, in a tfoot after the body", () => {
+    render(
+      <DataTable columns={LINE_COLUMNS} data={LINES} sortable={false} paginated={false}>
+        <DataTableContent aria-label="Order" />
+      </DataTable>,
+    );
+    const groups = screen.getAllByRole("rowgroup");
+    expect(groups).toHaveLength(3);
+    const footer = groups[2]!;
+    expect(footer.tagName).toBe("TFOOT");
+    expect(
+      within(footer)
+        .getAllByRole("cell")
+        .map((cell) => cell.textContent),
+    ).toEqual(["Total", "", "67.5"]);
+  });
+
+  it("writes no summary row when no column has a footer", () => {
+    render(
+      <DataTable columns={COLUMNS} data={FEW} paginated={false}>
+        <DataTableContent aria-label="Payments" />
+      </DataTable>,
+    );
+    expect(screen.getAllByRole("rowgroup")).toHaveLength(2);
+  });
+
+  it("is named by its caption", () => {
+    render(
+      <DataTable columns={LINE_COLUMNS} data={LINES} sortable={false} paginated={false}>
+        <DataTableContent caption="Items in the current order." />
+      </DataTable>,
+    );
+    expect(screen.getByRole("table", { name: "Items in the current order." })).toBeTruthy();
+  });
+
+  it("marks a row selected from the state alone, with no checkbox column", () => {
+    render(
+      <DataTable
+        columns={COLUMNS}
+        data={FEW}
+        getRowId={(row) => row.id}
+        paginated={false}
+        defaultRowSelection={{ p02: true }}
+      >
+        <DataTableContent aria-label="Payments" />
+      </DataTable>,
+    );
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    const row = screen.getByRole("cell", { name: "user02@example.com" }).closest("tr")!;
+    expect(row.getAttribute("data-state")).toBe("selected");
   });
 });

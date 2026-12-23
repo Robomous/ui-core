@@ -1,11 +1,9 @@
 /**
  * `@robomous/ui-core` — the Robomous design system, built on top of shadcn/ui.
  *
- * Sixty React components this package owns outright, over Radix, Base UI, cmdk,
+ * Fifty-nine React components this package owns outright, over Radix, Base UI, cmdk,
  * vaul, sonner, UI SDK and TanStack Table behaviour, and the one stylesheet they resolve through.
- * Fifty-nine are exported here; DataTable, the one on an optional peer dependency (TanStack
- * Table), is exported from `@robomous/ui-core/data-table` (`src/data-table.ts`). A consumer imports
- * exactly:
+ * A consumer imports exactly:
  *
  * ```ts
  * import "@robomous/ui-core/styles.css";   // once, in the app's entry
@@ -345,20 +343,36 @@ export { ScrollArea, ScrollBar } from "./components/scroll-area.js";
 export { Skeleton } from "./components/skeleton.js";
 export { Toaster } from "./components/toast.js";
 export { toast } from "sonner";
+// DataTable, on TanStack Table v9. Its column helper and the types a column definition needs are
+// bound to the features DataTable registers, so a consumer writes columns without importing
+// TanStack. TanStack Table is a dependency, and a bundle that imports no DataTable part carries
+// none of it (`sideEffects`, held by `tests/package/consumer.test.ts`).
 export {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableFooter,
-  TableFrame,
-  TableFrameHeader,
-  TableFrameTitle,
-  TableHead,
-  TableHeader,
-  TablePagination,
-  TableRow,
-} from "./components/table.js";
+  DataTable,
+  DataTableColumnHeader,
+  DataTableContent,
+  DataTableFilter,
+  DataTableFrame,
+  DataTableFrameHeader,
+  DataTableFrameTitle,
+  DataTablePagination,
+  DataTableSelectionCount,
+  DataTableToolbar,
+  DataTableViewOptions,
+  createDataTableColumnHelper,
+  useDataTable,
+  type DataTableColumn,
+  type DataTableColumnDef,
+  type DataTableColumnFiltersState,
+  type DataTableColumnMeta,
+  type DataTableFeatures,
+  type DataTableInstance,
+  type DataTablePaginationState,
+  type DataTableRow,
+  type DataTableRowSelectionState,
+  type DataTableSortingState,
+  type DataTableVisibilityState,
+} from "./components/data-table.js";
 export {
   Sidebar,
   SidebarBrand,

@@ -1,9 +1,9 @@
 ---
 title: DataTable
-description: A Table that sorts, filters, hides columns, selects rows and pages, on TanStack Table v9. Every slice of its state is controlled or held for you, and it is imported from its own subpath, @robomous/ui-core/data-table.
-related: [table, checkbox, dropdown-menu, search-input]
-whenToUse: The reader works through more rows than fit on a screen and needs to sort, search, pick columns, select rows for a bulk action or page through them.
-whenNotToUse: For a handful of rows the reader only reads, use Table. For entries with no shared columns, use Item.
+description: The table of the system, on TanStack Table v9, for rows the reader compares across shared columns. It sorts, filters, hides columns, selects rows and pages, each slice controlled or held for you; turned off, it is a plain table with a caption, a summary row and a frame.
+related: [item, checkbox, dropdown-menu, search-input]
+whenToUse: Rows of data share columns and the reader compares them, such as runs, models or members; from a few rows they only read to more than fit on a screen that they sort, search, select and page through.
+whenNotToUse: For entries with no shared columns, use Item. For one record shown as a surface, use Card.
 builtOn:
   - name: TanStack Table
     docsUrl: https://tanstack.com/table/latest
@@ -14,11 +14,15 @@ builtOn:
 import Controlled from "@/demos/data-table/controlled";
 import Empty from "@/demos/data-table/empty";
 import Filtering from "@/demos/data-table/filtering";
+import Frame from "@/demos/data-table/frame";
+import Loading from "@/demos/data-table/loading";
 import Overview from "@/demos/data-table/overview";
 import Pagination from "@/demos/data-table/pagination";
 import Selection from "@/demos/data-table/selection";
 import Sorting from "@/demos/data-table/sorting";
+import Static from "@/demos/data-table/static";
 import Visibility from "@/demos/data-table/visibility";
+import Wide from "@/demos/data-table/wide";
 
 <Preview demo="data-table/overview" hero>
   <Overview client:load />
@@ -26,13 +30,8 @@ import Visibility from "@/demos/data-table/visibility";
 
 ## Usage
 
-DataTable is the one component with a dependency you install: TanStack Table v9 is an optional
-peer dependency, and DataTable lives in its own subpath so an app that never imports it never needs
-it.
-
-```sh
-pnpm add @tanstack/react-table@^9
-```
+DataTable is imported from the main entry like every other component. TanStack Table v9 comes with
+the package as a dependency, and an app that imports no DataTable part bundles none of it.
 
 ```tsx
 import {
@@ -42,7 +41,7 @@ import {
   DataTablePagination,
   DataTableToolbar,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Run = { id: string; model: string; score: number };
 
@@ -72,11 +71,11 @@ export function Runs({ runs }: { runs: Run[] }) {
   render re-derives every row, and a new `data` array sends the table back to its first page.
 </Callout>
 
-Columns come from `createDataTableColumnHelper`, the subpath's own: TanStack Table v9 types a
+Columns come from `createDataTableColumnHelper`, DataTable's own: TanStack Table v9 types a
 column by the features of the table it belongs to, so the helper is TanStack's `createColumnHelper`
 bound to the features DataTable registers. `accessor`, `display` and `group` work as TanStack
-documents them. Beside `header` and `cell`, a column's `meta` takes `align: "end"` for figures and a
-`label` for the column menu.
+documents them. Beside `header` and `cell`, a column's `footer` writes a summary row, and its `meta`
+takes `align: "end"` for figures and a `label` for the column menu.
 
 ## Composition
 
@@ -85,17 +84,20 @@ DataTable                  the rows, the columns and the state; lays its childre
 ├─ DataTableToolbar        the row above the table
 │  ├─ DataTableFilter      a search across every column, or one (`column`); grows to take the line
 │  └─ DataTableViewOptions the Columns menu, at the toolbar's far end
-└─ DataTableContent        the Table: header, rows, the empty row
-   └─ DataTablePagination  the footer: the selection count or the range, and the pager
+└─ DataTableFrame          optional: the muted tray around the table
+   ├─ DataTableFrameHeader
+   │  └─ DataTableFrameTitle  names the table inside it
+   └─ DataTableContent     the table: `caption`, header, rows, the empty row, the `footer` row
+      └─ DataTablePagination  the footer: the selection count or the range, and the pager
 
 DataTableColumnHeader      a sortable header, written for you from a string `header`
 DataTableSelectionCount    `2 of 45 selected`, for a toolbar with a bulk action
 useDataTable()             the table instance, for a part of your own
 ```
 
-`DataTableContent` is a `Table`, so it sits in a `TableFrame` like one, and the frame's title names
-it. Its children close its card below the horizontal scroller, so the pager stays in view however
-far the table is scrolled sideways.
+`DataTableContent` is a native `<table>` in a bordered card that scrolls it sideways. Its children
+close the card below the horizontal scroller, so the pager stays in view however far the table is
+scrolled. A `DataTableFrame` around it is optional, and its title names the table.
 
 <Callout title="TanStack types, by exception">
   A component here keeps its library's types out of its public API. DataTable is the maintainer's
@@ -106,6 +108,45 @@ far the table is scrolled sideways.
 </Callout>
 
 ## Examples
+
+### A table the reader only reads
+
+Every interactive slice can be off. `sortable={false}` draws each header as its title alone, and
+`paginated={false}` keeps every row on one page, which a table without a `DataTablePagination` needs
+past ten rows. A column's `footer` writes a summary row on the header's band, its first cell read
+as the row's label in muted ink, so the figures carry the weight; a function receives the table, so
+a total follows a filter. `caption` on `DataTableContent` is one muted line of context under the
+rows that also names the table, for when a heading above would overstate it.
+
+<Preview demo="data-table/static">
+  <Static client:load />
+</Preview>
+
+### Frame
+
+`DataTableFrame` seats the table on a muted tray with a `DataTableFrameHeader` above it: the
+table's name on the left in a `DataTableFrameTitle`, a status line on the right, here a
+`DataTableSelectionCount`. The table's card keeps a surface's corner and the tray's is that plus
+the tray's padding, so the two curves stay concentric. The title becomes the table's accessible
+name on its own; an `aria-label` on `DataTableContent` still wins. A header function sets a leading
+icon before the title, at 14px; give that column a `meta.label` for the places that write its name
+as text. A `Badge` in a cell reads at the cell's size and weight.
+
+<Preview demo="data-table/frame">
+  <Frame client:load />
+</Preview>
+
+### Wide data
+
+A table with more columns than its card scrolls inside the card, with the first column pinned.
+Cells don't wrap, so a long value widens its column rather than breaking in two. While the table
+is wider than its card and holds no control Tab reaches, its scroller is a tab stop and a named
+region, so a keyboard can scroll it; one whose cells are buttons or checkboxes adds none. The end
+with more to show fades out until you reach it.
+
+<Preview demo="data-table/wide">
+  <Wide client:load />
+</Preview>
 
 ### Sorting
 
@@ -191,6 +232,17 @@ default, or what `empty` holds, a sentence or a next step.
   <Empty client:load />
 </Preview>
 
+### Loading
+
+While rows load, keep the header and the card: a few placeholder rows whose columns' `cell` draws a
+`Skeleton` of about the width of the real value, so the layout doesn't jump when data arrives, and
+`aria-busy` on `DataTableContent`. `loading` on `DataTablePagination` swaps its range and page
+number for skeletons and disables the pager.
+
+<Preview demo="data-table/loading">
+  <Loading client:load />
+</Preview>
+
 ### Controlled
 
 Every slice of the table's state is a pair: `sorting` and `onSortingChange`, `columnFilters`,
@@ -206,13 +258,13 @@ its siblings. Each `on…Change` receives the new value either way, never an upd
 
 <Guidelines
   do={[
-    "Name the table with an `aria-label`, or a `TableFrame` title around `DataTableContent`.",
+    "Name the table with an `aria-label`, a `caption`, or a `DataTableFrameTitle` around it.",
     "Give `getRowId` a stable id whenever rows can be selected.",
     "Right-align a column of figures with `meta: { align: \"end\" }`; its cells turn tabular.",
     "Give each `DataTableFilter` a `label` that says what it searches.",
   ]}
   dont={[
-    "Don't use a DataTable for a few rows the reader only reads; use Table.",
+    "Don't leave sorting and paging on for a few rows the reader only reads; turn them off.",
     "Don't build `columns` or `data` inline in the render; keep them stable.",
     "Don't hide the column that names a row; set `enableHiding: false` on it.",
     "Don't put more than one action per row; move the rest into a menu.",
@@ -229,15 +281,20 @@ a grid, so Tab moves through its controls and the arrow keys stay with them (APG
 in the menu. The select-all checkbox is named "Select all rows on this page" and reads mixed while
 some rows are chosen; each row's checkbox is named after the row ("Select run-1042"), and
 `selectAllLabel` and `selectRowLabel` change both. The filter field is named by its `label`, the
-Columns button by its text, and the footer's range is a polite live region, so a filter or a page
-change announces the count. A selected row is marked by its checked checkbox, not by its surface
-alone.
+Columns button by its text (kept when it shows its icon alone), and the footer's range is a polite
+live region, so a filter or a page change announces the count; the page position is read as "Page
+2 of 5" however it is drawn. A selected row is marked by its checked checkbox, not by its surface
+alone. The scroller of a table wider than its card is a `region` named like the table (by
+`aria-label`, `aria-labelledby`, its `caption` or a `DataTableFrameTitle`), and a tab stop while it
+holds nothing Tab already reaches, so a keyboard can scroll it (WCAG 2.1.1). Name every table that
+can overflow.
 
 <Keyboard
   keys={[
     ["Tab", "Moves through the filter, the Columns button, the header buttons, the row checkboxes and the pager."],
     ["Enter / Space", "Opens a header's or the Columns menu, toggles a focused checkbox, or presses a pager button."],
     ["ArrowDown / ArrowUp", "Moves through an open menu's items."],
+    ["ArrowLeft / ArrowRight", "Scrolls a focused, overflowing table sideways."],
     ["Escape", "Closes an open menu and returns focus to its button, or clears the filter."],
   ]}
 />

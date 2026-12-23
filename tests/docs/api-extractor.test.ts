@@ -236,8 +236,8 @@ describe("extract-api: determinism", () => {
 });
 
 describe("extract-api: coverage", () => {
-  // The main entry and every subpath entry compiled from `src/<name>.ts`: `./data-table` exports a
-  // component of its own, and its parts need pages as much as the main entry's do.
+  // The main entry and every subpath entry compiled from `src/<name>.ts`: a subpath that exported a
+  // component would need its pages as much as the main entry's do.
   const exportsMap = JSON.parse(fs.readFileSync(path.join(REPO, "package.json"), "utf8"))
     .exports as Record<string, unknown>;
   const entryFiles = Object.values(exportsMap)
@@ -263,9 +263,9 @@ describe("extract-api: coverage", () => {
     }
   }
 
-  it("reads the main entry and the ./data-table subpath", () => {
+  it("reads the main entry, where DataTable is exported since 0.7", () => {
     expect(entryFiles.map((file) => path.relative(REPO, file).replaceAll("\\", "/"))).toEqual(
-      expect.arrayContaining(["src/index.ts", "src/data-table.ts"]),
+      expect.arrayContaining(["src/index.ts"]),
     );
     expect(componentExports).toEqual(expect.arrayContaining(["Button", "DataTable"]));
   });

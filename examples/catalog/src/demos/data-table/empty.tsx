@@ -1,11 +1,11 @@
-import { Button } from "@robomous/ui-core";
 import {
+  Button,
   DataTable,
   DataTableContent,
   DataTableFilter,
   DataTableToolbar,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Label = { name: string; color: string; uses: number };
 

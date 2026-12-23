@@ -83,9 +83,9 @@ const AT_REST = [
   "alert/action",
   "card/footer",
   "card/form",
-  "table/footer",
-  "table/pagination",
   "data-table/overview",
+  "data-table/static",
+  "data-table/frame",
   "data-table/sorting",
   "data-table/selection",
   "data-table/pagination",
@@ -378,7 +378,6 @@ for (const { demo, suffix, act } of MOVING) {
 const RESPONSIVE: { demo: string; width: number; suffix: string }[] = [
   { demo: "sidebar/overview", width: 1280, suffix: "-desktop" },
   { demo: "sidebar/overview", width: 375, suffix: "-phone" },
-  { demo: "table/overview", width: 375, suffix: "-phone" },
   { demo: "data-table/overview", width: 375, suffix: "-phone" },
   { demo: "filter-bar/overview", width: 390, suffix: "-phone" },
 ];

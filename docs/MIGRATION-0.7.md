@@ -1,19 +1,106 @@
 # Migrating to @robomous/ui-core 0.7
 
-No export was removed or renamed, no prop type was narrowed, no prop became required and no
-default variant changed: 0.6 code still type-checks. Three things can need an edit. The package is
+One component was removed: `Table` and its eleven sibling parts, which `DataTable` replaces
+(section 1, *Table is removed*). Apart from those twelve exports, no export was removed or renamed,
+no prop type was narrowed, no prop became required and no default variant changed: 0.6 code that
+does not import a `Table` part still type-checks. Three more things can need an edit. The package is
 consumed from client components only, which 0.6 never stated; `className` on `Switch`,
 `Checkbox` and `RadioGroupItem` now lands on a different element; and the corners changed: every
 component names its corner by role (`rounded-control`), and Tailwind's radius scale, which an
 app's own `rounded-*` utilities share, has new values. Several behaviours also moved
 in a way a test, a script or a screen reader can notice: the keys of a vertical `Tabs`, what a
-`Snippet` or `Table` scroller is called, the focus ring, how `DestructiveActionModal` blocks and
+`Snippet` or a table's scroller is called, the focus ring, how `DestructiveActionModal` blocks and
 where focus goes when a Dialog or Sheet closes. `FilterParamsBar` is deprecated for `FilterBar`
 and goes in 0.8 (section 1 maps it). Section 1 lists what can need an edit; section 2
 is what changes without one; section 3 is what is new; section 4 is how the claim above is
 checked.
 
 ## 1. Check these
+
+### Table is removed: DataTable replaces it
+
+`Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`,
+`TableCaption`, `TableFrame`, `TableFrameHeader`, `TableFrameTitle` and `TablePagination` are no
+longer exported. The maintainer approved the removal (#290, PR #295) so the system has one table:
+`DataTable`, now exported from the main entry (section 3), does everything `Table` did, and a
+table that only shows rows turns its interactive slices off. There is no deprecation period; an
+import of a `Table` part fails to compile, which is where to start.
+
+A static `Table` becomes columns and data. The cells you wrote by hand become a column each, with
+a `header` and, where the value is not printed as it is, a `cell`; the rows become `data`.
+`sortable={false}` draws plain headers, and `paginated={false}` keeps every row on one page (without
+it, a table that has no `DataTablePagination` shows only its first ten rows).
+
+```tsx
+// 0.6
+<Table aria-label="Models">
+  <TableHeader>
+    <TableRow>
+      <TableHead>Model</TableHead>
+      <TableHead className="text-right">mAP@50</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {models.map((model) => (
+      <TableRow key={model.name}>
+        <TableCell className="font-mono">{model.name}</TableCell>
+        <TableCell className="text-right tabular-nums">{model.score}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>
+
+// 0.7: columns at module scope, so they are stable
+const column = createDataTableColumnHelper<Model>();
+const columns = column.columns([
+  column.accessor("name", {
+    header: "Model",
+    cell: (info) => <span className="font-mono">{info.getValue()}</span>,
+  }),
+  column.accessor("score", { header: "mAP@50", meta: { align: "end" } }),
+]);
+
+<DataTable columns={columns} data={models} sortable={false} paginated={false}>
+  <DataTableContent aria-label="Models" />
+</DataTable>
+```
+
+| 0.6 | 0.7 |
+| --- | --- |
+| `TableHead` text | the column's `header`; a function for a leading icon (`<><UserIcon />Name</>`) with `meta.label` naming it in words |
+| `TableCell` content and its classes | the column's `cell`, returning the markup (`<span className="font-mono">`) |
+| `text-right tabular-nums` on a head and its cells | `meta: { align: "end" }` on the column (`text-end`, tabular figures) |
+| `TableCaption` | `caption` on `DataTableContent`; it still names the table and its scroll region |
+| `TableFooter` with a summary row | each column's `footer`, a string or a function of the table (`({ table }) => total`); one row, on the header's band, its first cell the muted label. A cell no longer spans columns: the label sits in the first column and the others stay empty |
+| `TableFrame`, `TableFrameHeader`, `TableFrameTitle` | `DataTableFrame`, `DataTableFrameHeader`, `DataTableFrameTitle` around `DataTableContent`, inside `DataTable`; the title still names the table |
+| `TablePagination` with `page`, `pageCount`, `total` and `onPageChange` | `DataTablePagination` as the child of `DataTableContent`: the table pages its own `data`, and `pagination` with `onPaginationChange` (from 0) controls the page. Every word prop and `pageSizeOptions`, `unit` and `loading` carry over; `colSpan` is gone. It is a `<div>` below the scroller now, not a `<tfoot>` |
+| `data-state="selected"` set by hand on a `TableRow` | `rowSelection` / `onRowSelectionChange` or `defaultRowSelection`, with `getRowId`; `selectable` adds the checkbox column |
+| a sort button and `aria-sort` written in a `TableHead` | a string `header` sorts by itself (`sorting` / `onSortingChange` to control it) |
+| an empty-state row with `colSpan` | `empty` on `DataTableContent` |
+| skeleton cells while loading | placeholder rows whose columns' `cell` draws a `Skeleton`, and `aria-busy` on `DataTableContent` |
+
+What DataTable does not carry over: a body or footer cell that spans columns, more than one
+footer row (beyond a column group's), and classes on a single row. A screen that needs one of
+those writes a native `<table>`.
+
+The `data-slot`s DataTable renders keep their 0.6 names (`table-card`, `table-container`,
+`table-header`, `table-body`, `table-footer`, `table-row`, `table-head`, `table-cell`,
+`table-caption`), except three: the `<table>` is `data-table-content`, the pager
+`data-table-pagination`, and the frame's parts `data-table-frame`, `data-table-frame-header` and
+`data-table-frame-title`. A stylesheet or a test that selects `[data-slot=table]`,
+`[data-slot=table-pagination]` or `[data-slot=table-frame…]` moves to those.
+
+Consumer sites in this repository, all moved to DataTable in the same change: the Table page and
+its eight demos (removed; the overview, footer, dataset and loading demos became DataTable's
+`frame`, `static`, `wide` and `loading` demos, and its selectable, sortable, pagination and
+empty-state demos were already DataTable's `selection`, `sorting`, `pagination` and `empty`), Card's
+`with-table`, Skeleton's `table`, FilterBar's `overview` and Badge's `in-hosts` demos; the jsdom
+tests of `tests/components/` (`table-frame` and `table-pagination`, folded into
+`data-table.test.tsx`; `scroll-regions`, `structure` and `components`) and the browser specs
+`scroll-regions`, `scroll-fade`, `layout` and `a11y`, which now drive DataTable demos. Toggle
+Group's `single` demo imports `TableIcon`, the icon, which stays. Consumer sites outside this
+repository were not searched: grep for `Table`, `TableFrame` and `TablePagination` imported from
+`@robomous/ui-core`.
 
 ### Client components only
 
@@ -208,7 +295,7 @@ they replace the earlier mix of `ring-2 ring-ring/30`, `ring-[3px] ring-ring/50`
   `focus-ring-selection` utility beside `border-selection`. Section 2 has the rest of that change.
   The Slider has no blue: it wears the field focus of a field with no border (#297, section 2).
 - **The opaque focus**, on every other focusable part (Tabs, Accordion, Breadcrumb, Sidebar,
-  Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast): a 2px band of `--ring`, the
+  Attachment, ScrollArea, DataTable's card, CodeBlock, Item, FilterParams, Toast): a 2px band of `--ring`, the
   `focus-ring` utility, `ring-2 ring-ring!`. These parts have no border to carry focus, so the ring
   alone does, at 3:1 or more.
 
@@ -285,7 +372,7 @@ component uses the scale. What a screen shows, 0.6 against 0.7:
 | Switch (#294, "Tecla") | a 28×16.6 capsule (`sm` 24×14), a round thumb | a 36×20 trough (`sm` 28×16), a capsule at a control's 10px, holding a round key 2px inside |
 | Slider (#297, "Fija") | a round track and thumb | a control's trough holding a block 3px inside (7px), a 2px handle |
 | Progress, ScrollArea's thumb, ResizeHandle's line and grip, Drawer's handle | round | 2px (half a mark) |
-| TableFrame's tray | 22px | 16px (the card's 8px plus its padding) |
+| A table's tray (`DataTableFrame`; 0.6's `TableFrame`) | 22px | 16px (the card's 8px plus its padding) |
 
 The Switch also grows with its redesign (#294): a row that set its height or width around the old
 track gains a few pixels; the 24px target is unchanged.
@@ -330,8 +417,8 @@ Four kinds of site can notice:
   later `rounded-full` will not replace it. The package's `cn` export already knows them.
 
 Sites in this repository: the docs site's demo frames are on Tailwind's scale and follow it (four
-moved from `rounded-xl` to `rounded-lg`); the Table hero dropped `rounded-full` from its
-checkboxes; the Skeleton table demo's badge placeholder and the Materials page's samples use the
+moved from `rounded-xl` to `rounded-lg`); the table hero (now DataTable's `frame` demo) dropped
+`rounded-full` from its checkboxes; the Skeleton table demo's badge placeholder and the Materials page's samples use the
 role utilities. Calendar (PR #286) is pending a decision on whether its round days and range band
 follow the roles. Consumer sites were not searched; grep for `--radius` and for `rounded-` on a
 component from this package.
@@ -344,7 +431,8 @@ component from this package.
   role-less `div` and was ignored. While the container overflows and holds nothing Tab already
   reaches, it is a tab stop, so a page that counted its tab stops gains one per such container.
   `AttachmentGroup` gains a focus ring and no longer shows its edge fade while focused.
-- **`Snippet` and `Table` scrollers are keyboard-scrollable and named.** While the command, or a
+- **`Snippet` and table scrollers are keyboard-scrollable and named** (0.6's `Table`; in 0.7 the
+  table is DataTable's, which keeps the behaviour). While the command, or a
   table wider than its card, overflows and holds nothing Tab already reaches, the scroller is a tab
   stop, so the arrow keys scroll it; a page that counted its tab stops gains one per such container.
   `Snippet` puts `role="region"` and a name on its scrolling `<pre>` while it overflows: "Command",
@@ -588,8 +676,9 @@ component from this package.
   unchanged; two groups side by side lose the 8px between them, which a `SelectSeparator` gives
   back). A screenshot test of an open select will notice; ours (`select--overview-open`) changed. A
   select that should keep the old placement passes `position="item-aligned"`; one in a status bar
-  passes `side="top"`, one at the end of a toolbar `align="end"`. The page-size select of `Table`'s
-  pagination now opens below its trigger, aligned to its end, instead of over it.
+  passes `side="top"`, one at the end of a toolbar `align="end"`. The page-size select of a table's
+  pagination (`DataTablePagination`, 0.6's `TablePagination`) now opens below its trigger, aligned
+  to its end, instead of over it.
 - **`CardFooter` is a muted band** (#221). In 0.6 it was a bare flex row inside the card's padding,
   and a call site added the gap, the rule and the alignment. It now paints `bg-muted/60` with a top
   hairline, bled to the card's edges, wraps, and puts its children at the end of the row; a
@@ -719,8 +808,9 @@ component from this package.
   `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; `fallbackFocus` on
   `DialogContent`, `SheetContent` and `DestructiveActionModal`; `resource` on
   `DestructiveActionModal`, which draws the resource as an object before the gate; and the words a part draws, each
-  defaulting to the English it had: `TablePagination` `rowsPerPageLabel`, `pageLabel`, `ofLabel`,
-  `paginationLabel`, `firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`;
+  defaulting to the English it had: `rowsPerPageLabel`, `pageLabel`, `ofLabel`,
+  `paginationLabel`, `firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`,
+  which 0.6's `TablePagination` lacked and `DataTablePagination` has;
   `Sidebar` `mobileTitle` and `mobileDescription`; and `label` on `SidebarTrigger` and
   `SidebarRail`. The same for the strings that remained: `closeLabel` on `DialogContent`,
   `DialogFooter` and `SheetContent` ("Close"); `triggerLabel` and `clearLabel` on `ComboboxInput`,
@@ -773,25 +863,33 @@ component from this package.
   exact version (`0.1.0-beta.24`; a beta, so a bump is a deliberate change here). Both are ESM-only,
   like this package. Only `SortableList` imports them, and `ComboboxVirtualList` imports
   `@ui-sdk/core`'s `createVirtualizer`: a bundle that imports `Button` carries no UI SDK and no
-  `SortableList`, and one that imports the rest of `Combobox` carries no UI SDK (section 4). No
-  router, data-fetching or state library was added to the main entry, and none will be; the one
-  behaviour library a consumer installs is TanStack Table, for the `./data-table` subpath (next).
-- **`DataTable`**, from the new **`@robomous/ui-core/data-table`** subpath, with
-  **`DataTableToolbar`**, **`DataTableFilter`**, **`DataTableViewOptions`**,
-  **`DataTableColumnHeader`**, **`DataTableContent`**, **`DataTablePagination`**,
-  **`DataTableSelectionCount`**, **`createDataTableColumnHelper`**, **`useDataTable`** and the types
-  `DataTableColumnDef`, `DataTableColumn`, `DataTableColumnMeta`, `DataTableFeatures`,
-  `DataTableInstance`, `DataTableRow`, `DataTableSortingState`, `DataTableColumnFiltersState`,
-  `DataTableVisibilityState`, `DataTableRowSelectionState` and `DataTablePaginationState`: a table
-  that sorts, filters, hides columns, selects rows and pages, on TanStack Table v9 and drawn with
-  `Table`. TanStack Table is a behaviour library, and `@tanstack/react-table` (`^9.3.5`) is an
-  **optional peer dependency** of `./data-table`: install it to import the subpath; an app that
-  does not is unaffected, and the main entry imports nothing from it. Its internal store
-  (`@tanstack/react-store`) comes with it as a transitive dependency. DataTable's own state is
-  React state, a controlled pair or a `default…` value per slice, and every callback receives a
-  value; `useDataTable` hands back TanStack's table instance (`DataTableInstance`), store included,
-  which with `DataTableColumnDef` is the one exception to "no dependency type in an exported prop"
-  (DESIGN, *DataTable is the maintainer's exception*).
+  `SortableList`, and one that imports the rest of `Combobox` carries no UI SDK (section 4).
+  `@tanstack/react-table` (`^9.3.5`, TanStack Table v9) is a runtime dependency too, for DataTable
+  (next); it brings `@tanstack/table-core` and its internal store, `@tanstack/react-store` (with
+  `@tanstack/store`), as transitive dependencies. Only `DataTable`'s module imports it, and
+  `sideEffects` lists only CSS, so a bundle that imports no DataTable part carries none of it
+  (section 4). A consumer installs nothing for it. No router, data-fetching or state library was
+  added, and none will be.
+- **`DataTable`**, from the main entry, with **`DataTableToolbar`**, **`DataTableFilter`**,
+  **`DataTableViewOptions`**, **`DataTableColumnHeader`**, **`DataTableFrame`**,
+  **`DataTableFrameHeader`**, **`DataTableFrameTitle`**, **`DataTableContent`**,
+  **`DataTablePagination`**, **`DataTableSelectionCount`**, **`createDataTableColumnHelper`**,
+  **`useDataTable`** and the types `DataTableColumnDef`, `DataTableColumn`, `DataTableColumnMeta`,
+  `DataTableFeatures`, `DataTableInstance`, `DataTableRow`, `DataTableSortingState`,
+  `DataTableColumnFiltersState`, `DataTableVisibilityState`, `DataTableRowSelectionState` and
+  `DataTablePaginationState`: the system's table, on TanStack Table v9, which replaces `Table`
+  (section 1). It sorts, filters, hides columns, selects rows and pages, and `sortable={false}` with
+  `paginated={false}` makes it a table the reader only reads; a column's `footer` writes a summary
+  row, `caption` names the table, and `DataTableFrame` seats it under a title. The checkbox column
+  and the first data column stay pinned while the table scrolls sideways, and its footer sits
+  outside the scroller and compacts by the table's width (container queries). DataTable's own
+  state is React state, a controlled pair or a `default…` value per slice, and every callback
+  receives a value; `useDataTable` hands back TanStack's table instance (`DataTableInstance`), store
+  included, which with `DataTableColumnDef` is the one exception to "no dependency type in an
+  exported prop" (DESIGN, *DataTable is the maintainer's exception*). A DataTable bundle (DataTable,
+  DataTableContent, DataTablePagination and the column helper; esbuild 0.28.2, React external) is
+  276,252 B minified, 86,585 B gzip, of which TanStack Table is 62,718 B minified and 19,382 B
+  gzip.
 
 - **`CommandHighlight`**, **`CommandFooter`** and **`commandLoadingVariants`** (#227): the parts of
   a launcher palette. `CommandHighlight`, first inside `CommandList`, is one element behind the
@@ -804,13 +902,16 @@ component from this package.
   its tick only when it carries `data-checked`, so a row that is never checked no longer ends in
   14px of empty space.
 
-## 4. How "nothing removed" is checked
+## 4. How "nothing removed" is checked, and the one removal
 
 - **Exports.** `tests/docs/public-api.test.ts` compares `src/index.ts` with
   `docs/architecture/public-api-0.6.json`, and `pnpm test:package` compares the *packed* package
   with it: every 0.6 name still exported at runtime, and every name, as the same kind (value or
-  type), in the shipped `dist/index.d.ts`. Result: 277 exports in 0.6, all present; 34 added, 311
-  in all (`SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListRemove`, `SortableListAnnouncement`,
+  type), in the shipped `dist/index.d.ts`. The one approved removal, Table's twelve parts (section
+  1), is listed by name in `APPROVED_REMOVALS` (`scripts/public-api.ts`); both checks skip those
+  names and nothing else, and a test fails if one is still exported or this guide does not name it.
+  Result: 277 exports in 0.6, 265 present and the 12 approved removals gone; 85 added, 350 in all
+  (DataTable's 24 among them; `SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListRemove`, `SortableListAnnouncement`,
   `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`,
   `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement`, `ResizeHandle`,
   `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`, `readFilterParams`,
@@ -822,8 +923,9 @@ component from this package.
   required, default), each `cva` variant, what each part extends and the `data-slot`s it renders
   with `docs/architecture/props-0.6.json`, written from the `v0.6.0` tag. Any removed prop, narrowed
   type, newly required prop or removed variant value fails unless this file names it; a changed
-  default or a dropped `data-slot` must be named too. Result: no part, prop, variant value or base
-  type removed; no type narrowed (one widened: `Snippet` `onCopy`, section 1); none became
+  default or a dropped `data-slot` must be named too. Result: the twelve parts of `Table` removed
+  (the approved removal, section 1; the test lets those twelve and nothing else break); no other
+  part, prop, variant value or base type removed; no type narrowed (one widened: `Snippet` `onCopy`, section 1); none became
   required; no default changed. Added: the `Drawer`, `ScrollArea`, `AttachmentGroup` and `Snippet`
   props above, the three `data-slot`s of section 1, the four `SortableList` parts, the four
   `NumberStepper` parts, `ResizeHandle`, `ComboboxVirtualList` and the optional
@@ -833,6 +935,8 @@ component from this package.
 - **Package.** The packed consumer compiles `./styles.css` with Tailwind 4, finds no `@/` import in
   `dist/`, keeps `sideEffects` at `["**/*.css"]`, resolves UI SDK at its pin as ESM, and builds and
   renders a Vite + React Router Data Mode app that keeps a `FilterParamsBar` in `useSearchParams`.
-  The Button-only bundle is 52,589 B minified (17,638 B gzip) with esbuild 0.28.2, against 53,831 B
-  (17,609 B) in 0.6. A Combobox bundle carries no UI SDK; adding `ComboboxVirtualList` to it adds
+  The Button-only bundle is 54,762 B minified (18,158 B gzip) with esbuild 0.28.2, against 53,831 B
+  (17,609 B) in 0.6, and carries no TanStack Table (nor does a Vite build of it); only
+  `components/data-table.js` reaches `@tanstack/react-table` in the built graph, and a DataTable
+  bundle reports TanStack Table's share (section 3). A Combobox bundle carries no UI SDK; adding `ComboboxVirtualList` to it adds
   12,239 B minified (4,968 B gzip), the virtualizer and the part.

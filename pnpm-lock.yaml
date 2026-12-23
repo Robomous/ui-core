@@ -139,6 +139,9 @@ importers:
       '@fontsource-variable/inter':
         specifier: ^5.3.0
         version: 5.3.0
+      '@tanstack/react-table':
+        specifier: ^9.3.5
+        version: 9.3.5(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@ui-sdk/core':
         specifier: 0.1.0-beta.24
         version: 0.1.0-beta.24
@@ -182,9 +185,6 @@ importers:
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
-      '@tanstack/react-table':
-        specifier: ^9.3.5
-        version: 9.3.5(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@testing-library/dom':
         specifier: ^10.4.1
         version: 10.4.1
@@ -251,9 +251,6 @@ importers:
       '@robomous/ui-core':
         specifier: workspace:*
         version: link:../..
-      '@tanstack/react-table':
-        specifier: ^9.3.5
-        version: 9.3.5
       react:
         specifier: 'catalog:'
         version: 19.2.8

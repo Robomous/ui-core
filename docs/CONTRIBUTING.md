@@ -107,7 +107,7 @@ maintainer's approval and a migration guide (*Releasing*).
 technology (an accessible name, a tooltip, an `sr-only` title or description, a button's label) is
 a prop named for what it says (`copyLabel`, `moreLabel`, `firstPageLabel`, `mobileTitle`), with
 the English text as its default and a JSDoc, so another language needs no fork. `Snippet`,
-`ShowMore`, `TablePagination`, `SidebarTrigger`, `SidebarRail`, `Sidebar`, `CommandDialog`,
+`ShowMore`, `SidebarTrigger`, `SidebarRail`, `Sidebar`, `CommandDialog`,
 `DialogContent`, `SheetContent`, `Combobox`, the ellipses of `Pagination` and `Breadcrumb`,
 `Spinner`, `SearchInput`, `ErrorMessage`, `CodeBlock`, `FilterParamsBar`, `FilterBar` and the parts of
 `DataTable` follow it. A name that
@@ -353,7 +353,7 @@ has to go. The first browser run needs `pnpm exec playwright install chromium`.
 
 **Visual regression** (`tests/visual/components.spec.ts`, `pnpm test:visual`) screenshots
 representative states (variants, sizes, disabled, invalid, checked, open overlays, SortableList
-mid-drag, the Sidebar and Table at a phone width) in both themes, one image per state and theme in
+mid-drag, the Sidebar and DataTable at a phone width) in both themes, one image per state and theme in
 `tests/visual/__screenshots__/`.
 Rendering depends on platform, fonts and browser build, so shots are only taken and compared in
 `mcr.microsoft.com/playwright:v1.65.2-noble` as `linux/amd64`. `scripts/visual.ts` builds the site

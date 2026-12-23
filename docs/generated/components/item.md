@@ -28,7 +28,7 @@ Each entry in a list is more than one line, with media, a title, a description a
 
 ## When not to use
 
-For a bounded surface with a header and a footer, use Card. For data the reader compares across shared columns, use Table.
+For a bounded surface with a header and a footer, use Card. For data the reader compares across shared columns, use DataTable.
 
 ## Anatomy
 
@@ -500,6 +500,6 @@ added. Its focus ring shows on `:focus-visible` only.
 ## Related
 
 - [Card](card.md): A bounded surface for a header, a body and a footer, all sharing one spacing scale that a single `size` prop tightens at once.
-- [Table](table.md): A native table in a rounded card that is also its horizontal scroller, with hairlines between rows only. The header reads quieter than the data, and a TableFrame can seat it on a muted tray under a title.
+- [DataTable](data-table.md): The table of the system, on TanStack Table v9, for rows the reader compares across shared columns. It sorts, filters, hides columns, selects rows and pages, each slice controlled or held for you; turned off, it is a plain table with a caption, a summary row and a frame.
 - [Avatar](avatar.md): A person or thing reduced to a circle, in three sizes carried as `data-size`. `AvatarFallback` stands in for a missing or still-loading image, so render it every time.
 - [Attachment](attachment.md): An uploaded file as a card. `state` drives every part's styling, from a dashed idle drop target through a shimmering upload to a settled `done`.

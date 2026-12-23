@@ -135,7 +135,7 @@ test.describe("AttachmentGroup from the keyboard", () => {
   });
 });
 
-test.describe("Snippet and Table from the keyboard, at a phone width", () => {
+test.describe("Snippet and DataTable from the keyboard, at a phone width", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
   });
@@ -173,8 +173,10 @@ test.describe("Snippet and Table from the keyboard, at a phone width", () => {
     for (const s of states) expect(s.overflows ? s.stop : s.plain).toBe(true);
   });
 
-  test("Table: Tab reaches the overflowing card, a named region that scrolls", async ({ page }) => {
-    await openDemo(page, "table/dataset");
+  test("DataTable: Tab reaches the overflowing card, a named region that scrolls", async ({
+    page,
+  }) => {
+    await openDemo(page, "data-table/wide");
     const region = page.getByRole("region", { name: "Wide table" });
     await expect(region).toHaveAttribute("tabindex", "0");
 
@@ -184,15 +186,18 @@ test.describe("Snippet and Table from the keyboard, at a phone width", () => {
     await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   });
 
-  test("Table: cells that are controls bring their own stop, so the card takes none", async ({
+  test("DataTable: cells that are controls bring their own stop, so the card takes none", async ({
     page,
   }) => {
-    await openDemo(page, "table/overview");
+    await page.setViewportSize({ width: 390, height: 800 });
+    await openDemo(page, "data-table/overview");
     const region = page.locator('[data-slot="table-container"]').first();
     await expect(region).toHaveAttribute("role", "region");
     expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     await expect(region).not.toHaveAttribute("tabindex", /.*/);
 
+    // From the toolbar's last control, Tab lands on the select-all checkbox inside the card.
+    await page.getByRole("button", { name: "Columns" }).focus();
     await page.keyboard.press("Tab");
     expect(await region.evaluate((el) => el.contains(document.activeElement))).toBe(true);
   });

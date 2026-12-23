@@ -1,5 +1,5 @@
-import { Badge } from "@robomous/ui-core";
 import {
+  Badge,
   DataTable,
   DataTableContent,
   DataTableFilter,
@@ -7,7 +7,7 @@ import {
   DataTableToolbar,
   DataTableViewOptions,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Run = { id: string; model: string; status: Status; owner: string; score: number };
 type Status = "succeeded" | "running" | "failed" | "queued";

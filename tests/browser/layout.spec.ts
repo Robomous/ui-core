@@ -7,9 +7,9 @@ import { expect, test } from "@playwright/test";
 
 import { openDemo } from "./fixture";
 
-test("Table scrolls inside its card at a phone width, never the page", async ({ page }) => {
+test("DataTable scrolls inside its card at a phone width, never the page", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await openDemo(page, "table/overview");
+  await openDemo(page, "data-table/overview");
   const scroller = page.locator('[data-slot="table-container"]').first();
   const overflow = await scroller.evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(overflow, "the table is wider than its container").toBeGreaterThan(0);

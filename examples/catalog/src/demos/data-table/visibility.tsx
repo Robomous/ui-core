@@ -4,7 +4,7 @@ import {
   DataTableToolbar,
   DataTableViewOptions,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Camera = { id: string; site: string; resolution: string; fps: number; firmware: string };
 

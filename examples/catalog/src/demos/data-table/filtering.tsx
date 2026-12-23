@@ -5,7 +5,7 @@ import {
   DataTablePagination,
   DataTableToolbar,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Member = { name: string; email: string; team: string; role: string };
 

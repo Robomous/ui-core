@@ -3,7 +3,7 @@ import {
   DataTableContent,
   DataTablePagination,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Frame = { index: number; camera: string; labels: number };
 

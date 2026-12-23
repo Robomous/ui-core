@@ -2,7 +2,7 @@
 
 ## Purpose and ownership
 
-`@robomous/ui-core` is sixty React components this repository owns outright, over behaviour from
+`@robomous/ui-core` is fifty-nine React components this repository owns outright, over behaviour from
 Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster`,
 UI SDK under `SortableList` and `ComboboxVirtualList` and TanStack Table under `DataTable` — and
 the one stylesheet they resolve through. The package is **built on top of shadcn/ui**: a component
@@ -34,7 +34,6 @@ src/behaviors/*.ts     interaction logic beyond a primitive, without classes (AD
 src/hooks/*            the hooks the components are built on (useIsMobile, useKeyboardScrollStop)
 src/lib/*              helpers shared by components (clipboard, address, filter URL helpers)
 src/icons.ts           lucide-react re-exported whole, the ./icons subpath
-src/data-table.ts      DataTable and its column helper, the ./data-table subpath (TanStack Table)
 src/theme/styles.css   the one visual contract: tokens, the trimmed Tailwind palette, base layer
 src/theme/shadcn.css   shadcn's utility and variant layer, vendored byte for byte, never edited
 components.json        the shadcn CLI's configuration: style, stylesheet, aliases
@@ -58,17 +57,20 @@ import { CheckIcon } from "@robomous/ui-core/icons";
 
 `@robomous/ui-core/icons` is lucide-react, re-exported whole (`src/icons.ts`), so an app's icons
 and the components' come from one set at one version. It is the one `export *` in the package, and
-a subpath rather than part of the main entry: five lucide names — `Badge`, `Command`, `Sheet`,
-`Sidebar`, `Table` — are components here, and the main entry is meant to be read name by name.
+a subpath rather than part of the main entry: four lucide names — `Badge`, `Command`, `Sheet`,
+`Sidebar` — are components here, and the main entry is meant to be read name by name.
 The `…Icon` spelling is the one to use. lucide-react has no side effects, so one icon imported is
 one icon bundled.
 
-`@robomous/ui-core/data-table` is DataTable, on TanStack Table v9. It is the one component whose
-behaviour library the consumer installs: `@tanstack/react-table` is an optional peer dependency
-(`peerDependenciesMeta`), so an app that never imports the subpath never needs it, and the main
-entry imports nothing from it (`tests/package/consumer.test.ts` walks the built graph to hold
-that). The subpath exports the column helper and the types a column definition needs, bound to the
-features DataTable registers, so a consumer writes its columns without importing TanStack.
+DataTable is the package's one table, on TanStack Table v9, exported from the main entry. It
+replaced `Table` in 0.7 (#290): a table that only shows rows is a DataTable with
+`sortable={false}` and `paginated={false}`, and its anatomy (the card, the scroller, the rows and
+cells) is DataTable's own, not exported. `@tanstack/react-table` is a dependency, imported by
+`src/components/data-table.tsx` alone; `sideEffects` lists only CSS, so a bundle that imports no
+DataTable part carries none of it (`tests/package/consumer.test.ts` holds that, and reports what
+TanStack Table adds to a DataTable bundle). The main entry exports the column helper and the types
+a column definition needs, bound to the features DataTable registers, so a consumer writes its
+columns without importing TanStack.
 
 **DataTable is the maintainer's exception to "no dependency type in an exported prop".** A
 component here keeps its library's types out of its public types (for UI SDK, [ADR 0001, section
@@ -328,7 +330,7 @@ is squarer than a free-standing control.
   8px at the default), and a 2px handle that is half a mark, like a track.
 - **A track is half a mark** (`rounded-[calc(var(--radius-mark)/2)]`, 2px): Progress, ScrollArea's
   thumb, ResizeHandle's line and grip, Drawer's handle, Empty's bars.
-- **TableFrame is the one corner derived from what it holds**: the table's card keeps a surface's
+- **DataTableFrame is the one corner derived from what it holds**: the table's card keeps a surface's
   corner and the tray's is that plus its 8px padding (`rounded-[calc(var(--radius-surface)+8px)]`,
   16px), so the two curves share a centre.
 - **A circle stays only where the circle is the meaning**: RadioGroup's indicator, Avatar,
@@ -564,7 +566,7 @@ Never `ring-*` by hand.
   hover is the fields' `field-hover` veil over the trough, absent while focused, disabled or
   invalid. There is no blue.
 - **A part with no border to darken** (Tabs, Accordion,
-  Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
+  Breadcrumb, Sidebar, Attachment, ScrollArea, DataTable's card, CodeBlock, Item, FilterParams, Toast,
   ResizeHandle, FilterBar's chip) wears the **opaque focus**: a 2px ring of `--ring`
   (`neutral-500` in both themes), the `focus-ring` utility (`ring-2 ring-ring!`). It is
   `!important`, so nothing recolours it while it is focused.
@@ -572,7 +574,7 @@ Never `ring-*` by hand.
 Where focus lands on one element and the ring is drawn on another, the same utility rides the
 variant that carries it: `group-focus-visible/checkbox:focus-ring-selection` (Checkbox, Switch,
 RadioGroup), `group-focus-visible/resize-handle:focus-ring` (the line inside ResizeHandle), `has-[:focus-visible]:focus-ring` (Attachment, ScrollArea,
-Table, CodeBlock),
+DataTable, CodeBlock),
 `has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field` (InputGroup, in both its
 variants), `has-[>[data-slot=input]:focus-visible]:focus-ring-field` (a ButtonGroup holding an
 Input) and
@@ -811,7 +813,7 @@ never `data-[orientation=horizontal]:`; `group-data-disabled/field:`, never
 `group-data-[disabled=true]/field:`. One name covers the Radix surface and the Base UI one, so
 Dialog and Combobox read alike and a component that changes libraries changes no class. A bracket
 survives in exactly two places: a state the layer declares no variant for — Tooltip's
-`data-[state=delayed-open]:`, Table's `data-[state=selected]:`, Sidebar's `data-[state=collapsed]:`
+`data-[state=delayed-open]:`, DataTable's `data-[state=selected]:`, Sidebar's `data-[state=collapsed]:`
 — and an attribute that is not a state at all, `data-[slot=…]`, `data-[variant=…]`, `data-[size=…]`,
 `data-[side=…]`, `data-[collapsible=…]`.
 
@@ -1049,7 +1051,7 @@ Each rule above is held by the cheapest check that can see it. The scripts that 
 | Nothing removed or narrowed since 0.6: every export (`public-api-0.6.json`), and every part's props, variants, defaults and `data-slot`s (`props-0.6.json`), unless the migration guide names it | `tests/docs/public-api.test.ts`, `tests/docs/props-compat.test.ts` |
 | The docs pipeline: every component has a page and an API, the manifest and `docs/generated/` are current, every Markdown link and heading anchor resolves, the component count in prose is right | `tests/docs/*.test.ts`, `pnpm docs:check` |
 | The packed tarball installs, its stylesheet compiles under a real Tailwind with the components' utilities, shadcn's layer and no physical palette, its entry imports and renders, `dist/` carries no `@/` import, `shadcn` is not a runtime dependency, UI SDK is an exact-pinned dependency that only `SortableList` and `ComboboxVirtualList` pull in, a Button-only bundle stays small, `./icons` re-exports lucide, the agent docs ship, the 0.6 exports are all there, and a Vite + React Router app builds and renders from it | `tests/package/consumer.test.ts` (`pnpm test:package`) |
-| In a real browser: focus moves in, is trapped, returns to the trigger; menus, Select, Combobox, Popover, Tooltip and HoverCard open by keyboard and pointer and stay inside the viewport; scroll regions are reachable by keyboard; compact controls are 24px targets; Table and ScrollArea scroll inside themselves at a phone width; the Sidebar becomes a Sheet below 768px; reduced motion collapses animations | `tests/browser/*.spec.ts` (`pnpm test:browser`) |
+| In a real browser: focus moves in, is trapped, returns to the trigger; menus, Select, Combobox, Popover, Tooltip and HoverCard open by keyboard and pointer and stay inside the viewport; scroll regions are reachable by keyboard; compact controls are 24px targets; DataTable and ScrollArea scroll inside themselves at a phone width; the Sidebar becomes a Sheet below 768px; reduced motion collapses animations | `tests/browser/*.spec.ts` (`pnpm test:browser`) |
 | axe-core WCAG 2.2 A/AA over every demo in light and dark, and each overlay open; exceptions only per rule and element, each with its issue or its evidence of a false positive | `tests/browser/a11y.spec.ts` (`pnpm test:browser`) |
 | The look of representative states (variants, sizes, disabled, invalid, checked, open overlays, phone layouts) in light and dark, against reviewed baselines taken in one pinned container | `tests/visual/components.spec.ts` (`pnpm test:visual`) |
 | The harness itself | `tests/harness.test.tsx` |

@@ -74,10 +74,24 @@ test("an overflowing Snippet fades its end at the start and its start at the end
   await expectFadesFollowTheScroll(page.locator("[data-slot=snippet] pre").first(), "x");
 });
 
-test("a Table that scrolls sideways fades the edge with more to scroll", async ({ page }) => {
+test("a DataTable that scrolls sideways fades its end while there is more, never its pinned start", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await openDemo(page, "table/overview");
-  await expectFadesFollowTheScroll(page.locator("[data-slot=table-container]").first(), "x");
+  await openDemo(page, "data-table/overview");
+  const scroller = page.locator("[data-slot=table-container]").first();
+  expect(await scroller.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(
+    true,
+  );
+  expect(await scroller.evaluate((element) => getComputedStyle(element).animationName)).toMatch(
+    /scroll-fade-reveal-e/,
+  );
+  await expect.poll(async () => (await fades(scroller, "x")).end).toBeGreaterThan(0);
+  expect((await fades(scroller, "x")).start).toBe(0);
+  await scrollToEnd(scroller, "x");
+  await expect.poll(async () => (await fades(scroller, "x")).end).toBe(0);
+  // The start holds the pinned columns: it never fades, scrolled or not.
+  expect((await fades(scroller, "x")).start).toBe(0);
 });
 
 test("a ScrollArea fades its bottom at the top and its top at the bottom", async ({ page }) => {

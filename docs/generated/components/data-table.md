@@ -1,10 +1,13 @@
 # DataTable
 
-> A Table that sorts, filters, hides columns, selects rows and pages, on TanStack Table v9. Every slice of its state is controlled or held for you, and it is imported from its own subpath, @robomous/ui-core/data-table.
+> The table of the system, on TanStack Table v9, for rows the reader compares across shared columns. It sorts, filters, hides columns, selects rows and pages, each slice controlled or held for you; turned off, it is a plain table with a caption, a summary row and a frame.
 
 ```tsx
 import {
   DataTable,
+  DataTableFrame,
+  DataTableFrameHeader,
+  DataTableFrameTitle,
   DataTableToolbar,
   DataTableFilter,
   DataTableViewOptions,
@@ -14,7 +17,7 @@ import {
   DataTableSelectionCount,
   createDataTableColumnHelper,
   useDataTable,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 import type {
   DataTableColumnDef,
   DataTableColumn,
@@ -27,7 +30,7 @@ import type {
   DataTableVisibilityState,
   DataTableRowSelectionState,
   DataTablePaginationState,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 ```
 
 - **Category:** Data display
@@ -37,24 +40,27 @@ import type {
 
 ## When to use
 
-The reader works through more rows than fit on a screen and needs to sort, search, pick columns, select rows for a bulk action or page through them.
+Rows of data share columns and the reader compares them, such as runs, models or members; from a few rows they only read to more than fit on a screen that they sort, search, select and page through.
 
 ## When not to use
 
-For a handful of rows the reader only reads, use Table. For entries with no shared columns, use Item.
+For entries with no shared columns, use Item. For one record shown as a surface, use Card.
 
 ## Anatomy
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `DataTable` | `data-table` | The root of a data table: it holds the rows, the columns and the state of a TanStack Table, and renders its parts in a column: a `DataTableToolbar` above, the `DataTableContent` table, and whatever else reads the same table. Sorting, filters, column visibility, row selection and pagination are each a controlled pair (`sorting` with `onSortingChange`) or held here from a `default…` value; every change reaches its `on…Change` either way, as a value. Keep `data` and `columns` stable (module scope, state or `useMemo`): a new array each render re-derives every row and sends the table back to its first page. |
+| `DataTable` | `data-table` | The root of a data table: it holds the rows, the columns and the state of a TanStack Table, and renders its parts in a column: a `DataTableToolbar` above, the `DataTableContent` table, and whatever else reads the same table. Sorting, filters, column visibility, row selection and pagination are each a controlled pair (`sorting` with `onSortingChange`) or held here from a `default…` value; every change reaches its `on…Change` either way, as a value. Keep `data` and `columns` stable (module scope, state or `useMemo`): a new array each render re-derives every row and sends the table back to its first page. A table the reader only reads sets `sortable={false}` and `paginated={false}`: plain headers, and every row on one page. |
+| `DataTableFrame` | `data-table-frame` | The tray a `DataTableContent` can sit in: a muted, rounded surface with an optional `DataTableFrameHeader` above the table, for its name on the left and a status line on the right. The table's card keeps a surface's corner and the tray's is that plus the tray's 8px padding (16px at the default radii), so the two curves share a centre: the one corner derived from what it holds. A `DataTableFrameTitle` names the table inside it for assistive technology, unless the table carries its own label. |
+| `DataTableFrameHeader` | `data-table-frame-header` | The row above the table in a `DataTableFrame`: its title on the left, a status line on the right. |
+| `DataTableFrameTitle` | `data-table-frame-title` | The table's name in a `DataTableFrameHeader`. It names the table and its scroll region for assistive technology, unless `DataTableContent` carries an `aria-label` of its own. |
 | `DataTableToolbar` | `data-table-toolbar` | The row above the table: a `DataTableFilter` at the start, which grows to take the line, and at the end whatever acts on the table, a `DataTableViewOptions` or a bulk action. The filter shrinks before anything wraps and the Columns button drops its word below 16rem, so the two share one line on a phone; a second filter wraps under the first when there is no room for both. |
 | `DataTableFilter` | `data-table-filter` | A search field that filters the rows as the reader types: across every text and number column by default (the table's global filter), or in one column when `column` names it. Its `label` is the field's accessible name; Escape and the clear button empty it. |
 | `DataTableViewOptions` | `data-table-view-options` | The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns` button that sits at the toolbar's far end; in a toolbar narrower than 16rem it shows its icon alone and keeps its name. It lists every column that can hide (all but the select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or its id. The menu stays open while the reader toggles, and Escape closes it. The last column left showing cannot be hidden: its item is disabled, so the table never loses every column. |
 | `DataTableColumnHeader` | `data-table-column-header` | A column's header that sorts and hides it: a button with the title and the sort's direction that opens a menu of Ascending, Descending and, when the column can hide, Hide column (disabled on the last column showing). The `th` around it carries `aria-sort` while the column orders the rows. A column that cannot sort shows its title alone. A column whose `header` is a string gets one by itself; write it in a header function to give the title other words than the menu's. |
-| `DataTableContent` | `data-table-content` | The table itself: a `Table` with a header row of the visible columns and a body of the rows on the page. `children` close its card below the horizontal scroller, so a `DataTablePagination` stays in view however far the table scrolls sideways. A sorted column's `th` carries `aria-sort`, a selected row `data-state="selected"`, and a page with no rows one row across every column that says so (`empty`). The checkbox column and the first data column stay pinned to the start edge while the rest scrolls under them, so the column that names a row never leaves. It is named like a `Table`: an `aria-label`, `aria-labelledby` or the title of a `TableFrame` around it. |
+| `DataTableContent` | `data-table-content` | The table itself, a native `<table>` in a bordered card that scrolls it sideways: a header row of the visible columns, a body of the rows on the page, and a summary row when a column has a `footer`. `children` close the card below the horizontal scroller, so a `DataTablePagination` stays in view however far the table scrolls. A sorted column's `th` carries `aria-sort`, a selected row `data-state="selected"`, and a page with no rows one row across every column that says so (`empty`). The checkbox column and the first data column stay pinned to the start edge while the rest scrolls under them, so the column that names a row never leaves. While the table is wider than its card and holds no control Tab reaches, its scroller is a tab stop, a `region` named like the table: by `aria-label`, `aria-labelledby`, its `caption` or the title of a `DataTableFrame` around it. Name a table that can overflow. |
 | `DataTablePagination` | `data-table-pagination` | The footer of the table, wired to it, below the horizontal scroller so it never scrolls out of view. On the left, how many rows are selected when the table is `selectable` (`2 of 45 selected`), or else the range of the rows that match (`11–20 of 45`), a polite live region that announces a filter or a page change; with one page it is a count (`8 runs`). On the right the pager, which follows the table's width, not the screen's: a narrow table shows the position (`2/5`) with previous and next; from 28rem the position reads `Page 2 of 5` and first and last join; from 42rem Rows per page joins too. Picking a page size returns to the first page. Every word it draws is a prop. |
-| `DataTableSelectionCount` | `data-table-selection-count` | How many of the rows that match are selected: `2 of 45 selected`. For the toolbar or a `TableFrameHeader`; a bulk action beside it reads the same selection from `useDataTable`. |
+| `DataTableSelectionCount` | `data-table-selection-count` | How many of the rows that match are selected: `2 of 45 selected`. For the toolbar or a `DataTableFrameHeader`; a bulk action beside it reads the same selection from `useDataTable`. |
 
 Also exported: `createDataTableColumnHelper`, `useDataTable`, `DataTableColumnDef`, `DataTableColumn`, `DataTableColumnMeta`, `DataTableFeatures`, `DataTableInstance`, `DataTableRow`, `DataTableSortingState`, `DataTableColumnFiltersState`, `DataTableVisibilityState`, `DataTableRowSelectionState`, `DataTablePaginationState`.
 
@@ -70,6 +76,8 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 | `data` (required) | `TData[]` | — | The rows. Keep the array stable between renders that do not change it. |
 | `getRowId` | `(row: TData, index: number) => string` | — | A stable id for each row, for selection to follow a row through sorting and paging. Without it a row's id is its index in `data`. |
 | `selectable` | `boolean \| ((row: TData) => boolean)` | `false` | Adds a checkbox column ahead of the others, with a select-all for the rows on the page. A function decides row by row which rows can be selected. |
+| `sortable` | `boolean` | `true` | Whether the reader can sort the rows. With `false` every header is its title alone, no button and no menu, and the rows keep their order in `data`; `enableSorting: false` does the same for one column. |
+| `paginated` | `boolean` | `true` | Whether the rows are split into pages, `pagination` deciding which one shows. With `false` every row that matches is on one page: for a table without a `DataTablePagination`, which would otherwise show only its first ten rows. |
 | `selectAllLabel` | `string` | `"Select all rows on this page"` | The name of the select-all checkbox in the header. |
 | `selectRowLabel` | `(row: TData) => string` | — | The name of a row's checkbox. By default it is "Select" and the row's first text or number value (`Select Alex Morgan`), or "Select row" and its position in `data`. |
 | `sorting` | `DataTableSortingState` | — | The sort, to control it. Pair it with `onSortingChange`. |
@@ -90,6 +98,30 @@ Accepts everything `React.ComponentProps<"div">` does, plus:
 | `pagination` | `DataTablePaginationState` | — | The page and its size, to control them. Pair it with `onPaginationChange`. |
 | `defaultPagination` | `DataTablePaginationState` | `{ pageIndex: 0, pageSize: 10 }` | The page and page size a table that is not controlled starts with. |
 | `onPaginationChange` | `(pagination: DataTablePaginationState) => void` | — | Runs with the new page and page size. The table returns to its first page when the rows, the sort or a filter change. |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+
+### DataTableFrame
+
+Accepts everything `React.ComponentProps<"div">` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+
+### DataTableFrameHeader
+
+Accepts everything `React.ComponentProps<"div">` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
+
+### DataTableFrameTitle
+
+Accepts everything `React.ComponentProps<"div">` does, plus:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DataTableToolbar
@@ -136,10 +168,11 @@ Accepts everything `Omit<React.ComponentProps<"div">, "title">` does, plus:
 
 ### DataTableContent
 
-Accepts everything `Omit<React.ComponentProps<typeof Table>, "footer" | "stickyStart">` does, plus:
+Accepts everything `Omit<React.ComponentProps<"table">, "children">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `caption` | `React.ReactNode` | — | One muted line of context under the rows, in the table's `<caption>`: it names the table and its scroll region, for when a heading above would overstate it. |
 | `empty` | `React.ReactNode` | `"No results."` | What the body says when no row matches: a sentence, or an `Empty` with an action. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
@@ -188,7 +221,7 @@ None.
 ## Composition
 
 - **Behaviour from:** `@tanstack/react-table`
-- **Composes:** `Button`, `ButtonGroup`, `Checkbox`, `DropdownMenu`, `SearchInput`, `Select`, `Skeleton`, `TableFrame`, `Tooltip`
+- **Composes:** `Button`, `ButtonGroup`, `Checkbox`, `DropdownMenu`, `SearchInput`, `Select`, `Skeleton`, `Tooltip`
 - **`asChild`:** `DataTableViewOptions`
 
 ## Guide
@@ -196,8 +229,8 @@ None.
 Demo `examples/catalog/src/demos/data-table/overview.tsx`:
 
 ```tsx
-import { Badge } from "@robomous/ui-core";
 import {
+  Badge,
   DataTable,
   DataTableContent,
   DataTableFilter,
@@ -205,7 +238,7 @@ import {
   DataTableToolbar,
   DataTableViewOptions,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Run = { id: string; model: string; status: Status; owner: string; score: number };
 type Status = "succeeded" | "running" | "failed" | "queued";
@@ -275,13 +308,8 @@ export default function Overview() {
 
 ### Usage
 
-DataTable is the one component with a dependency you install: TanStack Table v9 is an optional
-peer dependency, and DataTable lives in its own subpath so an app that never imports it never needs
-it.
-
-```sh
-pnpm add @tanstack/react-table@^9
-```
+DataTable is imported from the main entry like every other component. TanStack Table v9 comes with
+the package as a dependency, and an app that imports no DataTable part bundles none of it.
 
 ```tsx
 import {
@@ -291,7 +319,7 @@ import {
   DataTablePagination,
   DataTableToolbar,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Run = { id: string; model: string; score: number };
 
@@ -321,11 +349,11 @@ export function Runs({ runs }: { runs: Run[] }) {
 > Define `columns` at module scope and keep `data` in state or a `useMemo`. A new array on every
 > render re-derives every row, and a new `data` array sends the table back to its first page.
 
-Columns come from `createDataTableColumnHelper`, the subpath's own: TanStack Table v9 types a
+Columns come from `createDataTableColumnHelper`, DataTable's own: TanStack Table v9 types a
 column by the features of the table it belongs to, so the helper is TanStack's `createColumnHelper`
 bound to the features DataTable registers. `accessor`, `display` and `group` work as TanStack
-documents them. Beside `header` and `cell`, a column's `meta` takes `align: "end"` for figures and a
-`label` for the column menu.
+documents them. Beside `header` and `cell`, a column's `footer` writes a summary row, and its `meta`
+takes `align: "end"` for figures and a `label` for the column menu.
 
 ### Composition
 
@@ -334,17 +362,20 @@ DataTable                  the rows, the columns and the state; lays its childre
 ├─ DataTableToolbar        the row above the table
 │  ├─ DataTableFilter      a search across every column, or one (`column`); grows to take the line
 │  └─ DataTableViewOptions the Columns menu, at the toolbar's far end
-└─ DataTableContent        the Table: header, rows, the empty row
-   └─ DataTablePagination  the footer: the selection count or the range, and the pager
+└─ DataTableFrame          optional: the muted tray around the table
+   ├─ DataTableFrameHeader
+   │  └─ DataTableFrameTitle  names the table inside it
+   └─ DataTableContent     the table: `caption`, header, rows, the empty row, the `footer` row
+      └─ DataTablePagination  the footer: the selection count or the range, and the pager
 
 DataTableColumnHeader      a sortable header, written for you from a string `header`
 DataTableSelectionCount    `2 of 45 selected`, for a toolbar with a bulk action
 useDataTable()             the table instance, for a part of your own
 ```
 
-`DataTableContent` is a `Table`, so it sits in a `TableFrame` like one, and the frame's title names
-it. Its children close its card below the horizontal scroller, so the pager stays in view however
-far the table is scrolled sideways.
+`DataTableContent` is a native `<table>` in a bordered card that scrolls it sideways. Its children
+close the card below the horizontal scroller, so the pager stays in view however far the table is
+scrolled. A `DataTableFrame` around it is optional, and its title names the table.
 
 > **Note: TanStack types, by exception**
 >
@@ -355,6 +386,250 @@ far the table is scrolled sideways.
 > siblings) and receive values, never TanStack's updaters.
 
 ### Examples
+
+#### A table the reader only reads
+
+Every interactive slice can be off. `sortable={false}` draws each header as its title alone, and
+`paginated={false}` keeps every row on one page, which a table without a `DataTablePagination` needs
+past ten rows. A column's `footer` writes a summary row on the header's band, its first cell read
+as the row's label in muted ink, so the figures carry the weight; a function receives the table, so
+a total follows a filter. `caption` on `DataTableContent` is one muted line of context under the
+rows that also names the table, for when a heading above would overstate it.
+
+Demo `examples/catalog/src/demos/data-table/static.tsx`:
+
+```tsx
+import { DataTable, DataTableContent, createDataTableColumnHelper } from "@robomous/ui-core";
+
+type Line = { item: string; qty: number; price: number };
+
+const LINES: Line[] = [
+  { item: "Item 1", qty: 2, price: 20 },
+  { item: "Item 2", qty: 1, price: 15.5 },
+  { item: "Item 3", qty: 4, price: 32 },
+];
+
+const money = (value: number) => `$${value.toFixed(2)}`;
+
+const column = createDataTableColumnHelper<Line>();
+const columns = column.columns([
+  // A column's `footer` writes the summary row: the first cell reads as its label.
+  column.accessor("item", { header: "Item", footer: "Total" }),
+  column.accessor("qty", { header: "Qty", meta: { align: "end" } }),
+  column.accessor("price", {
+    header: "Price",
+    cell: (info) => money(info.getValue()),
+    // The footer reads the rows that match, so a filter would change the total with them.
+    footer: ({ table }) =>
+      money(table.getFilteredRowModel().rows.reduce((sum, row) => sum + row.original.price, 0)),
+    meta: { align: "end" },
+  }),
+]);
+
+/** A table the reader only reads: `sortable={false}` and `paginated={false}`, a summary row from the columns' `footer` and a `caption` that names it. */
+export default function Static() {
+  return (
+    <DataTable
+      className="max-w-md"
+      columns={columns}
+      data={LINES}
+      sortable={false}
+      paginated={false}
+    >
+      <DataTableContent caption="Items in the current order." />
+    </DataTable>
+  );
+}
+```
+
+#### Frame
+
+`DataTableFrame` seats the table on a muted tray with a `DataTableFrameHeader` above it: the
+table's name on the left in a `DataTableFrameTitle`, a status line on the right, here a
+`DataTableSelectionCount`. The table's card keeps a surface's corner and the tray's is that plus
+the tray's padding, so the two curves stay concentric. The title becomes the table's accessible
+name on its own; an `aria-label` on `DataTableContent` still wins. A header function sets a leading
+icon before the title, at 14px; give that column a `meta.label` for the places that write its name
+as text. A `Badge` in a cell reads at the cell's size and weight.
+
+Demo `examples/catalog/src/demos/data-table/frame.tsx`:
+
+```tsx
+import {
+  Badge,
+  DataTable,
+  DataTableContent,
+  DataTableFrame,
+  DataTableFrameHeader,
+  DataTableFrameTitle,
+  DataTableSelectionCount,
+  createDataTableColumnHelper,
+} from "@robomous/ui-core";
+import { CalendarCheckIcon, MailIcon, TagIcon, UserIcon } from "@robomous/ui-core/icons";
+
+type Person = {
+  id: string;
+  name: string;
+  email: string;
+  state: "info" | "quiet" | "success";
+  label: string;
+};
+
+const PEOPLE: Person[] = [
+  {
+    id: "1",
+    name: "Alex Morgan",
+    email: "alex.morgan@example.com",
+    state: "info",
+    label: "Active",
+  },
+  { id: "2", name: "Sam Rivera", email: "sam.rivera@example.com", state: "quiet", label: "Away" },
+  { id: "3", name: "Jordan Lee", email: "jordan.lee@example.com", state: "success", label: "Done" },
+  { id: "4", name: "Casey Kim", email: "casey.kim@example.com", state: "info", label: "Active" },
+];
+
+const column = createDataTableColumnHelper<Person>();
+const columns = column.columns([
+  // A header function sets a leading icon before the title; `meta.label` names it in words.
+  column.accessor("name", {
+    header: () => (
+      <>
+        <UserIcon />
+        Name
+      </>
+    ),
+    meta: { label: "Name" },
+  }),
+  column.accessor("label", {
+    header: () => (
+      <>
+        <TagIcon />
+        Status
+      </>
+    ),
+    cell: (info) => <Badge variant={info.row.original.state}>{info.getValue()}</Badge>,
+    meta: { label: "Status" },
+  }),
+  column.accessor("email", {
+    header: () => (
+      <>
+        <MailIcon />
+        Email
+      </>
+    ),
+    meta: { label: "Email" },
+  }),
+  column.display({
+    id: "seen",
+    header: () => (
+      <>
+        <CalendarCheckIcon />
+        Last seen
+      </>
+    ),
+    // Context, not data: muted ink.
+    cell: () => <span className="text-muted-foreground">Today, 10:30 AM</span>,
+    meta: { label: "Last seen" },
+  }),
+]);
+
+/** `DataTableFrame` seats the table on a muted tray under its title, which names the table; header icons, a tinted `Badge` and a muted last column. */
+export default function Frame() {
+  return (
+    <DataTable
+      className="max-w-3xl"
+      columns={columns}
+      data={PEOPLE}
+      getRowId={(person) => person.id}
+      selectable
+      sortable={false}
+      paginated={false}
+      selectAllLabel="Select all"
+    >
+      <DataTableFrame>
+        <DataTableFrameHeader>
+          <DataTableFrameTitle>Members</DataTableFrameTitle>
+          <DataTableSelectionCount
+            className="text-[13px]/5"
+            label={(selected) => `${selected} selected`}
+          />
+        </DataTableFrameHeader>
+        <DataTableContent />
+      </DataTableFrame>
+    </DataTable>
+  );
+}
+```
+
+#### Wide data
+
+A table with more columns than its card scrolls inside the card, with the first column pinned.
+Cells don't wrap, so a long value widens its column rather than breaking in two. While the table
+is wider than its card and holds no control Tab reaches, its scroller is a tab stop and a named
+region, so a keyboard can scroll it; one whose cells are buttons or checkboxes adds none. The end
+with more to show fades out until you reach it.
+
+Demo `examples/catalog/src/demos/data-table/wide.tsx`:
+
+```tsx
+import { DataTable, DataTableContent, createDataTableColumnHelper } from "@robomous/ui-core";
+
+type Member = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  team: string;
+  location: string;
+  created: string;
+  updated: string;
+};
+
+const MEMBERS: Member[] = [
+  ["1", "Item 1", "alex.morgan@example.com", "Admin", "Team A", "Mexico City", "Jan 12", "Mar 3"],
+  ["2", "Item 2", "sam.rivera@example.com", "Editor", "Team B", "Monterrey", "Feb 4", "Mar 9"],
+  ["3", "Item 3", "jordan.lee@example.com", "Viewer", "Team A", "Guadalajara", "Feb 20", "Mar 14"],
+].map(([id, name, email, role, team, location, created, updated]) => ({
+  id: id!,
+  name: name!,
+  email: email!,
+  role: role!,
+  team: team!,
+  location: location!,
+  created: created!,
+  updated: updated!,
+}));
+
+const column = createDataTableColumnHelper<Member>();
+const columns = column.columns([
+  column.accessor("id", {
+    header: "ID",
+    cell: (info) => <span className="font-mono">{info.getValue()}</span>,
+  }),
+  column.accessor("name", { header: "Name" }),
+  column.accessor("email", { header: "Email" }),
+  column.accessor("role", { header: "Role" }),
+  column.accessor("team", { header: "Team" }),
+  column.accessor("location", { header: "Location" }),
+  column.accessor("created", { header: "Created" }),
+  column.accessor("updated", { header: "Updated" }),
+]);
+
+/** More columns than fit scroll inside the card, the first one pinned; with no control in it, the scroller is a named tab stop the arrow keys scroll. */
+export default function Wide() {
+  return (
+    <DataTable
+      className="max-w-xl"
+      columns={columns}
+      data={MEMBERS}
+      sortable={false}
+      paginated={false}
+    >
+      <DataTableContent aria-label="Wide table" />
+    </DataTable>
+  );
+}
+```
 
 #### Sorting
 
@@ -372,7 +647,7 @@ import {
   DataTableColumnHeader,
   DataTableContent,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Model = { name: string; task: string; params: number; score: number };
 
@@ -445,7 +720,7 @@ import {
   DataTablePagination,
   DataTableToolbar,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Member = { name: string; email: string; team: string; role: string };
 
@@ -495,15 +770,15 @@ selection follows a row through sorting and paging.
 Demo `examples/catalog/src/demos/data-table/selection.tsx`:
 
 ```tsx
-import { Button } from "@robomous/ui-core";
 import {
+  Button,
   DataTable,
   DataTableContent,
   DataTableSelectionCount,
   DataTableToolbar,
   createDataTableColumnHelper,
   useDataTable,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Dataset = { name: string; images: number; locked: boolean };
 
@@ -587,7 +862,7 @@ import {
   DataTableToolbar,
   DataTableViewOptions,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Camera = { id: string; site: string; resolution: string; fps: number; firmware: string };
 
@@ -647,7 +922,7 @@ import {
   DataTableContent,
   DataTablePagination,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Frame = { index: number; camera: string; labels: number };
 
@@ -704,14 +979,14 @@ default, or what `empty` holds, a sentence or a next step.
 Demo `examples/catalog/src/demos/data-table/empty.tsx`:
 
 ```tsx
-import { Button } from "@robomous/ui-core";
 import {
+  Button,
   DataTable,
   DataTableContent,
   DataTableFilter,
   DataTableToolbar,
   createDataTableColumnHelper,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 
 type Label = { name: string; color: string; uses: number };
 
@@ -747,6 +1022,54 @@ export default function Empty() {
 }
 ```
 
+#### Loading
+
+While rows load, keep the header and the card: a few placeholder rows whose columns' `cell` draws a
+`Skeleton` of about the width of the real value, so the layout doesn't jump when data arrives, and
+`aria-busy` on `DataTableContent`. `loading` on `DataTablePagination` swaps its range and page
+number for skeletons and disables the pager.
+
+Demo `examples/catalog/src/demos/data-table/loading.tsx`:
+
+```tsx
+import {
+  DataTable,
+  DataTableContent,
+  DataTablePagination,
+  Skeleton,
+  createDataTableColumnHelper,
+} from "@robomous/ui-core";
+
+type Placeholder = { key: number };
+
+// Three rows that hold the layout until the data arrives.
+const PLACEHOLDERS: Placeholder[] = [{ key: 0 }, { key: 1 }, { key: 2 }];
+
+const column = createDataTableColumnHelper<Placeholder>();
+const columns = column.columns([
+  column.display({ id: "id", header: "ID", cell: () => <Skeleton className="h-4 w-8" /> }),
+  column.display({ id: "name", header: "Name", cell: () => <Skeleton className="h-4 w-24" /> }),
+  column.display({ id: "role", header: "Role", cell: () => <Skeleton className="h-4 w-16" /> }),
+]);
+
+/** While rows load, keep the header and the card and fill the body with skeletons; `loading` does the same for the footer. */
+export default function Loading() {
+  return (
+    <DataTable
+      className="max-w-md"
+      columns={columns}
+      data={PLACEHOLDERS}
+      sortable={false}
+      paginated={false}
+    >
+      <DataTableContent aria-label="Members" aria-busy="true">
+        <DataTablePagination loading />
+      </DataTableContent>
+    </DataTable>
+  );
+}
+```
+
 #### Controlled
 
 Every slice of the table's state is a pair: `sorting` and `onSortingChange`, `columnFilters`,
@@ -765,7 +1088,7 @@ import {
   type DataTablePaginationState,
   type DataTableRowSelectionState,
   type DataTableSortingState,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 import { useState } from "react";
 
 type Job = { id: string; queue: string; minutes: number };
@@ -831,14 +1154,14 @@ export default function Controlled() {
 
 **Do**
 
-- Name the table with an `aria-label`, or a `TableFrame` title around `DataTableContent`.
+- Name the table with an `aria-label`, a `caption`, or a `DataTableFrameTitle` around it.
 - Give `getRowId` a stable id whenever rows can be selected.
 - Right-align a column of figures with `meta: { align: "end" }`; its cells turn tabular.
 - Give each `DataTableFilter` a `label` that says what it searches.
 
 **Don't**
 
-- Don't use a DataTable for a few rows the reader only reads; use Table.
+- Don't leave sorting and paging on for a few rows the reader only reads; turn them off.
 - Don't build `columns` or `data` inline in the render; keep them stable.
 - Don't hide the column that names a row; set `enableHiding: false` on it.
 - Don't put more than one action per row; move the rest into a menu.
@@ -853,20 +1176,25 @@ a grid, so Tab moves through its controls and the arrow keys stay with them (APG
 in the menu. The select-all checkbox is named "Select all rows on this page" and reads mixed while
 some rows are chosen; each row's checkbox is named after the row ("Select run-1042"), and
 `selectAllLabel` and `selectRowLabel` change both. The filter field is named by its `label`, the
-Columns button by its text, and the footer's range is a polite live region, so a filter or a page
-change announces the count. A selected row is marked by its checked checkbox, not by its surface
-alone.
+Columns button by its text (kept when it shows its icon alone), and the footer's range is a polite
+live region, so a filter or a page change announces the count; the page position is read as "Page
+2 of 5" however it is drawn. A selected row is marked by its checked checkbox, not by its surface
+alone. The scroller of a table wider than its card is a `region` named like the table (by
+`aria-label`, `aria-labelledby`, its `caption` or a `DataTableFrameTitle`), and a tab stop while it
+holds nothing Tab already reaches, so a keyboard can scroll it (WCAG 2.1.1). Name every table that
+can overflow.
 
 | Key | Action |
 | --- | --- |
 | Tab | Moves through the filter, the Columns button, the header buttons, the row checkboxes and the pager. |
 | Enter / Space | Opens a header's or the Columns menu, toggles a focused checkbox, or presses a pager button. |
 | ArrowDown / ArrowUp | Moves through an open menu's items. |
+| ArrowLeft / ArrowRight | Scrolls a focused, overflowing table sideways. |
 | Escape | Closes an open menu and returns focus to its button, or clears the filter. |
 
 ## Related
 
-- [Table](table.md): A native table in a rounded card that is also its horizontal scroller, with hairlines between rows only. The header reads quieter than the data, and a TableFrame can seat it on a muted tray under a title.
+- [Item](item.md): A row with its own media, title, description and actions, for a list where each entry is more than one line of text.
 - [Checkbox](checkbox.md): A box the reader ticks, with an indeterminate state for select-all. Its state is `aria-checked`, and inside a form it still posts its value.
 - [DropdownMenu](dropdown-menu.md): A menu of actions opened from a trigger, sized to its items rather than the trigger. Neither the menu nor a submenu plays an exit animation, so the trigger can open the next one on the very next frame.
 - [SearchInput](search-input.md): A search field with the magnifier ahead, a clear button once there is text, Escape to clear, an optional ⌘K shortcut and a loading state.

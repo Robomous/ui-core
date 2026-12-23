@@ -24,6 +24,7 @@ import {
   type PartSurface,
   type PropsSurface,
 } from "../../scripts/props-compat";
+import { APPROVED_REMOVALS } from "../../scripts/public-api";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 
@@ -293,9 +294,15 @@ describe("props-compat: the 0.6 baseline", () => {
     ).toEqual([]);
   });
 
-  it("changes existing parts only by adding to them", () => {
-    // 0.7.0 approved no break. If a later change does, document it in the
-    // guide and list it here with the approval, so "nothing removed" stays true.
-    expect(changes.filter((change) => change.kind === "breaking")).toEqual([]);
+  it("changes existing parts only by adding to them, but the approved removals", () => {
+    // 0.7.0's one approved break is Table's twelve parts, gone with the component (#290, PR
+    // #295: DataTable replaces Table). `APPROVED_REMOVALS` lists them; each is named in the
+    // guide. Anything else breaking fails here.
+    const breaking = changes.filter((change) => change.kind === "breaking");
+    expect(breaking.filter((change) => !APPROVED_REMOVALS.includes(changeName(change)))).toEqual(
+      [],
+    );
+    // And the removals are whole parts, nothing narrower.
+    expect(breaking.map(changeName).sort()).toEqual([...APPROVED_REMOVALS].sort());
   });
 });

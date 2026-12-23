@@ -76,8 +76,9 @@ prose, where a column of equal bars reads as a loading error.
 
 ### Table
 
-Keep real headings, since they are known, and put skeletons only in the cells that wait for data.
-The columns hold their widths, and the table does not jump when rows load.
+Keep real headings, since they are known, and put skeletons only in the cells that wait for data:
+a `DataTable` whose columns' `cell` draws a `Skeleton`, over a few placeholder rows. The columns
+hold their widths, and the table does not jump when rows load.
 
 <Preview demo="skeleton/table">
   <TableSkeleton client:load />

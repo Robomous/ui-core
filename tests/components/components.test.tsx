@@ -43,6 +43,11 @@ import { Button } from "../../src/components/button";
 import { ButtonGroup, ButtonGroupText } from "../../src/components/button-group";
 import { Card, CardDescription, CardFooter, CardTitle } from "../../src/components/card";
 import {
+  DataTable,
+  DataTableContent,
+  createDataTableColumnHelper,
+} from "../../src/components/data-table";
+import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -79,15 +84,6 @@ import {
   SelectValue,
 } from "../../src/components/select";
 import { Spinner } from "../../src/components/spinner";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../../src/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../src/components/tabs";
 import { Toggle } from "../../src/components/toggle";
 import { ToggleGroup, ToggleGroupItem } from "../../src/components/toggle-group";
@@ -211,7 +207,7 @@ describe("Select", () => {
   });
 });
 
-describe("Card and Table", () => {
+describe("Card and DataTable", () => {
   it("marks a card title with its slot, for the styling that reads it", () => {
     render(
       <Card>
@@ -240,31 +236,27 @@ describe("Card and Table", () => {
   });
 
   it("keeps the table's header while the body is empty", () => {
+    const column = createDataTableColumnHelper<{ name: string; state: string }>();
+    const columns = column.columns([
+      column.accessor("name", { header: "Name" }),
+      column.accessor("state", { header: "State" }),
+    ]);
     render(
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>State</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody />
-      </Table>,
+      <DataTable columns={columns} data={[]} sortable={false} paginated={false}>
+        <DataTableContent aria-label="Runs" />
+      </DataTable>,
     );
     expect(screen.getByRole("columnheader", { name: "Name" })).not.toBeNull();
     expect(screen.getByRole("columnheader", { name: "State" })).not.toBeNull();
   });
 
   it("is named by its caption, and scrolls inside its own frame", () => {
+    const column = createDataTableColumnHelper<{ count: number }>();
+    const columns = column.columns([column.accessor("count", { header: "Runs" })]);
     render(
-      <Table>
-        <TableCaption>Runs in the last 24 hours</TableCaption>
-        <TableBody>
-          <TableRow>
-            <TableCell>4128</TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>,
+      <DataTable columns={columns} data={[{ count: 4128 }]} sortable={false} paginated={false}>
+        <DataTableContent caption="Runs in the last 24 hours" />
+      </DataTable>,
     );
     const table = screen.getByRole("table", { name: "Runs in the last 24 hours" });
     // The frame, not the page, is what scrolls a wide table.

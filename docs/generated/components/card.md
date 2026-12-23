@@ -25,7 +25,7 @@ Related content needs a bounded surface with a header, a body and a footer, such
 
 ## When not to use
 
-For a list whose entries are rows with media, a title and actions, use Item. For rows and columns of data, use Table.
+For a list whose entries are rows with media, a title and actions, use Item. For rows and columns of data, use DataTable.
 
 ## Anatomy
 
@@ -469,8 +469,8 @@ export default function StatTile() {
 
 #### With a table
 
-`CardContent` is where a `Table` often lives. The table brings its own bordered frame, so the card
-only supplies the header and the inset around it.
+`CardContent` is where a `DataTable` often lives. The table brings its own bordered frame, so the
+card only supplies the header and the inset around it.
 
 Demo `examples/catalog/src/demos/card/with-table.tsx`:
 
@@ -481,21 +481,26 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  DataTable,
+  DataTableContent,
+  createDataTableColumnHelper,
 } from "@robomous/ui-core";
 
-const rows = [
-  ["Alex Morgan", "Owner"],
-  ["Sam Rivera", "Admin"],
-  ["Jordan Lee", "Member"],
+type Member = { name: string; role: string };
+
+const MEMBERS: Member[] = [
+  { name: "Alex Morgan", role: "Owner" },
+  { name: "Sam Rivera", role: "Admin" },
+  { name: "Jordan Lee", role: "Member" },
 ];
 
-/** `CardContent` is where a `Table` usually lives: the card's padding stays out of the table's cells. */
+const column = createDataTableColumnHelper<Member>();
+const columns = column.columns([
+  column.accessor("name", { header: "Name" }),
+  column.accessor("role", { header: "Role" }),
+]);
+
+/** `CardContent` is where a `DataTable` usually lives: the card's padding stays out of the table's cells. */
 export default function WithTable() {
   return (
     <Card className="w-full max-w-md">
@@ -504,22 +509,9 @@ export default function WithTable() {
         <CardDescription>People with access to this workspace.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Role</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map(([name, role]) => (
-              <TableRow key={name}>
-                <TableCell>{name}</TableCell>
-                <TableCell>{role}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <DataTable columns={columns} data={MEMBERS} sortable={false} paginated={false}>
+          <DataTableContent aria-label="Members" />
+        </DataTable>
       </CardContent>
     </Card>
   );
@@ -553,4 +545,4 @@ heading: when the card belongs in the page outline, put an `<h3>` inside it at t
 
 - [Item](item.md): A row with its own media, title, description and actions, for a list where each entry is more than one line of text.
 - [Empty](empty.md): The panel that says what is missing and what to do about it, in place of a blank list.
-- [Table](table.md): A native table in a rounded card that is also its horizontal scroller, with hairlines between rows only. The header reads quieter than the data, and a TableFrame can seat it on a muted tray under a title.
+- [DataTable](data-table.md): The table of the system, on TanStack Table v9, for rows the reader compares across shared columns. It sorts, filters, hides columns, selects rows and pages, each slice controlled or held for you; turned off, it is a plain table with a caption, a summary row and a frame.

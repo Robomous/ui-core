@@ -6,7 +6,7 @@ import {
   type DataTablePaginationState,
   type DataTableRowSelectionState,
   type DataTableSortingState,
-} from "@robomous/ui-core/data-table";
+} from "@robomous/ui-core";
 import { useState } from "react";
 
 type Job = { id: string; queue: string; minutes: number };

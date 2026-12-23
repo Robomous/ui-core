@@ -17,12 +17,11 @@
  * Router app, with the router installed only in that fixture, consumes the
  * tarball and keeps a FilterParamsBar in its search params.
  *
- * DataTable is the one component on an optional peer dependency, TanStack Table,
- * so it ships from its own entry, `./data-table`. The consumer here installs
- * TanStack Table and renders a DataTable from that entry; the main entry's built
- * graph is walked and bundled to prove it reaches no `@tanstack` module; and the
- * React Router app, which does not install TanStack Table, imports the main entry
- * all the same.
+ * DataTable is exported from the main entry, on TanStack Table, a dependency
+ * of the package (0.7, #290). The consumer renders a DataTable from the main
+ * entry; the built graph is walked to prove only DataTable's module reaches a
+ * `@tanstack` module, a Button-only bundle is held to carry none of it, and a
+ * DataTable bundle reports what TanStack Table costs.
  *
  * Slow and network-bound (the consumer installs from the registry), so it runs
  * as its own vitest project: `pnpm test:package`.
@@ -48,6 +47,7 @@ import ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  APPROVED_REMOVALS,
   missingExports,
   readExportKinds,
   readPublicApi,
@@ -223,8 +223,6 @@ beforeAll(() => {
           "react-dom": dev["react-dom"],
           // The fixture's stand-in for a server bundle (see ./react-server); never a dependency of the package.
           "react-server-dom-webpack": dev.react,
-          // The optional peer `./data-table` needs, installed the way a consumer of DataTable would.
-          "@tanstack/react-table": dev["@tanstack/react-table"],
         },
         devDependencies: {
           tailwindcss: dev.tailwindcss,
@@ -274,7 +272,7 @@ beforeAll(() => {
   );
   // Everything the main entry exports, for a bundle of the whole of it.
   writeFileSync(path.join(consumer, "src", "main-entry.ts"), `export * from "${manifest.name}";\n`);
-  // A DataTable rendered on the server from its own entry: sorted, selectable and paged.
+  // A DataTable rendered on the server from the main entry: sorted, selectable and paged.
   writeFileSync(
     path.join(consumer, "data-table.mjs"),
     [
@@ -283,7 +281,7 @@ beforeAll(() => {
       "import {",
       "  DataTable, DataTableContent, DataTableFilter, DataTablePagination, DataTableToolbar,",
       "  DataTableViewOptions, createDataTableColumnHelper,",
-      `} from "${manifest.name}/data-table";`,
+      `} from "${manifest.name}";`,
       "const column = createDataTableColumnHelper();",
       "const columns = column.columns([",
       '  column.accessor("name", { header: "Name" }),',
@@ -376,11 +374,15 @@ beforeAll(() => {
       'import { build } from "esbuild";',
       'import { gzipSync } from "node:zlib";',
       'import { writeFileSync } from "node:fs";',
-      "const names = process.argv.slice(2).join(', ');",
+      // `--no-tanstack` leaves TanStack Table out of the bundle, so a second build measures it.
+      "const args = process.argv.slice(2);",
+      "const names = args.filter((arg) => !arg.startsWith('--')).join(', ');",
+      "const external = ['react', 'react-dom', 'react/jsx-runtime'];",
+      "if (args.includes('--no-tanstack')) external.push('@tanstack/*');",
       `writeFileSync("probe.mjs", "export { " + names + " } from \\"${manifest.name}\\";\\n");`,
       "const result = await build({",
       '  entryPoints: ["probe.mjs"], bundle: true, minify: true, format: "esm", write: false,',
-      '  metafile: true, outfile: "out.js", external: ["react", "react-dom", "react/jsx-runtime"],',
+      '  metafile: true, outfile: "out.js", external,',
       "});",
       "const code = result.outputFiles[0].contents;",
       'const bundled = Object.entries(result.metafile.outputs["out.js"].inputs)',
@@ -434,8 +436,8 @@ describe("the published files", () => {
     expect(files).toContain("dist/index.d.ts");
     expect(files).toContain("dist/icons.js");
     expect(files).toContain("dist/icons.d.ts");
-    expect(files).toContain("dist/data-table.js");
-    expect(files).toContain("dist/data-table.d.ts");
+    // DataTable is in the main entry since 0.7 (#290): no subpath of its own.
+    expect(files).not.toContain("dist/data-table.js");
     expect(files).toContain("src/theme/styles.css");
     // The vendored shadcn layer travels with the stylesheet that imports it.
     expect(files).toContain("src/theme/shadcn.css");
@@ -502,10 +504,8 @@ describe("the published files", () => {
       types: "./dist/icons.d.ts",
       import: "./dist/icons.js",
     });
-    expect(shipped.exports["./data-table"]).toEqual({
-      types: "./dist/data-table.d.ts",
-      import: "./dist/data-table.js",
-    });
+    // DataTable is in the main entry: tree-shaking, not a subpath, keeps it out of other bundles.
+    expect(Object.keys(shipped.exports)).not.toContain("./data-table");
   });
 
   it("carry no shadcn at runtime: the layer is vendored, the CLI stays a dev tool", () => {
@@ -792,7 +792,7 @@ function rscArgs(dir: string, ...specifiers: string[]): string[] {
 }
 
 describe("a React Server Components import of the packed package", () => {
-  const specifiers = [manifest.name, `${manifest.name}/icons`, `${manifest.name}/data-table`];
+  const specifiers = [manifest.name, `${manifest.name}/icons`];
   let probe: RscProbe = {};
   const clientModules: string[] = [];
   const otherModules: string[] = [];
@@ -888,7 +888,9 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
       main: string[];
       icons: number;
     };
-    const values = baseline.entries["."].filter((entry) => entry.kind === "value");
+    // Table's twelve parts are the approved removal (#290); every other 0.6 name stays.
+    const kept = baseline.entries["."].filter((entry) => !APPROVED_REMOVALS.includes(entry.name));
+    const values = kept.filter((entry) => entry.kind === "value");
     const absent = values.filter((entry) => !runtime.main.includes(entry.name));
     expect(
       absent.map((entry) => entry.name),
@@ -897,9 +899,11 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
 
     const kinds = readExportKinds(path.join(installed, "dist", "index.d.ts"), declarations);
     expect(
-      missingExports(baseline.entries["."], kinds),
+      missingExports(kept, kinds),
       "the packed declarations lost or changed these 0.6 exports",
     ).toEqual([]);
+    // And the removal is real in the pack too.
+    expect(kinds.filter((entry) => APPROVED_REMOVALS.includes(entry.name))).toEqual([]);
 
     // What is new is only additive, and the source snapshot agrees with the pack.
     const names = new Set(baseline.entries["."].map((entry) => entry.name));
@@ -921,6 +925,8 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
         "SortableListItem",
         "readFilterParams",
         "writeFilterParams",
+        "DataTable",
+        "createDataTableColumnHelper",
       ]),
     );
   });
@@ -1019,7 +1025,7 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
   });
 });
 
-describe("./data-table, DataTable on an optional peer dependency", () => {
+describe("DataTable, from the main entry on TanStack Table", () => {
   const declarations: ts.CompilerOptions = {
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.ESNext,
@@ -1029,46 +1035,79 @@ describe("./data-table, DataTable on an optional peer dependency", () => {
     types: [],
   };
 
-  it("keeps TanStack Table out of the main entry's built graph, and in the subpath's", () => {
+  it("names TanStack Table a dependency, not a peer, at the range the repository builds with", () => {
+    const shipped = JSON.parse(readFileSync(path.join(installed, "package.json"), "utf8"));
+    expect(shipped.dependencies["@tanstack/react-table"]).toMatch(/^\^9\./);
+    expect(shipped.dependencies["@tanstack/react-table"]).toBe(
+      manifest.dependencies["@tanstack/react-table"],
+    );
+    expect(shipped.peerDependencies?.["@tanstack/react-table"]).toBeUndefined();
+    expect(shipped.peerDependenciesMeta?.["@tanstack/react-table"]).toBeUndefined();
+    expect(shipped.exports["./data-table"]).toBeUndefined();
+    // It installs with the package: a consumer adds nothing.
+    expect(resolvePackage(installed, "@tanstack/react-table").json.version).toMatch(/^9\./);
+  });
+
+  it("reaches TanStack Table from DataTable's module alone in the built graph", () => {
     const dist = path.join(installed, "dist");
     const main = importGraph(path.join(dist, "index.js"));
-    // Guard the guard: the walk reached the components, Table among them.
-    expect(main.modules).toContain(path.join(dist, "components", "table.js"));
+    // Guard the guard: the walk reached the components, DataTable among them.
+    expect(main.modules).toContain(path.join(dist, "components", "data-table.js"));
     expect(main.modules.length).toBeGreaterThan(60);
-    expect(
-      main.bare.filter((specifier) => specifier.startsWith("@tanstack/")),
-      "the main entry reaches TanStack Table, which a consumer without DataTable does not install",
-    ).toEqual([]);
-    expect(main.modules.filter((file) => /data-table/.test(file))).toEqual([]);
-
-    // The converse, so the check above cannot pass by reading nothing.
-    const subpath = importGraph(path.join(dist, "data-table.js"));
-    expect(subpath.bare).toContain("@tanstack/react-table");
+    expect(main.bare).toContain("@tanstack/react-table");
+    const importers = main.modules.filter((file) =>
+      importGraph(file).bare.some((specifier) => specifier.startsWith("@tanstack/")),
+    );
+    // Every module whose graph reaches TanStack does so through data-table.js.
+    for (const file of importers) {
+      expect(importGraph(file).modules, file).toContain(
+        path.join(dist, "components", "data-table.js"),
+      );
+    }
   });
 
-  it("bundles the whole main entry without a module of TanStack Table", () => {
+  it("tree-shakes: a Button-only bundle carries no TanStack Table, and a DataTable one does", () => {
     const ids = JSON.parse(
-      run("node", ["bundle.mjs", "src/main-entry.ts"], consumer).trim().split("\n").at(-1)!,
+      run("node", ["bundle.mjs"], consumer).trim().split("\n").at(-1)!,
     ) as string[];
-    expect(ids.some((id) => /[\\/]components[\\/]table\.js$/.test(id))).toBe(true);
+    expect(ids.length).toBeGreaterThan(0);
     expect(
       ids.filter((id) => /[\\/]@tanstack[\\/]|data-table/.test(id)),
-      "a bundle of everything the main entry exports carried TanStack Table",
+      "a Button-only Vite bundle carried TanStack Table or DataTable",
     ).toEqual([]);
+    const button = JSON.parse(run("node", ["measure.mjs", "Button"], consumer).trim()) as {
+      bundled: string[];
+    };
+    expect(button.bundled.filter((id) => /[\\/]@tanstack[\\/]|data-table/.test(id))).toEqual([]);
   });
 
-  it("names TanStack Table an optional peer, never a dependency", () => {
-    const shipped = JSON.parse(readFileSync(path.join(installed, "package.json"), "utf8"));
-    expect(shipped.dependencies["@tanstack/react-table"]).toBeUndefined();
-    expect(shipped.peerDependencies["@tanstack/react-table"]).toMatch(/^\^9\./);
-    expect(shipped.peerDependenciesMeta["@tanstack/react-table"]).toEqual({ optional: true });
-    // The repository builds and tests against the version it allows.
-    expect(manifest.devDependencies["@tanstack/react-table"]).toBe(
-      shipped.peerDependencies["@tanstack/react-table"],
+  it("reports what a DataTable bundle costs, and TanStack Table's share of it", () => {
+    const parts = [
+      "DataTable",
+      "DataTableContent",
+      "DataTablePagination",
+      "createDataTableColumnHelper",
+    ];
+    const whole = JSON.parse(run("node", ["measure.mjs", ...parts], consumer).trim()) as {
+      minified: number;
+      gzip: number;
+      bundled: string[];
+    };
+    const without = JSON.parse(
+      run("node", ["measure.mjs", ...parts, "--no-tanstack"], consumer).trim(),
+    ) as { minified: number; gzip: number; bundled: string[] };
+    expect(whole.bundled.some((id) => /[\\/]@tanstack[\\/]table-core[\\/]/.test(id))).toBe(true);
+    expect(without.bundled.some((id) => /[\\/]@tanstack[\\/]/.test(id))).toBe(false);
+    console.info(
+      `DataTable bundle, esbuild ${ESBUILD}: minified ${whole.minified.toLocaleString("en")} B,` +
+        ` gzip ${whole.gzip.toLocaleString("en")} B; TanStack Table's share` +
+        ` ${(whole.minified - without.minified).toLocaleString("en")} B minified,` +
+        ` ${(whole.gzip - without.gzip).toLocaleString("en")} B gzip`,
     );
+    expect(whole.gzip).toBeGreaterThan(without.gzip);
   });
 
-  it("renders a sorted, selectable, paged DataTable on the server from the subpath", () => {
+  it("renders a sorted, selectable, paged DataTable on the server from the main entry", () => {
     const out = run("node", ["data-table.mjs"], consumer);
     expect(out).toContain('data-slot="data-table"');
     expect(out).toMatch(/<table[^>]*aria-label="Items"/);
@@ -1083,12 +1122,13 @@ describe("./data-table, DataTable on an optional peer dependency", () => {
     expect(out).toContain('data-slot="data-table-pagination"');
   });
 
-  it("declares the parts, the column helper and the column and state types", () => {
-    const kinds = readExportKinds(path.join(installed, "dist", "data-table.d.ts"), declarations);
+  it("declares the parts, the column helper and the column and state types in the main entry", () => {
+    const kinds = readExportKinds(path.join(installed, "dist", "index.d.ts"), declarations);
     expect(kinds).toEqual(
       expect.arrayContaining([
         { name: "DataTable", kind: "value" },
         { name: "DataTableContent", kind: "value" },
+        { name: "DataTableFrame", kind: "value" },
         { name: "createDataTableColumnHelper", kind: "value" },
         { name: "useDataTable", kind: "value" },
         { name: "DataTableColumnDef", kind: "type" },
@@ -1217,24 +1257,6 @@ describe("a Vite + React Router app consuming the tarball", () => {
     expect(seen.afterSuggestion.window).toBe("?q=keep&site=berlin");
     expect(seen.afterSuggestion.router).toBe("?q=keep&site=berlin");
     expect(seen.afterSuggestion.query).toBe("q=keep&site=berlin");
-  });
-
-  it("imports the main entry without TanStack Table installed, and needs it only for ./data-table", () => {
-    // The optional peer is not installed in this app: pnpm adds no optional peer by itself.
-    expect(() => resolvePackage(routerApp, "@tanstack/react-table")).toThrow();
-    const main = spawnSync(
-      "node",
-      ["--input-type=module", "-e", `await import("${manifest.name}");`],
-      { cwd: routerApp, encoding: "utf8" },
-    );
-    expect(main.status, main.stderr).toBe(0);
-    const subpath = spawnSync(
-      "node",
-      ["--input-type=module", "-e", `await import("${manifest.name}/data-table");`],
-      { cwd: routerApp, encoding: "utf8" },
-    );
-    expect(subpath.status).not.toBe(0);
-    expect(subpath.stderr).toMatch(/@tanstack\/react-table/);
   });
 
   it("follows the router when something else navigates", () => {

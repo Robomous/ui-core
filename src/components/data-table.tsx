@@ -67,8 +67,256 @@ import {
 import { SearchInput } from "@/components/search-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/select";
 import { Skeleton } from "@/components/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/tooltip";
+import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
+
+// The table DataTable draws. Its parts are DataTable's own anatomy, not exported: a caller
+// shapes them through DataTable's props and its column definitions.
+
+const TableFrameContext = React.createContext<{
+  titleId: string;
+  titled: boolean;
+  setTitled: (titled: boolean) => void;
+} | null>(null);
+
+/** How a `TableCaption` tells its `Table` its id, so the table's scroll region can be named by it. */
+const TableCaptionContext = React.createContext<((id: string | null) => void) | null>(null);
+
+/**
+ * The tray a `DataTableContent` can sit in: a muted, rounded surface with an optional
+ * `DataTableFrameHeader` above the table, for its name on the left and a status line on the right.
+ * The table's card keeps a surface's corner and the tray's is that plus the tray's 8px padding
+ * (16px at the default radii), so the two curves share a centre: the one corner derived from what
+ * it holds. A `DataTableFrameTitle` names the table inside it for assistive technology, unless the
+ * table carries its own label.
+ */
+function DataTableFrame({ className, ...props }: React.ComponentProps<"div">) {
+  const titleId = React.useId();
+  const [titled, setTitled] = React.useState(false);
+  const context = React.useMemo(() => ({ titleId, titled, setTitled }), [titleId, titled]);
+  return (
+    <TableFrameContext.Provider value={context}>
+      <div
+        data-slot="data-table-frame"
+        className={cn(
+          "flex w-full flex-col rounded-[calc(var(--radius-surface)+8px)] bg-muted/70 p-2 ring-1 ring-foreground/5 has-[>[data-slot=data-table-frame-header]]:pt-0 dark:bg-muted/40",
+          className,
+        )}
+        {...props}
+      />
+    </TableFrameContext.Provider>
+  );
+}
+
+/** The row above the table in a `DataTableFrame`: its title on the left, a status line on the right. */
+function DataTableFrameHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="data-table-frame-header"
+      className={cn(
+        "flex h-10 items-center justify-between gap-4 px-2 text-[13px]/5 text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * The table's name in a `DataTableFrameHeader`. It names the table and its scroll region for
+ * assistive technology, unless `DataTableContent` carries an `aria-label` of its own.
+ */
+function DataTableFrameTitle({ className, id, ...props }: React.ComponentProps<"div">) {
+  const frame = React.useContext(TableFrameContext);
+  const setTitled = frame?.setTitled;
+  React.useEffect(() => {
+    if (!setTitled) return;
+    setTitled(true);
+    return () => setTitled(false);
+  }, [setTitled]);
+  return (
+    <div
+      data-slot="data-table-frame-title"
+      id={id ?? frame?.titleId}
+      className={cn("truncate", className)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * A bordered, rounded card around a native table, with a scroller inside it, so a wide table
+ * scrolls inside its own corners instead of taking the page with it. Rows are divided by hairlines
+ * only, the header sits on a faintly muted band and reads quieter than the data (muted ink at
+ * normal weight, an optional leading icon per column), and a badge in a cell reads at the cell's
+ * own size. While the table is wider than its card and no cell holds a control Tab reaches, the
+ * scroller takes a tab stop of its own, so the arrow keys can scroll it. It is a `region` named
+ * like the table: by `aria-label`, `aria-labelledby`, the title of a `DataTableFrame` or its
+ * caption. `footer` closes the card below the scroller, outside it. The scroller fades only its
+ * end, since its start holds the pinned columns, and marks itself `data-scrolled` while it is
+ * scrolled from its start, so a pinned column draws the edge the rest slides under.
+ */
+function Table({
+  className,
+  footer,
+  ...props
+}: React.ComponentProps<"table"> & { footer?: React.ReactNode }) {
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const needsStop = useKeyboardScrollStop(containerRef);
+  React.useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+    // Written on the element, not held in state: a scroll re-renders nothing. `scrollLeft` is
+    // negative in a right-to-left page, so its magnitude is read.
+    const mark = () => element.toggleAttribute("data-scrolled", Math.abs(element.scrollLeft) > 0);
+    mark();
+    element.addEventListener("scroll", mark, { passive: true });
+    return () => {
+      element.removeEventListener("scroll", mark);
+      element.removeAttribute("data-scrolled");
+    };
+  }, []);
+  const frame = React.useContext(TableFrameContext);
+  const labelledBy =
+    props["aria-labelledby"] ?? (frame?.titled && !props["aria-label"] ? frame.titleId : undefined);
+  const [captionId, setCaptionId] = React.useState<string | null>(null);
+  // The table itself is named by its caption natively; the region around it points at the same one.
+  const regionLabelledBy =
+    labelledBy ?? (props["aria-label"] ? undefined : (captionId ?? undefined));
+  const named = Boolean(regionLabelledBy || props["aria-label"]);
+  return (
+    // The card draws the border and the focus ring; the container inside it
+    // scrolls and fades the edge that has more to show. Split in two because
+    // a mask erases everything at its element's edges, border and ring included.
+    <div
+      data-slot="table-card"
+      className="relative w-full overflow-hidden rounded-surface border bg-card has-[>[data-slot=table-container]:focus-visible]:focus-ring"
+    >
+      <div
+        ref={containerRef}
+        data-slot="table-container"
+        // A wide table is a scroll region a keyboard must be able to reach, and it takes the
+        // table's own name. One that fits, or whose cells Tab already reaches, adds no tab stop.
+        role={named ? "region" : undefined}
+        aria-label={props["aria-label"]}
+        aria-labelledby={regionLabelledBy}
+        tabIndex={needsStop ? 0 : undefined}
+        // Stated inline so the overflow the hook reads does not depend on the stylesheet.
+        style={{ overflowX: "auto" }}
+        className="group/scroller w-full outline-none supports-[animation-timeline:scroll()]:scroll-fade-e"
+      >
+        <TableCaptionContext.Provider value={setCaptionId}>
+          <table
+            data-slot="table"
+            className={cn("w-full caption-bottom text-[13px]/5", className)}
+            {...props}
+            aria-labelledby={labelledBy}
+          />
+        </TableCaptionContext.Provider>
+      </div>
+      {footer}
+    </div>
+  );
+}
+
+function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
+  return (
+    <thead
+      data-slot="table-header"
+      className={cn("bg-muted/40 [&_tr]:border-b [&_tr]:hover:bg-transparent", className)}
+      {...props}
+    />
+  );
+}
+
+function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+  return (
+    <tbody
+      data-slot="table-body"
+      className={cn("[&_tr:last-child]:border-0", className)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * The closing band for a summary, a mirror of the header: the same faint surface, and the first
+ * cell read as the row's label in muted ink, so the figures after it carry the weight.
+ */
+function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
+  return (
+    <tfoot
+      data-slot="table-footer"
+      className={cn(
+        "border-t bg-muted/40 font-medium tabular-nums [&_td]:h-11 [&_td]:py-0 [&_td:first-child]:font-normal [&_td:first-child]:text-muted-foreground [&_tr]:hover:bg-transparent [&>tr]:last:border-b-0",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+  return (
+    <tr
+      data-slot="table-row"
+      className={cn(
+        // No transition: a row is hovered dozens of times a pass down the table,
+        // so its tint follows the pointer at once.
+        "border-b hover:bg-muted/40 has-aria-expanded:bg-muted/40 data-[state=selected]:bg-muted/70",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+  return (
+    <th
+      data-slot="table-head"
+      className={cn(
+        // A leading icon sits inline before the label, nudged down to the
+        // label's x-height so the two read as one line.
+        "h-10 px-3 text-start align-middle font-normal whitespace-nowrap text-muted-foreground first:ps-4 last:pe-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-[1.75] [&_svg:not([class*='size-'])]:size-3.5 [&>svg]:me-2 [&>svg]:inline-block [&>svg]:align-[-0.15em] [&:has([role=checkbox])]:pe-0",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+  return (
+    <td
+      data-slot="table-cell"
+      className={cn(
+        "px-3 py-3 align-middle whitespace-nowrap first:ps-4 last:pe-4 [&:has([role=checkbox])]:pe-0 [&_[data-slot=badge]]:h-6 [&_[data-slot=badge]]:px-2.5 [&_[data-slot=badge]]:text-[13px] [&_[data-slot=badge]]:font-normal",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function TableCaption({ className, id, ...props }: React.ComponentProps<"caption">) {
+  const generatedId = React.useId();
+  const captionId = id ?? generatedId;
+  const setCaptionId = React.useContext(TableCaptionContext);
+  React.useEffect(() => {
+    if (!setCaptionId) return;
+    setCaptionId(captionId);
+    return () => setCaptionId(null);
+  }, [setCaptionId, captionId]);
+  return (
+    <caption
+      data-slot="table-caption"
+      id={captionId}
+      className={cn("border-t px-4 py-3 text-start text-xs text-muted-foreground", className)}
+      {...props}
+    />
+  );
+}
 
 /** What a column definition may carry in `meta`, beside its header and cell. */
 type DataTableColumnMeta = {
@@ -159,6 +407,9 @@ function createDataTableColumnHelper<TData extends RowData>(): ColumnHelper<
 > {
   return createColumnHelper<DataTableFeatures, TData>();
 }
+
+/** The page of a table that does not paginate: the first, holding every row. */
+const ALL_ROWS: DataTablePaginationState = { pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER };
 
 /** The id of the checkbox column `selectable` adds ahead of the caller's columns. */
 const SELECT_COLUMN_ID = "data-table-select";
@@ -291,7 +542,8 @@ function SelectRowCheckbox<TData extends RowData>({
  * pagination are each a controlled pair (`sorting` with `onSortingChange`) or held here from a
  * `default…` value; every change reaches its `on…Change` either way, as a value. Keep `data` and
  * `columns` stable (module scope, state or `useMemo`): a new array each render re-derives every
- * row and sends the table back to its first page.
+ * row and sends the table back to its first page. A table the reader only reads sets
+ * `sortable={false}` and `paginated={false}`: plain headers, and every row on one page.
  */
 function DataTable<TData extends RowData>({
   className,
@@ -299,6 +551,8 @@ function DataTable<TData extends RowData>({
   data,
   getRowId,
   selectable = false,
+  sortable = true,
+  paginated = true,
   selectAllLabel = "Select all rows on this page",
   selectRowLabel,
   sorting: sortingProp,
@@ -339,6 +593,18 @@ function DataTable<TData extends RowData>({
    * function decides row by row which rows can be selected.
    */
   selectable?: boolean | ((row: TData) => boolean);
+  /**
+   * Whether the reader can sort the rows. With `false` every header is its title alone, no button
+   * and no menu, and the rows keep their order in `data`; `enableSorting: false` does the same for
+   * one column.
+   */
+  sortable?: boolean;
+  /**
+   * Whether the rows are split into pages, `pagination` deciding which one shows. With `false`
+   * every row that matches is on one page: for a table without a `DataTablePagination`, which
+   * would otherwise show only its first ten rows.
+   */
+  paginated?: boolean;
   /** The name of the select-all checkbox in the header. */
   selectAllLabel?: string;
   /**
@@ -433,12 +699,20 @@ function DataTable<TData extends RowData>({
     columns: allColumns,
     data,
     getRowId,
+    enableSorting: sortable,
     enableMultiSort: false,
     enableRowSelection:
       typeof selectable === "function"
         ? (row: DataTableRow<TData>) => selectable(row.original)
         : selectable,
-    state: { sorting, columnFilters, globalFilter, columnVisibility, rowSelection, pagination },
+    state: {
+      sorting,
+      columnFilters,
+      globalFilter,
+      columnVisibility,
+      rowSelection,
+      pagination: paginated ? pagination : ALL_ROWS,
+    },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onGlobalFilterChange: setGlobalFilter,
@@ -718,20 +992,34 @@ function pinnedCell({
 }
 
 /**
- * The table itself: a `Table` with a header row of the visible columns and a body of the rows on
- * the page. `children` close its card below the horizontal scroller, so a `DataTablePagination`
- * stays in view however far the table scrolls sideways. A sorted column's `th` carries
- * `aria-sort`, a selected row `data-state="selected"`, and a page with no rows one row across every
- * column that says so (`empty`). The checkbox column and the first data column stay pinned to the
- * start edge while the rest scrolls under them, so the column that names a row never leaves. It is
- * named like a `Table`: an `aria-label`, `aria-labelledby` or the title of a `TableFrame` around it.
+ * The table itself, a native `<table>` in a bordered card that scrolls it sideways: a header row
+ * of the visible columns, a body of the rows on the page, and a summary row when a column has a
+ * `footer`. `children` close the card below the horizontal scroller, so a `DataTablePagination`
+ * stays in view however far the table scrolls. A sorted column's `th` carries `aria-sort`, a
+ * selected row `data-state="selected"`, and a page with no rows one row across every column that
+ * says so (`empty`). The checkbox column and the first data column stay pinned to the start edge
+ * while the rest scrolls under them, so the column that names a row never leaves. While the table
+ * is wider than its card and holds no control Tab reaches, its scroller is a tab stop, a `region`
+ * named like the table: by `aria-label`, `aria-labelledby`, its `caption` or the title of a
+ * `DataTableFrame` around it. Name a table that can overflow.
  */
 function DataTableContent({
   className,
   children,
+  caption,
   empty = "No results.",
   ...props
-}: Omit<React.ComponentProps<typeof Table>, "footer" | "stickyStart"> & {
+}: Omit<React.ComponentProps<"table">, "children"> & {
+  /**
+   * What closes the card below the table, outside its horizontal scroller: a
+   * `DataTablePagination`.
+   */
+  children?: React.ReactNode;
+  /**
+   * One muted line of context under the rows, in the table's `<caption>`: it names the table and
+   * its scroll region, for when a heading above would overstate it.
+   */
+  caption?: React.ReactNode;
   /** What the body says when no row matches: a sentence, or an `Empty` with an action. */
   empty?: React.ReactNode;
 }) {
@@ -741,6 +1029,8 @@ function DataTableContent({
   const span = visible.length;
   const hasSelect = visible.some((column) => column.id === SELECT_COLUMN_ID);
   const firstData = visible.find((column) => column.id !== SELECT_COLUMN_ID)?.id;
+  // A summary row only when a visible column writes one.
+  const summarised = visible.some((column) => column.columnDef.footer !== undefined);
   /** The classes that pin the column, or none for a column that scrolls. */
   const pin = (id: string, tint: "band" | "row") =>
     id === SELECT_COLUMN_ID
@@ -749,13 +1039,8 @@ function DataTableContent({
         ? pinnedCell({ offset: hasSelect, edge: true, tint })
         : undefined;
   return (
-    <Table
-      data-slot="data-table-content"
-      className={className}
-      footer={children}
-      stickyStart
-      {...props}
-    >
+    <Table data-slot="data-table-content" className={className} footer={children} {...props}>
+      {caption ? <TableCaption>{caption}</TableCaption> : null}
       <TableHeader>
         {table.getHeaderGroups().map((group) => (
           <TableRow key={group.id}>
@@ -816,6 +1101,26 @@ function DataTableContent({
           </TableRow>
         )}
       </TableBody>
+      {summarised ? (
+        <TableFooter>
+          {table.getFooterGroups().map((group) => (
+            <TableRow key={group.id}>
+              {group.headers.map((footer) => (
+                <TableCell
+                  key={footer.id}
+                  colSpan={footer.colSpan > 1 ? footer.colSpan : undefined}
+                  className={cn(
+                    footer.column.columnDef.meta?.align === "end" && "text-end",
+                    pin(footer.column.id, "band"),
+                  )}
+                >
+                  {footer.isPlaceholder ? null : <FlexRender footer={footer} />}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableFooter>
+      ) : null}
     </Table>
   );
 }
@@ -1059,7 +1364,7 @@ function DataTablePagination({
 
 /**
  * How many of the rows that match are selected: `2 of 45 selected`. For the toolbar or a
- * `TableFrameHeader`; a bulk action beside it reads the same selection from `useDataTable`.
+ * `DataTableFrameHeader`; a bulk action beside it reads the same selection from `useDataTable`.
  */
 function DataTableSelectionCount({
   className,
@@ -1086,6 +1391,9 @@ function DataTableSelectionCount({
 
 export {
   DataTable,
+  DataTableFrame,
+  DataTableFrameHeader,
+  DataTableFrameTitle,
   DataTableToolbar,
   DataTableFilter,
   DataTableViewOptions,
