@@ -149,7 +149,10 @@ export default function Variants() {
 
 #### Long commands
 
-A command wider than the snippet scrolls sideways by default. `overflow="truncate-middle"` cuts each
+A command wider than the snippet scrolls sideways by default, with no scrollbar: its edge fades
+while there is more beyond it, and a trackpad, a finger or the keyboard scrolls it (a browser
+without scroll-driven animations fades the end edge while the command overflows). Keyboard focus
+drops the fade, so the focused command shows whole. `overflow="truncate-middle"` cuts each
 line in the middle instead, so the start (the program) and the end (the flags that do the damage)
 both show, and an expand button opens the whole command in place. The box grows with a short height
 animation, and reduced motion skips it. A command that fits gets no button. Prefer it when the
