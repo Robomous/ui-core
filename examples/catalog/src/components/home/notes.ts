@@ -59,8 +59,6 @@ const PER = STEPS.length;
 export const BLUE = 11;
 export const BAR = 5;
 export const REST_STEP = BLUE * PER + BAR;
-/** The palette class of a step, as palette.ts writes it out (Tailwind emits only what it reads). */
-export const fill = (index: number) => SCALES[Math.floor(index / PER)]![(index % PER) + 1]!;
 export const stepName = (index: number) =>
   `${SCALES[Math.floor(index / PER)]![0]}-${STEPS[index % PER]}`;
 
@@ -98,8 +96,6 @@ type Value = (s: State) => string;
 export interface Row {
   key: string;
   value: Value;
-  /** A swatch after the value, filled with this palette class (Colours: the step picked). */
-  swatch?: Value;
 }
 
 /** The name, then rows of `key  value`, every row a fact. */
@@ -133,7 +129,7 @@ export const NOTES: Record<CellKey, Note> = {
   colours: {
     name: (s) => stepName(s.step),
     rows: [
-      { key: "class", value: (s) => `bg-${stepName(s.step)}`, swatch: (s) => fill(s.step) },
+      { key: "class", value: (s) => `bg-${stepName(s.step)}` },
       { key: "palette", value: fixed("18 scales × 11 steps") },
     ],
   },

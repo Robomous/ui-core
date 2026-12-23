@@ -1,33 +1,37 @@
 ---
-// 03 Materials: two surfaces, 72 × 80, 16px apart (160 wide, centred), on the page at 64–144 so
-// their middle is the focal line (y 104). Contents are muted bars. Every surface wears its real
-// preset, radius included, through the same utilities the components use, so the drawing follows
-// the package's role radii: Card (card.tsx) `rounded-surface bg-card ring-1 ring-foreground/10`,
-// no shadow; PopoverContent (popover.tsx) `rounded-surface bg-popover shadow-md ring-1
-// ring-foreground/10`; DialogContent (dialog.tsx) `rounded-overlay bg-popover` and its own shadow
-// (a hairline, a contact shadow and a long soft one, scenes.css). A menu row sits 4px inside the
-// popover, so it is concentric with it, as a SelectItem is; the dialog's action is a control.
+// 03 Materials: three surfaces, 72 × 80, 16px apart (248 wide), on the page at 64–144 so their
+// middle is the focal line (y 104): a card (a body of text), a menu, a dialog. Contents are muted
+// bars; the dialog's action is an outline. Every surface wears its real preset (docs/materials,
+// MaterialRows) and its role radius: Card (card.tsx) `rounded-surface bg-card ring-1
+// ring-foreground/10`, no shadow; PopoverContent (popover.tsx) `rounded-surface bg-popover
+// shadow-md ring-1 ring-foreground/10`; DialogContent (dialog.tsx) `rounded-overlay bg-popover`
+// and its own shadow (a hairline, a contact shadow and a long soft one, scenes.css), lifted 16px.
+// A menu row sits 4px inside its popover, concentric with it as a SelectItem is; the dialog's
+// action is a control.
 //
-// The left surface is a card that stays on the page. The right one is live: a button, whose dashed
-// hairline says so at rest. Each press raises it one preset, card → popover → dialog → card, and
-// it is drawn as that material, holding what it holds: a body of text as a card, menu rows as a
-// popover (8px up), a title, a close mark, a line and an action as a dialog (16px up). The three
-// are layers that crossfade as the surface lifts (an on-screen move, 220ms; back, 180ms;
-// scenes.css). In dark a 10% shadow-md cannot show on neutral-950 and bg-popover is bg-card, so
-// there the popover adds a second foreground/10 hairline (as Dialog's dark shadow does) and draws
-// shadow-md at 60%. Its name says where it is and where a press takes it; Esc (from inside the
-// cell) or a press outside it sets it down.
+// The middle surface is the live one: a button, with a dashed hairline on hover. It starts as a
+// card (rest) and lifts into a popover, 8px up, its fill turning bg-popover and its shadow coming
+// up (an on-screen move, 220ms; back, 180ms); a second press lifts it on into a dialog, 16px up,
+// in the dialog's radius and shadow. In dark a 10% shadow-md cannot show on neutral-950 and
+// bg-popover is bg-card, so there the popover adds a second foreground/10 hairline (as Dialog's
+// dark shadow does) and draws shadow-md at 60% (scenes.css).
+//
+// Each press raises it one preset, card → popover → dialog → card; its name says where it is and
+// where a press takes it; Esc (from inside the cell) or a press outside it sets it down.
 import { XIcon } from "@robomous/ui-core/icons";
 
 const TOP = 64; // the page: 64–144, its middle on the focal line
-const X = [80, 168] as const;
-const card = "rounded-surface bg-card ring-1 ring-foreground/10";
-const layer = "absolute inset-0 flex flex-col";
+const X = [36, 124, 212] as const;
+const size = "h-[80px] w-[72px] ring-1 ring-foreground/10";
+// The live surface's corner: a surface's, an overlay's once it is a dialog (scenes.css).
+const lift = "home-lift-corner";
+const row =
+  "relative flex h-[22px] items-center rounded-[max(0px,var(--radius-surface)-4px)] px-1.5";
 ---
 
 <div class="absolute inset-0">
   <div
-    class={`absolute h-[80px] w-[72px] ${card} flex flex-col gap-2 p-2.5`}
+    class={`absolute ${size} flex flex-col gap-2 rounded-surface bg-card p-2.5`}
     style={`left: ${X[0]}px; top: ${TOP}px`}
   >
     <span class="h-1.5 w-8 rounded-[1px] bg-muted-foreground/60"></span>
@@ -38,43 +42,36 @@ const layer = "absolute inset-0 flex flex-col";
   <div class="absolute h-[80px] w-[72px]" style={`left: ${X[1]}px; top: ${TOP}px`}>
     <button
       type="button"
-      class="home-lift home-hit home-pressable absolute inset-0 block cursor-pointer rounded-surface text-left outline-none focus-visible:focus-ring"
+      class={`home-lift home-hit home-pressable absolute inset-0 block cursor-pointer ${lift} text-left outline-none focus-visible:focus-ring`}
       data-home-act="lift"
       aria-label="Card. Raise to popover"
     >
-      <!-- As a card: a body of text -->
-      <span class={`home-as home-as-card ${layer} ${card} gap-2 p-2.5`}>
-        <span class="h-1.5 w-8 rounded-[1px] bg-muted-foreground/60"></span>
-        <span class="h-1 w-full rounded-[1px] bg-muted-foreground/25"></span>
-        <span class="h-1 w-3/4 rounded-[1px] bg-muted-foreground/25"></span>
-        <span class="h-1 w-1/2 rounded-[1px] bg-muted-foreground/25"></span>
-      </span>
-      <!-- As a popover: menu rows, the middle one highlighted -->
-      <span
-        class={`home-as home-as-popover ${layer} gap-0.5 rounded-surface bg-popover p-1 shadow-md ring-1 ring-foreground/10`}
-      >
-        <span class="flex h-[22px] items-center rounded-[max(0px,var(--radius-surface)-4px)] px-1.5">
+      <span class={`home-lift-shadow absolute inset-0 ${lift} shadow-md`}></span>
+      <span class={`home-lift-dialog home-dialog-shadow absolute inset-0 ${lift}`}></span>
+      <span class={`${size} ${lift} relative flex flex-col gap-0.5 bg-card p-1`}>
+        <span class={`home-lift-fill absolute inset-0 ${lift} bg-popover`}></span>
+        <span class={row}>
           <span class="h-1 w-8 rounded-[1px] bg-muted-foreground/40"></span>
         </span>
-        <span class="flex h-[22px] items-center rounded-[max(0px,var(--radius-surface)-4px)] bg-muted px-1.5">
+        <span class={`${row} bg-muted`}>
           <span class="h-1 w-10 rounded-[1px] bg-muted-foreground/70"></span>
         </span>
-        <span class="flex h-[22px] items-center rounded-[max(0px,var(--radius-surface)-4px)] px-1.5">
+        <span class={row}>
           <span class="h-1 w-6 rounded-[1px] bg-muted-foreground/40"></span>
         </span>
       </span>
-      <!-- As a dialog: a title and its close mark, a line, an action -->
-      <span
-        class={`home-as home-as-dialog home-dialog-shadow ${layer} gap-2 rounded-overlay bg-popover p-2.5`}
-      >
-        <span class="flex items-center justify-between">
-          <span class="h-1.5 w-8 rounded-[1px] bg-muted-foreground/60"></span>
-          <XIcon className="size-2.5 text-muted-foreground" />
-        </span>
-        <span class="h-1 w-full rounded-[1px] bg-muted-foreground/25"></span>
-        <span class="mt-auto h-3 w-7 self-end rounded-[max(0px,var(--radius-control)-2px)] ring-1 ring-foreground/20"></span>
-      </span>
     </button>
+  </div>
+  <div class="absolute h-[80px] w-[72px]" style={`left: ${X[2]}px; top: ${TOP - 16}px`}>
+    <span class="home-dialog-shadow absolute inset-0 rounded-overlay"></span>
+    <div class={`${size} relative flex flex-col gap-2 rounded-overlay bg-popover p-2.5`}>
+      <span class="flex items-center justify-between">
+        <span class="h-1.5 w-8 rounded-[1px] bg-muted-foreground/60"></span>
+        <XIcon className="size-2.5 text-muted-foreground" />
+      </span>
+      <span class="h-1 w-full rounded-[1px] bg-muted-foreground/25"></span>
+      <span class="mt-auto h-3 w-7 self-end rounded-[max(0px,var(--radius-control)-2px)] ring-1 ring-foreground/20"></span>
+    </div>
   </div>
   <span class="sr-only" role="status" data-home-status></span>
 </div>

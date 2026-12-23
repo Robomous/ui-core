@@ -9,9 +9,7 @@
 //
 // Save adds a toast to a stack, newest in front, three at most (sonner's visibleToasts); the ones
 // behind peek 14px above it (sonner's gap) at 0.975 and 0.95, their content hidden, as sonner draws
-// a collapsed stack. The front one's X dismisses it and the next comes forward. At rest the X is
-// quiet: its fill (a layer under the glyph) fades in once the cell is hovered or focused, or
-// holds more than its first toast (scenes.css).
+// a collapsed stack. The front one's X dismisses it and the next comes forward.
 //
 // It announces through a visually hidden status line, as Sonner's live region would.
 import { Button } from "@robomous/ui-core";
@@ -21,7 +19,7 @@ const skin =
   "home-toast-shadow absolute top-[112px] left-[40px] flex w-[240px] items-start gap-2.5 rounded-surface border border-border bg-(--normal-bg) p-3 text-[13px]/5 text-popover-foreground [--normal-bg:color-mix(in_oklch,var(--muted)_50%,var(--popover))]";
 const title = "min-w-0 flex-1 truncate font-semibold";
 const close =
-  "home-close relative size-5 shrink-0 cursor-pointer rounded-mark text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))] outline-none before:absolute before:inset-0 before:rounded-mark before:bg-foreground/8 after:absolute after:-inset-2 hover:text-foreground hover:before:bg-foreground/12 focus-visible:focus-ring";
+  "home-close relative size-5 shrink-0 cursor-pointer rounded-mark bg-foreground/8 text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))] outline-none after:absolute after:-inset-2 hover:bg-foreground/12 hover:text-foreground focus-visible:focus-ring";
 ---
 
 <div class="absolute inset-0" data-home-toasts>
@@ -40,7 +38,7 @@ const close =
         Draft saved
       </span>
       <button type="button" class={close} aria-label="Close toast" data-home-close>
-        <XIcon className="relative mx-auto size-4" aria-hidden="true" />
+        <XIcon className="mx-auto size-4" aria-hidden="true" />
       </button>
     </li>
   </ol>
@@ -48,7 +46,7 @@ const close =
     <li class={`home-jt ${skin}`} data-t="enter">
       <span class={title} data-home-title />
       <button type="button" class={close} aria-label="Close toast" data-home-close>
-        <XIcon className="relative mx-auto size-4" aria-hidden="true" />
+        <XIcon className="mx-auto size-4" aria-hidden="true" />
       </button>
     </li>
   </template>

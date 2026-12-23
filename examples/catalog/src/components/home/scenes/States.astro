@@ -11,8 +11,7 @@
 // invalid the field re-checks as you type, so it can turn valid again. The line under it is its
 // description (aria-describedby follows the one shown). Beside the label a real Toggle (outline,
 // aria-pressed, a neutral bg-muted when on) sets `disabled` on the field: valid, invalid,
-// disabled. At rest the Toggle is quiet: its outline is the sheet's dashed hairline, the Toggle's
-// own outline crossfading in once the cell is hovered or focused, or has left its rest (scenes.css).
+// disabled.
 import { Input, Label, Toggle } from "@robomous/ui-core";
 
 const id = "home-email";
@@ -25,17 +24,9 @@ const id = "home-email";
       <Toggle
         variant="outline"
         aria-pressed="false"
-        className="home-pressable home-quiet relative cursor-pointer border-transparent"
+        className="home-pressable cursor-pointer"
         data-home-act="disable"
       >
-        <span
-          class="home-quiet-solid pointer-events-none absolute -inset-px rounded-[inherit] border border-input"
-          aria-hidden="true"
-        />
-        <span
-          class="home-quiet-dash pointer-events-none absolute -inset-px rounded-[inherit] border border-dashed"
-          aria-hidden="true"
-        />
         Disabled
       </Toggle>
     </div>

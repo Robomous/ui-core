@@ -6,9 +6,7 @@
  * `data-on` on the cell whenever it is not at rest, `data-surface` (Materials), `data-engaged`
  * (the palette under the pointer or focus), and the parts' own `aria-pressed`, `aria-checked`,
  * `aria-invalid`, `data-pos` (the toasts). Every change is a CSS transition, so a state the
- * reader flips twice a second retargets instead of restarting. A cell is calm at rest: what only
- * serves the reader once engaged (a toast's close fill, the Toggle's outline, the square Button
- * sizes) comes in on hover or focus.
+ * reader flips twice a second retargets instead of restarting.
  *
  * Transform, opacity and clip-path only; nothing from scale(0); entrances on the strong ease-out,
  * on-screen moves on the ease-in-out below; UI steps 150–250ms, a way back ≤ 200ms (the toast keeps
@@ -25,25 +23,31 @@
 /* Every drawing is 320 × 208 in its own px, its focal line at y 104, and is scaled with its cell so
    all six share one scale: 1.2 where the cell has the room, 1 by default, and below 320px of cell
    down to 0.8, so nothing clips at 320 (a caption divides its size by the scale, `.home-min11`,
-   so it reads 11px at every width). --cy is the focal line's place in the stage and --band how far
-   under it the note's row starts: what the drawings reach (48–158 in their own px, at the scale)
-   plus a margin, so there is no empty band above a picture. */
+   so it reads 11px at every width). --cy is the focal line's place in the stage (116, 140 where
+   the cell is wide) and --band how far under it the note's row starts. The drawing (centred on
+   --cy) runs on behind that row; nothing it draws reaches that far. */
 [data-home-cell] .home-stage {
   --home-scale: 1;
-  --cy: calc(56px * var(--home-scale) + 16px);
-  --band: calc(54px * var(--home-scale) + 16px);
+  --cy: 116px;
+  --band: 64px;
   display: grid;
   grid-template: calc(var(--cy) + var(--band)) auto / minmax(0, 1fr);
+  /* The picture is taller than its row (the note's row starts under the focal line, over the
+     drawing's empty foot), and is centred on it, as the approved drawing sits. */
+  align-items: center;
   padding-bottom: 16px;
 }
 @container (width >= 27rem) {
   [data-home-cell] .home-stage {
     --home-scale: 1.2;
+    --cy: 140px;
+    --band: 76px;
   }
 }
 @container (width < 320px) {
   [data-home-cell] .home-stage {
     --home-scale: 0.95;
+    --band: 60px;
   }
 }
 @container (width < 304px) {
@@ -88,7 +92,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: center;
   gap: 8px 12px;
   min-width: 0;
 }
@@ -97,6 +100,13 @@
 }
 .home-dock .home-note {
   width: fit-content;
+}
+
+/* The one shared line, on the rule above the grid, at its right end. (Doubled: it outranks the
+   sheet's rule labels, which sit at the left, whichever stylesheet lands later.) */
+.sheet .docs-page .sheet-rule > .home-live-label.home-live-label {
+  left: auto;
+  right: calc(var(--gutter) - 8px);
 }
 
 /* The title row is the link (its ::after covers the row); on a fine pointer it underlines. */
@@ -124,9 +134,8 @@
   scale: 0.97;
 }
 
-/* A drawn part's hit area: a dashed hairline (the sheet's own line), faint at rest wherever there
-   is no other sign a part is live (the Materials surface), full on hover. Focus draws the real
-   focus ring instead. A Typeface token is underlined at rest by the same dash. */
+/* A drawn part's hit area: a dashed hairline (the sheet's own line) on hover. Focus draws the
+   real focus ring instead. */
 .home-hit::after {
   content: "";
   position: absolute;
@@ -137,16 +146,10 @@
   pointer-events: none;
   transition: opacity 150ms ease;
 }
-.home-lift.home-hit:not(:focus-visible)::after {
-  opacity: 0.6;
-}
 @media (hover: hover) and (pointer: fine) {
   .home-hit:hover:not(:focus-visible, :has(:focus-visible))::after {
     opacity: 1;
   }
-}
-.home-run {
-  background: var(--sheet-dash-x) left bottom / 100% 1px no-repeat;
 }
 
 /* ── The note: the name over a hairline, then the rows, keys muted in one column per card ────── */
@@ -165,21 +168,6 @@
   display: grid;
   grid-template-columns: max-content auto;
   gap: 2px 12px;
-}
-/* The step a Colours note names, after its class: 12px, its two layers crossfading in place as
-   the selection changes, in the frame its text does. */
-.home-note-swatch {
-  position: relative;
-  flex: none;
-  width: 12px;
-  height: 12px;
-}
-.home-note-chip {
-  opacity: 0;
-  transition: opacity 150ms ease-out;
-}
-.home-note-chip[data-shown] {
-  opacity: 1;
 }
 
 /* Two texts in one cell, the one not shown hidden (from assistive technology too): the field's rule
@@ -272,16 +260,8 @@
 .home-close {
   transition: scale 150ms ease-out;
 }
-.home-close::before {
-  transition: opacity 150ms ease-out;
-}
 .home-close:active {
   scale: 0.96;
-}
-/* Quiet at rest: the X's fill is drawn once the cell is hovered or focused, or holds more than its
-   first toast; its glyph stays. */
-[data-home-cell]:not(:hover, :focus-within, [data-on]) .home-close::before {
-  opacity: 0;
 }
 
 /* ── 02 Colours: the ring, and the cascade ────────────────────────────────────────────────── */
@@ -307,11 +287,11 @@
   transition: translate 180ms var(--home-ease-io);
 }
 
-/* ── 03 Materials: the surface lifts into a popover, then a dialog ───────────────────────────── */
+/* ── 03 Materials: the menu lifts into a popover, then a dialog ───────────────────────────── */
 
 .home-lift {
   transition:
-    translate 180ms var(--home-ease-io),
+    translate 180ms var(--home-ease-out),
     scale 160ms var(--home-ease-out);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -328,18 +308,21 @@
       scale 160ms var(--home-ease-out);
   }
 }
-/* The surface is drawn as its material: three layers, card, popover and dialog, each with its own
-   fill, radius, shadow and contents. The one coming in fades in at once (150ms); the one going
-   waits under it, then goes (80ms after 120ms), so the surface is never see-through. */
-.home-as {
-  opacity: 0;
-  transition: opacity 80ms ease-out 120ms;
+/* The live surface's corner is its material's: a surface's, an overlay's once it is a dialog. */
+.home-lift-corner {
+  border-radius: var(--radius-surface);
 }
-[data-home-cell]:not([data-surface="1"], [data-surface="2"]) .home-as-card,
-[data-home-cell][data-surface="1"] .home-as-popover,
-[data-home-cell][data-surface="2"] .home-as-dialog {
+[data-home-cell][data-surface="2"] .home-lift-corner {
+  border-radius: var(--radius-overlay);
+}
+:is(.home-lift-shadow, .home-lift-fill, .home-lift-dialog) {
+  opacity: 0;
+  transition: opacity 180ms var(--home-ease-out);
+}
+[data-home-cell][data-surface="1"] :is(.home-lift-shadow, .home-lift-fill),
+[data-home-cell][data-surface="2"] :is(.home-lift-dialog, .home-lift-fill) {
   opacity: 1;
-  transition: opacity 150ms var(--home-ease-out);
+  transition: opacity 220ms var(--home-ease-out);
 }
 /* DialogContent's own shadow (dialog.tsx), light and dark: near-black from the palette's
    neutral-950, the dark hairline from its neutral-50. */
@@ -357,27 +340,11 @@
 /* In dark a 10% shadow-md cannot show on neutral-950, and bg-popover is bg-card (neutral-900), so
    the popover reads by its edge: a second ring-foreground/10 over its own (the hairline Dialog's
    dark shadow adds), and shadow-md's geometry at 60%. */
-.dark .home-as-popover {
+.dark .home-lift-shadow {
   box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--foreground) 19%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent),
     0 4px 6px -1px color-mix(in oklch, var(--color-neutral-950) 60%, transparent),
     0 2px 4px -2px color-mix(in oklch, var(--color-neutral-950) 60%, transparent);
-}
-
-/* ── 04 States: the Toggle quiet at rest ──────────────────────────────────────────────────── */
-
-/* At rest its outline is the sheet's dashed hairline; the Toggle's own outline crossfades in when
-   the cell is hovered or focused, or the field has left its rest. */
-.home-quiet-dash {
-  border-color: var(--sheet-line-strong);
-}
-.home-quiet-solid,
-.home-quiet-dash {
-  transition: opacity 150ms ease-out;
-}
-[data-home-cell]:not(:hover, :focus-within, [data-on]) .home-quiet-solid,
-[data-home-cell]:is(:hover, :focus-within, [data-on]) .home-quiet-dash {
-  opacity: 0;
 }
 
 /* ── 05 Typeface: the split across a token, mono left of it ───────────────────────────────── */
@@ -403,31 +370,6 @@
 }
 
 /* ── 06 Icons: the size picked, its caption in the ink and marked ─────────────────────────── */
-
-/* At rest only the text sizes: the square ones come in when the cell is engaged (hover, focus, or
-   a size other than the rest's picked), on the entrance curve; back in 150ms. */
-.home-more {
-  transition: opacity 150ms ease-out;
-}
-[data-home-cell]:not(:hover, :focus-within, [data-on]) .home-more {
-  opacity: 0;
-  pointer-events: none;
-}
-[data-home-cell]:is(:hover, :focus-within, [data-on]) .home-more {
-  transition: opacity 200ms var(--home-ease-out);
-}
-/* The rows that show at rest sit on the focal line, as every other cell's picture does: until the
-   square row comes in, the grid stands half of it lower (the 32px icon-lg row and the 10px gap
-   above it, halved), and it rises into place as that row fades in; an on-screen move. */
-[data-home-sizes] {
-  transition: translate 150ms var(--home-ease-io);
-}
-[data-home-cell]:not(:hover, :focus-within, [data-on]) [data-home-sizes] {
-  translate: 0 21px;
-}
-[data-home-cell]:is(:hover, :focus-within, [data-on]) [data-home-sizes] {
-  transition-duration: 200ms;
-}
 
 .home-size {
   color: var(--muted-foreground);
@@ -460,15 +402,8 @@
   [data-home-cell][data-home-cell] [data-home-toasts] .home-jt[data-t="out-down"] {
     translate: none;
   }
-  [data-home-cell][data-home-cell]
-    :is(.home-note-chip, .home-as, .home-more, .home-quiet-solid, .home-quiet-dash) {
-    transition: none;
-  }
-  [data-home-cell][data-home-cell] [data-home-sizes] {
-    transition: none;
-  }
-  [data-home-cell][data-home-cell] .home-close::before {
-    transition: none;
+  [data-home-cell] :is(.home-lift-shadow, .home-lift-fill, .home-lift-dialog) {
+    transition: opacity 120ms ease-out;
   }
   [data-home-cell] .home-ghost,
   [data-home-cell]:is([data-on], [data-engaged]) [data-home-palette] .home-ghost {

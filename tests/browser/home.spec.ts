@@ -52,19 +52,24 @@ test("the home loads without a console error", async ({ page }) => {
 test("the Icons cell is one radio group the arrows move through", async ({ page }) => {
   await open(page, "/");
   const group = page.getByRole("radiogroup", { name: "Button size" });
+  // At rest every size is drawn, sm is picked and its column's px is marked.
+  await expect(group.getByRole("radio")).toHaveCount(8);
   const sm = group.getByRole("radio", { name: "New, sm", exact: true });
   await expect(sm).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator('[data-home-px="12"]')).toHaveAttribute("data-picked", "");
   await sm.focus();
   await page.keyboard.press("ArrowRight");
   const next = group.getByRole("radio", { name: "New, default", exact: true });
   await expect(next).toBeFocused();
   await expect(next).toHaveAttribute("aria-checked", "true");
   await expect(sm).toHaveAttribute("aria-checked", "false");
-  // Down reaches the square sizes, which show once the cell holds focus.
+  // Down reaches the square size of the same column, and the column's px stays marked.
   await page.keyboard.press("ArrowDown");
   const square = group.getByRole("radio", { name: "New, icon", exact: true });
   await expect(square).toBeFocused();
-  await expect(square).toHaveCSS("opacity", "1");
+  await expect(square).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator('[data-home-px="14"]')).toHaveAttribute("data-picked", "");
+  await expect(page.locator('[data-home-px="12"]')).not.toHaveAttribute("data-picked", /.*/);
 });
 
 test.describe("on a touch screen", () => {

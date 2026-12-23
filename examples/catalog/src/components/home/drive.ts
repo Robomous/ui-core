@@ -73,20 +73,6 @@ function note(cell: Cell) {
     const text = k === "name" ? spec.name(cell.s) : spec.rows[Number(k)]!.value(cell.s);
     if (el.textContent !== text) el.textContent = text;
   }
-  // A swatch: the next step comes in on the layer not showing, as the shown one goes, in the same
-  // frame as its text (a crossfade in place, scenes.css).
-  const row = spec.rows.find((r) => r.swatch);
-  for (const box of all(cell.el, "[data-home-note-swatch]")) {
-    const want = row!.swatch!(cell.s);
-    const [a, b] = all(box, ".home-note-chip");
-    const shown = a!.hasAttribute("data-shown") ? a! : b!;
-    if (shown.classList.contains(want)) continue;
-    const next = shown === a ? b! : a!;
-    for (const c of [...next.classList]) if (c.startsWith("bg-")) next.classList.remove(c);
-    next.classList.add(want);
-    shown.removeAttribute("data-shown");
-    next.setAttribute("data-shown", "");
-  }
 }
 
 // ── Views: what a state draws in the picture ─────────────────────────────────────────────────
