@@ -423,10 +423,19 @@ const OPEN_STATES: OpenState[] = [
   },
 ];
 
-/** Waits until no animation is running, so contrast is read at the end state, not mid-fade. */
+/**
+ * Waits until no animation is running, so contrast is read at the end state, not mid-fade. A
+ * scroll-driven edge fade (`scroll-fade*`) runs on the scroll, not on time, and never ends: only
+ * animations on the document's timeline count.
+ */
 async function settled(page: Page) {
   await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== "running"),
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          !(animation.timeline instanceof DocumentTimeline) || animation.playState !== "running",
+      ),
   );
 }
 

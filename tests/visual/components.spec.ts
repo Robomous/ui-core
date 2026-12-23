@@ -23,8 +23,15 @@ async function show(page: Page, demo: string, theme: Theme) {
 
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
+  // A scroll-driven edge fade (`scroll-fade*`) runs on the scroll, not on time, and never ends:
+  // only animations on the document's timeline are waited for.
   await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== "running"),
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          !(animation.timeline instanceof DocumentTimeline) || animation.playState !== "running",
+      ),
   );
 }
 

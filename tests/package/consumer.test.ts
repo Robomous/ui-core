@@ -153,6 +153,8 @@ function startsWithUseClient(sourceFile: ts.SourceFile): boolean {
 const consumer = mkdtempSync(path.join(os.tmpdir(), "ui-core-consumer-"));
 const routerApp = mkdtempSync(path.join(os.tmpdir(), "ui-core-router-app-"));
 let css = "";
+/** `css` after a production lightningcss minify (`minify.mjs` in the consumer). */
+let minified = "";
 let installed = "";
 
 beforeAll(() => {
@@ -319,6 +321,25 @@ beforeAll(() => {
   run("pnpm", ["install", "--ignore-scripts"], consumer);
   run("pnpm", ["exec", "tailwindcss", "-i", "src/app.css", "-o", "dist/app.css"], consumer);
   css = readFileSync(path.join(consumer, "dist", "app.css"), "utf8");
+  // A production minify as an app's bundler runs it: lightningcss, the one Vite resolves, with
+  // targets at Chrome 120, where it folds `animation-timeline` into the `animation` shorthand.
+  writeFileSync(
+    path.join(consumer, "minify.mjs"),
+    [
+      'import { createRequire } from "node:module";',
+      'import { readFileSync, writeFileSync } from "node:fs";',
+      'const fromVite = createRequire(createRequire(import.meta.url).resolve("vite/package.json"));',
+      'const { transform } = fromVite("lightningcss");',
+      "const out = transform({",
+      '  filename: "app.css", code: readFileSync("dist/app.css"), minify: true,',
+      "  targets: { chrome: 120 << 16, safari: 17 << 16, firefox: 120 << 16 },",
+      "});",
+      'writeFileSync("dist/app.min.css", out.code);',
+      "",
+    ].join("\n"),
+  );
+  run("node", ["minify.mjs"], consumer);
+  minified = readFileSync(path.join(consumer, "dist", "app.min.css"), "utf8");
   installed = realpathSync(path.join(consumer, "node_modules", ...manifest.name.split("/")));
 });
 
@@ -505,6 +526,30 @@ describe("a real Tailwind compile of the consumer's stylesheet", () => {
     expect(css).toContain('[data-active]:not([data-active="false"])');
     // Ours, declared in styles.css after the layer.
     expect(css).toContain(".cn-rtl-flip");
+  });
+
+  // shadcn's scroll-fade writes `animation` and then `animation-timeline`; a minifier that folds
+  // the timeline into the shorthand makes Chromium drop the whole declaration, and the edge fades
+  // never run. styles.css restates the animation as longhands with the timeline behind a `var()`,
+  // which no minifier can fold (CONTRIBUTING, *Updating the shadcn layer*).
+  it("keeps the scroll fades' timelines out of the animation shorthand after a production minify", () => {
+    const rules = [...minified.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+      selector: m[1].trim(),
+      body: m[2],
+    }));
+    const fades = rules.filter((rule) => /scroll-fade-reveal-[tbse]/.test(rule.body));
+    expect(fades.length, "no scroll-fade rule reached the minified CSS").toBeGreaterThan(0);
+    for (const selector of new Set(fades.map((rule) => rule.selector))) {
+      const own = fades.filter((rule) => rule.selector === selector);
+      const restated = own.find(
+        (rule) =>
+          /animation-name:[^;}]*scroll-fade-reveal/.test(rule.body) &&
+          /animation-timeline:var\(--_scroll-fade-timeline,\s*scroll\(self/.test(rule.body),
+      );
+      expect(restated, `${selector}: no animation longhands with a var() timeline`).toBeDefined();
+      // Its own declarations stay longhands: nothing folds a timeline into a shorthand there.
+      expect(restated?.body, selector).not.toMatch(/(^|;)animation:[^;]*scroll\(/);
+    }
   });
 
   it("names every corner by role, through a variable the consumer can set (#290)", () => {

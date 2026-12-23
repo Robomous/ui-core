@@ -342,6 +342,108 @@
 }
 
 /*
+ * shadcn's `scroll-fade*` utilities (shadcn.css, never edited) write `animation` and then
+ * `animation-timeline: scroll(self …)`. A minifier that targets Chrome 115 or later, as
+ * lightningcss does under Vite's and Astro's default targets, folds the timeline into the
+ * `animation` shorthand; Chromium rejects a timeline inside the shorthand
+ * (`CSS.supports("animation", "1ms a scroll(self inline)")` is false), drops the whole
+ * declaration, and the edge fades never animate in a production build. These restate the same
+ * animation as longhands, with the timeline behind an unset `var()` so that no minifier can parse
+ * it into the shorthand. They match shadcn's values; `animation-range` stays shadcn's, which no
+ * minifier folds. The edges and sizes are unchanged, and an engine without scroll timelines keeps
+ * shadcn's static fallback. CONTRIBUTING, *Updating the shadcn layer*, records it.
+ */
+@utility scroll-fade {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-t, scroll-fade-reveal-b;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self y), scroll(self y));
+  }
+}
+
+@utility scroll-fade-y {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-t, scroll-fade-reveal-b;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self y), scroll(self y));
+  }
+}
+
+@utility scroll-fade-x {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-s, scroll-fade-reveal-e;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self inline), scroll(self inline));
+  }
+}
+
+@utility scroll-fade-t {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-t;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self y));
+  }
+}
+
+@utility scroll-fade-b {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-b;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self y));
+  }
+}
+
+@utility scroll-fade-l {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-s;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self x));
+  }
+}
+
+@utility scroll-fade-r {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-e;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self x));
+  }
+}
+
+@utility scroll-fade-s {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-s;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self inline));
+  }
+}
+
+@utility scroll-fade-e {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-e;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self inline));
+  }
+}
+
+/*
  * Our own utilities, after shadcn's layer. An icon that points somewhere —
  * the sidebar trigger's panel icon — flips with the writing direction. The
  * registry's components name this class and shadcn defines it nowhere, so it

@@ -292,6 +292,18 @@ git diff src/theme/shadcn.css
 Read that diff as a change to every consumer's CSS, because it is one. Nothing of ours goes in
 that file; a utility we need lives in `styles.css` after the import.
 
+**A caveat we patch: the scroll fades.** shadcn's `scroll-fade*` utilities write `animation` and
+then `animation-timeline: scroll(self …)`. A minifier that targets Chrome 115 or later (lightningcss
+under Vite's and Astro's default targets, so every production build here and in most apps) folds
+the timeline into the `animation` shorthand. Chromium does not accept a timeline there
+(`CSS.supports("animation", "1ms a scroll(self inline)")` is `false`), drops the whole
+declaration, and no edge fade runs. `styles.css` restates each of those utilities' animation as
+longhands, with the timeline behind an unset `var()` that no minifier can fold; the values are
+shadcn's. After taking a new shadcn version, check that the names, durations and timelines in that
+block still match `shadcn.css`. `tests/package/consumer.test.ts` minifies the packed consumer's CSS
+the way an app's bundler does and fails if a fade loses its longhands, and
+`tests/browser/scroll-fade.spec.ts` reads the fades on the built docs site.
+
 ## Adding a token
 
 A token is a role. Declare it in `:root` and `.dark` in `src/theme/styles.css`, expose it in

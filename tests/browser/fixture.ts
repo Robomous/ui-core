@@ -31,9 +31,12 @@ export async function settled(page: Page): Promise<void> {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     );
     // An endless animation (a spinner) never finishes; a cancelled one rejects. Neither is pending.
+    // A scroll-driven one (an edge fade, `scroll-fade*`) runs on the scroll, not on time, and
+    // finishes only at the end of it, so only animations on the document's timeline are awaited.
     await Promise.all(
       document
         .getAnimations()
+        .filter((animation) => animation.timeline instanceof DocumentTimeline)
         .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
         .map((animation) => animation.finished.catch(() => undefined)),
     );
