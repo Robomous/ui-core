@@ -50,8 +50,8 @@ For a handful of rows the reader only reads, use Table. For entries with no shar
 | `DataTable` | `data-table` | The root of a data table: it holds the rows, the columns and the state of a TanStack Table, and renders its parts in a column: a `DataTableToolbar` above, the `DataTableContent` table, and whatever else reads the same table. Sorting, filters, column visibility, row selection and pagination are each a controlled pair (`sorting` with `onSortingChange`) or held here from a `default…` value; every change reaches its `on…Change` either way, as a value. Keep `data` and `columns` stable (module scope, state or `useMemo`): a new array each render re-derives every row and sends the table back to its first page. |
 | `DataTableToolbar` | `data-table-toolbar` | The row above the table: a `DataTableFilter` on the left, and on the right whatever acts on the table, a `DataTableViewOptions` or a bulk action. It wraps on a narrow screen. |
 | `DataTableFilter` | `data-table-filter` | A search field that filters the rows as the reader types: across every text and number column by default (the table's global filter), or in one column when `column` names it. Its `label` is the field's accessible name; Escape and the clear button empty it. |
-| `DataTableViewOptions` | `data-table-view-options` | The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns` button that sits at the toolbar's far end. It lists every column that can hide (all but the select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or its id. The menu stays open while the reader toggles, and Escape closes it. |
-| `DataTableColumnHeader` | `data-table-column-header` | A column's header that sorts and hides it: a button with the title and the sort's direction that opens a menu of Ascending, Descending and, when the column can hide, Hide column. The `th` around it carries `aria-sort` while the column orders the rows. A column that cannot sort shows its title alone. A column whose `header` is a string gets one by itself; write it in a header function to give the title other words than the menu's. |
+| `DataTableViewOptions` | `data-table-view-options` | The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns` button that sits at the toolbar's far end. It lists every column that can hide (all but the select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or its id. The menu stays open while the reader toggles, and Escape closes it. The last column left showing cannot be hidden: its item is disabled, so the table never loses every column. |
+| `DataTableColumnHeader` | `data-table-column-header` | A column's header that sorts and hides it: a button with the title and the sort's direction that opens a menu of Ascending, Descending and, when the column can hide, Hide column (disabled on the last column showing). The `th` around it carries `aria-sort` while the column orders the rows. A column that cannot sort shows its title alone. A column whose `header` is a string gets one by itself; write it in a header function to give the title other words than the menu's. |
 | `DataTableContent` | `data-table-content` | The table itself: a `Table` with a header row of the visible columns, a body of the rows on the page, and `children` after the body, for a `DataTablePagination`. A sorted column's `th` carries `aria-sort`, a selected row `data-state="selected"`, and a page with no rows one row across every column that says so (`empty`). It is named like a `Table`: an `aria-label`, `aria-labelledby`, a `TableCaption` among its children or the title of a `TableFrame` around it. |
 | `DataTablePagination` | `data-table-pagination` | `TablePagination`, wired to the table: the range of the rows that match, Rows per page, the page position and first / previous / next / last. Picking a page size returns to the first page. With one page it is a count of the matching rows. Its range is a polite live region, so a filter or a page change announces the new count. Every word it draws is a `TablePagination` prop. |
 | `DataTableSelectionCount` | `data-table-selection-count` | How many of the rows that match are selected: `2 of 45 selected`. For the toolbar or a `TableFrameHeader`; a bulk action beside it reads the same selection from `useDataTable`. |
@@ -335,6 +335,14 @@ useDataTable()             the table instance, for a part of your own
 `DataTableContent` is a `Table`, so it sits in a `TableFrame` like one, and the frame's title names
 it.
 
+> **Note: TanStack types, by exception**
+>
+> A component here keeps its library's types out of its public API. DataTable is the maintainer's
+> exception, and only in two places: `columns` takes `DataTableColumnDef`, which is TanStack Table's
+> `ColumnDef` bound to DataTable's features, and `useDataTable` returns TanStack's table instance.
+> The state props and their callbacks use DataTable's own shapes (`DataTableSortingState` and its
+> siblings) and receive values, never TanStack's updaters.
+
 ### Examples
 
 #### Sorting
@@ -555,7 +563,8 @@ export default function Selection() {
 `DataTableViewOptions` is a `Columns` button whose menu lists every column that can hide, each a
 checkbox item. The menu stays open while the reader toggles, so several columns go in one visit.
 `enableHiding: false` keeps a column out of it, and `defaultColumnVisibility` starts a column
-hidden.
+hidden. The last column left showing cannot be hidden, here or from its header: its item is
+disabled until another column is shown again.
 
 Demo `examples/catalog/src/demos/data-table/visibility.tsx`:
 

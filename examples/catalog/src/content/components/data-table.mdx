@@ -96,6 +96,14 @@ useDataTable()             the table instance, for a part of your own
 `DataTableContent` is a `Table`, so it sits in a `TableFrame` like one, and the frame's title names
 it.
 
+<Callout title="TanStack types, by exception">
+  A component here keeps its library's types out of its public API. DataTable is the maintainer's
+  exception, and only in two places: `columns` takes `DataTableColumnDef`, which is TanStack Table's
+  `ColumnDef` bound to DataTable's features, and `useDataTable` returns TanStack's table instance.
+  The state props and their callbacks use DataTable's own shapes (`DataTableSortingState` and its
+  siblings) and receive values, never TanStack's updaters.
+</Callout>
+
 ## Examples
 
 ### Sorting
@@ -140,7 +148,8 @@ id so the selection follows a row through sorting and paging.
 `DataTableViewOptions` is a `Columns` button whose menu lists every column that can hide, each a
 checkbox item. The menu stays open while the reader toggles, so several columns go in one visit.
 `enableHiding: false` keeps a column out of it, and `defaultColumnVisibility` starts a column
-hidden.
+hidden. The last column left showing cannot be hidden, here or from its header: its item is
+disabled until another column is shown again.
 
 <Preview demo="data-table/visibility">
   <Visibility client:load />

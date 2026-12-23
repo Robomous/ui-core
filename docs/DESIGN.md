@@ -70,6 +70,15 @@ entry imports nothing from it (`tests/package/consumer.test.ts` walks the built 
 that). The subpath exports the column helper and the types a column definition needs, bound to the
 features DataTable registers, so a consumer writes its columns without importing TanStack.
 
+**DataTable is the maintainer's exception to "no dependency type in an exported prop".** A
+component here keeps its library's types out of its public types (for UI SDK, [ADR 0001, section
+3](adr/0001-ui-sdk-adoption.md#3-robomous-owns-the-public-api)); DataTable cannot, because its
+columns are TanStack Table's model. Its `columns` prop is `DataTableColumnDef`, TanStack's
+`ColumnDef` bound to DataTable's features, and `useDataTable` returns TanStack's table instance
+(`DataTableInstance`). The maintainer approved exactly those two. Everything else stays ours: the
+six state slices are DataTable's own plain shapes (`DataTableSortingState` and its siblings), and
+every callback receives a value, never TanStack's updater. The exception covers DataTable alone.
+
 There is no policy engine. The invariants below are held by CSS, by TypeScript, by ESLint, by the
 component API, or by a test that observes behaviour — never by a scanner of our own.
 

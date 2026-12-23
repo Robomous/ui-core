@@ -371,6 +371,43 @@ describe("DataTable: column visibility", () => {
     await user.click(screen.getByRole("button", { name: "Columnas" }));
     expect(await screen.findByText("Mostrar columnas")).toBeTruthy();
   });
+
+  it("will not hide the last column left showing, in the Columns menu", async () => {
+    const user = userEvent.setup();
+    const onColumnVisibilityChange = vi.fn();
+    render(
+      <Harness
+        data={FEW}
+        selectable
+        defaultColumnVisibility={{ amount: false }}
+        onColumnVisibilityChange={onColumnVisibilityChange}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Columns" }));
+    const email = await screen.findByRole("menuitemcheckbox", { name: "Email" });
+    expect(email.getAttribute("aria-disabled")).toBeNull();
+    await user.click(screen.getByRole("menuitemcheckbox", { name: "Status" }));
+    // Email is the one data column left (the checkbox column does not count): it cannot go.
+    expect(email.getAttribute("aria-disabled")).toBe("true");
+    expect(email.getAttribute("aria-checked")).toBe("true");
+    onColumnVisibilityChange.mockClear();
+    await user.click(email);
+    expect(onColumnVisibilityChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("columnheader", { name: /Email/, hidden: true })).toBeTruthy();
+    // A hidden column can still come back, and then Email can go again.
+    await user.click(screen.getByRole("menuitemcheckbox", { name: "Amount" }));
+    expect(email.getAttribute("aria-disabled")).toBeNull();
+  });
+
+  it("will not hide the last column left showing, from its header's menu", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} defaultColumnVisibility={{ status: false, amount: false }} />);
+    await user.click(screen.getByRole("button", { name: "Email" }));
+    const hide = await screen.findByRole("menuitem", { name: "Hide column" });
+    expect(hide.getAttribute("aria-disabled")).toBe("true");
+    await user.click(hide);
+    expect(screen.getByRole("columnheader", { name: /Email/, hidden: true })).toBeTruthy();
+  });
 });
 
 describe("DataTable: row selection", () => {

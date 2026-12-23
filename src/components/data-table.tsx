@@ -493,7 +493,8 @@ function DataTableFilter({
  * The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns`
  * button that sits at the toolbar's far end. It lists every column that can hide (all but the
  * select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or
- * its id. The menu stays open while the reader toggles, and Escape closes it.
+ * its id. The menu stays open while the reader toggles, and Escape closes it. The last column
+ * left showing cannot be hidden: its item is disabled, so the table never loses every column.
  */
 function DataTableViewOptions({
   className,
@@ -528,6 +529,7 @@ function DataTableViewOptions({
           <DropdownMenuCheckboxItem
             key={column.id}
             checked={column.getIsVisible()}
+            disabled={isLastVisible(column)}
             // Kept open, so several columns can be toggled in one visit.
             onSelect={(event) => event.preventDefault()}
             onCheckedChange={(checked) => column.toggleVisibility(checked === true)}
@@ -540,6 +542,18 @@ function DataTableViewOptions({
   );
 }
 
+/**
+ * Whether the column is the only data column still showing: hiding it would leave a table with
+ * no columns but the checkboxes, so the parts that hide a column refuse to.
+ */
+function isLastVisible<TData extends RowData, TValue>(column: DataTableColumn<TData, TValue>) {
+  if (!column.getIsVisible()) return false;
+  const visible = column.table
+    .getVisibleLeafColumns()
+    .filter((candidate) => candidate.id !== SELECT_COLUMN_ID);
+  return visible.length <= 1;
+}
+
 function columnLabel<TData extends RowData>(column: DataTableColumn<TData>): string {
   const header = column.columnDef.header;
   return column.columnDef.meta?.label ?? (typeof header === "string" ? header : column.id);
@@ -547,7 +561,8 @@ function columnLabel<TData extends RowData>(column: DataTableColumn<TData>): str
 
 /**
  * A column's header that sorts and hides it: a button with the title and the sort's direction
- * that opens a menu of Ascending, Descending and, when the column can hide, Hide column. The `th`
+ * that opens a menu of Ascending, Descending and, when the column can hide, Hide column (disabled
+ * on the last column showing). The `th`
  * around it carries `aria-sort` while the column orders the rows. A column that cannot sort shows
  * its title alone. A column whose `header` is a string gets one by itself; write it in a header
  * function to give the title other words than the menu's.
@@ -621,7 +636,10 @@ function DataTableColumnHeader<TData extends RowData, TValue = unknown>({
           {column.getCanHide() ? (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => column.toggleVisibility(false)}>
+              <DropdownMenuItem
+                disabled={isLastVisible(column)}
+                onSelect={() => column.toggleVisibility(false)}
+              >
                 <EyeOffIcon className="text-muted-foreground" />
                 {hideLabel}
               </DropdownMenuItem>
