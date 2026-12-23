@@ -58,7 +58,7 @@ For entries with no shared columns, use Item. For one record shown as a surface,
 | `DataTableFilter` | `data-table-filter` | A search field that filters the rows as the reader types: across every text and number column by default (the table's global filter), or in one column when `column` names it. Its `label` is the field's accessible name; Escape and the clear button empty it. |
 | `DataTableViewOptions` | `data-table-view-options` | The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns` button that sits at the toolbar's far end; in a toolbar narrower than 16rem it shows its icon alone and keeps its name. It lists every column that can hide (all but the select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or its id. The menu stays open while the reader toggles, and Escape closes it. The last column left showing cannot be hidden: its item is disabled, so the table never loses every column. |
 | `DataTableColumnHeader` | `data-table-column-header` | A column's header that sorts and hides it: a button with the title and the sort's direction that opens a menu of Ascending, Descending and, when the column can hide, Hide column (disabled on the last column showing). The `th` around it carries `aria-sort` while the column orders the rows. A column that cannot sort shows its title alone. A column whose `header` is a string gets one by itself; write it in a header function to give the title other words than the menu's. |
-| `DataTableContent` | `data-table-content` | The table itself, a native `<table>` in a bordered card that scrolls it sideways: a header row of the visible columns, a body of the rows on the page, and a summary row when a column has a `footer`. `children` close the card below the horizontal scroller, so a `DataTablePagination` stays in view however far the table scrolls. A sorted column's `th` carries `aria-sort`, a selected row `data-state="selected"`, and a page with no rows one row across every column that says so (`empty`). The checkbox column and the first data column stay pinned to the start edge while the rest scrolls under them, so the column that names a row never leaves. While the table is wider than its card and holds no control Tab reaches, its scroller is a tab stop, a `region` named like the table: by `aria-label`, `aria-labelledby`, its `caption` or the title of a `DataTableFrame` around it. Name a table that can overflow. |
+| `DataTableContent` | `data-table-content`, `table-cell` | The table itself, a native `<table>` in a bordered card that scrolls it sideways: a header row of the visible columns, a body of the rows on the page, and a summary row when a column has a `footer`. `children` close the card below the horizontal scroller, so a `DataTablePagination` stays in view however far the table scrolls. A sorted column's `th` carries `aria-sort`, a selected row `data-state="selected"`, and a page with no rows one row across every column that says so (`empty`). The checkbox column and the first data column stay pinned to the start edge while the rest scrolls under them, so the column that names a row never leaves. While the table is wider than its card and holds no control Tab reaches, its scroller is a tab stop, a `region` named like the table: by `aria-label`, `aria-labelledby`, its `caption` or the title of a `DataTableFrame` around it. Name a table that can overflow. |
 | `DataTablePagination` | `data-table-pagination` | The footer of the table, wired to it, below the horizontal scroller so it never scrolls out of view. On the left, how many rows are selected when the table is `selectable` (`2 of 45 selected`), or else the range of the rows that match (`11–20 of 45`), a polite live region that announces a filter or a page change; with one page it is a count (`8 runs`). On the right the pager, which follows the table's width, not the screen's: a narrow table shows the position (`2/5`) with previous and next; from 28rem the position reads `Page 2 of 5` and first and last join; from 42rem Rows per page joins too. Picking a page size returns to the first page. Every word it draws is a prop. |
 | `DataTableSelectionCount` | `data-table-selection-count` | How many of the rows that match are selected: `2 of 45 selected`. For the toolbar or a `DataTableFrameHeader`; a bulk action beside it reads the same selection from `useDataTable`. |
 
@@ -391,10 +391,17 @@ scrolled. A `DataTableFrame` around it is optional, and its title names the tabl
 
 Every interactive slice can be off. `sortable={false}` draws each header as its title alone, and
 `paginated={false}` keeps every row on one page, which a table without a `DataTablePagination` needs
-past ten rows. A column's `footer` writes a summary row on the header's band, its first cell read
-as the row's label in muted ink, so the figures carry the weight; a function receives the table, so
-a total follows a filter. `caption` on `DataTableContent` is one muted line of context under the
-rows that also names the table, for when a heading above would overstate it.
+past ten rows. A column's `footer` writes a summary row on the header's band; the first data
+column's cell is the row's header (`th scope="row"`), its label in muted ink, so the figures carry
+the weight; a function receives the table, so a total follows a filter. `caption` on
+`DataTableContent` is one muted line of context under the rows that also names the table, for when
+a heading above would overstate it.
+
+> **Note: Ten rows, unless you say otherwise**
+>
+> `paginated` is on by default, and a page holds ten rows. A table without a `DataTablePagination`
+> shows its first ten and no way to the rest, so a table that only shows rows sets
+> `paginated={false}`. In development DataTable warns in the console when it hides rows that way.
 
 Demo `examples/catalog/src/demos/data-table/static.tsx`:
 
@@ -965,7 +972,11 @@ DataTable follows the width it is given, not the screen's. The filter takes the 
 the Columns button stays beside it, showing its icon alone in a toolbar under 16rem. The table
 scrolls sideways inside its card, while the checkbox column and the first data column stay pinned
 to the start edge, opaque in every row state, with a hairline where the rest slides under them; in
-a right-to-left page they hold the right edge. The footer sits outside the scroller and compacts
+a right-to-left page they hold the right edge. The first column is pinned only while it takes at
+most 40% of the table's width, so the columns after it always have room; a wider one, a long name
+on a phone, scrolls with the rest, and `meta: { pinned: false }` on it never pins it. A control
+that takes focus beside the pinned columns is scrolled clear of them, its focus ring included, so
+the keyboard never lands under them. The footer sits outside the scroller and compacts
 by the table's width, through container queries: under 28rem it shows the position (`2/5`) with
 previous and next; from 28rem the position reads `Page 2 of 5` and first and last join; from 42rem
 Rows per page joins too. Put the column that names a row first, since it is the one that stays.

@@ -773,6 +773,19 @@ describe("DataTable: pagination", () => {
 });
 
 describe("DataTablePagination: the pager", () => {
+  it("is a count in its unit with one page, and has no pager button at all", () => {
+    render(
+      <DataTable columns={COLUMNS} data={FEW} sortable={false}>
+        <DataTableContent aria-label="Payments">
+          <DataTablePagination unit="runs" />
+        </DataTableContent>
+      </DataTable>,
+    );
+    expect(screen.getByText("4")).toBeTruthy();
+    expect(screen.getByText("runs")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("names the four pager buttons, and disables each end where it is", async () => {
     const user = userEvent.setup();
     render(<Harness />);
@@ -894,8 +907,16 @@ describe("DataTable: a table the reader only reads", () => {
   ]);
 
   it("draws plain headers with sortable={false}: no button, no menu, the rows in data order", () => {
+    const unsorted = [LINES[2]!, LINES[0]!, LINES[1]!];
     render(
-      <DataTable columns={LINE_COLUMNS} data={LINES} sortable={false} paginated={false}>
+      <DataTable
+        columns={LINE_COLUMNS}
+        data={unsorted}
+        sortable={false}
+        paginated={false}
+        // A sort the table was handed is not applied while the reader cannot sort.
+        defaultSorting={[{ id: "item", desc: false }]}
+      >
         <DataTableContent aria-label="Order" />
       </DataTable>,
     );
@@ -903,6 +924,25 @@ describe("DataTable: a table the reader only reads", () => {
     expect(screen.getByRole("columnheader", { name: "Item" }).hasAttribute("aria-sort")).toBe(
       false,
     );
+    const body = screen.getAllByRole("rowgroup")[1]!;
+    expect(
+      within(body)
+        .getAllByRole("row")
+        .map((row) => within(row).getAllByRole("cell")[0]!.textContent),
+    ).toEqual(["Washers", "Bolts", "Nuts"]);
+  });
+
+  it("makes the summary row's label its row header, past the checkbox column of a selectable table", () => {
+    render(
+      <DataTable columns={LINE_COLUMNS} data={LINES} sortable={false} paginated={false} selectable>
+        <DataTableContent aria-label="Order" />
+      </DataTable>,
+    );
+    const footer = screen.getAllByRole("rowgroup")[2]!;
+    const label = within(footer).getByRole("rowheader", { name: "Total" });
+    expect(label.getAttribute("scope")).toBe("row");
+    // The checkbox column's footer cell stays an empty cell, not the label.
+    expect(within(footer).getAllByRole("cell")[0]!.textContent).toBe("");
   });
 
   it("keeps every row on one page with paginated={false}", () => {
@@ -933,11 +973,13 @@ describe("DataTable: a table the reader only reads", () => {
     expect(groups).toHaveLength(3);
     const footer = groups[2]!;
     expect(footer.tagName).toBe("TFOOT");
+    // The label is the row's header; the figures are its cells.
+    expect(within(footer).getByRole("rowheader", { name: "Total" })).toBeTruthy();
     expect(
       within(footer)
         .getAllByRole("cell")
         .map((cell) => cell.textContent),
-    ).toEqual(["Total", "", "67.5"]);
+    ).toEqual(["", "67.5"]);
   });
 
   it("writes no summary row when no column has a footer", () => {
@@ -973,5 +1015,41 @@ describe("DataTable: a table the reader only reads", () => {
     expect(screen.queryByRole("checkbox")).toBeNull();
     const row = screen.getByRole("cell", { name: "user02@example.com" }).closest("tr")!;
     expect(row.getAttribute("data-state")).toBe("selected");
+  });
+});
+
+describe("DataTable: a warning for rows a table without a pager would hide", () => {
+  function table(props: Partial<React.ComponentProps<typeof DataTable<Payment>>>, pager = false) {
+    return (
+      <DataTable columns={COLUMNS} data={PAYMENTS} {...props}>
+        <DataTableContent aria-label="Payments">
+          {pager ? <DataTablePagination /> : null}
+        </DataTableContent>
+      </DataTable>
+    );
+  }
+
+  it("warns once in development when rows past the first page have no pager to reach them", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const { rerender } = render(table({}));
+      rerender(table({}));
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]![0])).toMatch(/paginated=\{false\}|DataTablePagination/);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("stays quiet with a pager, with paginated={false}, or when every row fits one page", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      render(table({}, true));
+      render(table({ paginated: false }));
+      render(table({ data: FEW }));
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

@@ -71,7 +71,8 @@ const columns = column.columns([
 | `TableCell` content and its classes | the column's `cell`, returning the markup (`<span className="font-mono">`) |
 | `text-right tabular-nums` on a head and its cells | `meta: { align: "end" }` on the column (`text-end`, tabular figures) |
 | `TableCaption` | `caption` on `DataTableContent`; it still names the table and its scroll region |
-| `TableFooter` with a summary row | each column's `footer`, a string or a function of the table (`({ table }) => total`); one row, on the header's band, its first cell the muted label. A cell no longer spans columns: the label sits in the first column and the others stay empty |
+| `TableFooter` with a summary row | each column's `footer`, a string or a function of the table (`({ table }) => total`); one row, on the header's band, the first data column's cell its row header (`th scope="row"`) and muted label. A cell no longer spans columns: the label sits in the first column and the others stay empty |
+| a `Table` of more than ten rows with no pager | `paginated={false}`: `paginated` is on by default and a page holds ten rows, so without it the rest are hidden (DataTable warns in development) |
 | `TableFrame`, `TableFrameHeader`, `TableFrameTitle` | `DataTableFrame`, `DataTableFrameHeader`, `DataTableFrameTitle` around `DataTableContent`, inside `DataTable`; the title still names the table |
 | `TablePagination` with `page`, `pageCount`, `total` and `onPageChange` | `DataTablePagination` as the child of `DataTableContent`: the table pages its own `data`, and `pagination` with `onPaginationChange` (from 0) controls the page. Every word prop and `pageSizeOptions`, `unit` and `loading` carry over; `colSpan` is gone. It is a `<div>` below the scroller now, not a `<tfoot>` |
 | `data-state="selected"` set by hand on a `TableRow` | `rowSelection` / `onRowSelectionChange` or `defaultRowSelection`, with `getRowId`; `selectable` adds the checkbox column |
@@ -80,7 +81,9 @@ const columns = column.columns([
 | skeleton cells while loading | placeholder rows whose columns' `cell` draws a `Skeleton`, and `aria-busy` on `DataTableContent` |
 
 What DataTable does not carry over: a body or footer cell that spans columns, more than one
-footer row (beyond a column group's), and classes on a single row. A screen that needs one of
+footer row (beyond a column group's), classes on a single row, a body cell as a row header
+(`th scope="row"`; only the summary row's label is one), and a width or classes on a column's
+cells other than `meta.align` (write them in the column's `cell`). A screen that needs one of
 those writes a native `<table>`.
 
 The `data-slot`s DataTable renders keep their 0.6 names (`table-card`, `table-container`,

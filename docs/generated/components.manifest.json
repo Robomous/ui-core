@@ -4366,7 +4366,8 @@
             ],
             "variants": [],
             "dataSlots": [
-              "data-table-content"
+              "data-table-content",
+              "table-cell"
             ],
             "virtualSlots": [],
             "state": [],

@@ -265,3 +265,95 @@ test("DataTable: a menu keeps Tab inside while open", async ({ page }) => {
     }
   }
 });
+
+/** The inline edges of the element that has focus. */
+const focusedEdges = (page: Page) =>
+  page.evaluate(() => {
+    const box = document.activeElement!.getBoundingClientRect();
+    return { left: Math.round(box.left), right: Math.round(box.right) };
+  });
+
+for (const dir of ["ltr", "rtl"] as const) {
+  test(`DataTable (${dir}): a header reached with Shift+Tab is not hidden under the pinned columns`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await openDemo(page, "data-table/overview");
+    if (dir === "rtl")
+      await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+    await page.getByRole("button", { name: "mAP@50" }).focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("button", { name: "Owner" })).toBeFocused();
+    // The pinned columns' inner edge: the end of the first data column's header.
+    // Clear of them once the focus has been scrolled into view (the frame after the focus).
+    await expect
+      .poll(async () => {
+        const pinned = await edges(page, "thead th:nth-child(2)");
+        const focused = await focusedEdges(page);
+        return dir === "ltr" ? focused.left >= pinned.right : focused.right <= pinned.left;
+      })
+      .toBe(true);
+  });
+}
+
+test("DataTable: a first column too wide to pin at 320px scrolls with the rest, so every column is reachable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await openDemo(page, "data-table/overview");
+  // A 60-character name in the first data column, on every row.
+  await page.evaluate(() => {
+    for (const cell of document.querySelectorAll("tbody tr td:nth-child(2) span")) {
+      cell.textContent = "run-1042-a-very-long-identifier-that-goes-on-and-on-and-on-x";
+    }
+  });
+  const container = page.locator("[data-slot=table-container]");
+  await expect(container).toHaveAttribute("data-unpinned", "");
+  await container.evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
+  // The last column is on screen inside the scroller, clear of the checkbox column.
+  const last = await edges(page, "tbody tr:first-child td:last-child");
+  const check = await edges(page, "tbody tr:first-child td:first-child");
+  const port = await edges(page, "[data-slot=table-container]");
+  expect(last.left).toBeGreaterThanOrEqual(check.right);
+  expect(last.right).toBeLessThanOrEqual(port.right);
+});
+
+test("DataTable: in a right-to-left page the pager's arrows point the reading way and its ends are round", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  // Right to left from the first paint, as a page that is: Chromium keeps a logical corner it
+  // resolved under a container query when `dir` changes afterwards.
+  await page.addInitScript(() =>
+    document.addEventListener("DOMContentLoaded", () =>
+      document.documentElement.setAttribute("dir", "rtl"),
+    ),
+  );
+  await openDemo(page, "data-table/overview");
+  const pager = page.locator("[data-slot=data-table-pagination]");
+  const next = pager.getByRole("button", { name: "Next page" });
+  const previous = pager.getByRole("button", { name: "Previous page" });
+  // The arrows are mirrored, so Next points left, the way the page reads.
+  expect(await next.locator("svg").evaluate((svg) => getComputedStyle(svg).transform)).not.toBe(
+    "none",
+  );
+  // The two visible buttons are the group's ends: Previous, at the start (the right), rounds its
+  // right corners; Next, at the end, its left ones; each draws its outer border.
+  const corners = (locator: typeof next) =>
+    locator.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        left: parseFloat(style.borderTopLeftRadius),
+        right: parseFloat(style.borderTopRightRadius),
+        borderLeft: parseFloat(style.borderLeftWidth),
+        borderRight: parseFloat(style.borderRightWidth),
+      };
+    });
+  const p = await corners(previous);
+  const n = await corners(next);
+  expect(p.right).toBeGreaterThan(0);
+  expect(p.borderRight).toBeGreaterThan(0);
+  expect(n.left).toBeGreaterThan(0);
+  expect(n.borderLeft).toBeGreaterThan(0);
+  expect((await previous.boundingBox())!.x).toBeGreaterThan((await next.boundingBox())!.x);
+});

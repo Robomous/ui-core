@@ -113,10 +113,17 @@ scrolled. A `DataTableFrame` around it is optional, and its title names the tabl
 
 Every interactive slice can be off. `sortable={false}` draws each header as its title alone, and
 `paginated={false}` keeps every row on one page, which a table without a `DataTablePagination` needs
-past ten rows. A column's `footer` writes a summary row on the header's band, its first cell read
-as the row's label in muted ink, so the figures carry the weight; a function receives the table, so
-a total follows a filter. `caption` on `DataTableContent` is one muted line of context under the
-rows that also names the table, for when a heading above would overstate it.
+past ten rows. A column's `footer` writes a summary row on the header's band; the first data
+column's cell is the row's header (`th scope="row"`), its label in muted ink, so the figures carry
+the weight; a function receives the table, so a total follows a filter. `caption` on
+`DataTableContent` is one muted line of context under the rows that also names the table, for when
+a heading above would overstate it.
+
+<Callout title="Ten rows, unless you say otherwise">
+  `paginated` is on by default, and a page holds ten rows. A table without a `DataTablePagination`
+  shows its first ten and no way to the rest, so a table that only shows rows sets
+  `paginated={false}`. In development DataTable warns in the console when it hides rows that way.
+</Callout>
 
 <Preview demo="data-table/static">
   <Static client:load />
@@ -217,7 +224,11 @@ DataTable follows the width it is given, not the screen's. The filter takes the 
 the Columns button stays beside it, showing its icon alone in a toolbar under 16rem. The table
 scrolls sideways inside its card, while the checkbox column and the first data column stay pinned
 to the start edge, opaque in every row state, with a hairline where the rest slides under them; in
-a right-to-left page they hold the right edge. The footer sits outside the scroller and compacts
+a right-to-left page they hold the right edge. The first column is pinned only while it takes at
+most 40% of the table's width, so the columns after it always have room; a wider one, a long name
+on a phone, scrolls with the rest, and `meta: { pinned: false }` on it never pins it. A control
+that takes focus beside the pinned columns is scrolled clear of them, its focus ring included, so
+the keyboard never lands under them. The footer sits outside the scroller and compacts
 by the table's width, through container queries: under 28rem it shows the position (`2/5`) with
 previous and next; from 28rem the position reads `Page 2 of 5` and first and last join; from 42rem
 Rows per page joins too. Put the column that names a row first, since it is the one that stays.

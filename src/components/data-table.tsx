@@ -171,11 +171,43 @@ function Table({
     const mark = () => element.toggleAttribute("data-scrolled", Math.abs(element.scrollLeft) > 0);
     mark();
     element.addEventListener("scroll", mark, { passive: true });
+    // The pinned width follows the columns' widths, which the scroller and the table resize with.
+    const resize =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => fitPins(element));
+    resize?.observe(element);
+    if (element.firstElementChild) resize?.observe(element.firstElementChild);
+    // A control that takes focus under the pinned columns is scrolled clear of them. The
+    // scroll padding does that for the browser's own focus scrolling, but not in every engine
+    // or direction (Chromium leaves a right-to-left one where it is): it is done here too.
+    const reveal = (event: FocusEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.closest("[data-pin]")) return;
+      // After the frame, so the browser's own focus scroll, which runs after this event, is done.
+      requestAnimationFrame(() => {
+        if (document.activeElement !== target) return;
+        const padding = parseFloat(element.style.scrollPaddingInlineStart) || 0;
+        if (padding === 0) return;
+        const pinned = padding - FOCUS_ROOM;
+        const port = element.getBoundingClientRect();
+        const box = target.getBoundingClientRect();
+        const rtl = getComputedStyle(element).direction === "rtl";
+        // A pixel of slack for sub-pixel column edges.
+        const under = rtl ? box.right > port.right - pinned + 1 : box.left < port.left + pinned - 1;
+        if (under) target.scrollIntoView({ block: "nearest", inline: "nearest" });
+      });
+    };
+    element.addEventListener("focusin", reveal);
     return () => {
+      element.removeEventListener("focusin", reveal);
+      resize?.disconnect();
       element.removeEventListener("scroll", mark);
       element.removeAttribute("data-scrolled");
     };
   }, []);
+  // And after every render, since a column shown or hidden changes what is pinned.
+  React.useLayoutEffect(() => {
+    if (containerRef.current) fitPins(containerRef.current);
+  });
   const frame = React.useContext(TableFrameContext);
   const labelledBy =
     props["aria-labelledby"] ?? (frame?.titled && !props["aria-label"] ? frame.titleId : undefined);
@@ -223,7 +255,12 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("bg-muted/40 [&_tr]:border-b [&_tr]:hover:bg-transparent", className)}
+      // The header row keeps its band while a header's menu is open: the open-menu tint is a body
+      // row's, and the pinned header cells could not follow it.
+      className={cn(
+        "bg-muted/40 [&_tr]:border-b [&_tr]:hover:bg-transparent [&_tr]:has-aria-expanded:bg-transparent",
+        className,
+      )}
       {...props}
     />
   );
@@ -240,15 +277,15 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
 }
 
 /**
- * The closing band for a summary, a mirror of the header: the same faint surface, and the first
- * cell read as the row's label in muted ink, so the figures after it carry the weight.
+ * The closing band for a summary, a mirror of the header: the same faint surface, and the row's
+ * label (DataTableContent's row header) in muted ink, so the figures after it carry the weight.
  */
 function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "border-t bg-muted/40 font-medium tabular-nums [&_td]:h-11 [&_td]:py-0 [&_td:first-child]:font-normal [&_td:first-child]:text-muted-foreground [&_tr]:hover:bg-transparent [&>tr]:last:border-b-0",
+        "border-t bg-muted/40 font-medium tabular-nums [&_td,&_th]:h-11 [&_td,&_th]:py-0 [&_tr]:hover:bg-transparent [&>tr]:last:border-b-0",
         className,
       )}
       {...props}
@@ -330,6 +367,12 @@ type DataTableColumnMeta = {
    * right-to-left page), for figures; their digits become tabular.
    */
   align?: "start" | "end";
+  /**
+   * `false` keeps the first data column from being pinned to the start edge while the table
+   * scrolls sideways. Without it the first column is pinned whenever it takes at most 40% of the
+   * table's width. Meaningless on any other column.
+   */
+  pinned?: boolean;
 };
 
 /**
@@ -408,6 +451,9 @@ function createDataTableColumnHelper<TData extends RowData>(): ColumnHelper<
   return createColumnHelper<DataTableFeatures, TData>();
 }
 
+/** The order of a table the reader cannot sort: the rows as `data` has them. */
+const NO_SORT: DataTableSortingState = [];
+
 /** The page of a table that does not paginate: the first, holding every row. */
 const ALL_ROWS: DataTablePaginationState = { pageIndex: 0, pageSize: Number.MAX_SAFE_INTEGER };
 
@@ -420,7 +466,19 @@ const DataTableContext = React.createContext<{
   selectable: boolean;
   selectAllLabel: string;
   selectRowLabel?: (row: unknown) => string;
+  /** A `DataTablePagination` says it is mounted; the returned function says it left. */
+  registerPager: () => () => void;
 } | null>(null);
+
+/** Whether this is a development build: a bundler writes `production` here for a release one. */
+function isDevelopment() {
+  try {
+    return process.env.NODE_ENV !== "production";
+  } catch {
+    // No bundler and no Node: nothing to say it is development.
+    return false;
+  }
+}
 
 function useDataTableContext(part: string) {
   const context = React.useContext(DataTableContext);
@@ -706,7 +764,7 @@ function DataTable<TData extends RowData>({
         ? (row: DataTableRow<TData>) => selectable(row.original)
         : selectable,
     state: {
-      sorting,
+      sorting: sortable ? sorting : NO_SORT,
       columnFilters,
       globalFilter,
       columnVisibility,
@@ -721,10 +779,34 @@ function DataTable<TData extends RowData>({
     onPaginationChange: setPagination,
   });
 
+  // A paginated table with more rows than a page and no pager shows its first page and hides the
+  // rest with no way to reach them: a 0.6 `Table` ported without `paginated={false}`. Say so once,
+  // in development. A pager registers in its own effect, which runs before this one.
+  const pagers = React.useRef(0);
+  const warned = React.useRef(false);
+  const registerPager = React.useCallback(() => {
+    pagers.current += 1;
+    return () => {
+      pagers.current -= 1;
+    };
+  }, []);
+  React.useEffect(() => {
+    if (warned.current || !paginated || pagers.current > 0) return;
+    if (table.getPrePaginatedRowModel().rows.length <= pagination.pageSize) return;
+    if (!isDevelopment()) return;
+    warned.current = true;
+    console.warn(
+      "DataTable: rows past the first page are hidden and no DataTablePagination reaches them. " +
+        "Add a DataTablePagination inside DataTableContent, or set paginated={false} to show " +
+        "every row.",
+    );
+  });
+
   // The context is not generic over the row type; `useDataTable` types it back for its caller.
   const context = {
     table: table as unknown as DataTableInstance<RowData>,
     selectable: withSelect,
+    registerPager,
     selectAllLabel,
     selectRowLabel: selectRowLabel as ((row: unknown) => string) | undefined,
   };
@@ -962,6 +1044,33 @@ function DataTableColumnHeader<TData extends RowData, TValue = unknown>({
   );
 }
 
+/** The room left between the pinned columns and a control scrolled into view beside them. */
+const FOCUS_ROOM = 8;
+
+/** The widest the first data column may be, as a share of the scroller, and still be pinned. */
+const PIN_SHARE = 0.4;
+
+/**
+ * Measures the pinned columns of the table in `scroller` (their header cells carry `data-pin`):
+ * the first data column stays pinned only while it takes at most `PIN_SHARE` of the scroller, so
+ * the columns after it always have room (`data-unpinned` otherwise, which lets it scroll), and the
+ * scroller's `scroll-padding-inline-start` is the pinned width, so a control that takes focus is
+ * scrolled clear of the pinned columns and never hidden under them (WCAG 2.4.11).
+ */
+function fitPins(scroller: HTMLElement) {
+  const head = scroller.querySelector("thead tr");
+  const select = head?.querySelector<HTMLElement>(':scope > [data-pin="select"]');
+  const first = head?.querySelector<HTMLElement>(':scope > [data-pin="first"]');
+  // Fractional widths: a column edge sits between pixels, and the padding must reach it.
+  const width = (cell: HTMLElement | null | undefined) => cell?.getBoundingClientRect().width ?? 0;
+  const fits = first != null && width(first) <= scroller.clientWidth * PIN_SHARE;
+  scroller.toggleAttribute("data-unpinned", !fits);
+  const pinned = width(select) + (fits ? width(first) : 0);
+  // Plus 8px of room for what draws past a control's box: its 2px focus ring, and a header
+  // button's negative margin. The browser snaps the scroll to whole pixels besides.
+  scroller.style.scrollPaddingInlineStart = pinned > 0 ? `${pinned + FOCUS_ROOM}px` : "";
+}
+
 /**
  * The classes of a cell pinned to the table's start edge while the rest scrolls under it: the
  * checkbox column at the edge, and the first data column beside it (`offset`). A pinned cell is
@@ -970,24 +1079,23 @@ function DataTableColumnHeader<TData extends RowData, TValue = unknown>({
  * pinned column (`edge`) draws a hairline at its end while the scroller is scrolled from its start.
  * Logical properties throughout, so a right-to-left page pins the right edge.
  */
-function pinnedCell({
-  offset,
-  edge,
-  tint,
-}: {
-  offset: boolean;
-  edge: boolean;
-  tint: "band" | "row";
-}) {
+function pinnedCell(kind: "select" | "first", tint: "band" | "row", offset: boolean) {
   return cn(
     // A stacking context of its own, so the tint (z -1) paints over the card and under the content.
-    "sticky z-1 bg-card before:pointer-events-none before:absolute before:inset-0 before:-z-1",
+    // No transition: pinning follows a measurement, and a reduced-motion frame of fade between the
+    // pinned and the scrolling look would only be a flash of the wrong one.
+    "sticky z-1 bg-card transition-none before:pointer-events-none before:absolute before:inset-0 before:-z-1",
+    "after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-px after:bg-border after:opacity-0",
     offset ? "start-10" : "start-0",
     tint === "band"
       ? "before:bg-muted/40"
       : "group-hover/row:before:bg-muted/40 group-has-aria-expanded/row:before:bg-muted/40 group-data-[state=selected]/row:before:bg-muted/70",
-    edge &&
-      "after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-px after:bg-border after:opacity-0 group-data-scrolled/scroller:after:opacity-100",
+    kind === "first"
+      ? // The pinned edge while scrolled; and a first column too wide to pin scrolls like the rest,
+        // its row's own tint showing through.
+        "group-data-scrolled/scroller:after:opacity-100 group-data-unpinned/scroller:static group-data-unpinned/scroller:bg-transparent group-data-unpinned/scroller:before:hidden group-data-unpinned/scroller:after:hidden"
+      : // The checkbox column draws the edge itself when the first column is not pinned beside it.
+        "group-data-scrolled/scroller:group-data-unpinned/scroller:after:opacity-100",
   );
 }
 
@@ -1028,16 +1136,21 @@ function DataTableContent({
   const visible = table.getVisibleLeafColumns();
   const span = visible.length;
   const hasSelect = visible.some((column) => column.id === SELECT_COLUMN_ID);
-  const firstData = visible.find((column) => column.id !== SELECT_COLUMN_ID)?.id;
+  const first = visible.find((column) => column.id !== SELECT_COLUMN_ID);
+  const firstData = first?.columnDef.meta?.pinned === false ? undefined : first?.id;
+  const labelColumn = first?.id;
   // A summary row only when a visible column writes one.
   const summarised = visible.some((column) => column.columnDef.footer !== undefined);
   /** The classes that pin the column, or none for a column that scrolls. */
   const pin = (id: string, tint: "band" | "row") =>
     id === SELECT_COLUMN_ID
-      ? pinnedCell({ offset: false, edge: false, tint })
+      ? pinnedCell("select", tint, false)
       : id === firstData
-        ? pinnedCell({ offset: hasSelect, edge: true, tint })
+        ? pinnedCell("first", tint, hasSelect)
         : undefined;
+  /** What the header cell tells `fitPins` it is. */
+  const pinOf = (id: string) =>
+    id === SELECT_COLUMN_ID ? "select" : id === firstData ? "first" : undefined;
   return (
     <Table data-slot="data-table-content" className={className} footer={children} {...props}>
       {caption ? <TableCaption>{caption}</TableCaption> : null}
@@ -1051,6 +1164,7 @@ function DataTableContent({
               return (
                 <TableHead
                   key={header.id}
+                  data-pin={pinOf(column.id)}
                   colSpan={header.colSpan > 1 ? header.colSpan : undefined}
                   aria-sort={
                     sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined
@@ -1083,6 +1197,7 @@ function DataTableContent({
               {row.getVisibleCells().map((cell) => (
                 <TableCell
                   key={cell.id}
+                  data-pin={pinOf(cell.column.id)}
                   className={cn(
                     cell.column.columnDef.meta?.align === "end" && "text-end tabular-nums",
                     pin(cell.column.id, "row"),
@@ -1105,18 +1220,39 @@ function DataTableContent({
         <TableFooter>
           {table.getFooterGroups().map((group) => (
             <TableRow key={group.id}>
-              {group.headers.map((footer) => (
-                <TableCell
-                  key={footer.id}
-                  colSpan={footer.colSpan > 1 ? footer.colSpan : undefined}
-                  className={cn(
-                    footer.column.columnDef.meta?.align === "end" && "text-end",
-                    pin(footer.column.id, "band"),
-                  )}
-                >
-                  {footer.isPlaceholder ? null : <FlexRender footer={footer} />}
-                </TableCell>
-              ))}
+              {group.headers.map((footer) => {
+                const className = cn(
+                  footer.column.columnDef.meta?.align === "end" && "text-end",
+                  pin(footer.column.id, "band"),
+                );
+                const content = footer.isPlaceholder ? null : <FlexRender footer={footer} />;
+                // The first data column's cell labels the row: its header, in muted ink at normal
+                // weight, past an empty checkbox cell.
+                return footer.column.id === labelColumn ? (
+                  <th
+                    key={footer.id}
+                    data-pin={pinOf(footer.column.id)}
+                    scope="row"
+                    data-slot="table-cell"
+                    colSpan={footer.colSpan > 1 ? footer.colSpan : undefined}
+                    className={cn(
+                      "px-3 text-start align-middle font-normal whitespace-nowrap text-muted-foreground first:ps-4 last:pe-4",
+                      className,
+                    )}
+                  >
+                    {content}
+                  </th>
+                ) : (
+                  <TableCell
+                    key={footer.id}
+                    data-pin={pinOf(footer.column.id)}
+                    colSpan={footer.colSpan > 1 ? footer.colSpan : undefined}
+                    className={className}
+                  >
+                    {content}
+                  </TableCell>
+                );
+              })}
             </TableRow>
           ))}
         </TableFooter>
@@ -1219,7 +1355,8 @@ function DataTablePagination({
   /** The name, and tooltip, of the button that goes to the last page. */
   lastPageLabel?: string;
 }) {
-  const { table, selectable } = useDataTableContext("DataTablePagination");
+  const { table, selectable, registerPager } = useDataTableContext("DataTablePagination");
+  React.useEffect(() => registerPager(), [registerPager]);
   const { pageIndex, pageSize } = table.state.pagination;
   const page = pageIndex + 1;
   const pageCount = table.getPageCount();
@@ -1327,23 +1464,23 @@ function DataTablePagination({
                   onClick={() => table.setPageIndex(0)}
                   className="hidden @md/pager:inline-flex"
                 >
-                  <ChevronsLeftIcon />
+                  <ChevronsLeftIcon className="cn-rtl-flip" />
                 </PagerButton>
                 <PagerButton
                   label={previousPageLabel}
                   disabled={loading || first}
                   onClick={() => table.setPageIndex(pageIndex - 1)}
-                  className="@max-md/pager:rounded-l-control! @max-md/pager:border-l!"
+                  className="@max-md/pager:rounded-s-control! @max-md/pager:border-s!"
                 >
-                  <ChevronLeftIcon />
+                  <ChevronLeftIcon className="cn-rtl-flip" />
                 </PagerButton>
                 <PagerButton
                   label={nextPageLabel}
                   disabled={loading || last}
                   onClick={() => table.setPageIndex(pageIndex + 1)}
-                  className="@max-md/pager:rounded-r-control!"
+                  className="@max-md/pager:rounded-e-control! @max-md/pager:border-e!"
                 >
-                  <ChevronRightIcon />
+                  <ChevronRightIcon className="cn-rtl-flip" />
                 </PagerButton>
                 <PagerButton
                   label={lastPageLabel}
@@ -1351,7 +1488,7 @@ function DataTablePagination({
                   onClick={() => table.setPageIndex(pageCount - 1)}
                   className="hidden @md/pager:inline-flex"
                 >
-                  <ChevronsRightIcon />
+                  <ChevronsRightIcon className="cn-rtl-flip" />
                 </PagerButton>
               </ButtonGroup>
             </div>
