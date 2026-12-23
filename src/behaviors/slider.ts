@@ -192,6 +192,12 @@ type Gesture = {
   y: number;
   /** A drag (or a mouse press), as opposed to a touch that has not yet moved past the slop. */
   active: boolean;
+  /**
+   * A touch that moved past the slop across the axis: a swipe, the page's. It never becomes a drag
+   * or a tap, even when the browser does not take the pan and cancel the pointer (a page it
+   * cannot scroll, or a pan it has not started yet).
+   */
+  swiped: boolean;
   before: number[];
 };
 
@@ -300,7 +306,7 @@ export function useSliderBehavior(options: SliderBehaviorOptions) {
     if (!g || g.id !== event.pointerId) return;
     gesture.current = null;
     // A tap puts the value where it landed, on release.
-    if (!cancelled && !g.active && g.touch) place(g.index, valueAt(event));
+    if (!cancelled && !g.active && !g.swiped && g.touch) place(g.index, valueAt(event));
     if (rootRef.current?.hasPointerCapture(event.pointerId)) {
       rootRef.current.releasePointerCapture(event.pointerId);
     }
@@ -346,6 +352,7 @@ export function useSliderBehavior(options: SliderBehaviorOptions) {
       x: event.clientX,
       y: event.clientY,
       active: false,
+      swiped: false,
       before: values,
     };
     gesture.current = g;
@@ -360,11 +367,17 @@ export function useSliderBehavior(options: SliderBehaviorOptions) {
     const g = gesture.current;
     if (!g || g.id !== event.pointerId) return;
     if (!g.active) {
+      if (g.swiped) return;
       const dx = event.clientX - g.x;
       const dy = g.y - event.clientY;
       const [along, across] = vertical ? [dy, dx] : [dx, dy];
-      if (Math.abs(along) < SLOP) return;
       // The other axis is the page's: `touch-action` lets the browser take it, and cancel this.
+      // A swipe across stays the page's even if the browser does not take it: no drag, no tap.
+      if (g.touch && Math.abs(across) >= SLOP && Math.abs(across) > Math.abs(along)) {
+        g.swiped = true;
+        return;
+      }
+      if (Math.abs(along) < SLOP) return;
       if (g.touch && Math.abs(across) > Math.abs(along)) return;
       begin(g, event);
       return;

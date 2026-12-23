@@ -816,6 +816,27 @@ describe("Slider", () => {
       expect(thumb.getAttribute("aria-valuenow")).toBe("20");
     });
 
+    // CI (PR #295, run 51293174115): a vertical swipe the browser did not take as a pan ended in a
+    // pointerup, not a pointercancel, and was taken for a tap: the value jumped to where it began.
+    it("keeps a swipe across the axis the page's, even when no pointercancel ends it", () => {
+      const onValueChange = vi.fn();
+      render(<Slider aria-label="Swipe" defaultValue={[50]} onValueChange={onValueChange} />);
+      const thumb = screen.getByRole("slider", { name: "Swipe" });
+      const root = thumb.closest<HTMLElement>('[data-slot="slider"]')!;
+      lay(root);
+      const touch = { pointerId: 9, pointerType: "touch" };
+      fireEvent.pointerDown(root, { ...touch, button: 0, clientX: at(30), clientY: 16 });
+      fireEvent.pointerMove(root, { ...touch, clientX: at(30), clientY: 40 });
+      fireEvent.pointerMove(root, { ...touch, clientX: at(30), clientY: 120 });
+      // Then sideways along the slider: the gesture is still the page's, not a drag.
+      fireEvent.pointerMove(root, { ...touch, clientX: at(80), clientY: 120 });
+      expect(root.hasAttribute("data-dragging")).toBe(false);
+      fireEvent.pointerUp(root, { ...touch, clientX: at(80), clientY: 120 });
+      expect(thumb.getAttribute("aria-valuenow")).toBe("50");
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(root.hasAttribute("data-held")).toBe(false);
+    });
+
     it("marks the slider as dragged from pointer down until the pointer is released", () => {
       const onPointerDown = vi.fn();
       render(<Slider aria-label="Drag" defaultValue={[50]} onPointerDown={onPointerDown} />);

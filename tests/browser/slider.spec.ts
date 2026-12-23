@@ -336,6 +336,23 @@ test.describe("touch", () => {
     await page.evaluate(() => {
       document.body.style.minHeight = "300vh";
     });
+    // The gesture goes to the compositor, which scrolls only what a rendered frame told it is
+    // scrollable: wait for the taller page to be laid out and painted before swiping. Sent
+    // earlier, on a loaded CI runner the swipe met a page it could not pan (run 51293174115).
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            new Promise<boolean>((resolve) =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() =>
+                  resolve(document.documentElement.scrollHeight > window.innerHeight * 2),
+                ),
+              ),
+            ),
+        ),
+      )
+      .toBe(true);
     const thumb = page.getByRole("slider", { name: "Volume" });
     const root = rootOf(thumb);
     const cdp = await page.context().newCDPSession(page);
@@ -364,18 +381,34 @@ test.describe("motion", () => {
     const thumb = page.getByRole("slider", { name: "Volume" });
     const root = rootOf(thumb);
     await tabTo(page, thumb);
+    // The glide lasts 150ms, and a loaded runner can take longer than that to read it after the
+    // key (WebKit in CI found none left, run 51293174115): record it when it starts instead.
+    const started = thumb.evaluate(
+      (el) =>
+        new Promise<{ property: string; duration: unknown; easing: string | undefined }[]>(
+          (resolve) => {
+            el.addEventListener("transitionrun", function onRun(event) {
+              if ((event as TransitionEvent).propertyName !== "transform") return;
+              el.removeEventListener("transitionrun", onRun);
+              resolve(
+                el.getAnimations().map((animation) => {
+                  const timing = animation.effect!.getTiming();
+                  return {
+                    property: (animation as CSSTransition).transitionProperty,
+                    duration: timing.duration,
+                    easing: timing.easing,
+                  };
+                }),
+              );
+            });
+          },
+        ),
+    );
+    // The listener is in place before the key is pressed.
+    await thumb.evaluate(() => undefined);
     await page.keyboard.press("ArrowRight");
     await expect(thumb).toHaveAttribute("aria-valuenow", "65");
-    const glides = await thumb.evaluate((el) =>
-      el.getAnimations().map((animation) => {
-        const timing = animation.effect!.getTiming();
-        return {
-          property: (animation as CSSTransition).transitionProperty,
-          duration: timing.duration,
-          easing: timing.easing,
-        };
-      }),
-    );
+    const glides = await started;
     expect(glides).toContainEqual({
       property: "transform",
       duration: 150,
