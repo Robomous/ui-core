@@ -220,8 +220,9 @@ What changes for an app:
 - **The opaque ring's colour is `!important`.** A `className` such as
   `focus-visible:ring-primary` on one of those parts can no longer recolour the ring, and a status
   variant cannot dim it. To remove a ring on a part you own, write `focus-visible:ring-0` under
-  the same variant. `Button`'s destructive variant and the `Badge` status variants lost their own
-  faint `ring-destructive/20`-style rings and focus with the soft one.
+  the same variant. The `Badge` status variants lost their own faint `ring-destructive/20`-style
+  rings and focus with the soft one. `Button`'s destructive variant keeps its red edge and ring
+  (#298), drawn at the soft focus's 3px where 0.6 drew 2px.
 - **An invalid field is red and nothing else.** An `aria-invalid` field draws its destructive
   border and no ring at rest; on focus its soft ring turns destructive
   (`aria-invalid:focus-visible:ring-destructive/30`), so a red border is never framed by a grey
@@ -483,28 +484,49 @@ component from this package.
   wants the old values declares `--destructive` itself after the import. `muted-foreground` is
   unchanged in dark.
 - **The Slider is redrawn** (#297, the maintainer's *Fija*): one 32px row, where 0.6 drew a thin
-  track and a 12px square thumb. A `muted` trough (4px corners) holds a raised block, the filled
-  range, in `background` (`foreground` at 15% over it in dark) with a hairline and the small drop
-  shadow; a thin handle in `ring` at 45% sits 6px inside the block's end, firmer (65%) while the
-  reader hovers, focuses, drags or touches, and longer on keyboard focus or a drag. The new `label`
-  is written on the block and the value at the end of the row (section 1). A track of 12 steps or
-  fewer draws a dot per step. The range no longer fills with `primary`, nor with `selection`:
-  neutral roles only. Focus is the field focus (a 1px `--focus-edge` line inside, the field halo
-  outside), hover the fields' veil, `aria-invalid` a destructive edge. The handle is below the 3:1
-  of WCAG 1.4.11 by the maintainer's choice (1.82:1 and 1.61:1 at rest, 2.49:1 and 2.00:1 while
-  interacting); the value is always written as text. A keyboard step glides 150ms, nothing glides
-  under reduced motion. Vertical, the label is on top, the value at the foot and the block rises
-  from the bottom, 48px wide. A row holding a Slider grows to 32px (12px in 0.6), and a screenshot
-  test will notice.
-- **The destructive `Button` is solid** (#204). In 0.6 it wore the status tint, red ink on
-  `/10` of itself (`/20` in dark), like the destructive `Badge`. It now wears that pair swapped:
-  `bg-destructive text-destructive-foreground`, red-700 under red-50 in light and red-300 under
-  red-950 in dark, with a hover that mixes the role 12% toward `foreground`. The text reads
-  5.88:1 in light and 8.40:1 in dark. `--destructive-foreground` changed to make that hold: it was
-  a literal in both themes, and the dark one read 2.49:1 on `--destructive`. The Badge, the
-  destructive menu item, the modal band and the toasts keep the tint. No edit is needed; a
-  screenshot test of a destructive button will notice. There is no tinted button variant: a
-  product that needs one opens an issue rather than overriding the class.
+  track and a 12px square thumb. A `muted` trough (a control's corners) holds a raised block, the
+  filled range, in `background` (`foreground` at 15% over it in dark) with a hairline and the small
+  drop shadow; a thin handle in `ring` at 45% sits 6px inside the block's end, firmer (65%) while
+  the reader hovers, focuses, drags or touches, and longer on keyboard focus or a drag. The new
+  `label` is written on the block and the value at the end of the row (section 1). A track of 12
+  steps or fewer draws a dot per step. The range no longer fills with `primary`, nor with
+  `selection`: neutral roles only. Focus is the field focus (a 1px `--focus-edge` line inside, the
+  field halo outside), hover the fields' veil, `aria-invalid` a destructive edge. The handle is
+  below the 3:1 of WCAG 1.4.11 by the maintainer's choice (1.82:1 and 1.61:1 at rest, 2.49:1 and
+  2.00:1 while interacting); the value is always written as text. A keyboard step glides 150ms,
+  nothing glides under reduced motion. Vertical, the label is on top, the value at the foot and the
+  block rises from the bottom, 48px wide. A row holding a Slider grows to 32px (12px in 0.6), and a
+  screenshot test will notice.
+- **The destructive `Button` stays soft** (#298). It wears the classes it wore in 0.6,
+  `bg-destructive/10 text-destructive hover:bg-destructive/20` (`/20` and `/30` in dark), with a
+  destructive focus edge (`/40`) and ring (`/20`, `/40` in dark). What a 0.6 screen shows changes
+  only through the roles and the focus: `--destructive` is red-700 in light and red-300 in dark
+  (above), and the ring is the soft focus's 3px, where 0.6 drew 2px. The label reads 5.30:1 at
+  rest and 4.38:1 on hover in light, 7.20:1 and 5.50:1 in dark. The light hover, and a count
+  `Badge` inside the button (3.25:1 to 3.88:1), are under 4.5:1 by the maintainer's choice, the
+  exceptions DESIGN lists under *Text contrast*. No edit is needed; a screenshot test of a
+  focused destructive button will notice the wider ring. During 0.7 development the variant was
+  briefly solid (#204), `bg-destructive text-destructive-foreground`; that look never shipped. An
+  app that wants a solid destructive action writes it as a variant of its own, from the roles,
+  which `Button` merges over its own classes:
+
+  ```tsx
+  import { Button } from "@robomous/ui-core";
+  import type { ComponentProps } from "react";
+
+  const SOLID =
+    "bg-destructive text-destructive-foreground dark:bg-destructive " +
+    "hover:bg-[color-mix(in_oklab,var(--destructive),var(--foreground)_12%)] " +
+    "dark:hover:bg-[color-mix(in_oklab,var(--destructive),var(--foreground)_12%)]";
+
+  export function SolidDestructiveButton({ className, ...props }: ComponentProps<typeof Button>) {
+    return <Button {...props} variant="destructive" className={`${SOLID} ${className ?? ""}`} />;
+  }
+  ```
+
+  `--destructive-foreground` stays, so the solid pair still reads 5.88:1 in light and 8.40:1 in
+  dark. The Badge, the destructive menu item, the modal band and the toasts wear the same tint as
+  the Button.
 - **A count in a control is a `Badge variant="count"`** (#243). The new variant takes its colour
   from the control that holds it (its ink, over a 14% wash of that ink) and, as the control's last
   child, sits in a pocket at its trailing edge: a 20px box with 11px type, the same inset above,

@@ -4,12 +4,14 @@
  * The `count` Badge against every host it lives in (WCAG 1.4.3, 4.5:1 for text).
  *
  * The badge paints no colour of its own: its ink is the host's and its surface is a wash of that
- * ink, `bg-current/14` (`/18` on a solid Button). So the pair to hold is the host's ink on a share
- * of itself over the host's surface, and it has to hold in every state a host paints: each Button
- * variant at rest, hovered and open, a highlighted menu item, a sidebar row, a tab, a table row, in
- * both themes. The shares are read from `badge.tsx` and the hover mixes from `button.tsx`, so a
+ * ink, `bg-current/14` (`/18` in a `default` or `destructive` Button). So the pair to hold is the
+ * host's ink on a share of itself over the host's surface, and it has to hold in every state a host
+ * paints: each Button variant at rest, hovered and open, a highlighted menu item, a sidebar row, a
+ * tab, a table row, in both themes. The shares are read from `badge.tsx` and the hover mixes from `button.tsx`, so a
  * lighter wash or a heavier hover fails here. `tests/browser/badge-pocket.spec.ts` measures the
- * same pairs where they are drawn.
+ * same pairs where they are drawn. A count Badge in the soft destructive Button reads under 4.5:1
+ * by the maintainer's decision (#298); those cases are named in `contrast-exceptions.ts` and held
+ * at their floor, and every other case keeps 4.5:1.
  */
 
 import { readFileSync } from "node:fs";
@@ -18,13 +20,12 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { contrast, over, resolve, type Rgb } from "./contrast";
+import { exceptionNote, minimumFor, type ContrastExceptionId } from "./contrast-exceptions";
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 const STYLESHEET = read("../../src/theme/styles.css");
 const BADGE = read("../../src/components/badge.tsx");
 const BUTTON = read("../../src/components/button.tsx");
-
-const MINIMUM = 4.5;
 
 /** The `{ … }` body of the block whose header appears first, matched by brace depth. */
 function blockBody(css: string, header: string): string {
@@ -58,7 +59,7 @@ const WASH = shareOf("bg-current");
 const SOLID_WASH = shareOf("group-data-[variant=default]/button:bg-current");
 
 describe("the count Badge's wash", () => {
-  it("is a share of the host's ink, a little more on a solid Button", () => {
+  it("is a share of the host's ink, a little more in a default or destructive Button", () => {
     expect(WASH).toBeGreaterThan(0.1);
     expect(SOLID_WASH).toBeGreaterThanOrEqual(WASH);
     expect(shareOf("group-data-[variant=destructive]/button:bg-current")).toBe(SOLID_WASH);
@@ -104,8 +105,16 @@ for (const [theme, header] of [
     const secondaryHover = mixOf(
       /hover:bg-\[color-mix\(in_oklch,var\(--secondary\),var\(--foreground\)_(\d+)%\)\]/,
     );
-    const destructiveHover = mixOf(
-      /hover:bg-\[color-mix\(in_oklab,var\(--destructive\),var\(--foreground\)_(\d+)%\)\]/,
+    /** The destructive Button's tint at rest and on hover (#298), read from `button.tsx`. */
+    const destructiveButton = (prefix: string): number => {
+      const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return mixOf(new RegExp(`(?<![\\w:\\]-])${escaped}/(\\d+)`));
+    };
+    const destructiveButtonRest = destructiveButton(
+      dark ? "dark:bg-destructive" : "bg-destructive",
+    );
+    const destructiveButtonHover = destructiveButton(
+      dark ? "dark:hover:bg-destructive" : "hover:bg-destructive",
     );
 
     interface Host {
@@ -116,6 +125,8 @@ for (const [theme, header] of [
       solid?: boolean;
       /** A wash other than the usual one, where the host's own tint would sink it. */
       share?: number;
+      /** The maintainer's exception for a state, by its index in `surfaces`; 4.5:1 otherwise. */
+      exceptions?: (ContrastExceptionId | undefined)[];
     }
     const hosts: Host[] = [
       {
@@ -125,10 +136,21 @@ for (const [theme, header] of [
         solid: true,
       },
       {
+        // Soft since #298: the role's ink on a tint of itself over the page, with the wash
+        // `badge.tsx` gives a Badge in a destructive Button.
         name: "Button destructive, rest and hover",
-        ink: c("destructive-foreground"),
-        surfaces: [c("destructive"), over(c("foreground"), destructiveHover, c("destructive"))],
-        solid: true,
+        ink: c("destructive"),
+        surfaces: [
+          over(c("destructive"), destructiveButtonRest, page),
+          over(c("destructive"), destructiveButtonHover, page),
+        ],
+        share: shareOf("group-data-[variant=destructive]/button:bg-current"),
+        exceptions: dark
+          ? [undefined, "count-badge-destructive-button-hover-dark"]
+          : [
+              "count-badge-destructive-button-rest-light",
+              "count-badge-destructive-button-hover-light",
+            ],
       },
       {
         name: "Button secondary, rest and hover",
@@ -202,13 +224,15 @@ for (const [theme, header] of [
     ];
 
     for (const host of hosts) {
-      it(`${host.name}`, () => {
-        const share = host.share ?? (host.solid ? SOLID_WASH : WASH);
-        for (const surface of host.surfaces) {
+      const share = host.share ?? (host.solid ? SOLID_WASH : WASH);
+      host.surfaces.forEach((surface, state) => {
+        const exception = host.exceptions?.[state];
+        const minimum = minimumFor(exception);
+        it(`${host.name}, state ${state + 1}, at least ${minimum}:1${exceptionNote(exception)}`, () => {
           expect(contrast(host.ink, over(host.ink, share, surface))).toBeGreaterThanOrEqual(
-            MINIMUM,
+            minimum,
           );
-        }
+        });
       });
     }
 
@@ -217,7 +241,7 @@ for (const [theme, header] of [
       "a %s Badge in a highlighted menu item keeps accent-foreground legible",
       (status) => {
         expect(contrast(c("accent-foreground"), c(`${status}-surface`))).toBeGreaterThanOrEqual(
-          MINIMUM,
+          minimumFor(),
         );
       },
     );

@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { contrast, over, resolve, type Rgb } from "./contrast";
+import { exceptionNote, minimumFor, type ContrastExceptionId } from "./contrast-exceptions";
 
 /** A component's source: the destructive recipes below are read from it, not restated. */
 function component(name: string): string {
@@ -43,15 +44,6 @@ function primaryMixesOf(source: string): { share: number; toward: string }[] {
   if (mixes.length === 0)
     throw new Error("button.tsx: the default variant mixes no role into --primary");
   return mixes.map((m) => ({ share: Number(m[1]) / 100, toward: m[2] }));
-}
-
-/** The share of `--foreground` the destructive Button's hover mixes into the role: 0.12 for `_12%`. */
-function mixShareOf(source: string): number {
-  const match = source.match(
-    /hover:bg-\[color-mix\(in_oklab,var\(--destructive\),var\(--foreground\)_(\d+)%\)\]/,
-  );
-  if (!match) throw new Error("button.tsx has no destructive hover mix toward --foreground");
-  return Number(match[1]) / 100;
 }
 
 const STYLESHEET = readFileSync(
@@ -397,13 +389,12 @@ describe("base layer", () => {
  * paint, written as the classes they wear: `text-muted-foreground` on
  * `bg-muted`, `bg-muted/40` over the page, a checked option's `bg-primary/5`,
  * `text-destructive` on `bg-destructive/10`, and the destructive Button's
- * `text-destructive-foreground` on `bg-destructive`. Values are resolved from the
+ * `text-destructive` on its tint at rest and on hover. Values are resolved from the
  * stylesheet, so darkening a role back under the line fails here before the
- * browser audit sees it.
+ * browser audit sees it. The pairs the maintainer holds below 4.5:1 are named in
+ * `contrast-exceptions.ts` and held at their floor there; no other pair is.
  */
 describe("contrast", () => {
-  const MINIMUM = 4.5;
-
   for (const [theme, header] of [
     ["light", ":root {"],
     ["dark", ".dark {"],
@@ -412,8 +403,9 @@ describe("contrast", () => {
       const role = declarations(blockBody(STYLESHEET, header));
       const colour = (name: string): Rgb => resolve(role.get(name) ?? "");
 
-      const pairs: [label: string, ink: Rgb, surface: Rgb][] = [];
-      const add = (label: string, ink: Rgb, surface: Rgb) => pairs.push([label, ink, surface]);
+      const pairs: [label: string, ink: Rgb, surface: Rgb, exception?: ContrastExceptionId][] = [];
+      const add = (label: string, ink: Rgb, surface: Rgb, exception?: ContrastExceptionId) =>
+        pairs.push([label, ink, surface, exception]);
 
       // A surface and the ink written for it.
       for (const [surface, ink] of [
@@ -492,18 +484,32 @@ describe("contrast", () => {
           );
         }
       }
-      // The destructive Button wears the pair swapped (#204): the role is its opaque surface and
-      // `destructive-foreground` its ink. Its hover mixes the role toward `foreground` by the share
-      // read from button.tsx, so a mix that lands on the ink's side of the line fails here. `over`
-      // blends in sRGB where the CSS mixes in oklab; the two differ by under 0.05:1 here.
-      const destructiveInk = colour("destructive-foreground");
-      add("destructive-foreground on destructive", destructiveInk, destructive);
-      const towardForeground = mixShareOf(component("button"));
-      add(
-        `destructive-foreground on the Button's hover, destructive with foreground ${towardForeground * 100}%`,
-        destructiveInk,
-        over(colour("foreground"), towardForeground, destructive),
-      );
+      // The destructive Button (#298): `text-destructive` on a tint of the role, at rest and on
+      // hover, the steps read from button.tsx, over the page-level surfaces a Button sits on. A
+      // heavier tint fails here. The light hover is the maintainer's exception (#298), held at
+      // its floor in `contrast-exceptions.ts`; everything else keeps 4.5:1.
+      for (const prefix of theme === "light"
+        ? ["bg-destructive", "hover:bg-destructive"]
+        : ["dark:bg-destructive", "dark:hover:bg-destructive"]) {
+        const step = alphaOf(component("button"), prefix);
+        for (const surface of ["background", "card", "popover", "sidebar"]) {
+          const exception: ContrastExceptionId | undefined =
+            prefix === "hover:bg-destructive"
+              ? surface === "sidebar"
+                ? "destructive-button-hover-light-sidebar"
+                : "destructive-button-hover-light"
+              : undefined;
+          add(
+            `destructive on the Button's ${prefix}/${step * 100} over ${surface}`,
+            destructive,
+            over(destructive, step, colour(surface)),
+            exception,
+          );
+        }
+      }
+      // `destructive-foreground` is no longer worn by the Button, but the role pair stays: the ink
+      // written for the solid role.
+      add("destructive-foreground on destructive", colour("destructive-foreground"), destructive);
 
       // The primary Button's hover (#206): the role mixed toward the page, read from button.tsx,
       // under its ink. At rest the fill is the role itself, held by the pair above.
@@ -544,9 +550,12 @@ describe("contrast", () => {
         over(destructive, share, page),
       );
 
-      it.each(pairs)("%s is at least 4.5:1", (label, ink, surface) => {
-        expect(contrast(ink, surface), label).toBeGreaterThanOrEqual(MINIMUM);
-      });
+      for (const [label, ink, surface, exception] of pairs) {
+        const minimum = minimumFor(exception);
+        it(`${label} is at least ${minimum}:1${exceptionNote(exception)}`, () => {
+          expect(contrast(ink, surface), label).toBeGreaterThanOrEqual(minimum);
+        });
+      }
     });
   }
 

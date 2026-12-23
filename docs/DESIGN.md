@@ -206,12 +206,13 @@ every consumer's `:root` through the roles, and `--color-rose-500` appears once 
 ### Text contrast
 
 **Every ink role reaches 4.5:1 (WCAG 1.4.3) on every surface a component paints it over, in both
-themes**, and `tests/theme/tokens.test.ts` resolves the stylesheet and fails if one drops under.
+themes**, apart from the maintainer's exceptions listed at the end of this section, and
+`tests/theme/tokens.test.ts` resolves the stylesheet and fails if one drops under.
 The pairs it holds are each `-foreground` on its surface, status ink on its `-surface`,
 `muted-foreground` on `background`, `card`, `popover`, `secondary`, `accent`, `sidebar`, the
 `muted/40` and `muted/50` tints and a checked option's `primary/5`, and `destructive` on itself at
 `/10` (`/20` in dark) over each page surface, and on its hover tint (below), and the destructive
-Button's `destructive-foreground` on `destructive`, at rest and on its hover mix, and
+Button's `destructive` on its own tint, at rest and on hover (below), and
 `selection-foreground` on `selection`, at rest and on the hover mix a checked control wears, and
 `selection-ink` on FilterBar's `selection` tint and its hover step over every page surface.
 `selection` itself is held at 3:1 against every surface a control sits on (4.39:1 on `muted` in
@@ -224,7 +225,7 @@ over it. `muted-foreground` is `neutral-600` (`#525252`), 7.03:1 on `#f3f3f3`, i
 
 Each is a step of the scale, not a mix of two: a `color-mix` between 500 and 600 would clear 4.5:1
 too, but Tailwind's compile adds an `@supports` fallback for it to every consumer's `:root`, for a
-grey. `destructive` is the ink, the ring, the border and the destructive Button's surface, so one
+grey. `destructive` is the ink, the ring, the border and the destructive Button's tint, so one
 darker role fixes the Badge, the Button, the error text and the destructive menu item together.
 
 **The destructive hover is held too (#139).** It is the tightest destructive pair, the role over a
@@ -237,12 +238,28 @@ the rest tint (`/20`) was already only 4.63:1 there. At red-300 the rest tint re
 the border of an invalid control (`/50` of the role) reaches 3.24:1 on a card where it read
 2.43:1, so it clears the 3:1 of WCAG 1.4.11. One pair stays under the line: a light hover on a
 solid `muted` or `accent` well reads 4.46:1 (a destructive Badge link hovered on a grey well, not
-on a page, card, popover or sidebar). The destructive Button wears no tint since #204 (*Action
-hierarchy*): its ink is `destructive-foreground` on the opaque role, 5.88:1 in light and 8.40:1 in
-dark, and its hover mixes the role 12% toward `foreground`, which raises both.
-`tests/theme/tokens.test.ts` reads the Badge's hover step from `badge.tsx` and the Button's mix
-from `button.tsx` and holds the pairs above; `tests/browser/destructive-hover.spec.ts` measures
-the hovered Button in a real browser in both themes.
+on a page, card, popover or sidebar). The destructive Button wears the tint since #298 (*Action
+hierarchy*): `destructive` ink on `/10` of itself, 5.30:1 on the light page, and `/20` in dark,
+7.20:1; its hover steps to `/20` in light and `/30` in dark, 5.50:1 in dark.
+`tests/theme/tokens.test.ts` reads the Badge's hover step from `badge.tsx` and the Button's steps
+from `button.tsx`; `tests/browser/destructive-hover.spec.ts` measures the hovered Button in a real
+browser in both themes.
+
+**The exceptions (#298).** The maintainer chose the soft destructive Button, a tint of
+`destructive` under `destructive` ink, over the solid one, knowing that two of its pairs read under
+4.5:1. They are recorded here and nowhere else in prose:
+
+| Pair | Light | Dark |
+| --- | --- | --- |
+| The destructive Button's label, hovered (`/20`, `/30` in dark) | 4.38:1 on the page, a card or a popover; 4.21:1 on `sidebar` | 5.50:1, passes |
+| A count Badge's digits in a destructive Button (`/18` wash) | 3.84:1 at rest, 3.25:1 hovered | 4.87:1 at rest, passes; 3.88:1 hovered |
+
+Every rest label passes: the Button's label reads 5.30:1 in light and 7.20:1 in dark. Each failing
+pair is held at a floor, its measured value rounded down, in one table,
+`CONTRAST_EXCEPTIONS` in `tests/theme/contrast-exceptions.ts`, which `tokens.test.ts`,
+`badge-contrast.test.ts`, `destructive-hover.spec.ts` and `badge-pocket.spec.ts` all read, so a
+pair cannot drift further and every other pair keeps 4.5:1. An exception leaves the table when its
+pair clears 4.5:1 again; a new one needs the maintainer and an issue.
 
 ### Where the brand is
 
@@ -372,8 +389,8 @@ and says it with the surface and the ink.
 
 Every component with a status state wears the same pair: the Badge's status variants, a
 destructive menu item under focus, a failed `Attachment`'s media, and the Toaster's typed toasts (`toast.success`, `toast.error`…).
-The destructive `Button` is the exception, because it is an action, not a status: it wears the
-same pair swapped (*Action hierarchy*).
+The destructive `Button` wears it too since #298, as an action: the tint and the ink, with a deeper
+tint on hover (*Action hierarchy*).
 
 The `Alert` is the exception, because it is panel-sized: it wears no surface at all. A neutral
 hairline, the title in the foreground, the description muted, and the status ink on the icon only.
@@ -435,14 +452,17 @@ catalog's one ring.
 default; `<Button type="submit">` is the explicit opt-in. With `asChild` the child keeps its own
 semantics and no `type` is forced onto it. `tests/components/button.test.tsx` holds all three.
 
-**`destructive` is the status tint inverted (#204).** The ink becomes the surface and the tint
-becomes the ink: `bg-destructive text-destructive-foreground`, red-700 under red-50 in light and
-red-300 under red-950 in dark, with a hover that mixes the role 12% toward `foreground` (darker in
-light, lighter in dark). It is the one solid colour in the hierarchy besides `default`, so the
-action that ends something reads at the weight of the primary one, in a dialog footer or a danger
-zone. In a dense list where the action repeats on every row, that weight is the cost: prefer a
-`ghost` icon button with a destructive menu item, or one destructive action after selection.
-Focus is the catalog's one ring.
+**`destructive` is soft: the status tint, with the role as its ink (#298).** It wears what a
+destructive Badge or menu item wears, `bg-destructive/10 text-destructive` (`/20` in dark), and its
+hover deepens the tint to `/20` (`/30` in dark). It replaced the solid `bg-destructive
+text-destructive-foreground` of #204. It reads closer in weight to `secondary` than to `default`,
+so `default` stays the one solid action in a view, and the red, the word and the place in a dialog
+footer or a danger zone carry the warning. Focus keeps the soft focus's width and swaps its role:
+the edge turns `destructive` at 40% and the 3px ring is `destructive` at 20% (40% in dark), never
+the neutral ring around a red label. In light the hovered label reads 4.38:1, below 4.5:1, by the
+maintainer's choice (*Text contrast*). A caller that needs the old solid action writes a variant of
+its own (MIGRATION-0.7). In a dense list where the action repeats on every row, prefer a `ghost`
+icon button with a destructive menu item, or one destructive action after selection.
 
 **Inside an Alert, the action is `secondary` at `size="sm"`, and the dismiss icon stays `ghost`.** The
 Alert has no fill, so the quiet filled button reads as an action without taking the page's `default`
@@ -507,7 +527,10 @@ Never `ring-*` by hand.
   it at 30% sits outside. It is the `focus-ring-soft` utility (`ring-3 ring-ring-soft/30`) beside
   `focus-visible:border-ring-soft`; the two are always written together, and `tokens.test.ts` fails
   when one appears without the other. `--ring-soft` is `neutral-400` in light and `neutral-500` in
-  dark.
+  dark. The destructive Button keeps the width and swaps the role (#298): its edge is
+  `border-destructive/40` and its ring `ring-destructive/20` (`/40` in dark), so a red label is
+  never framed in grey. On the page the edge reads 2.23:1 and the ring 1.47:1 in light; in dark the
+  edge and the ring composite to one band of 2.49:1.
 - **A selection control** (Checkbox, RadioGroup, Switch) wears the soft focus
   **in the selection blue** (#246, the maintainer's *Halo*): the edge turns `--selection` and a 3px
   glow of it sits outside, at 30% (34% in dark, where 30% fades more). It is the

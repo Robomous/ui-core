@@ -33,7 +33,9 @@ const countVariant = [
   "in-data-[slot=tabs-trigger]:rounded-[max(0px,var(--radius-control)-6px)] group-data-[slot=sidebar-menu-button]/menu-button:rounded-[max(0px,var(--radius-control)-4px)]",
   "in-data-[slot=dropdown-menu-item]:rounded-[max(0px,var(--radius-surface)-8px)] in-data-[slot=context-menu-item]:rounded-[max(0px,var(--radius-surface)-8px)]",
   "bg-current/14 [a]:hover:bg-current/20",
-  // A solid host paints the wash over its own ink's opposite, so it takes a little more.
+  // A solid host paints the wash over its own ink's opposite, so it takes a little more. The
+  // destructive Button keeps the same share since it turned soft (#298); its count reads under
+  // 4.5:1 there, the maintainer's exception (tests/theme/contrast-exceptions.ts).
   "group-data-[variant=default]/button:bg-current/18 group-data-[variant=destructive]/button:bg-current/18",
   // A destructive menu item is tinted `destructive/10` under a `destructive` ink: the usual wash
   // on top of that tint reads 4.15:1, so a fainter one keeps the pair above 4.5:1.
