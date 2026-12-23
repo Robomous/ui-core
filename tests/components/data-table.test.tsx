@@ -542,6 +542,42 @@ describe("DataTable: row selection", () => {
     expect(screen.getByText("0 of 4 selected")).toBeTruthy();
   });
 
+  // A refused change must not leak into the next one: the next toggle is built from the
+  // selection the reader sees, not from the one the parent turned down.
+  it("builds the next change from the shown selection after the caller refuses one", async () => {
+    const user = userEvent.setup();
+    const received: DataTableRowSelectionState[] = [];
+    function Capped() {
+      const [selection, setSelection] = React.useState<DataTableRowSelectionState>({
+        p01: true,
+        p02: true,
+        p03: true,
+      });
+      return (
+        <Harness
+          data={FEW}
+          selectable
+          rowSelection={selection}
+          onRowSelectionChange={(next) => {
+            received.push(next);
+            // At most three rows: a fourth is refused, and the selection stays as it is.
+            if (Object.values(next).filter(Boolean).length <= 3) setSelection(next);
+          }}
+        />
+      );
+    }
+    render(<Capped />);
+    expect(screen.getByText("3 of 4 selected")).toBeTruthy();
+    await user.click(screen.getByRole("checkbox", { name: "Select user04@example.com" }));
+    expect(received.at(-1)).toEqual({ p01: true, p02: true, p03: true, p04: true });
+    expect(screen.getByText("3 of 4 selected")).toBeTruthy();
+
+    await user.click(screen.getByRole("checkbox", { name: "Select user01@example.com" }));
+    // Built from p01-p03, the shown selection: p04, refused, is not in it.
+    expect(received.at(-1)).toEqual({ p02: true, p03: true });
+    expect(screen.getByText("2 of 4 selected")).toBeTruthy();
+  });
+
   it("starts from defaultRowSelection", () => {
     render(<Harness data={FEW} selectable defaultRowSelection={{ p03: true }} />);
     expect(

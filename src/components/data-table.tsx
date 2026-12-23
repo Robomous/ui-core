@@ -184,7 +184,8 @@ function useDataTable<TData extends RowData = RowData>(): DataTableInstance<TDat
 /**
  * One slice of the table's state, held here or by the caller: the caller's value wins when it is
  * given (controlled), and every change reaches `onChange` either way. TanStack hands an updater,
- * which is resolved against the latest value, so two updates in one event compose.
+ * which is resolved against the latest value, so two updates in one event compose; a change the
+ * controlled caller refuses is not carried into the next one, which builds on what is shown.
  */
 function useSlice<T>(
   controlled: T | undefined,
@@ -193,14 +194,27 @@ function useSlice<T>(
 ) {
   const [own, setOwn] = React.useState(defaultValue);
   const value = controlled === undefined ? own : controlled;
+  // What an update composes from: the shown value, and within one event the value a previous
+  // update in it just produced, so two changes in a row build on each other.
   const latest = React.useRef(value);
+  const shown = React.useRef(value);
   React.useLayoutEffect(() => {
     latest.current = value;
+    shown.current = value;
   });
   const set = (updater: Updater<T>) => {
     const next = functionalUpdate(updater, latest.current);
     latest.current = next;
-    if (controlled === undefined) setOwn(next);
+    if (controlled === undefined) {
+      setOwn(next);
+    } else {
+      // A controlled parent may refuse the change and not render. Once the event is over, compose
+      // from what is shown again: an accepted change has rendered by then (React flushes a
+      // discrete event's updates first), so `shown` holds it; a refused one never reached it.
+      queueMicrotask(() => {
+        latest.current = shown.current;
+      });
+    }
     onChange?.(next);
   };
   return [value, set] as const;
