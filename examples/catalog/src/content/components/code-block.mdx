@@ -139,7 +139,10 @@ for one extra verb that belongs to the code, like running a query.
 
 ## Accessibility
 
-While a line is wider than the block, the `<pre>` is a scroll region: a `region` named
+A line wider than the block scrolls with no scrollbar: the edge fades while there is more beyond
+it, and a trackpad, a finger or the keyboard scrolls it (a browser without scroll-driven animations
+fades the end edge while a line overflows). Keyboard focus drops the fade, so the focused code shows
+whole. While a line is wider than the block, the `<pre>` is a scroll region: a `region` named
 `<filename> source` (or "Code") and a tab stop, so a keyboard user can scroll the line into view with
 the arrow keys. While the code fits it is plain text with no role, name or tab stop, and a block
 with `referenceable` never takes a stop of its own, because its line-number links already are tab

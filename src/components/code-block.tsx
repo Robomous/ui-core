@@ -4,7 +4,7 @@ import * as React from "react";
 import { FileCodeIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
+import { useScrollOverflow } from "@/hooks/use-keyboard-scroll-stop";
 import { CopyIconSwap, useCopy } from "@/lib/clipboard";
 import { Button } from "./button.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select.js";
@@ -209,7 +209,7 @@ function CodeBlock({
   const lines = source.split("\n");
   const copy = useCopy();
   const preRef = React.useRef<HTMLPreElement>(null);
-  const needsStop = useKeyboardScrollStop(preRef);
+  const { overflows, needsStop } = useScrollOverflow(preRef);
 
   const isDiff = addedLines.length > 0 || removedLines.length > 0;
   const copyText = lines.filter((_, index) => !removedLines.includes(index + 1)).join("\n");
@@ -352,10 +352,18 @@ function CodeBlock({
           : needsStop
             ? { role: "region", "aria-label": sourceLabel ?? (name ? `${name} source` : "Code") }
             : {})}
+        data-overflowing={overflows || undefined}
         // Stated inline so the overflow the hook reads does not depend on the stylesheet.
         style={{ overflowX: "auto" }}
         className={cn(
-          "py-3 font-mono text-xs/5 outline-none supports-[animation-timeline:scroll()]:scroll-fade-x",
+          "py-3 font-mono text-xs/5 outline-none",
+          // No scrollbar: a classic one drew a grey bar under the last line. It still scrolls by
+          // trackpad, touch and the keyboard (a tab stop, or the line links it holds).
+          "no-scrollbar",
+          // The edge fades instead: with scroll timelines, each edge while there is more beyond it;
+          // without, the end edge while a line overflows. Keyboard focus shows it whole.
+          "supports-[animation-timeline:scroll()]:scroll-fade-x focus-visible:mask-none",
+          "not-supports-[animation-timeline:scroll()]:data-overflowing:not-focus-visible:mask-r-from-[calc(100%-min(12%,2.5rem))]",
           !header && "pr-12",
         )}
       >

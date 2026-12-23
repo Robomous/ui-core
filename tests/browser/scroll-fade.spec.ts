@@ -84,3 +84,9 @@ test("a ScrollArea fades its bottom at the top and its top at the bottom", async
   await openDemo(page, "scroll-area/vertical-list");
   await expectFadesFollowTheScroll(page.locator("[data-slot=scroll-area-viewport]").first(), "y");
 });
+
+test("a CodeBlock whose line overflows fades the edge with more to scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openDemo(page, "code-block/overview");
+  await expectFadesFollowTheScroll(page.locator("[data-slot=code-block] pre").first(), "x");
+});
