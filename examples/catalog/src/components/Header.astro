@@ -37,7 +37,7 @@ const { nav, current, crumbs } = Astro.props;
     <MobileNav client:load nav={nav} current={current} />
     <a href="/" class="flex items-center gap-2.5 text-sm font-medium">
       <!-- Robomous orange is identity only: the wordmark is the one place it paints. -->
-      <span aria-hidden="true" class="size-4 rounded-[2px] bg-(--brand)"></span>
+      <span aria-hidden="true" class="size-4 rounded-mark bg-(--brand)"></span>
       {SITE.short}
     </a>
   </div>

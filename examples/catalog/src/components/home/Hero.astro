@@ -85,9 +85,9 @@ const css =
     .join("")}}[data-play] .home-maya-tag{animation:home-maya-tag ${maya.total}ms linear both}}`;
 const timing = `--h-open: ${OPEN}ms; --h-hl: ${HIGHLIGHT}ms; --h-pick: ${PICK}ms; --h-pass: ${PASS}ms`;
 
-const tool = "grid size-7 place-items-center rounded-[2px]";
+const tool = "grid size-7 place-items-center rounded-[max(0px,var(--radius-surface)-4px)]";
 const item =
-  "relative flex min-h-7 w-full items-center gap-2 rounded-md py-1 pr-8 pl-3 text-xs/relaxed select-none";
+  "relative flex min-h-7 w-full items-center gap-2 rounded-[max(0px,var(--radius-surface)-4px)] py-1 pr-8 pl-3 text-xs/relaxed select-none";
 ---
 
 <section
@@ -113,7 +113,7 @@ const item =
       vaul, built on top of shadcn/ui, and the one stylesheet they resolve through.
     </p>
     <div class="sheet-rise mt-2 flex flex-col gap-2" style="--i: 3">
-      <div class="flex h-10 w-full max-w-md items-center gap-3 rounded-[4px] border bg-background pr-1 pl-3 font-mono text-[13px]">
+      <div class="flex h-10 w-full max-w-md items-center gap-3 rounded-control border bg-background pr-1 pl-3 font-mono text-[13px]">
         <span class="text-muted-foreground select-none" aria-hidden="true">
           $
         </span>
@@ -135,7 +135,7 @@ const item =
   >
     <div class="home-asset relative mx-auto w-[300px] max-w-full lg:absolute lg:top-[72px] lg:left-[170px]">
       <!-- The floating toolbar: the ink inverted (the Tooltip material), square, above the panel. -->
-      <div class="absolute -top-12 left-1/2 flex h-9 -translate-x-1/2 items-center gap-0.5 rounded-[4px] bg-foreground p-1 text-background shadow-lg">
+      <div class="absolute -top-12 left-1/2 flex h-9 -translate-x-1/2 items-center gap-0.5 rounded-surface bg-foreground p-1 text-background shadow-lg">
         <span class:list={[tool, "bg-background/15"]}>
           <MousePointer2Icon className="size-4" strokeWidth={1.75} />
         </span>
@@ -157,7 +157,7 @@ const item =
         </span>
       </div>
 
-      <div class="overflow-hidden rounded-[4px] bg-card text-card-foreground shadow-sm ring-1 ring-foreground/10">
+      <div class="overflow-hidden rounded-surface bg-card text-card-foreground shadow-sm ring-1 ring-foreground/10">
         <div class="flex h-11 items-center justify-between border-b px-4">
           <span class="text-sm font-medium">New release</span>
           <span class="font-mono text-[11px] text-muted-foreground">draft</span>
@@ -195,12 +195,12 @@ const item =
            trigger, sideOffset 6, as wide as the trigger; p-1; items min-h-7, pl-3 pr-8, the
            check at right-2.5, the highlight bg-accent). Hidden at rest: the list is closed. -->
       <div
-        class="home-h-list absolute top-[170px] right-4 left-4 z-[5] overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10"
+        class="home-h-list absolute top-[170px] right-4 left-4 z-[5] overflow-hidden rounded-surface bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10"
         role="listbox"
         data-slot="select-content"
       >
         <div class="home-h-options relative p-1">
-          <span class="home-h-hl absolute top-1 right-1 left-1 h-7 rounded-md bg-accent"></span>
+          <span class="home-h-hl absolute top-1 right-1 left-1 h-7 rounded-[max(0px,var(--radius-surface)-4px)] bg-accent"></span>
           <div class={item} role="option" aria-selected="false" data-slot="select-item">
             <span class="relative">Stable</span>
           </div>

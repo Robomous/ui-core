@@ -7,7 +7,7 @@
  * (the palette under the pointer or focus), and the parts' own `aria-pressed`, `aria-checked`,
  * `aria-invalid`, `data-pos` (the toasts). Every change is a CSS transition, so a state the
  * reader flips twice a second retargets instead of restarting. A cell is calm at rest: what only
- * serves the reader once engaged (a toast's close disc, the Toggle's outline, the square Button
+ * serves the reader once engaged (a toast's close fill, the Toggle's outline, the square Button
  * sizes) comes in on hover or focus.
  *
  * Transform, opacity and clip-path only; nothing from scale(0); entrances on the strong ease-out,
@@ -278,7 +278,7 @@
 .home-close:active {
   scale: 0.96;
 }
-/* Quiet at rest: the X's disc is drawn once the cell is hovered or focused, or holds more than its
+/* Quiet at rest: the X's fill is drawn once the cell is hovered or focused, or holds more than its
    first toast; its glyph stays. */
 [data-home-cell]:not(:hover, :focus-within, [data-on]) .home-close::before {
   opacity: 0;

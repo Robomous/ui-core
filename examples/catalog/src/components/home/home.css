@@ -34,7 +34,8 @@
   display: grid;
   gap: 2px;
   padding: 8px 10px;
-  border-radius: 4px;
+  /* A note is a surface (DESIGN, *Radius*). */
+  border-radius: var(--radius-surface);
   background: var(--background);
   box-shadow: 0 0 0 1px var(--border);
   font-family: var(--font-mono);
@@ -65,7 +66,8 @@
   left: 11px;
   top: 21px;
   padding: 4px 6px;
-  border-radius: 2px;
+  /* A mark, as a Badge or Kbd is. */
+  border-radius: var(--radius-mark);
   background: var(--foreground);
   color: var(--background);
   box-shadow: 0 0 0 1px var(--background);
