@@ -1,0 +1,636 @@
+/**
+ * DataTable: sorting, filtering, column visibility, row selection and pagination, each held by the
+ * table or by its caller. Asserted by role, name and `aria-*` — what a screen reader would lose —
+ * never by class string.
+ */
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import * as React from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  DataTable,
+  DataTableColumnHeader,
+  DataTableContent,
+  DataTableFilter,
+  DataTablePagination,
+  DataTableSelectionCount,
+  DataTableToolbar,
+  DataTableViewOptions,
+  createDataTableColumnHelper,
+  useDataTable,
+  type DataTablePaginationState,
+  type DataTableRowSelectionState,
+  type DataTableSortingState,
+} from "../../src/data-table";
+
+type Payment = { id: string; email: string; status: string; amount: number };
+
+const STATUSES = ["pending", "processing", "success", "failed"];
+/** 25 payments: emails `user01@…` to `user25@…`, amounts falling as the number rises. */
+const PAYMENTS: Payment[] = Array.from({ length: 25 }, (_, index) => {
+  const n = String(index + 1).padStart(2, "0");
+  return {
+    id: `p${n}`,
+    email: `user${n}@example.com`,
+    status: STATUSES[index % 4]!,
+    amount: 1000 - index * 10,
+  };
+});
+const FEW = PAYMENTS.slice(0, 4);
+
+const helper = createDataTableColumnHelper<Payment>();
+const COLUMNS = helper.columns([
+  helper.accessor("email", { header: "Email" }),
+  helper.accessor("status", { header: "Status", enableSorting: false }),
+  helper.accessor("amount", {
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Amount" />,
+    meta: { align: "end", label: "Amount" },
+  }),
+]);
+
+function Harness({
+  data = PAYMENTS,
+  filterColumn,
+  children,
+  ...props
+}: Partial<React.ComponentProps<typeof DataTable<Payment>>> & { filterColumn?: string }) {
+  return (
+    <DataTable columns={COLUMNS} data={data} getRowId={(row) => row.id} {...props}>
+      <DataTableToolbar>
+        <DataTableFilter column={filterColumn} />
+        <DataTableSelectionCount />
+        <DataTableViewOptions />
+      </DataTableToolbar>
+      <DataTableContent aria-label="Payments">
+        <DataTablePagination />
+      </DataTableContent>
+      {children}
+    </DataTable>
+  );
+}
+
+/** The text of the first data cell of each body row, in order. */
+function emails(): string[] {
+  const table = screen.getByRole("table", { name: "Payments" });
+  const body = within(table).getAllByRole("rowgroup")[1]!;
+  return within(body)
+    .getAllByRole("row")
+    .map((row) => within(row).queryAllByRole("cell")[0]?.textContent ?? "");
+}
+
+function header(name: string) {
+  return screen.getByRole("columnheader", { name: new RegExp(name) });
+}
+
+async function sortBy(user: ReturnType<typeof userEvent.setup>, title: string, item: string) {
+  await user.click(screen.getByRole("button", { name: title }));
+  await user.click(await screen.findByRole("menuitemradio", { name: item }));
+}
+
+describe("DataTable: the table", () => {
+  it("is a native table named by its label, with a header per visible column", () => {
+    render(<Harness data={FEW} />);
+    const table = screen.getByRole("table", { name: "Payments" });
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((th) => th.textContent),
+    ).toEqual(["Email", "Status", "Amount"]);
+    expect(emails()).toEqual(FEW.map((payment) => payment.email));
+  });
+
+  it("right-aligns a column whose meta says end, in its header and its cells", () => {
+    render(<Harness data={FEW} />);
+    expect(header("Amount").className).toContain("text-right");
+    const firstRow = screen.getAllByRole("row")[1]!;
+    expect(within(firstRow).getAllByRole("cell")[2]!.textContent).toBe("1000");
+  });
+
+  it("says No results. in one cell across every column when nothing matches", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} selectable />);
+    await user.type(screen.getByRole("searchbox", { name: "Filter rows" }), "nobody");
+    const cell = screen.getByRole("cell", { name: "No results." });
+    expect(cell.getAttribute("colspan")).toBe("4");
+    expect(screen.getByRole("checkbox", { name: "Select all rows on this page" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+  });
+
+  it("takes its own words for an empty page", () => {
+    render(
+      <DataTable columns={COLUMNS} data={[]}>
+        <DataTableContent aria-label="Payments" empty="Nothing here yet." />
+      </DataTable>,
+    );
+    expect(screen.getByRole("cell", { name: "Nothing here yet." })).toBeTruthy();
+  });
+
+  it("throws a part outside a DataTable, and a filter on a column the table lacks", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => render(<DataTableContent />)).toThrow(/inside a DataTable/);
+    expect(() => render(<Harness filterColumn="missing" />)).toThrow(/no column "missing"/);
+    error.mockRestore();
+  });
+});
+
+describe("DataTable: sorting", () => {
+  it("sorts from the header's menu and marks the th with aria-sort", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} />);
+    expect(header("Email").getAttribute("aria-sort")).toBeNull();
+    // The header's button names the column and opens a menu.
+    const trigger = screen.getByRole("button", { name: "Email" });
+    expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
+
+    await sortBy(user, "Email", "Descending");
+    expect(header("Email").getAttribute("aria-sort")).toBe("descending");
+    expect(emails()).toEqual(FEW.map((payment) => payment.email).reverse());
+
+    await sortBy(user, "Email", "Ascending");
+    expect(header("Email").getAttribute("aria-sort")).toBe("ascending");
+    expect(emails()[0]).toBe("user01@example.com");
+  });
+
+  it("checks the current direction in the menu, and moves aria-sort to the one sorted column", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} />);
+    await sortBy(user, "Amount", "Ascending");
+    expect(header("Amount").getAttribute("aria-sort")).toBe("ascending");
+    expect(emails()[0]).toBe("user04@example.com");
+
+    await user.click(screen.getByRole("button", { name: "Email" }));
+    expect(
+      (await screen.findByRole("menuitemradio", { name: "Ascending" })).getAttribute(
+        "aria-checked",
+      ),
+    ).toBe("false");
+    await user.keyboard("{Escape}");
+    await sortBy(user, "Email", "Ascending");
+    expect(header("Amount").getAttribute("aria-sort")).toBeNull();
+    expect(header("Email").getAttribute("aria-sort")).toBe("ascending");
+  });
+
+  it("shows the title alone on a column that cannot sort", () => {
+    render(<Harness data={FEW} />);
+    expect(screen.queryByRole("button", { name: "Status" })).toBeNull();
+    expect(header("Status").getAttribute("aria-sort")).toBeNull();
+  });
+
+  it("hides a column from its header's menu", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} />);
+    await user.click(screen.getByRole("button", { name: "Email" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Hide column" }));
+    expect(screen.queryByRole("columnheader", { name: /Email/ })).toBeNull();
+    expect(screen.queryByText("user01@example.com")).toBeNull();
+  });
+
+  it("sorts from the keyboard: Enter opens the menu, the arrows move, Enter picks", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} />);
+    screen.getByRole("button", { name: "Email" }).focus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("menu")).toBeTruthy();
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(header("Email").getAttribute("aria-sort")).toBe("descending");
+    // Focus goes back to the header's button.
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Email" }));
+  });
+
+  it("calls onSortingChange with the new sort, and stays where the caller holds it", async () => {
+    const user = userEvent.setup();
+    const onSortingChange = vi.fn();
+    render(<Harness data={FEW} sorting={[]} onSortingChange={onSortingChange} />);
+    await sortBy(user, "Email", "Descending");
+    expect(onSortingChange).toHaveBeenLastCalledWith([{ id: "email", desc: true }]);
+    // Controlled, and the caller kept it: nothing moved.
+    expect(header("Email").getAttribute("aria-sort")).toBeNull();
+    expect(emails()[0]).toBe("user01@example.com");
+  });
+
+  it("follows a controlled sort the caller updates, and starts from defaultSorting", async () => {
+    const user = userEvent.setup();
+    function Controlled() {
+      const [sorting, setSorting] = React.useState<DataTableSortingState>([
+        { id: "amount", desc: false },
+      ]);
+      return (
+        <>
+          <Harness data={FEW} sorting={sorting} onSortingChange={setSorting} />
+          <output>{JSON.stringify(sorting)}</output>
+        </>
+      );
+    }
+    render(<Controlled />);
+    expect(header("Amount").getAttribute("aria-sort")).toBe("ascending");
+    await sortBy(user, "Email", "Descending");
+    expect(screen.getByRole("status").textContent).toBe('[{"id":"email","desc":true}]');
+    expect(header("Email").getAttribute("aria-sort")).toBe("descending");
+  });
+
+  it("starts an uncontrolled table from defaultSorting", () => {
+    render(<Harness data={FEW} defaultSorting={[{ id: "amount", desc: false }]} />);
+    expect(header("Amount").getAttribute("aria-sort")).toBe("ascending");
+    expect(emails()[0]).toBe("user04@example.com");
+  });
+});
+
+describe("DataTable: filtering", () => {
+  it("filters across every column from a named search field, and announces the count", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const field = screen.getByRole("searchbox", { name: "Filter rows" });
+    await user.type(field, "failed");
+    expect(emails()).toEqual([
+      "user04@example.com",
+      "user08@example.com",
+      "user12@example.com",
+      "user16@example.com",
+      "user20@example.com",
+      "user24@example.com",
+    ]);
+    // The pager's range is a polite live region: with one page it is the count.
+    const count = screen.getByText("6");
+    expect(count.closest("[aria-live]")?.getAttribute("aria-live")).toBe("polite");
+  });
+
+  it("filters one column when it names one", async () => {
+    const user = userEvent.setup();
+    render(<Harness filterColumn="email" />);
+    await user.type(screen.getByRole("searchbox", { name: "Filter rows" }), "failed");
+    expect(screen.getByRole("cell", { name: "No results." })).toBeTruthy();
+    await user.clear(screen.getByRole("searchbox", { name: "Filter rows" }));
+    await user.type(screen.getByRole("searchbox", { name: "Filter rows" }), "user2");
+    expect(emails()).toEqual([
+      "user20@example.com",
+      "user21@example.com",
+      "user22@example.com",
+      "user23@example.com",
+      "user24@example.com",
+      "user25@example.com",
+    ]);
+  });
+
+  it("clears the filter with Escape, back to every row", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} />);
+    await user.type(screen.getByRole("searchbox", { name: "Filter rows" }), "nobody");
+    await user.keyboard("{Escape}");
+    expect(emails()).toHaveLength(4);
+  });
+
+  it("takes its label and reports a controlled global filter", async () => {
+    const user = userEvent.setup();
+    const onGlobalFilterChange = vi.fn();
+    render(
+      <DataTable
+        columns={COLUMNS}
+        data={FEW}
+        globalFilter="user02"
+        onGlobalFilterChange={onGlobalFilterChange}
+      >
+        <DataTableFilter label="Search payments" />
+        <DataTableContent aria-label="Payments" />
+      </DataTable>,
+    );
+    const field = screen.getByRole("searchbox", { name: "Search payments" });
+    expect(field).toHaveProperty("value", "user02");
+    expect(emails()).toEqual(["user02@example.com"]);
+    await user.type(field, "x");
+    expect(onGlobalFilterChange).toHaveBeenLastCalledWith("user02x");
+    expect(emails()).toEqual(["user02@example.com"]);
+  });
+
+  it("reports column filters, and starts from defaultColumnFilters", async () => {
+    const user = userEvent.setup();
+    const onColumnFiltersChange = vi.fn();
+    render(
+      <Harness
+        filterColumn="email"
+        defaultColumnFilters={[{ id: "email", value: "user1" }]}
+        onColumnFiltersChange={onColumnFiltersChange}
+      />,
+    );
+    expect(screen.getByRole("searchbox", { name: "Filter rows" })).toHaveProperty("value", "user1");
+    expect(emails()).toHaveLength(10);
+    await user.type(screen.getByRole("searchbox", { name: "Filter rows" }), "5");
+    expect(onColumnFiltersChange).toHaveBeenLastCalledWith([{ id: "email", value: "user15" }]);
+    expect(emails()).toEqual(["user15@example.com"]);
+  });
+});
+
+describe("DataTable: column visibility", () => {
+  it("lists the columns that can hide behind a named button, as checked items", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} selectable />);
+    await user.click(screen.getByRole("button", { name: "Columns" }));
+    const menu = await screen.findByRole("menu");
+    const items = within(menu).getAllByRole("menuitemcheckbox");
+    // The select column cannot hide; the Amount column takes its meta label.
+    expect(items.map((item) => item.textContent)).toEqual(["Email", "Status", "Amount"]);
+    expect(items.every((item) => item.getAttribute("aria-checked") === "true")).toBe(true);
+  });
+
+  it("hides and shows a column, and keeps the menu open between toggles", async () => {
+    const user = userEvent.setup();
+    const onColumnVisibilityChange = vi.fn();
+    render(<Harness data={FEW} onColumnVisibilityChange={onColumnVisibilityChange} />);
+    await user.click(screen.getByRole("button", { name: "Columns" }));
+    await user.click(await screen.findByRole("menuitemcheckbox", { name: "Status" }));
+    // While the menu is open the page behind it is hidden from assistive technology.
+    expect(screen.queryByRole("columnheader", { name: "Status", hidden: true })).toBeNull();
+    expect(onColumnVisibilityChange).toHaveBeenLastCalledWith({ status: false });
+    const status = screen.getByRole("menuitemcheckbox", { name: "Status" });
+    expect(status.getAttribute("aria-checked")).toBe("false");
+    await user.click(status);
+    expect(screen.getByRole("columnheader", { name: "Status", hidden: true })).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Columns" }));
+  });
+
+  it("starts from defaultColumnVisibility, and follows a controlled one", () => {
+    const { rerender } = render(<Harness data={FEW} defaultColumnVisibility={{ status: false }} />);
+    expect(screen.queryByRole("columnheader", { name: "Status" })).toBeNull();
+    rerender(<Harness data={FEW} columnVisibility={{ email: false }} />);
+    expect(screen.queryByRole("columnheader", { name: /Email/ })).toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Status" })).toBeTruthy();
+  });
+
+  it("names the trigger and the menu in another language", async () => {
+    const user = userEvent.setup();
+    render(
+      <DataTable columns={COLUMNS} data={FEW}>
+        <DataTableViewOptions label="Columnas" menuLabel="Mostrar columnas" />
+        <DataTableContent aria-label="Payments" />
+      </DataTable>,
+    );
+    await user.click(screen.getByRole("button", { name: "Columnas" }));
+    expect(await screen.findByText("Mostrar columnas")).toBeTruthy();
+  });
+});
+
+describe("DataTable: row selection", () => {
+  it("names every checkbox, and marks a selected row", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} selectable />);
+    expect(screen.getByRole("checkbox", { name: "Select all rows on this page" })).toBeTruthy();
+    const row = screen.getByRole("checkbox", { name: "Select user02@example.com" });
+    await user.click(row);
+    expect(row.getAttribute("aria-checked")).toBe("true");
+    expect(row.closest("tr")?.getAttribute("data-state")).toBe("selected");
+    expect(screen.getByText("1 of 4 selected")).toBeTruthy();
+  });
+
+  it("shows the header checkbox mixed while some rows on the page are selected", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} selectable />);
+    const all = screen.getByRole("checkbox", { name: "Select all rows on this page" });
+    expect(all.getAttribute("aria-checked")).toBe("false");
+    await user.click(screen.getByRole("checkbox", { name: "Select user01@example.com" }));
+    expect(all.getAttribute("aria-checked")).toBe("mixed");
+    await user.click(all);
+    expect(all.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText("4 of 4 selected")).toBeTruthy();
+    await user.click(all);
+    expect(all.getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByText("0 of 4 selected")).toBeTruthy();
+  });
+
+  it("selects the page only, from the header, and keeps the selection across pages", async () => {
+    const user = userEvent.setup();
+    const onRowSelectionChange = vi.fn();
+    render(<Harness selectable onRowSelectionChange={onRowSelectionChange} />);
+    await user.click(screen.getByRole("checkbox", { name: "Select all rows on this page" }));
+    expect(screen.getByText("10 of 25 selected")).toBeTruthy();
+    expect(Object.keys(onRowSelectionChange.mock.lastCall![0])).toHaveLength(10);
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Select all rows on this page" })
+        .getAttribute("aria-checked"),
+    ).toBe("false");
+    await user.click(screen.getByRole("button", { name: "Previous page" }));
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Select all rows on this page" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+  });
+
+  it("follows the row through a sort, by getRowId", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} selectable />);
+    await user.click(screen.getByRole("checkbox", { name: "Select user01@example.com" }));
+    await sortBy(user, "Email", "Descending");
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Select user01@example.com" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Select user04@example.com" })
+        .getAttribute("aria-checked"),
+    ).toBe("false");
+  });
+
+  it("toggles a row from the keyboard with Space", async () => {
+    const user = userEvent.setup();
+    render(<Harness data={FEW} selectable />);
+    screen.getByRole("checkbox", { name: "Select user03@example.com" }).focus();
+    await user.keyboard(" ");
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Select user03@example.com" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+  });
+
+  it("disables the rows a selectable function refuses, and takes its own names", () => {
+    render(
+      <Harness
+        data={FEW}
+        selectable={(row) => row.status !== "failed"}
+        selectAllLabel="Seleccionar la página"
+        selectRowLabel={(row) => `Seleccionar ${row.id}`}
+      />,
+    );
+    expect(screen.getByRole("checkbox", { name: "Seleccionar la página" })).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "Seleccionar p04" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    expect(screen.getByRole("checkbox", { name: "Seleccionar p01" })).toHaveProperty(
+      "disabled",
+      false,
+    );
+  });
+
+  it("follows a controlled selection, and starts from defaultRowSelection", async () => {
+    const user = userEvent.setup();
+    function Controlled() {
+      const [selection, setSelection] = React.useState<DataTableRowSelectionState>({ p02: true });
+      return (
+        <Harness
+          data={FEW}
+          selectable
+          rowSelection={selection}
+          onRowSelectionChange={setSelection}
+        />
+      );
+    }
+    render(<Controlled />);
+    expect(screen.getByText("1 of 4 selected")).toBeTruthy();
+    await user.click(screen.getByRole("checkbox", { name: "Select user03@example.com" }));
+    expect(screen.getByText("2 of 4 selected")).toBeTruthy();
+  });
+
+  it("keeps a controlled selection the caller does not update", async () => {
+    const user = userEvent.setup();
+    const onRowSelectionChange = vi.fn();
+    render(
+      <Harness
+        data={FEW}
+        selectable
+        rowSelection={{}}
+        onRowSelectionChange={onRowSelectionChange}
+      />,
+    );
+    await user.click(screen.getByRole("checkbox", { name: "Select user01@example.com" }));
+    expect(onRowSelectionChange).toHaveBeenLastCalledWith({ p01: true });
+    expect(screen.getByText("0 of 4 selected")).toBeTruthy();
+  });
+
+  it("starts from defaultRowSelection", () => {
+    render(<Harness data={FEW} selectable defaultRowSelection={{ p03: true }} />);
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Select user03@example.com" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+  });
+
+  it("hands its table to a part of the caller's through useDataTable", async () => {
+    const user = userEvent.setup();
+    function Selected() {
+      const table = useDataTable<Payment>();
+      return (
+        <p>
+          Chosen:{" "}
+          {table
+            .getSelectedRowModel()
+            .rows.map((row) => row.original.id)
+            .join(",")}
+        </p>
+      );
+    }
+    render(
+      <Harness data={FEW} selectable>
+        <Selected />
+      </Harness>,
+    );
+    await user.click(screen.getByRole("checkbox", { name: "Select user02@example.com" }));
+    expect(screen.getByText("Chosen: p02")).toBeTruthy();
+  });
+});
+
+describe("DataTable: pagination", () => {
+  it("pages ten rows at a time through the named pager", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    expect(emails()).toHaveLength(10);
+    expect(screen.getByText("1–10")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Previous page" })).toHaveProperty("disabled", true);
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("11–20")).toBeTruthy();
+    expect(emails()[0]).toBe("user11@example.com");
+    await user.click(screen.getByRole("button", { name: "Last page" }));
+    expect(screen.getByText("21–25")).toBeTruthy();
+    expect(emails()).toHaveLength(5);
+    expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty("disabled", true);
+    await user.click(screen.getByRole("button", { name: "First page" }));
+    expect(emails()[0]).toBe("user01@example.com");
+  });
+
+  it("changes the page size and returns to the first page", async () => {
+    const user = userEvent.setup();
+    const onPaginationChange = vi.fn();
+    render(<Harness onPaginationChange={onPaginationChange} />);
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    await user.click(screen.getByRole("combobox", { name: "Rows per page" }));
+    await user.click(await screen.findByRole("option", { name: "20" }));
+    expect(onPaginationChange).toHaveBeenLastCalledWith({ pageIndex: 0, pageSize: 20 });
+    expect(emails()).toHaveLength(20);
+    expect(screen.getByText("1–20")).toBeTruthy();
+  });
+
+  it("returns to the first page when a filter changes the rows", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    await user.type(screen.getByRole("searchbox", { name: "Filter rows" }), "user1");
+    expect(emails()[0]).toBe("user10@example.com");
+  });
+
+  it("is a count with one page", () => {
+    render(<Harness data={FEW} />);
+    expect(screen.queryByRole("button", { name: "Next page" })).toBeNull();
+    expect(screen.getByText("rows")).toBeTruthy();
+  });
+
+  it("starts from defaultPagination, and follows a controlled page", async () => {
+    const user = userEvent.setup();
+    function Controlled() {
+      const [pagination, setPagination] = React.useState<DataTablePaginationState>({
+        pageIndex: 1,
+        pageSize: 5,
+      });
+      return (
+        <Harness
+          pagination={pagination}
+          onPaginationChange={setPagination}
+          // A stable array, so the table does not reset its page.
+          data={PAYMENTS}
+        />
+      );
+    }
+    render(<Controlled />);
+    expect(screen.getByText("6–10")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("11–15")).toBeTruthy();
+  });
+
+  it("keeps a controlled page the caller does not update", async () => {
+    const user = userEvent.setup();
+    const onPaginationChange = vi.fn();
+    render(
+      <Harness
+        pagination={{ pageIndex: 0, pageSize: 10 }}
+        onPaginationChange={onPaginationChange}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(onPaginationChange).toHaveBeenLastCalledWith({ pageIndex: 1, pageSize: 10 });
+    expect(screen.getByText("1–10")).toBeTruthy();
+  });
+
+  it("starts an uncontrolled table on defaultPagination", () => {
+    render(<Harness defaultPagination={{ pageIndex: 2, pageSize: 10 }} />);
+    expect(screen.getByText("21–25")).toBeTruthy();
+  });
+
+  it("spans every visible column with its footer", async () => {
+    const user = userEvent.setup();
+    render(<Harness selectable />);
+    const footer = screen.getByText("1–10").closest("td")!;
+    expect(footer.getAttribute("colspan")).toBe("4");
+    await user.click(screen.getByRole("button", { name: "Columns" }));
+    await user.click(await screen.findByRole("menuitemcheckbox", { name: "Status" }));
+    await act(async () => {});
+    expect(screen.getByText("1–10").closest("td")!.getAttribute("colspan")).toBe("3");
+  });
+});

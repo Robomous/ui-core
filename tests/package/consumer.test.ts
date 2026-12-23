@@ -17,6 +17,13 @@
  * Router app, with the router installed only in that fixture, consumes the
  * tarball and keeps a FilterParamsBar in its search params.
  *
+ * DataTable is the one component on an optional peer dependency, TanStack Table,
+ * so it ships from its own entry, `./data-table`. The consumer here installs
+ * TanStack Table and renders a DataTable from that entry; the main entry's built
+ * graph is walked and bundled to prove it reaches no `@tanstack` module; and the
+ * React Router app, which does not install TanStack Table, imports the main entry
+ * all the same.
+ *
  * Slow and network-bound (the consumer installs from the registry), so it runs
  * as its own vitest project: `pnpm test:package`.
  */
@@ -150,6 +157,44 @@ function startsWithUseClient(sourceFile: ts.SourceFile): boolean {
   );
 }
 
+/**
+ * The modules reachable from `entry` through relative imports and re-exports (static and
+ * dynamic), and every bare specifier they import: the graph a bundler or Node would load from it.
+ */
+function importGraph(entry: string): { modules: string[]; bare: string[] } {
+  const modules = new Set<string>();
+  const bare = new Set<string>();
+  const visit = (file: string) => {
+    if (modules.has(file)) return;
+    modules.add(file);
+    const sourceFile = parseModule(file, readFileSync(file, "utf8"));
+    const follow = (specifier: string) => {
+      if (specifier.startsWith(".")) visit(path.resolve(path.dirname(file), specifier));
+      else bare.add(specifier);
+    };
+    const walk = (node: ts.Node) => {
+      if (
+        (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+        node.moduleSpecifier &&
+        ts.isStringLiteral(node.moduleSpecifier)
+      ) {
+        follow(node.moduleSpecifier.text);
+      } else if (
+        ts.isCallExpression(node) &&
+        node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+        node.arguments[0] &&
+        ts.isStringLiteral(node.arguments[0])
+      ) {
+        follow(node.arguments[0].text);
+      }
+      ts.forEachChild(node, walk);
+    };
+    walk(sourceFile);
+  };
+  visit(entry);
+  return { modules: [...modules], bare: [...bare] };
+}
+
 const consumer = mkdtempSync(path.join(os.tmpdir(), "ui-core-consumer-"));
 const routerApp = mkdtempSync(path.join(os.tmpdir(), "ui-core-router-app-"));
 let css = "";
@@ -178,6 +223,8 @@ beforeAll(() => {
           "react-dom": dev["react-dom"],
           // The fixture's stand-in for a server bundle (see ./react-server); never a dependency of the package.
           "react-server-dom-webpack": dev.react,
+          // The optional peer `./data-table` needs, installed the way a consumer of DataTable would.
+          "@tanstack/react-table": dev["@tanstack/react-table"],
         },
         devDependencies: {
           tailwindcss: dev.tailwindcss,
@@ -224,6 +271,33 @@ beforeAll(() => {
   writeFileSync(
     path.join(consumer, "src", "icon-entry.ts"),
     `export { CheckIcon } from "${manifest.name}/icons";\n`,
+  );
+  // Everything the main entry exports, for a bundle of the whole of it.
+  writeFileSync(path.join(consumer, "src", "main-entry.ts"), `export * from "${manifest.name}";\n`);
+  // A DataTable rendered on the server from its own entry: sorted, selectable and paged.
+  writeFileSync(
+    path.join(consumer, "data-table.mjs"),
+    [
+      'import { createElement as h } from "react";',
+      'import { renderToStaticMarkup } from "react-dom/server";',
+      "import {",
+      "  DataTable, DataTableContent, DataTableFilter, DataTablePagination, DataTableToolbar,",
+      "  DataTableViewOptions, createDataTableColumnHelper,",
+      `} from "${manifest.name}/data-table";`,
+      "const column = createDataTableColumnHelper();",
+      "const columns = column.columns([",
+      '  column.accessor("name", { header: "Name" }),',
+      '  column.accessor("score", { header: "Score", meta: { align: "end" } }),',
+      "]);",
+      "const data = Array.from({ length: 12 }, (_, i) => ({ name: `Item ${i + 1}`, score: i }));",
+      "console.log(renderToStaticMarkup(h(DataTable, {",
+      '  columns, data, selectable: true, defaultSorting: [{ id: "score", desc: true }],',
+      "},",
+      "  h(DataTableToolbar, null, h(DataTableFilter, null), h(DataTableViewOptions, null)),",
+      '  h(DataTableContent, { "aria-label": "Items" }, h(DataTablePagination, null)),',
+      ")));",
+      "",
+    ].join("\n"),
   );
   writeFileSync(
     path.join(consumer, "render.mjs"),
@@ -360,6 +434,8 @@ describe("the published files", () => {
     expect(files).toContain("dist/index.d.ts");
     expect(files).toContain("dist/icons.js");
     expect(files).toContain("dist/icons.d.ts");
+    expect(files).toContain("dist/data-table.js");
+    expect(files).toContain("dist/data-table.d.ts");
     expect(files).toContain("src/theme/styles.css");
     // The vendored shadcn layer travels with the stylesheet that imports it.
     expect(files).toContain("src/theme/shadcn.css");
@@ -426,6 +502,10 @@ describe("the published files", () => {
       types: "./dist/icons.d.ts",
       import: "./dist/icons.js",
     });
+    expect(shipped.exports["./data-table"]).toEqual({
+      types: "./dist/data-table.d.ts",
+      import: "./dist/data-table.js",
+    });
   });
 
   it("carry no shadcn at runtime: the layer is vendored, the CLI stays a dev tool", () => {
@@ -480,6 +560,7 @@ describe("the published files", () => {
         "components/dialog.js",
         "hooks/use-mobile.js",
         "lib/clipboard.js",
+        "components/data-table.js",
       ]),
     );
     expect(
@@ -711,7 +792,7 @@ function rscArgs(dir: string, ...specifiers: string[]): string[] {
 }
 
 describe("a React Server Components import of the packed package", () => {
-  const specifiers = [manifest.name, `${manifest.name}/icons`];
+  const specifiers = [manifest.name, `${manifest.name}/icons`, `${manifest.name}/data-table`];
   let probe: RscProbe = {};
   const clientModules: string[] = [];
   const otherModules: string[] = [];
@@ -726,8 +807,8 @@ describe("a React Server Components import of the packed package", () => {
     probe = parseRscProbe(run("node", rscArgs(dist, ...specifiers), consumer));
   });
 
-  it("imports every module of dist, and both entries, without throwing", () => {
-    // Guard the guard: every file and both entries were probed.
+  it("imports every module of dist, and every entry, without throwing", () => {
+    // Guard the guard: every file and every entry was probed.
     expect(Object.keys(probe)).toEqual(
       expect.arrayContaining([...clientModules, ...otherModules, ...specifiers]),
     );
@@ -938,6 +1019,85 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
   });
 });
 
+describe("./data-table, DataTable on an optional peer dependency", () => {
+  const declarations: ts.CompilerOptions = {
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    jsx: ts.JsxEmit.ReactJSX,
+    skipLibCheck: true,
+    types: [],
+  };
+
+  it("keeps TanStack Table out of the main entry's built graph, and in the subpath's", () => {
+    const dist = path.join(installed, "dist");
+    const main = importGraph(path.join(dist, "index.js"));
+    // Guard the guard: the walk reached the components, Table among them.
+    expect(main.modules).toContain(path.join(dist, "components", "table.js"));
+    expect(main.modules.length).toBeGreaterThan(60);
+    expect(
+      main.bare.filter((specifier) => specifier.startsWith("@tanstack/")),
+      "the main entry reaches TanStack Table, which a consumer without DataTable does not install",
+    ).toEqual([]);
+    expect(main.modules.filter((file) => /data-table/.test(file))).toEqual([]);
+
+    // The converse, so the check above cannot pass by reading nothing.
+    const subpath = importGraph(path.join(dist, "data-table.js"));
+    expect(subpath.bare).toContain("@tanstack/react-table");
+  });
+
+  it("bundles the whole main entry without a module of TanStack Table", () => {
+    const ids = JSON.parse(
+      run("node", ["bundle.mjs", "src/main-entry.ts"], consumer).trim().split("\n").at(-1)!,
+    ) as string[];
+    expect(ids.some((id) => /[\\/]components[\\/]table\.js$/.test(id))).toBe(true);
+    expect(
+      ids.filter((id) => /[\\/]@tanstack[\\/]|data-table/.test(id)),
+      "a bundle of everything the main entry exports carried TanStack Table",
+    ).toEqual([]);
+  });
+
+  it("names TanStack Table an optional peer, never a dependency", () => {
+    const shipped = JSON.parse(readFileSync(path.join(installed, "package.json"), "utf8"));
+    expect(shipped.dependencies["@tanstack/react-table"]).toBeUndefined();
+    expect(shipped.peerDependencies["@tanstack/react-table"]).toMatch(/^\^9\./);
+    expect(shipped.peerDependenciesMeta["@tanstack/react-table"]).toEqual({ optional: true });
+    // The repository builds and tests against the version it allows.
+    expect(manifest.devDependencies["@tanstack/react-table"]).toBe(
+      shipped.peerDependencies["@tanstack/react-table"],
+    );
+  });
+
+  it("renders a sorted, selectable, paged DataTable on the server from the subpath", () => {
+    const out = run("node", ["data-table.mjs"], consumer);
+    expect(out).toContain('data-slot="data-table"');
+    expect(out).toMatch(/<table[^>]*aria-label="Items"/);
+    // Sorted by score, descending: the th says so, and the highest scores come first.
+    expect(out).toMatch(/<th[^>]*aria-sort="descending"/);
+    expect(out.indexOf("Item 12")).toBeLessThan(out.indexOf("Item 11"));
+    // Ten rows on the first page: Item 2 and Item 1 are on the second.
+    expect(out).not.toMatch(/>Item [12]</);
+    expect(out).toContain('aria-label="Select all rows on this page"');
+    expect(out).toContain('aria-label="Select Item 12"');
+    expect(out).toContain('aria-label="Filter rows"');
+    expect(out).toContain('data-slot="data-table-pagination"');
+  });
+
+  it("declares the parts, the column helper and the column and state types", () => {
+    const kinds = readExportKinds(path.join(installed, "dist", "data-table.d.ts"), declarations);
+    expect(kinds).toEqual(
+      expect.arrayContaining([
+        { name: "DataTable", kind: "value" },
+        { name: "DataTableContent", kind: "value" },
+        { name: "createDataTableColumnHelper", kind: "value" },
+        { name: "useDataTable", kind: "value" },
+        { name: "DataTableColumnDef", kind: "type" },
+        { name: "DataTableSortingState", kind: "type" },
+      ]),
+    );
+  });
+});
+
 describe("UI SDK as a consumer receives it", () => {
   it("is a dependency with an exact pin, the same for core and the React adapter", () => {
     const shipped = JSON.parse(readFileSync(path.join(installed, "package.json"), "utf8"));
@@ -1057,6 +1217,24 @@ describe("a Vite + React Router app consuming the tarball", () => {
     expect(seen.afterSuggestion.window).toBe("?q=keep&site=berlin");
     expect(seen.afterSuggestion.router).toBe("?q=keep&site=berlin");
     expect(seen.afterSuggestion.query).toBe("q=keep&site=berlin");
+  });
+
+  it("imports the main entry without TanStack Table installed, and needs it only for ./data-table", () => {
+    // The optional peer is not installed in this app: pnpm adds no optional peer by itself.
+    expect(() => resolvePackage(routerApp, "@tanstack/react-table")).toThrow();
+    const main = spawnSync(
+      "node",
+      ["--input-type=module", "-e", `await import("${manifest.name}");`],
+      { cwd: routerApp, encoding: "utf8" },
+    );
+    expect(main.status, main.stderr).toBe(0);
+    const subpath = spawnSync(
+      "node",
+      ["--input-type=module", "-e", `await import("${manifest.name}/data-table");`],
+      { cwd: routerApp, encoding: "utf8" },
+    );
+    expect(subpath.status).not.toBe(0);
+    expect(subpath.stderr).toMatch(/@tanstack\/react-table/);
   });
 
   it("follows the router when something else navigates", () => {

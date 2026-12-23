@@ -85,6 +85,11 @@ const AT_REST = [
   "card/form",
   "table/footer",
   "table/pagination",
+  "data-table/overview",
+  "data-table/sorting",
+  "data-table/selection",
+  "data-table/pagination",
+  "data-table/empty",
   "code-block/language-tabs",
   "code-block/added-removed",
   "sortable-list/basic",
@@ -141,6 +146,22 @@ const OPENED: { demo: string; open: (page: Page) => Promise<void> }[] = [
     demo: "dropdown-menu/basic",
     open: async (page) => {
       await page.getByRole("button", { name: "Alex Morgan" }).click();
+      await expect(page.getByRole("menu")).toBeVisible();
+    },
+  },
+  {
+    // The Columns menu, its checkbox items.
+    demo: "data-table/overview",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Columns" }).click();
+      await expect(page.getByRole("menu")).toBeVisible();
+    },
+  },
+  {
+    // A sortable header's menu: the current direction checked, Hide column after a separator.
+    demo: "data-table/sorting",
+    open: async (page) => {
+      await page.getByRole("button", { name: "mAP@50" }).click();
       await expect(page.getByRole("menu")).toBeVisible();
     },
   },
@@ -358,6 +379,7 @@ const RESPONSIVE: { demo: string; width: number; suffix: string }[] = [
   { demo: "sidebar/overview", width: 1280, suffix: "-desktop" },
   { demo: "sidebar/overview", width: 375, suffix: "-phone" },
   { demo: "table/overview", width: 375, suffix: "-phone" },
+  { demo: "data-table/overview", width: 375, suffix: "-phone" },
   { demo: "filter-bar/overview", width: 390, suffix: "-phone" },
 ];
 

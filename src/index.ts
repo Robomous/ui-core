@@ -1,9 +1,11 @@
 /**
  * `@robomous/ui-core` — the Robomous design system, built on top of shadcn/ui.
  *
- * Fifty-nine React components this package owns outright, over Radix, Base UI, cmdk,
- * vaul, sonner and UI SDK behaviour, and the one stylesheet they resolve through. A consumer
- * imports exactly:
+ * Sixty React components this package owns outright, over Radix, Base UI, cmdk,
+ * vaul, sonner, UI SDK and TanStack Table behaviour, and the one stylesheet they resolve through.
+ * Fifty-nine are exported here; DataTable, the one on an optional peer dependency (TanStack
+ * Table), is exported from `@robomous/ui-core/data-table` (`src/data-table.ts`). A consumer imports
+ * exactly:
  *
  * ```ts
  * import "@robomous/ui-core/styles.css";   // once, in the app's entry

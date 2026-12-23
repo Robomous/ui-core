@@ -3836,6 +3836,571 @@
       }
     },
     {
+      "slug": "data-table",
+      "import": "@robomous/ui-core/data-table",
+      "source": "src/components/data-table.tsx",
+      "docsPage": "examples/catalog/src/content/components/data-table.mdx",
+      "extracted": {
+        "exports": [
+          "DataTable",
+          "DataTableToolbar",
+          "DataTableFilter",
+          "DataTableViewOptions",
+          "DataTableColumnHeader",
+          "DataTableContent",
+          "DataTablePagination",
+          "DataTableSelectionCount",
+          "createDataTableColumnHelper",
+          "useDataTable",
+          "DataTableColumnDef",
+          "DataTableColumn",
+          "DataTableColumnMeta",
+          "DataTableFeatures",
+          "DataTableInstance",
+          "DataTableRow",
+          "DataTableSortingState",
+          "DataTableColumnFiltersState",
+          "DataTableVisibilityState",
+          "DataTableRowSelectionState",
+          "DataTablePaginationState"
+        ],
+        "parts": [
+          {
+            "name": "DataTable",
+            "description": "The root of a data table: it holds the rows, the columns and the state of a TanStack Table, and renders its parts in a column: a `DataTableToolbar` above, the `DataTableContent` table, and whatever else reads the same table. Sorting, filters, column visibility, row selection and pagination are each a controlled pair (`sorting` with `onSortingChange`) or held here from a `default…` value; every change reaches its `on…Change` either way, as a value. Keep `data` and `columns` stable (module scope, state or `useMemo`): a new array each render re-derives every row and sends the table back to its first page.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "columns",
+                "type": "DataTableColumnDef<TData, any>[]",
+                "default": "",
+                "required": true,
+                "description": "The columns, from `createDataTableColumnHelper<TData>()`. A column whose `header` is a string gets a `DataTableColumnHeader` of that title when it can sort."
+              },
+              {
+                "name": "data",
+                "type": "TData[]",
+                "default": "",
+                "required": true,
+                "description": "The rows. Keep the array stable between renders that do not change it."
+              },
+              {
+                "name": "getRowId",
+                "type": "(row: TData, index: number) => string",
+                "default": "",
+                "required": false,
+                "description": "A stable id for each row, for selection to follow a row through sorting and paging. Without it a row's id is its index in `data`."
+              },
+              {
+                "name": "selectable",
+                "type": "boolean | ((row: TData) => boolean)",
+                "default": "false",
+                "required": false,
+                "description": "Adds a checkbox column ahead of the others, with a select-all for the rows on the page. A function decides row by row which rows can be selected."
+              },
+              {
+                "name": "selectAllLabel",
+                "type": "string",
+                "default": "\"Select all rows on this page\"",
+                "required": false,
+                "description": "The name of the select-all checkbox in the header."
+              },
+              {
+                "name": "selectRowLabel",
+                "type": "(row: TData) => string",
+                "default": "",
+                "required": false,
+                "description": "The name of a row's checkbox. By default it is \"Select\" and the row's first text or number value (`Select Alex Morgan`), or \"Select row\" and its position in `data`."
+              },
+              {
+                "name": "sorting",
+                "type": "DataTableSortingState",
+                "default": "",
+                "required": false,
+                "description": "The sort, to control it. Pair it with `onSortingChange`."
+              },
+              {
+                "name": "defaultSorting",
+                "type": "DataTableSortingState",
+                "default": "[]",
+                "required": false,
+                "description": "The sort a table that is not controlled starts with."
+              },
+              {
+                "name": "onSortingChange",
+                "type": "(sorting: DataTableSortingState) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new sort when the reader picks one."
+              },
+              {
+                "name": "columnFilters",
+                "type": "DataTableColumnFiltersState",
+                "default": "",
+                "required": false,
+                "description": "Each column's filter value, to control them. Pair it with `onColumnFiltersChange`."
+              },
+              {
+                "name": "defaultColumnFilters",
+                "type": "DataTableColumnFiltersState",
+                "default": "[]",
+                "required": false,
+                "description": "The column filters a table that is not controlled starts with."
+              },
+              {
+                "name": "onColumnFiltersChange",
+                "type": "(columnFilters: DataTableColumnFiltersState) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new column filters when one changes."
+              },
+              {
+                "name": "globalFilter",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The text every column is searched for, to control it. Pair it with `onGlobalFilterChange`."
+              },
+              {
+                "name": "defaultGlobalFilter",
+                "type": "string",
+                "default": "\"\"",
+                "required": false,
+                "description": "The search a table that is not controlled starts with."
+              },
+              {
+                "name": "onGlobalFilterChange",
+                "type": "(globalFilter: string) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new search text when it changes."
+              },
+              {
+                "name": "columnVisibility",
+                "type": "DataTableVisibilityState",
+                "default": "",
+                "required": false,
+                "description": "Which columns are shown, to control it. Pair it with `onColumnVisibilityChange`."
+              },
+              {
+                "name": "defaultColumnVisibility",
+                "type": "DataTableVisibilityState",
+                "default": "{}",
+                "required": false,
+                "description": "The columns a table that is not controlled starts with hidden (`{ email: false }`)."
+              },
+              {
+                "name": "onColumnVisibilityChange",
+                "type": "(columnVisibility: DataTableVisibilityState) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new visibility when a column is shown or hidden."
+              },
+              {
+                "name": "rowSelection",
+                "type": "DataTableRowSelectionState",
+                "default": "",
+                "required": false,
+                "description": "The selected rows by id, to control them. Pair it with `onRowSelectionChange`."
+              },
+              {
+                "name": "defaultRowSelection",
+                "type": "DataTableRowSelectionState",
+                "default": "{}",
+                "required": false,
+                "description": "The rows a table that is not controlled starts with selected."
+              },
+              {
+                "name": "onRowSelectionChange",
+                "type": "(rowSelection: DataTableRowSelectionState) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new selection when a row, or the page, is selected or cleared."
+              },
+              {
+                "name": "pagination",
+                "type": "DataTablePaginationState",
+                "default": "",
+                "required": false,
+                "description": "The page and its size, to control them. Pair it with `onPaginationChange`."
+              },
+              {
+                "name": "defaultPagination",
+                "type": "DataTablePaginationState",
+                "default": "{ pageIndex: 0, pageSize: 10 }",
+                "required": false,
+                "description": "The page and page size a table that is not controlled starts with."
+              },
+              {
+                "name": "onPaginationChange",
+                "type": "(pagination: DataTablePaginationState) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new page and page size. The table returns to its first page when the rows, the sort or a filter change."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table"
+            ],
+            "virtualSlots": [],
+            "state": [
+              {
+                "prop": "columnFilters",
+                "defaultProp": "defaultColumnFilters",
+                "onChange": "onColumnFiltersChange"
+              },
+              {
+                "prop": "columnVisibility",
+                "defaultProp": "defaultColumnVisibility",
+                "onChange": "onColumnVisibilityChange"
+              },
+              {
+                "prop": "globalFilter",
+                "defaultProp": "defaultGlobalFilter",
+                "onChange": "onGlobalFilterChange"
+              },
+              {
+                "prop": "pagination",
+                "defaultProp": "defaultPagination",
+                "onChange": "onPaginationChange"
+              },
+              {
+                "prop": "rowSelection",
+                "defaultProp": "defaultRowSelection",
+                "onChange": "onRowSelectionChange"
+              },
+              {
+                "prop": "sorting",
+                "defaultProp": "defaultSorting",
+                "onChange": "onSortingChange"
+              }
+            ],
+            "asChild": false
+          },
+          {
+            "name": "DataTableToolbar",
+            "description": "The row above the table: a `DataTableFilter` on the left, and on the right whatever acts on the table, a `DataTableViewOptions` or a bulk action. It wraps on a narrow screen.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-toolbar"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTableFilter",
+            "description": "A search field that filters the rows as the reader types: across every text and number column by default (the table's global filter), or in one column when `column` names it. Its `label` is the field's accessible name; Escape and the clear button empty it.",
+            "extends": [
+              "Omit< React.ComponentProps<typeof SearchInput>, \"value\" | \"defaultValue\" | \"onValueChange\" | \"aria-label\" >"
+            ],
+            "props": [
+              {
+                "name": "column",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The id of the one column to filter. Without it the text is searched for in every column."
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Filter rows\"",
+                "required": false,
+                "description": "The field's accessible name, for a field that shows no label of its own."
+              },
+              {
+                "name": "placeholder",
+                "type": "string",
+                "default": "\"Filter…\"",
+                "required": false,
+                "description": "The hint shown while the field is empty."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-filter"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTableViewOptions",
+            "description": "The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns` button that sits at the toolbar's far end. It lists every column that can hide (all but the select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or its id. The menu stays open while the reader toggles, and Escape closes it.",
+            "extends": [
+              "React.ComponentProps<typeof Button>"
+            ],
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Columns\"",
+                "required": false,
+                "description": "The trigger's text, and its accessible name."
+              },
+              {
+                "name": "menuLabel",
+                "type": "string",
+                "default": "\"Toggle columns\"",
+                "required": false,
+                "description": "The heading at the top of the menu."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-view-options"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": true
+          },
+          {
+            "name": "DataTableColumnHeader",
+            "description": "A column's header that sorts and hides it: a button with the title and the sort's direction that opens a menu of Ascending, Descending and, when the column can hide, Hide column. The `th` around it carries `aria-sort` while the column orders the rows. A column that cannot sort shows its title alone. A column whose `header` is a string gets one by itself; write it in a header function to give the title other words than the menu's.",
+            "extends": [
+              "Omit<React.ComponentProps<\"div\">, \"title\">"
+            ],
+            "props": [
+              {
+                "name": "column",
+                "type": "DataTableColumn<TData, TValue>",
+                "default": "",
+                "required": true,
+                "description": "The column the header is for: the `column` of the header function's context."
+              },
+              {
+                "name": "title",
+                "type": "string",
+                "default": "",
+                "required": true,
+                "description": "The column's name, shown in the header and naming its button."
+              },
+              {
+                "name": "ascendingLabel",
+                "type": "string",
+                "default": "\"Ascending\"",
+                "required": false,
+                "description": "The menu item that sorts the column from the smallest value up."
+              },
+              {
+                "name": "descendingLabel",
+                "type": "string",
+                "default": "\"Descending\"",
+                "required": false,
+                "description": "The menu item that sorts the column from the largest value down."
+              },
+              {
+                "name": "hideLabel",
+                "type": "string",
+                "default": "\"Hide column\"",
+                "required": false,
+                "description": "The menu item that hides the column."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-column-header"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTableContent",
+            "description": "The table itself: a `Table` with a header row of the visible columns, a body of the rows on the page, and `children` after the body, for a `DataTablePagination`. A sorted column's `th` carries `aria-sort`, a selected row `data-state=\"selected\"`, and a page with no rows one row across every column that says so (`empty`). It is named like a `Table`: an `aria-label`, `aria-labelledby`, a `TableCaption` among its children or the title of a `TableFrame` around it.",
+            "extends": [
+              "React.ComponentProps<typeof Table>"
+            ],
+            "props": [
+              {
+                "name": "empty",
+                "type": "React.ReactNode",
+                "default": "\"No results.\"",
+                "required": false,
+                "description": "What the body says when no row matches: a sentence, or an `Empty` with an action."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-content"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTablePagination",
+            "description": "`TablePagination`, wired to the table: the range of the rows that match, Rows per page, the page position and first / previous / next / last. Picking a page size returns to the first page. With one page it is a count of the matching rows. Its range is a polite live region, so a filter or a page change announces the new count. Every word it draws is a `TablePagination` prop.",
+            "extends": [
+              "Omit< React.ComponentProps<typeof TablePagination>, \"page\" | \"pageCount\" | \"pageSize\" | \"total\" | \"onPageChange\" | \"onPageSizeChange\" | \"colSpan\" >"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-pagination"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTableSelectionCount",
+            "description": "How many of the rows that match are selected: `2 of 45 selected`. For the toolbar or a `TableFrameHeader`; a bulk action beside it reads the same selection from `useDataTable`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"p\">, \"children\">"
+            ],
+            "props": [
+              {
+                "name": "label",
+                "type": "(selected: number, total: number) => string",
+                "default": "(selected, total) => `${selected} of ${total} selected`",
+                "required": false,
+                "description": "The words, from the count of selected rows and of the rows that match the filters."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-selection-count"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          }
+        ],
+        "helpers": [
+          "createDataTableColumnHelper",
+          "useDataTable",
+          "DataTableColumnDef",
+          "DataTableColumn",
+          "DataTableColumnMeta",
+          "DataTableFeatures",
+          "DataTableInstance",
+          "DataTableRow",
+          "DataTableSortingState",
+          "DataTableColumnFiltersState",
+          "DataTableVisibilityState",
+          "DataTableRowSelectionState",
+          "DataTablePaginationState"
+        ],
+        "types": [
+          "DataTableColumnDef",
+          "DataTableColumn",
+          "DataTableColumnMeta",
+          "DataTableFeatures",
+          "DataTableInstance",
+          "DataTableRow",
+          "DataTableSortingState",
+          "DataTableColumnFiltersState",
+          "DataTableVisibilityState",
+          "DataTableRowSelectionState",
+          "DataTablePaginationState"
+        ],
+        "foundation": [
+          "@tanstack/react-table"
+        ],
+        "composes": [
+          "Button",
+          "Checkbox",
+          "DropdownMenu",
+          "SearchInput",
+          "TableFrame"
+        ],
+        "demos": [
+          "examples/catalog/src/demos/data-table/controlled.tsx",
+          "examples/catalog/src/demos/data-table/empty.tsx",
+          "examples/catalog/src/demos/data-table/filtering.tsx",
+          "examples/catalog/src/demos/data-table/overview.tsx",
+          "examples/catalog/src/demos/data-table/pagination.tsx",
+          "examples/catalog/src/demos/data-table/selection.tsx",
+          "examples/catalog/src/demos/data-table/sorting.tsx",
+          "examples/catalog/src/demos/data-table/visibility.tsx"
+        ]
+      },
+      "authored": {
+        "title": "DataTable",
+        "category": "Data display",
+        "summary": "A Table that sorts, filters, hides columns, selects rows and pages, on TanStack Table v9. Every slice of its state is controlled or held for you, and it is imported from its own subpath, @robomous/ui-core/data-table.",
+        "related": [
+          "table",
+          "checkbox",
+          "dropdown-menu",
+          "search-input"
+        ],
+        "builtOn": [
+          "TanStack Table",
+          "native HTML"
+        ],
+        "whenToUse": "The reader works through more rows than fit on a screen and needs to sort, search, pick columns, select rows for a bulk action or page through them.",
+        "whenNotToUse": "For a handful of rows the reader only reads, use Table. For entries with no shared columns, use Item."
+      }
+    },
+    {
       "slug": "destructive-action-modal",
       "import": "@robomous/ui-core",
       "source": "src/components/destructive-action-modal.tsx",

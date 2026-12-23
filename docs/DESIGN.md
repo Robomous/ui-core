@@ -2,12 +2,12 @@
 
 ## Purpose and ownership
 
-`@robomous/ui-core` is fifty-nine React components this repository owns outright, over behaviour from
-Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster` and
-UI SDK under `SortableList` and `ComboboxVirtualList` — and the one stylesheet they resolve
-through. The package is **built on top of shadcn/ui**: a component starts as an item of the shadcn
-registry, installed through `components.json`, and from that moment it is ordinary source here —
-edited with a reason, a test and a review like any other file, never regenerated and never compared
+`@robomous/ui-core` is sixty React components this repository owns outright, over behaviour from
+Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster`,
+UI SDK under `SortableList` and `ComboboxVirtualList` and TanStack Table under `DataTable` — and
+the one stylesheet they resolve through. The package is **built on top of shadcn/ui**: a component
+starts as an item of the shadcn registry, installed through `components.json`, and from that moment
+it is ordinary source here — edited with a reason, a test and a review like any other file, never regenerated and never compared
 back to upstream. It is not an extension of shadcn. shadcn supplies the starting point and the
 utility and variant layer the stylesheet vendors; Radix, Base UI, cmdk and vaul supply focus
 management, keyboard interaction, dismissal, `aria-*` relationships and the `data-*` state
@@ -34,6 +34,7 @@ src/behaviors/*.ts     interaction logic beyond a primitive, without classes (AD
 src/hooks/*            the hooks the components are built on (useIsMobile, useKeyboardScrollStop)
 src/lib/*              helpers shared by components (clipboard, address, filter URL helpers)
 src/icons.ts           lucide-react re-exported whole, the ./icons subpath
+src/data-table.ts      DataTable and its column helper, the ./data-table subpath (TanStack Table)
 src/theme/styles.css   the one visual contract: tokens, the trimmed Tailwind palette, base layer
 src/theme/shadcn.css   shadcn's utility and variant layer, vendored byte for byte, never edited
 components.json        the shadcn CLI's configuration: style, stylesheet, aliases
@@ -61,6 +62,13 @@ a subpath rather than part of the main entry: five lucide names — `Badge`, `Co
 `Sidebar`, `Table` — are components here, and the main entry is meant to be read name by name.
 The `…Icon` spelling is the one to use. lucide-react has no side effects, so one icon imported is
 one icon bundled.
+
+`@robomous/ui-core/data-table` is DataTable, on TanStack Table v9. It is the one component whose
+behaviour library the consumer installs: `@tanstack/react-table` is an optional peer dependency
+(`peerDependenciesMeta`), so an app that never imports the subpath never needs it, and the main
+entry imports nothing from it (`tests/package/consumer.test.ts` walks the built graph to hold
+that). The subpath exports the column helper and the types a column definition needs, bound to the
+features DataTable registers, so a consumer writes its columns without importing TanStack.
 
 There is no policy engine. The invariants below are held by CSS, by TypeScript, by ESLint, by the
 component API, or by a test that observes behaviour — never by a scanner of our own.

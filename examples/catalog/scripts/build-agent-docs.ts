@@ -62,10 +62,18 @@ function renderLlms(repo: string, manifest: Manifest): string {
   const pkg = JSON.parse(fs.readFileSync(path.join(repo, "package.json"), "utf8")) as {
     description: string;
     peerDependencies: Record<string, string>;
+    peerDependenciesMeta?: Record<string, { optional?: boolean }>;
   };
   const blob = (file: string) =>
     `https://github.com/Robomous/ui-core/blob/v${manifest.version}/${file}`;
+  const optional = (name: string) => pkg.peerDependenciesMeta?.[name]?.optional === true;
   const peers = Object.entries(pkg.peerDependencies)
+    .filter(([name]) => !optional(name))
+    .map(([name, range]) => `\`${name}\` ${range}`)
+    .join(", ");
+  // An optional peer is named with the entry that needs it, so an agent installs it only then.
+  const optionalPeers = Object.entries(pkg.peerDependencies)
+    .filter(([name]) => optional(name))
     .map(([name, range]) => `\`${name}\` ${range}`)
     .join(", ");
   const bySlug = new Map(manifest.components.map((entry) => [entry.slug, entry]));
@@ -77,6 +85,12 @@ function renderLlms(repo: string, manifest: Manifest): string {
     `Version ${manifest.version}. Install with \`pnpm add ${manifest.package}\`; peers: ${peers}.`,
     `Import the stylesheet once (\`import "${manifest.package}/styles.css"\`), components by name`,
     `from \`${manifest.package}\`, and icons from \`${manifest.package}/icons\` (lucide-react).`,
+    ...(optionalPeers
+      ? [
+          `DataTable is imported from \`${manifest.package}/data-table\`, and only that entry needs the`,
+          `optional peer ${optionalPeers}; install it when you use DataTable.`,
+        ]
+      : []),
     "Components paint only with semantic colour roles (`bg-primary`, `text-warning`), never palette",
     "steps or literal colours. Each reference below lists a component's parts, props, variants,",
     "`data-slot`s and state props, read from its source, followed by its documentation and demos.",

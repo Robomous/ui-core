@@ -55,6 +55,24 @@ describe("public-api: reading the entry points", () => {
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en")));
   });
 
+  it("records ./data-table name by name, and keeps all of it out of the main entry", () => {
+    const dataTable = api.entries["./data-table"] ?? [];
+    expect(dataTable.find((candidate) => candidate.name === "DataTable")).toEqual({
+      name: "DataTable",
+      kind: "value",
+      from: "src/components/data-table.tsx",
+    });
+    expect(dataTable.find((candidate) => candidate.name === "DataTableColumnDef")?.kind).toBe(
+      "type",
+    );
+    // TanStack Table is an optional peer: nothing of the subpath reaches `.`.
+    const main = new Set(api.entries["."].map((candidate) => candidate.name));
+    expect(dataTable.filter((candidate) => main.has(candidate.name))).toEqual([]);
+    expect(api.entries["."].filter((candidate) => candidate.from.startsWith("@tanstack"))).toEqual(
+      [],
+    );
+  });
+
   it("records ./icons as the lucide re-export, not name by name", () => {
     expect(api.entries["./icons"].reexports).toBe("lucide-react");
     expect(api.entries["./icons"].exportCount).toBeGreaterThan(1000);

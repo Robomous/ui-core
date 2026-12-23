@@ -17,7 +17,7 @@ met before.
 | What each component is for and what it is built on | [docs/components/README.md](docs/components/README.md) |
 | Every component's contract, machine-readable (parts, props, variants, slots, state, category) | [docs/generated/components.manifest.json](docs/generated/components.manifest.json) |
 | One Markdown reference per component, indexed for agents; read it before choosing a component (`docs/generated/components/<slug>.md`) | [docs/generated/llms.txt](docs/generated/llms.txt) |
-| The public surface | [src/index.ts](src/index.ts), named exports only, read top to bottom |
+| The public surface | [src/index.ts](src/index.ts), named exports only, read top to bottom; DataTable, on an optional peer, from [src/data-table.ts](src/data-table.ts) |
 | The visual contract | [src/theme/styles.css](src/theme/styles.css) |
 | The 0.6 baseline, the export and props snapshots, the 0.7 audit and roadmap | [docs/architecture/](docs/architecture/baseline-0.6.md) |
 | Breaking changes and how to migrate | `docs/MIGRATION-<version>.md`, newest [0.7](docs/MIGRATION-0.7.md) |

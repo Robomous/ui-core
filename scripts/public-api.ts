@@ -2,8 +2,8 @@
  * The package's public surface, read from its entry points by the TypeScript
  * checker rather than typed by hand.
  *
- * `.` is listed name by name, each export with whether it is a value or only a
- * type and the module it comes from. `./icons` is all of lucide-react
+ * `.` and `./data-table` are listed name by name, each export with whether it is
+ * a value or only a type and the module it comes from. `./icons` is all of lucide-react
  * (`src/icons.ts`), so it is recorded as the lucide version and the number of
  * names it re-exports, not as six thousand rows.
  *
@@ -35,6 +35,8 @@ export interface PublicApi {
   entries: {
     ".": PublicExport[];
     "./icons": { reexports: string; version: string; exportCount: number };
+    /** DataTable's entry (0.7); absent from the 0.6 baseline, which predates it. */
+    "./data-table"?: PublicExport[];
     "./styles.css": string;
   };
 }
@@ -53,6 +55,7 @@ export function readPublicApi(repo: string = REPO): PublicApi {
 
   const index = path.join(repo, "src", "index.ts");
   const icons = path.join(repo, "src", "icons.ts");
+  const dataTable = path.join(repo, "src", "data-table.ts");
   const parsed = ts.getParsedCommandLineOfConfigFile(
     path.join(repo, "tsconfig.json"),
     {},
@@ -64,7 +67,10 @@ export function readPublicApi(repo: string = REPO): PublicApi {
     },
   );
   if (!parsed) throw new Error("Could not read tsconfig.json");
-  const program = ts.createProgram([index, icons], { ...parsed.options, noEmit: true });
+  const program = ts.createProgram([index, icons, dataTable], {
+    ...parsed.options,
+    noEmit: true,
+  });
   const checker = program.getTypeChecker();
 
   const exportsOf = (file: string): ts.Symbol[] => {
@@ -74,17 +80,21 @@ export function readPublicApi(repo: string = REPO): PublicApi {
     return checker.getExportsOfModule(moduleSymbol);
   };
 
-  const main: PublicExport[] = exportsOf(index).map((symbol) => {
-    const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
-    const declaration = target.declarations?.[0];
-    const file = declaration?.getSourceFile().fileName ?? "";
-    return {
-      name: symbol.name,
-      kind: target.flags & ts.SymbolFlags.Value ? "value" : "type",
-      from: moduleLabel(file, repo),
-    };
-  });
-  main.sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const listed = (file: string): PublicExport[] =>
+    exportsOf(file)
+      .map((symbol): PublicExport => {
+        const target =
+          symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+        const declaration = target.declarations?.[0];
+        const from = declaration?.getSourceFile().fileName ?? "";
+        return {
+          name: symbol.name,
+          kind: target.flags & ts.SymbolFlags.Value ? "value" : "type",
+          from: moduleLabel(from, repo),
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const main = listed(index);
 
   return {
     package: manifest.name,
@@ -96,6 +106,7 @@ export function readPublicApi(repo: string = REPO): PublicApi {
         version: lucide.version,
         exportCount: exportsOf(icons).length,
       },
+      "./data-table": listed(dataTable),
       "./styles.css": String(manifest.exports["./styles.css"]),
     },
   };

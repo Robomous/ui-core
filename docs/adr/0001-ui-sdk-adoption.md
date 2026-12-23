@@ -199,6 +199,19 @@ router, data-fetching or state-management library, no authentication, and no LLM
 Integrations such as URL state under React Router are documented consumer patterns, not
 dependencies.
 
+**Checked for TanStack Table (DataTable, 0.7).** `@tanstack/react-table` v9 is a headless table
+model: it sorts, filters, selects and pages rows and leaves markup, styling and accessibility to
+the caller, which is the job of a behaviour library here, not of a state-management one. It is an
+optional peer dependency of the `./data-table` subpath only, so the main entry and an app that
+never imports DataTable carry none of it. It depends on `@tanstack/react-store` (and
+`@tanstack/store`), the atoms its table instance keeps its state in. That store is transitive and
+internal: DataTable's six state slices are React state (each a controlled value and its
+`on…Change`, or a `default…` value), no prop takes a store, an atom or a selector, and a consumer
+adopts no state library by using it. `useDataTable` hands a part of the caller's own the TanStack
+table instance, whose `store` and `atoms` come with it as TanStack types them; nothing documented
+here reads them. A Robomous component that imported a store library itself would fail this
+section.
+
 ### 9. If the proof of concept says no
 
 If [#34](https://github.com/Robomous/ui-core/issues/34) finds no measurable benefit, then:

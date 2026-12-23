@@ -85,7 +85,7 @@ export interface ComponentApi {
   types: string[];
   /**
    * The behaviour libraries the file imports at runtime: `radix-ui/<Primitive>`,
-   * `@base-ui/react/<entry>`, `cmdk`, `vaul`, `sonner`, `@ui-sdk/…`.
+   * `@base-ui/react/<entry>`, `cmdk`, `vaul`, `sonner`, `@ui-sdk/…`, `@tanstack/react-table`.
    */
   foundation: string[];
   /** The Robomous components the file imports, by their primary part's name. */
@@ -216,6 +216,7 @@ const BEHAVIOUR_PACKAGES = [
   "sonner",
   "@ui-sdk/core",
   "@ui-sdk/react",
+  "@tanstack/react-table",
 ];
 
 /** The behaviour libraries and the sibling components a file imports at runtime. */

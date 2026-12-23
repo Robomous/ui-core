@@ -93,6 +93,17 @@ const EXCEPTIONS: Exception[] = [
       '(held by "… keep Tab inside while open" in menus.spec.ts)',
   },
   {
+    rule: "aria-hidden-focus",
+    matches: (f) =>
+      f.state === "open" && ["data-table/overview", "data-table/sorting"].includes(f.demo),
+    because:
+      "false positive, the one above for a DataTable's modal menus (the Columns menu, a header's " +
+      "menu). Radix's hideOthers leaves an aria-live region exposed, so with the pager's live " +
+      "range inside the island it hides the range's siblings (toolbar, thead, tbody, the pager's " +
+      "controls) rather than the island; Tab stays inside the open menu all the same " +
+      '(held by "a menu keeps Tab inside while open" in data-table.spec.ts)',
+  },
+  {
     rule: "button-name",
     matches: (f) =>
       (f.demo === "checkbox/card-options" && f.target.startsWith("#aug-")) ||
@@ -271,6 +282,32 @@ const OPEN_STATES: OpenState[] = [
     open: async (page) => {
       await page.getByRole("button", { name: "Alex Morgan" }).click();
       await expect(page.getByRole("menu")).toBeVisible();
+    },
+  },
+  {
+    // DataTable's Columns menu: checkbox items, one of them toggled off.
+    demo: "data-table/overview",
+    variant: "columns",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Columns" }).click();
+      await expect(page.getByRole("menu")).toBeVisible();
+      await page.getByRole("menuitemcheckbox", { name: "Model" }).click();
+      await expect(page.getByRole("menuitemcheckbox", { name: "Model" })).toHaveAttribute(
+        "aria-checked",
+        "false",
+      );
+    },
+  },
+  {
+    // A sortable header's menu, with the current direction checked.
+    demo: "data-table/sorting",
+    variant: "header",
+    open: async (page) => {
+      await page.getByRole("button", { name: "mAP@50" }).click();
+      await expect(page.getByRole("menuitemradio", { name: "Highest first" })).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
     },
   },
   {

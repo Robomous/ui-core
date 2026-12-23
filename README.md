@@ -4,10 +4,11 @@
 
 # @robomous/ui-core
 
-The Robomous design system, built on top of [shadcn/ui](https://ui.shadcn.com): fifty-nine React
+The Robomous design system, built on top of [shadcn/ui](https://ui.shadcn.com): sixty React
 components this package owns outright, over Radix UI and Base UI behaviour — plus cmdk under
-`Command`, vaul under `Drawer`, sonner under `Toaster` and UI SDK under `SortableList` and
-`ComboboxVirtualList` — and the one stylesheet they resolve through. Extracted from
+`Command`, vaul under `Drawer`, sonner under `Toaster`, UI SDK under `SortableList` and
+`ComboboxVirtualList` and TanStack Table under `DataTable` — and the one stylesheet they resolve
+through. Extracted from
 [Robomous/VisionSet](https://github.com/Robomous/VisionSet), where it grew up.
 
 ## Install
@@ -40,6 +41,15 @@ import { CheckIcon } from "@robomous/ui-core/icons"; // lucide-react, the set th
 against, so an app draws its own icons from the same set without declaring a second copy. It is a
 subpath because five lucide names (`Badge`, `Command`, `Sheet`, `Sidebar`, `Table`) are also
 components; prefer the `…Icon` spelling. One imported icon bundles as one icon.
+
+`DataTable`, a table that sorts, filters, hides columns, selects rows and pages, is the one
+component with a dependency you install yourself: it is built on TanStack Table v9, an optional
+peer dependency, and it lives in its own subpath so an app that does not use it never needs it.
+
+```ts
+// pnpm add @tanstack/react-table@^9
+import { DataTable, DataTableContent, createDataTableColumnHelper } from "@robomous/ui-core/data-table";
+```
 
 The stylesheet is the contract. Tailwind v4 reads its `@theme` block, so `bg-primary` in a
 component here and `bg-primary` in a consuming app are the same colour by construction. Components

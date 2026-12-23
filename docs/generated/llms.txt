@@ -5,6 +5,8 @@
 Version 0.6.0. Install with `pnpm add @robomous/ui-core`; peers: `react` >=19, `react-dom` >=19, `tailwindcss` >=4.
 Import the stylesheet once (`import "@robomous/ui-core/styles.css"`), components by name
 from `@robomous/ui-core`, and icons from `@robomous/ui-core/icons` (lucide-react).
+DataTable is imported from `@robomous/ui-core/data-table`, and only that entry needs the
+optional peer `@tanstack/react-table` ^9.3.5; install it when you use DataTable.
 Components paint only with semantic colour roles (`bg-primary`, `text-warning`), never palette
 steps or literal colours. Each reference below lists a component's parts, props, variants,
 `data-slot`s and state props, read from its source, followed by its documentation and demos.
@@ -73,6 +75,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [Card](components/card.md): A bounded surface for a header, a body and a footer, all sharing one spacing scale that a single `size` prop tightens at once.
 - [Item](components/item.md): A row with its own media, title, description and actions, for a list where each entry is more than one line of text.
 - [Table](components/table.md): A native table in a rounded card that is also its horizontal scroller, with hairlines between rows only. The header reads quieter than the data, and a TableFrame can seat it on a muted tray under a title.
+- [DataTable](components/data-table.md): A Table that sorts, filters, hides columns, selects rows and pages, on TanStack Table v9. Every slice of its state is controlled or held for you, and it is imported from its own subpath, @robomous/ui-core/data-table.
 - [Avatar](components/avatar.md): A person or thing reduced to a circle, in three sizes carried as `data-size`. `AvatarFallback` stands in for a missing or still-loading image, so render it every time.
 - [Attachment](components/attachment.md): An uploaded file as a card. `state` drives every part's styling, from a dashed idle drop target through a shimmering upload to a settled `done`.
 - [CodeBlock](components/code-block.md): Multi-line source to scan or paste. A filename header with a copy button, line numbers, highlighted, added and removed lines, linkable lines and a language switcher.

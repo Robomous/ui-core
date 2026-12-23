@@ -775,6 +775,19 @@ component from this package.
   `@ui-sdk/core`'s `createVirtualizer`: a bundle that imports `Button` carries no UI SDK and no
   `SortableList`, and one that imports the rest of `Combobox` carries no UI SDK (section 4). No
   router, data-fetching or state library was added, and none will be.
+- **`DataTable`**, from the new **`@robomous/ui-core/data-table`** subpath, with
+  **`DataTableToolbar`**, **`DataTableFilter`**, **`DataTableViewOptions`**,
+  **`DataTableColumnHeader`**, **`DataTableContent`**, **`DataTablePagination`**,
+  **`DataTableSelectionCount`**, **`createDataTableColumnHelper`**, **`useDataTable`** and the types
+  `DataTableColumnDef`, `DataTableColumn`, `DataTableColumnMeta`, `DataTableFeatures`,
+  `DataTableInstance`, `DataTableRow`, `DataTableSortingState`, `DataTableColumnFiltersState`,
+  `DataTableVisibilityState`, `DataTableRowSelectionState` and `DataTablePaginationState`: a table
+  that sorts, filters, hides columns, selects rows and pages, on TanStack Table v9 and drawn with
+  `Table`. `@tanstack/react-table` (`^9.3.5`) is an **optional peer dependency**: install it to
+  import the subpath; an app that does not is unaffected, and the main entry imports nothing from
+  it. TanStack Table brings `@tanstack/react-store`, its own internal store, as a dependency of its
+  own; nothing of it is exposed, and DataTable's state is React state, a controlled pair or a
+  `default…` value per slice.
 
 - **`CommandHighlight`**, **`CommandFooter`** and **`commandLoadingVariants`** (#227): the parts of
   a launcher palette. `CommandHighlight`, first inside `CommandList`, is one element behind the
