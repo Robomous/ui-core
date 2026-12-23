@@ -336,9 +336,8 @@ test.describe("touch", () => {
     await page.evaluate(() => {
       document.body.style.minHeight = "300vh";
     });
-    // The gesture goes to the compositor, which scrolls only what a rendered frame told it is
-    // scrollable: wait for the taller page to be laid out and painted before swiping. Sent
-    // earlier, on a loaded CI runner the swipe met a page it could not pan (run 51293174115).
+    // The pan is the compositor's, which scrolls only what a rendered frame told it is scrollable:
+    // wait for the taller page to be laid out and painted before swiping.
     await expect
       .poll(() =>
         page.evaluate(
@@ -357,17 +356,23 @@ test.describe("touch", () => {
     const root = rootOf(thumb);
     const cdp = await page.context().newCDPSession(page);
     const from = await xOf(root, 0.3);
-    await cdp.send("Input.synthesizeScrollGesture", {
-      x: Math.round(from.x),
-      y: Math.round(from.y),
-      xDistance: 0,
-      yDistance: -200,
-      gestureSourceType: "touch",
-      speed: 800,
-    });
+    // A finger, touch by touch, as the test above drives one: the browser's own gesture detector
+    // decides whether it is a pan. `Input.synthesizeScrollGesture` cannot stand in for it: on
+    // Linux Chromium (CI, and the pinned Playwright image) its touch pans no page at all, not even
+    // from a blank spot with no slider under it, while these touches pan from the slider and do
+    // not once the slider is `touch-action: none`.
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", y: number) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x: from.x, y }],
+      });
+    await touch("touchStart", from.y);
+    for (let step = 1; step <= 10; step++) await touch("touchMove", from.y - 20 * step);
+    await touch("touchEnd", from.y - 200);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
     await expect(thumb).toHaveAttribute("aria-valuenow", "60");
     await expect(root).not.toHaveAttribute("data-dragging");
+    await expect(root).not.toHaveAttribute("data-held");
   });
 });
 
