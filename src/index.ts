@@ -1,7 +1,7 @@
 /**
  * `@robomous/ui-core` — the Robomous design system, built on top of shadcn/ui.
  *
- * Sixty React components this package owns outright, over Radix, Base UI, cmdk,
+ * Fifty-nine React components this package owns outright, over Radix, Base UI, cmdk,
  * vaul, sonner and UI SDK behaviour, and the one stylesheet they resolve through. A consumer
  * imports exactly:
  *
@@ -205,7 +205,6 @@ export {
 export { Kbd, KbdGroup } from "./components/kbd.js";
 export { Spinner } from "./components/spinner.js";
 export { LoadingDots } from "./components/loading-dots.js";
-export { AsciiLoader, asciiLoaderVariants } from "./components/ascii-loader.js";
 export { ErrorMessage, errorMessageVariants } from "./components/error.js";
 export { Snippet, snippetVariants } from "./components/snippet.js";
 export { CodeBlock, type CodeBlockVariant } from "./components/code-block.js";
