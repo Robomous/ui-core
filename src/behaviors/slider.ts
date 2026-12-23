@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * The interaction of the Slider (#297): its values, the pointer, the keys and the glide, and no
  * styling. `src/components/slider.tsx` renders it over Radix Slider, which keeps the roles, the
