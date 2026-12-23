@@ -48,12 +48,12 @@ For a handful of rows the reader only reads, use Table. For entries with no shar
 | Part | `data-slot` | Description |
 | --- | --- | --- |
 | `DataTable` | `data-table` | The root of a data table: it holds the rows, the columns and the state of a TanStack Table, and renders its parts in a column: a `DataTableToolbar` above, the `DataTableContent` table, and whatever else reads the same table. Sorting, filters, column visibility, row selection and pagination are each a controlled pair (`sorting` with `onSortingChange`) or held here from a `default…` value; every change reaches its `on…Change` either way, as a value. Keep `data` and `columns` stable (module scope, state or `useMemo`): a new array each render re-derives every row and sends the table back to its first page. |
-| `DataTableToolbar` | `data-table-toolbar` | The row above the table: a `DataTableFilter` at the start, and at the end whatever acts on the table, a `DataTableViewOptions` or a bulk action. It wraps on a narrow screen. |
+| `DataTableToolbar` | `data-table-toolbar` | The row above the table: a `DataTableFilter` at the start, which grows to take the line, and at the end whatever acts on the table, a `DataTableViewOptions` or a bulk action. The filter shrinks before anything wraps and the Columns button drops its word below 16rem, so the two share one line on a phone; a second filter wraps under the first when there is no room for both. |
 | `DataTableFilter` | `data-table-filter` | A search field that filters the rows as the reader types: across every text and number column by default (the table's global filter), or in one column when `column` names it. Its `label` is the field's accessible name; Escape and the clear button empty it. |
-| `DataTableViewOptions` | `data-table-view-options` | The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns` button that sits at the toolbar's far end. It lists every column that can hide (all but the select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or its id. The menu stays open while the reader toggles, and Escape closes it. The last column left showing cannot be hidden: its item is disabled, so the table never loses every column. |
+| `DataTableViewOptions` | `data-table-view-options` | The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns` button that sits at the toolbar's far end; in a toolbar narrower than 16rem it shows its icon alone and keeps its name. It lists every column that can hide (all but the select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or its id. The menu stays open while the reader toggles, and Escape closes it. The last column left showing cannot be hidden: its item is disabled, so the table never loses every column. |
 | `DataTableColumnHeader` | `data-table-column-header` | A column's header that sorts and hides it: a button with the title and the sort's direction that opens a menu of Ascending, Descending and, when the column can hide, Hide column (disabled on the last column showing). The `th` around it carries `aria-sort` while the column orders the rows. A column that cannot sort shows its title alone. A column whose `header` is a string gets one by itself; write it in a header function to give the title other words than the menu's. |
-| `DataTableContent` | `data-table-content` | The table itself: a `Table` with a header row of the visible columns, a body of the rows on the page, and `children` after the body, for a `DataTablePagination`. A sorted column's `th` carries `aria-sort`, a selected row `data-state="selected"`, and a page with no rows one row across every column that says so (`empty`). It is named like a `Table`: an `aria-label`, `aria-labelledby`, a `TableCaption` among its children or the title of a `TableFrame` around it. |
-| `DataTablePagination` | `data-table-pagination` | `TablePagination`, wired to the table: the range of the rows that match, Rows per page, the page position and first / previous / next / last. Picking a page size returns to the first page. With one page it is a count of the matching rows. Its range is a polite live region, so a filter or a page change announces the new count. Every word it draws is a `TablePagination` prop. |
+| `DataTableContent` | `data-table-content` | The table itself: a `Table` with a header row of the visible columns and a body of the rows on the page. `children` close its card below the horizontal scroller, so a `DataTablePagination` stays in view however far the table scrolls sideways. A sorted column's `th` carries `aria-sort`, a selected row `data-state="selected"`, and a page with no rows one row across every column that says so (`empty`). The checkbox column and the first data column stay pinned to the start edge while the rest scrolls under them, so the column that names a row never leaves. It is named like a `Table`: an `aria-label`, `aria-labelledby` or the title of a `TableFrame` around it. |
+| `DataTablePagination` | `data-table-pagination` | The footer of the table, wired to it, below the horizontal scroller so it never scrolls out of view. On the left, how many rows are selected when the table is `selectable` (`2 of 45 selected`), or else the range of the rows that match (`11–20 of 45`), a polite live region that announces a filter or a page change; with one page it is a count (`8 runs`). On the right the pager, which follows the table's width, not the screen's: a narrow table shows the position (`2/5`) with previous and next; from 28rem the position reads `Page 2 of 5` and first and last join; from 42rem Rows per page joins too. Picking a page size returns to the first page. Every word it draws is a prop. |
 | `DataTableSelectionCount` | `data-table-selection-count` | How many of the rows that match are selected: `2 of 45 selected`. For the toolbar or a `TableFrameHeader`; a bulk action beside it reads the same selection from `useDataTable`. |
 
 Also exported: `createDataTableColumnHelper`, `useDataTable`, `DataTableColumnDef`, `DataTableColumn`, `DataTableColumnMeta`, `DataTableFeatures`, `DataTableInstance`, `DataTableRow`, `DataTableSortingState`, `DataTableColumnFiltersState`, `DataTableVisibilityState`, `DataTableRowSelectionState`, `DataTablePaginationState`.
@@ -136,7 +136,7 @@ Accepts everything `Omit<React.ComponentProps<"div">, "title">` does, plus:
 
 ### DataTableContent
 
-Accepts everything `React.ComponentProps<typeof Table>` does, plus:
+Accepts everything `Omit<React.ComponentProps<typeof Table>, "footer" | "stickyStart">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -145,10 +145,22 @@ Accepts everything `React.ComponentProps<typeof Table>` does, plus:
 
 ### DataTablePagination
 
-Accepts everything `Omit< React.ComponentProps<typeof TablePagination>, "page" | "pageCount" | "pageSize" | "total" | "onPageChange" | "onPageSizeChange" | "colSpan" >` does, plus:
+Accepts everything `Omit<React.ComponentProps<"div">, "children">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `unit` | `string` | `"rows"` | The noun after the count when there is one page: `8 runs`. |
+| `pageSizeOptions` | `number[]` | `[10, 20, 50, 100]` | The choices in the rows-per-page select; the table's page size should be one of them. |
+| `loading` | `boolean` | `false` | The count is still loading: the range and the page number become skeletons and the pager is disabled, so the reader cannot page toward a total that is not known yet. |
+| `selectionLabel` | `(selected: number, total: number) => string` | `(selected, total) => `${selected} of ${total} selected`` | The words for the selection, from the count of selected rows and of the rows that match, shown on the left of a `selectable` table in place of the range. |
+| `rowsPerPageLabel` | `string` | `"Rows per page"` | The words beside the rows-per-page select, and its accessible name. |
+| `pageLabel` | `string` | `"Page"` | The word before the page position (`Page 2 of 13`). |
+| `ofLabel` | `string` | `"of"` | The word between a position and its total, in the range and in the page position. |
+| `paginationLabel` | `string` | `"Pagination"` | The accessible name of the group of pager buttons. |
+| `firstPageLabel` | `string` | `"First page"` | The name, and tooltip, of the button that goes to the first page. |
+| `previousPageLabel` | `string` | `"Previous page"` | The name, and tooltip, of the button that goes to the previous page. |
+| `nextPageLabel` | `string` | `"Next page"` | The name, and tooltip, of the button that goes to the next page. |
+| `lastPageLabel` | `string` | `"Last page"` | The name, and tooltip, of the button that goes to the last page. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### DataTableSelectionCount
@@ -176,7 +188,7 @@ None.
 ## Composition
 
 - **Behaviour from:** `@tanstack/react-table`
-- **Composes:** `Button`, `Checkbox`, `DropdownMenu`, `SearchInput`, `TableFrame`
+- **Composes:** `Button`, `ButtonGroup`, `Checkbox`, `DropdownMenu`, `SearchInput`, `Select`, `Skeleton`, `TableFrame`, `Tooltip`
 - **`asChild`:** `DataTableViewOptions`
 
 ## Guide
@@ -190,7 +202,6 @@ import {
   DataTableContent,
   DataTableFilter,
   DataTablePagination,
-  DataTableSelectionCount,
   DataTableToolbar,
   DataTableViewOptions,
   createDataTableColumnHelper,
@@ -240,7 +251,7 @@ const columns = column.columns([
   }),
 ]);
 
-/** Every part at once: a search across the columns, the selection count, the column menu, sortable headers, a checkbox per row and the pager. */
+/** Every part at once: a search across the columns, the column menu, sortable headers, a checkbox per row, and the footer's selection count and pager. */
 export default function Overview() {
   return (
     <DataTable
@@ -252,7 +263,6 @@ export default function Overview() {
     >
       <DataTableToolbar>
         <DataTableFilter label="Filter runs" placeholder="Filter runs…" />
-        <DataTableSelectionCount />
         <DataTableViewOptions />
       </DataTableToolbar>
       <DataTableContent aria-label="Training runs">
@@ -322,18 +332,19 @@ documents them. Beside `header` and `cell`, a column's `meta` takes `align: "end
 ```text
 DataTable                  the rows, the columns and the state; lays its children out in a column
 ├─ DataTableToolbar        the row above the table
-│  ├─ DataTableFilter      a search across every column, or one (`column`)
-│  ├─ DataTableSelectionCount
+│  ├─ DataTableFilter      a search across every column, or one (`column`); grows to take the line
 │  └─ DataTableViewOptions the Columns menu, at the toolbar's far end
 └─ DataTableContent        the Table: header, rows, the empty row
-   └─ DataTablePagination  TablePagination, wired to the table; a <tfoot>
+   └─ DataTablePagination  the footer: the selection count or the range, and the pager
 
 DataTableColumnHeader      a sortable header, written for you from a string `header`
+DataTableSelectionCount    `2 of 45 selected`, for a toolbar with a bulk action
 useDataTable()             the table instance, for a part of your own
 ```
 
 `DataTableContent` is a `Table`, so it sits in a `TableFrame` like one, and the frame's title names
-it.
+it. Its children close its card below the horizontal scroller, so the pager stays in view however
+far the table is scrolled sideways.
 
 > **Note: TanStack types, by exception**
 >
@@ -477,8 +488,9 @@ export default function Filtering() {
 while some of them are chosen, and one checkbox per row, named after the row's first value. A
 selected row takes `data-state="selected"` and the selected surface. Pass a function to keep some
 rows out of the selection; their checkboxes are disabled. `DataTableSelectionCount` says how many
-are chosen, and a bulk action of your own reads them from `useDataTable`. Give `getRowId` a stable
-id so the selection follows a row through sorting and paging.
+are chosen; a `DataTablePagination` says it on its left by itself, in place of the range. A bulk
+action of your own reads the selection from `useDataTable`. Give `getRowId` a stable id so the
+selection follows a row through sorting and paging.
 
 Demo `examples/catalog/src/demos/data-table/selection.tsx`:
 
@@ -620,10 +632,12 @@ export default function Visibility() {
 
 #### Pagination
 
-`DataTablePagination` is `TablePagination` wired to the table: the range of the matching rows,
-Rows per page, the page position and first / previous / next / last. It takes every word and
-`pageSizeOptions` that `TablePagination` takes. Picking a page size returns to the first page, and
-so does a change to the rows, the sort or a filter. With one page it is a count, in `unit`.
+`DataTablePagination` is the table's footer, wired to it: the range of the matching rows, Rows per
+page, the page position and first / previous / next / last. Every word it draws is a prop, and
+`pageSizeOptions` sets the choices. Picking a page size returns to the first page, and so does a
+change to the rows, the sort or a filter. With one page it is a count, in `unit`. In a `selectable`
+table its left side says how many rows are selected (`selectionLabel`) and the range is heard, not
+shown.
 
 Demo `examples/catalog/src/demos/data-table/pagination.tsx`:
 
@@ -669,6 +683,18 @@ export default function Pagination() {
   );
 }
 ```
+
+#### Small screens
+
+DataTable follows the width it is given, not the screen's. The filter takes the toolbar's line and
+the Columns button stays beside it, showing its icon alone in a toolbar under 16rem. The table
+scrolls sideways inside its card, while the checkbox column and the first data column stay pinned
+to the start edge, opaque in every row state, with a hairline where the rest slides under them; in
+a right-to-left page they hold the right edge. The footer sits outside the scroller and compacts
+by the table's width, through container queries: under 28rem it shows the position (`2/5`) with
+previous and next; from 28rem the position reads `Page 2 of 5` and first and last join; from 42rem
+Rows per page joins too. Put the column that names a row first, since it is the one that stays.
+The overview at the top shows all of it on a phone.
 
 #### Empty
 

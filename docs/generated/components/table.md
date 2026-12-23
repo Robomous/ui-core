@@ -81,6 +81,8 @@ Accepts everything `React.ComponentProps<"table">` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `footer` | `React.ReactNode` | — | What closes the card below the table, outside its horizontal scroller, so it stays in view however far the table is scrolled sideways: DataTable's pager. |
+| `stickyStart` | `boolean` | `false` | The table pins columns to its start edge (DataTable's checkbox and first data column). The scroller then fades only its end, and marks itself `data-scrolled` while it is scrolled away from its start, so a pinned column can draw the edge its content slides under. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### TableHeader

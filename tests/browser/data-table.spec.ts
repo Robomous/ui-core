@@ -121,19 +121,132 @@ test("DataTable: the pager pages from the keyboard and announces the range", asy
   await expect(rows(page)).toHaveCount(2);
 });
 
-test("DataTable: a wide table scrolls inside its card on a phone, and the toolbar wraps", async ({
+/** How far the page scrolls sideways: 0 when nothing on it is wider than the viewport. */
+const pageOverflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Where an element's inline edges are, in viewport pixels. */
+const edges = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return { left: Math.round(box.left), right: Math.round(box.right) };
+    });
+
+for (const width of [320, 390, 768]) {
+  test.describe(`DataTable at ${width}px`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+    });
+
+    test("the docs page and the demo do not scroll sideways", async ({ page }) => {
+      await page.goto("/components/data-table/");
+      await expect(page.locator("[data-slot=data-table]").first()).toBeVisible();
+      expect(await pageOverflow(page), "the docs page scrolls sideways").toBeLessThanOrEqual(0);
+      await openDemo(page, "data-table/overview");
+      expect(await pageOverflow(page), "the demo page scrolls sideways").toBeLessThanOrEqual(0);
+    });
+
+    test("the pager stays in view and pages, however far the table is scrolled", async ({
+      page,
+    }) => {
+      await openDemo(page, "data-table/overview");
+      const container = page.locator("[data-slot=table-container]");
+      if (width < 768) {
+        // The table is wider than its card here; scroll it to its far end first.
+        expect(
+          await container.evaluate((element) => element.scrollWidth > element.clientWidth),
+        ).toBe(true);
+        await container.evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
+      }
+      const pager = page.locator("[data-slot=data-table-pagination]");
+      // The pager sits outside the scroller, so its controls are on screen.
+      const next = pager.getByRole("button", { name: "Next page" });
+      const previous = pager.getByRole("button", { name: "Previous page" });
+      await expect(next).toBeInViewport({ ratio: 1 });
+      await expect(previous).toBeInViewport({ ratio: 1 });
+      await expect(pager.getByText("Page 1 of 4")).toBeAttached();
+      await next.click();
+      await expect(pager.getByText("Page 2 of 4")).toBeAttached();
+      await expect(pager.locator("[aria-live=polite]")).toHaveText(/11–20\s*of\s*32/);
+      await expect(rows(page).first()).toContainText("run-1032");
+      await previous.click();
+      await expect(pager.getByText("Page 1 of 4")).toBeAttached();
+      // The selection count is on the footer's left, beside the pager.
+      await expect(pager.getByText("0 of 32 selected")).toBeVisible();
+      // What the pager shows follows the table's width.
+      const select = pager.getByRole("combobox", { name: "Rows per page" });
+      const first = pager.getByRole("button", { name: "First page" });
+      if (width >= 768) {
+        await expect(select).toBeVisible();
+        await expect(first).toBeVisible();
+      } else {
+        await expect(select).toBeHidden();
+        await expect(first).toBeHidden();
+      }
+    });
+
+    test("the filter and the Columns button share the toolbar's line", async ({ page }) => {
+      await openDemo(page, "data-table/overview");
+      const filter = await page
+        .getByRole("searchbox", { name: "Filter runs" })
+        .evaluate(
+          (element) =>
+            element.closest("[data-slot=data-table-filter]")!.getBoundingClientRect().top,
+        );
+      const columns = page.getByRole("button", { name: "Columns" });
+      await expect(columns).toBeInViewport({ ratio: 1 });
+      const top = await columns.evaluate((element) => element.getBoundingClientRect().top);
+      expect(Math.abs(top - filter)).toBeLessThanOrEqual(1);
+    });
+
+    // At 768 the table fits its card, and nothing scrolls under the pinned columns.
+    if (width < 768) {
+      test("the checkbox and the first column stay in place while the table scrolls sideways", async ({
+        page,
+      }) => {
+        await openDemo(page, "data-table/overview");
+        const container = page.locator("[data-slot=table-container]");
+        expect(
+          await container.evaluate((element) => element.scrollWidth > element.clientWidth),
+        ).toBe(true);
+        const check = "tbody tr:first-child td:nth-child(1)";
+        const run = "tbody tr:first-child td:nth-child(2)";
+        const model = "tbody tr:first-child td:nth-child(3)";
+        const before = { check: await edges(page, check), run: await edges(page, run) };
+        const modelBefore = await edges(page, model);
+        await container.evaluate((element) => element.scrollTo({ left: 120 }));
+        await expect(container).toHaveAttribute("data-scrolled", "");
+        expect(await edges(page, check)).toEqual(before.check);
+        expect(await edges(page, run)).toEqual(before.run);
+        // The first column sits right after the checkbox, and the rest moved under them.
+        expect(before.run.left).toBe(before.check.right);
+        expect((await edges(page, model)).left).toBeLessThan(modelBefore.left);
+        await container.evaluate((element) => element.scrollTo({ left: 0 }));
+        await expect(container).not.toHaveAttribute("data-scrolled");
+      });
+    }
+  });
+}
+
+test("DataTable: in a right-to-left page the pinned columns hold the right edge", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 375, height: 800 });
+  await page.setViewportSize({ width: 390, height: 900 });
   await openDemo(page, "data-table/overview");
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow, "the page scrolls sideways").toBeLessThanOrEqual(0);
+  await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
   const container = page.locator("[data-slot=table-container]");
-  expect(await container.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(
-    true,
-  );
+  const check = "tbody tr:first-child td:nth-child(1)";
+  const run = "tbody tr:first-child td:nth-child(2)";
+  const before = { check: await edges(page, check), run: await edges(page, run) };
+  // The checkbox column is at the start, the right, and the first column just left of it.
+  expect(before.run.right).toBe(before.check.left);
+  await container.evaluate((element) => element.scrollTo({ left: -120 }));
+  await expect(container).toHaveAttribute("data-scrolled", "");
+  expect(await edges(page, check)).toEqual(before.check);
+  expect(await edges(page, run)).toEqual(before.run);
 });
 
 test("DataTable: a menu keeps Tab inside while open", async ({ page }) => {

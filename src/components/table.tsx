@@ -93,9 +93,39 @@ function TableFrameTitle({ className, id, ...props }: React.ComponentProps<"div"
  * its `TableCaption`. Name a table that can overflow; an unnamed one is focusable but announces
  * nothing about what it holds.
  */
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  footer,
+  stickyStart = false,
+  ...props
+}: React.ComponentProps<"table"> & {
+  /**
+   * What closes the card below the table, outside its horizontal scroller, so it stays in view
+   * however far the table is scrolled sideways: DataTable's pager.
+   */
+  footer?: React.ReactNode;
+  /**
+   * The table pins columns to its start edge (DataTable's checkbox and first data column). The
+   * scroller then fades only its end, and marks itself `data-scrolled` while it is scrolled away
+   * from its start, so a pinned column can draw the edge its content slides under.
+   */
+  stickyStart?: boolean;
+}) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const needsStop = useKeyboardScrollStop(containerRef);
+  React.useEffect(() => {
+    const element = containerRef.current;
+    if (!stickyStart || !element) return;
+    // Written on the element, not held in state: a scroll re-renders nothing. `scrollLeft` is
+    // negative in a right-to-left page, so its magnitude is read.
+    const mark = () => element.toggleAttribute("data-scrolled", Math.abs(element.scrollLeft) > 0);
+    mark();
+    element.addEventListener("scroll", mark, { passive: true });
+    return () => {
+      element.removeEventListener("scroll", mark);
+      element.removeAttribute("data-scrolled");
+    };
+  }, [stickyStart]);
   const frame = React.useContext(TableFrameContext);
   const labelledBy =
     props["aria-labelledby"] ?? (frame?.titled && !props["aria-label"] ? frame.titleId : undefined);
@@ -123,7 +153,12 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
         tabIndex={needsStop ? 0 : undefined}
         // Stated inline so the overflow the hook reads does not depend on the stylesheet.
         style={{ overflowX: "auto" }}
-        className="w-full outline-none supports-[animation-timeline:scroll()]:scroll-fade-x"
+        className={cn(
+          "group/scroller w-full outline-none",
+          stickyStart
+            ? "supports-[animation-timeline:scroll()]:scroll-fade-e"
+            : "supports-[animation-timeline:scroll()]:scroll-fade-x",
+        )}
       >
         <TableCaptionContext.Provider value={setCaptionId}>
           <table
@@ -134,6 +169,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
           />
         </TableCaptionContext.Provider>
       </div>
+      {footer}
     </div>
   );
 }
@@ -197,7 +233,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
       className={cn(
         // A leading icon sits inline before the label, nudged down to the
         // label's x-height so the two read as one line.
-        "h-10 px-3 text-left align-middle font-normal whitespace-nowrap text-muted-foreground first:pl-4 last:pr-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-[1.75] [&_svg:not([class*='size-'])]:size-3.5 [&>svg]:mr-2 [&>svg]:inline-block [&>svg]:align-[-0.15em] [&:has([role=checkbox])]:pr-0",
+        "h-10 px-3 text-start align-middle font-normal whitespace-nowrap text-muted-foreground first:ps-4 last:pe-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:stroke-[1.75] [&_svg:not([class*='size-'])]:size-3.5 [&>svg]:me-2 [&>svg]:inline-block [&>svg]:align-[-0.15em] [&:has([role=checkbox])]:pe-0",
         className,
       )}
       {...props}
@@ -210,7 +246,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-3 py-3 align-middle whitespace-nowrap first:pl-4 last:pr-4 [&:has([role=checkbox])]:pr-0 [&_[data-slot=badge]]:h-6 [&_[data-slot=badge]]:px-2.5 [&_[data-slot=badge]]:text-[13px] [&_[data-slot=badge]]:font-normal",
+        "px-3 py-3 align-middle whitespace-nowrap first:ps-4 last:pe-4 [&:has([role=checkbox])]:pe-0 [&_[data-slot=badge]]:h-6 [&_[data-slot=badge]]:px-2.5 [&_[data-slot=badge]]:text-[13px] [&_[data-slot=badge]]:font-normal",
         className,
       )}
       {...props}
@@ -231,7 +267,7 @@ function TableCaption({ className, id, ...props }: React.ComponentProps<"caption
     <caption
       data-slot="table-caption"
       id={captionId}
-      className={cn("border-t px-4 py-3 text-left text-xs text-muted-foreground", className)}
+      className={cn("border-t px-4 py-3 text-start text-xs text-muted-foreground", className)}
       {...props}
     />
   );

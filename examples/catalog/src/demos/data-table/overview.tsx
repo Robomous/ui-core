@@ -4,7 +4,6 @@ import {
   DataTableContent,
   DataTableFilter,
   DataTablePagination,
-  DataTableSelectionCount,
   DataTableToolbar,
   DataTableViewOptions,
   createDataTableColumnHelper,
@@ -54,7 +53,7 @@ const columns = column.columns([
   }),
 ]);
 
-/** Every part at once: a search across the columns, the selection count, the column menu, sortable headers, a checkbox per row and the pager. */
+/** Every part at once: a search across the columns, the column menu, sortable headers, a checkbox per row, and the footer's selection count and pager. */
 export default function Overview() {
   return (
     <DataTable
@@ -66,7 +65,6 @@ export default function Overview() {
     >
       <DataTableToolbar>
         <DataTableFilter label="Filter runs" placeholder="Filter runs…" />
-        <DataTableSelectionCount />
         <DataTableViewOptions />
       </DataTableToolbar>
       <DataTableContent aria-label="Training runs">

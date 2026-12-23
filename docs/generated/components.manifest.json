@@ -4089,7 +4089,7 @@
           },
           {
             "name": "DataTableToolbar",
-            "description": "The row above the table: a `DataTableFilter` at the start, and at the end whatever acts on the table, a `DataTableViewOptions` or a bulk action. It wraps on a narrow screen.",
+            "description": "The row above the table: a `DataTableFilter` at the start, which grows to take the line, and at the end whatever acts on the table, a `DataTableViewOptions` or a bulk action. The filter shrinks before anything wraps and the Columns button drops its word below 16rem, so the two share one line on a phone; a second filter wraps under the first when there is no room for both.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
@@ -4156,7 +4156,7 @@
           },
           {
             "name": "DataTableViewOptions",
-            "description": "The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns` button that sits at the toolbar's far end. It lists every column that can hide (all but the select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or its id. The menu stays open while the reader toggles, and Escape closes it. The last column left showing cannot be hidden: its item is disabled, so the table never loses every column.",
+            "description": "The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns` button that sits at the toolbar's far end; in a toolbar narrower than 16rem it shows its icon alone and keeps its name. It lists every column that can hide (all but the select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or its id. The menu stays open while the reader toggles, and Escape closes it. The last column left showing cannot be hidden: its item is disabled, so the table never loses every column.",
             "extends": [
               "React.ComponentProps<typeof Button>"
             ],
@@ -4251,9 +4251,9 @@
           },
           {
             "name": "DataTableContent",
-            "description": "The table itself: a `Table` with a header row of the visible columns, a body of the rows on the page, and `children` after the body, for a `DataTablePagination`. A sorted column's `th` carries `aria-sort`, a selected row `data-state=\"selected\"`, and a page with no rows one row across every column that says so (`empty`). It is named like a `Table`: an `aria-label`, `aria-labelledby`, a `TableCaption` among its children or the title of a `TableFrame` around it.",
+            "description": "The table itself: a `Table` with a header row of the visible columns and a body of the rows on the page. `children` close its card below the horizontal scroller, so a `DataTablePagination` stays in view however far the table scrolls sideways. A sorted column's `th` carries `aria-sort`, a selected row `data-state=\"selected\"`, and a page with no rows one row across every column that says so (`empty`). The checkbox column and the first data column stay pinned to the start edge while the rest scrolls under them, so the column that names a row never leaves. It is named like a `Table`: an `aria-label`, `aria-labelledby` or the title of a `TableFrame` around it.",
             "extends": [
-              "React.ComponentProps<typeof Table>"
+              "Omit<React.ComponentProps<typeof Table>, \"footer\" | \"stickyStart\">"
             ],
             "props": [
               {
@@ -4281,11 +4281,95 @@
           },
           {
             "name": "DataTablePagination",
-            "description": "`TablePagination`, wired to the table: the range of the rows that match, Rows per page, the page position and first / previous / next / last. Picking a page size returns to the first page. With one page it is a count of the matching rows. Its range is a polite live region, so a filter or a page change announces the new count. Every word it draws is a `TablePagination` prop.",
+            "description": "The footer of the table, wired to it, below the horizontal scroller so it never scrolls out of view. On the left, how many rows are selected when the table is `selectable` (`2 of 45 selected`), or else the range of the rows that match (`11–20 of 45`), a polite live region that announces a filter or a page change; with one page it is a count (`8 runs`). On the right the pager, which follows the table's width, not the screen's: a narrow table shows the position (`2/5`) with previous and next; from 28rem the position reads `Page 2 of 5` and first and last join; from 42rem Rows per page joins too. Picking a page size returns to the first page. Every word it draws is a prop.",
             "extends": [
-              "Omit< React.ComponentProps<typeof TablePagination>, \"page\" | \"pageCount\" | \"pageSize\" | \"total\" | \"onPageChange\" | \"onPageSizeChange\" | \"colSpan\" >"
+              "Omit<React.ComponentProps<\"div\">, \"children\">"
             ],
             "props": [
+              {
+                "name": "unit",
+                "type": "string",
+                "default": "\"rows\"",
+                "required": false,
+                "description": "The noun after the count when there is one page: `8 runs`."
+              },
+              {
+                "name": "pageSizeOptions",
+                "type": "number[]",
+                "default": "[10, 20, 50, 100]",
+                "required": false,
+                "description": "The choices in the rows-per-page select; the table's page size should be one of them."
+              },
+              {
+                "name": "loading",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "The count is still loading: the range and the page number become skeletons and the pager is disabled, so the reader cannot page toward a total that is not known yet."
+              },
+              {
+                "name": "selectionLabel",
+                "type": "(selected: number, total: number) => string",
+                "default": "(selected, total) => `${selected} of ${total} selected`",
+                "required": false,
+                "description": "The words for the selection, from the count of selected rows and of the rows that match, shown on the left of a `selectable` table in place of the range."
+              },
+              {
+                "name": "rowsPerPageLabel",
+                "type": "string",
+                "default": "\"Rows per page\"",
+                "required": false,
+                "description": "The words beside the rows-per-page select, and its accessible name."
+              },
+              {
+                "name": "pageLabel",
+                "type": "string",
+                "default": "\"Page\"",
+                "required": false,
+                "description": "The word before the page position (`Page 2 of 13`)."
+              },
+              {
+                "name": "ofLabel",
+                "type": "string",
+                "default": "\"of\"",
+                "required": false,
+                "description": "The word between a position and its total, in the range and in the page position."
+              },
+              {
+                "name": "paginationLabel",
+                "type": "string",
+                "default": "\"Pagination\"",
+                "required": false,
+                "description": "The accessible name of the group of pager buttons."
+              },
+              {
+                "name": "firstPageLabel",
+                "type": "string",
+                "default": "\"First page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the first page."
+              },
+              {
+                "name": "previousPageLabel",
+                "type": "string",
+                "default": "\"Previous page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the previous page."
+              },
+              {
+                "name": "nextPageLabel",
+                "type": "string",
+                "default": "\"Next page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the next page."
+              },
+              {
+                "name": "lastPageLabel",
+                "type": "string",
+                "default": "\"Last page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the last page."
+              },
               {
                 "name": "className",
                 "type": "string",
@@ -4366,10 +4450,14 @@
         ],
         "composes": [
           "Button",
+          "ButtonGroup",
           "Checkbox",
           "DropdownMenu",
           "SearchInput",
-          "TableFrame"
+          "Select",
+          "Skeleton",
+          "TableFrame",
+          "Tooltip"
         ],
         "demos": [
           "examples/catalog/src/demos/data-table/controlled.tsx",
@@ -12598,6 +12686,20 @@
               "React.ComponentProps<\"table\">"
             ],
             "props": [
+              {
+                "name": "footer",
+                "type": "React.ReactNode",
+                "default": "",
+                "required": false,
+                "description": "What closes the card below the table, outside its horizontal scroller, so it stays in view however far the table is scrolled sideways: DataTable's pager."
+              },
+              {
+                "name": "stickyStart",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "The table pins columns to its start edge (DataTable's checkbox and first data column). The scroller then fades only its end, and marks itself `data-scrolled` while it is scrolled away from its start, so a pinned column can draw the edge its content slides under."
+              },
               {
                 "name": "className",
                 "type": "string",

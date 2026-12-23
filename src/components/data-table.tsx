@@ -40,6 +40,10 @@ import {
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronsLeftIcon,
+  ChevronsRightIcon,
   ChevronsUpDownIcon,
   EyeOffIcon,
   Settings2Icon,
@@ -47,6 +51,7 @@ import {
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
+import { ButtonGroup } from "@/components/button-group";
 import { Checkbox } from "@/components/checkbox";
 import {
   DropdownMenu,
@@ -60,15 +65,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { SearchInput } from "@/components/search-input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TablePagination,
-  TableRow,
-} from "@/components/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/select";
+import { Skeleton } from "@/components/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/table";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/tooltip";
 
 /** What a column definition may carry in `meta`, beside its header and cell. */
 type DataTableColumnMeta = {
@@ -165,6 +165,8 @@ const SELECT_COLUMN_ID = "data-table-select";
 
 const DataTableContext = React.createContext<{
   table: DataTableInstance<RowData>;
+  /** Whether the table has its checkbox column, so the footer counts the selection. */
+  selectable: boolean;
   selectAllLabel: string;
   selectRowLabel?: (row: unknown) => string;
 } | null>(null);
@@ -233,6 +235,15 @@ function rowText<TData extends RowData>(row: DataTableRow<TData>): string | unde
   return undefined;
 }
 
+/**
+ * The checkbox column's content, 24px wide: with the cell's 16px start padding the column is
+ * exactly 40px in every engine, which is where the first data column is pinned beside it. A
+ * width on the cell alone gives way when the table is squeezed.
+ */
+function CheckboxLane({ children }: { children: React.ReactNode }) {
+  return <div className="flex w-6 items-center">{children}</div>;
+}
+
 function SelectAllCheckbox<TData extends RowData>({
   table,
 }: HeaderContext<DataTableFeatures, TData, unknown>) {
@@ -240,12 +251,14 @@ function SelectAllCheckbox<TData extends RowData>({
   const all = table.getIsAllPageRowsSelected();
   const some = table.getIsSomePageRowsSelected();
   return (
-    <Checkbox
-      aria-label={selectAllLabel}
-      checked={all ? true : some ? "indeterminate" : false}
-      disabled={table.getRowModel().rows.length === 0}
-      onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked === true)}
-    />
+    <CheckboxLane>
+      <Checkbox
+        aria-label={selectAllLabel}
+        checked={all ? true : some ? "indeterminate" : false}
+        disabled={table.getRowModel().rows.length === 0}
+        onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked === true)}
+      />
+    </CheckboxLane>
   );
 }
 
@@ -260,12 +273,14 @@ function SelectRowCheckbox<TData extends RowData>({
       ? `Select row ${row.index + 1}`
       : `Select ${text}`;
   return (
-    <Checkbox
-      aria-label={label}
-      checked={row.getIsSelected()}
-      disabled={!row.getCanSelect()}
-      onCheckedChange={(checked) => row.toggleSelected(checked === true)}
-    />
+    <CheckboxLane>
+      <Checkbox
+        aria-label={label}
+        checked={row.getIsSelected()}
+        disabled={!row.getCanSelect()}
+        onCheckedChange={(checked) => row.toggleSelected(checked === true)}
+      />
+    </CheckboxLane>
   );
 }
 
@@ -435,6 +450,7 @@ function DataTable<TData extends RowData>({
   // The context is not generic over the row type; `useDataTable` types it back for its caller.
   const context = {
     table: table as unknown as DataTableInstance<RowData>,
+    selectable: withSelect,
     selectAllLabel,
     selectRowLabel: selectRowLabel as ((row: unknown) => string) | undefined,
   };
@@ -450,14 +466,16 @@ function DataTable<TData extends RowData>({
 }
 
 /**
- * The row above the table: a `DataTableFilter` at the start, and at the end whatever acts on the
- * table, a `DataTableViewOptions` or a bulk action. It wraps on a narrow screen.
+ * The row above the table: a `DataTableFilter` at the start, which grows to take the line, and at
+ * the end whatever acts on the table, a `DataTableViewOptions` or a bulk action. The filter
+ * shrinks before anything wraps and the Columns button drops its word below 16rem, so the two share
+ * one line on a phone; a second filter wraps under the first when there is no room for both.
  */
 function DataTableToolbar({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="data-table-toolbar"
-      className={cn("flex flex-wrap items-center gap-2", className)}
+      className={cn("@container/toolbar flex flex-wrap items-center gap-2", className)}
       {...props}
     />
   );
@@ -494,7 +512,7 @@ function DataTableFilter({
   return (
     <SearchInput
       data-slot="data-table-filter"
-      className={cn("max-w-sm min-w-48 flex-1", className)}
+      className={cn("max-w-sm min-w-32 flex-1", className)}
       aria-label={label}
       placeholder={placeholder}
       value={typeof value === "string" ? value : ""}
@@ -508,7 +526,8 @@ function DataTableFilter({
 
 /**
  * The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns`
- * button that sits at the toolbar's far end. It lists every column that can hide (all but the
+ * button that sits at the toolbar's far end; in a toolbar narrower than 16rem it shows its icon
+ * alone and keeps its name. It lists every column that can hide (all but the
  * select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or
  * its id. The menu stays open while the reader toggles, and Escape closes it. The last column
  * left showing cannot be hidden: its item is disabled, so the table never loses every column.
@@ -532,11 +551,12 @@ function DataTableViewOptions({
         <Button
           data-slot="data-table-view-options"
           variant="outline"
-          className={cn("ms-auto", className)}
+          className={cn("ms-auto shrink-0", className)}
           {...props}
         >
           <Settings2Icon />
-          {label}
+          {/* In a toolbar narrower than 16rem the word is heard, not shown: the button keeps its name. */}
+          <span className="@max-3xs/toolbar:sr-only">{label}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-40">
@@ -669,26 +689,73 @@ function DataTableColumnHeader<TData extends RowData, TValue = unknown>({
 }
 
 /**
- * The table itself: a `Table` with a header row of the visible columns, a body of the rows on the
- * page, and `children` after the body, for a `DataTablePagination`. A sorted column's `th` carries
+ * The classes of a cell pinned to the table's start edge while the rest scrolls under it: the
+ * checkbox column at the edge, and the first data column beside it (`offset`). A pinned cell is
+ * opaque, the card's surface under the tint its row has (`tint`: the header band, or the body
+ * row's hover, open-menu and selected states), so nothing that scrolls shows through it. The last
+ * pinned column (`edge`) draws a hairline at its end while the scroller is scrolled from its start.
+ * Logical properties throughout, so a right-to-left page pins the right edge.
+ */
+function pinnedCell({
+  offset,
+  edge,
+  tint,
+}: {
+  offset: boolean;
+  edge: boolean;
+  tint: "band" | "row";
+}) {
+  return cn(
+    // A stacking context of its own, so the tint (z -1) paints over the card and under the content.
+    "sticky z-1 bg-card before:pointer-events-none before:absolute before:inset-0 before:-z-1",
+    offset ? "start-10" : "start-0",
+    tint === "band"
+      ? "before:bg-muted/40"
+      : "group-hover/row:before:bg-muted/40 group-has-aria-expanded/row:before:bg-muted/40 group-data-[state=selected]/row:before:bg-muted/70",
+    edge &&
+      "after:pointer-events-none after:absolute after:inset-y-0 after:end-0 after:w-px after:bg-border after:opacity-0 group-data-scrolled/scroller:after:opacity-100",
+  );
+}
+
+/**
+ * The table itself: a `Table` with a header row of the visible columns and a body of the rows on
+ * the page. `children` close its card below the horizontal scroller, so a `DataTablePagination`
+ * stays in view however far the table scrolls sideways. A sorted column's `th` carries
  * `aria-sort`, a selected row `data-state="selected"`, and a page with no rows one row across every
- * column that says so (`empty`). It is named like a `Table`: an `aria-label`, `aria-labelledby`, a
- * `TableCaption` among its children or the title of a `TableFrame` around it.
+ * column that says so (`empty`). The checkbox column and the first data column stay pinned to the
+ * start edge while the rest scrolls under them, so the column that names a row never leaves. It is
+ * named like a `Table`: an `aria-label`, `aria-labelledby` or the title of a `TableFrame` around it.
  */
 function DataTableContent({
   className,
   children,
   empty = "No results.",
   ...props
-}: React.ComponentProps<typeof Table> & {
+}: Omit<React.ComponentProps<typeof Table>, "footer" | "stickyStart"> & {
   /** What the body says when no row matches: a sentence, or an `Empty` with an action. */
   empty?: React.ReactNode;
 }) {
   const { table } = useDataTableContext("DataTableContent");
   const rows = table.getRowModel().rows;
-  const span = table.getVisibleLeafColumns().length;
+  const visible = table.getVisibleLeafColumns();
+  const span = visible.length;
+  const hasSelect = visible.some((column) => column.id === SELECT_COLUMN_ID);
+  const firstData = visible.find((column) => column.id !== SELECT_COLUMN_ID)?.id;
+  /** The classes that pin the column, or none for a column that scrolls. */
+  const pin = (id: string, tint: "band" | "row") =>
+    id === SELECT_COLUMN_ID
+      ? pinnedCell({ offset: false, edge: false, tint })
+      : id === firstData
+        ? pinnedCell({ offset: hasSelect, edge: true, tint })
+        : undefined;
   return (
-    <Table data-slot="data-table-content" className={className} {...props}>
+    <Table
+      data-slot="data-table-content"
+      className={className}
+      footer={children}
+      stickyStart
+      {...props}
+    >
       <TableHeader>
         {table.getHeaderGroups().map((group) => (
           <TableRow key={group.id}>
@@ -706,6 +773,7 @@ function DataTableContent({
                   className={cn(
                     column.id === SELECT_COLUMN_ID && "w-10",
                     column.columnDef.meta?.align === "end" && "text-end",
+                    pin(column.id, "band"),
                   )}
                 >
                   {header.isPlaceholder ? null : typeof definition === "string" ? (
@@ -722,12 +790,17 @@ function DataTableContent({
       <TableBody>
         {rows.length > 0 ? (
           rows.map((row) => (
-            <TableRow key={row.id} data-state={row.getIsSelected() ? "selected" : undefined}>
+            <TableRow
+              key={row.id}
+              data-state={row.getIsSelected() ? "selected" : undefined}
+              className="group/row"
+            >
               {row.getVisibleCells().map((cell) => (
                 <TableCell
                   key={cell.id}
                   className={cn(
                     cell.column.columnDef.meta?.align === "end" && "text-end tabular-nums",
+                    pin(cell.column.id, "row"),
                   )}
                 >
                   <FlexRender cell={cell} />
@@ -743,39 +816,244 @@ function DataTableContent({
           </TableRow>
         )}
       </TableBody>
-      {children}
     </Table>
   );
 }
 
+function PagerButton({
+  label,
+  disabled,
+  onClick,
+  className,
+  children,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={label}
+          disabled={disabled}
+          onClick={onClick}
+          // Dim the glyph, not the button: an opacity would fade the shared
+          // border too and break the group's outline.
+          className={cn(
+            "text-muted-foreground hover:text-foreground disabled:text-muted-foreground/40 disabled:opacity-100 [&_svg]:stroke-[1.75]",
+            className,
+          )}
+        >
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 /**
- * `TablePagination`, wired to the table: the range of the rows that match, Rows per page, the page
- * position and first / previous / next / last. Picking a page size returns to the first page. With
- * one page it is a count of the matching rows. Its range is a polite live region, so a filter or a
- * page change announces the new count. Every word it draws is a `TablePagination` prop.
+ * The footer of the table, wired to it, below the horizontal scroller so it never scrolls out of
+ * view. On the left, how many rows are selected when the table is `selectable` (`2 of 45
+ * selected`), or else the range of the rows that match (`11–20 of 45`), a polite live region that
+ * announces a filter or a page change; with one page it is a count (`8 runs`). On the right the
+ * pager, which follows the table's width, not the screen's: a narrow table shows the position
+ * (`2/5`) with previous and next; from 28rem the position reads `Page 2 of 5` and first and last
+ * join; from 42rem Rows per page joins too. Picking a page size returns to the first page. Every
+ * word it draws is a prop.
  */
 function DataTablePagination({
   className,
+  unit = "rows",
+  pageSizeOptions = [10, 20, 50, 100],
+  loading = false,
+  selectionLabel = (selected, total) => `${selected} of ${total} selected`,
+  rowsPerPageLabel = "Rows per page",
+  pageLabel = "Page",
+  ofLabel = "of",
+  paginationLabel = "Pagination",
+  firstPageLabel = "First page",
+  previousPageLabel = "Previous page",
+  nextPageLabel = "Next page",
+  lastPageLabel = "Last page",
   ...props
-}: Omit<
-  React.ComponentProps<typeof TablePagination>,
-  "page" | "pageCount" | "pageSize" | "total" | "onPageChange" | "onPageSizeChange" | "colSpan"
->) {
-  const { table } = useDataTableContext("DataTablePagination");
+}: Omit<React.ComponentProps<"div">, "children"> & {
+  /** The noun after the count when there is one page: `8 runs`. */
+  unit?: string;
+  /** The choices in the rows-per-page select; the table's page size should be one of them. */
+  pageSizeOptions?: number[];
+  /**
+   * The count is still loading: the range and the page number become skeletons and the pager is
+   * disabled, so the reader cannot page toward a total that is not known yet.
+   */
+  loading?: boolean;
+  /**
+   * The words for the selection, from the count of selected rows and of the rows that match, shown
+   * on the left of a `selectable` table in place of the range.
+   */
+  selectionLabel?: (selected: number, total: number) => string;
+  /** The words beside the rows-per-page select, and its accessible name. */
+  rowsPerPageLabel?: string;
+  /** The word before the page position (`Page 2 of 13`). */
+  pageLabel?: string;
+  /** The word between a position and its total, in the range and in the page position. */
+  ofLabel?: string;
+  /** The accessible name of the group of pager buttons. */
+  paginationLabel?: string;
+  /** The name, and tooltip, of the button that goes to the first page. */
+  firstPageLabel?: string;
+  /** The name, and tooltip, of the button that goes to the previous page. */
+  previousPageLabel?: string;
+  /** The name, and tooltip, of the button that goes to the next page. */
+  nextPageLabel?: string;
+  /** The name, and tooltip, of the button that goes to the last page. */
+  lastPageLabel?: string;
+}) {
+  const { table, selectable } = useDataTableContext("DataTablePagination");
   const { pageIndex, pageSize } = table.state.pagination;
+  const page = pageIndex + 1;
+  const pageCount = table.getPageCount();
+  const total = table.getPrePaginatedRowModel().rows.length;
+  const from = total === 0 ? 0 : pageIndex * pageSize + 1;
+  const to = Math.min(page * pageSize, total);
+  const paged = pageCount > 1;
+  const first = page <= 1;
+  const last = page >= pageCount;
+  const skeleton = (width: string) => (
+    <Skeleton className={cn("h-3.5 shrink-0 rounded-mark bg-muted-foreground/20", width)} />
+  );
+
   return (
-    <TablePagination
+    <div
       data-slot="data-table-pagination"
-      className={className}
-      colSpan={table.getVisibleLeafColumns().length}
-      page={pageIndex + 1}
-      pageCount={table.getPageCount()}
-      pageSize={pageSize}
-      total={table.getPrePaginatedRowModel().rows.length}
-      onPageChange={(page) => table.setPageIndex(page - 1)}
-      onPageSizeChange={(size) => table.setPagination({ pageIndex: 0, pageSize: size })}
+      className={cn("@container/pager border-t bg-muted/40 text-[13px]/5 tabular-nums", className)}
       {...props}
-    />
+    >
+      <div className="flex h-12 items-center justify-between gap-3 px-4 @md/pager:gap-4">
+        <div className="flex min-w-0 items-center gap-1 text-muted-foreground">
+          {selectable ? (
+            <p className="truncate">
+              {selectionLabel(
+                table.getFilteredSelectedRowModel().rows.length,
+                table.getFilteredRowModel().rows.length,
+              )}
+            </p>
+          ) : null}
+          {/* The range stays a live region beside a selection count, heard and not shown. */}
+          <div
+            aria-live="polite"
+            className={cn("flex items-center gap-1 whitespace-nowrap", selectable && "sr-only")}
+          >
+            {loading ? (
+              skeleton("w-24")
+            ) : paged ? (
+              <>
+                <span className="text-foreground">
+                  {from}–{to}
+                </span>
+                {ofLabel}
+                <span className="text-foreground">{total}</span>
+              </>
+            ) : (
+              <>
+                <span className="text-foreground">{total}</span>
+                {unit}
+              </>
+            )}
+          </div>
+        </div>
+        {paged || loading ? (
+          <TooltipProvider>
+            <div className="flex shrink-0 items-center gap-3 text-muted-foreground @md/pager:gap-5">
+              <div className="hidden items-center gap-2 whitespace-nowrap @2xl/pager:flex">
+                <span>{rowsPerPageLabel}</span>
+                <Select
+                  value={String(pageSize)}
+                  onValueChange={(value) =>
+                    table.setPagination({ pageIndex: 0, pageSize: Number(value) })
+                  }
+                >
+                  <SelectTrigger aria-label={rowsPerPageLabel} className="text-foreground">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="end">
+                    {pageSizeOptions.map((option) => (
+                      <SelectItem key={option} value={String(option)}>
+                        {option}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {/* A fixed lane from 28rem, so the pager doesn't shift as the page number grows a digit. */}
+              <div className="flex shrink-0 items-center justify-end gap-1 whitespace-nowrap @md/pager:w-24">
+                {loading ? (
+                  <>
+                    <span className="hidden @md/pager:inline">{pageLabel}</span>
+                    {skeleton("w-8 @md/pager:w-12")}
+                  </>
+                ) : (
+                  <>
+                    <span className="sr-only">
+                      {pageLabel} {page} {ofLabel} {pageCount}
+                    </span>
+                    <span aria-hidden="true" className="@md/pager:hidden">
+                      <span className="text-foreground">{page}</span>/{pageCount}
+                    </span>
+                    <span aria-hidden="true" className="hidden gap-1 @md/pager:flex">
+                      {pageLabel}
+                      <span className="text-foreground">{page}</span>
+                      {ofLabel}
+                      <span className="text-foreground">{pageCount}</span>
+                    </span>
+                  </>
+                )}
+              </div>
+              {/* First and last join from 28rem; until then previous and next are the group's ends. */}
+              <ButtonGroup aria-label={paginationLabel}>
+                <PagerButton
+                  label={firstPageLabel}
+                  disabled={loading || first}
+                  onClick={() => table.setPageIndex(0)}
+                  className="hidden @md/pager:inline-flex"
+                >
+                  <ChevronsLeftIcon />
+                </PagerButton>
+                <PagerButton
+                  label={previousPageLabel}
+                  disabled={loading || first}
+                  onClick={() => table.setPageIndex(pageIndex - 1)}
+                  className="@max-md/pager:rounded-l-control! @max-md/pager:border-l!"
+                >
+                  <ChevronLeftIcon />
+                </PagerButton>
+                <PagerButton
+                  label={nextPageLabel}
+                  disabled={loading || last}
+                  onClick={() => table.setPageIndex(pageIndex + 1)}
+                  className="@max-md/pager:rounded-r-control!"
+                >
+                  <ChevronRightIcon />
+                </PagerButton>
+                <PagerButton
+                  label={lastPageLabel}
+                  disabled={loading || last}
+                  onClick={() => table.setPageIndex(pageCount - 1)}
+                  className="hidden @md/pager:inline-flex"
+                >
+                  <ChevronsRightIcon />
+                </PagerButton>
+              </ButtonGroup>
+            </div>
+          </TooltipProvider>
+        ) : null}
+      </div>
+    </div>
   );
 }
 

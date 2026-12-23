@@ -3,7 +3,7 @@
  * table or by its caller. Asserted by role, name and `aria-*` — what a screen reader would lose —
  * never by class string.
  */
-import { act, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -59,7 +59,6 @@ function Harness({
     <DataTable columns={COLUMNS} data={data} getRowId={(row) => row.id} {...props}>
       <DataTableToolbar>
         <DataTableFilter column={filterColumn} />
-        <DataTableSelectionCount />
         <DataTableViewOptions />
       </DataTableToolbar>
       <DataTableContent aria-label="Payments">
@@ -614,6 +613,26 @@ describe("DataTable: row selection", () => {
   });
 });
 
+describe("DataTableSelectionCount", () => {
+  it("counts the selected rows of those that match, wherever it is placed", async () => {
+    const user = userEvent.setup();
+    render(
+      <DataTable columns={COLUMNS} data={FEW} getRowId={(row) => row.id} selectable>
+        <DataTableToolbar>
+          <DataTableFilter />
+          <DataTableSelectionCount label={(selected, total) => `${selected} of ${total} chosen`} />
+        </DataTableToolbar>
+        <DataTableContent aria-label="Payments" />
+      </DataTable>,
+    );
+    expect(screen.getByText("0 of 4 chosen")).toBeTruthy();
+    await user.click(screen.getByRole("checkbox", { name: "Select user02@example.com" }));
+    expect(screen.getByText("1 of 4 chosen")).toBeTruthy();
+    await user.type(screen.getByRole("searchbox", { name: "Filter rows" }), "user03");
+    expect(screen.getByText("0 of 1 chosen")).toBeTruthy();
+  });
+});
+
 describe("DataTable: pagination", () => {
   it("pages ten rows at a time through the named pager", async () => {
     const user = userEvent.setup();
@@ -699,14 +718,53 @@ describe("DataTable: pagination", () => {
     expect(screen.getByText("21–25")).toBeTruthy();
   });
 
-  it("spans every visible column with its footer", async () => {
+  it("closes the card below the scroller, outside the table, so it never scrolls away", () => {
+    render(<Harness />);
+    const pager = screen
+      .getByRole("group", { name: "Pagination" })
+      .closest("[data-slot=data-table-pagination]")!;
+    const table = screen.getByRole("table", { name: "Payments" });
+    // Not a part of the table, nor of the region that scrolls it sideways.
+    expect(table.contains(pager)).toBe(false);
+    expect(screen.getByRole("region", { name: "Payments" }).contains(pager)).toBe(false);
+    expect(pager.parentElement).toBe(
+      screen.getByRole("region", { name: "Payments" }).parentElement,
+    );
+  });
+
+  it("names the position once for assistive technology, however it is drawn", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    expect(screen.getByText("Page 1 of 3")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("Page 2 of 3")).toBeTruthy();
+  });
+
+  it("puts the selection count on the left of a selectable table, and keeps the range a live region", async () => {
     const user = userEvent.setup();
     render(<Harness selectable />);
-    const footer = screen.getByText("1–10").closest("td")!;
-    expect(footer.getAttribute("colspan")).toBe("4");
-    await user.click(screen.getByRole("button", { name: "Columns" }));
-    await user.click(await screen.findByRole("menuitemcheckbox", { name: "Status" }));
-    await act(async () => {});
-    expect(screen.getByText("1–10").closest("td")!.getAttribute("colspan")).toBe("3");
+    const pager = screen
+      .getByRole("group", { name: "Pagination" })
+      .closest("[data-slot=data-table-pagination]") as HTMLElement;
+    expect(within(pager).getByText("0 of 25 selected")).toBeTruthy();
+    await user.click(screen.getByRole("checkbox", { name: "Select user01@example.com" }));
+    expect(within(pager).getByText("1 of 25 selected")).toBeTruthy();
+    const live = pager.querySelector("[aria-live=polite]")!;
+    expect(live.textContent).toMatch(/1–10\s*of\s*25/);
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(live.textContent).toMatch(/11–20\s*of\s*25/);
+  });
+
+  it("words the selection count with selectionLabel", () => {
+    render(
+      <DataTable columns={COLUMNS} data={FEW} selectable defaultRowSelection={{ "0": true }}>
+        <DataTableContent aria-label="Payments">
+          <DataTablePagination
+            selectionLabel={(selected, total) => `${selected}/${total} chosen`}
+          />
+        </DataTableContent>
+      </DataTable>,
+    );
+    expect(screen.getByText("1/4 chosen")).toBeTruthy();
   });
 });
