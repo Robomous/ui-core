@@ -140,7 +140,7 @@ const TARGETS: Target[] = [
     focus: '[data-slot="select-trigger"]',
     soft: "neutral",
   },
-  // The Slider thumb shows focus as a blue core inside its disc, not a ring: slider.spec.ts.
+  // The Slider wears the field focus on its root, the line on the root's ::after: slider.spec.ts.
   // The handle's box is an invisible 24px target; the ring is drawn around the 2px line inside it.
   {
     name: "ResizeHandle",

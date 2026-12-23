@@ -101,12 +101,12 @@ neutral has no hue. Kept dark in dark, the charcoal read 1.41:1 against the page
 1.27:1, so the role inverts as it always did. `overlay` is the scrim behind a
 Dialog or a Sheet: a purpose, not a pigment.
 
-`selection` is what "on" fills with (#246): a checked Checkbox, a chosen Radio, an on Switch and
-the Slider range, so the charcoal `primary` stays the colour of the main action and a chosen
-option reads as chosen, not as a button. It is the blue the maintainer picked, `#1e6af1`
-(`oklch(0.563 0.216 261.1)`) under white, 4.79:1; in dark the same blue mixed 62% with white in
-sRGB (`oklch(0.716 0.133 261.3)`, `#73a3f6`) under neutral-950, 7.80:1. It paints nothing else: a
-selected row, a menu item or a tab keeps `accent`.
+`selection` is what "on" fills with (#246): a checked Checkbox, a chosen Radio and an on Switch,
+so the charcoal `primary` stays the colour of the main action and a chosen option reads as
+chosen, not as a button; the Slider holds a value, not an "on", and is drawn in neutrals (#297).
+It is the blue the maintainer picked, `#1e6af1` (`oklch(0.563 0.216 261.1)`) under white, 4.79:1;
+in dark the same blue mixed 62% with white in sRGB (`oklch(0.716 0.133 261.3)`, `#73a3f6`) under
+neutral-950, 7.80:1. It paints nothing else: a selected row, a menu item or a tab keeps `accent`.
 
 `selection-ink` is text on a tint of that blue (#267): an applied FilterBar chip is
 `text-selection-ink` on `bg-selection/10`. The blue itself read 4.18:1 on the light page's tint,
@@ -266,16 +266,16 @@ is squarer than a free-standing control.
 | Surface | `rounded-surface` | `--radius-surface` | 8px | Card, Accordion, Alert, Field's choice card, Popover, HoverCard, a menu, Select's and Combobox's lists, Command, CodeBlock, Empty, a table's card, SortableList, AttachmentGroup, Toast, the floating and inset Sidebar |
 | Overlay | `rounded-overlay` | `--radius-overlay` | 8px | Dialog (and CommandDialog), Drawer, Sheet |
 
-- **Nested corners are concentric**: a part in its parent's corner takes the parent's role less
-  the inset, never below 0, written as that arithmetic so it follows a retuned role:
+- **Nested corners are concentric**: a part in its parent's corner takes the parent's role less the
+  inset, never below 0, written as that arithmetic so it follows a retuned role:
   `rounded-[max(0px,var(--radius-surface)-4px)]` for a menu row 4px inside its menu (4px at the
-  default). The same rule draws a tab trigger (the list's less 3px), the filled InputGroup's
-  pills and buttons (less 2px), the outline InputGroup's buttons (less the 5px that its border
-  and the addon's padding hold them in), the joined pieces of a ButtonGroup field and
-  NumberStepper (less the 1px border), a chip's remove button, Attachment's media tile, Snippet's
-  and CodeBlock's buttons, a Kbd in a Tooltip, a sidebar row's action and badge, the Switch's
-  thumb and a `count` Badge in its host. A part flush with its parent's edge takes the parent's
-  role on that edge (Card's header, footer and cover image, Dialog's footer).
+  default). The same rule draws a tab trigger (the list's less 3px), the filled InputGroup's pills
+  and buttons (less 2px), the outline InputGroup's buttons (less the 5px that its border and the
+  addon's padding hold them in), the joined pieces of a ButtonGroup field and NumberStepper (less
+  the 1px border), a chip's remove button, Attachment's media tile, Snippet's and CodeBlock's
+  buttons, a Kbd in a Tooltip, a sidebar row's action and badge, the Switch's key, the Slider's
+  block and a `count` Badge in its host. A part flush with its parent's edge takes the parent's role
+  on that edge (Card's header, footer and cover image, Dialog's footer).
 - **An overlay on the screen's edge** rounds only the corners that face the page and keeps the
   edges flush with the screen square: a Sheet from the right is `rounded-l-overlay`, the Drawer's
   bottom sheet `rounded-t-overlay`, the sidebar's edge tab `rounded-r-control`.
@@ -289,13 +289,16 @@ is squarer than a free-standing control.
   The maintainer accepted it as the consequence of the role. It stays a capsule only while
   `--radius-control` is at least half the trough's height (10px, 8px at `sm`); an app that sets it
   lower gets a rounded-square trough and key.
+- **The Slider is a control** (#297, "Fija"): its trough is `rounded-control` and holds a raised
+  block 3px inside it (its hairline 2px inside), each corner the trough's less the inset (7px and
+  8px at the default), and a 2px handle that is half a mark, like a track.
 - **A track is half a mark** (`rounded-[calc(var(--radius-mark)/2)]`, 2px): Progress, ScrollArea's
   thumb, ResizeHandle's line and grip, Drawer's handle, Empty's bars.
 - **TableFrame is the one corner derived from what it holds**: the table's card keeps a surface's
   corner and the tray's is that plus its 8px padding (`rounded-[calc(var(--radius-surface)+8px)]`,
   16px), so the two curves share a centre.
 - **A circle stays only where the circle is the meaning**: RadioGroup's indicator, Avatar,
-  LoadingDots, Spinner. The Slider's track and thumb keep theirs until its redesign.
+  LoadingDots, Spinner.
 - **Pending: Calendar.** Its open redesign (PR #286) draws round days and a pill-shaped range
   band; whether they follow the roles is for the maintainer to decide before either merges.
 - **Focus rings follow the shape**: they are box-shadows (`focus-ring`, `focus-ring-soft`,
@@ -497,7 +500,8 @@ Never `ring-*` by hand.
   26% and a 1px one at 40% in dark); the maintainer later chose the focus of the reference image
   (#278, "Contorno") and the quieter cut went. The opt-in `filled` `InputGroup` has no border to
   darken and wears the ring with a 1px inset line of `--focus-edge` (`focus-line-soft`, which keeps
-  the name it had as the soft focus's line). It is the one field that draws an inner line.
+  the name it had as the soft focus's line). It is the one field that draws an inner line; the
+  Slider (#297), which has no border either, draws the same.
 - **A part that darkens its own border on focus and is not a text field** (Select, Field cards,
   Button, Toggle, Badge) wears the **soft focus**: the border takes `--ring-soft` and a 3px ring of
   it at 30% sits outside. It is the `focus-ring-soft` utility (`ring-3 ring-ring-soft/30`) beside
@@ -512,12 +516,13 @@ Never `ring-*` by hand.
   other. On a checked control the edge is already the fill, so the glow is the only change. Hover
   draws no edge change (the maintainer's note); only a checked control's fill takes 10% of
   `foreground` (darker in light, lighter in dark), its edge with it.
-- **The Slider thumb** (#249, the maintainer's *Burbuja*) shows focus inside itself: on keyboard
-  focus, as during a drag, its 16px disc becomes a 4px ring around a 6px core of the selection blue
-  and a bubble shows the value. The core is `selection` in light and, in dark, the lightened blue
-  mixed 70% toward the page, because the disc there is `foreground`: 4.79:1 and about 4.4:1
-  against the disc, so the Slider clears 3:1 and is not part of the exception below. A hover only
-  darkens the disc's hairline.
+- **The Slider** (#297, the maintainer's *Fija*) wears the field focus of a field with no border
+  to darken, as the `filled` InputGroup does: while a thumb has keyboard focus, the row draws a 1px
+  line of `--focus-edge` inside (`focus-line-soft`, on the root's `::after`, so it lies over the
+  block) and the `focus-ring-field` halo outside; the handle turns firmer and grows 1.43 times. An
+  invalid slider keeps a destructive line, and its halo turns `ring-destructive/30` on focus. A
+  hover is the fields' `field-hover` veil over the trough, absent while focused, disabled or
+  invalid. There is no blue.
 - **A part with no border to darken** (Tabs, Accordion,
   Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
   ResizeHandle, FilterBar's chip) wears the **opaque focus**: a 2px ring of `--ring`
@@ -597,8 +602,8 @@ from the field-colour prototype: the first language, for all of them. The rule:
   the input, as a label would. A button inside is its own Tab stop and shows its own ring.
 - **Numbers are tabular.** An `Input` of `type="number"`, or of `inputmode` `numeric` or `decimal`,
   sets `tabular-nums` through its own attribute (`[&[inputmode=numeric]]:tabular-nums`), so
-  `InputGroupInput` and `NumberStepper` inherit it; `Composer`'s count and a Slider's readout (the
-  demos') are tabular too, so digits do not shift as they change.
+  `InputGroupInput` and `NumberStepper` inherit it; `Composer`'s count and the Slider's value
+  (`slider-value`) are tabular too, so digits do not shift as they change.
 
 A group of buttons alone is not a field and keeps its shared borders: every `ButtonGroup` rule is
 behind `has-[>[data-slot=input]]`.
@@ -677,6 +682,31 @@ checked one the edge is the fill, so the glow is the only signal, and it is 3.14
 `tests/theme/tokens.test.ts` holds the glow at 1.5:1 (light) and 1.8:1 (dark) on the page and the
 edge at 3:1, so neither can fade further, and `focus-ring.spec.ts` holds the 3px glow at 30% or 34%
 of `--selection` beside a `--selection` edge in a real browser.
+
+**The Slider's handle is below 3:1 on purpose too** (#297). The handle, the thin bar 6px inside
+the end of the block, is `ring` at 45% at rest and 65% while the reader interacts (a fine
+pointer's hover, keyboard focus, a drag, a finger down). WCAG 1.4.11 asks 3:1 of a graphic that
+identifies a control's state, and the maintainer chose a lighter handle (the *Neutro* ink, over a
+`muted-foreground` and a `foreground` one) knowing it measures below that. The value is always
+written as text in the row (`slider-value`, unless a caller passes `showValue={false}`), each thumb
+announces it (`aria-valuenow`, and `aria-valuetext` with the unit when `format` is given), and the
+block's own end shows where it sits. Measured from rendered pixels in the built docs:
+
+| | Light | Dark |
+| --- | --- | --- |
+| Handle at rest (`ring` at 45%), on the block | 1.82:1 | 1.61:1 |
+| Handle interacting (`ring` at 65%), on the block | 2.49:1 | 2.00:1 |
+| Label on the block (`foreground`) | 17.93:1 | 13.01:1 |
+| Value on the trough (`muted-foreground`) | 7.17:1 | 7.31:1 |
+| Value on the block | 7.81:1 | 5.26:1 |
+| Invalid edge on the page | 6.42:1 | 6.11:1 |
+| Block on the trough | 1.09:1 | 1.39:1 |
+
+The block against the trough is a step of surface, not a boundary held to 3:1: its hairline and the
+drop shadow carry the edge, and the value written as text says where it ends.
+`tests/theme/tokens.test.ts` holds the handle at 1.8:1 and 2.4:1 in light and 1.6:1 and 1.95:1 in
+dark, so it cannot fade further, keeps the interacting ink firmer than the resting one, and holds
+the label and the value at 4.5:1.
 
 **The resting field border is below 3:1 on purpose too.** `--input`, the 1px hairline of every
 field at rest (Input, Textarea, Select, InputGroup, a ButtonGroup holding an Input), and the inset
@@ -815,6 +845,15 @@ so the motion delays neither what a screen reader reads nor what a keyboard togg
 `tests/browser/state-motion.spec.ts` holds the curve, the durations, the instant uncheck and the
 collapse under reduced motion.
 
+**A slider glides on a keyboard step and follows a drag (#297).** A keyboard step, Home, End or a
+controlled change moves the Slider's thumb and its block together, 150ms on the strong ease-in-out,
+`cubic-bezier(0.77, 0, 0.175, 1)`: the thumb by a transform put back where it was and let go
+(FLIP), the block by a transition of its `clip-path`. Both are interruptible: a step that lands
+mid-glide starts from where the thumb is drawn. While a pointer drags nothing moves on its own; the
+value follows the pointer 1:1, and a drag that starts mid-glide takes the thumb to the pointer at
+once. The handle's colour and length change in 150ms. Under reduced motion the thumb does not
+glide at all (the component reads the query) and the block's transition collapses with the rest.
+
 **A press is felt by scaling the whole piece (#261).** A pointer-pressed Button scales to 0.97 from
 its centre: 90ms in, 170ms out, `cubic-bezier(0.23, 1, 0.32, 1)`, on `scale` only (the colour and
 shadow transitions keep their 150ms). It is `:active:not(:focus-visible)`, so a keyboard press
@@ -859,6 +898,10 @@ The one motion CSS cannot reach, SortableList's springs, played with the Web Ani
   part is for layout. The cost is that the margin the target borrows (4px each side of a
   `Checkbox`) must be free: keep compact controls at least 24px apart centre to centre and
   another target out of that margin. `tests/browser/target-size.spec.ts` measures it.
+- **A Slider's target is its whole row (#297).** A thumb is 12px along the axis, but the root, a
+  32px row (48px wide when vertical), takes the press: anywhere on it sets the nearest thumb and
+  starts a drag. The cursor is `ew-resize` (`ns-resize` vertical) under a fine pointer, and a touch
+  scrolls the page across the axis (`touch-pan-y`, `touch-pan-x`) until it has moved 4px along it.
 - **A component announces its own state.** `Progress` forwards `value` and, with `announce`,
   speaks its stage; Dialog and Sheet are
   labelled by their title and described by their description through Radix's own ids.

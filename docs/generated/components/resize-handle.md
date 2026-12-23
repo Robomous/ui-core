@@ -580,4 +580,4 @@ the handle captures the pointer, so the drag follows it anywhere on the page.
 - [Separator](separator.md): A one-pixel rule between two blocks of content or two inline items, decorative by default so a screen reader skips straight over it.
 - [Sidebar](sidebar.md): The application shell's navigable panel. `side`, `variant` and `collapsible` shape it, `⌘/Ctrl+B` toggles it, and it becomes a Sheet below 768px.
 - [ScrollArea](scroll-area.md): A scroll region with its own thin, themeable scrollbar. The viewport inside it is the actual scroll container, not the root element you size.
-- [Slider](slider.md): A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.
+- [Slider](slider.md): A value, or a range of them, set in one row that names it, shows it and says it. Each thumb, the element a screen reader announces, carries its own name.

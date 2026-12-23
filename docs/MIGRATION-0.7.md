@@ -207,7 +207,7 @@ they replace the earlier mix of `ring-2 ring-ring/30`, `ring-[3px] ring-ring/50`
 - **The soft focus in blue**, on Checkbox, Switch and Radio (#246): the edge
   takes `--selection` and a 3px ring of it at 30% (34% in dark) sits outside, the
   `focus-ring-selection` utility beside `border-selection`. Section 2 has the rest of that change.
-  The Slider thumb shows focus as a blue core inside its disc instead (#249, section 2).
+  The Slider has no blue: it wears the field focus of a field with no border (#297, section 2).
 - **The opaque focus**, on every other focusable part (Tabs, Accordion, Breadcrumb, Sidebar,
   Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast): a 2px band of `--ring`, the
   `focus-ring` utility, `ring-2 ring-ring!`. These parts have no border to carry focus, so the ring
@@ -315,6 +315,7 @@ component uses the scale. What a screen shows, 0.6 against 0.7:
 | Dialog | 18px | 8px (an overlay) |
 | Sheet | square | 8px on the corners that face the page |
 | Switch (#294, "Tecla") | a 28×16.6 capsule (`sm` 24×14), a round thumb | a 36×20 trough (`sm` 28×16), a capsule at a control's 10px, holding a round key 2px inside |
+| Slider (#297, "Fija") | a round track and thumb | a control's trough holding a block 3px inside (7px), a 2px handle |
 | Progress, ScrollArea's thumb, ResizeHandle's line and grip, Drawer's handle | round | 2px (half a mark) |
 | TableFrame's tray | 22px | 16px (the card's 8px plus its padding) |
 
@@ -436,6 +437,23 @@ component from this package.
   suggestion button hands focus to Add filter instead of dropping it to `body`. In
   `useFilterParams`, `?site=` (empty) now reads as `undefined` where it used to read as `""`. Both
   are falsy, so no pill changes.
+- **`Slider` writes its value at rest, and owns its pointer and keys** (#297). `showValue`, on by
+  default, now writes the value inside the row at all times (`slider-value`, `aria-hidden`), where
+  0.6 wrote nothing; an app that writes its own readout beside the slider shows it twice: drop
+  yours, or pass `showValue={false}`. `slider-value` also moved: 0.6 had no such part, and the
+  bubble earlier in 0.7 (#249) put one inside each `slider-thumb`; it is now one per slider, a child
+  of the root beside the thumbs, and a range writes one value ("2–5"). A selector such as
+  `[data-slot=slider-thumb] [data-slot=slider-value]` matches nothing now: use `[data-slot=slider] >
+  [data-slot=slider-value]`, and read a thumb's own value from its `aria-valuenow` or
+  `aria-valuetext`. The new `label` prop writes the name inside the row and names the thumbs
+  (`aria-labelledby`); an app that labels a slider with its own `Label` and `aria-labelledby` keeps
+  working and can move the name into `label`. `aria-invalid` and `aria-describedby` now land on each
+  thumb (`role="slider"`), not the root. The pointer and the keys are the component's, not Radix's:
+  a press anywhere on the row sets the nearest thumb, a touch waits 4px before it drags so a
+  vertical swipe scrolls the page, and the thumbs of a range stop at each other instead of passing
+  (Radix swapped them, and moved focus to the other thumb). Home and End move the focused thumb to
+  its own bounds, where Radix moved the first thumb to `min` and the last to `max` whichever was
+  focused. A test that presses Home on the upper thumb of a range will notice.
 - **`ShowMore` animates and keeps the reader in place** (#229). The height and the edge fade
   animate (280ms open, 200ms close) instead of snapping. New `anchor` prop on `ShowMore`, on by
   default: while the rest is shown, the trigger sticks to the bottom of the viewport, and closing
@@ -466,14 +484,14 @@ component from this package.
   `#1e6af1` (`oklch(0.563 0.216 261.1)`) under white in light, 4.79:1, and the same blue mixed 62%
   with white (`oklch(0.716 0.133 261.3)`) under neutral-950 in dark, 7.80:1, with `bg-selection`,
   `text-selection-foreground` and the `focus-ring-selection` utility. A checked Checkbox, a chosen
-  Radio, an on Switch and the Slider range fill with it instead of `primary`; a hovered checked
-  control takes 10% of `foreground` into its fill, an unchecked one does not change on hover, and
-  a press scales the control to 92% (not under reduced motion). Their focus is the soft focus in
-  blue: a `--selection` edge and a 3px glow of it at 30% (34% in dark), which measures 1.53:1 and
-  1.84:1 against the page, below 3:1 by the maintainer's choice (DESIGN records it). `primary`
-  keeps everything else, the Progress bar and the Field card's checked tint included. A screenshot
-  test of these controls will notice. An app that wants the charcoal back declares `--selection`
-  and `--selection-foreground` itself after the import.
+  Radio and an on Switch fill with it instead of `primary` (the Slider is drawn in neutrals, #297);
+  a hovered checked control takes 10% of `foreground` into its fill, an unchecked one does not
+  change on hover, and a press scales the control to 92% (not under reduced motion). Their focus is
+  the soft focus in blue: a `--selection` edge and a 3px glow of it at 30% (34% in dark), which
+  measures 1.53:1 and 1.84:1 against the page, below 3:1 by the maintainer's choice (DESIGN records
+  it). `primary` keeps everything else, the Progress bar and the Field card's checked tint included.
+  A screenshot test of these controls will notice. An app that wants the charcoal back declares
+  `--selection` and `--selection-foreground` itself after the import.
 
 - **`--primary` is a charcoal** (#206): `oklch(0.25 0.009 286)` in light, in place of neutral-900,
   and `oklch(0.92 0.004 286)` in dark, in place of neutral-200. `--primary-foreground` is
@@ -497,13 +515,20 @@ component from this package.
   it was `/20` and `/30`), so the hovered Badge link reads at least 4.5:1. An app that
   wants the old values declares `--destructive` itself after the import. `muted-foreground` is
   unchanged in dark.
-- **The Slider is redrawn** (#249): a 6px track, a 16px disc thumb with a hairline edge in place
-  of the 12px square one, and no hover or press ring. While a thumb is dragged or has keyboard
-  focus, the disc becomes a ring around a blue core and a bubble shows the value above it (beside
-  it, when vertical), written by `Intl.NumberFormat` from the new `format` and `locale` props;
-  `showValue={false}` turns the bubble off. A thumb's focus is that core, no longer a ring. The
-  root is at least 20px tall (wide, when vertical), where it was as tall as the 12px thumb, so a
-  row holding a Slider can grow by 8px. A screenshot test will notice.
+- **The Slider is redrawn** (#297, the maintainer's *Fija*): one 32px row, where 0.6 drew a thin
+  track and a 12px square thumb. A `muted` trough (4px corners) holds a raised block, the filled
+  range, in `background` (`foreground` at 15% over it in dark) with a hairline and the small drop
+  shadow; a thin handle in `ring` at 45% sits 6px inside the block's end, firmer (65%) while the
+  reader hovers, focuses, drags or touches, and longer on keyboard focus or a drag. The new `label`
+  is written on the block and the value at the end of the row (section 1). A track of 12 steps or
+  fewer draws a dot per step. The range no longer fills with `primary`, nor with `selection`:
+  neutral roles only. Focus is the field focus (a 1px `--focus-edge` line inside, the field halo
+  outside), hover the fields' veil, `aria-invalid` a destructive edge. The handle is below the 3:1
+  of WCAG 1.4.11 by the maintainer's choice (1.82:1 and 1.61:1 at rest, 2.49:1 and 2.00:1 while
+  interacting); the value is always written as text. A keyboard step glides 150ms, nothing glides
+  under reduced motion. Vertical, the label is on top, the value at the foot and the block rises
+  from the bottom, 48px wide. A row holding a Slider grows to 32px (12px in 0.6), and a screenshot
+  test will notice.
 - **The destructive `Button` is solid** (#204). In 0.6 it wore the status tint, red ink on
   `/10` of itself (`/20` in dark), like the destructive `Badge`. It now wears that pair swapped:
   `bg-destructive text-destructive-foreground`, red-700 under red-50 in light and red-300 under
@@ -724,6 +749,13 @@ component from this package.
   `addedLabel` and `removedLabel` on `CodeBlock`; and on `FilterParamsBar` `filterByLabel`,
   `searchPlaceholder`, `searchLabel`, `optionsLabel`, `noMatchesLabel`, `matchCountLabel`,
   `applyLabel`, `removeLabel`, `fixedLabel`, `filterSetLabel` and `filterRemovedLabel`.
+- **`Slider` `label`, `format`, `locale`, `stepLabels`, `valueText` and `showValue`** (#249,
+  #297): `label` is the name written inside the slider, which is also each thumb's accessible name
+  (a passed `aria-labelledby` is read after it); `format` and `locale` write the value with
+  `Intl.NumberFormat`, and each thumb's `aria-valuetext`; `stepLabels` names each step ("S–L" for a
+  range) and `valueText` writes a value by hand (`` (v) => `${v} px` ``), both shown and announced,
+  `valueText` first; `showValue` writes the value inside the row. `step` is now documented on the
+  part (it was Radix's, same default).
 - **`ScrollArea` `viewportRef` and `onViewportScroll`; `AccordionTrigger` `headingLevel`.**
   `ref` and `onScroll` on `ScrollArea` still go to the root, which does not scroll, and scroll
   events do not bubble from the viewport, so use `viewportRef` (a ref to the viewport, the

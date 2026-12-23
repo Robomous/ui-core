@@ -11172,11 +11172,18 @@
         "parts": [
           {
             "name": "Slider",
-            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values. The track is 6px and the range fills with `selection`. Each thumb is a 16px disc with a hairline edge; a hover darkens the hairline and nothing else. While a thumb is dragged, or has keyboard focus, the disc becomes a ring around a blue core and a bubble (`slider-value`) shows its value, written by `Intl.NumberFormat` from `format` and `locale`, above the thumb (beside it when vertical). The bubble is `aria-hidden`: the thumb already says the value, through `aria-valuenow`, and through `aria-valuetext` when `format` is given.",
+            "description": "One 32px row that is the whole control, as the scrub field of a design tool: a `muted` trough, and in it a raised block, the filled range, carrying the `label` at its start; the value is written at the end (`slider-value`), on the block once the block reaches it. A thin handle (`slider-handle`) sits 6px inside the block's end, in `ring` at 45%, firmer (65%) while the reader interacts and 1.43 times longer on keyboard focus or a drag; it fades where it would cross the label or the value. A track of 12 steps or fewer draws a dot per step. Neutral roles only, in both themes: focus is the fields' (`focus-line-soft` inside, `focus-ring-field` outside), hover the fields' `field-hover` veil, and `aria-invalid` a destructive edge. The pointer is this component's, not Radix's: a press anywhere on the row puts the value there (the nearest thumb of a range), a drag follows 1:1, and a touch waits 4px to tell a drag along the slider from the page's scroll. The keys are its own too, so the thumbs of a range stop at each other (`minStepsBetweenThumbs` apart) instead of passing: arrows step, Page Up and Page Down (or Shift with an arrow) step by ten, Home and End go to the focused thumb's bounds. A keyboard step, or a controlled change, glides 150ms; a drag moves nothing on its own; under reduced motion nothing glides. Radix keeps the roles, the thumbs' positions and focus, and the form inputs; the interaction lives in `src/behaviors/slider.ts`. A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land: `label`, `aria-label` and `aria-labelledby` name the thumbs, and `aria-invalid` and `aria-describedby` land there too. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values. The value is written, and announced as each thumb's `aria-valuetext`, by `valueText`, else `stepLabels`, else `format` and `locale`.",
             "extends": [
               "React.ComponentProps<typeof SliderPrimitive.Root>"
             ],
             "props": [
+              {
+                "name": "label",
+                "type": "React.ReactNode",
+                "default": "",
+                "required": false,
+                "description": "The name written inside the slider, at the start of the block (on top when vertical). It is the thumbs' accessible name, through `aria-labelledby`, so the slider needs no other. A passed `aria-labelledby` is added after it (\"Opacity\" then a unit written elsewhere, say), each id once; a passed `aria-label` is ignored."
+              },
               {
                 "name": "thumbLabels",
                 "type": "string[]",
@@ -11199,11 +11206,39 @@
                 "description": "The highest value the slider can take."
               },
               {
+                "name": "step",
+                "type": "number",
+                "default": "1",
+                "required": false,
+                "description": "The distance between two values the slider can take."
+              },
+              {
+                "name": "minStepsBetweenThumbs",
+                "type": "number",
+                "default": "0",
+                "required": false,
+                "description": "The fewest steps kept between two thumbs of a range: a thumb that reaches the other stops there, by the pointer or the keys, and never passes it."
+              },
+              {
+                "name": "orientation",
+                "type": "\"horizontal\" | \"vertical\"",
+                "default": "\"horizontal\"",
+                "required": false,
+                "description": "`horizontal`, a 32px row; `vertical`, a 48px column that fills the height its parent gives it (at least `10rem`), the label on top, the value at the foot, and Up raising the value."
+              },
+              {
+                "name": "inverted",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Grows the value from the other end: the right (the left, right to left), or the top."
+              },
+              {
                 "name": "format",
                 "type": "Intl.NumberFormatOptions",
                 "default": "",
                 "required": false,
-                "description": "How the value is written, as `Intl.NumberFormat` options: `{ style: \"unit\", unit: \"percent\" }` reads \"60%\", `{ style: \"unit\", unit: \"meter-per-second\", maximumFractionDigits: 1 }` reads \"1.6 m/s\". It writes the bubble and, when given, each thumb's `aria-valuetext`, so a screen reader hears the unit too."
+                "description": "How the value is written, as `Intl.NumberFormat` options: `{ style: \"unit\", unit: \"percent\" }` reads \"60%\", `{ style: \"unit\", unit: \"meter-per-second\", maximumFractionDigits: 1 }` reads \"1.6 m/s\". It writes the value and, when given, each thumb's `aria-valuetext`, so a screen reader hears the unit too. `valueText` and `stepLabels` win over it."
               },
               {
                 "name": "locale",
@@ -11217,7 +11252,21 @@
                 "type": "boolean",
                 "default": "true",
                 "required": false,
-                "description": "Shows the value bubble while a thumb is dragged or has keyboard focus."
+                "description": "Writes the value inside the slider, at its end (at the foot when vertical): \"60%\", or \"2–5\" for a range."
+              },
+              {
+                "name": "stepLabels",
+                "type": "string[]",
+                "default": "",
+                "required": false,
+                "description": "A name for each step, from `min` in order: `[\"XS\", \"S\", \"M\", \"L\", \"XL\"]` with `min={0}`, `max={4}`. The step's name is written as the value (\"M\", or \"S–L\" for a range) and announced as each thumb's `aria-valuetext`. A value with no name in the list (the list is shorter than the steps) is written by `format` instead. `valueText` wins over it."
+              },
+              {
+                "name": "valueText",
+                "type": "(value: number) => string",
+                "default": "",
+                "required": false,
+                "description": "Writes a value by hand, for a unit `Intl.NumberFormat` has no name for: `` (v) => `${v} px` ``. Its text is written as the value (\"a–b\" for a range, from each thumb's text) and announced as each thumb's `aria-valuetext`. Wins over `stepLabels` and `format`."
               },
               {
                 "name": "className",
@@ -11231,9 +11280,12 @@
             "dataSlots": [
               "slider",
               "slider-track",
+              "slider-step",
               "slider-range",
+              "slider-label",
+              "slider-value",
               "slider-thumb",
-              "slider-value"
+              "slider-handle"
             ],
             "virtualSlots": [],
             "state": [
@@ -11249,6 +11301,7 @@
         "helpers": [],
         "types": [],
         "foundation": [
+          "radix-ui/Direction",
           "radix-ui/Slider"
         ],
         "composes": [],
@@ -11256,16 +11309,20 @@
           "examples/catalog/src/demos/slider/commit.tsx",
           "examples/catalog/src/demos/slider/disabled.tsx",
           "examples/catalog/src/demos/slider/format.tsx",
+          "examples/catalog/src/demos/slider/invalid.tsx",
           "examples/catalog/src/demos/slider/min-max.tsx",
           "examples/catalog/src/demos/slider/overview.tsx",
           "examples/catalog/src/demos/slider/range.tsx",
+          "examples/catalog/src/demos/slider/settings.tsx",
+          "examples/catalog/src/demos/slider/steps.tsx",
+          "examples/catalog/src/demos/slider/units.tsx",
           "examples/catalog/src/demos/slider/vertical.tsx"
         ]
       },
       "authored": {
         "title": "Slider",
         "category": "Forms",
-        "summary": "A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.",
+        "summary": "A value, or a range of them, set in one row that names it, shows it and says it. Each thumb, the element a screen reader announces, carries its own name.",
         "related": [
           "input",
           "progress",

@@ -664,14 +664,18 @@ describe("soft focus ring", () => {
     expect(apart).toEqual([]);
   });
 
-  // Since #278 every field has a real border, so the field focus draws no inner line. The one
-  // exception is the opt-in `filled` InputGroup, which has none to darken: its 1px inset line.
-  it("draws no inner line on a bordered field, and the filled InputGroup alone keeps its 1px line", () => {
+  // Since #278 every field has a real border, so the field focus draws no inner line. The
+  // exceptions have none to darken: the opt-in `filled` InputGroup, and the Slider (#297), which
+  // draws the line over its block from the root's `::after`.
+  it("draws no inner line on a bordered field; the filled InputGroup and the Slider keep a 1px line", () => {
     const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
     const worn = readdirSync(dir)
       .filter((name) => name.endsWith(".tsx"))
       .filter((name) => /focus-line-soft/.test(readFileSync(dir + name, "utf8")));
-    expect(worn).toEqual(["input-group.tsx"]);
+    expect(worn).toEqual(["input-group.tsx", "slider.tsx"]);
+    expect(component("slider"), "the slider wears the line with the ring").toMatch(
+      /focus-visible\]:focus-ring-field has-\[\[data-slot=slider-thumb\]:focus-visible\]:after:focus-line-soft/,
+    );
     const group = readFileSync(dir + "input-group.tsx", "utf8");
     const filled = group.slice(
       group.indexOf("const FILLED_GROUP"),
@@ -757,8 +761,9 @@ describe("field focus", () => {
   });
 
   // The fields wear it; nothing else does, and they wear no soft focus. `Select` keeps writing the
-  // soft focus, which has the same values.
+  // soft focus, which has the same values. The Slider (#297) wears it as a field with no border.
   const FIELDS = [
+    "slider",
     "input",
     "textarea",
     "input-group",
@@ -774,7 +779,7 @@ describe("field focus", () => {
     .map((name) => name.replace(/\.tsx$/, ""))
     .sort();
 
-  it("is worn by the text fields and by nothing else", () => {
+  it("is worn by the fields and by nothing else", () => {
     expect(worn).toEqual([...FIELDS].sort());
   });
 
@@ -841,9 +846,10 @@ describe("field hover", () => {
     .map((name) => name.replace(/\.tsx$/, ""))
     .sort();
 
-  it("is worn by the text fields and by nothing else", () => {
+  // The Slider's trough (#297) takes the fields' veil too.
+  it("is worn by the text fields and the Slider, and by nothing else", () => {
     expect(worn).toEqual(
-      ["input", "textarea", "select", "input-group", "button-group", "combobox"].sort(),
+      ["input", "textarea", "select", "input-group", "button-group", "combobox", "slider"].sort(),
     );
   });
 
@@ -971,28 +977,37 @@ describe("selection focus ring", () => {
 });
 
 /**
- * The Slider (Burbuja, #249). The range is the selection fill on a track of `foreground` mixed into
- * the page; while a thumb is dragged or focused its disc (`background` in light, `foreground` in
- * dark) becomes a ring around a core of the blue, which is how the thumb shows focus, so the core
- * is held to the 3:1 of WCAG 1.4.11 against the disc. In dark the blue is the lightened one, too
- * light on a light disc, so the core mixes it toward the page by the share read from slider.tsx.
- * The bubble is `text-background` on `bg-foreground`, as the tooltip is.
+ * The Slider (Fija, #297). A raised block in a trough, in neutral roles: the block is `background`
+ * in light and `foreground` at 15% over `background` in dark; the trough is `muted` in light and
+ * the fields' `input/30` over the page in dark. The label (`foreground`) is written on the block
+ * and the value (`muted-foreground`) on either, so both are held to 4.5:1. The handle is `ring` at
+ * a low alpha on the block, firmer while the reader interacts: below the 3:1 of WCAG 1.4.11 by the
+ * maintainer's choice (DESIGN.md, *Surfaces, borders and focus*), with the value always written as
+ * text. What this holds is that it does not fade below what the decision measured, and that the
+ * interacting ink stays firmer than the resting one. The alphas are read from slider.tsx.
  */
 describe("slider", () => {
   const source = component("slider");
-  const share = (pattern: RegExp, what: string) => {
+  const alpha = (pattern: RegExp, what: string) => {
     const match = source.match(pattern);
     if (!match) throw new Error(`slider.tsx has no ${what}`);
     return Number(match[1]) / 100;
   };
-  const trackShare = share(
-    /bg-\[color-mix\(in_oklab,var\(--foreground\)_(\d+)%,var\(--background\)\)\]/,
-    "track mix",
-  );
-  const coreShare = share(
-    /dark:focus-visible:bg-\[color-mix\(in_oklab,var\(--selection\)_(\d+)%,var\(--background\)\)\]/,
-    "dark core mix",
-  );
+  const rest = alpha(/"block rounded-\S+ bg-ring\/(\d+)/, "resting handle");
+  const active = alpha(/group-data-dragging\/slider:bg-ring\/(\d+)/, "interacting handle");
+  // Measured when the maintainer chose the Neutro ink: 1.82 and 2.49 in light, 1.61 and 2.00 in
+  // dark, on the block.
+  const FLOOR = {
+    light: { rest: 1.8, active: 2.4 },
+    dark: { rest: 1.6, active: 1.95 },
+  };
+
+  it("draws the block and the handle from roles, with no selection blue", () => {
+    expect(source).toMatch(/bg-background dark:bg-linear-to-r dark:from-foreground\/15/);
+    expect(source).toMatch(/bg-muted .*dark:bg-input\/30/);
+    expect(source).not.toMatch(/selection/);
+    expect(active).toBeGreaterThan(rest);
+  });
 
   for (const [theme, header] of [
     ["light", ":root {"],
@@ -1002,21 +1017,26 @@ describe("slider", () => {
       const role = declarations(blockBody(STYLESHEET, header));
       const colour = (name: string) => resolve(role.get(name) ?? "");
       const page = colour("background");
-      const selection = colour("selection");
-      const disc = theme === "light" ? page : colour("foreground");
-      const core = theme === "light" ? selection : over(selection, coreShare, page);
+      const block = theme === "light" ? page : over(colour("foreground"), 0.15, page);
+      const input = (role.get("input") ?? "").match(/^oklch\((.+?)\s*\/\s*([\d.]+)%\)$/);
+      const trough =
+        theme === "light"
+          ? colour("muted")
+          : over(resolve(`oklch(${input?.[1]})`), (Number(input?.[2]) / 100) * 0.3, page);
 
-      it("draws the range at 3:1 or more against the empty track", () => {
-        const track = over(colour("foreground"), trackShare, page);
-        expect(contrast(selection, track)).toBeGreaterThanOrEqual(3);
+      it("writes the label on the block at 4.5:1 or more", () => {
+        expect(contrast(colour("foreground"), block)).toBeGreaterThanOrEqual(4.5);
       });
 
-      it("draws the focus core at 3:1 or more against the disc", () => {
-        expect(contrast(core, disc)).toBeGreaterThanOrEqual(3);
+      it("writes the value at 4.5:1 or more on the trough and on the block", () => {
+        expect(contrast(colour("muted-foreground"), trough)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(colour("muted-foreground"), block)).toBeGreaterThanOrEqual(4.5);
       });
 
-      it("writes the bubble at 4.5:1 or more", () => {
-        expect(contrast(page, colour("foreground"))).toBeGreaterThanOrEqual(4.5);
+      it(`keeps the handle at ${FLOOR[theme].rest}:1 at rest and ${FLOOR[theme].active}:1 interacting`, () => {
+        const handle = (share: number) => over(colour("ring"), share, block);
+        expect(contrast(handle(rest), block)).toBeGreaterThanOrEqual(FLOOR[theme].rest);
+        expect(contrast(handle(active), block)).toBeGreaterThanOrEqual(FLOOR[theme].active);
       });
     });
   }
