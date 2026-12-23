@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ChevronDownIcon, PlusIcon, XIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { replaceSearch, subscribeToAddress } from "../lib/address.js";
 import {
   readFilterBarParams,

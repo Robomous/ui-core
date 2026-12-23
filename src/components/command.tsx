@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Command as CommandPrimitive, useCommandState } from "cmdk";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 import {
   Dialog,

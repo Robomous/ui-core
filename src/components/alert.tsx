@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 // Every variant is the same quiet box: no fill, a neutral hairline, the title
 // in the foreground and the description muted. The status lives in the icon

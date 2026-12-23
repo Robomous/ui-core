@@ -878,9 +878,10 @@ Then the component is adapted, whichever road it came by:
 3. **Put the geometry in the component**, on the radius scale and Tailwind's spacing scale.
 4. **Draw from `lucide-react`**, sized by the component that contains the icon. A component
    imports lucide directly; `@robomous/ui-core/icons` is the consumer's door to the same set.
-5. **Give it `data-slot`**, unique to the part, and a `className` that merges last through `cn`. A
-   part whose primitive renders no element (a Radix or Base UI root, portal or provider: Dialog,
-   Select, DropdownMenuSub) still names its slot and is tagged `@virtual` in its JSDoc; the docs
+5. **Give it `data-slot`**, unique to the part, and a `className` that merges last through `cn`,
+   imported from `@/lib/utils`, the one that knows the role radii (*Radius*). A part whose
+   primitive renders no element (a Radix or Base UI root, portal or provider: Dialog, Select,
+   DropdownMenuSub) still names its slot and is tagged `@virtual` in its JSDoc; the docs
    then list the slot as one that never reaches the page, and `tests/components/virtual-slots.test.tsx`
    renders it to prove that. Never select on it.
 6. **Hold it to the rules above**: a button renders `type="button"` unless asked (*Action

@@ -4,7 +4,7 @@ import * as React from "react";
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react";
 import { MinusIcon, PlusIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { InputGroup, InputGroupButton, InputGroupInput } from "./input-group.js";
 
 /**

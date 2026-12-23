@@ -4,7 +4,7 @@ import * as React from "react";
 import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import { InfoIcon, ListFilterIcon, XIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { replaceSearch, subscribeToAddress } from "../lib/address.js";
 import {
   readFilterParams,

@@ -14,7 +14,7 @@ index 0000000..a919fdf
 +++ b/src/components/status-pill.tsx
 @@ -0,0 +1,32 @@
 +import * as React from "react";
-+import { cn } from "cn";
++import { cn } from "@/lib/utils";
 +
 +function StatusPill({
 +  status,

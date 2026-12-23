@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 /*
  * AsciiLoader draws its glyphs in a row of fixed cells and repaints them from a

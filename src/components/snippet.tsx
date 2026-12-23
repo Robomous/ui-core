@@ -4,7 +4,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
 import { CopyIconSwap, useCopy } from "@/lib/clipboard";
 import { Button } from "./button.js";

@@ -11,7 +11,7 @@ import type { ChangeDetails, ReorderMessage } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { GripVerticalIcon, XIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { sortableList } from "../behaviors/sortable-list.js";
 import { buttonVariants } from "./button.js";
 

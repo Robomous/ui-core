@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cva } from "class-variance-authority";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Drawer as DrawerPrimitive } from "vaul";
 
 import { useReturnFocus } from "../hooks/use-return-focus.js";

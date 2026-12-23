@@ -4,7 +4,7 @@ import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { createVirtualizer } from "@ui-sdk/core";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Button } from "./button.js";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group.js";
 import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react";

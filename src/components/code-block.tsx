@@ -3,7 +3,7 @@
 import * as React from "react";
 import { FileCodeIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
 import { CopyIconSwap, useCopy } from "@/lib/clipboard";
 import { Button } from "./button.js";

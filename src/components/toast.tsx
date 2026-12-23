@@ -4,7 +4,7 @@ import * as React from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { Loader2Icon, XIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 // The theme this package runs on has one source: the `dark` class on <html>,
 // which is what `styles.css`'s `@custom-variant dark` keys off and therefore

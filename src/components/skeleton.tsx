@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 // A tenth of the foreground, not `muted`: muted is one step off white and the
 // pulse halves it again, so a placeholder on a card all but disappeared. This

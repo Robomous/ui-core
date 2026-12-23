@@ -8,7 +8,7 @@ import {
   ChevronsRightIcon,
 } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
 import { Button } from "@/components/button";
 import { ButtonGroup } from "@/components/button-group";

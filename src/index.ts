@@ -15,7 +15,9 @@
  * utility (`bg-success`, `text-warning`, `border-info`), not an export.
  */
 
-export { cn } from "cn";
+// `cn`, taught the role radii (src/lib/utils.ts), so a caller merging class strings gets the
+// same answer a component does.
+export { cn } from "./lib/utils.js";
 
 // The components — Radix, Base UI, cmdk, vaul and UI SDK behaviour, iconed with lucide.
 export { Button, buttonVariants } from "./components/button.js";

@@ -4,7 +4,7 @@ import * as React from "react";
 import { CheckIcon } from "lucide-react";
 import { Progress as ProgressPrimitive } from "radix-ui";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 /** How a `Progress` draws: one track, a cell per stage, or a ring. */
 type ProgressType = "bar" | "segments" | "circle";

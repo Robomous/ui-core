@@ -42,7 +42,12 @@ describe("public-api: reading the entry points", () => {
   });
 
   it("names the package a re-export comes from", () => {
-    expect(entry("cn")?.from).toBe("cn");
+    expect(entry("toast")?.from).toBe("sonner");
+  });
+
+  // 0.7 (#290): `cn` is ours, the upstream merger taught the role radii; still a value.
+  it("finds cn as a value declared in src/lib/utils.ts", () => {
+    expect(entry("cn")).toEqual({ name: "cn", kind: "value", from: "src/lib/utils.ts" });
   });
 
   it("lists names in a stable order", () => {

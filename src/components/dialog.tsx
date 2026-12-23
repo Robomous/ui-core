@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { useReturnFocus } from "../hooks/use-return-focus.js";
 import { Button } from "./button.js";
 import { XIcon } from "lucide-react";

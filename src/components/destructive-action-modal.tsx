@@ -3,7 +3,7 @@
 import * as React from "react";
 import { CircleAlertIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Badge } from "./badge.js";
 import { Button } from "./button.js";
 import {

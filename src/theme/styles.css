@@ -57,9 +57,12 @@
  * `node_modules` on its own. The components are scanned, and `lib`, where the
  * pieces two components share (the copy button's icon swap) keep their
  * classes; nothing else in the package carries a class string a consumer needs.
+ * `cn-tables.ts` in `lib` is not scanned: it is `cn`'s compiled merge tables, every utility
+ * name Tailwind has, and scanned it would put a hundred rules nobody wrote in every build.
  */
 @source "../components";
 @source "../lib";
+@source not "../lib/cn-tables.ts";
 
 @custom-variant dark (&:is(.dark *));
 

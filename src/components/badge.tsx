@@ -2,7 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 /*
  * `count`, the badge that belongs to its host: the "pocket".
