@@ -1,0 +1,89 @@
+---
+// 02 Colours: ui-core's real palette (18 scales × 11 steps, the palette utilities as
+// components/ColorScales.astro draws them): 7 × 6 swatches 1px apart (143 × 76) in a hairline
+// frame with no fill, the bar of 500s on the focal line (y 104). Colour is the subject here, so
+// this is the one picture in colour. A ghost is a step's real colour at 9% over a hairline that
+// keeps it a swatch; in dark the 50–200 rows come up to 75% only. The ring stands on the step
+// picked (drive.ts writes its translate; an on-screen move, 180ms).
+//
+// The whole grid is a radiogroup of 198 radios with one tab stop; arrows move in both axes
+// (left/right a scale, up/down a step). Calm at rest (the bar, the rest ghosts); the reader's
+// pointer or focus on it, or any pick, brings every step up (the cascade: each column from the
+// bar, left to right, 20ms a column, 8ms a step away from the bar, 250ms each, opacity only). The
+// note names the step picked and draws its swatch after the class (CellNote.astro).
+import { SCALES, STEPS } from "../palette";
+
+const BAR = 5; // the 500 row
+const BLUE = 11;
+const W = 7;
+const H = 6;
+const PX = W + 1;
+const PY = H + 1;
+const width = SCALES.length * PX - 1; // 143
+const height = 11 * PY - 1; // 76
+const GX = Math.round((320 - width) / 2);
+const GY = Math.round(104 - (BAR * PY + H / 2));
+const blue: [number, number] = [GX + BLUE * PX, GY + BAR * PY];
+
+const hair = (step: number) =>
+  step <= 1
+    ? "ring-1 ring-inset ring-foreground/15 dark:ring-foreground/10"
+    : "dark:ring-1 dark:ring-inset dark:ring-foreground/10";
+const radio = (name: string, step: number) => {
+  const checked = name === "blue" && step === BAR;
+  return {
+    type: "button" as const,
+    role: "radio" as const,
+    "aria-checked": checked,
+    "aria-label": `${name}-${STEPS[step]}`,
+    tabindex: checked ? 0 : -1,
+    "data-home-step": `${name}:${step}`,
+  };
+};
+const swatch = "home-swatch block h-[6px] w-[7px] rounded-[1px]";
+---
+
+<div class="absolute inset-0" style="--ghost: 0.09">
+  <div
+    class="home-palette absolute cursor-pointer rounded-[4px] ring-1 ring-foreground/10 has-focus-visible:focus-ring"
+    style={`left: ${GX - 4}px; top: ${GY - 4}px; width: ${width + 8}px; height: ${height + 8}px`}
+    data-home-palette
+    role="radiogroup"
+    aria-label="Palette step"
+  >
+    {SCALES.map(([name, ...fills], i) => {
+      return (
+        <div
+          class="absolute flex flex-col gap-px"
+          style={`left: ${4 + i * PX}px; top: 4px; --i: ${i}`}
+          data-scale={name}
+        >
+          {fills.map((fill, step) =>
+            step === BAR ? (
+              <button class:list={[swatch, fill, hair(step)]} {...radio(name, step)} />
+            ) : (
+              <button
+                class={`${swatch} ring-1 ring-foreground/6 ring-inset`}
+                {...radio(name, step)}
+              >
+                <span
+                  class:list={[
+                    "home-ghost block size-full rounded-[1px]",
+                    fill,
+                    hair(step),
+                    step <= 2 && "dark:[--full:0.75]",
+                  ]}
+                  style={`--d: ${Math.abs(step - BAR)}`}
+                />
+              </button>
+            ),
+          )}
+        </div>
+      );
+    })}
+  </div>
+  <span
+    class="home-ring-move pointer-events-none absolute rounded-[1.5px] ring-1 ring-foreground ring-offset-1 ring-offset-background"
+    style={`left: ${blue[0]}px; top: ${blue[1]}px; width: ${W}px; height: ${H}px`}
+  ></span>
+</div>

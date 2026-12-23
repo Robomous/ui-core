@@ -1,7 +1,9 @@
 ---
 import type { MarkdownHeading } from "astro";
 
+import Eyebrow from "@/components/Eyebrow.astro";
 import Lede from "@/components/Lede.astro";
+import { keyFor, navFor, normalise } from "@/lib/nav";
 
 interface Props {
   title: string;
@@ -11,9 +13,18 @@ interface Props {
 
 const { title, description, headings = [] } = Astro.props;
 const outline = headings.filter((heading) => heading.depth === 2);
+
+// The key names where the page sits on the sheet (`01.03 ACTIONS`); see keyFor.
+const key = keyFor(await navFor(Astro.request), normalise(Astro.url.pathname));
 ---
 
-<header class="flex flex-col gap-3 px-(--gutter) pt-12 pb-10">
+<!-- The page's front matter: its key, title and lede, closed by a `---` rule
+     across the sheet (styles/sheet.css). -->
+<header class="sheet-page-header flex flex-col gap-3 px-(--gutter) pt-12 pb-10">
+  {key && <Eyebrow n={key.n} k={key.k} class="sheet-ph-key" />}
+  <div class="sheet-rule sheet-ph-rule" aria-hidden="true">
+    <span class="sheet-rule-label">---</span>
+  </div>
   <h1 class="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{title}</h1>
   <div class="max-w-3xl">
     <Lede text={description} />

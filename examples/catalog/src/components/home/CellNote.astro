@@ -1,0 +1,44 @@
+---
+// A cell's one architectural note (notes.ts) in the hero notes' card (`home-note`), docked under
+// the picture at the cell's left edge with no connector: the name over a hairline, then
+// `key  value` rows in two columns (keys muted, one key column per card).
+//
+// The server renders the rest state; drive.ts rewrites each `data-home-val` whenever the state
+// changes it, so the note always shows the current state. A row with a swatch (Colours' class)
+// draws the step it names after it: two layers in one box, the one showing and the next, so a
+// new step crossfades in place (scenes.css, `.home-note-swatch`). The text names it, so the
+// swatch is hidden from assistive technology.
+import { NOTES, REST, type CellKey } from "./notes";
+
+interface Props {
+  /** The cell. */
+  k: CellKey;
+}
+const { k } = Astro.props;
+const note = NOTES[k];
+const chip = "home-note-chip absolute inset-0 rounded-[2px] ring-1 ring-foreground/10";
+---
+
+<div class="home-dock">
+  <div class="home-note home-facts">
+    <p class="home-facts-name text-foreground">
+      <span class="home-val" data-home-val="name" set:text={note.name(REST)} />
+    </p>
+    <dl class="home-facts-rows">
+      {note.rows.map(({ key, value, swatch }, i) => (
+        <>
+          <dt class="text-muted-foreground">{key}</dt>
+          <dd class:list={["text-foreground", swatch && "flex items-center gap-1.5"]}>
+            <span class="home-val" data-home-val={i} set:text={value(REST)} />
+            {swatch && (
+              <span class="home-note-swatch" aria-hidden="true" data-home-note-swatch>
+                <span class:list={[chip, swatch(REST)]} data-shown />
+                <span class={chip} />
+              </span>
+            )}
+          </dd>
+        </>
+      ))}
+    </dl>
+  </div>
+</div>

@@ -1,0 +1,479 @@
+/*
+ * The six live scenes (scenes/*.astro) and the cells' docked notes (CellNote.astro): each picture
+ * holds more than two states the reader drives (Home.astro, drive.ts).
+ *
+ * One model. The base styles are each scene's REST state. drive.ts writes the state as attributes:
+ * `data-on` on the cell whenever it is not at rest, `data-surface` (Materials), `data-engaged`
+ * (the palette under the pointer or focus), and the parts' own `aria-pressed`, `aria-checked`,
+ * `aria-invalid`, `data-pos` (the toasts). Every change is a CSS transition, so a state the
+ * reader flips twice a second retargets instead of restarting. A cell is calm at rest: what only
+ * serves the reader once engaged (a toast's close disc, the Toggle's outline, the square Button
+ * sizes) comes in on hover or focus.
+ *
+ * Transform, opacity and clip-path only; nothing from scale(0); entrances on the strong ease-out,
+ * on-screen moves on the ease-in-out below; UI steps 150–250ms, a way back ≤ 200ms (the toast keeps
+ * Sonner's 400ms); a press 0.97 at 160ms. Hover is gated to a fine pointer. Under reduced motion a
+ * state still changes, with no movement: an opacity crossfade of ≤ 150ms, or at once.
+ */
+
+:root {
+  --home-ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ── The stage: the picture, then a row with the note ───────────────────────────────────── */
+
+/* Every drawing is 320 × 208 in its own px, its focal line at y 104, and is scaled with its cell so
+   all six share one scale: 1.2 where the cell has the room, 1 by default, and below 320px of cell
+   down to 0.8, so nothing clips at 320 (a caption divides its size by the scale, `.home-min11`,
+   so it reads 11px at every width). --cy is the focal line's place in the stage and --band how far
+   under it the note's row starts: what the drawings reach (48–158 in their own px, at the scale)
+   plus a margin, so there is no empty band above a picture. */
+[data-home-cell] .home-stage {
+  --home-scale: 1;
+  --cy: calc(56px * var(--home-scale) + 16px);
+  --band: calc(54px * var(--home-scale) + 16px);
+  display: grid;
+  grid-template: calc(var(--cy) + var(--band)) auto / minmax(0, 1fr);
+  padding-bottom: 16px;
+}
+@container (width >= 27rem) {
+  [data-home-cell] .home-stage {
+    --home-scale: 1.2;
+  }
+}
+@container (width < 320px) {
+  [data-home-cell] .home-stage {
+    --home-scale: 0.95;
+  }
+}
+@container (width < 304px) {
+  [data-home-cell] .home-stage {
+    --home-scale: 0.9;
+  }
+}
+@container (width < 288px) {
+  [data-home-cell] .home-stage {
+    --home-scale: 0.85;
+  }
+}
+@container (width < 272px) {
+  [data-home-cell] .home-stage {
+    --home-scale: 0.8;
+  }
+}
+.home-pic {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-width: 0;
+}
+/* Centred whatever the cell's width: where the cell is narrower than 320, the box overhangs both
+   sides alike and the scale brings the drawing inside. Only the live parts take the pointer, so
+   the box's empty margins never cover a neighbour. */
+.home-pic > .home-spec {
+  margin-top: calc(var(--cy) - 104px);
+  margin-inline: min(0px, calc((100% - 320px) / 2));
+  scale: var(--home-scale);
+  pointer-events: none;
+}
+.home-spec :is(button, input, label, li, [role="radiogroup"]) {
+  pointer-events: auto;
+}
+
+.home-row {
+  grid-area: 2 / 1;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.home-dock {
+  max-width: 100%;
+}
+.home-dock .home-note {
+  width: fit-content;
+}
+
+/* The title row is the link (its ::after covers the row); on a fine pointer it underlines. */
+@media (hover: hover) and (pointer: fine) {
+  .home-title-row:hover a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+}
+
+/* A label in the drawing that reads at least 11px wherever the drawing is scaled down. */
+.home-min11 {
+  font-size: calc(11px / min(1, var(--home-scale, 1)));
+  line-height: calc(14px / min(1, var(--home-scale, 1)));
+}
+
+/* ── The affordance: what is touchable says so on itself ─────────────────────────────────── */
+
+/* A press: 0.97 at 160ms (the Buttons keep their own). */
+.home-pressable {
+  transition: scale 160ms var(--home-ease-out);
+}
+.home-pressable:active {
+  scale: 0.97;
+}
+
+/* A drawn part's hit area: a dashed hairline (the sheet's own line), faint at rest wherever there
+   is no other sign a part is live (the Materials surface), full on hover. Focus draws the real
+   focus ring instead. A Typeface token is underlined at rest by the same dash. */
+.home-hit::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px dashed var(--sheet-line-strong);
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+.home-lift.home-hit:not(:focus-visible)::after {
+  opacity: 0.6;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-hit:hover:not(:focus-visible, :has(:focus-visible))::after {
+    opacity: 1;
+  }
+}
+.home-run {
+  background: var(--sheet-dash-x) left bottom / 100% 1px no-repeat;
+}
+
+/* ── The note: the name over a hairline, then the rows, keys muted in one column per card ────── */
+
+.home-dock .home-facts {
+  /* Quieter than the hero's notes, so three rows never outweigh the picture. */
+  padding: 6px 8px;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--border) 70%, transparent);
+}
+.home-facts-name {
+  padding-bottom: 4px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+}
+.home-facts-rows {
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: 2px 12px;
+}
+/* The step a Colours note names, after its class: 12px, its two layers crossfading in place as
+   the selection changes, in the frame its text does. */
+.home-note-swatch {
+  position: relative;
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+.home-note-chip {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.home-note-chip[data-shown] {
+  opacity: 1;
+}
+
+/* Two texts in one cell, the one not shown hidden (from assistive technology too): the field's rule
+   and its message. Out in 70ms, then in, 150ms in all, in step with the state. */
+[data-home-cell] .home-rule,
+.home-field[aria-invalid="true"] ~ p .home-msg {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 80ms ease-out 70ms,
+    visibility 0s 70ms;
+}
+[data-home-cell] .home-msg,
+.home-field[aria-invalid="true"] ~ p .home-rule {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 70ms ease-out,
+    visibility 0s 70ms;
+}
+
+/* ── 01 Components ───────────────────────────────────────────────────────────────────────── */
+
+/* The Toaster's two-layer contact shadow (toast.tsx), darker in dark. A shadow is near-black in
+   both themes: the palette's neutral-950, not the theme's ink. */
+.home-toast-shadow {
+  box-shadow:
+    0 1px 2px color-mix(in oklch, var(--color-neutral-950) 4%, transparent),
+    0 2px 6px color-mix(in oklch, var(--color-neutral-950) 4%, transparent);
+}
+.dark .home-toast-shadow {
+  box-shadow:
+    0 1px 2px color-mix(in oklch, var(--color-neutral-950) 30%, transparent),
+    0 4px 12px color-mix(in oklch, var(--color-neutral-950) 40%, transparent);
+}
+
+/* Sonner's collapsed stack. The front toast in place; each one behind 14px higher (its
+   gap) and a little smaller, its content hidden. A new one enters from 16px under (400ms,
+   ease-out); the ones behind move back (400ms, an on-screen move). */
+.home-jt {
+  transition:
+    translate 400ms var(--home-ease-out),
+    scale 400ms var(--home-ease-out),
+    opacity 400ms var(--home-ease-out);
+}
+.home-jt > * {
+  transition: opacity 400ms ease;
+}
+.home-jt:not([data-pos="0"]) {
+  transition:
+    translate 400ms var(--home-ease-io),
+    scale 400ms var(--home-ease-io),
+    opacity 400ms var(--home-ease-out);
+}
+.home-jt:not([data-pos="0"]) > * {
+  opacity: 0;
+}
+.home-jt[data-pos="1"] {
+  translate: 0 -14px;
+  scale: 0.975;
+}
+.home-jt[data-pos="2"] {
+  translate: 0 -28px;
+  scale: 0.95;
+}
+.home-jt[data-t="enter"] {
+  translate: 0 16px;
+  scale: 1;
+  opacity: 0;
+  transition: none;
+}
+/* Dismissed: back down where it came from. Pushed out by a fourth: it fades where it stood. */
+.home-jt[data-t="out-down"] {
+  translate: 0 16px;
+  opacity: 0;
+  transition:
+    translate 200ms var(--home-ease-out),
+    opacity 200ms var(--home-ease-out);
+}
+.home-jt[data-t="out-back"] {
+  translate: 0 -28px;
+  scale: 0.95;
+  opacity: 0;
+  transition:
+    translate 200ms var(--home-ease-out),
+    scale 200ms var(--home-ease-out),
+    opacity 200ms var(--home-ease-out);
+}
+/* The X's press: the toast's own, 0.96 at 150ms. */
+.home-close {
+  transition: scale 150ms ease-out;
+}
+.home-close::before {
+  transition: opacity 150ms ease-out;
+}
+.home-close:active {
+  scale: 0.96;
+}
+/* Quiet at rest: the X's disc is drawn once the cell is hovered or focused, or holds more than its
+   first toast; its glyph stays. */
+[data-home-cell]:not(:hover, :focus-within, [data-on]) .home-close::before {
+  opacity: 0;
+}
+
+/* ── 02 Colours: the ring, and the cascade ────────────────────────────────────────────────── */
+
+.home-ghost {
+  opacity: var(--ghost);
+  transition: opacity 180ms var(--home-ease-out);
+}
+/* Each column's steps come up from the bar, left to right. */
+[data-home-cell]:is([data-on], [data-engaged]) [data-home-palette] .home-ghost {
+  opacity: var(--full, 1);
+  transition: opacity 250ms var(--home-ease-out) calc(var(--i) * 20ms + var(--d) * 8ms);
+}
+/* The palette takes the pointer 12px past its frame, and drive.ts snaps a press to the nearest
+   swatch centre, so a finger need not land on a 7 × 6 swatch. Nothing of it is drawn. */
+.home-palette::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+/* The ring moves to the step picked (an on-screen move). */
+.home-ring-move {
+  transition: translate 180ms var(--home-ease-io);
+}
+
+/* ── 03 Materials: the surface lifts into a popover, then a dialog ───────────────────────────── */
+
+.home-lift {
+  transition:
+    translate 180ms var(--home-ease-io),
+    scale 160ms var(--home-ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-home-cell][data-surface="1"] .home-lift {
+    translate: 0 -8px;
+    transition:
+      translate 220ms var(--home-ease-io),
+      scale 160ms var(--home-ease-out);
+  }
+  [data-home-cell][data-surface="2"] .home-lift {
+    translate: 0 -16px;
+    transition:
+      translate 220ms var(--home-ease-io),
+      scale 160ms var(--home-ease-out);
+  }
+}
+/* The surface is drawn as its material: three layers, card, popover and dialog, each with its own
+   fill, radius, shadow and contents. The one coming in fades in at once (150ms); the one going
+   waits under it, then goes (80ms after 120ms), so the surface is never see-through. */
+.home-as {
+  opacity: 0;
+  transition: opacity 80ms ease-out 120ms;
+}
+[data-home-cell]:not([data-surface="1"], [data-surface="2"]) .home-as-card,
+[data-home-cell][data-surface="1"] .home-as-popover,
+[data-home-cell][data-surface="2"] .home-as-dialog {
+  opacity: 1;
+  transition: opacity 150ms var(--home-ease-out);
+}
+/* DialogContent's own shadow (dialog.tsx), light and dark: near-black from the palette's
+   neutral-950, the dark hairline from its neutral-50. */
+.home-dialog-shadow {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--color-neutral-950) 6%, transparent),
+    0 1px 2px color-mix(in oklch, var(--color-neutral-950) 4%, transparent),
+    0 16px 40px -12px color-mix(in oklch, var(--color-neutral-950) 25%, transparent);
+}
+.dark .home-dialog-shadow {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--color-neutral-50) 10%, transparent),
+    0 16px 40px -12px color-mix(in oklch, var(--color-neutral-950) 70%, transparent);
+}
+/* In dark a 10% shadow-md cannot show on neutral-950, and bg-popover is bg-card (neutral-900), so
+   the popover reads by its edge: a second ring-foreground/10 over its own (the hairline Dialog's
+   dark shadow adds), and shadow-md's geometry at 60%. */
+.dark .home-as-popover {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 19%, transparent),
+    0 4px 6px -1px color-mix(in oklch, var(--color-neutral-950) 60%, transparent),
+    0 2px 4px -2px color-mix(in oklch, var(--color-neutral-950) 60%, transparent);
+}
+
+/* ── 04 States: the Toggle quiet at rest ──────────────────────────────────────────────────── */
+
+/* At rest its outline is the sheet's dashed hairline; the Toggle's own outline crossfades in when
+   the cell is hovered or focused, or the field has left its rest. */
+.home-quiet-dash {
+  border-color: var(--sheet-line-strong);
+}
+.home-quiet-solid,
+.home-quiet-dash {
+  transition: opacity 150ms ease-out;
+}
+[data-home-cell]:not(:hover, :focus-within, [data-on]) .home-quiet-solid,
+[data-home-cell]:is(:hover, :focus-within, [data-on]) .home-quiet-dash {
+  opacity: 0;
+}
+
+/* ── 05 Typeface: the split across a token, mono left of it ───────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.home-run-mono, .home-run-sans) {
+    transition: clip-path 200ms var(--home-ease-io);
+  }
+  .home-run-mono {
+    clip-path: inset(-6px calc(100% + 6px) -6px -6px);
+  }
+  .home-run-sans {
+    clip-path: inset(-6px);
+  }
+  .home-run[aria-pressed="true"] .home-run-mono {
+    clip-path: inset(-6px);
+    transition-duration: 250ms;
+  }
+  .home-run[aria-pressed="true"] .home-run-sans {
+    clip-path: inset(-6px -6px -6px calc(100% + 6px));
+    transition-duration: 250ms;
+  }
+}
+
+/* ── 06 Icons: the size picked, its caption in the ink and marked ─────────────────────────── */
+
+/* At rest only the text sizes: the square ones come in when the cell is engaged (hover, focus, or
+   a size other than the rest's picked), on the entrance curve; back in 150ms. */
+.home-more {
+  transition: opacity 150ms ease-out;
+}
+[data-home-cell]:not(:hover, :focus-within, [data-on]) .home-more {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-home-cell]:is(:hover, :focus-within, [data-on]) .home-more {
+  transition: opacity 200ms var(--home-ease-out);
+}
+
+.home-size {
+  color: var(--muted-foreground);
+}
+.home-size[data-picked] {
+  color: var(--foreground);
+}
+.home-size-mark {
+  opacity: 0;
+  transition: opacity 70ms ease-out;
+}
+.home-size[data-picked] .home-size-mark {
+  opacity: 1;
+  transition: opacity 80ms ease-out 70ms;
+}
+
+/* ── Reduced motion: the states change, nothing moves ─────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  /* The stack keeps its places (the 14px peeks, their scale), so every toast in it is visibly
+     there; only what changes place does so at once, and comings and goings fade. (Doubled
+     attributes: these outrank every toast rule above, `[data-t]` included.) */
+  [data-home-cell][data-home-cell] [data-home-toasts] .home-jt {
+    transition: opacity 120ms ease-out;
+  }
+  [data-home-cell][data-home-cell] [data-home-toasts] .home-jt[data-t="enter"] {
+    translate: none;
+    transition: none;
+  }
+  [data-home-cell][data-home-cell] [data-home-toasts] .home-jt[data-t="out-down"] {
+    translate: none;
+  }
+  [data-home-cell][data-home-cell]
+    :is(.home-note-chip, .home-as, .home-more, .home-quiet-solid, .home-quiet-dash) {
+    transition: none;
+  }
+  [data-home-cell][data-home-cell] .home-close::before {
+    transition: none;
+  }
+  [data-home-cell] .home-ghost,
+  [data-home-cell]:is([data-on], [data-engaged]) [data-home-palette] .home-ghost {
+    transition: opacity 120ms ease-out;
+  }
+  [data-home-cell] .home-ring-move {
+    transition: none;
+  }
+  :is(.home-pressable, .home-close):active {
+    scale: none;
+  }
+  /* The face crossfades instead of wiping. */
+  [data-home-cell] :is(.home-run-mono, .home-run-sans) {
+    transition: opacity 120ms ease-out;
+  }
+  [data-home-cell] .home-run-mono,
+  [data-home-cell] .home-run[aria-pressed="true"] .home-run-sans {
+    opacity: 0;
+  }
+  [data-home-cell] .home-run[aria-pressed="true"] .home-run-mono {
+    opacity: 1;
+  }
+}

@@ -181,6 +181,13 @@ tagged `@virtual`), its controlled/uncontrolled props and whether it takes
 and its exported types. All of it comes from the source, so write a part's purpose as JSDoc on the
 part. The output is deterministic: the same source gives the same bytes.
 
+The site's frame is a drafting sheet: dashed rails and rules with ring nodes, numbered keys, mono
+captions. Its rules are `examples/catalog/src/styles/sheet.css`, hooked to the layout's parts by
+`sheet-*` classes. The home is `examples/catalog/src/components/home/`: the hero, and six cells
+whose pictures are the live components, driven by the reader (`drive.ts` holds each cell's state,
+`scenes/` draws it), each with one note in `notes.ts` that follows the state. A note says how a
+part is built, so it has to stay true to `src/`: change it with the part it describes.
+
 `docs/generated/components.manifest.json` is the same information for every component in one file,
 for agents. Each entry has an `extracted` half, from the extractor and the demo files, and an
 `authored` half: the page's frontmatter (`title`, `description` as the summary, `related`,

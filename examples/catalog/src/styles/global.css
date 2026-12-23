@@ -11,8 +11,8 @@
  */
 html {
   --canvas: color-mix(in oklch, var(--muted) 40%, var(--background));
-  /* The frame around the page: the header band, the margins past the
-     content and the hatched rails, half a step toward muted (#fafafa). */
+  /* The frame around the page: the header band and the ground the sheet is
+     inset on, half a step toward muted (#fafafa). */
   --frame: color-mix(in oklch, var(--muted) 50%, var(--background));
   background-color: var(--background);
   color-scheme: light;
@@ -190,17 +190,4 @@ html.dark {
 }
 .docs-prose td:not(:is([data-demo], [data-block]) *) {
   @apply border-b py-2 pr-4 align-top;
-}
-
-/*
- * The hatch that fills the margin on each side of the page frame on a wide
- * screen: 45° rules, one every 10px down the margin, in the border's ink.
- * The rules are an SVG tile used as a mask over the border colour, so they
- * stay crisp and follow the theme; the tile draws its line through the corners
- * so the repeats join.
- */
-.hatch {
-  background-color: var(--border);
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-1 1l2-2M0 10L10 0M9 11l2-2' stroke='black' stroke-width='1'/%3E%3C/svg%3E");
-  mask-size: 10px 10px;
 }

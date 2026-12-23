@@ -1,9 +1,9 @@
 ---
 import PageHeader from "@/components/PageHeader.astro";
 import Docs from "@/layouts/Docs.astro";
-import { buildNav } from "@/lib/nav";
+import { navFor } from "@/lib/nav";
 
-const { groups, components } = await buildNav();
+const { groups, components } = await navFor(Astro.request);
 // Every component page opens on an overview demo; the index draws it as the
 // component's picture.
 const demos = import.meta.glob<{ default: (props: object) => unknown }>(
@@ -37,7 +37,7 @@ const outline = groups.map((group) => ({ depth: 2, slug: anchor(group.label), te
     <section
       id={anchor(group.label)}
       aria-labelledby={`${anchor(group.label)}-title`}
-      class="flex scroll-mt-16 flex-col gap-5 border-t px-(--gutter) py-10"
+      class="sheet-group flex scroll-mt-16 flex-col gap-5 border-t px-(--gutter) py-10"
     >
       <h2
         id={`${anchor(group.label)}-title`}
