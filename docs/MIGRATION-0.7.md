@@ -774,7 +774,8 @@ component from this package.
   like this package. Only `SortableList` imports them, and `ComboboxVirtualList` imports
   `@ui-sdk/core`'s `createVirtualizer`: a bundle that imports `Button` carries no UI SDK and no
   `SortableList`, and one that imports the rest of `Combobox` carries no UI SDK (section 4). No
-  router, data-fetching or state library was added, and none will be.
+  router, data-fetching or state library was added to the main entry, and none will be; the one
+  behaviour library a consumer installs is TanStack Table, for the `./data-table` subpath (next).
 - **`DataTable`**, from the new **`@robomous/ui-core/data-table`** subpath, with
   **`DataTableToolbar`**, **`DataTableFilter`**, **`DataTableViewOptions`**,
   **`DataTableColumnHeader`**, **`DataTableContent`**, **`DataTablePagination`**,
@@ -783,11 +784,14 @@ component from this package.
   `DataTableInstance`, `DataTableRow`, `DataTableSortingState`, `DataTableColumnFiltersState`,
   `DataTableVisibilityState`, `DataTableRowSelectionState` and `DataTablePaginationState`: a table
   that sorts, filters, hides columns, selects rows and pages, on TanStack Table v9 and drawn with
-  `Table`. `@tanstack/react-table` (`^9.3.5`) is an **optional peer dependency**: install it to
-  import the subpath; an app that does not is unaffected, and the main entry imports nothing from
-  it. TanStack Table brings `@tanstack/react-store`, its own internal store, as a dependency of its
-  own; nothing of it is exposed, and DataTable's state is React state, a controlled pair or a
-  `default…` value per slice.
+  `Table`. TanStack Table is a behaviour library, and `@tanstack/react-table` (`^9.3.5`) is an
+  **optional peer dependency** of `./data-table`: install it to import the subpath; an app that
+  does not is unaffected, and the main entry imports nothing from it. Its internal store
+  (`@tanstack/react-store`) comes with it as a transitive dependency. DataTable's own state is
+  React state, a controlled pair or a `default…` value per slice, and every callback receives a
+  value; `useDataTable` hands back TanStack's table instance (`DataTableInstance`), store included,
+  which with `DataTableColumnDef` is the one exception to "no dependency type in an exported prop"
+  (DESIGN, *DataTable is the maintainer's exception*).
 
 - **`CommandHighlight`**, **`CommandFooter`** and **`commandLoadingVariants`** (#227): the parts of
   a launcher palette. `CommandHighlight`, first inside `CommandList`, is one element behind the

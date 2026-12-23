@@ -139,7 +139,9 @@ function Slider({
   locale?: Intl.LocalesArgument;
   /**
    * Writes the value inside the slider, at its end (at the foot when vertical): "60%", or "2–5"
-   * for a range.
+   * for a range. The handle reads below 3:1 by design because this text carries the value (DESIGN,
+   * *Surfaces, borders and focus*): a caller who sets `showValue={false}` must show the value
+   * elsewhere, next to the slider.
    */
   showValue?: boolean;
   /**

@@ -727,8 +727,9 @@ of `--selection` beside a `--selection` edge in a real browser.
 the end of the block, is `ring` at 45% at rest and 65% while the reader interacts (a fine
 pointer's hover, keyboard focus, a drag, a finger down). WCAG 1.4.11 asks 3:1 of a graphic that
 identifies a control's state, and the maintainer chose a lighter handle (the *Neutro* ink, over a
-`muted-foreground` and a `foreground` one) knowing it measures below that. The value is always
-written as text in the row (`slider-value`, unless a caller passes `showValue={false}`), each thumb
+`muted-foreground` and a `foreground` one) knowing it measures below that. That rests on the value
+being written as text in the row (`slider-value`): a caller who passes `showValue={false}` must
+write the value elsewhere, beside the slider, or the exception no longer holds. Each thumb also
 announces it (`aria-valuenow`, and `aria-valuetext` with the unit when `format` is given), and the
 block's own end shows where it sits. Measured from rendered pixels in the built docs:
 
