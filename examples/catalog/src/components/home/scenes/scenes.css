@@ -416,6 +416,18 @@
 [data-home-cell]:is(:hover, :focus-within, [data-on]) .home-more {
   transition: opacity 200ms var(--home-ease-out);
 }
+/* The rows that show at rest sit on the focal line, as every other cell's picture does: until the
+   square row comes in, the grid stands half of it lower (the 32px icon-lg row and the 10px gap
+   above it, halved), and it rises into place as that row fades in; an on-screen move. */
+[data-home-sizes] {
+  transition: translate 150ms var(--home-ease-io);
+}
+[data-home-cell]:not(:hover, :focus-within, [data-on]) [data-home-sizes] {
+  translate: 0 21px;
+}
+[data-home-cell]:is(:hover, :focus-within, [data-on]) [data-home-sizes] {
+  transition-duration: 200ms;
+}
 
 .home-size {
   color: var(--muted-foreground);
@@ -450,6 +462,9 @@
   }
   [data-home-cell][data-home-cell]
     :is(.home-note-chip, .home-as, .home-more, .home-quiet-solid, .home-quiet-dash) {
+    transition: none;
+  }
+  [data-home-cell][data-home-cell] [data-home-sizes] {
     transition: none;
   }
   [data-home-cell][data-home-cell] .home-close::before {
