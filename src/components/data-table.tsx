@@ -77,7 +77,10 @@ type DataTableColumnMeta = {
    * column's `header` when that is a string, then to its id.
    */
   label?: string;
-  /** `end` right-aligns the header and the cells, for figures; their digits become tabular. */
+  /**
+   * `end` aligns the header and the cells to the end of the line (the right, the left in a
+   * right-to-left page), for figures; their digits become tabular.
+   */
   align?: "start" | "end";
 };
 
@@ -447,7 +450,7 @@ function DataTable<TData extends RowData>({
 }
 
 /**
- * The row above the table: a `DataTableFilter` on the left, and on the right whatever acts on the
+ * The row above the table: a `DataTableFilter` at the start, and at the end whatever acts on the
  * table, a `DataTableViewOptions` or a bulk action. It wraps on a narrow screen.
  */
 function DataTableToolbar({ className, ...props }: React.ComponentProps<"div">) {
@@ -529,7 +532,7 @@ function DataTableViewOptions({
         <Button
           data-slot="data-table-view-options"
           variant="outline"
-          className={cn("ml-auto", className)}
+          className={cn("ms-auto", className)}
           {...props}
         >
           <Settings2Icon />
@@ -626,7 +629,7 @@ function DataTableColumnHeader<TData extends RowData, TValue = unknown>({
             // negative margin puts the title's first letter on the cells' edge.
             className={cn(
               "h-7 gap-1.5 px-2 text-[13px]/5 font-normal text-muted-foreground aria-expanded:text-foreground",
-              end ? "-mr-2 flex-row-reverse" : "-ml-2",
+              end ? "-me-2 flex-row-reverse" : "-ms-2",
             )}
           >
             {title}
@@ -702,7 +705,7 @@ function DataTableContent({
                   }
                   className={cn(
                     column.id === SELECT_COLUMN_ID && "w-10",
-                    column.columnDef.meta?.align === "end" && "text-right",
+                    column.columnDef.meta?.align === "end" && "text-end",
                   )}
                 >
                   {header.isPlaceholder ? null : typeof definition === "string" ? (
@@ -724,7 +727,7 @@ function DataTableContent({
                 <TableCell
                   key={cell.id}
                   className={cn(
-                    cell.column.columnDef.meta?.align === "end" && "text-right tabular-nums",
+                    cell.column.columnDef.meta?.align === "end" && "text-end tabular-nums",
                   )}
                 >
                   <FlexRender cell={cell} />

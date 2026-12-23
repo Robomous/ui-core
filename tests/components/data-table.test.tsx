@@ -100,11 +100,14 @@ describe("DataTable: the table", () => {
     expect(emails()).toEqual(FEW.map((payment) => payment.email));
   });
 
-  it("right-aligns a column whose meta says end, in its header and its cells", () => {
+  // `text-end`, not `text-right`: the end of the line, so a right-to-left page aligns it left.
+  it("aligns a column whose meta says end to the line's end, in its header and its cells", () => {
     render(<Harness data={FEW} />);
-    expect(header("Amount").className).toContain("text-right");
+    expect(header("Amount").className).toContain("text-end");
     const firstRow = screen.getAllByRole("row")[1]!;
-    expect(within(firstRow).getAllByRole("cell")[2]!.textContent).toBe("1000");
+    const amount = within(firstRow).getAllByRole("cell")[2]!;
+    expect(amount.textContent).toBe("1000");
+    expect(amount.className).toContain("text-end");
   });
 
   it("says No results. in one cell across every column when nothing matches", async () => {

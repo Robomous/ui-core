@@ -4089,7 +4089,7 @@
           },
           {
             "name": "DataTableToolbar",
-            "description": "The row above the table: a `DataTableFilter` on the left, and on the right whatever acts on the table, a `DataTableViewOptions` or a bulk action. It wraps on a narrow screen.",
+            "description": "The row above the table: a `DataTableFilter` at the start, and at the end whatever acts on the table, a `DataTableViewOptions` or a bulk action. It wraps on a narrow screen.",
             "extends": [
               "React.ComponentProps<\"div\">"
             ],
