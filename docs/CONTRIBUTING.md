@@ -183,10 +183,17 @@ part. The output is deterministic: the same source gives the same bytes.
 
 The site's frame is a drafting sheet: dashed rails and rules with ring nodes, numbered keys, mono
 captions. Its rules are `examples/catalog/src/styles/sheet.css`, hooked to the layout's parts by
-`sheet-*` classes. The home is `examples/catalog/src/components/home/`: the hero, and six cells
-whose pictures are the live components, driven by the reader (`drive.ts` holds each cell's state,
-`scenes/` draws it), each with one note in `notes.ts` that follows the state. A note says how a
-part is built, so it has to stay true to `src/`: change it with the part it describes.
+`sheet-*` classes. Inside the frame, a docs page is one 42rem column (`--measure`, `global.css`)
+for its text, rules, tables, demos, code and API reference. A demo is one card, the live stage over
+its code (`Preview.astro`); code longer than twelve lines, a demo's or a fenced block's, is folded
+with the package's `ShowMore` behind one "Show all N lines" control (`CodeFold.tsx`, and
+`lib/fold.ts` for the twelve), which is never sticky: open, it follows the last line, and a close
+keeps the folded card in view. The page's outline (`Toc.astro`) marks its current section the way
+the sidebar marks the current page. The home is `examples/catalog/src/components/home/`: the
+hero, and six cells whose pictures are the live components, driven by the reader (`drive.ts` holds
+each cell's state, `scenes/` draws it), each with one note in `notes.ts` that follows the state. A
+note says how a part is built, so it has to stay true to `src/`: change it with the part it
+describes.
 
 `docs/generated/components.manifest.json` is the same information for every component in one file,
 for agents. Each entry has an `extracted` half, from the extractor and the demo files, and an

@@ -1,12 +1,17 @@
 ---
+import CodeFold from "@/components/CodeFold";
 import CopyButton from "@/components/CopyButton";
+import { FOLD_LINES } from "@/lib/fold";
 
 /**
- * A fenced code block in an MDX body, with a copy button. MDX hands every `pre`
- * here already highlighted by Shiki, so the text to copy is recovered from the
- * rendered markup: Shiki puts each line in its own span and escapes only the
- * five HTML-significant characters, so dropping the tags and decoding those is
- * exact.
+ * A fenced code block in an MDX body: a card on the page's column with copy in its corner. A long
+ * one folds like a preview's code, at the same twelve lines and with the same foot (CodeFold.tsx);
+ * one that fits shows whole. A `text` block (an anatomy tree) is read whole, so it never folds.
+ *
+ * MDX hands every `pre` here already highlighted by Shiki, so the text to copy is recovered from the
+ * rendered markup: Shiki puts each line in its own span and escapes only the five HTML-significant
+ * characters, so dropping the tags and decoding those is exact. Copy copies the whole block, folded
+ * or not.
  */
 const { class: className, ...attributes } = Astro.props;
 const html = await Astro.slots.render("default");
@@ -20,12 +25,19 @@ const code = html
     return Number.isNaN(point) ? entity : String.fromCodePoint(point);
   })
   .replace(/\n$/, "");
+const lines = code.split("\n").length;
+const fold = lines > FOLD_LINES && attributes["data-language"] !== "text";
 ---
 
-<div class="relative">
-  <!-- pr-12 keeps a long first line from running under the button. -->
-  <pre {...attributes} class:list={[className, "pr-12"]} set:html={html}></pre>
-  <div class="absolute top-4 right-3">
+<div class="docs-code" data-block data-fold={fold || undefined}>
+  <div class="docs-code-copy">
     <CopyButton client:visible code={code} />
   </div>
+  {fold ? (
+    <CodeFold client:visible lines={lines}>
+      <pre {...attributes} class={className} set:html={html}></pre>
+    </CodeFold>
+  ) : (
+    <pre {...attributes} class={className} set:html={html}></pre>
+  )}
 </div>

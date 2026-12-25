@@ -8,7 +8,7 @@ import DocsSidebar from "@/components/DocsSidebar";
 import PrevNext from "@/components/PrevNext";
 import Toc from "@/components/Toc.astro";
 import Base from "@/layouts/Base.astro";
-import { crumbsFor, navFor, neighbours, normalise } from "@/lib/nav";
+import { navFor, neighbours, normalise } from "@/lib/nav";
 import { SITE } from "@/lib/site";
 
 interface Props {
@@ -25,7 +25,6 @@ const { title, description, headings, file, source } = Astro.props;
 const nav = await navFor(Astro.request);
 const current = normalise(Astro.url.pathname);
 const { prev, next } = neighbours(nav, current);
-const crumbs = crumbsFor(nav, current);
 const rail = headings !== undefined;
 ---
 
@@ -40,7 +39,7 @@ const rail = headings !== undefined;
     <div class="flex w-full">
       <div aria-hidden="true" class="min-w-0 flex-1"></div>
       <div id="top" class="sheet flex min-h-svh min-w-0 flex-col bg-background">
-        <Header nav={nav} current={current} crumbs={crumbs} />
+        <Header nav={nav} current={current} />
         <div
           class:list={[
             "grid flex-1 md:grid-cols-[16rem_minmax(0,1fr)]",
@@ -53,6 +52,47 @@ const rail = headings !== undefined;
           >
             <DocsSidebar client:load nav={nav} current={current} />
           </aside>
+          <!-- The folds the reader toggled in this tab (sessionStorage, written by DocsSidebar.tsx
+               under the same key), set on the server's markup as soon as it is parsed, before the
+               first paint, so a stored fold never flashes its default. The island's first render
+               reads the same store, so it hydrates onto exactly this markup. Every attribute an
+               open or shut Collapsible differs by is written here; data-rail-still keeps any of it
+               from animating, and goes two frames later. -->
+          <script is:inline>
+            (() => {
+              let folds = {};
+              try {
+                folds = JSON.parse(sessionStorage.getItem("docs-sidebar:folds") || "{}");
+              } catch {}
+              const rail = document.querySelector("[data-sidebar]");
+              if (!rail || !folds || typeof folds !== "object") return;
+              const root = document.documentElement;
+              root.setAttribute("data-rail-still", "");
+              for (const fold of rail.querySelectorAll("[data-fold]")) {
+                const open = folds[fold.dataset.fold];
+                const state = open ? "open" : "closed";
+                if (typeof open !== "boolean" || fold.dataset.state === state) continue;
+                const key = CSS.escape(fold.dataset.fold);
+                const trigger = fold.querySelector(
+                  `[data-slot=collapsible-trigger][data-fold-of="${key}"]`,
+                );
+                const content = fold.querySelector(
+                  `[data-slot=collapsible-content][data-fold-of="${key}"]`,
+                );
+                if (!trigger || !content) continue;
+                fold.dataset.state = state;
+                trigger.dataset.state = state;
+                trigger.setAttribute("aria-expanded", String(open));
+                content.dataset.state = state;
+                content.toggleAttribute("inert", !open);
+                content.querySelector("[data-slot=collapsible-content-grid]").dataset.state = state;
+                content.querySelector("[data-slot=collapsible-content-body]").dataset.state = state;
+              }
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => root.removeAttribute("data-rail-still")),
+              );
+            })();
+          </script>
           <main class="docs-page flex min-w-0 flex-col">
             <slot />
             <!-- Below xl, where the outline rail is gone, the page's edit and source links close the article. -->
@@ -87,8 +127,11 @@ const rail = headings !== undefined;
             </div>
           </main>
           {rail && (
-            <aside class="sheet-toc sticky top-16 no-scrollbar hidden h-[calc(100svh-4rem)] overflow-y-auto border-l xl:block">
-              <Toc headings={headings} />
+            <aside
+              aria-label="Page outline"
+              class="sheet-toc sticky top-16 no-scrollbar hidden h-[calc(100svh-4rem)] overflow-y-auto border-l xl:block"
+            >
+              <Toc headings={headings} file={file} source={source} />
             </aside>
           )}
         </div>
@@ -99,14 +142,37 @@ const rail = headings !== undefined;
 </Base>
 
 <script>
-  // Bring the current page into view in the sidebar's own scroll, without
-  // moving the window: a deep component page is otherwise off the rail.
+  // Bring the current page into view in the sidebar's own scroll, without moving the window: a
+  // deep component page is otherwise off the rail. If a stored fold has shut it away, the fold that
+  // shows its dot instead. A current page that already shows in the top of the rail leaves it at 0;
+  // otherwise the rail scrolls to centre it, then back to the nearest row edge, so the top never
+  // cuts a row or a heading mid-glyph.
   const sidebar = document.querySelector<HTMLElement>("[data-sidebar]");
-  const active = sidebar?.querySelector<HTMLElement>("[aria-current=page]");
-  if (sidebar && active) {
-    const top = active.offsetTop - sidebar.clientHeight / 2 + active.clientHeight / 2;
-    sidebar.scrollTop = Math.max(0, top);
-  }
+  const centre = () => {
+    if (!sidebar) return;
+    const page = sidebar.querySelector<HTMLElement>("[aria-current=page]");
+    const active = page?.closest("[inert]")
+      ? [...sidebar.querySelectorAll<HTMLElement>("[data-rail-here]")]
+          .map((dot) => dot.closest("button"))
+          .find((button) => button && !button.closest("[inert]"))
+      : page;
+    if (!active) return;
+    const origin = sidebar.getBoundingClientRect().top - sidebar.scrollTop;
+    const y = (el: Element) => el.getBoundingClientRect().top - origin;
+    const view = sidebar.clientHeight;
+    if (y(active) + active.offsetHeight <= view * 0.75) {
+      sidebar.scrollTop = 0;
+      return;
+    }
+    const target = y(active) - (view - active.offsetHeight) / 2;
+    // Rows in a shut fold are laid out at no height, under the clip: not edges.
+    const edges = [...sidebar.querySelectorAll("li, [data-slot=collapsible-trigger]")]
+      .filter((row) => !row.closest("[inert]"))
+      .map((row) => y(row))
+      .filter((edge) => edge <= target);
+    sidebar.scrollTop = Math.max(0, ...edges);
+  };
+  centre();
 
   // Every outlined heading links to itself, so a section can be shared.
   for (const heading of document.querySelectorAll<HTMLElement>(

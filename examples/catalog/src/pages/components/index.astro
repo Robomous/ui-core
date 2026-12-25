@@ -1,7 +1,7 @@
 ---
 import PageHeader from "@/components/PageHeader.astro";
 import Docs from "@/layouts/Docs.astro";
-import { navFor } from "@/lib/nav";
+import { anchor, navFor } from "@/lib/nav";
 
 const { groups, components } = await navFor(Astro.request);
 // Every component page opens on an overview demo; the index draws it as the
@@ -10,7 +10,6 @@ const demos = import.meta.glob<{ default: (props: object) => unknown }>(
   "/src/demos/*/overview.tsx",
   { eager: true },
 );
-const anchor = (label: string) => label.toLowerCase().replaceAll(/[^a-z]+/g, "-");
 const description = `${components.length} owned components over Radix, Base UI, cmdk and vaul behaviour. Anatomy is composed at the call site; geometry and colour are the component's.`;
 const outline = groups.map((group) => ({ depth: 2, slug: anchor(group.label), text: group.label }));
 ---

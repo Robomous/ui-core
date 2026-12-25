@@ -14,10 +14,15 @@ html {
   /* The frame around the page: the header band and the ground the sheet is
      inset on, half a step toward muted (#fafafa). */
   --frame: color-mix(in oklch, var(--muted) 50%, var(--background));
+  /* "You are here" in the sidebar and the page outline: the logo's brand hue,
+     darkened toward the ink until a 14px label clears 4.5:1 (4.78:1 on white). */
+  --docs-current: color-mix(in oklab, var(--brand) 80%, var(--foreground));
   background-color: var(--background);
   color-scheme: light;
 }
 html.dark {
+  /* On dark the brand already passes; a little ink keeps it from buzzing (7.2:1). */
+  --docs-current: color-mix(in oklab, var(--brand) 85%, var(--foreground));
   color-scheme: dark;
 }
 /* One frame without transitions while the theme swaps; see Base.astro. */
@@ -75,6 +80,8 @@ html.dark {
  */
 .docs-page {
   --gutter: --spacing(6);
+  /* The page's one column: rules, text, previews, code, tables, the API reference and Related. */
+  --measure: 42rem;
 }
 @media (width >= 48rem) {
   .docs-page {
@@ -110,24 +117,28 @@ html.dark {
   }
 }
 
+/* Every section opens under a thin rule on the column. */
 .docs-prose > h2 {
-  @apply mt-12 mb-4 scroll-mt-16 text-xl font-semibold tracking-tight text-balance;
-  margin-inline: calc(var(--gutter) * -1);
-  padding: 2.5rem var(--gutter) 0;
+  @apply scroll-mt-16 font-semibold text-balance;
+  margin: 2.25rem 0 0.875rem;
+  padding-top: 1.25rem;
   border-top: 1px solid var(--color-border);
+  font-size: 1.5rem;
+  line-height: 1.875rem;
+  letter-spacing: -0.02em;
 }
 .docs-prose > h2:first-child {
   margin-top: 0;
 }
+/* The opening showcase, or a prose page's first paragraph, follows the page header directly. */
 .docs-prose > :first-child:not(h2) {
-  margin-top: 2.5rem;
-}
-/* The opening showcase follows the page header directly. */
-.docs-prose > figure:first-child {
-  margin-top: 0;
+  margin-top: 0.5rem;
 }
 .docs-prose > h3 {
-  @apply mt-10 mb-2 scroll-mt-20 text-base font-semibold text-balance;
+  @apply scroll-mt-20 font-semibold text-balance;
+  margin: 2rem 0 0.375rem;
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
 }
 .docs-prose > h2 + h3 {
   margin-top: 0;
@@ -136,11 +147,16 @@ html.dark {
 .docs-prose > h3 + p {
   margin-top: 0;
 }
-/* Prose reads at a measure; demos, tables and code keep the column's width. */
-.docs-prose > p,
-.docs-prose > ul,
-.docs-prose > ol {
-  max-width: 46rem;
+/* One measure for everything the page holds. */
+.docs-prose > *,
+.docs-api > *,
+.sheet-related > * {
+  max-width: var(--measure);
+}
+.docs-prose > table,
+.docs-prose > [data-block],
+.docs-prose > .callout {
+  margin-block: 1.25rem;
 }
 
 /* A heading links to itself; the mark shows on hover or focus, beside the text,
@@ -161,8 +177,14 @@ html.dark {
 .callout-body p {
   @apply leading-6!;
 }
-.docs-prose p:not(:is([data-demo], [data-block]) *) {
-  @apply my-4 leading-7 text-pretty;
+/* Text, and the inline code in it: an identifier longer than the line breaks inside itself rather
+   than widen a phone's page; one that fits a line moves to the next whole. */
+.docs-prose p:not(:is([data-demo], [data-block], .callout) *) {
+  margin-block: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 .docs-prose a:not(:is([data-demo], [data-block]) *) {
   @apply underline underline-offset-4 hover:text-foreground/80;
@@ -173,14 +195,15 @@ html.dark {
 .docs-prose ol:not(:is([data-demo], [data-block]) *) {
   @apply my-4 list-decimal pl-6;
 }
-.docs-prose li:not(:is([data-demo], [data-block]) *) {
-  @apply my-1 leading-7;
+.docs-prose li:not(:is([data-demo], [data-block], .callout) *) {
+  @apply my-1;
+  font-size: 1rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 .docs-prose :not(pre) > code:not(:is([data-demo], [data-block]) *) {
-  @apply rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.85em];
-}
-.docs-prose pre.astro-code:not(:is([data-demo], [data-block]) *) {
-  @apply my-4 overflow-x-auto rounded-md border bg-background p-4 text-[13px] leading-6;
+  @apply rounded-mark bg-muted px-1.5 py-0.5 font-mono text-[0.85em];
 }
 .docs-prose table:not(:is([data-demo], [data-block]) *) {
   @apply my-4 w-full text-sm;
@@ -198,5 +221,454 @@ html.dark {
 @media (width < 48rem) {
   .docs-prose td:not(:is([data-demo], [data-block]) *) {
     overflow-wrap: anywhere;
+  }
+}
+
+/* ── The page's front matter (PageHeader.astro) ──────────────────────────────────────────── */
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding-top: 2.75rem;
+  padding-bottom: 2rem;
+}
+.page-crumbs {
+  margin-bottom: 0.25rem;
+}
+.page-title {
+  font-size: 2.25rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.page-lede {
+  max-width: var(--measure);
+}
+.page-lede p {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.page-guide {
+  display: grid;
+  gap: 0.375rem;
+  max-width: var(--measure);
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+.page-guide strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+@media (width >= 48rem) {
+  .page-title {
+    font-size: 2.75rem;
+  }
+  .page-lede p {
+    font-size: 1.1875rem;
+  }
+}
+
+/* The outline rail's top level, folded into the header below xl. */
+.page-outline {
+  max-width: var(--measure);
+  margin-top: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+}
+.page-outline summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.page-outline summary::-webkit-details-marker {
+  display: none;
+}
+.page-outline[open] .page-outline-chevron {
+  transform: rotate(180deg);
+}
+.page-outline ul {
+  display: grid;
+  column-gap: 1.5rem;
+  padding: 0.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+.page-outline a {
+  display: block;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-mark);
+  color: var(--muted-foreground);
+  transition: color 150ms ease-out;
+}
+.page-outline :is(summary, a):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (width >= 40rem) {
+  .page-outline ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .page-outline a:hover {
+    color: var(--foreground);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-outline-chevron {
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
+/* ── A callout: a note in the text column, its tone carried by the icon and the title ────── */
+
+.callout {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+.callout-icon {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.25rem;
+  flex: none;
+}
+.callout-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+.callout-text strong {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.callout p {
+  margin: 0.5rem 0;
+}
+
+/* ── Guidelines: two lists on one hairline panel ─────────────────────────────────────────── */
+
+.guidelines {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  font-size: 0.875rem;
+}
+.guidelines-dont {
+  border-top: 1px solid var(--border);
+}
+.guidelines-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklch, var(--muted) 40%, transparent);
+  font-weight: 500;
+}
+.guidelines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+.guidelines-list li {
+  position: relative;
+  padding-left: 1rem;
+  line-height: 1.5rem;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+.guidelines-list li::before {
+  content: "";
+  position: absolute;
+  top: 0.6875rem;
+  left: 0;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: var(--border);
+}
+@media (width >= 40rem) {
+  .guidelines {
+    grid-template-columns: 1fr 1fr;
+  }
+  .guidelines-dont {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+}
+
+/* ── The API reference and Related, on the column ────────────────────────────────────────── */
+
+.docs-api {
+  padding-bottom: 2rem;
+}
+.docs-api > div {
+  gap: 1.75rem;
+}
+.docs-api :is(dl > div, li) {
+  padding-block: 0.5rem;
+}
+.sheet-related h2 {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 1.5rem;
+  line-height: 1.875rem;
+  letter-spacing: -0.02em;
+}
+
+/* ── Code: a preview's card and a fenced block (Preview.astro, CodeBlock.astro) ──────────────
+ * A preview is one card: the live stage, a hairline, the code's bar (the file's name and copy),
+ * then the code. A fenced block is the same code on the same card, copy in its corner. Code longer
+ * than twelve lines is folded with the package's ShowMore (CodeFold.tsx): the fade runs over the
+ * last two lines and the label's row, and the label, "Show all N lines", sits at the fade's end;
+ * the band and the label are one control. Open, the control is the card's last row, after the last
+ * line, in the flow: never sticky, with no wash.
+ *
+ * The metrics, and the fold's height read from them: twelve lines, the code's padding above and
+ * below, and the label's row. A preview's code, under its bar: 4 + 12 × 20 + 12 + 36 = 292px; a
+ * fenced block: 12 + 12 × 20 + 12 + 36 = 300px. Twelve lines or fewer fit whole and never fold
+ * (lib/fold.ts). `--code-surface` is what the code sits on; `--code-fade-len` is how much of the
+ * fold fades above the label's row (two lines and the bottom padding, 52px); `--code-row` is the
+ * label's row; `--code-radius` the card's corners inside its 1px border. */
+
+/* The fade's length, animated by itself (ShowMore animates its own `--show-more-fade`, a share of
+   the region, which these rules do not read). */
+@property --code-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:is(.docs-preview, .docs-code) {
+  --code-lead: 1.25rem;
+  --code-pad: 0.75rem;
+  --code-pad-top: var(--code-pad);
+  --code-row: 2.25rem;
+  --code-fold: calc(
+    var(--code-pad-top) + 12 * var(--code-lead) + var(--code-pad) + var(--code-row)
+  );
+  --code-inline: 1rem;
+  --code-surface: var(--background);
+  --code-fade-len: calc(2 * var(--code-lead) + var(--code-pad));
+  --code-radius: calc(var(--radius-surface) - 1px);
+  --code-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--code-surface);
+}
+/* A finger gets a 44px row. */
+@media (pointer: coarse) {
+  :is(.docs-preview, .docs-code) {
+    --code-row: 2.75rem;
+  }
+}
+.docs-preview {
+  --code-pad-top: 0.25rem;
+  margin-block: 1.5rem;
+}
+.docs-preview-stage {
+  margin: 0;
+  padding: 2.5rem 1.5rem;
+}
+.docs-preview[data-hero] .docs-preview-stage {
+  padding-block: 3.25rem;
+}
+.docs-preview-code {
+  min-width: 0;
+  border-top: 1px solid var(--border);
+}
+/* The code's bar: its file, and copy, which copies the whole file however much shows. */
+.docs-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.375rem 0 var(--code-inline);
+}
+.docs-preview-file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.docs-preview-code, .docs-code) pre {
+  margin: 0;
+  padding: var(--code-pad-top) var(--code-inline) var(--code-pad);
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: var(--code-lead);
+}
+.docs-code {
+  position: relative;
+}
+.docs-code pre {
+  padding-right: 3rem;
+}
+.docs-code-copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+}
+
+/* The fold. No gap between its parts, and none of the trigger's own hairlines. */
+.code-fold {
+  --show-more-surface: var(--code-surface);
+  gap: 0;
+}
+/* The code ends on the label's row in both states: folded, that room is below the clip; open, the
+   label sits in it, after the last line. Kept the same in both, so the label never jumps as the
+   height animates. */
+.code-fold [data-slot="show-more-content"] {
+  --code-fade: 0px;
+  padding-bottom: var(--code-row);
+}
+.code-fold [data-slot="show-more-content"][data-state="closed"] {
+  --code-fade: var(--code-fade-len);
+}
+/* The fade starts two lines above the label's row, runs on through it, and is gone under the
+   label's middle. It is a length, so it is the same two lines whatever the code's height; open, it
+   is nothing. It moves with the height, so a close fades in as the code folds. */
+.code-fold [data-slot="show-more-content"]:is([data-state="closed"], [data-moving]) {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - var(--code-row) - var(--code-fade)),
+    transparent calc(100% - 0.4 * var(--code-row))
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(100% - var(--code-row) - var(--code-fade)),
+    transparent calc(100% - 0.4 * var(--code-row))
+  );
+}
+/* The label's row has no height of its own in the flow: it is pulled up over the code's last row,
+   the card's width, with the package's Button filling it. */
+.code-fold [data-slot="show-more-trigger"] {
+  position: relative;
+  display: block;
+  margin: calc(-1 * var(--code-row)) 0 0;
+  padding: 0;
+  background: none;
+}
+.code-fold [data-slot="show-more-trigger"]::before,
+.code-fold [data-slot="show-more-trigger"]::after {
+  content: none;
+}
+
+/* The control: the label, the count and the chevron, one centred group. The package's Button
+   ships `transition: all`, a press scale and its own ring; each is narrowed here. */
+.code-fold-toggle {
+  position: relative;
+  width: 100%;
+  height: var(--code-row);
+  justify-content: center;
+  gap: 0.3125rem;
+  padding: 0 var(--code-inline);
+  border: 0;
+  border-radius: 0 0 var(--code-radius) var(--code-radius);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: color 150ms var(--code-ease);
+}
+.code-fold-toggle:active {
+  scale: none;
+}
+.code-fold-toggle:focus-visible {
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.code-fold-toggle svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: rotate 200ms var(--code-ease);
+}
+.code-fold-count {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+/* The hit area (::before, which also draws the focus ring) and the hover tint (::after). Folded,
+   they are the whole faded band and the label: 88px. Open, the row and 4px above it: 40px. */
+.code-fold-toggle::before,
+.code-fold-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem 0 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.code-fold-toggle::before {
+  pointer-events: auto;
+}
+.code-fold[data-state="closed"] .code-fold-toggle::before,
+.code-fold[data-state="closed"] .code-fold-toggle::after {
+  top: calc(-1 * var(--code-fade-len));
+  border-radius: var(--radius-control) var(--radius-control) var(--code-radius) var(--code-radius);
+}
+.code-fold-toggle:focus-visible::before {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.code-fold-toggle::after {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklch, var(--muted) 85%, transparent) 70%
+  );
+  opacity: 0;
+}
+/* The label and the chevron over that paint. */
+.code-fold-toggle > * {
+  position: relative;
+  z-index: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .code-fold-toggle:hover::after {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .code-fold [data-slot="show-more-content"] {
+    transition: --code-fade 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .code-fold-toggle::after {
+    transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-fold-toggle,
+  .code-fold-toggle svg {
+    transition: none;
   }
 }

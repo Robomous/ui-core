@@ -91,22 +91,29 @@ export function navFor(request: Request): Promise<Nav> {
   return nav;
 }
 
+/** A component group's section on the Components index: `Forms` is `/components#forms`. */
+export const anchor = (label: string) => label.toLowerCase().replaceAll(/[^a-z]+/g, "-");
+
 export interface Crumb {
   label: string;
   href?: string;
 }
 
 /**
- * Where a page sits, after Home: its sidebar section, the component group when
- * there is one, then the page itself. Only a crumb that is a page of its own
- * links; a group is a heading, not a place.
+ * Where a page sits, from the top of its tree down to the page itself: a component under
+ * Components and its group, a prose page under its sidebar section, the Components index alone.
+ * Only a crumb that is a place links: a component group is a section of the Components index, so
+ * it links to its anchor there; a prose page's section is a sidebar heading with no page of its
+ * own, so it does not.
  */
 export function crumbsFor(nav: Nav, href: string): Crumb[] {
   const component = nav.components.find((link) => link.href === href);
   if (component) {
     return [
       { label: "Components", href: "/components" },
-      ...(component.group ? [{ label: component.group }] : []),
+      ...(component.group
+        ? [{ label: component.group, href: `/components#${anchor(component.group)}` }]
+        : []),
       { label: component.title },
     ];
   }
@@ -115,28 +122,6 @@ export function crumbsFor(nav: Nav, href: string): Crumb[] {
   if (section)
     return [...(section.group ? [{ label: section.group }] : []), { label: section.title }];
   return [];
-}
-
-/**
- * The key a page header carries, naming where the page sits on the sheet: a component as
- * group.item under the same numbered key the sidebar gives its group (`01.03 ACTIONS`), a prose
- * page by its place in its section (`03 GETTING STARTED`).
- */
-export function keyFor(nav: Nav, href: string): { n: string; k: string } | undefined {
-  const pad = (i: number) => String(i + 1).padStart(2, "0");
-  const has = (group: NavGroup) => group.links.some((link) => link.href === href);
-  const g = nav.groups.findIndex(has);
-  if (g !== -1) {
-    const group = nav.groups[g]!;
-    return {
-      n: `${pad(g)}.${pad(group.links.findIndex((link) => link.href === href))}`,
-      k: group.label,
-    };
-  }
-  const section = nav.sectionGroups.find(has);
-  if (section)
-    return { n: pad(section.links.findIndex((link) => link.href === href)), k: section.label };
-  return undefined;
 }
 
 /** The page before and after `href` in reading order: sections, then components. */
