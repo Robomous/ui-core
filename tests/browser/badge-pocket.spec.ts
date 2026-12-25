@@ -4,7 +4,8 @@
  * - the pocket: as its host's last child the badge sits the same distance from the host's top,
  *   bottom and trailing edge, with a radius concentric with the host's (host radius minus inset);
  * - the link Button: hovering it does not underline the badge's digits;
- * - legibility: the badge's ink on its wash reads 4.5:1 in a Button of every variant (at rest and
+ * - legibility: the badge's ink on its wash reads 4.5:1 (the destructive Button's count is the
+ *   maintainer's exception, #298, held at its floor) in a Button of every variant (at rest and
  *   hovered), a highlighted menu item, a tab, a sidebar row and a selected table row, in both
  *   themes. The same pairs are held from the stylesheet by `tests/theme/badge-contrast.test.ts`;
  *   this holds the whole chain, utilities compiled and nothing overriding them on the part.
@@ -12,10 +13,24 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { contrast, type Rgb } from "../theme/contrast";
+import { exceptionNote, minimumFor, type ContrastExceptionId } from "../theme/contrast-exceptions";
 import { openDemo, settled } from "./fixture";
 
 const THEMES = ["light", "dark"] as const;
-const MINIMUM = 4.5;
+/**
+ * A count Badge in the soft destructive Button reads under 4.5:1 by the maintainer's decision
+ * (#298): those states are held at their floor, and every other one keeps 4.5:1.
+ */
+const DESTRUCTIVE_BUTTON_EXCEPTIONS: Record<
+  (typeof THEMES)[number],
+  { rest?: ContrastExceptionId; hovered?: ContrastExceptionId }
+> = {
+  light: {
+    rest: "count-badge-destructive-button-rest-light",
+    hovered: "count-badge-destructive-button-hover-light",
+  },
+  dark: { hovered: "count-badge-destructive-button-hover-dark" },
+};
 
 interface Pocket {
   top: number;
@@ -48,11 +63,12 @@ function expectPocket(p: Pocket, label: string, tolerance = 0.5) {
   expect(Math.abs(p.end - p.top), `${label}: end ${p.end}, top ${p.top}`).toBeLessThan(
     tolerance + 0.01,
   );
-  // The radius is the host's minus the inset; a tab's insets are 3px at the end and about 3.5px
-  // above and below, so the mean inset is the one to subtract.
+  // The radius is the host's minus the inset, and never below 0 (#290: a 4px host around a 4px
+  // inset leaves a square pocket); a tab's insets are 3px at the end and about 3.5px above and
+  // below, so the mean inset is the one to subtract.
   const inset = (p.top + p.bottom + p.end) / 3;
   expect(
-    Math.abs(p.radius - (p.hostRadius - inset)),
+    Math.abs(p.radius - Math.max(0, p.hostRadius - inset)),
     `${label}: radius ${p.radius} is concentric with ${p.hostRadius} minus an inset of ${inset}`,
   ).toBeLessThanOrEqual(tolerance + 0.01);
 }
@@ -156,9 +172,16 @@ async function measure(page: Page, badge: Locator): Promise<Measured> {
   }) as Promise<Measured>;
 }
 
-async function expectLegible(page: Page, badge: Locator, label: string) {
+async function expectLegible(
+  page: Page,
+  badge: Locator,
+  label: string,
+  exception?: ContrastExceptionId,
+) {
   const { ink, surface } = await measure(page, badge);
-  expect(contrast(ink, surface), label).toBeGreaterThanOrEqual(MINIMUM);
+  expect(contrast(ink, surface), `${label}${exceptionNote(exception)}`).toBeGreaterThanOrEqual(
+    minimumFor(exception),
+  );
 }
 
 for (const theme of THEMES) {
@@ -167,7 +190,9 @@ for (const theme of THEMES) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     });
 
-    test("in every Button variant, at rest and hovered", async ({ page }) => {
+    test("in every Button variant, at rest and hovered (destructive: maintainer's exception, #298)", async ({
+      page,
+    }) => {
       await openDemo(page, "badge/counts");
       const buttons = page.locator("[data-slot=button]");
       const count = 6;
@@ -175,10 +200,12 @@ for (const theme of THEMES) {
         const button = buttons.nth(i);
         const variant = await button.getAttribute("data-variant");
         const badge = button.locator("[data-slot=badge]");
+        const exceptions =
+          variant === "destructive" ? DESTRUCTIVE_BUTTON_EXCEPTIONS[theme] : undefined;
         await page.mouse.move(0, 0);
-        await expectLegible(page, badge, `${theme} ${variant} at rest`);
+        await expectLegible(page, badge, `${theme} ${variant} at rest`, exceptions?.rest);
         await button.hover();
-        await expectLegible(page, badge, `${theme} ${variant} hovered`);
+        await expectLegible(page, badge, `${theme} ${variant} hovered`, exceptions?.hovered);
       }
     });
 

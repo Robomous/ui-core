@@ -3,7 +3,7 @@
 import * as React from "react";
 import { CheckIcon, CopyIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 /**
  * Copy text and hold a `copied` flag long enough to be read: the shared

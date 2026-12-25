@@ -17,6 +17,12 @@
  * Router app, with the router installed only in that fixture, consumes the
  * tarball and keeps a FilterParamsBar in its search params.
  *
+ * DataTable is exported from the main entry, on TanStack Table, a dependency
+ * of the package (0.7, #290). The consumer renders a DataTable from the main
+ * entry; the built graph is walked to prove only DataTable's module reaches a
+ * `@tanstack` module, a Button-only bundle is held to carry none of it, and a
+ * DataTable bundle reports what TanStack Table costs.
+ *
  * Slow and network-bound (the consumer installs from the registry), so it runs
  * as its own vitest project: `pnpm test:package`.
  */
@@ -41,6 +47,7 @@ import ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  APPROVED_REMOVALS,
   missingExports,
   readExportKinds,
   readPublicApi,
@@ -150,9 +157,49 @@ function startsWithUseClient(sourceFile: ts.SourceFile): boolean {
   );
 }
 
+/**
+ * The modules reachable from `entry` through relative imports and re-exports (static and
+ * dynamic), and every bare specifier they import: the graph a bundler or Node would load from it.
+ */
+function importGraph(entry: string): { modules: string[]; bare: string[] } {
+  const modules = new Set<string>();
+  const bare = new Set<string>();
+  const visit = (file: string) => {
+    if (modules.has(file)) return;
+    modules.add(file);
+    const sourceFile = parseModule(file, readFileSync(file, "utf8"));
+    const follow = (specifier: string) => {
+      if (specifier.startsWith(".")) visit(path.resolve(path.dirname(file), specifier));
+      else bare.add(specifier);
+    };
+    const walk = (node: ts.Node) => {
+      if (
+        (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+        node.moduleSpecifier &&
+        ts.isStringLiteral(node.moduleSpecifier)
+      ) {
+        follow(node.moduleSpecifier.text);
+      } else if (
+        ts.isCallExpression(node) &&
+        node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+        node.arguments[0] &&
+        ts.isStringLiteral(node.arguments[0])
+      ) {
+        follow(node.arguments[0].text);
+      }
+      ts.forEachChild(node, walk);
+    };
+    walk(sourceFile);
+  };
+  visit(entry);
+  return { modules: [...modules], bare: [...bare] };
+}
+
 const consumer = mkdtempSync(path.join(os.tmpdir(), "ui-core-consumer-"));
 const routerApp = mkdtempSync(path.join(os.tmpdir(), "ui-core-router-app-"));
 let css = "";
+/** `css` after a production lightningcss minify (`minify.mjs` in the consumer). */
+let minified = "";
 let installed = "";
 
 beforeAll(() => {
@@ -222,6 +269,33 @@ beforeAll(() => {
   writeFileSync(
     path.join(consumer, "src", "icon-entry.ts"),
     `export { CheckIcon } from "${manifest.name}/icons";\n`,
+  );
+  // Everything the main entry exports, for a bundle of the whole of it.
+  writeFileSync(path.join(consumer, "src", "main-entry.ts"), `export * from "${manifest.name}";\n`);
+  // A DataTable rendered on the server from the main entry: sorted, selectable and paged.
+  writeFileSync(
+    path.join(consumer, "data-table.mjs"),
+    [
+      'import { createElement as h } from "react";',
+      'import { renderToStaticMarkup } from "react-dom/server";',
+      "import {",
+      "  DataTable, DataTableContent, DataTableFilter, DataTablePagination, DataTableToolbar,",
+      "  DataTableViewOptions, createDataTableColumnHelper,",
+      `} from "${manifest.name}";`,
+      "const column = createDataTableColumnHelper();",
+      "const columns = column.columns([",
+      '  column.accessor("name", { header: "Name" }),',
+      '  column.accessor("score", { header: "Score", meta: { align: "end" } }),',
+      "]);",
+      "const data = Array.from({ length: 12 }, (_, i) => ({ name: `Item ${i + 1}`, score: i }));",
+      "console.log(renderToStaticMarkup(h(DataTable, {",
+      '  columns, data, selectable: true, defaultSorting: [{ id: "score", desc: true }],',
+      "},",
+      "  h(DataTableToolbar, null, h(DataTableFilter, null), h(DataTableViewOptions, null)),",
+      '  h(DataTableContent, { "aria-label": "Items" }, h(DataTablePagination, null)),',
+      ")));",
+      "",
+    ].join("\n"),
   );
   writeFileSync(
     path.join(consumer, "render.mjs"),
@@ -300,11 +374,15 @@ beforeAll(() => {
       'import { build } from "esbuild";',
       'import { gzipSync } from "node:zlib";',
       'import { writeFileSync } from "node:fs";',
-      "const names = process.argv.slice(2).join(', ');",
+      // `--no-tanstack` leaves TanStack Table out of the bundle, so a second build measures it.
+      "const args = process.argv.slice(2);",
+      "const names = args.filter((arg) => !arg.startsWith('--')).join(', ');",
+      "const external = ['react', 'react-dom', 'react/jsx-runtime'];",
+      "if (args.includes('--no-tanstack')) external.push('@tanstack/*');",
       `writeFileSync("probe.mjs", "export { " + names + " } from \\"${manifest.name}\\";\\n");`,
       "const result = await build({",
       '  entryPoints: ["probe.mjs"], bundle: true, minify: true, format: "esm", write: false,',
-      '  metafile: true, outfile: "out.js", external: ["react", "react-dom", "react/jsx-runtime"],',
+      '  metafile: true, outfile: "out.js", external,',
       "});",
       "const code = result.outputFiles[0].contents;",
       'const bundled = Object.entries(result.metafile.outputs["out.js"].inputs)',
@@ -319,6 +397,25 @@ beforeAll(() => {
   run("pnpm", ["install", "--ignore-scripts"], consumer);
   run("pnpm", ["exec", "tailwindcss", "-i", "src/app.css", "-o", "dist/app.css"], consumer);
   css = readFileSync(path.join(consumer, "dist", "app.css"), "utf8");
+  // A production minify as an app's bundler runs it: lightningcss, the one Vite resolves, with
+  // targets at Chrome 120, where it folds `animation-timeline` into the `animation` shorthand.
+  writeFileSync(
+    path.join(consumer, "minify.mjs"),
+    [
+      'import { createRequire } from "node:module";',
+      'import { readFileSync, writeFileSync } from "node:fs";',
+      'const fromVite = createRequire(createRequire(import.meta.url).resolve("vite/package.json"));',
+      'const { transform } = fromVite("lightningcss");',
+      "const out = transform({",
+      '  filename: "app.css", code: readFileSync("dist/app.css"), minify: true,',
+      "  targets: { chrome: 120 << 16, safari: 17 << 16, firefox: 120 << 16 },",
+      "});",
+      'writeFileSync("dist/app.min.css", out.code);',
+      "",
+    ].join("\n"),
+  );
+  run("node", ["minify.mjs"], consumer);
+  minified = readFileSync(path.join(consumer, "dist", "app.min.css"), "utf8");
   installed = realpathSync(path.join(consumer, "node_modules", ...manifest.name.split("/")));
 });
 
@@ -339,6 +436,8 @@ describe("the published files", () => {
     expect(files).toContain("dist/index.d.ts");
     expect(files).toContain("dist/icons.js");
     expect(files).toContain("dist/icons.d.ts");
+    // DataTable is in the main entry since 0.7 (#290): no subpath of its own.
+    expect(files).not.toContain("dist/data-table.js");
     expect(files).toContain("src/theme/styles.css");
     // The vendored shadcn layer travels with the stylesheet that imports it.
     expect(files).toContain("src/theme/shadcn.css");
@@ -405,6 +504,8 @@ describe("the published files", () => {
       types: "./dist/icons.d.ts",
       import: "./dist/icons.js",
     });
+    // DataTable is in the main entry: tree-shaking, not a subpath, keeps it out of other bundles.
+    expect(Object.keys(shipped.exports)).not.toContain("./data-table");
   });
 
   it("carry no shadcn at runtime: the layer is vendored, the CLI stays a dev tool", () => {
@@ -459,6 +560,7 @@ describe("the published files", () => {
         "components/dialog.js",
         "hooks/use-mobile.js",
         "lib/clipboard.js",
+        "components/data-table.js",
       ]),
     );
     expect(
@@ -505,6 +607,43 @@ describe("a real Tailwind compile of the consumer's stylesheet", () => {
     expect(css).toContain('[data-active]:not([data-active="false"])');
     // Ours, declared in styles.css after the layer.
     expect(css).toContain(".cn-rtl-flip");
+  });
+
+  // shadcn's scroll-fade writes `animation` and then `animation-timeline`; a minifier that folds
+  // the timeline into the shorthand makes Chromium drop the whole declaration, and the edge fades
+  // never run. styles.css restates the animation as longhands with the timeline behind a `var()`,
+  // which no minifier can fold (CONTRIBUTING, *Updating the shadcn layer*).
+  it("keeps the scroll fades' timelines out of the animation shorthand after a production minify", () => {
+    const rules = [...minified.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+      selector: m[1].trim(),
+      body: m[2],
+    }));
+    const fades = rules.filter((rule) => /scroll-fade-reveal-[tbse]/.test(rule.body));
+    expect(fades.length, "no scroll-fade rule reached the minified CSS").toBeGreaterThan(0);
+    for (const selector of new Set(fades.map((rule) => rule.selector))) {
+      const own = fades.filter((rule) => rule.selector === selector);
+      const restated = own.find(
+        (rule) =>
+          /animation-name:[^;}]*scroll-fade-reveal/.test(rule.body) &&
+          /animation-timeline:var\(--_scroll-fade-timeline,\s*scroll\(self/.test(rule.body),
+      );
+      expect(restated, `${selector}: no animation longhands with a var() timeline`).toBeDefined();
+      // Its own declarations stay longhands: nothing folds a timeline into a shorthand there.
+      expect(restated?.body, selector).not.toMatch(/(^|;)animation:[^;]*scroll\(/);
+    }
+  });
+
+  it("names every corner by role, through a variable the consumer can set (#290)", () => {
+    // `@theme`, not `@theme inline`: the utility reads the variable, and the variable is emitted.
+    expect(css).toMatch(/\.rounded-control\s*\{\s*border-radius:\s*var\(--radius-control\)/);
+    expect(css).toMatch(/\.rounded-surface\s*\{\s*border-radius:\s*var\(--radius-surface\)/);
+    expect(css).toMatch(/--radius-control:\s*calc\(var\(--radius\) \* 1\.25\)/);
+    // A concentric corner is the role less the inset, never below 0.
+    expect(css).toContain("max(0px, var(--radius-surface) - 4px)");
+    // `cn`'s compiled tables sit in the scanned `lib` but are kept out of the scan: they name
+    // every utility Tailwind has, and none of them is ours.
+    expect(css).not.toContain(".table-column-group");
+    expect(css).not.toContain(".break-before-avoid-page");
   });
 
   it("carries the semantic roles, in light and dark, and resolves utilities through them", () => {
@@ -668,8 +807,8 @@ describe("a React Server Components import of the packed package", () => {
     probe = parseRscProbe(run("node", rscArgs(dist, ...specifiers), consumer));
   });
 
-  it("imports every module of dist, and both entries, without throwing", () => {
-    // Guard the guard: every file and both entries were probed.
+  it("imports every module of dist, and every entry, without throwing", () => {
+    // Guard the guard: every file and every entry was probed.
     expect(Object.keys(probe)).toEqual(
       expect.arrayContaining([...clientModules, ...otherModules, ...specifiers]),
     );
@@ -749,7 +888,9 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
       main: string[];
       icons: number;
     };
-    const values = baseline.entries["."].filter((entry) => entry.kind === "value");
+    // Table's twelve parts are the approved removal (#290); every other 0.6 name stays.
+    const kept = baseline.entries["."].filter((entry) => !APPROVED_REMOVALS.includes(entry.name));
+    const values = kept.filter((entry) => entry.kind === "value");
     const absent = values.filter((entry) => !runtime.main.includes(entry.name));
     expect(
       absent.map((entry) => entry.name),
@@ -758,9 +899,11 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
 
     const kinds = readExportKinds(path.join(installed, "dist", "index.d.ts"), declarations);
     expect(
-      missingExports(baseline.entries["."], kinds),
+      missingExports(kept, kinds),
       "the packed declarations lost or changed these 0.6 exports",
     ).toEqual([]);
+    // And the removal is real in the pack too.
+    expect(kinds.filter((entry) => APPROVED_REMOVALS.includes(entry.name))).toEqual([]);
 
     // What is new is only additive, and the source snapshot agrees with the pack.
     const names = new Set(baseline.entries["."].map((entry) => entry.name));
@@ -782,6 +925,8 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
         "SortableListItem",
         "readFilterParams",
         "writeFilterParams",
+        "DataTable",
+        "createDataTableColumnHelper",
       ]),
     );
   });
@@ -877,6 +1022,119 @@ describe("0.7.0 against the 0.6.0 baseline", () => {
     expect(both.bundled.some((id) => /[\\/]@base-ui[\\/].*number-field/.test(id))).toBe(true);
     const carried = both.bundled.filter((id) => /[\\/]@ui-sdk[\\/]|sortable-list/.test(id));
     expect(carried, `NumberStepper carried:\n${carried.join("\n")}`).toEqual([]);
+  });
+});
+
+describe("DataTable, from the main entry on TanStack Table", () => {
+  const declarations: ts.CompilerOptions = {
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    jsx: ts.JsxEmit.ReactJSX,
+    skipLibCheck: true,
+    types: [],
+  };
+
+  it("names TanStack Table a dependency, not a peer, at the range the repository builds with", () => {
+    const shipped = JSON.parse(readFileSync(path.join(installed, "package.json"), "utf8"));
+    expect(shipped.dependencies["@tanstack/react-table"]).toMatch(/^\^9\./);
+    expect(shipped.dependencies["@tanstack/react-table"]).toBe(
+      manifest.dependencies["@tanstack/react-table"],
+    );
+    expect(shipped.peerDependencies?.["@tanstack/react-table"]).toBeUndefined();
+    expect(shipped.peerDependenciesMeta?.["@tanstack/react-table"]).toBeUndefined();
+    expect(shipped.exports["./data-table"]).toBeUndefined();
+    // It installs with the package: a consumer adds nothing.
+    expect(resolvePackage(installed, "@tanstack/react-table").json.version).toMatch(/^9\./);
+  });
+
+  it("reaches TanStack Table from DataTable's module alone in the built graph", () => {
+    const dist = path.join(installed, "dist");
+    const main = importGraph(path.join(dist, "index.js"));
+    // Guard the guard: the walk reached the components, DataTable among them.
+    expect(main.modules).toContain(path.join(dist, "components", "data-table.js"));
+    expect(main.modules.length).toBeGreaterThan(60);
+    expect(main.bare).toContain("@tanstack/react-table");
+    const importers = main.modules.filter((file) =>
+      importGraph(file).bare.some((specifier) => specifier.startsWith("@tanstack/")),
+    );
+    // Every module whose graph reaches TanStack does so through data-table.js.
+    for (const file of importers) {
+      expect(importGraph(file).modules, file).toContain(
+        path.join(dist, "components", "data-table.js"),
+      );
+    }
+  });
+
+  it("tree-shakes: a Button-only bundle carries no TanStack Table, and a DataTable one does", () => {
+    const ids = JSON.parse(
+      run("node", ["bundle.mjs"], consumer).trim().split("\n").at(-1)!,
+    ) as string[];
+    expect(ids.length).toBeGreaterThan(0);
+    expect(
+      ids.filter((id) => /[\\/]@tanstack[\\/]|data-table/.test(id)),
+      "a Button-only Vite bundle carried TanStack Table or DataTable",
+    ).toEqual([]);
+    const button = JSON.parse(run("node", ["measure.mjs", "Button"], consumer).trim()) as {
+      bundled: string[];
+    };
+    expect(button.bundled.filter((id) => /[\\/]@tanstack[\\/]|data-table/.test(id))).toEqual([]);
+  });
+
+  it("reports what a DataTable bundle costs, and TanStack Table's share of it", () => {
+    const parts = [
+      "DataTable",
+      "DataTableContent",
+      "DataTablePagination",
+      "createDataTableColumnHelper",
+    ];
+    const whole = JSON.parse(run("node", ["measure.mjs", ...parts], consumer).trim()) as {
+      minified: number;
+      gzip: number;
+      bundled: string[];
+    };
+    const without = JSON.parse(
+      run("node", ["measure.mjs", ...parts, "--no-tanstack"], consumer).trim(),
+    ) as { minified: number; gzip: number; bundled: string[] };
+    expect(whole.bundled.some((id) => /[\\/]@tanstack[\\/]table-core[\\/]/.test(id))).toBe(true);
+    expect(without.bundled.some((id) => /[\\/]@tanstack[\\/]/.test(id))).toBe(false);
+    console.info(
+      `DataTable bundle, esbuild ${ESBUILD}: minified ${whole.minified.toLocaleString("en")} B,` +
+        ` gzip ${whole.gzip.toLocaleString("en")} B; TanStack Table's share` +
+        ` ${(whole.minified - without.minified).toLocaleString("en")} B minified,` +
+        ` ${(whole.gzip - without.gzip).toLocaleString("en")} B gzip`,
+    );
+    expect(whole.gzip).toBeGreaterThan(without.gzip);
+  });
+
+  it("renders a sorted, selectable, paged DataTable on the server from the main entry", () => {
+    const out = run("node", ["data-table.mjs"], consumer);
+    expect(out).toContain('data-slot="data-table"');
+    expect(out).toMatch(/<table[^>]*aria-label="Items"/);
+    // Sorted by score, descending: the th says so, and the highest scores come first.
+    expect(out).toMatch(/<th[^>]*aria-sort="descending"/);
+    expect(out.indexOf("Item 12")).toBeLessThan(out.indexOf("Item 11"));
+    // Ten rows on the first page: Item 2 and Item 1 are on the second.
+    expect(out).not.toMatch(/>Item [12]</);
+    expect(out).toContain('aria-label="Select all rows on this page"');
+    expect(out).toContain('aria-label="Select Item 12"');
+    expect(out).toContain('aria-label="Filter rows"');
+    expect(out).toContain('data-slot="data-table-pagination"');
+  });
+
+  it("declares the parts, the column helper and the column and state types in the main entry", () => {
+    const kinds = readExportKinds(path.join(installed, "dist", "index.d.ts"), declarations);
+    expect(kinds).toEqual(
+      expect.arrayContaining([
+        { name: "DataTable", kind: "value" },
+        { name: "DataTableContent", kind: "value" },
+        { name: "DataTableFrame", kind: "value" },
+        { name: "createDataTableColumnHelper", kind: "value" },
+        { name: "useDataTable", kind: "value" },
+        { name: "DataTableColumnDef", kind: "type" },
+        { name: "DataTableSortingState", kind: "type" },
+      ]),
+    );
   });
 });
 

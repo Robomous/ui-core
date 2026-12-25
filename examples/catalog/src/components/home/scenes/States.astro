@@ -1,0 +1,53 @@
+---
+// 04 States: an Email field that validates on blur, the real Label and Input, 200 wide, centred on
+// the focal line (y 104): the label's row 56–84, the input 94–122, a line under it 132–148. Under
+// the field its rule ("Checked on blur: name@site.com") at rest, and the message in its place when
+// invalid. The Input draws `aria-invalid` itself (border-destructive, /50 in dark) and `disabled`
+// too (opacity 50, not-allowed): drive.ts writes the attributes, so the field changes state
+// without being swapped. The Input's own hover (field-hover) is its affordance. Colour is the
+// subject of the change, so invalid keeps its role.
+//
+// Type, then leave the field; the rule sets aria-invalid (a complete address is valid), and once
+// invalid the field re-checks as you type, so it can turn valid again. The line under it is its
+// description (aria-describedby follows the one shown). Beside the label a real Toggle (outline,
+// aria-pressed, a neutral bg-muted when on) sets `disabled` on the field: valid, invalid,
+// disabled.
+import { Input, Label, Toggle } from "@robomous/ui-core";
+
+const id = "home-email";
+---
+
+<div class="absolute inset-0">
+  <div class="absolute top-[56px] left-[60px] grid w-[200px] gap-2.5">
+    <div class="flex h-7 items-center justify-between">
+      <Label htmlFor={id}>Email</Label>
+      <Toggle
+        variant="outline"
+        aria-pressed="false"
+        className="home-pressable cursor-pointer"
+        data-home-act="disable"
+      >
+        Disabled
+      </Toggle>
+    </div>
+    <Input
+      id={id}
+      type="email"
+      defaultValue="maya@"
+      autoComplete="off"
+      spellCheck={false}
+      aria-invalid="false"
+      aria-describedby={`${id}-rule`}
+      className="home-field select-text"
+      data-home-field
+    />
+    <p class="grid text-xs whitespace-nowrap">
+      <span class="home-rule [grid-area:1/1] text-muted-foreground" id={`${id}-rule`}>
+        Checked on blur: name@site.com
+      </span>
+      <span class="home-msg [grid-area:1/1] text-destructive" id={`${id}-msg`}>
+        Enter a complete address.
+      </span>
+    </p>
+  </div>
+</div>

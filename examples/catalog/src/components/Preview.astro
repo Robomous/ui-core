@@ -1,22 +1,52 @@
 ---
-import CodePanel from "@/components/CodePanel.astro";
+import { Code } from "astro:components";
+import { getCollection } from "astro:content";
+
+import CodeFold from "@/components/CodeFold";
+import CopyButton from "@/components/CopyButton";
 import { demoSource } from "@/lib/demo-source";
+import { FOLD_LINES } from "@/lib/fold";
 
 interface Props {
   /** Path under src/demos/, without extension: "button/variants". */
   demo: string;
   align?: "center" | "start" | "stretch";
-  /** The page's opening showcase: a taller stage, the demo centred in it. */
+  /** The page's opening showcase: a taller stage. */
   hero?: boolean;
   class?: string;
 }
 
-// Every demo sits centred on its stage, as one composed object with even
-// room on all sides; `start` and `stretch` remain for the rare demo that
-// reads as part of a page rather than an object on its own. The hero gets
-// a taller stage, being the composition the page opens on.
+// A demo is one card on the page's column: the live stage, a hairline, the code's bar (the file's
+// name, and copy, which copies the whole file however much of it shows), then the code, always
+// shown. Code longer than the fold is folded (CodeFold.tsx); code that fits shows whole, with no
+// control. Every demo sits centred on its stage; `start` and `stretch` remain for the rare demo
+// that reads as part of a page rather than an object on its own. The stage sets the components'
+// own type size, so a demo's plain text sits beside them instead of at the docs' reading size.
 const { demo, align = "center", hero = false, class: className } = Astro.props;
 const code = demoSource(demo);
+const lines = code.split("\n").length;
+const fold = lines > FOLD_LINES;
+const file = `${demo.split("/").pop()}.tsx`;
+
+// The example's name: the heading it sits under (the page's title for the opening one), read from
+// the page's own source; and its place among the page's previews, for its id.
+const pages = [...(await getCollection("components")), ...(await getCollection("sections"))];
+const entry = pages.find((page) => page.body?.includes(`demo="${demo}"`));
+const body = (entry?.body ?? "").replace(/```[\s\S]*?```/g, "");
+let heading = entry?.data.title ?? demo;
+let caption = heading;
+let n = 0;
+for (const match of body.matchAll(/^(#{2,3}) (.+)$|<Preview\s+demo="([^"]+)"/gm)) {
+  if (match[1]) heading = match[2]!.replace(/`/g, "").trim();
+  else {
+    n += 1;
+    if (match[3] === demo) {
+      caption = heading;
+      break;
+    }
+  }
+}
+const id = `example-${String(n).padStart(2, "0")}`;
 const alignment = {
   center: "items-center justify-center",
   start: "items-start justify-start",
@@ -24,22 +54,39 @@ const alignment = {
 }[align];
 ---
 
-<!-- A demo is a card on the page: a hairline, a small radius, the demo on the
-     page's own surface, and the code behind one bar underneath. The stage sets
-     the components' own type size, so a demo's plain text sits beside them
-     instead of at the docs' reading size. -->
-<figure
-  class:list={["my-6 overflow-hidden rounded-md border bg-background", hero && "mt-0", className]}
+<div
+  class:list={["docs-preview", className]}
+  id={id}
   data-demo={demo}
+  data-hero={hero || undefined}
+  data-fold={fold || undefined}
 >
-  <div
-    class:list={[
-      "flex flex-wrap gap-4 text-xs/relaxed",
-      hero ? "min-h-80 px-6 py-10 sm:p-12" : "min-h-48 px-6 py-10 sm:px-10",
-      alignment,
-    ]}
-  >
-    <slot />
+  <figure class="docs-preview-stage" aria-label={`Example: ${caption}`}>
+    <div class:list={["flex flex-wrap gap-4 text-xs/relaxed", alignment]}>
+      <slot />
+    </div>
+  </figure>
+  <div class="docs-preview-code code-lines">
+    <div class="docs-preview-bar">
+      <span class="docs-preview-file">{file}</span>
+      <CopyButton client:visible code={code} />
+    </div>
+    {fold ? (
+      <CodeFold client:visible lines={lines}>
+        <Code
+          code={code}
+          lang="tsx"
+          themes={{ light: "github-light", dark: "github-dark" }}
+          defaultColor={false}
+        />
+      </CodeFold>
+    ) : (
+      <Code
+        code={code}
+        lang="tsx"
+        themes={{ light: "github-light", dark: "github-dark" }}
+        defaultColor={false}
+      />
+    )}
   </div>
-  <CodePanel code={code} />
-</figure>
+</div>

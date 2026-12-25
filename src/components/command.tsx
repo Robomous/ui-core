@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Command as CommandPrimitive, useCommandState } from "cmdk";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 import {
   Dialog,
@@ -119,7 +119,7 @@ function Command({
           <CommandPrimitive
             data-slot="command"
             className={cn(
-              "flex size-full flex-col overflow-hidden rounded-xl bg-popover p-1 text-popover-foreground",
+              "flex size-full flex-col overflow-hidden rounded-surface bg-popover p-1 text-popover-foreground",
               className,
             )}
             {...props}
@@ -175,7 +175,7 @@ function CommandDialog({
     <Dialog {...props}>
       <DialogContent
         className={cn(
-          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0 sm:max-w-xl",
+          "top-1/3 translate-y-0 overflow-hidden rounded-overlay! p-0 *:data-[slot=command]:rounded-none sm:max-w-xl",
           className,
         )}
         showCloseButton={showCloseButton}
@@ -335,7 +335,7 @@ function CommandLoading({
               data-slot="command-loading-row"
               className="flex min-h-7 items-center gap-2 px-2.5 py-1.5 in-data-[slot=dialog-content]:min-h-8 in-data-[slot=dialog-content]:px-3"
             >
-              <Skeleton className="size-3.5 rounded-sm" />
+              <Skeleton className="size-3.5 rounded-mark" />
               <Skeleton className={cn("h-2.5", SKELETON_WIDTHS[i % SKELETON_WIDTHS.length])} />
               <Skeleton className="ml-auto h-2.5 w-16" />
             </div>
@@ -391,7 +391,7 @@ function CommandItem({
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex min-h-7 cursor-default items-center gap-2 rounded-md px-2.5 py-1.5 text-xs/relaxed outline-hidden select-none in-data-[slot=dialog-content]:min-h-8 in-data-[slot=dialog-content]:rounded-md in-data-[slot=dialog-content]:px-3 data-disabled:pointer-events-none data-disabled:opacity-50 data-selected:bg-muted data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 data-selected:*:[svg]:text-foreground",
+        "group/command-item relative flex min-h-7 cursor-default items-center gap-2 rounded-[max(0px,var(--radius-surface)-4px)] px-2.5 py-1.5 text-xs/relaxed outline-hidden select-none in-data-[slot=dialog-content]:min-h-8 in-data-[slot=dialog-content]:px-3 data-disabled:pointer-events-none data-disabled:opacity-50 data-selected:bg-muted data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 data-selected:*:[svg]:text-foreground",
         highlighted && "data-selected:bg-transparent",
         className,
       )}
@@ -501,7 +501,7 @@ function CommandHighlight({ className, ...props }: React.ComponentProps<"div">) 
       aria-hidden="true"
       hidden
       className={cn(
-        "pointer-events-none absolute top-0 left-0 rounded-md bg-muted data-glide:transition-transform data-glide:duration-140 data-glide:ease-[cubic-bezier(0.23,1,0.32,1)]",
+        "pointer-events-none absolute top-0 left-0 rounded-[max(0px,var(--radius-surface)-4px)] bg-muted data-glide:transition-transform data-glide:duration-140 data-glide:ease-[cubic-bezier(0.23,1,0.32,1)]",
         className,
       )}
       {...props}

@@ -1,9 +1,9 @@
 ---
 title: Card
 description: A bounded surface for a header, a body and a footer, all sharing one spacing scale that a single `size` prop tightens at once.
-related: [item, empty, table]
+related: [item, empty, data-table]
 whenToUse: Related content needs a bounded surface with a header, a body and a footer, such as a metric panel or a repeated summary.
-whenNotToUse: For a list whose entries are rows with media, a title and actions, use Item. For rows and columns of data, use Table.
+whenNotToUse: For a list whose entries are rows with media, a title and actions, use Item. For rows and columns of data, use DataTable.
 builtOn:
   - name: native HTML
     docsUrl: https://developer.mozilla.org/docs/Web/HTML/Element/div
@@ -134,8 +134,8 @@ label, `CardTitle` below carrying the figure, and an optional `CardAction` for a
 
 ### With a table
 
-`CardContent` is where a `Table` often lives. The table brings its own bordered frame, so the card
-only supplies the header and the inset around it.
+`CardContent` is where a `DataTable` often lives. The table brings its own bordered frame, so the
+card only supplies the header and the inset around it.
 
 <Preview demo="card/with-table">
   <WithTable client:load />

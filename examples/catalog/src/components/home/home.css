@@ -1,0 +1,309 @@
+/*
+ * The home: the hero, the cells' frame, the pointer and the keyframes the scenes share. The six
+ * scenes' own rules are in scenes/scenes.css; the sheet's rules, dashes and nodes in
+ * styles/sheet.css.
+ *
+ * The cells keep the sheet's frame: dashed edges, a ring node wherever a rule meets a rail (and
+ * where the divider meets a rule), a numbered title, the whole cell one link. The scenes stand on
+ * the plain sheet: no grid, no tinted tile.
+ *
+ * Timeline: base styles are each scene's END state, so a still cell says what it is about. Under
+ * `[data-play]` (set on the cell, or the hero; play.ts) keyframes run from the start state with
+ * per-step delays and `both` fill, ending where the base is; removing the attribute snaps back to
+ * the end. Entrances on the strong ease-out, on-screen moves ease-in-out, every UI change at most
+ * 300ms (the toast's 400ms is Sonner's), transform and opacity only (clip-path for the list's
+ * reveal), nothing from scale(0). Under reduced motion nothing plays (the rules sit in a
+ * no-preference query). A cell's drawing shrinks only below its own 320px, never at 390.
+ */
+
+:root {
+  --home-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ── Hero: plain ground, the release panel ───────────────────────────────────────────────── */
+
+/* The page's gutter, narrowed only where the column would otherwise be under the 300px the release
+   panel is drawn at (a 320px phone), so the picture fits without being redrawn. */
+.home-hero {
+  padding-inline: min(var(--gutter), max(4px, calc((100% - 300px) / 2)));
+}
+
+/* A note on an elbow: a small sheet of mono key: value. */
+.home-note {
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  /* A note is a surface (DESIGN, *Radius*). */
+  border-radius: var(--radius-surface);
+  background: var(--background);
+  box-shadow: 0 0 0 1px var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* Maya: the arrow in the ink outlined in the ground, her name in the ink inverted. Her element's
+   origin is the arrow's tip. */
+.home-maya {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.home-maya-arrow {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  overflow: visible;
+  transform-origin: 2px 2px;
+  /* A shadow is near-black in both themes: the palette's neutral-950, not the theme's ink. */
+  filter: drop-shadow(0 1px 1.5px color-mix(in oklch, var(--color-neutral-950) 28%, transparent));
+}
+.home-maya-tag {
+  position: absolute;
+  left: 11px;
+  top: 21px;
+  padding: 4px 6px;
+  /* A mark, as a Badge or Kbd is. */
+  border-radius: var(--radius-mark);
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: 0 0 0 1px var(--background);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+/* Where the column has no room right of the chevron for her name (a phone under 384px), it rests
+   left of her tip instead, just under the trigger, so the page never grows wider. */
+@media (width < 24rem) {
+  .home-maya-tag {
+    left: auto;
+    right: 6px;
+    top: 8px;
+  }
+}
+
+/* At rest the list is closed, the value is Stable, the checks have passed. */
+.home-h-list {
+  visibility: hidden;
+  transform-origin: 50% 0;
+}
+.home-h-beta,
+.home-h-pending {
+  opacity: 0;
+}
+.home-h-pending [data-slot="spinner"] {
+  animation: none;
+}
+
+/* ── The cells: the sheet's frame ────────────────────────────────────────────────────────────── */
+
+.home-cells-rule {
+  position: relative;
+}
+/* Doubled: it outranks `.sheet-node`, whichever stylesheet lands later. */
+.home-cells-junction.home-cells-junction {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 2;
+}
+@media (width >= 80rem) {
+  .home-cells-junction.home-cells-junction {
+    display: block;
+  }
+}
+
+.home-cell {
+  container-type: inline-size;
+  background: var(--sheet-dash-x) left bottom / 100% 1px no-repeat;
+}
+/* A node where each cell's bottom rule meets a rail; in two columns, where it meets the divider. */
+.home-cell::before,
+.home-cell::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--sheet-line-strong);
+  border-radius: 50%;
+  background: var(--sheet-node-bg, var(--background));
+  translate: -50% 50%;
+  z-index: 2;
+  pointer-events: none;
+}
+.home-cell::before {
+  left: 0;
+}
+.home-cell::after {
+  left: 100%;
+}
+@media (width >= 80rem) {
+  .home-cell:nth-child(odd) {
+    background:
+      var(--sheet-dash-y) right top / 1px 100% no-repeat,
+      var(--sheet-dash-x) left bottom / 100% 1px no-repeat;
+  }
+  /* The divider's node is drawn once, by the right-hand cell. */
+  .home-cell:nth-child(odd)::after {
+    display: none;
+  }
+}
+
+.home-stage {
+  position: relative;
+  user-select: none;
+}
+/* The drawing: 320 × 208 in its own px, scaled with its cell (scenes.css, `--home-scale`). */
+.home-spec {
+  position: relative;
+  flex: none;
+  width: 320px;
+  height: 208px;
+}
+.home-index {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The package: the cells' two columns continued, the divider's dash running on between them. */
+.home-package {
+  position: relative;
+}
+@media (width >= 80rem) {
+  .home-package-text {
+    background: var(--sheet-dash-y) right top / 1px 100% no-repeat;
+  }
+}
+
+/* ── Maya's rings: where she pressed ──────────────────────────────────────────────────────── */
+
+.home-ring {
+  position: absolute;
+  z-index: 39;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 55%, transparent);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--background) 70%, transparent),
+    inset 0 0 0 1.5px color-mix(in oklab, var(--background) 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────────────────────── */
+
+@keyframes home-ring {
+  from {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+/* Holds, for a fill of none: shown or hidden for the animation's duration, then the base. */
+@keyframes home-show {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+@keyframes home-hide {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+@keyframes home-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes home-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: the list opens in SelectContent's 150ms (zoom 0.95, 8px down) and is gone on the frame
+     of the pick. The surface never turns translucent: it is revealed downward by a clip, opaque
+     from its first frame, and only its options fade in over it. */
+  [data-play] .home-h-list {
+    animation:
+      home-h-open 150ms var(--home-ease-out) var(--h-open) both,
+      home-h-close 1ms linear var(--h-pick) forwards;
+  }
+  @keyframes home-h-open {
+    from {
+      visibility: visible;
+      clip-path: inset(-12px -12px 100% -12px);
+      transform: translateY(-8px) scale(0.95);
+    }
+    to {
+      visibility: visible;
+      clip-path: inset(-12px);
+      transform: none;
+    }
+  }
+  @keyframes home-h-close {
+    from,
+    to {
+      visibility: hidden;
+    }
+  }
+  /* Publish is under the open list: so is the end of its note's connector. */
+  [data-play] .home-btn-elbow circle:first-of-type {
+    animation: home-gone calc(var(--h-pick) - var(--h-open)) linear var(--h-open);
+  }
+  @keyframes home-gone {
+    from,
+    to {
+      visibility: hidden;
+    }
+  }
+  [data-play] .home-h-options {
+    animation: home-in 150ms var(--home-ease-out) var(--h-open) both;
+  }
+  /* The highlight starts on the selected item (Beta) and follows Maya onto Stable. */
+  [data-play] .home-h-hl {
+    animation: home-h-on-beta var(--h-hl) linear;
+  }
+  @keyframes home-h-on-beta {
+    from,
+    to {
+      translate: 0 28px;
+    }
+  }
+  [data-play] .home-h-beta {
+    animation: home-show var(--h-pick) linear;
+  }
+  [data-play] .home-h-stable {
+    animation: home-hide var(--h-pick) linear;
+  }
+  [data-play] .home-h-pending {
+    animation: home-show var(--h-pass) linear;
+  }
+  [data-play] .home-h-pending [data-slot="spinner"] {
+    animation: home-spin 800ms linear 4;
+  }
+  [data-play] .home-h-passed {
+    animation: home-in 150ms var(--home-ease-out) var(--h-pass) both;
+  }
+}

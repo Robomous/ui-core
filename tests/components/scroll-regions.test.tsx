@@ -1,6 +1,6 @@
 /**
  * The scrolling regions a component renders, ScrollArea's viewport, AttachmentGroup's row, Snippet's
- * text and Table's card, on what a keyboard needs of them (WCAG 2.1.1): a region that overflows takes a tab stop and a name,
+ * text and DataTable's card, on what a keyboard needs of them (WCAG 2.1.1): a region that overflows takes a tab stop and a name,
  * and one that does not, or whose content Tab already reaches, takes none. jsdom has no layout, so
  * `scrollHeight` and `scrollWidth` are stubbed to say whether the content overflows. Arrow keys
  * scrolling a focused region is the browser's own behaviour, held by
@@ -21,15 +21,13 @@ import {
 import { ScrollArea } from "../../src/components/scroll-area";
 import { Snippet } from "../../src/components/snippet";
 import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableFrame,
-  TableFrameHeader,
-  TableFrameTitle,
-  TableRow,
-} from "../../src/components/table";
+  DataTable,
+  DataTableContent,
+  DataTableFrame,
+  DataTableFrameHeader,
+  DataTableFrameTitle,
+  createDataTableColumnHelper,
+} from "../../src/components/data-table";
 
 /** Makes every element report `content` of scrollable length inside a box of 100. */
 function overflow(content: { height?: number; width?: number }) {
@@ -362,18 +360,35 @@ describe('Snippet overflow="truncate-middle"', () => {
   });
 });
 
-describe("Table as a keyboard scroll region", () => {
-  const cells = (
-    <TableBody>
-      <TableRow>
-        <TableCell>dep-2291</TableCell>
-      </TableRow>
-    </TableBody>
-  );
+type Run = { id: string };
+const runColumn = createDataTableColumnHelper<Run>();
+/** One column of text: nothing in the table that Tab reaches. */
+const TEXT = runColumn.columns([runColumn.accessor("id", { header: "Run" })]);
+/** The same column, each cell a button. */
+const BUTTONS = runColumn.columns([
+  runColumn.accessor("id", {
+    header: "Run",
+    cell: (info) => <button type="button">Open {info.getValue()}</button>,
+  }),
+]);
+const RUNS: Run[] = [{ id: "dep-2291" }];
 
+/** A table the reader only reads: no sort button in its header, every row on one page. */
+function Runs({
+  columns = TEXT,
+  ...props
+}: React.ComponentProps<typeof DataTableContent> & { columns?: typeof TEXT }) {
+  return (
+    <DataTable columns={columns} data={RUNS} sortable={false} paginated={false}>
+      <DataTableContent {...props} />
+    </DataTable>
+  );
+}
+
+describe("DataTable as a keyboard scroll region", () => {
   it("is a named region that Tab reaches while the table is wider than its card", async () => {
     overflow({ width: 900 });
-    render(<Table aria-label="runs">{cells}</Table>);
+    render(<Runs aria-label="runs" />);
     const region = screen.getByRole("region", { name: "runs" });
     expect(region.getAttribute("data-slot")).toBe("table-container");
 
@@ -383,17 +398,7 @@ describe("Table as a keyboard scroll region", () => {
 
   it("adds no tab stop when a cell holds a button, and is still a named region", async () => {
     overflow({ width: 900 });
-    render(
-      <Table aria-label="runs">
-        <TableBody>
-          <TableRow>
-            <TableCell>
-              <button type="button">Open dep-2291</button>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>,
-    );
+    render(<Runs aria-label="runs" columns={BUTTONS} />);
     expect(screen.getByRole("region", { name: "runs" }).hasAttribute("tabindex")).toBe(false);
 
     await userEvent.tab();
@@ -403,12 +408,14 @@ describe("Table as a keyboard scroll region", () => {
   it("is named by its frame's title", () => {
     overflow({ width: 900 });
     render(
-      <TableFrame>
-        <TableFrameHeader>
-          <TableFrameTitle>Fleet monitor</TableFrameTitle>
-        </TableFrameHeader>
-        <Table>{cells}</Table>
-      </TableFrame>,
+      <DataTable columns={TEXT} data={RUNS} sortable={false} paginated={false}>
+        <DataTableFrame>
+          <DataTableFrameHeader>
+            <DataTableFrameTitle>Fleet monitor</DataTableFrameTitle>
+          </DataTableFrameHeader>
+          <DataTableContent />
+        </DataTableFrame>
+      </DataTable>,
     );
     expect(screen.getByRole("region", { name: "Fleet monitor" })).not.toBeNull();
   });
@@ -418,7 +425,7 @@ describe("Table as a keyboard scroll region", () => {
     render(
       <>
         <h2 id="heading">Runs</h2>
-        <Table aria-labelledby="heading">{cells}</Table>
+        <Runs aria-labelledby="heading" />
       </>,
     );
     expect(screen.getByRole("region", { name: "Runs" })).not.toBeNull();
@@ -426,19 +433,14 @@ describe("Table as a keyboard scroll region", () => {
 
   it("is named by its caption", () => {
     overflow({ width: 900 });
-    render(
-      <Table>
-        <TableCaption>Usage for November</TableCaption>
-        {cells}
-      </Table>,
-    );
+    render(<Runs caption="Usage for November" />);
     expect(screen.getByRole("region", { name: "Usage for November" })).not.toBeNull();
     expect(screen.getByRole("table", { name: "Usage for November" })).not.toBeNull();
   });
 
   it("takes no tab stop when the table fits", async () => {
     overflow({});
-    render(<Table aria-label="runs">{cells}</Table>);
+    render(<Runs aria-label="runs" />);
     expect(screen.getByRole("region", { name: "runs" }).hasAttribute("tabindex")).toBe(false);
 
     await userEvent.tab();
@@ -447,27 +449,34 @@ describe("Table as a keyboard scroll region", () => {
 
   it("is not a region while it has no name", () => {
     overflow({ width: 900 });
-    render(<Table>{cells}</Table>);
+    render(<Runs />);
     expect(screen.queryByRole("region")).toBeNull();
   });
 
   it("follows the content: a button arriving takes the stop away", async () => {
     overflow({ width: 900 });
-    const { rerender } = render(<Table aria-label="runs">{cells}</Table>);
+    const { rerender } = render(<Runs aria-label="runs" />);
     const region = screen.getByRole("region", { name: "runs" });
     await waitFor(() => expect(region.tabIndex).toBe(0));
 
-    rerender(
-      <Table aria-label="runs">
-        <TableBody>
-          <TableRow>
-            <TableCell>
-              <button type="button">Open</button>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>,
-    );
+    rerender(<Runs aria-label="runs" columns={BUTTONS} />);
     await waitFor(() => expect(region.hasAttribute("tabindex")).toBe(false));
+  });
+
+  it("marks itself scrolled while it is scrolled from its start, either way round", () => {
+    overflow({ width: 900 });
+    render(<Runs aria-label="runs" />);
+    const region = screen.getByRole("region", { name: "runs" });
+    expect(region.hasAttribute("data-scrolled")).toBe(false);
+    region.scrollLeft = 40;
+    region.dispatchEvent(new Event("scroll"));
+    expect(region.hasAttribute("data-scrolled")).toBe(true);
+    region.scrollLeft = 0;
+    region.dispatchEvent(new Event("scroll"));
+    expect(region.hasAttribute("data-scrolled")).toBe(false);
+    // A right-to-left page scrolls to negative offsets.
+    region.scrollLeft = -40;
+    region.dispatchEvent(new Event("scroll"));
+    expect(region.hasAttribute("data-scrolled")).toBe(true);
   });
 });

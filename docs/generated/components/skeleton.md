@@ -207,55 +207,53 @@ export default function Paragraph() {
 
 #### Table
 
-Keep real headings, since they are known, and put skeletons only in the cells that wait for data.
-The columns hold their widths, and the table does not jump when rows load.
+Keep real headings, since they are known, and put skeletons only in the cells that wait for data:
+a `DataTable` whose columns' `cell` draws a `Skeleton`, over a few placeholder rows. The columns
+hold their widths, and the table does not jump when rows load.
 
 Demo `examples/catalog/src/demos/skeleton/table.tsx`:
 
 ```tsx
 import {
+  DataTable,
+  DataTableContent,
   Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  createDataTableColumnHelper,
 } from "@robomous/ui-core";
+
+type Placeholder = { key: number };
+
+const ROWS: Placeholder[] = [{ key: 0 }, { key: 1 }, { key: 2 }, { key: 3 }];
+
+const column = createDataTableColumnHelper<Placeholder>();
+const columns = column.columns([
+  column.display({ id: "name", header: "Name", cell: () => <Skeleton className="h-4 w-16" /> }),
+  column.display({ id: "email", header: "Email", cell: () => <Skeleton className="h-4 w-28" /> }),
+  column.display({
+    id: "status",
+    header: "Status",
+    cell: () => <Skeleton className="h-5 w-16 rounded-mark" />,
+  }),
+  column.display({
+    id: "amount",
+    header: "Amount",
+    cell: () => <Skeleton className="ms-auto h-4 w-10" />,
+    meta: { align: "end" },
+  }),
+]);
 
 /** Keep the real header and replace only the cells that wait on data, so the columns don't move later. */
 export default function TableSkeleton() {
   return (
-    <div className="w-full max-w-lg">
-      <Table aria-busy="true">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {[0, 1, 2, 3].map((row) => (
-            <TableRow key={row}>
-              <TableCell>
-                <Skeleton className="h-4 w-16" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-28" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-5 w-16 rounded-full" />
-              </TableCell>
-              <TableCell>
-                <Skeleton className="ml-auto h-4 w-10" />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable
+      className="max-w-lg"
+      columns={columns}
+      data={ROWS}
+      sortable={false}
+      paginated={false}
+    >
+      <DataTableContent aria-label="Payments" aria-busy="true" />
+    </DataTable>
   );
 }
 ```
@@ -286,5 +284,5 @@ lands. The pulse is a CSS animation that collapses under `prefers-reduced-motion
 
 - [Spinner](spinner.md): A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.
 - [Progress](progress.md): A progress indicator that fills by `value` over `max` and feeds `aria-valuenow`. A `label` names it and brings the overall percent; `stages` names the steps, each with its own percent; `type` draws it as a bar, segments or a ring. The value moves on a spring that keeps up with bursts.
-- [AsciiLoader](ascii-loader.md): Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.
+- [LoadingDots](loading-dots.md): Three breathing dots for work running in the background, set inline after the words that name it.
 - [Empty](empty.md): The panel that says what is missing and what to do about it, in place of a blank list.

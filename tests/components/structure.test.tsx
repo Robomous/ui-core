@@ -12,7 +12,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Item, ItemGroup } from "../../src/components/item";
 import { Progress } from "../../src/components/progress";
-import { Table, TableBody, TableCell, TableRow } from "../../src/components/table";
+import {
+  DataTable,
+  DataTableContent,
+  createDataTableColumnHelper,
+} from "../../src/components/data-table";
 import { ToggleGroup, ToggleGroupItem } from "../../src/components/toggle-group";
 
 describe("ToggleGroup", () => {
@@ -247,7 +251,7 @@ describe("Item", () => {
   });
 });
 
-describe("Table", () => {
+describe("DataTable's card", () => {
   const widths = Object.getOwnPropertyDescriptors(Element.prototype);
   afterEach(() => {
     Object.defineProperty(Element.prototype, "scrollWidth", widths.scrollWidth!);
@@ -265,14 +269,12 @@ describe("Table", () => {
     });
   }
 
+  const column = createDataTableColumnHelper<{ id: string }>();
+  const columns = column.columns([column.accessor("id", { header: "Run" })]);
   const table = (
-    <Table>
-      <TableBody>
-        <TableRow>
-          <TableCell>dep-2291</TableCell>
-        </TableRow>
-      </TableBody>
-    </Table>
+    <DataTable columns={columns} data={[{ id: "dep-2291" }]} sortable={false} paginated={false}>
+      <DataTableContent />
+    </DataTable>
   );
   const frame = () => document.querySelector<HTMLElement>('[data-slot="table-container"]')!;
 

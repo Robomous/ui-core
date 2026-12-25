@@ -3,11 +3,10 @@ import PageHeader from "@/components/PageHeader.astro";
 import { Stage } from "@/components/cards/Stage";
 import { SCENES } from "@/components/cards/scenes";
 import Docs from "@/layouts/Docs.astro";
-import { buildNav } from "@/lib/nav";
+import { anchor, navFor } from "@/lib/nav";
 import "@/components/cards/cards.css";
 
-const { groups, components } = await buildNav();
-const anchor = (label: string) => label.toLowerCase().replaceAll(/[^a-z]+/g, "-");
+const { groups, components } = await navFor(Astro.request);
 const slugOf = (href: string) => href.split("/").pop()!;
 const description = `${components.length} owned components over Radix, Base UI, cmdk and vaul behaviour. Anatomy is composed at the call site; geometry and colour are the component's.`;
 const outline = groups.map((group) => ({ depth: 2, slug: anchor(group.label), text: group.label }));
@@ -35,7 +34,7 @@ const outline = groups.map((group) => ({ depth: 2, slug: anchor(group.label), te
     <section
       id={anchor(group.label)}
       aria-labelledby={`${anchor(group.label)}-title`}
-      class="flex scroll-mt-16 flex-col gap-6 border-t px-(--gutter) py-10"
+      class="sheet-group flex scroll-mt-16 flex-col gap-6 border-t px-(--gutter) py-10"
     >
       <h2
         id={`${anchor(group.label)}-title`}

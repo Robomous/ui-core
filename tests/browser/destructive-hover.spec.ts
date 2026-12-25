@@ -1,21 +1,29 @@
 /**
  * The destructive Button's text against its own surface (WCAG 1.4.3), at rest
- * and under the pointer, in the light and the dark theme. Since #204 the
- * surface is the opaque role and the ink `destructive-foreground`; the hover
- * mixes the role toward `foreground`. It is measured where it is drawn, in a
- * real browser, once the transition has ended: the ink the browser computed
- * over the surface it computed, composited on whatever is behind the button. `tests/theme/tokens.test.ts` holds the same pairs from the
+ * and under the pointer, in the light and the dark theme. Since #298 the
+ * surface is a tint of the role (`/10`, `/20` in dark) and the ink the role
+ * itself; the hover deepens the tint (`/20`, `/30` in dark). It is measured
+ * where it is drawn, in a real browser, once the transition has ended: the ink
+ * the browser computed over the surface it computed, composited on whatever is
+ * behind the button. `tests/theme/tokens.test.ts` holds the same pairs from the
  * stylesheet and the components' classes; this holds the whole chain, the
- * utilities compiled and nothing overriding them on the part.
+ * utilities compiled and nothing overriding them on the part. The light hover
+ * reads under 4.5:1 by the maintainer's decision (#298): it is held at its floor
+ * in `tests/theme/contrast-exceptions.ts`, and every other state keeps 4.5:1.
  */
 import { expect, test, type Page } from "@playwright/test";
 
 import { contrast, type Rgb } from "../theme/contrast";
+import { exceptionNote, minimumFor, type ContrastExceptionId } from "../theme/contrast-exceptions";
 import { openDemo } from "./fixture";
 
 const THEMES = ["light", "dark"] as const;
 const DESTRUCTIVE = '[data-slot="button"][data-variant="destructive"]';
-const MINIMUM = 4.5;
+/** The light hover reads under 4.5:1 by the maintainer's decision (#298), held at its floor. */
+const HOVER_EXCEPTION: Record<(typeof THEMES)[number], ContrastExceptionId | undefined> = {
+  light: "destructive-button-hover-light",
+  dark: undefined,
+};
 
 interface Measured {
   ink: Rgb;
@@ -69,7 +77,10 @@ async function measure(page: Page): Promise<Measured> {
 
 test.describe("destructive Button text contrast", () => {
   for (const theme of THEMES) {
-    test(`reads 4.5:1 at rest and on hover in ${theme}`, async ({ page }) => {
+    const hoverMinimum = minimumFor(HOVER_EXCEPTION[theme]);
+    test(`reads 4.5:1 at rest and ${hoverMinimum}:1 on hover in ${theme}${exceptionNote(HOVER_EXCEPTION[theme])}`, async ({
+      page,
+    }) => {
       await page.emulateMedia({ colorScheme: theme });
       await openDemo(page, "button/variants");
       await expect(page.locator("html")).toHaveClass(
@@ -81,7 +92,7 @@ test.describe("destructive Button text contrast", () => {
       const rest = await measure(page);
       const restRatio = contrast(rest.ink, rest.surface);
       test.info().annotations.push({ type: "contrast", description: `${theme} rest ${restRatio}` });
-      expect(restRatio, `${theme}, at rest`).toBeGreaterThanOrEqual(MINIMUM);
+      expect(restRatio, `${theme}, at rest`).toBeGreaterThanOrEqual(minimumFor());
 
       await button.hover();
       const hovered = await measure(page);
@@ -93,7 +104,7 @@ test.describe("destructive Button text contrast", () => {
       test
         .info()
         .annotations.push({ type: "contrast", description: `${theme} hover ${hoveredRatio}` });
-      expect(hoveredRatio, `${theme}, hovered`).toBeGreaterThanOrEqual(MINIMUM);
+      expect(hoveredRatio, `${theme}, hovered`).toBeGreaterThanOrEqual(hoverMinimum);
     });
   }
 });

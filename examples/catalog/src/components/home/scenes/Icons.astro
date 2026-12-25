@@ -1,0 +1,56 @@
+---
+// 06 Icons: how the set is USED. `@robomous/ui-core/icons` re-exports lucide-react whole
+// (src/icons.ts): every glyph is an …Icon component imported by name, the set the components draw
+// from. Inside a component the component sizes the glyph (src/components/button.tsx: xs and
+// icon-xs 10px, sm and icon-sm 12px, default and icon 14px, lg and icon-lg 16px); the icon carries
+// no size class. The Buttons' own hover is their affordance.
+//
+// Every Button size that draws an icon, four columns by the glyph's px: the text sizes (xs, sm,
+// default, lg) over the square ones (icon-xs … icon-lg), the px under each column. One radiogroup
+// ("Button size") with one tab stop; arrows move in both axes. The size picked wears the Button's
+// own `bg-muted` (its aria-expanded look) and its column's px takes the ink and the mark. Rest: sm,
+// so 12px is marked from the first paint.
+import { Button } from "@robomous/ui-core";
+import { PlusIcon } from "@robomous/ui-core/icons";
+
+import { REST, SIZES, type Size } from "../notes";
+
+const caption = "home-min11 font-mono whitespace-nowrap";
+const text: Size[] = ["xs", "sm", "default", "lg"];
+const square: Size[] = ["icon-xs", "icon-sm", "icon", "icon-lg"];
+---
+
+<div class="absolute inset-0 grid place-items-center">
+  <div
+    class="grid grid-cols-4 items-center justify-items-center gap-x-3 gap-y-2.5"
+    role="radiogroup"
+    aria-label="Button size"
+    data-home-sizes
+  >
+    {[...text, ...square].map((size) => (
+      <Button
+        size={size}
+        variant="outline"
+        className="cursor-pointer aria-checked:bg-muted aria-checked:text-foreground"
+        role="radio"
+        aria-checked={size === REST.size}
+        tabIndex={size === REST.size ? 0 : -1}
+        aria-label={`New, ${size}`}
+        data-home-size={size}
+      >
+        <PlusIcon data-icon={size.startsWith("icon") ? undefined : "inline-start"} />
+        {size.startsWith("icon") ? null : "New"}
+      </Button>
+    ))}
+    {[10, 12, 14, 16].map((px) => (
+      <span
+        class={`home-size relative mt-0.5 ${caption}`}
+        data-home-px={px}
+        data-picked={px === SIZES[REST.size] ? "" : undefined}
+      >
+        {px}px
+        <span class="home-size-mark absolute inset-x-0 -bottom-1.5 h-px bg-foreground" />
+      </span>
+    ))}
+  </div>
+</div>

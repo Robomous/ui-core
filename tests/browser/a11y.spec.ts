@@ -93,6 +93,17 @@ const EXCEPTIONS: Exception[] = [
       '(held by "… keep Tab inside while open" in menus.spec.ts)',
   },
   {
+    rule: "aria-hidden-focus",
+    matches: (f) =>
+      f.state === "open" && ["data-table/overview", "data-table/sorting"].includes(f.demo),
+    because:
+      "false positive, the one above for a DataTable's modal menus (the Columns menu, a header's " +
+      "menu). Radix's hideOthers leaves an aria-live region exposed, so with the pager's live " +
+      "range inside the island it hides the range's siblings (toolbar, thead, tbody, the pager's " +
+      "controls) rather than the island; Tab stays inside the open menu all the same " +
+      '(held by "a menu keeps Tab inside while open" in data-table.spec.ts)',
+  },
+  {
     rule: "button-name",
     matches: (f) =>
       (f.demo === "checkbox/card-options" && f.target.startsWith("#aug-")) ||
@@ -159,11 +170,11 @@ test.describe("every demo", () => {
 
 /**
  * `scrollable-region-focusable` at a phone width. The audit above runs at desktop width, where
- * Snippet's text and Table's card fit, so it never sees them overflow; at 320px they do, and a
+ * Snippet's text and DataTable's card fit, so it never sees them overflow; at 320px they do, and a
  * keyboard must be able to scroll them (WCAG 2.1.1).
  */
 test.describe("scroll regions at 320px", () => {
-  for (const demo of DEMOS.filter((d) => /^(snippet|table)\//.test(d))) {
+  for (const demo of DEMOS.filter((d) => /^(snippet|data-table)\//.test(d))) {
     test(demo, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 800 });
       for (const theme of THEMES) {
@@ -271,6 +282,32 @@ const OPEN_STATES: OpenState[] = [
     open: async (page) => {
       await page.getByRole("button", { name: "Alex Morgan" }).click();
       await expect(page.getByRole("menu")).toBeVisible();
+    },
+  },
+  {
+    // DataTable's Columns menu: checkbox items, one of them toggled off.
+    demo: "data-table/overview",
+    variant: "columns",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Columns" }).click();
+      await expect(page.getByRole("menu")).toBeVisible();
+      await page.getByRole("menuitemcheckbox", { name: "Model" }).click();
+      await expect(page.getByRole("menuitemcheckbox", { name: "Model" })).toHaveAttribute(
+        "aria-checked",
+        "false",
+      );
+    },
+  },
+  {
+    // A sortable header's menu, with the current direction checked.
+    demo: "data-table/sorting",
+    variant: "header",
+    open: async (page) => {
+      await page.getByRole("button", { name: "mAP@50" }).click();
+      await expect(page.getByRole("menuitemradio", { name: "Highest first" })).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
     },
   },
   {
@@ -423,10 +460,19 @@ const OPEN_STATES: OpenState[] = [
   },
 ];
 
-/** Waits until no animation is running, so contrast is read at the end state, not mid-fade. */
+/**
+ * Waits until no animation is running, so contrast is read at the end state, not mid-fade. A
+ * scroll-driven edge fade (`scroll-fade*`) runs on the scroll, not on time, and never ends: only
+ * animations on the document's timeline count.
+ */
 async function settled(page: Page) {
   await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== "running"),
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          !(animation.timeline instanceof DocumentTimeline) || animation.playState !== "running",
+      ),
   );
 }
 

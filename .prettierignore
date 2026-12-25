@@ -27,5 +27,9 @@ pnpm-lock.yaml
 # compares the two, so a reformat here would read as drift.
 src/theme/shadcn.css
 
+# Compiled by `pnpm cn:tables` from scripts/cn-config.ts; tests/theme/cn.test.ts compares it with a
+# fresh build, so a reformat here would read as drift.
+src/lib/cn-tables.ts
+
 # Local tool state, not part of the repository.
 .claude/

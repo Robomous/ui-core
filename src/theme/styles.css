@@ -57,9 +57,12 @@
  * `node_modules` on its own. The components are scanned, and `lib`, where the
  * pieces two components share (the copy button's icon swap) keep their
  * classes; nothing else in the package carries a class string a consumer needs.
+ * `cn-tables.ts` in `lib` is not scanned: it is `cn`'s compiled merge tables, every utility
+ * name Tailwind has, and scanned it would put a hundred rules nobody wrote in every build.
  */
 @source "../components";
 @source "../lib";
+@source not "../lib/cn-tables.ts";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -84,7 +87,7 @@
   --muted-foreground: var(--color-neutral-600);
   --accent: var(--color-neutral-100);
   --accent-foreground: var(--color-neutral-900);
-  /* What "on" fills with (#246): a checked Checkbox or Radio, an on Switch, the Slider range.
+  /* What "on" fills with (#246): a checked Checkbox or Radio, an on Switch.
      #1e6af1, between blue-600 and blue-500, so a literal: no step of the kept blue is that
      colour. White reads 4.79:1 on it. */
   --selection: oklch(0.563 0.216 261.1);
@@ -111,8 +114,9 @@
   /* red-700 (it was #e60000, which is 4.0:1 on its own `/10` tint): the ink and the
      tint a destructive Badge or message wears read 5.3:1, and its `/15` hover (the step
      the Badge's link wears) reads 4.6:1 on the tightest page surface. The destructive
-     Button wears the pair swapped: `--destructive` is its surface and `--destructive-foreground`,
-     red-50, its ink, 5.9:1. */
+     Button wears the same tint (#298): `--destructive` ink on `/10` of it, 5.3:1, and a
+     `/20` hover, 4.38:1 on the page, below 4.5:1 by the maintainer's choice.
+     `--destructive-foreground`, red-50, is the ink written for the solid role, 5.9:1. */
   --destructive: var(--color-red-700);
   --destructive-foreground: var(--color-red-50);
   /* What a Progress fills with: a measurement, not the one action (#241). blue-600 reads 4.8:1
@@ -145,7 +149,11 @@
      a near-black at 40% under a 2px blur — so the reader still sees where
      they came from. Dark mode dims harder, since the page is dark already. */
   --overlay: oklch(0.145 0 0 / 40%);
-  --radius: 0.625rem;
+  /* The corner of a surface (#290), and the one knob of every corner: the four role radii in the
+     second `@theme` block below are fixed fractions of it, and so is Tailwind's `rounded-sm` …
+     `rounded-4xl` scale in `@theme inline`. Set it to scale every corner at once; `0` squares
+     them all. */
+  --radius: 0.5rem;
 
   --sidebar: var(--color-neutral-50);
   --sidebar-foreground: var(--color-neutral-950);
@@ -199,7 +207,9 @@
   /* red-300, the step the other three statuses take in dark. It was red-400 (the same
      colour as a literal), whose `/30` hover read 3.8:1 on a card; at red-300 the
      `/25` hover reads 5.4:1 there and the invalid control's `/50` border reaches 3:1.
-     The Button's ink on it is red-950, 8.4:1 (the literal it replaces read 2.5:1). */
+     The destructive Button wears it as ink on `/20` of itself, 7.2:1 on the page, and a `/30`
+     hover, 5.5:1 (#298). `--destructive-foreground`, red-950, is the ink written for the solid
+     role, 8.4:1. */
   --destructive: var(--color-red-300);
   --destructive-foreground: var(--color-red-950);
   /* blue-400: 5.7:1 on the dark muted track and 7.5:1 on the page. */
@@ -299,13 +309,138 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* Tailwind's own radius scale, kept in order for an app's layouts: at the default `--radius`
+     it is Tailwind's stock 4, 6, 8, 12, 16, 24 and 32px. No component uses it; they use the
+     role radii below. */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 3);
+  --radius-4xl: calc(var(--radius) * 4);
+}
+
+/*
+ * The role radii (#290), the corner contract: every component names its corner by role, never by
+ * a step of the scale, so a step can be read as an app's own and a role retuned without touching
+ * the other. A Badge or Kbd is a mark, a Button or Input a control, a Card or menu a surface, a
+ * Dialog or Sheet an overlay (DESIGN.md, *Radius*, has the full map). Controls are rounder than
+ * the surfaces that hold them on purpose; a part inside another is concentric with it, written as
+ * `rounded-[max(0px,var(--radius-surface)-4px)]` for a menu row 4px inside its menu.
+ *
+ * In `@theme` rather than `@theme inline`: each utility (`rounded-control`, `rounded-t-overlay`…)
+ * then reads the variable, so an app retunes a role by setting it, on `:root` for the whole app
+ * or on an element for what is inside it, and every concentric corner follows. Each is a fraction
+ * of `--radius`, resolved on `:root`: 4, 10, 8 and 8px at its default.
+ */
+@theme {
+  --radius-mark: calc(var(--radius) * 0.5);
+  --radius-control: calc(var(--radius) * 1.25);
+  --radius-surface: var(--radius);
+  --radius-overlay: var(--radius);
+}
+
+/*
+ * shadcn's `scroll-fade*` utilities (shadcn.css, never edited) write `animation` and then
+ * `animation-timeline: scroll(self …)`. A minifier that targets Chrome 115 or later, as
+ * lightningcss does under Vite's and Astro's default targets, folds the timeline into the
+ * `animation` shorthand; Chromium rejects a timeline inside the shorthand
+ * (`CSS.supports("animation", "1ms a scroll(self inline)")` is false), drops the whole
+ * declaration, and the edge fades never animate in a production build. These restate the same
+ * animation as longhands, with the timeline behind an unset `var()` so that no minifier can parse
+ * it into the shorthand. They match shadcn's values; `animation-range` stays shadcn's, which no
+ * minifier folds. The edges and sizes are unchanged, and an engine without scroll timelines keeps
+ * shadcn's static fallback. CONTRIBUTING, *Updating the shadcn layer*, records it.
+ */
+@utility scroll-fade {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-t, scroll-fade-reveal-b;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self y), scroll(self y));
+  }
+}
+
+@utility scroll-fade-y {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-t, scroll-fade-reveal-b;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self y), scroll(self y));
+  }
+}
+
+@utility scroll-fade-x {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-s, scroll-fade-reveal-e;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self inline), scroll(self inline));
+  }
+}
+
+@utility scroll-fade-t {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-t;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self y));
+  }
+}
+
+@utility scroll-fade-b {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-b;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self y));
+  }
+}
+
+@utility scroll-fade-l {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-s;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self x));
+  }
+}
+
+@utility scroll-fade-r {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-e;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self x));
+  }
+}
+
+@utility scroll-fade-s {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-s;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self inline));
+  }
+}
+
+@utility scroll-fade-e {
+  @supports (animation-timeline: scroll()) {
+    animation-name: scroll-fade-reveal-e;
+    animation-duration: 1ms;
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    animation-timeline: var(--_scroll-fade-timeline, scroll(self inline));
+  }
 }
 
 /*
@@ -388,7 +523,8 @@
  * `--focus-edge` inside the piece, with the `focus-ring-field` ring outside it. The filled piece
  * has no border to darken, so this line is the border's place. It is an inset ring, so it composes
  * with the outer ring (one `box-shadow`). Every other field has a real border and draws no inner
- * line; only `InputGroup variant="filled"` wears this one.
+ * line; only `InputGroup variant="filled"` wears this one, and the Slider (#297), which has no
+ * border either and draws it over its block from the root's `::after`.
  */
 @utility focus-line-soft {
   @apply inset-ring-1 inset-ring-focus-edge;
@@ -431,8 +567,8 @@
 
 /*
  * The soft focus in the selection blue (#246), for a control whose "on" is a `selection` fill:
- * Checkbox, RadioGroupItem and Switch (the Slider thumb shows focus as a core inside its disc,
- * #249). The edge turns `--selection`
+ * Checkbox, RadioGroupItem and Switch (the Slider, drawn in neutrals, wears the field focus,
+ * #297). The edge turns `--selection`
  * (`border-selection`, always written beside it) and this 3px glow of it sits outside, at 30%,
  * or 34% on the dark page, where 30% fades more. Like `focus-ring-soft` it is below the 3:1 of
  * WCAG 1.4.11 on purpose (1.53:1 and 1.84:1 against the page), an exception the maintainer chose

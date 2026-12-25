@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 // Every variant is the same quiet box: no fill, a neutral hairline, the title
 // in the foreground and the description muted. The status lives in the icon
@@ -9,7 +9,7 @@ import { cn } from "cn";
 // the rest in words. Status is never a stroke on a container, so the border
 // stays neutral too.
 const alertVariants = cva(
-  "group/alert grid w-full grid-cols-[minmax(0,1fr)] gap-x-2.5 gap-y-1 rounded-lg border bg-transparent px-3 py-2.5 text-left text-xs/relaxed text-foreground has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-data-[slot=alert-action]:grid-cols-[minmax(0,1fr)_auto] has-[>svg]:has-data-[slot=alert-action]:grid-cols-[auto_minmax(0,1fr)_auto] *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:stroke-[1.75] *:[svg:not([class*='size-'])]:size-4",
+  "group/alert grid w-full grid-cols-[minmax(0,1fr)] gap-x-2.5 gap-y-1 rounded-surface border bg-transparent px-3 py-2.5 text-left text-xs/relaxed text-foreground has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-data-[slot=alert-action]:grid-cols-[minmax(0,1fr)_auto] has-[>svg]:has-data-[slot=alert-action]:grid-cols-[auto_minmax(0,1fr)_auto] *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:stroke-[1.75] *:[svg:not([class*='size-'])]:size-4",
   {
     variants: {
       /**

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { ScrollArea as ScrollAreaPrimitive } from "radix-ui";
 
 import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
@@ -117,7 +117,7 @@ function ScrollBar({
     >
       <ScrollAreaPrimitive.ScrollAreaThumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-border"
+        className="relative flex-1 rounded-[calc(var(--radius-mark)/2)] bg-border"
       />
     </ScrollAreaPrimitive.ScrollAreaScrollbar>
   );

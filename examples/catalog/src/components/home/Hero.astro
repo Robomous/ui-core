@@ -1,0 +1,326 @@
+---
+// The home's hero: on the left the numbered key, the title, the lede with the live count and the
+// install line, on the plain ground; on the right a picture made of the real components, a "New
+// release" panel under a floating toolbar, two notes on dashed elbows (the only connectors on the
+// home: they describe components architecturally) and Maya, a pointer, by the Select's chevron.
+// The draft release's "0.7.0" is the picture's, not the package's version.
+//
+// The picture plays once on load (home.css, under `data-play`, driven by play.ts): Maya clicks the
+// Select, the listbox opens (150ms strong ease-out, a static replica of SelectContent), she picks
+// "Stable" (it was "Beta"), the list is gone on that frame (a menu has no exit), the badge goes
+// from running checks to "Checks passed", and Maya comes back to rest by the chevron: the end
+// state is what the page shows at rest.
+import { Badge, Button, Input, Label, Spinner } from "@robomous/ui-core";
+import {
+  CheckIcon,
+  HandIcon,
+  MessageSquareIcon,
+  MousePointer2Icon,
+  Settings2Icon,
+  SquareIcon,
+  TypeIcon,
+} from "@robomous/ui-core/icons";
+
+import CopyButton from "@/components/CopyButton";
+import { navFor } from "@/lib/nav";
+import { SITE } from "@/lib/site";
+
+import Elbow from "@/components/Elbow.astro";
+import Eyebrow from "@/components/Eyebrow.astro";
+import ChannelSelect from "./ChannelSelect";
+import { pointerCss, ringsOf, type Program } from "./motion";
+
+const nav = await navFor(Astro.request);
+const count = nav.components.length;
+const install = `pnpm add ${SITE.name}`;
+
+// Maya's program, in px from where she rests (by the chevron), so it holds in both layouts of
+// the asset. The trigger runs ~136–164px down the panel, its list opens 6px under it (sideOffset)
+// with Stable, Beta, Nightly at 28px each.
+const OPEN = 830; // she presses the trigger; the list opens
+const HIGHLIGHT = 1340; // she crosses into "Stable": the highlight follows her
+const PICK = 1650; // she presses "Stable": the list is gone, the value is Stable
+const PASS = 2100; // the checks pass, as she comes to rest
+const BACK = 420; // the way back to the chevron
+const maya: Program = {
+  id: "maya",
+  from: [-80, -62],
+  moves: [
+    { at: OPEN - 70 - 520, to: [-14, -8] },
+    // She picks "Stable" at the start of its label and high in its row, so her tag clears the
+    // footer's buttons under the list.
+    { at: 1060, to: [-180, 18] },
+    // From the pick straight back to the chevron, no hold: the arc bows up, above the footer.
+    { at: PICK, to: [0, 0], dur: BACK },
+  ],
+  clicks: [{ at: OPEN }, { at: PICK }],
+  total: PICK + BACK + 280,
+};
+const rings = ringsOf(maya);
+// Her name tag keeps off what she works on. While the list is open it sits above-left of her tip
+// (it would cover the options and Beta's check below-right): out 100ms as she presses the
+// trigger, in 100ms above-left. As she presses Stable it fades out (120ms) for the way back, so
+// neither it nor her tip stands on the footer's text, and in again (150ms) below-right at rest.
+const TAG_OUT = PICK - 120;
+const TAG_IN = PICK + BACK;
+const ABOVE = "calc(-100% - 17px) calc(-100% - 27px)";
+const at = (ms: number) => `${((ms / maya.total) * 100).toFixed(3)}%`;
+const tagKeys = [
+  [0, 1, "0 0"],
+  [OPEN - 100, 1, "0 0"],
+  [OPEN, 0, "0 0"],
+  [OPEN + 1, 0, ABOVE],
+  [OPEN + 100, 1, ABOVE],
+  [TAG_OUT, 1, ABOVE],
+  [PICK, 0, ABOVE],
+  [PICK + 1, 0, "0 0"],
+  [TAG_IN, 0, "0 0"],
+  [TAG_IN + 150, 1, "0 0"],
+  [maya.total, 1, "0 0"],
+] as const;
+const css =
+  pointerCss(maya) +
+  `@media (prefers-reduced-motion: no-preference){@keyframes home-maya-tag{${tagKeys
+    .map(([t, o, xy]) => `${at(t)}{opacity:${o};translate:${xy}}`)
+    .join("")}}[data-play] .home-maya-tag{animation:home-maya-tag ${maya.total}ms linear both}}`;
+const timing = `--h-open: ${OPEN}ms; --h-hl: ${HIGHLIGHT}ms; --h-pick: ${PICK}ms; --h-pass: ${PASS}ms`;
+
+const tool = "grid size-7 place-items-center rounded-[max(0px,var(--radius-surface)-4px)]";
+const item =
+  "relative flex min-h-7 w-full items-center gap-2 rounded-[max(0px,var(--radius-surface)-4px)] py-1 pr-8 pl-3 text-xs/relaxed select-none";
+---
+
+<section
+  class="home-hero grid gap-10 pt-12 pb-14 min-[1360px]:grid-cols-[minmax(0,1fr)_640px] min-[1360px]:items-center min-[1360px]:gap-6"
+  aria-labelledby="home-title"
+  data-home-hero
+  style={timing}
+>
+  <div class="flex min-w-0 flex-col gap-4">
+    <Eyebrow n="00" k="Index" class="sheet-rise" />
+    <h1
+      id="home-title"
+      class="sheet-rise text-3xl font-semibold tracking-tight text-balance md:text-4xl"
+      style="--i: 1"
+    >
+      Robomous design system
+    </h1>
+    <p
+      class="sheet-rise max-w-prose text-base/relaxed text-pretty text-muted-foreground md:text-lg/relaxed"
+      style="--i: 2"
+    >
+      <span class="tabular-nums">{count}</span> owned React components over Radix, Base UI, cmdk and
+      vaul, built on top of shadcn/ui, and the one stylesheet they resolve through.
+    </p>
+    <div class="sheet-rise mt-2 flex flex-col gap-2" style="--i: 3">
+      <div class="flex h-10 w-full max-w-md items-center gap-3 rounded-control border bg-background pr-1 pl-3 font-mono text-[13px]">
+        <span class="text-muted-foreground select-none" aria-hidden="true">
+          $
+        </span>
+        <code class="min-w-0 truncate">{install}</code>
+        <span class="ml-auto flex size-10 items-center justify-center">
+          <CopyButton client:visible code={install} />
+        </span>
+      </div>
+      <p class="sheet-cap">then import "@robomous/ui-core/styles.css" once, in the entry</p>
+    </div>
+  </div>
+
+  <!-- The asset: a picture, inert. -->
+  <div
+    class="sheet-rise relative mx-auto w-full max-w-[640px] pt-14 pb-[104px] lg:h-[372px] lg:pt-0 lg:pb-0"
+    style="--i: 4"
+    aria-hidden="true"
+    inert
+  >
+    <div class="home-asset relative mx-auto w-[300px] max-w-full lg:absolute lg:top-[72px] lg:left-[170px]">
+      <!-- The floating toolbar: the ink inverted (the Tooltip material), square, above the panel. -->
+      <div class="absolute -top-12 left-1/2 flex h-9 -translate-x-1/2 items-center gap-0.5 rounded-surface bg-foreground p-1 text-background shadow-lg">
+        <span class:list={[tool, "bg-background/15"]}>
+          <MousePointer2Icon className="size-4" strokeWidth={1.75} />
+        </span>
+        <span class:list={[tool, "text-background/70"]}>
+          <HandIcon className="size-4" strokeWidth={1.75} />
+        </span>
+        <span class:list={[tool, "text-background/70"]}>
+          <SquareIcon className="size-4" strokeWidth={1.75} />
+        </span>
+        <span class:list={[tool, "text-background/70"]}>
+          <TypeIcon className="size-4" strokeWidth={1.75} />
+        </span>
+        <span class:list={[tool, "text-background/70"]}>
+          <MessageSquareIcon className="size-4" strokeWidth={1.75} />
+        </span>
+        <span class="mx-1 h-4 w-px bg-background/25"></span>
+        <span class:list={[tool, "text-background/70"]}>
+          <Settings2Icon className="size-4" strokeWidth={1.75} />
+        </span>
+      </div>
+
+      <div class="overflow-hidden rounded-surface bg-card text-card-foreground shadow-sm ring-1 ring-foreground/10">
+        <div class="flex h-11 items-center justify-between border-b px-4">
+          <span class="text-sm font-medium">New release</span>
+          <span class="font-mono text-[11px] text-muted-foreground">draft</span>
+        </div>
+        <div class="grid gap-3 p-4">
+          <div class="grid gap-1.5">
+            <Label>Version</Label>
+            <Input defaultValue="0.7.0" className="font-mono" />
+          </div>
+          <div class="grid gap-1.5">
+            <Label>Channel</Label>
+            <ChannelSelect />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-3 border-t px-4 py-3">
+          <span class="grid justify-items-start">
+            <span class="home-h-pending [grid-area:1/1]">
+              <Badge variant="quiet">
+                <Spinner className="animate-none" label="Running checks" />
+                Running checks
+              </Badge>
+            </span>
+            <span class="home-h-passed [grid-area:1/1]">
+              <Badge variant="success">Checks passed</Badge>
+            </span>
+          </span>
+          <div class="flex gap-2">
+            <Button variant="outline">Cancel</Button>
+            <Button>Publish</Button>
+          </div>
+        </div>
+      </div>
+
+      <!-- The open list, while Maya picks: a static replica of SelectContent (popper, below the
+           trigger, sideOffset 6, as wide as the trigger; p-1; items min-h-7, pl-3 pr-8, the
+           check at right-2.5, the highlight bg-accent). Hidden at rest: the list is closed. -->
+      <div
+        class="home-h-list absolute top-[170px] right-4 left-4 z-[5] overflow-hidden rounded-surface bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10"
+        role="listbox"
+        data-slot="select-content"
+      >
+        <div class="home-h-options relative p-1">
+          <span class="home-h-hl absolute top-1 right-1 left-1 h-7 rounded-[max(0px,var(--radius-surface)-4px)] bg-accent"></span>
+          <div class={item} role="option" aria-selected="false" data-slot="select-item">
+            <span class="relative">Stable</span>
+          </div>
+          <div
+            class:list={[item, "font-medium"]}
+            role="option"
+            aria-selected="true"
+            data-slot="select-item"
+            data-checked
+          >
+            <span class="absolute right-2.5 flex items-center justify-center">
+              <CheckIcon className="size-3.5" />
+            </span>
+            <span class="relative">Beta</span>
+          </div>
+          <div class={item} role="option" aria-selected="false" data-slot="select-item">
+            <span class="relative">Nightly</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Maya: she rests by the chevron (20px in from the panel's right edge, whatever its width);
+           the rings mark where she pressed. -->
+      <div class="absolute top-[158px] left-[calc(100%-20px)] z-[6] size-0">
+        {rings.map((ring) => (
+          <span
+            class="home-ring"
+            data-ring={ring.key}
+            style={`left: ${ring.at[0]}px; top: ${ring.at[1]}px`}
+          />
+        ))}
+        <span class="home-maya" data-ptr="maya">
+          <svg
+            data-glyph="arrow"
+            class="home-maya-arrow"
+            viewBox="0 0 15 22"
+            width="15"
+            height="22"
+          >
+            <path
+              d="M1 1v17.2l4.6-4.3 3.2 7.1 3-1.3-3.2-7h6.5Z"
+              fill="var(--foreground)"
+              stroke="var(--background)"
+              stroke-width="1.25"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <span class="home-maya-tag">Maya</span>
+        </span>
+      </div>
+
+      <!-- Below lg the panel stands alone in the column: both notes hang under it, side by side,
+           each on an elbow to the part it names (the Input's runs down the panel's left edge). -->
+      <div class="lg:hidden">
+        <Elbow
+          points={[
+            [16, 92],
+            [-8, 92],
+            [-8, 250],
+            [56, 250],
+            [56, 268],
+          ]}
+        />
+        <div class="home-note absolute top-[268px] left-0 w-[140px]">
+          <p class="text-foreground">Input</p>
+          <p>
+            <span class="text-muted-foreground">data-slot:</span> input
+          </p>
+          <p class="text-muted-foreground"># one per part</p>
+        </div>
+        <Elbow
+          points={[
+            [254, 221],
+            [254, 268],
+          ]}
+        />
+        <div class="home-note absolute top-[268px] left-[160px] w-[140px]">
+          <p class="text-foreground">Button</p>
+          <p>
+            <span class="text-muted-foreground">variant:</span> default
+          </p>
+          <p class="text-muted-foreground"># bg-primary</p>
+        </div>
+      </div>
+
+      <!-- Notes, on wide screens: each on an elbow to the part it names. -->
+      <div class="hidden lg:block">
+        <div class="home-note absolute top-[22px] -left-[170px] w-[136px]">
+          <p class="text-foreground">Input</p>
+          <p>
+            <span class="text-muted-foreground">data-slot:</span> input
+          </p>
+          <p class="text-muted-foreground"># one per part</p>
+        </div>
+        <Elbow
+          points={[
+            [-34, 56],
+            [-14, 56],
+            [-14, 92],
+            [16, 92],
+          ]}
+        />
+        <div class="home-note absolute top-[226px] left-[334px] w-[136px]">
+          <p class="text-foreground">Button</p>
+          <p>
+            <span class="text-muted-foreground">variant:</span> default
+          </p>
+          <p class="text-muted-foreground"># bg-primary</p>
+        </div>
+        <Elbow
+          class="home-btn-elbow"
+          points={[
+            [284, 207],
+            [310, 207],
+            [310, 252],
+            [334, 252],
+          ]}
+        />
+      </div>
+    </div>
+  </div>
+  <Fragment set:html={`<style>${css}</style>`} />
+</section>
