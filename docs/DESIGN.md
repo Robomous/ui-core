@@ -2,7 +2,7 @@
 
 ## Purpose and ownership
 
-`@robomous/ui-core` is fifty-nine React components this repository owns outright, over behaviour from
+`@robomous/ui-core` is sixty React components this repository owns outright, over behaviour from
 Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster`,
 UI SDK under `SortableList` and `ComboboxVirtualList` and TanStack Table under `DataTable` — and
 the one stylesheet they resolve through. The package is **built on top of shadcn/ui**: a component
@@ -120,18 +120,26 @@ neutral has no hue. Kept dark in dark, the charcoal read 1.41:1 against the page
 1.27:1, so the role inverts as it always did. `overlay` is the scrim behind a
 Dialog or a Sheet: a purpose, not a pigment.
 
-`selection` is what "on" fills with (#246): a checked Checkbox, a chosen Radio and an on Switch,
-so the charcoal `primary` stays the colour of the main action and a chosen option reads as
-chosen, not as a button; the Slider holds a value, not an "on", and is drawn in neutrals (#297).
-It is the blue the maintainer picked, `#1e6af1` (`oklch(0.563 0.216 261.1)`) under white, 4.79:1;
-in dark the same blue mixed 62% with white in sRGB (`oklch(0.716 0.133 261.3)`, `#73a3f6`) under
-neutral-950, 7.80:1. It paints nothing else: a selected row, a menu item or a tab keeps `accent`.
+`selection` is what "on" fills with (#246): a checked Checkbox, a chosen Radio, an on Switch
+and a Calendar's chosen days, so the charcoal `primary` stays the colour of the main action and a
+chosen option reads as chosen, not as a button; the Slider holds a value, not an "on", and is drawn
+in neutrals (#297). It is the blue the maintainer picked, `#1e6af1` (`oklch(0.563 0.216 261.1)`)
+under white, 4.79:1; in dark the same blue mixed 62% with white in sRGB (`oklch(0.716 0.133
+261.3)`, `#73a3f6`) under neutral-950, 7.80:1. It paints nothing else: a selected row, a menu item
+or a tab keeps `accent`.
 
 `selection-ink` is text on a tint of that blue (#267): an applied FilterBar chip is
-`text-selection-ink` on `bg-selection/10`. The blue itself read 4.18:1 on the light page's tint,
-under the 4.5:1 a 12px label needs, so the ink is a step darker in light, blue-700 (5.96:1 on the
-page's tint, 5.14:1 on the `/15` hover over `muted`, the tightest), and a step lighter in dark,
-blue-300 (9.70:1, and 6.44:1 at the tightest). Both are steps of the kept blue, not literals.
+`text-selection-ink` on `bg-selection/10`, and so are the days inside a Calendar range (#268), on a
+`selection/10` band rounded into the two filled ends. The blue itself read 4.18:1 on the light
+page's tint, under the 4.5:1 a 12px label needs, so the ink is a step darker in light, blue-700
+(5.96:1 on the page's tint, 5.14:1 on the `/15` hover over `muted`, the tightest), and a step
+lighter in dark, blue-300 (9.70:1, and 6.44:1 at the tightest). Both are steps of the kept blue, not
+literals.
+
+A Calendar marks today with a 1px inset ring of `border` (#268), the structural line, not a role
+of its own. It is quiet on purpose and is not the only cue: the day is `aria-current="date"`, and a
+chosen day, a range's band and a marker's dot all sit above it. A marker's dot is the day's own ink
+(`currentColor`), so it turns `selection-foreground` on a chosen end.
 
 `progress` is what a Progress fills with (#241): a measurement, not the one action, so it is not
 `primary`, whose charcoal on a grey track reads as a disabled control. It is blue-600 in light and
@@ -1001,7 +1009,8 @@ Then the component is adapted, whichever road it came by:
 2. **Spell colour only through the roles.** A component never names a palette step, except
    CodeBlock's syntax highlighter (*The palette*); a closed scale produces nothing, and a literal in
    a class fails lint. A registry item that names a Tailwind palette colour is rewritten to a
-   role.
+   role. A design reference (a screenshot, a mockup) informs shape, layout and motion, never
+   colour: each of its colours maps to the role that part already wears in this system.
 3. **Put the geometry in the component**, on the radius scale and Tailwind's spacing scale.
 4. **Draw from `lucide-react`**, sized by the component that contains the icon. A component
    imports lucide directly; `@robomous/ui-core/icons` is the consumer's door to the same set.

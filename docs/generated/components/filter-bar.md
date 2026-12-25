@@ -36,7 +36,7 @@ For one choice in a form, use Select or Combobox. For free text alone, use Searc
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `FilterBar` | `filter-bar-chip`, `filter-bar-pill`, `filter-bar-trigger`, `filter-bar-remove`, `filter-bar-editor`, `filter-bar`, `filter-bar-row`, `filter-bar-search`, `filter-bar-filters`, `filter-bar-add`, `filter-bar-footer` | A row of filters over a list: a search field, a pill per quick filter, and «+ Filter» for the rest. A filter that holds a value turns, in place, into a tinted chip with its values and a remove button, and pressing the chip reopens its editor anchored to it. Under the row, the result count and Clear all. Three kinds of filter, set by `type`: `options` (a checklist with search), `date-range` (presets and two native date fields) and `number-range` (quick ranges and a minimum and a maximum). The pills and chips are one toolbar: one Tab stop, the arrows, Home and End move along it, and Delete or Backspace removes the focused chip. The bar filters nothing itself: read `values` and `query` and filter the rows, and pass `resultCount`. Controlled with `values` and `onValuesChange` (`useFilterBarParams` keeps them in the URL), or left to itself with `defaultValues`; the search text likewise with `query`, `defaultQuery` and `onQueryChange`. |
+| `FilterBar` | `filter-bar-chip`, `filter-bar-pill`, `filter-bar-trigger`, `filter-bar-remove`, `filter-bar-editor`, `filter-bar`, `filter-bar-row`, `filter-bar-search`, `filter-bar-filters`, `filter-bar-add`, `filter-bar-footer` | A row of filters over a list: a search field, a pill per quick filter, and «+ Filter» for the rest. A filter that holds a value turns, in place, into a tinted chip with its values and a remove button, and pressing the chip reopens its editor anchored to it. Under the row, the result count and Clear all. Three kinds of filter, set by `type`: `options` (a checklist with search), `date-range` (presets and a calendar) and `number-range` (quick ranges and a minimum and a maximum). The pills and chips are one toolbar: one Tab stop, the arrows, Home and End move along it, and Delete or Backspace removes the focused chip. The bar filters nothing itself: read `values` and `query` and filter the rows, and pass `resultCount`. Controlled with `values` and `onValuesChange` (`useFilterBarParams` keeps them in the URL), or left to itself with `defaultValues`; the search text likewise with `query`, `defaultQuery` and `onQueryChange`. |
 
 Also exported: `useFilterBarParams`, `FilterBarDatePreset`, `FilterBarDateRange`, `FilterBarDateRangeFilter`, `FilterBarFilter`, `FilterBarNumberPreset`, `FilterBarNumberRange`, `FilterBarNumberRangeFilter`, `FilterBarOption`, `FilterBarOptionsFilter`, `FilterBarValue`, `FilterBarValues`.
 
@@ -76,10 +76,10 @@ Accepts everything `Omit<React.ComponentProps<"div">, "children" | "defaultValue
 | `selectedCountLabel` | `(count: number) => string` | `(count) => (count === 0 ? "Choose one or more" : `${count} selected`)` | The footer of a checklist, from how many options are chosen. |
 | `clearFilterLabel` | `string` | `"Clear"` | The button in a checklist's footer that unchecks every option. |
 | `anyDateLabel` | `string` | `"Any date"` | The first choice of a date filter: no constraint. |
-| `customDateLabel` | `string` | `"Custom range"` | The last choice of a date filter, which opens the two date fields. |
-| `fromLabel` | `string` | `"From"` | The label of the first date field. |
-| `toLabel` | `string` | `"To"` | The label of the second date field. |
-| `dateOrderLabel` | `string` | `"From is after To, so nothing will match."` | The error under the date fields when the first day is after the last. |
+| `customDateLabel` | `string` | `"Custom range"` | The last choice of a date filter, which opens the calendar. |
+| `fromLabel` | `string` | `"From"` | Added to the name of the first day of a custom range, which a screen reader hears. |
+| `toLabel` | `string` | `"To"` | Added to the name of the last day of a custom range, which a screen reader hears. |
+| `dateOrderLabel` | `string` | `"From is after To, so nothing will match."` | The error under the calendar when the range it is given starts after it ends, as a link can say. The calendar itself never makes one: it puts the two days in order. |
 | `rangesLabel` | `string` | `"Quick ranges"` | The accessible name of a number filter's quick ranges. |
 | `minLabel` | `string` | `"Minimum"` | The label of the minimum field. |
 | `maxLabel` | `string` | `"Maximum"` | The label of the maximum field. |
@@ -101,7 +101,7 @@ None.
 ## Composition
 
 - **Behaviour from:** native HTML, no behaviour library
-- **Composes:** `Button`, `Command`, `DropdownMenu`, `Field`, `Input`, `Label`, `NumberStepper`, `Popover`, `RadioGroup`, `SearchInput`, `ToggleGroup`
+- **Composes:** `Button`, `Calendar`, `Command`, `DropdownMenu`, `Field`, `Label`, `NumberStepper`, `Popover`, `RadioGroup`, `SearchInput`, `ToggleGroup`
 
 ## Guide
 
@@ -525,12 +525,12 @@ export default function Options() {
 
 #### Date range
 
-Presets first, then a custom range of two native date fields (a Calendar is
-[#268](https://github.com/Robomous/ui-core/issues/268)). A preset keeps its `value` in `values`
+Presets first, then a custom range chosen on a [Calendar](/components/calendar/): the first click
+is the first day, the second the last, and a second day before the first swaps the two. A preset keeps its `value` in `values`
 and in the URL, so a link to "Last 7 days" still means the last seven days tomorrow; give each
 preset a `range()` and `resolveFilterBarDateRange` turns the value into days where the rows are
-filtered. Choosing the custom range starts from the preset's days. A first day after the last is
-flagged under the fields.
+filtered. Choosing the custom range starts from the preset's days. A range a link gives with its
+first day after its last is flagged under the calendar, which never makes one itself.
 
 Demo `examples/catalog/src/demos/filter-bar/date-range.tsx`:
 
@@ -569,7 +569,7 @@ const created: FilterBarDateRangeFilter = {
 };
 
 /**
- * A date range: presets, then a custom range of two native date fields. `values` keeps the
+ * A date range: presets, then a custom range chosen on a Calendar. `values` keeps the
  * preset's name; `resolveFilterBarDateRange` turns it into days where the rows are filtered.
  */
 export default function DateRange() {

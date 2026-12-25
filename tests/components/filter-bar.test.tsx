@@ -6,7 +6,7 @@
  * tests/browser/filter-bar.spec.ts.
  */
 import * as React from "react";
-import { act, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
+import { act, render, renderHook, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -194,23 +194,31 @@ describe("FilterBar", () => {
       expect(onValuesChange).toHaveBeenLastCalledWith({
         date: { from: "2026-12-05", to: "2026-12-11" },
       });
-      fireEvent.change(within(dialog).getByLabelText("From"), {
-        target: { value: "2026-12-01" },
-      });
+      // The calendar opens on the range's month, and a click on a day starts a new range.
+      expect(within(dialog).getByRole("grid", { name: "December 2026" })).toBeTruthy();
+      await user.click(within(dialog).getByRole("button", { name: /^Tuesday, December 1, 2026/ }));
+      expect(onValuesChange).toHaveBeenLastCalledWith({ date: { from: "2026-12-01" } });
+      await user.click(within(dialog).getByRole("button", { name: /^Friday, December 11, 2026/ }));
       expect(onValuesChange).toHaveBeenLastCalledWith({
         date: { from: "2026-12-01", to: "2026-12-11" },
       });
       expect(inToolbar("Date: Dec 1 – Dec 11")).toBeTruthy();
     });
 
-    it("marks a range whose first day is after its last", async () => {
+    it("names the two ends of the custom range for a screen reader", async () => {
+      const { user } = setup({ defaultValues: { date: { from: "2026-12-01", to: "2026-12-11" } } });
+      await user.click(inToolbar(/^Date:/));
+      const dialog = screen.getByRole("dialog", { name: "Date" });
+      expect(within(dialog).getByRole("button", { name: /, From$/ })).toBeTruthy();
+      expect(within(dialog).getByRole("button", { name: /, To$/ })).toBeTruthy();
+    });
+
+    it("says so when a link gives it a range whose first day is after its last", async () => {
       const { user } = setup({ defaultValues: { date: { from: "2026-12-11", to: "2026-12-01" } } });
       await user.click(inToolbar(/^Date:/));
-      const from = screen.getByLabelText("From");
-      expect(from.getAttribute("aria-invalid")).toBe("true");
-      const alert = screen.getByRole("alert");
-      expect(alert.textContent).toBe("From is after To, so nothing will match.");
-      expect(from.getAttribute("aria-describedby")).toBe(alert.id);
+      expect(screen.getByRole("alert").textContent).toBe(
+        "From is after To, so nothing will match.",
+      );
     });
 
     it("goes back to no constraint with Any date", async () => {

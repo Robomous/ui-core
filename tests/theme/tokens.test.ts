@@ -191,7 +191,7 @@ const SELECTION_LITERALS = { light: "oklch(0.563 0.216 261.1)", dark: "oklch(0.7
 
 /** The share of `--foreground` a checked control's hover mixes into `--selection`: 0.1 for `_10%`. */
 function selectionHoverShares(): { file: string; share: number }[] {
-  return ["checkbox", "radio-group", "switch"].flatMap((file) => {
+  return ["checkbox", "radio-group", "switch", "calendar"].flatMap((file) => {
     const shares = [
       ...component(file).matchAll(
         /bg-\[color-mix\(in_oklab,var\(--selection\),var\(--foreground\)_(\d+)%\)\]/g,
@@ -543,6 +543,30 @@ describe("contrast", () => {
             over(colour("selection"), step, colour(surface)),
           );
         }
+      }
+      // A Calendar's range (#268): the days between the ends are `selection-ink` on a tint of
+      // `selection`, and hovering one lays the hover step over that band. Both steps are read from
+      // calendar.tsx.
+      const calendar = component("calendar");
+      // The band is drawn on the cell's ::before.
+      const band =
+        Number(calendar.match(/data-range-middle:before:bg-selection\/(\d+)/)?.[1]) / 100;
+      const bandHover = alphaOf(calendar, "hover:bg-selection");
+      expect(band, "no data-range-middle:before:bg-selection/<n> in calendar.tsx").toBeGreaterThan(
+        0,
+      );
+      for (const surface of ["background", "card", "popover", "muted"]) {
+        const under = over(colour("selection"), band, colour(surface));
+        add(
+          `selection-ink on Calendar's range band, selection ${band * 100}% over ${surface}`,
+          colour("selection-ink"),
+          under,
+        );
+        add(
+          `selection-ink on Calendar's hovered range day, selection ${bandHover * 100}% over the band over ${surface}`,
+          colour("selection-ink"),
+          over(colour("selection"), bandHover, under),
+        );
       }
       add(
         "muted-foreground on bg-destructive tint over background",

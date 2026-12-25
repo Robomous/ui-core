@@ -4,7 +4,7 @@
 
 # @robomous/ui-core
 
-The Robomous design system, built on top of [shadcn/ui](https://ui.shadcn.com): fifty-nine React
+The Robomous design system, built on top of [shadcn/ui](https://ui.shadcn.com): sixty React
 components this package owns outright, over Radix UI and Base UI behaviour — plus cmdk under
 `Command`, vaul under `Drawer`, sonner under `Toaster`, UI SDK under `SortableList` and
 `ComboboxVirtualList` and TanStack Table under `DataTable` — and the one stylesheet they resolve

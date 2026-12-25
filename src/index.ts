@@ -1,7 +1,7 @@
 /**
  * `@robomous/ui-core` — the Robomous design system, built on top of shadcn/ui.
  *
- * Fifty-nine React components this package owns outright, over Radix, Base UI, cmdk,
+ * Sixty React components this package owns outright, over Radix, Base UI, cmdk,
  * vaul, sonner, UI SDK and TanStack Table behaviour, and the one stylesheet they resolve through.
  * A consumer imports exactly:
  *
@@ -30,6 +30,14 @@ export {
 export { SplitButton } from "./components/split-button.js";
 export { Toggle, toggleVariants } from "./components/toggle.js";
 export { ToggleGroup, ToggleGroupItem } from "./components/toggle-group.js";
+export {
+  Calendar,
+  type CalendarMarker,
+  type CalendarProps,
+  type CalendarRange,
+  type CalendarRangeProps,
+  type CalendarSingleProps,
+} from "./components/calendar.js";
 export {
   Card,
   CardAction,

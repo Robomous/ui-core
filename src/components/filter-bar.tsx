@@ -16,6 +16,7 @@ import {
   type FilterBarValues,
 } from "../lib/filter-bar-url.js";
 import { Button } from "./button.js";
+import { Calendar } from "./calendar.js";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "./command.js";
 import {
   DropdownMenu,
@@ -25,7 +26,6 @@ import {
   DropdownMenuTrigger,
 } from "./dropdown-menu.js";
 import { FieldError } from "./field.js";
-import { Input } from "./input.js";
 import { Label } from "./label.js";
 import {
   NumberStepper,
@@ -95,7 +95,7 @@ interface FilterBarOptionsFilter extends FilterBarFilterBase {
   multiple?: boolean;
 }
 
-/** A filter of a date range: presets, then a custom range of two native date fields. */
+/** A filter of a date range: presets, then a custom range chosen on a Calendar. */
 interface FilterBarDateRangeFilter extends FilterBarFilterBase {
   type: "date-range";
   presets?: FilterBarDatePreset[];
@@ -491,10 +491,11 @@ function DateRangeEditor({
   value,
   onChange,
   labels,
+  locale,
 }: EditorProps<FilterBarDateRangeFilter>) {
   const id = React.useId();
   const range = isRange(value) ? value : undefined;
-  // Chosen with no dates yet, the custom range is still the choice: the fields stay open.
+  // Chosen with no dates yet, the custom range is still the choice: the calendar stays open.
   const [custom, setCustom] = React.useState(() => Boolean(range && !range.preset));
   const choice = range?.preset ?? (custom || range?.from || range?.to ? "custom" : "any");
   const inverted = Boolean(range?.from && range.to && range.from > range.to);
@@ -526,31 +527,19 @@ function DateRangeEditor({
         ))}
       </RadioGroup>
       {choice === "custom" && (
-        <div className="grid grid-cols-2 gap-2 border-t pt-3">
-          {(["from", "to"] as const).map((end) => (
-            <div key={end} className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor={`${id}-${end}`}>
-                {end === "from" ? labels.fromLabel : labels.toLabel}
-              </Label>
-              <Input
-                id={`${id}-${end}`}
-                type="date"
-                min={filter.min}
-                max={filter.max}
-                value={range?.[end] ?? ""}
-                aria-invalid={inverted || undefined}
-                aria-describedby={inverted ? errorId : undefined}
-                onChange={(event) =>
-                  onChange({ from: range?.from, to: range?.to, [end]: event.target.value })
-                }
-              />
-            </div>
-          ))}
-          {inverted && (
-            <FieldError id={errorId} className="col-span-2">
-              {labels.dateOrderLabel}
-            </FieldError>
-          )}
+        <div className="flex flex-col gap-2 border-t pt-3">
+          <Calendar
+            mode="range"
+            value={{ from: range?.from, to: range?.to }}
+            onValueChange={(next) => onChange({ from: next.from, to: next.to })}
+            min={filter.min}
+            max={filter.max}
+            locale={locale}
+            rangeStartLabel={labels.fromLabel}
+            rangeEndLabel={labels.toLabel}
+            className="mx-auto"
+          />
+          {inverted && <FieldError id={errorId}>{labels.dateOrderLabel}</FieldError>}
         </div>
       )}
     </div>
@@ -692,7 +681,7 @@ const ADD = "";
  * rest. A filter that holds a value turns, in place, into a tinted chip with its values and a
  * remove button, and pressing the chip reopens its editor anchored to it. Under the row, the
  * result count and Clear all. Three kinds of filter, set by `type`: `options` (a checklist with
- * search), `date-range` (presets and two native date fields) and `number-range` (quick ranges and
+ * search), `date-range` (presets and a calendar) and `number-range` (quick ranges and
  * a minimum and a maximum).
  *
  * The pills and chips are one toolbar: one Tab stop, the arrows, Home and End move along it, and
@@ -806,13 +795,16 @@ function FilterBar({
   clearFilterLabel?: string;
   /** The first choice of a date filter: no constraint. */
   anyDateLabel?: string;
-  /** The last choice of a date filter, which opens the two date fields. */
+  /** The last choice of a date filter, which opens the calendar. */
   customDateLabel?: string;
-  /** The label of the first date field. */
+  /** Added to the name of the first day of a custom range, which a screen reader hears. */
   fromLabel?: string;
-  /** The label of the second date field. */
+  /** Added to the name of the last day of a custom range, which a screen reader hears. */
   toLabel?: string;
-  /** The error under the date fields when the first day is after the last. */
+  /**
+   * The error under the calendar when the range it is given starts after it ends, as a link can
+   * say. The calendar itself never makes one: it puts the two days in order.
+   */
   dateOrderLabel?: string;
   /** The accessible name of a number filter's quick ranges. */
   rangesLabel?: string;

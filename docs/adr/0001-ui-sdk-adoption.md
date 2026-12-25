@@ -8,6 +8,8 @@
   - [#38](https://github.com/Robomous/ui-core/issues/38) appended the *Combobox and Command
     evaluation*: both stay on Base UI and cmdk and are improved in place; UI SDK is not adopted
     under either.
+  - [#268](https://github.com/Robomous/ui-core/issues/268) appended the *Calendar evaluation*:
+    Calendar is native-first custom code (step 6 of section 1), with no dependency and no UI SDK.
 - **Date:** 2026-12-05
 - **Issue:** [#15](https://github.com/Robomous/ui-core/issues/15), milestone v0.7.0
   ([#44](https://github.com/Robomous/ui-core/issues/44))
@@ -766,6 +768,38 @@ None adds UI SDK. Each is a separate issue, linked from #38:
   one sitting; the 3-run median is there for that reason.
 - UI SDK's cells come from beta.24. A release can change them.
 
+## Calendar evaluation
+
+[#268](https://github.com/Robomous/ui-core/issues/268) added `Calendar`, a month grid that chooses
+a day or a range as ISO dates, and asked that the foundation be weighed against the shadcn
+registry's `react-day-picker` and against UI SDK. Section 1 of this record was walked in order.
+
+| Step | Candidate | Finding |
+| --- | --- | --- |
+| 1, 2 | Reuse or compose a Robomous component | None draws a month. `Button` (the two month buttons and the days' base look) and `Popover` (where it is shown) are composed, not replaced. |
+| 3 | Native HTML | `<input type="date">` is the fallback FilterBar used. Each browser draws its own picker, a range cannot be chosen in one place, and the look does not follow the theme. A `table` with `role="grid"` and a button per day is the native part: the semantics come from HTML and the APG pattern. |
+| 4 | An installed primitive | Radix, Base UI, cmdk and vaul have no calendar. |
+| 4, new dependency | The registry's `calendar`, on `react-day-picker` | Rejected. `react-day-picker` 10 is 995 kB unpacked and brings `date-fns` and `@date-fns/tz` into every consumer, for a component many never render. Its `locale` is a date-fns object and its values are `Date`s, so a date-fns type would reach the exported props (section 3), and a `Date` carries a time zone a calendar day does not have. |
+| 5 | UI SDK | Rejected. `createGridFocus` moves by position and stops at the edges of the grid. A calendar's arrows move by date: past the last day of a row they go to the next week, past the last of a month they change the month, and Page Up and Page Down move a month keeping the day. That is date arithmetic, not grid geometry, so the behaviour would be written either way. |
+| 6 | Custom | Chosen. The pull-request description names what it does that 1 to 5 cannot, the pattern it follows (the WAI-ARIA date picker dialog's grid) and the tests of every key. |
+
+What was built:
+
+- **`src/lib/calendar-dates.ts`**: the arithmetic (add days or months, week bounds, the weeks of a
+  month, the locale's first weekday), in UTC and on `yyyy-mm-dd` strings, with no React so a router
+  can use it. It has its own unit tests.
+- **`src/components/calendar.tsx`**: the grid, its one tab stop and its keys. Months, weekdays and
+  day names come from `Intl.DateTimeFormat` for the `locale`; nothing else is imported.
+- **Cost:** 677 lines of source for both files (489 and 188), and 6.3 kB gzip of shipped
+  JavaScript (4.3 kB and 2.0 kB, `gzip -9` of `dist/components/calendar.js` and
+  `dist/lib/calendar-dates.js`). The package gains no dependency.
+- **API leakage:** none. The value is a string, a range is `{ from, to }`, and the month is
+  `yyyy-mm`.
+
+What is left out, deliberately: a month or year dropdown in the header (Page Up and Page Down move
+a month, Shift with them a year), several months side by side, week numbers, and days of the
+neighbouring months. Each can be added as a prop without changing the ones that exist.
+
 ## Alternatives considered
 
 - **Migrate the components to UI SDK.** Rejected. It would change working, tested behaviour, add a
@@ -791,6 +825,7 @@ None adds UI SDK. Each is a separate issue, linked from #38:
   because of this record.
 - Consumers see no change until a shipped component imports UI SDK. When one does, the README
   states any requirement it brings (CSP nonce, a stylesheet import).
-- This record was amended three times: by #16 (measurements), by #34 (limited go) and by #38
-  (Combobox and Command, no change of foundation). A later change to
+- This record was amended four times: by #16 (measurements), by #34 (limited go), by #38
+  (Combobox and Command, no change of foundation) and by #268 (Calendar, native-first, no new
+  dependency). A later change to
   section 2 needs a new record or a recorded amendment with the same kind of evidence.

@@ -23,6 +23,7 @@ export const GROUPS: Record<string, string[]> = {
     "switch",
     "slider",
     "number-stepper",
+    "calendar",
     "select",
     "combobox",
     "command",
