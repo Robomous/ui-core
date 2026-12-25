@@ -42,7 +42,7 @@ const events = [
 /**
  * A bottom sheet over a map: it rises to Peek, and grows to Half and Full by a drag on the grip,
  * a flick, or the size control. Each size shows more; what it cannot show is inert, and the body
- * scrolls only at Full. A pull down from Peek closes it.
+ * scrolls only at Full. A flick down from Peek closes it.
  */
 export default function BottomSheet() {
   const [open, setOpen] = useState(false);

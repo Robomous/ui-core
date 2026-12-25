@@ -186,4 +186,34 @@ const rail = headings !== undefined;
     link.textContent = "#";
     heading.append(link);
   }
+
+  // A prose table wider than the column scrolls in its own box (ProseTable). While it overflows,
+  // the box is a tab stop and a region named by the section's heading, so a keyboard can scroll
+  // it; while the table fits, it is neither. Measured again whenever the box or the table resizes.
+  for (const box of document.querySelectorAll<HTMLElement>("[data-prose-table]")) {
+    let heading = box.previousElementSibling;
+    while (heading && !heading.matches("h2, h3, h4")) heading = heading.previousElementSibling;
+    const name = heading
+      ? Array.from(heading.childNodes)
+          .filter((node) => !(node instanceof Element && node.matches(".heading-anchor")))
+          .map((node) => node.textContent)
+          .join("")
+          .trim()
+      : "";
+    const measure = () => {
+      if (box.scrollWidth > box.clientWidth + 1) {
+        box.tabIndex = 0;
+        box.setAttribute("role", "region");
+        box.setAttribute("aria-label", name || "Table");
+      } else {
+        box.removeAttribute("tabindex");
+        box.removeAttribute("role");
+        box.removeAttribute("aria-label");
+      }
+    };
+    const resize = new ResizeObserver(measure);
+    resize.observe(box);
+    for (const child of box.children) resize.observe(child);
+    measure();
+  }
 </script>

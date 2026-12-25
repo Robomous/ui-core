@@ -74,22 +74,41 @@ test.describe("desktop", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await openDemo(page, "sidebar/overview");
     const container = page.locator('[data-slot="sidebar-container"]');
-    const running = () =>
-      container.evaluate(
-        (el) => el.getAnimations().filter((a) => a.playState === "running").length,
-      );
+    // Every transition the panel starts, logged as it starts. Counting the ones still running
+    // after the click raced them: on a loaded machine a 200ms transition can be over before the
+    // count is read, and one that ran and ended unseen would have passed the shortcut's check.
+    await container.evaluate((el) => {
+      const log: string[] = [];
+      (window as Window & { __panelTransitions?: string[] }).__panelTransitions = log;
+      el.addEventListener("transitionrun", (event) => {
+        if (event.target === el) log.push((event as TransitionEvent).propertyName);
+      });
+    });
+    const started = () =>
+      page.evaluate(() => [
+        ...((window as Window & { __panelTransitions?: string[] }).__panelTransitions ?? []),
+      ]);
+    const forget = () =>
+      page.evaluate(() => {
+        (window as Window & { __panelTransitions?: string[] }).__panelTransitions!.length = 0;
+      });
 
     await page.locator('[data-slot="sidebar-collapse"]').click();
-    expect(await running()).toBeGreaterThan(0);
+    await expect.poll(async () => (await started()).length).toBeGreaterThan(0);
     await settled(page);
 
+    await forget();
     await page.locator("body").click({ position: { x: 900, y: 300 } });
     await page.keyboard.press("Control+b");
     await expect(page.locator('[data-slot="sidebar"]').first()).toHaveAttribute(
       "data-state",
       "expanded",
     );
-    expect(await running()).toBe(0);
+    // `data-instant` holds for two frames; by the frame after it is gone, a transition the
+    // shortcut started would have been logged.
+    await expect(page.locator('[data-slot="sidebar-wrapper"]')).not.toHaveAttribute("data-instant");
+    await settled(page);
+    expect(await started()).toEqual([]);
   });
 });
 

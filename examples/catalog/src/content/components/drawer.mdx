@@ -129,9 +129,10 @@ a panel like a Sheet that can also be swiped shut toward its edge.
 
 `variant="sheet"` on `DrawerContent` and `snapPoints` on `Drawer` make the size a state. The sheet
 rises to the first snap point; a drag on the grip, or anywhere on a body that is not scrolling,
-moves it, and a flick picks the next size. `snapToSequentialPoint` keeps it to one size per flick,
-so a hard flick down from Full lands on Half and only a pull from Peek closes it. `fadeFromIndex`
-leaves the page behind clear at Peek and dims it from Half.
+moves it, a flick picks the next size, and a slower drag settles on the nearest one.
+`snapToSequentialPoint` keeps it to one size per flick, so a hard flick down from Full lands on
+Half and only a flick down from Peek closes it. `fadeFromIndex` leaves the page behind clear at
+Peek and dims it from Half.
 
 The body shows more as the sheet grows. Each `DrawerSheetSection` names the smallest size that
 shows it (`from`, an index in `snapPoints`); below it the section is dimmed and `inert`, so Tab
