@@ -81,20 +81,53 @@ test("Escape closes it and hands focus back to the button that opened it", async
   await expect(opener).toBeFocused();
 });
 
-test("a pull down from Peek closes it and hands focus back too", async ({ page }) => {
-  const { opener, sheet } = await openSheet(page);
+/**
+ * Pulls the sheet down by its grip, 140px of the 156px Peek shows, in ten moves `stepMs` of page
+ * time apart. vaul tells a flick from a slow pull by the speed it measures with the page's clock
+ * between press and release: above 0.4px/ms a pull from Peek closes the sheet, below it the sheet
+ * settles on the nearest size. Ten real mouse moves take 170ms on an idle machine and over 350ms
+ * on a loaded one, so the same gesture was a flick in one run and a slow pull in the next (#291).
+ * The clock is held through the gesture and moved by the test, so its speed is the test's.
+ */
+async function pull(page: Page, sheet: ReturnType<Page["getByRole"]>, stepMs: number) {
   const grip = sheet.locator('[data-slot="drawer-handle"]');
   const box = (await grip.boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
 
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1_000)));
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x, y + 140, { steps: 10 });
+  for (let step = 1; step <= 10; step++) {
+    await page.clock.runFor(stepMs);
+    await page.mouse.move(x, y + 14 * step);
+  }
   await page.mouse.up();
+  await page.clock.resume();
+}
+
+test("a flick down from Peek closes it and hands focus back too", async ({ page }) => {
+  await page.clock.install();
+  const { opener, sheet } = await openSheet(page);
+  // 140px in 100ms: 1.4px/ms.
+  await pull(page, sheet, 10);
 
   await expect(sheet).toBeHidden();
   await expect(opener).toBeFocused();
+});
+
+test("a slow pull from Peek settles back at Peek, open", async ({ page }) => {
+  await page.clock.install();
+  const { sheet } = await openSheet(page);
+  const peek = await shownHeight(page, sheet);
+  // 140px in 1000ms: 0.14px/ms.
+  await pull(page, sheet, 100);
+
+  await settled(page);
+  await expect(sheet).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Peek" })).toHaveAttribute("aria-checked", "true");
+  await expect.poll(() => shownHeight(page, sheet)).toBeCloseTo(peek, 0);
+  await expect.poll(() => focusIsWithin(page, '[role="dialog"]')).toBe(true);
 });
 
 test("reopens at Peek after it closed at Full", async ({ page }) => {

@@ -1,29 +1,99 @@
 ---
 import type { MarkdownHeading } from "astro";
 
+import BuiltOn, { type BuiltOnEntry } from "@/components/BuiltOn";
+import InlineText from "@/components/InlineText.astro";
 import Lede from "@/components/Lede.astro";
+import { crumbsFor, navFor, normalise } from "@/lib/nav";
 
 interface Props {
   title: string;
   description: string;
   headings?: MarkdownHeading[];
+  /** When to reach for the component and when for a neighbour: `[heading, text]` pairs. */
+  guidance?: [string, string][];
+  /** What the component is built on, said in a byline under the lede. */
+  builtOn?: BuiltOnEntry[];
 }
 
-const { title, description, headings = [] } = Astro.props;
+const { title, description, headings = [], guidance = [], builtOn = [] } = Astro.props;
 const outline = headings.filter((heading) => heading.depth === 2);
+// A component's name is one word ("DestructiveActionModal") wider than a 320px screen at this
+// size: it may break between its capitalised words, and only where it has to.
+const words = title.split(/(?<=[a-z])(?=[A-Z])/);
+
+// The page's place, said once, here: `COMPONENTS / FORMS /` over a component's title,
+// `FOUNDATIONS /` over a prose page's. The trail ends on a slash: the title is its last segment,
+// named for assistive tech only. A page at the top of its tree (the Components index) has nothing
+// above it, so it has no trail.
+const trail = crumbsFor(await navFor(Astro.request), normalise(Astro.url.pathname));
+const here = trail.at(-1);
+const above = trail.slice(0, -1);
 ---
 
-<header class="flex flex-col gap-3 px-(--gutter) pt-12 pb-10">
-  <h1 class="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{title}</h1>
-  <div class="max-w-3xl">
+<!-- The page's front matter, on the page's one column (global.css, *The page*): its place, title,
+     lede, the byline and the guidance, as short paragraphs. -->
+<header class="sheet-page-header page-header px-(--gutter)">
+  {here && above.length > 0 && (
+    <nav aria-label="Breadcrumb" class="page-crumbs">
+      <!-- The sheet's key type: mono, small, tracked caps. Only a crumb that is a place links. -->
+      <ol class="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-xs/none font-medium tracking-[0.08em] text-muted-foreground uppercase">
+        {above.map((crumb) => (
+          <>
+            <li>
+              {crumb.href ? (
+                <a
+                  href={crumb.href}
+                  class="rounded-mark transition-colors duration-150 outline-none hover:text-foreground focus-visible:focus-ring-soft"
+                >
+                  {crumb.label}
+                </a>
+              ) : (
+                crumb.label
+              )}
+            </li>
+            <li aria-hidden="true" class="text-muted-foreground/50">
+              /
+            </li>
+          </>
+        ))}
+        <li class="sr-only">
+          <span aria-current="page">{here.label}</span>
+        </li>
+      </ol>
+    </nav>
+  )}
+  <h1 class="page-title font-semibold text-balance">
+    {words.map((word, i) =>
+      i > 0 ? (
+        <>
+          <wbr />
+          {word}
+        </>
+      ) : (
+        word
+      ),
+    )}
+  </h1>
+  <div class="page-lede">
     <Lede text={description} />
   </div>
+  <BuiltOn builtOn={builtOn} />
+  {guidance.length > 0 && (
+    <div class="page-guide">
+      {guidance.map(([heading, text]) => (
+        <p>
+          <strong>{heading}.</strong> <InlineText text={text} />
+        </p>
+      ))}
+    </div>
+  )}
   <slot />
-  <!-- Below xl the right rail is gone; its top level folds in here, so a
-       long page still says what it holds before the reader scrolls. -->
+  <!-- Below xl the outline rail is gone; its top level folds in here, so a long page still says
+       what it holds before the reader scrolls. -->
   {outline.length > 2 && (
-    <details class="group/outline mt-3 rounded-md border xl:hidden">
-      <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium select-none [&::-webkit-details-marker]:hidden">
+    <details class="page-outline xl:hidden">
+      <summary>
         On this page
         <svg
           viewBox="0 0 24 24"
@@ -33,20 +103,15 @@ const outline = headings.filter((heading) => heading.depth === 2);
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
-          class="size-4 text-muted-foreground transition-transform duration-150 ease-out group-open/outline:rotate-180"
+          class="page-outline-chevron size-4 text-muted-foreground"
         >
           <path d="m6 9 6 6 6-6"></path>
         </svg>
       </summary>
-      <ul class="grid gap-x-6 border-t px-2 py-2 text-sm sm:grid-cols-2">
+      <ul>
         {outline.map((heading) => (
           <li>
-            <a
-              href={`#${heading.slug}`}
-              class="block rounded-md px-2 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              {heading.text}
-            </a>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
           </li>
         ))}
       </ul>

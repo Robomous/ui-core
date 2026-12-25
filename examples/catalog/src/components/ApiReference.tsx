@@ -1,6 +1,7 @@
 import type { ApiPart, ApiProp, ComponentApi } from "@/lib/api";
 
-const code = "rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground";
+// A long name breaks rather than widen a 320px page.
+const code = "rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs break-words text-foreground";
 
 /** `React.ComponentProps<typeof X.Root>` reads as `X.Root`; `<"div">` as `<div>`. */
 function base(type: string): string {

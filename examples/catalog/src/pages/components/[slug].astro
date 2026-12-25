@@ -3,14 +3,13 @@ import type { CollectionEntry } from "astro:content";
 import { getCollection, render } from "astro:content";
 
 import ApiReference from "@/components/ApiReference";
-import BuiltOn from "@/components/BuiltOn";
 import Callout from "@/components/Callout.astro";
 import CodeBlock from "@/components/CodeBlock.astro";
 import Guidelines from "@/components/Guidelines.astro";
-import InlineText from "@/components/InlineText.astro";
 import Keyboard from "@/components/Keyboard.astro";
 import PageHeader from "@/components/PageHeader.astro";
 import Preview from "@/components/Preview.astro";
+import ProseTable from "@/components/ProseTable.astro";
 import Docs from "@/layouts/Docs.astro";
 import { componentApi } from "@/lib/api";
 import { plain } from "@/lib/nav";
@@ -54,36 +53,30 @@ const outline = [
   file={`examples/catalog/src/content/components/${entry.id}.mdx`}
   source={api.source}
 >
-  <PageHeader title={entry.data.title} description={entry.data.description} headings={outline}>
-    {guidance.length > 0 && (
-      <dl class="mt-1 grid max-w-3xl gap-x-8 gap-y-4 border-t pt-4 text-sm/relaxed sm:grid-cols-2">
-        {guidance.map(([heading, text]) => (
-          <div>
-            <dt class="font-medium text-foreground">{heading}</dt>
-            <dd class="mt-1 text-pretty text-muted-foreground">
-              <InlineText text={text} />
-            </dd>
-          </div>
-        ))}
-      </dl>
-    )}
-    <BuiltOn builtOn={entry.data.builtOn} />
-  </PageHeader>
+  <PageHeader
+    title={entry.data.title}
+    description={entry.data.description}
+    headings={outline}
+    guidance={guidance}
+    builtOn={entry.data.builtOn}
+  />
   <div class="docs-prose px-(--gutter)">
-    <Content components={{ Preview, Callout, Guidelines, Keyboard, pre: CodeBlock }} />
+    <Content
+      components={{ Preview, Callout, Guidelines, Keyboard, pre: CodeBlock, table: ProseTable }}
+    />
     <h2 id="api-reference">API Reference</h2>
   </div>
-  <div class="px-(--gutter) pb-12">
+  <div class="docs-api px-(--gutter) pb-12">
     <ApiReference api={api} />
   </div>
   {related.length > 0 && (
-    <section aria-labelledby="related" class="border-t px-(--gutter) pt-10 pb-12">
+    <section aria-labelledby="related" class="sheet-related border-t px-(--gutter) pt-10 pb-12">
       <h2 id="related" class="docs-anchor mb-4 scroll-mt-16 text-xl font-semibold tracking-tight">
         Related
       </h2>
       <!-- The components a reader weighs this one against, on the same hairline
            grid as the Components index. -->
-      <ul class="grid overflow-hidden rounded-md border-t border-l sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="grid overflow-hidden rounded-surface border-t border-l sm:grid-cols-2 lg:grid-cols-3">
         {related.map((page) => (
           <li class="border-r border-b">
             <a

@@ -2,7 +2,8 @@
 /**
  * A class string in a reference table. It wraps only between classes, never
  * at the hyphen inside one, and the chip hugs its text instead of filling the
- * column.
+ * column. A class too long for a phone's column (an arbitrary shadow) breaks
+ * inside itself rather than widen the page.
  */
 interface Props {
   value: string;
@@ -15,7 +16,9 @@ const classes = Astro.props.value.split(" ");
   {classes.map((name, index) => (
     <>
       {index > 0 && " "}
-      <span class="whitespace-nowrap">{name}</span>
+      <span class={name.length > 32 ? "[overflow-wrap:anywhere]" : "whitespace-nowrap"}>
+        {name}
+      </span>
     </>
   ))}
 </code>

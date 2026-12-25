@@ -75,22 +75,45 @@ export async function buildNav(): Promise<Nav> {
   };
 }
 
+const perRequest = new WeakMap<Request, Promise<Nav>>();
+
+/**
+ * The nav, built once per rendered page: the layout, the page header and the home all read it,
+ * and they share `Astro.request`. Keyed on the request, so the dev server still rebuilds it for
+ * every page it serves and never holds a stale one.
+ */
+export function navFor(request: Request): Promise<Nav> {
+  let nav = perRequest.get(request);
+  if (!nav) {
+    nav = buildNav();
+    perRequest.set(request, nav);
+  }
+  return nav;
+}
+
+/** A component group's section on the Components index: `Forms` is `/components#forms`. */
+export const anchor = (label: string) => label.toLowerCase().replaceAll(/[^a-z]+/g, "-");
+
 export interface Crumb {
   label: string;
   href?: string;
 }
 
 /**
- * Where a page sits, after Home: its sidebar section, the component group when
- * there is one, then the page itself. Only a crumb that is a page of its own
- * links; a group is a heading, not a place.
+ * Where a page sits, from the top of its tree down to the page itself: a component under
+ * Components and its group, a prose page under its sidebar section, the Components index alone.
+ * Only a crumb that is a place links: a component group is a section of the Components index, so
+ * it links to its anchor there; a prose page's section is a sidebar heading with no page of its
+ * own, so it does not.
  */
 export function crumbsFor(nav: Nav, href: string): Crumb[] {
   const component = nav.components.find((link) => link.href === href);
   if (component) {
     return [
       { label: "Components", href: "/components" },
-      ...(component.group ? [{ label: component.group }] : []),
+      ...(component.group
+        ? [{ label: component.group, href: `/components#${anchor(component.group)}` }]
+        : []),
       { label: component.title },
     ];
   }

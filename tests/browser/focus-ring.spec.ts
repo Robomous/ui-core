@@ -43,6 +43,11 @@ interface Target {
    * other field has a border and draws no inner line (#278).
    */
   filled?: true;
+  /**
+   * Shares of the role a part sets for itself instead of the soft focus's: the destructive Button
+   * (#298) wears `--destructive` at 20% for its ring (40% in dark) and at 40% for its edge.
+   */
+  shares?: { ring: Record<Theme, number>; border: Record<Theme, number> };
 }
 
 const TARGETS: Target[] = [
@@ -51,7 +56,8 @@ const TARGETS: Target[] = [
     name: "Button destructive",
     demo: "button/variants",
     focus: '[data-slot="button"][data-variant="destructive"]',
-    soft: "neutral",
+    soft: "destructive",
+    shares: { ring: { light: 0.2, dark: 0.4 }, border: { light: 0.4, dark: 0.4 } },
   },
   { name: "Input", demo: "input/overview", focus: '[data-slot="input"]', soft: "field" },
   {
@@ -140,7 +146,7 @@ const TARGETS: Target[] = [
     focus: '[data-slot="select-trigger"]',
     soft: "neutral",
   },
-  // The Slider thumb shows focus as a blue core inside its disc, not a ring: slider.spec.ts.
+  // The Slider wears the field focus on its root, the line on the root's ::after: slider.spec.ts.
   // The handle's box is an invisible 24px target; the ring is drawn around the 2px line inside it.
   {
     name: "ResizeHandle",
@@ -423,17 +429,20 @@ test.describe("focus ring", () => {
 
 /**
  * The soft focus (`focus-ring-soft`): a 3px ring at 30% of `--ring-soft`, or of `--destructive`
- * on an invalid field, and a border that has taken the same role. A selection control wears it in
- * blue (`focus-ring-selection`, 30% of `--selection`, 34% in dark). It is below 3:1 against the
- * page on purpose (DESIGN.md, *Surfaces, borders and focus*); what is held here is that the chain
- * is the one the design reference shows, in a real browser, in both themes.
+ * on an invalid field, and a border that has taken the same role. The destructive Button keeps the
+ * width and sets its own shares of `--destructive` (#298): 20% for the ring (40% in dark) and 40%
+ * for the edge. A selection control wears it in blue (`focus-ring-selection`, 30% of `--selection`,
+ * 34% in dark). It is below 3:1 against the page on purpose (DESIGN.md, *Surfaces, borders and
+ * focus*); what is held here is that the chain is the one the design reference shows, in a real
+ * browser, in both themes.
  */
 const SOFT_ROLE = { neutral: "ring-soft", destructive: "destructive", selection: "selection" };
 test.describe("soft focus ring", () => {
   for (const target of TARGETS.filter((t) => t.soft && t.soft !== "field")) {
     for (const theme of THEMES) {
       const soft = target.soft as "neutral" | "destructive" | "selection";
-      const alpha = soft === "selection" && theme === "dark" ? 0.34 : 0.3;
+      const alpha =
+        target.shares?.ring[theme] ?? (soft === "selection" && theme === "dark" ? 0.34 : 0.3);
       test(`${target.name} in ${theme}: a 3px ring at ${alpha * 100}% and ${target.filled ? "a 1px inset line, no border" : `a border of --${SOFT_ROLE[soft]}`}`, async ({
         page,
       }) => {
@@ -487,15 +496,17 @@ test.describe("soft focus ring", () => {
           ).toBe(true);
         } else if (soft === "destructive") {
           // `--destructive` in light, `/50` of it in dark, the same in every field and control, so
-          // an invalid InputGroup never reads louder than the Input beside it (#282).
+          // an invalid InputGroup never reads louder than the Input beside it (#282). The
+          // destructive Button sets its own share (#298).
+          const share = target.shares?.border[theme] ?? (theme === "dark" ? 0.5 : 1);
           expect(
             near(border, role, 8),
             `the border stays destructive: ${measured.borderColor} against rgb(${role})`,
           ).toBe(true);
           expect(
             border[3] / 255,
-            `the border is ${theme === "dark" ? "50%" : "opaque"}: ${measured.borderColor}`,
-          ).toBeCloseTo(theme === "dark" ? 0.5 : 1, 1);
+            `the border is ${share * 100}%: ${measured.borderColor}`,
+          ).toBeCloseTo(share, 1);
         } else {
           expect(
             near(border, role),
@@ -642,4 +653,36 @@ test.describe("focus ring, where it must not show or must stand apart", () => {
     );
     expect(rings, "no focus ring after a pointer click").toEqual([]);
   });
+});
+
+/**
+ * A checked, invalid Switch under a pointer (#294): the hover mixes `foreground` into the checked
+ * fill and its edge, but an invalid switch keeps its destructive edge on or off (DESIGN,
+ * *Surfaces, borders and focus*), so the hover's edge must never outrank `aria-invalid`.
+ */
+test.describe("an invalid switch keeps its red edge under a hover", () => {
+  for (const theme of THEMES) {
+    test(`Switch, invalid, checked and hovered, in ${theme}`, async ({ page }) => {
+      await openInTheme(page, "switch/invalid", theme);
+      const toggle = page.getByRole("switch");
+      await toggle.click();
+      await expect(toggle).toBeChecked();
+      await toggle.hover();
+      await settled(page);
+      const track = toggle.locator('[data-slot="switch-track"]');
+      await track.evaluate((el) =>
+        Promise.allSettled(el.getAnimations().map((animation) => animation.finished)),
+      );
+      const edge = await resolveColour(
+        page,
+        await track.evaluate((el) => getComputedStyle(el).borderTopColor),
+      );
+      const destructive = await roleColour(page, "destructive");
+      expect(near(edge, destructive, 8), `the edge stays destructive: rgba(${edge})`).toBe(true);
+      expect(edge[3] / 255, "opaque in light, 50% in dark").toBeCloseTo(
+        theme === "dark" ? 0.5 : 1,
+        1,
+      );
+    });
+  }
 });

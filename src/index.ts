@@ -1,9 +1,9 @@
 /**
  * `@robomous/ui-core` — the Robomous design system, built on top of shadcn/ui.
  *
- * Sixty-one React components this package owns outright, over Radix, Base UI, cmdk,
- * vaul, sonner and UI SDK behaviour, and the one stylesheet they resolve through. A consumer
- * imports exactly:
+ * Sixty React components this package owns outright, over Radix, Base UI, cmdk,
+ * vaul, sonner, UI SDK and TanStack Table behaviour, and the one stylesheet they resolve through.
+ * A consumer imports exactly:
  *
  * ```ts
  * import "@robomous/ui-core/styles.css";   // once, in the app's entry
@@ -15,7 +15,9 @@
  * utility (`bg-success`, `text-warning`, `border-info`), not an export.
  */
 
-export { cn } from "cn";
+// `cn`, taught the role radii (src/lib/utils.ts), so a caller merging class strings gets the
+// same answer a component does.
+export { cn } from "./lib/utils.js";
 
 // The components — Radix, Base UI, cmdk, vaul and UI SDK behaviour, iconed with lucide.
 export { Button, buttonVariants } from "./components/button.js";
@@ -211,7 +213,6 @@ export {
 export { Kbd, KbdGroup } from "./components/kbd.js";
 export { Spinner } from "./components/spinner.js";
 export { LoadingDots } from "./components/loading-dots.js";
-export { AsciiLoader, asciiLoaderVariants } from "./components/ascii-loader.js";
 export { ErrorMessage, errorMessageVariants } from "./components/error.js";
 export { Snippet, snippetVariants } from "./components/snippet.js";
 export { CodeBlock, type CodeBlockVariant } from "./components/code-block.js";
@@ -350,20 +351,36 @@ export { ScrollArea, ScrollBar } from "./components/scroll-area.js";
 export { Skeleton } from "./components/skeleton.js";
 export { Toaster } from "./components/toast.js";
 export { toast } from "sonner";
+// DataTable, on TanStack Table v9. Its column helper and the types a column definition needs are
+// bound to the features DataTable registers, so a consumer writes columns without importing
+// TanStack. TanStack Table is a dependency, and a bundle that imports no DataTable part carries
+// none of it (`sideEffects`, held by `tests/package/consumer.test.ts`).
 export {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableFooter,
-  TableFrame,
-  TableFrameHeader,
-  TableFrameTitle,
-  TableHead,
-  TableHeader,
-  TablePagination,
-  TableRow,
-} from "./components/table.js";
+  DataTable,
+  DataTableColumnHeader,
+  DataTableContent,
+  DataTableFilter,
+  DataTableFrame,
+  DataTableFrameHeader,
+  DataTableFrameTitle,
+  DataTablePagination,
+  DataTableSelectionCount,
+  DataTableToolbar,
+  DataTableViewOptions,
+  createDataTableColumnHelper,
+  useDataTable,
+  type DataTableColumn,
+  type DataTableColumnDef,
+  type DataTableColumnFiltersState,
+  type DataTableColumnMeta,
+  type DataTableFeatures,
+  type DataTableInstance,
+  type DataTablePaginationState,
+  type DataTableRow,
+  type DataTableRowSelectionState,
+  type DataTableSortingState,
+  type DataTableVisibilityState,
+} from "./components/data-table.js";
 export {
   Sidebar,
   SidebarBrand,

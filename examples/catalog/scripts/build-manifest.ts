@@ -88,7 +88,9 @@ export function buildManifest(
   const pkg = JSON.parse(fs.readFileSync(path.join(repo, "package.json"), "utf8")) as {
     name: string;
     version: string;
+    exports: Record<string, unknown>;
   };
+  const subpaths = subpathEntries(repo, pkg);
   const categoryOf = new Map(
     Object.entries(GROUPS).flatMap(([label, slugs]) => slugs.map((slug) => [slug, label] as const)),
   );
@@ -105,7 +107,7 @@ export function buildManifest(
       : [];
     return {
       slug: api.slug,
-      import: pkg.name,
+      import: subpaths.get(api.slug) ?? pkg.name,
       source: api.source,
       docsPage,
       extracted: {
@@ -129,6 +131,32 @@ export function buildManifest(
     };
   });
   return { schemaVersion: 1, package: pkg.name, version: pkg.version, components };
+}
+
+/**
+ * The components a subpath entry exports rather than the main one, each mapped to the specifier a
+ * consumer imports it from: `data-table` → `@robomous/ui-core/data-table`. An entry `./x` whose
+ * `import` is `./dist/x.js` is compiled from `src/x.ts`, and a component is the subpath's when that
+ * file re-exports from `./components/<slug>.js`. `./icons` re-exports lucide-react and names none.
+ */
+function subpathEntries(
+  repo: string,
+  pkg: { name: string; exports: Record<string, unknown> },
+): Map<string, string> {
+  const entries = new Map<string, string>();
+  for (const [subpath, target] of Object.entries(pkg.exports)) {
+    if (subpath === "." || typeof target !== "object" || target === null) continue;
+    const built = (target as { import?: string }).import;
+    const match = built && /^\.\/dist\/(.+)\.js$/.exec(built);
+    if (!match) continue;
+    const source = path.join(repo, "src", `${match[1]}.ts`);
+    if (!fs.existsSync(source)) continue;
+    const text = fs.readFileSync(source, "utf8");
+    for (const [, slug] of text.matchAll(/from "\.\/components\/([a-z0-9-]+)\.js"/g)) {
+      entries.set(slug!, `${pkg.name}${subpath.slice(1)}`);
+    }
+  }
+  return entries;
 }
 
 /** The manifest as it is written to disk. */

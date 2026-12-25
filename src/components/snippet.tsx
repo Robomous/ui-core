@@ -4,13 +4,13 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
 import { CopyIconSwap, useCopy } from "@/lib/clipboard";
 import { Button } from "./button.js";
 
 const snippetVariants = cva(
-  "flex w-fit max-w-full min-w-64 items-center gap-2 rounded-md border py-1 pr-1 pl-3 font-mono text-xs/5",
+  "flex w-fit max-w-full min-w-64 items-center gap-2 rounded-control border py-1 pr-1 pl-3 font-mono text-xs/5",
   {
     variants: {
       /**
@@ -35,7 +35,7 @@ const snippetVariants = cva(
 
 /** The icon buttons beside the text: the snippet's own ink, a little quieter until hovered. */
 const ACTION =
-  "shrink-0 self-center text-inherit opacity-70 hover:bg-current/10 hover:text-inherit hover:opacity-100 group-data-[overflow=truncate-middle]/snippet:self-start";
+  "shrink-0 self-center rounded-[max(0px,var(--radius-control)-5px)] text-inherit opacity-70 hover:bg-current/10 hover:text-inherit hover:opacity-100 group-data-[overflow=truncate-middle]/snippet:self-start";
 
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const OPEN_MS = 260;
@@ -190,9 +190,19 @@ function ScrollText({
       }
       aria-labelledby={needsStop ? labelledby : undefined}
       tabIndex={needsStop ? 0 : undefined}
+      data-overflowing={needsStop || undefined}
       // Stated inline so the overflow the hook reads does not depend on the stylesheet.
       style={{ overflowX: "auto" }}
-      className="min-w-0 flex-1 rounded-sm py-1 supports-[animation-timeline:scroll()]:scroll-fade-x font-[inherit] whitespace-pre outline-none focus-visible:mask-none focus-visible:focus-ring"
+      className={cn(
+        "min-w-0 flex-1 rounded-mark py-1 font-[inherit] whitespace-pre outline-none focus-visible:focus-ring",
+        // No scrollbar: a classic one drew a grey bar under the command. It still scrolls by
+        // trackpad, touch and, once it overflows, the keyboard (it is then a named tab stop).
+        "no-scrollbar",
+        // The edge fades instead: with scroll timelines, each edge while there is more beyond it;
+        // without, the end edge while the command overflows. Keyboard focus shows it whole.
+        "supports-[animation-timeline:scroll()]:scroll-fade-x focus-visible:mask-none",
+        "not-supports-[animation-timeline:scroll()]:data-overflowing:not-focus-visible:mask-r-from-[calc(100%-min(12%,2.5rem))]",
+      )}
     >
       {lines.map((line, index) => (
         <div key={index}>

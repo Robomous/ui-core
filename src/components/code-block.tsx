@@ -3,8 +3,8 @@
 import * as React from "react";
 import { FileCodeIcon } from "lucide-react";
 
-import { cn } from "cn";
-import { useKeyboardScrollStop } from "@/hooks/use-keyboard-scroll-stop";
+import { cn } from "@/lib/utils";
+import { useScrollOverflow } from "@/hooks/use-keyboard-scroll-stop";
 import { CopyIconSwap, useCopy } from "@/lib/clipboard";
 import { Button } from "./button.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select.js";
@@ -209,25 +209,32 @@ function CodeBlock({
   const lines = source.split("\n");
   const copy = useCopy();
   const preRef = React.useRef<HTMLPreElement>(null);
-  const needsStop = useKeyboardScrollStop(preRef);
+  const { overflows, needsStop } = useScrollOverflow(preRef);
 
   const isDiff = addedLines.length > 0 || removedLines.length > 0;
   const copyText = lines.filter((_, index) => !removedLines.includes(index + 1)).join("\n");
 
+  const header = name || (switchable && switcher === "select") || actions;
+  // Concentric with the figure's surface corner: 7px in from its corner on its own (1px of border
+  // and `top-1.5 right-1.5`), 5px from its end in the header row (the border and `pr-1`).
   const copyButton = (
     <Button
       variant="ghost"
       size="icon-sm"
       aria-label={copyLabel}
       data-copied={copy.copied || undefined}
-      className="text-muted-foreground data-copied:text-success"
+      className={cn(
+        "text-muted-foreground data-copied:text-success",
+        header
+          ? "rounded-[max(0px,var(--radius-surface)-5px)]"
+          : "rounded-[max(0px,var(--radius-surface)-7px)]",
+      )}
       onClick={() => copy.copy(copyText)}
     >
       <CopyIconSwap copied={copy.copied} />
     </Button>
   );
 
-  const header = name || (switchable && switcher === "select") || actions;
   const tabs = switchable && switcher === "tabs";
 
   // The tab row, drawn above the header row. With a header it goes inside the figcaption, so
@@ -269,7 +276,7 @@ function CodeBlock({
           aria-controls={index === variantIndex ? `${id}-panel` : undefined}
           tabIndex={index === variantIndex ? 0 : -1}
           onClick={() => setVariantIndex(index)}
-          className="h-6 rounded-md px-2 font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:focus-ring aria-selected:bg-muted aria-selected:text-foreground"
+          className="h-6 rounded-[max(0px,var(--radius-surface)-5px)] px-2 font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:focus-ring aria-selected:bg-muted aria-selected:text-foreground"
         >
           {item.label}
         </button>
@@ -282,7 +289,7 @@ function CodeBlock({
       id={id}
       data-slot="code-block"
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-lg border bg-background text-xs has-[>pre:focus-visible]:focus-ring",
+        "relative flex flex-col overflow-hidden rounded-surface border bg-background text-xs has-[>pre:focus-visible]:focus-ring",
         className,
       )}
       {...props}
@@ -345,10 +352,18 @@ function CodeBlock({
           : needsStop
             ? { role: "region", "aria-label": sourceLabel ?? (name ? `${name} source` : "Code") }
             : {})}
+        data-overflowing={overflows || undefined}
         // Stated inline so the overflow the hook reads does not depend on the stylesheet.
         style={{ overflowX: "auto" }}
         className={cn(
-          "py-3 font-mono text-xs/5 outline-none supports-[animation-timeline:scroll()]:scroll-fade-x",
+          "py-3 font-mono text-xs/5 outline-none",
+          // No scrollbar: a classic one drew a grey bar under the last line. It still scrolls by
+          // trackpad, touch and the keyboard (a tab stop, or the line links it holds).
+          "no-scrollbar",
+          // The edge fades instead: with scroll timelines, each edge while there is more beyond it;
+          // without, the end edge while a line overflows. Keyboard focus shows it whole.
+          "supports-[animation-timeline:scroll()]:scroll-fade-x focus-visible:mask-none",
+          "not-supports-[animation-timeline:scroll()]:data-overflowing:not-focus-visible:mask-r-from-[calc(100%-min(12%,2.5rem))]",
           !header && "pr-12",
         )}
       >

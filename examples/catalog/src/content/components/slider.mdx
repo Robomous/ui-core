@@ -1,6 +1,6 @@
 ---
 title: Slider
-description: A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.
+description: A value, or a range of them, set in one row that names it, shows it and says it. Each thumb, the element a screen reader announces, carries its own name.
 related: [input, progress, select]
 whenToUse: The reader sets a value or a range on a scale where an approximate position is fine.
 whenNotToUse: For an exact number the reader types, use Input. For a few named choices, use Select or RadioGroup.
@@ -13,9 +13,13 @@ builtOn:
 import Commit from "@/demos/slider/commit";
 import Disabled from "@/demos/slider/disabled";
 import Format from "@/demos/slider/format";
+import Invalid from "@/demos/slider/invalid";
+import MinMax from "@/demos/slider/min-max";
 import Overview from "@/demos/slider/overview";
 import Range from "@/demos/slider/range";
-import MinMax from "@/demos/slider/min-max";
+import Settings from "@/demos/slider/settings";
+import Steps from "@/demos/slider/steps";
+import Units from "@/demos/slider/units";
 import Vertical from "@/demos/slider/vertical";
 
 <Preview demo="slider/overview" hero>
@@ -28,14 +32,23 @@ import Vertical from "@/demos/slider/vertical";
 import { Slider } from "@robomous/ui-core";
 
 export function ThresholdControl() {
-  return <Slider aria-label="Confidence threshold" defaultValue={[60]} step={5} />;
+  return (
+    <Slider
+      label="Confidence"
+      defaultValue={[60]}
+      step={5}
+      format={{ style: "unit", unit: "percent" }}
+    />
+  );
 }
 ```
 
 <Callout title="The value is always an array" tone="warning">
-  Even for one thumb: `defaultValue={[60]}`, `onValueChange={([value]) => …}`. `aria-label` and
-  `aria-labelledby` name the thumbs, because the thumb is the element with `role="slider"`. A
-  `<label htmlFor>` names nothing here, so point `aria-labelledby` at the visible label instead.
+  Even for one thumb: `defaultValue={[60]}`, `onValueChange={([value]) => …}`. `label` writes the
+  name inside the slider and names the thumbs with it, because the thumb is the element with
+  `role="slider"`. Without a visible `label`, use `aria-label`, or `aria-labelledby` pointing at a
+  label elsewhere; a `<label htmlFor>` names nothing here. With `label`, a passed `aria-labelledby`
+  is read after it, and a passed `aria-label` is ignored.
 </Callout>
 
 ## Composition
@@ -43,56 +56,102 @@ export function ThresholdControl() {
 ```text
 Slider
 ├── slider-track
-│   └── slider-range
+│   ├── slider-step (one per step, 12 steps or fewer)
+│   └── slider-range (the block)
+├── slider-label
+├── slider-value
 └── slider-thumb (one per value)
-    └── slider-value (the bubble)
+    └── slider-handle
 ```
 
-One thumb is drawn per entry in `value` or `defaultValue`. With neither, the slider starts at `[min]`
-with a single thumb. Each thumb carries its value bubble, `slider-value`, which shows while the thumb
-is dragged or has keyboard focus; `showValue={false}` leaves it out.
+One row is the whole control. The trough holds a raised block, `slider-range`, which is the value:
+it runs from the start to the thumb, or between the two thumbs of a range. The `label` is written on
+the block, at its start, and the value at the end of the row, `slider-value`, on the block once the
+block reaches it; `showValue={false}` leaves it out. Each thumb draws a thin handle,
+`slider-handle`, 6px inside the block's end, which fades where it would cross the label or the
+value. One thumb is drawn per entry in `value` or `defaultValue`; with neither, the slider starts at
+`[min]` with a single thumb.
+
+The whole row takes the pointer: a press puts the value where it lands (the nearest thumb of a
+range moves), and a drag follows it. On a touch screen a finger has to travel 4px along the slider
+before it drags, so a swipe across it still scrolls the page. A touch that first moves 4px across
+the slider stays the page's for the whole gesture: it never becomes a drag or a tap, even when the
+page cannot scroll.
 
 ## Examples
 
+### Settings
+
+A stack of rows is a settings panel: each row names its setting, shows how much with the block and
+says exactly how much with the number.
+
+<Preview demo="slider/settings">
+  <Settings client:load />
+</Preview>
+
 ### Min, max and step
 
-`min`, `max` and `step` bound the track; they default to 0, 100 and 1. Show the live number beside
-the label, and name what each end means when the extremes trade something off.
+`min`, `max` and `step` bound the track; they default to 0, 100 and 1. Name what each end means when
+the extremes trade something off.
 
 <Preview demo="slider/min-max">
   <MinMax client:load />
+</Preview>
+
+### Steps
+
+A track of twelve steps or fewer draws a dot per step across the empty part of the trough, so the
+reader sees where the value can land. When the steps have names, pass `stepLabels`, one per step
+from `min`: here `["XS", "S", "M", "L", "XL"]` over 0 to 4. The row writes "M" where it would write
+"2", a range reads "S–L", and each thumb announces the name as its `aria-valuetext`. A value past
+the end of the list is written as a number.
+
+<Preview demo="slider/steps">
+  <Steps client:load />
 </Preview>
 
 ### Apply on release
 
 `onValueChange` fires on every step of a drag. When the change triggers something costly, such as a
 query or a re-render of thousands of rows, keep the draft in state and act in `onValueCommit`, which
-fires once when the reader lets go.
+fires once when the reader lets go, and once per key press.
 
 <Preview demo="slider/commit">
   <Commit client:load />
 </Preview>
 
-### Units and the value bubble
+### Units
 
-While the reader drags a thumb, or moves it from the keyboard, a bubble shows its value, written by
-`Intl.NumberFormat`: pass `format` (its options) for a unit or a percentage, and `locale` to fix the
-language, which is the browser's otherwise. Here a top speed in metres per second, written in European
-Spanish ("1,6 m/s"), and a battery reserve in percent. `format` also becomes each thumb's
-`aria-valuetext`, so a screen reader hears "1,6 m/s" where it would hear "1.6".
+The value is written by `Intl.NumberFormat`: pass `format` (its options) for a unit or a percentage,
+and `locale` to fix the language, which is the browser's otherwise. Here a top speed in metres per
+second, written in European Spanish ("1,6 m/s"), and a battery reserve in percent. `format` also
+becomes each thumb's `aria-valuetext`, so a screen reader hears "1,6 m/s" where it would hear "1.6".
 
 <Preview demo="slider/format">
   <Format client:load />
 </Preview>
 
+### Text of your own
+
+For a unit `Intl.NumberFormat` has no name for, such as pixels or decibels, write the value with
+`` valueText={(v) => `${v} px`} ``. Its text is written in the row and announced as each thumb's
+`aria-valuetext`; a range joins each thumb's text, "4 px–12 px". `valueText` wins over
+`stepLabels`, which wins over `format` and `locale`.
+
+<Preview demo="slider/units">
+  <Units client:load />
+</Preview>
+
 ### Range
 
-Two values render two thumbs, and the filled track between them is the selection. `minStepsBetweenThumbs`
-keeps them from meeting, here at least two steps (10%) apart.
+Two values draw two handles, and the block between them is the range chosen; the value reads
+"4–9". A thumb stops at the other instead of passing it, `minStepsBetweenThumbs` apart, here one
+step.
 
 Each thumb of a range gets its own name, so a screen reader never announces the same slider twice:
-"Range minimum" and "Range maximum" for two values, "Range 1 of 3" and so on for more. To word them
-yourself, pass `thumbLabels`, one name per thumb in order: `thumbLabels={["Lowest price", "Highest price"]}`.
+"Columns minimum" and "Columns maximum" for two values, "Columns 1 of 3" and so on for more. To
+word them yourself, pass `thumbLabels`, one name per thumb in order:
+`thumbLabels={["Lowest price", "Highest price"]}`.
 
 <Preview demo="slider/range">
   <Range client:load />
@@ -100,17 +159,27 @@ yourself, pass `thumbLabels`, one name per thumb in order: `thumbLabels={["Lowes
 
 ### Vertical
 
-`orientation="vertical"` fills the height its parent gives it, with a minimum of `10rem`, and the
-arrow keys follow it: Up raises the value. Use it for mixer-style controls that sit side by side.
+`orientation="vertical"` fills the height its parent gives it, with a minimum of `10rem`: the label
+on top, the value at the foot and the block rising from the bottom. The arrow keys follow it: Up
+raises the value. Use it for mixer-style controls that sit side by side.
 
 <Preview demo="slider/vertical">
   <Vertical client:load />
 </Preview>
 
+### Invalid
+
+`aria-invalid` draws a destructive edge around the row, and `aria-describedby` points every thumb at
+the message that says why, in a `FieldError`.
+
+<Preview demo="slider/invalid">
+  <Invalid client:load />
+</Preview>
+
 ### Disabled
 
-Disabled drops the whole control to half opacity and takes the thumb out of the tab order. Keep the
-readout visible so the reader still sees the value they cannot change.
+Disabled drops the whole row to half opacity and takes the thumb out of the tab order. The value is
+still written, so the reader sees the value they cannot change.
 
 <Preview demo="slider/disabled">
   <Disabled client:load />
@@ -120,40 +189,46 @@ readout visible so the reader still sees the value they cannot change.
 
 <Guidelines
   do={[
-    "Show the current value as text beside the slider; a thumb position is only approximate.",
+    "Name every slider with `label`, so the name is written where the value is.",
     "Set a `step` that matches how precise the setting really is.",
+    "Pass `format` when the value has a unit, so the row and the screen reader both say it.",
+    "Pass `valueText` for a unit `Intl` has no name for, and `stepLabels` for steps with names.",
     "Use `onValueCommit` when a change is expensive to apply.",
-    "Name the slider with `aria-labelledby` pointing at the visible label.",
-    "Pass `format` when the value has a unit, so the bubble and the screen reader both say it.",
+    "Keep a label short: it sits on the block, and the handle fades where it would cross it.",
   ]}
   dont={[
     "Don't use a slider for an exact number the reader will want to type; use an `Input`.",
     "Don't use a slider for a few named choices; use a `Select` or `RadioGroup`.",
     "Don't use it to show progress; that is a `Progress`, which the reader cannot move.",
     "Don't rely on `<label htmlFor>`, which does not reach the thumb.",
-    "Don't treat the bubble as the readout: it shows only while the thumb is moved.",
-    "Don't set a Slider flush under a clipping edge: the bubble rises 30px above the thumb.",
+    "Don't hide the value with `showValue={false}` unless the number is written elsewhere.",
   ]}
 />
 
 ## Accessibility
 
-Each thumb is a `role="slider"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`, so a screen
-reader announces the value as it changes. The thumbs of a range are independent tab stops, and each has
-its own name: the slider's name followed by "minimum" and "maximum", or by "n of N" for more than two.
+Each thumb is a `role="slider"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`, so a
+screen reader announces the value as it changes. The thumbs of a range are independent tab stops,
+and each has its own name: the slider's name followed by "minimum" and "maximum", or by "n of N"
+for more than two. `aria-invalid` and `aria-describedby` land on every thumb too. The written value
+is `aria-hidden`, because each thumb already says it: `aria-valuenow`, and `aria-valuetext` when
+`valueText`, `stepLabels` or `format` is given, so a screen reader hears "M", "4 px" or "60%" and
+not a bare number.
 
-The range fills with the `selection` blue, the colour every control that is on shares. Keyboard
-focus, like a drag, turns the 16px disc into a ring around a blue core, which reads at least 3:1
-against the disc, and shows the value bubble; a hover only darkens the disc's hairline. The bubble is
-`aria-hidden`, because the thumb already says the value: `aria-valuenow`, and `aria-valuetext` when
-`format` is given. Keyboard focus shows it at once; only a drag fades it in.
+The slider is drawn in neutral roles only. Keyboard focus is the fields' focus: a line of
+`--focus-edge` inside the row and the field halo outside it; the handle also turns firmer and grows.
+The handle is a light mark by design, below the 3:1 that WCAG 1.4.11 asks of a graphic (1.82:1 in
+light and 1.61:1 in dark at rest, 2.49:1 and 2.00:1 while the reader interacts): the value is always
+written as text beside it, and the block itself shows where it sits. Under reduced motion a keyboard
+step moves the value in a frame.
 
 <Keyboard
   keys={[
     ["Arrow Right / Arrow Up", "Increases the value by one step."],
     ["Arrow Left / Arrow Down", "Decreases the value by one step."],
-    ["Home / End", "Jumps to the minimum or maximum."],
-    ["Page Up / Page Down", "Moves by a larger step."],
+    ["Shift + Arrow", "Moves by ten steps."],
+    ["Page Up / Page Down", "Moves by ten steps."],
+    ["Home / End", "Moves the focused thumb to its lowest or highest value."],
     ["Tab", "Moves focus to the next thumb or control."],
   ]}
 />

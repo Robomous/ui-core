@@ -163,9 +163,9 @@ ButtonGroup
 #### Text and input
 
 A group that holds an `Input` is a field, not a row of buttons, and it draws as the one outlined
-surface `Input` and `InputGroup` share: a 1px `--input` border on the faint tint, `rounded-md`, no
-padding and no gap. Its pieces are flat, with no fill, shadow or ring of their own, and a 1px
-`--input` line sits at the start of every piece but the first.
+surface `Input` and `InputGroup` share: a 1px `--input` border on the faint tint, a control's
+corner, no padding and no gap. Its pieces are flat, with no fill, shadow or ring of their own,
+and a 1px `--input` line sits at the start of every piece but the first.
 `ButtonGroupText` is the prefix or the suffix (a protocol, a domain, a unit), in `muted-foreground`
 like any prefix, and `outline` and `ghost` buttons are the actions. The input is transparent and
 grows to fill what the others leave.

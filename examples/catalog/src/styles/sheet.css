@@ -1,0 +1,612 @@
+/*
+ * The site as a drafting sheet. The page frame (`.sheet`, Docs.astro) is a sheet inset on the
+ * plain frame ground, its edges two dashed rails; every horizontal division that reaches them is a
+ * dashed rule with a ring node where it meets them; nested divisions are bare dashes. Keys,
+ * indices and captions are mono. Imported after global.css (Base.astro), so where both style a
+ * part this file wins.
+ *
+ *   rails    two dashed verticals on the sheet's edges, 1px, dash 4 / gap 4
+ *   rule     a horizontal dashed line, 1px, dash 4 / gap 4, with a 7px ring node (1px stroke,
+ *            filled with the ground) centred on each end, where it meets the rails; it may carry
+ *            a mono label sitting on the line (`---`, `§ 01`)
+ *   node     the same 7px ring, standalone
+ *   elbow    a dashed connector routed in right angles between two nodes (Elbow.astro)
+ *
+ * The hooks are classes on the layout's parts: `.sheet` (the frame), `.sheet-header`,
+ * `.sheet-page-header`, `.sheet-toc`, `.sheet-group` (a group on /components), `.sheet-related`,
+ * `.sheet-prevnext` and `.sheet-page-links`; the sidebar is `[data-sidebar]` and the page column
+ * `.docs-page`. Colour comes from roles only. The one identity mark is `var(--brand)`, the
+ * eyebrow's colon (DESIGN, "Where the brand is"), never a control or body text.
+ */
+
+:root {
+  /* A rule's dashes and a node's ring. On a tinted band, set --sheet-node-bg to the band. */
+  --sheet-line: var(--border);
+  --sheet-line-strong: color-mix(in oklch, var(--border), var(--foreground) 22%);
+  --sheet-dash: 4px;
+  --sheet-dash-x: repeating-linear-gradient(
+    to right,
+    var(--sheet-line) 0 var(--sheet-dash),
+    transparent var(--sheet-dash) calc(var(--sheet-dash) * 2)
+  );
+  --sheet-dash-y: repeating-linear-gradient(
+    to bottom,
+    var(--sheet-line) 0 var(--sheet-dash),
+    transparent var(--sheet-dash) calc(var(--sheet-dash) * 2)
+  );
+  /* How much ground shows beside the sheet when the screen is narrower than the sheet. */
+  --sheet-desk: 8px;
+}
+@media (width >= 48rem) {
+  :root {
+    --sheet-desk: 16px;
+  }
+}
+/* On the narrowest phones (320) the ground beside the sheet and the header's cells tighten, so the
+   header's controls fit without the page scrolling sideways. */
+@media (width < 24rem) {
+  :root {
+    --sheet-desk: 4px;
+  }
+  .sheet-header > div:last-child > div {
+    padding-inline: 0.375rem;
+  }
+}
+
+/* ── The vocabulary ──────────────────────────────────────────────────────────────────────── */
+
+.sheet-rule {
+  position: relative;
+  height: 1px;
+  background: var(--sheet-dash-x);
+}
+.sheet-rule::before,
+.sheet-rule::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--sheet-line-strong);
+  border-radius: 50%;
+  background: var(--sheet-node-bg, var(--background));
+  translate: -50% -50%;
+  z-index: 2;
+}
+.sheet-rule::before {
+  left: 0;
+}
+.sheet-rule::after {
+  left: 100%;
+}
+/* The label that sits on a rule: mono, on the ground, left of centre. */
+.sheet-rule > .sheet-rule-label {
+  position: absolute;
+  left: 28px;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 0 8px;
+  background: var(--sheet-node-bg, var(--background));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+/* A bare dash along one edge of a box. */
+.sheet-dash-b {
+  background: var(--sheet-dash-x) left bottom / 100% 1px no-repeat;
+}
+.sheet-node {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--sheet-line-strong);
+  border-radius: 50%;
+  background: var(--sheet-node-bg, var(--background));
+}
+
+/* A section's key (Eyebrow.astro): an UPPERCASE mono word whose colon is the brand mark
+   (`PACKAGE:`), or numbered (`01.03 ACTIONS`, no colon). */
+.sheet-eyebrow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75em;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+.sheet-eyebrow-n {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.sheet-eyebrow-c {
+  color: var(--brand);
+  margin-left: -0.7em; /* tracking trails the last letter; pull the colon back to it */
+}
+/* A caption, a comment in mono. */
+.sheet-cap {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.sheet-cap::before {
+  content: "# " / "";
+}
+/* `key: value` rows in mono. */
+.sheet-kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 1.25rem;
+  row-gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sheet-kv > dt::after {
+  content: ":";
+  color: var(--muted-foreground);
+}
+
+/* An entrance on load, staggered by --i. */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-rise {
+    animation: sheet-rise 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+}
+@keyframes sheet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ── A ring node, for the pseudo-elements that put one where a rule meets a rail ─────────── */
+
+.sheet-header::before,
+.sheet-header::after,
+.sheet-group::before,
+.sheet-group::after,
+.sheet-prevnext:has(> nav)::before,
+.sheet-prevnext:has(> nav)::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--sheet-line-strong);
+  border-radius: 50%;
+  background: var(--sheet-node-bg, var(--background));
+  z-index: 46;
+  pointer-events: none;
+}
+
+/* ── The sheet ───────────────────────────────────────────────────────────────────────────── */
+
+.sheet {
+  position: relative;
+  width: calc(100% - 2 * var(--sheet-desk));
+  max-width: 86rem;
+}
+/* The sheet's edges: the two dashed rails, over everything the sheet holds. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  background:
+    var(--sheet-dash-y) left top / 1px 100% no-repeat,
+    var(--sheet-dash-y) right top / 1px 100% no-repeat;
+}
+
+/* ── Header: its bottom edge is the first rule, noded on both rails ──────────────────────── */
+
+.sheet-header {
+  border-bottom-color: transparent;
+  background-image: var(--sheet-dash-x);
+  background-size: 100% 1px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+.sheet-header::before,
+.sheet-header::after {
+  bottom: 0;
+  translate: -50% 50%;
+}
+.sheet-header::before {
+  left: 0.5px;
+}
+.sheet-header::after {
+  left: calc(100% - 0.5px);
+}
+@media (width >= 48rem) {
+  .sheet-header > div:first-child {
+    border-right-color: transparent;
+    background: var(--sheet-dash-y) right top / 1px 100% no-repeat;
+  }
+}
+.sheet-header > div:last-child > div {
+  border-left-color: transparent;
+}
+@media (width >= 40rem) {
+  .sheet-header > div:last-child > div {
+    background: var(--sheet-dash-y) left top / 1px 100% no-repeat;
+  }
+}
+.sheet-header > div:last-child > div:last-child {
+  background: var(--sheet-dash-y) left top / 1px 100% no-repeat;
+}
+
+/* ── Sidebar: a dashed edge; inside it, the rail (DocsSidebar.tsx) ───────────────────────── */
+
+/* The edge between the sidebar and the page is drawn on the page's column, which runs the whole
+   height (the sidebar is sticky, one screen tall): every row of the page meets it. */
+.sheet [data-sidebar] {
+  border-right-color: transparent;
+}
+@media (width >= 48rem) {
+  .sheet .docs-page {
+    background: var(--sheet-dash-y) left top / 1px 100% no-repeat;
+  }
+}
+
+/*
+ * The rail ("Marca") draws no sheet ornament: no dashed breaks, no keys, nothing between sections
+ * but space. These rules draw what Tailwind cannot: the line down each list, the current row's
+ * stretch of it, the dot on a shut fold that holds the current page, and the rows' entrance as a
+ * fold opens. They are scoped to `.docs-rail`, not to the sheet, because the same rail renders in
+ * the mobile drawer (MobileNav.tsx), which is portalled out of it. No colour transitions.
+ *
+ * Every mark is a whole number of pixels on whole pixels, with the mark radius (clamped to half
+ * the mark's width: round ends). In the rail's own coordinates (names at x 24): the line is
+ * x 24..25, 1px, the full height of each list; the current row's stretch of it is x 24..26, 2px,
+ * the row less 3px at each end (y 3..27 of 30). The current colour is `--docs-current`
+ * (global.css), for the label and the mark alike.
+ */
+.docs-rail {
+  --rail-line: var(--border);
+  --rail-current: var(--docs-current);
+}
+
+.docs-rail a[aria-current="page"] {
+  color: var(--rail-current);
+}
+
+/* Hover is ink only, and only where a pointer hovers: a page goes to the ink, a fold's label too,
+   its chevron with it. Never the current colour, a mark, a weight or a surface: those would read
+   as a second current page. The current page itself does not change. */
+@media (hover: hover) and (pointer: fine) {
+  .docs-rail a:not([aria-current="page"]):hover,
+  .docs-rail button:hover,
+  .docs-rail button:hover [data-rail-chevron] {
+    color: var(--foreground);
+  }
+}
+
+.docs-rail a[aria-current="page"]::before,
+.docs-rail .docs-rail-line::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.docs-rail .docs-rail-line::before {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rail-line);
+}
+/* A shut fold leaves its region a few pixels of room for focus rings: the line goes with its rows
+   (they fade, 120ms), so no stub of it shows under the heading. It is there at once on open, where
+   the height reveals it. */
+.docs-rail [data-slot="collapsible-content-body"][data-state="closed"] .docs-rail-line::before {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+/* The row starts 6px right of the line (so its focus ring never covers it): reach back. */
+.docs-rail a[aria-current="page"]::before {
+  left: -6px;
+  top: 3px;
+  bottom: 3px;
+  width: 2px;
+  border-radius: var(--radius-mark);
+  background: var(--rail-current);
+}
+
+/* A shut fold that holds the current page: a 4px dot in the current colour, 6px after its name,
+   centred on the row. Only on a shut fold, so only the outermost shut one shows (a shut group
+   inside a shut section is hidden with it). It comes in once the region has shut and goes at once
+   when it opens, where the row itself takes over. */
+.docs-rail [data-rail-here] {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: var(--radius-mark);
+  background: var(--rail-current);
+  opacity: 0;
+}
+.docs-rail [data-state="closed"] > [data-rail-here] {
+  opacity: 1;
+  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1) 100ms;
+}
+
+/* Forced colours: the marks in CanvasText and the line in GrayText, drawn as authored so the
+   system palette does not erase them; the current page's label is CanvasText too, apart from the
+   other pages' LinkText. */
+@media (forced-colors: active) {
+  .docs-rail {
+    --rail-current: CanvasText;
+    --rail-line: GrayText;
+  }
+  .docs-rail a::before,
+  .docs-rail .docs-rail-line::before,
+  .docs-rail [data-rail-here] {
+    forced-color-adjust: none;
+  }
+}
+
+/*
+ * A fold opening. The package Collapsible opens the height (one grid row, 0fr to 1fr) and fades
+ * its body; here the body stays opaque and each row rises into the opening on its own: 4px and
+ * transparent to in place, 150ms, ease-out, 32ms after the row above it, the fourth row and every
+ * one after it together (96ms), so the last row lands by 246ms, with the height (240ms).
+ * DocsSidebar.tsx numbers the rows about to show (`--rail-step`) as a fold opens, so a group
+ * opening alone staggers from its own first row. Closing is quicker and has no order: every row
+ * fades in place (120ms) while the height shuts (160ms), and only once a row is gone does it drop
+ * back to its start. All transitions, so a re-toggle reverses from wherever it is. A row shows only
+ * when every fold over it is open. Nothing animates on load (Docs.astro) or when the drawer opens
+ * (the rail mounts already in place).
+ */
+.docs-rail [data-slot="collapsible-content-grid"] {
+  transition-duration: 160ms;
+}
+.docs-rail [data-slot="collapsible-content-grid"][data-state="open"] {
+  transition-duration: 240ms;
+}
+.docs-rail [data-slot="collapsible-content-body"] {
+  opacity: 1;
+  transition: none;
+}
+.docs-rail [data-rail-row] {
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 120ms ease-out,
+    translate 0ms linear 120ms;
+}
+.docs-rail
+  [data-rail-row]:not([data-slot="collapsible-content-body"][data-state="closed"] [data-rail-row]) {
+  --rail-delay: calc(var(--rail-step, 0) * 32ms);
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 150ms cubic-bezier(0.23, 1, 0.32, 1) var(--rail-delay),
+    translate 150ms cubic-bezier(0.23, 1, 0.32, 1) var(--rail-delay);
+}
+/* A row that has focus shows at once, so focus never sits on a row still fading in (Enter on a
+   fold, then Tab, lands inside it within a frame). */
+.docs-rail
+  [data-rail-row]:not(
+    [data-slot="collapsible-content-body"][data-state="closed"] [data-rail-row]
+  ):focus-within {
+  opacity: 1;
+  translate: 0 0;
+  transition: none;
+}
+
+/* Docs.astro sets the stored folds on the server's markup before the first paint, under this
+   attribute, and lifts it two frames later: nothing it changes may animate. */
+html[data-rail-still] .docs-rail *,
+html[data-rail-still] .docs-rail *::before {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-rail *,
+  .docs-rail *::before {
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+/* ── Outline rail: a dashed edge; inside it, the page's outline (Toc.astro) ───────────────
+ *
+ * The outline is marked like the sidebar's rail (Marca): a 1px line along the list, and the current
+ * item's stretch of it a 2px rule with round ends, the item's text in the same colour,
+ * `--docs-current` (global.css). One mark for the whole list, moved between items by Toc.astro's
+ * scroll-spy with a transform (and its height, for an item that wraps), 200ms ease-out; placed
+ * without one at first paint and when the outline's own layout changes; none under reduced motion.
+ * Hover is ink only, never the current colour. */
+
+.sheet-toc {
+  border-left-color: transparent;
+  background: var(--sheet-dash-y) left top / 1px 100% no-repeat;
+}
+.toc {
+  --toc-line: var(--border);
+  --toc-current: var(--docs-current);
+  padding: 1.5rem 0.75rem 2rem 1.25rem;
+  font-size: 0.84375rem;
+  line-height: 1.25rem;
+}
+.toc-cap {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+.toc-track {
+  position: relative;
+}
+.toc-track::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--toc-line);
+  pointer-events: none;
+}
+.toc-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 2px;
+  height: 0;
+  border-radius: var(--radius-mark);
+  background: var(--toc-current);
+  pointer-events: none;
+}
+.toc-link {
+  display: block;
+  padding: 0.3125rem 0 0.3125rem 0.875rem;
+  border-radius: var(--radius-mark);
+  color: var(--muted-foreground);
+  text-wrap: balance;
+}
+.toc-link[data-depth="3"] {
+  padding-left: 1.5rem;
+}
+.toc-link[aria-current="location"] {
+  color: var(--toc-current);
+}
+.toc-links {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  margin-top: 2rem;
+}
+.toc-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+  border-radius: var(--radius-mark);
+  color: var(--muted-foreground);
+}
+.toc-links svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+}
+.toc a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .toc-link:not([aria-current="location"]):hover,
+  .toc-links a:hover {
+    color: var(--foreground);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toc-mark[data-ready] {
+    transition:
+      transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      height 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+/* Forced colours: the mark in CanvasText and the line in GrayText, drawn as authored so the system
+   palette does not erase them; the current item's text is CanvasText too, apart from the other
+   items' LinkText. */
+@media (forced-colors: active) {
+  .toc {
+    --toc-current: CanvasText;
+    --toc-line: GrayText;
+  }
+  .toc-track::before,
+  .toc-mark {
+    forced-color-adjust: none;
+  }
+}
+
+/* ── Page header: the page's place on top (PageHeader.astro; its front matter is global.css's) ── */
+
+.sheet-page-header {
+  position: relative;
+}
+
+/* ── Prose: the column (global.css) keeps its own hairlines; tables keep mono keys ───────── */
+
+/* The Components index numbers its groups. */
+.sheet .docs-page {
+  counter-reset: sheet-h2;
+}
+.sheet-group h2 {
+  counter-increment: sheet-h2;
+}
+.sheet-group h2::before {
+  content: counter(sheet-h2, decimal-leading-zero);
+  display: inline-block;
+  min-width: 2rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+/* Tables: mono keys over hairline rows. A demo's own table is the package's, left alone. */
+.sheet .docs-prose th:not(:is([data-demo], [data-block]) *) {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Rows that reach the rails: a dashed top with its two nodes ──────────────────────────── */
+
+.sheet-group {
+  position: relative;
+  border-top-color: transparent;
+  background: var(--sheet-dash-x) left top / 100% 1px no-repeat;
+}
+.sheet-group::before,
+.sheet-group::after,
+.sheet-prevnext:has(> nav)::before,
+.sheet-prevnext:has(> nav)::after {
+  top: 0;
+  translate: -50% -50%;
+}
+.sheet-group::before,
+.sheet-prevnext:has(> nav)::before {
+  left: 0;
+}
+.sheet-group::after,
+.sheet-prevnext:has(> nav)::after {
+  left: 100%;
+}
+/* Related is a section on the page's column, under its own hairline (global.css), not a row that
+   reaches the rails. */
+.sheet-related {
+  margin-top: 0.5rem;
+  padding-top: 0;
+  border-top-color: transparent;
+}
+.sheet-prevnext {
+  position: relative;
+}
+.sheet-prevnext > nav {
+  border-top-color: transparent;
+  background: var(--sheet-dash-x) left top / 100% 1px no-repeat;
+}
+.sheet-prevnext a > span:first-child {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sheet-page-links {
+  border-top-color: transparent;
+  background: var(--sheet-dash-x) left top / 100% 1px no-repeat;
+}

@@ -7,9 +7,9 @@ import { expect, test } from "@playwright/test";
 
 import { openDemo } from "./fixture";
 
-test("Table scrolls inside its card at a phone width, never the page", async ({ page }) => {
+test("DataTable scrolls inside its card at a phone width, never the page", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await openDemo(page, "table/overview");
+  await openDemo(page, "data-table/overview");
   const scroller = page.locator('[data-slot="table-container"]').first();
   const overflow = await scroller.evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(overflow, "the table is wider than its container").toBeGreaterThan(0);
@@ -19,6 +19,29 @@ test("Table scrolls inside its card at a phone width, never the page", async ({ 
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(pageOverflow, "the page itself does not scroll sideways").toBeLessThanOrEqual(0);
+});
+
+test("a docs page's wide Markdown table scrolls in its own box at 390px, never the page (#291)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // FilterBar's page holds the widest one: its Composition table of filter types.
+  await page.goto("/components/filter-bar/");
+  const region = page.getByRole("region", { name: "Composition" });
+  await expect(region).toHaveAttribute("tabindex", "0");
+  expect(await region.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    await page.evaluate(() => window.innerWidth),
+  );
+
+  await region.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+
+  // Wide enough for the table, the box is neither a region nor a tab stop.
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect(page.locator("[data-prose-table]").first()).not.toHaveAttribute("tabindex");
+  await expect(page.getByRole("region", { name: "Composition" })).toHaveCount(0);
 });
 
 test("ScrollArea's viewport is the element that scrolls", async ({ page }) => {

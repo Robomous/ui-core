@@ -43,7 +43,6 @@ No export, prop or variant key is removed or renamed, and no prop type is narrow
 
 ## New
 
-- **`AsciiLoader`**: compact character loaders in Geist Mono that replace `LoadingDots`, which is deprecated and still exported. Frame spinners, a glyph wave for "thinking", and a bar that is a `role="progressbar"` with a `value` (rolling through partial glyphs) or an indeterminate sweep without one. One shared 80 ms clock, only while on screen; still under reduced motion.
 - **`NumberStepper`**, **`NumberStepperInput`**, **`NumberStepperDecrement`**, **`NumberStepperIncrement`**: a number field with minus and plus buttons over Base UI's `NumberField`, with step, bounds, press-and-hold and a locale-aware parse.
 - **`SortableList`**, **`SortableListItem`**, **`SortableListHandle`**, **`SortableListRemove`**: a list reordered by dragging or with the keyboard, on UI SDK's `createReorder`; the item itself moves, the others spring aside, and with `handle` a row can carry a round × that removes it. **Experimental:** it rests on a UI SDK beta, so a minor release may change it.
 - **`EmptyGhost`**, **`EmptyGhostSlot`**, **`EmptyDragItem`** and `Empty`'s `shortcuts` (#247): the dashed silhouette of the content to come, shaped like it (`cards`, `rows`, `tiles`, `table`), which the reader fills by dropping a file, dragging a record onto a slot, pressing a key or a button. Additive: `Empty` and its other parts are unchanged.

@@ -2,12 +2,12 @@
 
 ## Purpose and ownership
 
-`@robomous/ui-core` is sixty-one React components this repository owns outright, over behaviour from
-Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster` and
-UI SDK under `SortableList` and `ComboboxVirtualList` — and the one stylesheet they resolve
-through. The package is **built on top of shadcn/ui**: a component starts as an item of the shadcn
-registry, installed through `components.json`, and from that moment it is ordinary source here —
-edited with a reason, a test and a review like any other file, never regenerated and never compared
+`@robomous/ui-core` is sixty React components this repository owns outright, over behaviour from
+Radix UI and Base UI — plus cmdk under `Command`, vaul under `Drawer`, sonner under `Toaster`,
+UI SDK under `SortableList` and `ComboboxVirtualList` and TanStack Table under `DataTable` — and
+the one stylesheet they resolve through. The package is **built on top of shadcn/ui**: a component
+starts as an item of the shadcn registry, installed through `components.json`, and from that moment
+it is ordinary source here — edited with a reason, a test and a review like any other file, never regenerated and never compared
 back to upstream. It is not an extension of shadcn. shadcn supplies the starting point and the
 utility and variant layer the stylesheet vendors; Radix, Base UI, cmdk and vaul supply focus
 management, keyboard interaction, dismissal, `aria-*` relationships and the `data-*` state
@@ -57,10 +57,29 @@ import { CheckIcon } from "@robomous/ui-core/icons";
 
 `@robomous/ui-core/icons` is lucide-react, re-exported whole (`src/icons.ts`), so an app's icons
 and the components' come from one set at one version. It is the one `export *` in the package, and
-a subpath rather than part of the main entry: five lucide names — `Badge`, `Command`, `Sheet`,
-`Sidebar`, `Table` — are components here, and the main entry is meant to be read name by name.
+a subpath rather than part of the main entry: four lucide names — `Badge`, `Command`, `Sheet`,
+`Sidebar` — are components here, and the main entry is meant to be read name by name.
 The `…Icon` spelling is the one to use. lucide-react has no side effects, so one icon imported is
 one icon bundled.
+
+DataTable is the package's one table, on TanStack Table v9, exported from the main entry. It
+replaced `Table` in 0.7 (#290): a table that only shows rows is a DataTable with
+`sortable={false}` and `paginated={false}`, and its anatomy (the card, the scroller, the rows and
+cells) is DataTable's own, not exported. `@tanstack/react-table` is a dependency, imported by
+`src/components/data-table.tsx` alone; `sideEffects` lists only CSS, so a bundle that imports no
+DataTable part carries none of it (`tests/package/consumer.test.ts` holds that, and reports what
+TanStack Table adds to a DataTable bundle). The main entry exports the column helper and the types
+a column definition needs, bound to the features DataTable registers, so a consumer writes its
+columns without importing TanStack.
+
+**DataTable is the maintainer's exception to "no dependency type in an exported prop".** A
+component here keeps its library's types out of its public types (for UI SDK, [ADR 0001, section
+3](adr/0001-ui-sdk-adoption.md#3-robomous-owns-the-public-api)); DataTable cannot, because its
+columns are TanStack Table's model. Its `columns` prop is `DataTableColumnDef`, TanStack's
+`ColumnDef` bound to DataTable's features, and `useDataTable` returns TanStack's table instance
+(`DataTableInstance`). The maintainer approved exactly those two. Everything else stays ours: the
+six state slices are DataTable's own plain shapes (`DataTableSortingState` and its siblings), and
+every callback receives a value, never TanStack's updater. The exception covers DataTable alone.
 
 There is no policy engine. The invariants below are held by CSS, by TypeScript, by ESLint, by the
 component API, or by a test that observes behaviour — never by a scanner of our own.
@@ -101,12 +120,13 @@ neutral has no hue. Kept dark in dark, the charcoal read 1.41:1 against the page
 1.27:1, so the role inverts as it always did. `overlay` is the scrim behind a
 Dialog or a Sheet: a purpose, not a pigment.
 
-`selection` is what "on" fills with (#246): a checked Checkbox, a chosen Radio, an on Switch, the
-Slider range and a Calendar's chosen days, so the charcoal `primary` stays the colour of the main
-action and a chosen option reads as chosen, not as a button. It is the blue the maintainer picked,
-`#1e6af1` (`oklch(0.563 0.216 261.1)`) under white, 4.79:1; in dark the same blue mixed 62% with
-white in sRGB (`oklch(0.716 0.133 261.3)`, `#73a3f6`) under neutral-950, 7.80:1. It paints nothing
-else: a selected row, a menu item or a tab keeps `accent`.
+`selection` is what "on" fills with (#246): a checked Checkbox, a chosen Radio, an on Switch
+and a Calendar's chosen days, so the charcoal `primary` stays the colour of the main action and a
+chosen option reads as chosen, not as a button; the Slider holds a value, not an "on", and is drawn
+in neutrals (#297). It is the blue the maintainer picked, `#1e6af1` (`oklch(0.563 0.216 261.1)`)
+under white, 4.79:1; in dark the same blue mixed 62% with white in sRGB (`oklch(0.716 0.133
+261.3)`, `#73a3f6`) under neutral-950, 7.80:1. It paints nothing else: a selected row, a menu item
+or a tab keeps `accent`.
 
 `selection-ink` is text on a tint of that blue (#267): an applied FilterBar chip is
 `text-selection-ink` on `bg-selection/10`, and so are the days inside a Calendar range (#268), on a
@@ -213,12 +233,13 @@ every consumer's `:root` through the roles, and `--color-rose-500` appears once 
 ### Text contrast
 
 **Every ink role reaches 4.5:1 (WCAG 1.4.3) on every surface a component paints it over, in both
-themes**, and `tests/theme/tokens.test.ts` resolves the stylesheet and fails if one drops under.
+themes**, apart from the maintainer's exceptions listed at the end of this section, and
+`tests/theme/tokens.test.ts` resolves the stylesheet and fails if one drops under.
 The pairs it holds are each `-foreground` on its surface, status ink on its `-surface`,
 `muted-foreground` on `background`, `card`, `popover`, `secondary`, `accent`, `sidebar`, the
 `muted/40` and `muted/50` tints and a checked option's `primary/5`, and `destructive` on itself at
 `/10` (`/20` in dark) over each page surface, and on its hover tint (below), and the destructive
-Button's `destructive-foreground` on `destructive`, at rest and on its hover mix, and
+Button's `destructive` on its own tint, at rest and on hover (below), and
 `selection-foreground` on `selection`, at rest and on the hover mix a checked control wears, and
 `selection-ink` on FilterBar's `selection` tint and its hover step over every page surface.
 `selection` itself is held at 3:1 against every surface a control sits on (4.39:1 on `muted` in
@@ -231,7 +252,7 @@ over it. `muted-foreground` is `neutral-600` (`#525252`), 7.03:1 on `#f3f3f3`, i
 
 Each is a step of the scale, not a mix of two: a `color-mix` between 500 and 600 would clear 4.5:1
 too, but Tailwind's compile adds an `@supports` fallback for it to every consumer's `:root`, for a
-grey. `destructive` is the ink, the ring, the border and the destructive Button's surface, so one
+grey. `destructive` is the ink, the ring, the border and the destructive Button's tint, so one
 darker role fixes the Badge, the Button, the error text and the destructive menu item together.
 
 **The destructive hover is held too (#139).** It is the tightest destructive pair, the role over a
@@ -244,12 +265,28 @@ the rest tint (`/20`) was already only 4.63:1 there. At red-300 the rest tint re
 the border of an invalid control (`/50` of the role) reaches 3.24:1 on a card where it read
 2.43:1, so it clears the 3:1 of WCAG 1.4.11. One pair stays under the line: a light hover on a
 solid `muted` or `accent` well reads 4.46:1 (a destructive Badge link hovered on a grey well, not
-on a page, card, popover or sidebar). The destructive Button wears no tint since #204 (*Action
-hierarchy*): its ink is `destructive-foreground` on the opaque role, 5.88:1 in light and 8.40:1 in
-dark, and its hover mixes the role 12% toward `foreground`, which raises both.
-`tests/theme/tokens.test.ts` reads the Badge's hover step from `badge.tsx` and the Button's mix
-from `button.tsx` and holds the pairs above; `tests/browser/destructive-hover.spec.ts` measures
-the hovered Button in a real browser in both themes.
+on a page, card, popover or sidebar). The destructive Button wears the tint since #298 (*Action
+hierarchy*): `destructive` ink on `/10` of itself, 5.30:1 on the light page, and `/20` in dark,
+7.20:1; its hover steps to `/20` in light and `/30` in dark, 5.50:1 in dark.
+`tests/theme/tokens.test.ts` reads the Badge's hover step from `badge.tsx` and the Button's steps
+from `button.tsx`; `tests/browser/destructive-hover.spec.ts` measures the hovered Button in a real
+browser in both themes.
+
+**The exceptions (#298).** The maintainer chose the soft destructive Button, a tint of
+`destructive` under `destructive` ink, over the solid one, knowing that two of its pairs read under
+4.5:1. They are recorded here and nowhere else in prose:
+
+| Pair | Light | Dark |
+| --- | --- | --- |
+| The destructive Button's label, hovered (`/20`, `/30` in dark) | 4.38:1 on the page, a card or a popover; 4.21:1 on `sidebar` | 5.50:1, passes |
+| A count Badge's digits in a destructive Button (`/18` wash) | 3.84:1 at rest, 3.25:1 hovered | 4.87:1 at rest, passes; 3.88:1 hovered |
+
+Every rest label passes: the Button's label reads 5.30:1 in light and 7.20:1 in dark. Each failing
+pair is held at a floor, its measured value rounded down, in one table,
+`CONTRAST_EXCEPTIONS` in `tests/theme/contrast-exceptions.ts`, which `tokens.test.ts`,
+`badge-contrast.test.ts`, `destructive-hover.spec.ts` and `badge-pocket.spec.ts` all read, so a
+pair cannot drift further and every other pair keeps 4.5:1. An exception leaves the table when its
+pair clears 4.5:1 again; a new one needs the maintainer and an issue.
 
 ### Where the brand is
 
@@ -260,9 +297,89 @@ large marks and misses 4.5:1 for body copy, which is one more reason it paints n
 
 ### Radius
 
-`--radius: 0.625rem` lives in the stylesheet and every step derives from it in `@theme inline`
-(`radius-sm` at × 0.6 through `radius-4xl` at × 2.6). Components take their radius from that scale.
-The arbitrary values that remain in `src/components/` are geometry, not radius or type: a
+**Every corner is named by the part's role (#290).** Four role radii in `styles.css` are the
+contract, and a component writes its role's utility, never a step of Tailwind's scale or a pixel
+value. The maintainer chose the values in a radius playground: **controls are rounder than the
+surfaces that hold them**, on purpose, and a part inside a surface stays concentric with it, so it
+is squarer than a free-standing control.
+
+| Role | Utility | Variable | Default | Parts |
+| --- | --- | --- | --- | --- |
+| Mark | `rounded-mark` | `--radius-mark` | 4px | Badge, Kbd, Checkbox, a chip or a pill (Combobox, FilterBar, FilterParams), the toast's X, a Button of size `xs` or `icon-xs`, Item's media, a Breadcrumb link's focus |
+| Control | `rounded-control` | `--radius-control` | 10px | Button, Input, Textarea, Select's trigger, the Combobox field, Toggle and ToggleGroup, InputGroup, NumberStepper, ButtonGroup's field and text, a Tabs list, Tooltip, the Slider's value, the Switch, Item, Snippet, Attachment, a SortableList item, Empty's icon tile, a sidebar row, Skeleton |
+| Surface | `rounded-surface` | `--radius-surface` | 8px | Card, Accordion, Alert, Field's choice card, Popover, HoverCard, a menu, Select's and Combobox's lists, Command, CodeBlock, Empty, a table's card, SortableList, AttachmentGroup, Toast, the floating and inset Sidebar |
+| Overlay | `rounded-overlay` | `--radius-overlay` | 8px | Dialog (and CommandDialog), Drawer, Sheet |
+
+- **Nested corners are concentric**: a part in its parent's corner takes the parent's role less the
+  inset, never below 0, written as that arithmetic so it follows a retuned role:
+  `rounded-[max(0px,var(--radius-surface)-4px)]` for a menu row 4px inside its menu (4px at the
+  default). The same rule draws a tab trigger (the list's less 3px), the filled InputGroup's pills
+  and buttons (less 2px), the outline InputGroup's buttons (less the 5px that its border and the
+  addon's padding hold them in), the joined pieces of a ButtonGroup field and NumberStepper (less
+  the 1px border), a chip's remove button, Attachment's media tile, Snippet's and CodeBlock's
+  buttons, a Kbd in a Tooltip, a sidebar row's action and badge, the Switch's key, the Slider's
+  block and a `count` Badge in its host. A part flush with its parent's edge takes the parent's role
+  on that edge (Card's header, footer and cover image, Dialog's footer).
+- **An overlay on the screen's edge** rounds only the corners that face the page and keeps the
+  edges flush with the screen square: a Sheet from the right is `rounded-l-overlay`, the Drawer's
+  bottom sheet `rounded-t-overlay`, the sidebar's edge tab `rounded-r-control`.
+- **Joined groups keep their inner corners square**: ButtonGroup, ToggleGroup with `spacing={0}`
+  and NumberStepper round only their outer corners, to the control's radius.
+- **A control at 20px is a mark.** A Button of size `xs` or `icon-xs` and the sidebar group's 20px
+  action sit beside a Badge at a Badge's height; a control's 10px would make them pills.
+- **The Switch is a capsule** (#294, "Tecla"): a trough with a hairline edge, 36×20 (`sm` 28×16),
+  holding a raised key 2px inside it. The trough is a control, and at 20px tall 10px is half its
+  height, so its ends are round; the key, the trough's corner less the 2px inset, is a circle.
+  The maintainer accepted it as the consequence of the role. It stays a capsule only while
+  `--radius-control` is at least half the trough's height (10px, 8px at `sm`); an app that sets it
+  lower gets a rounded-square trough and key.
+- **The Slider is a control** (#297, "Fija"): its trough is `rounded-control` and holds a raised
+  block 3px inside it (its hairline 2px inside), each corner the trough's less the inset (7px and
+  8px at the default), and a 2px handle that is half a mark, like a track.
+- **A track is half a mark** (`rounded-[calc(var(--radius-mark)/2)]`, 2px): Progress, ScrollArea's
+  thumb, ResizeHandle's line and grip, Drawer's handle, Empty's bars.
+- **DataTableFrame is the one corner derived from what it holds**: the table's card keeps a surface's
+  corner and the tray's is that plus its 8px padding (`rounded-[calc(var(--radius-surface)+8px)]`,
+  16px), so the two curves share a centre.
+- **A circle stays only where the circle is the meaning**: RadioGroup's indicator, Avatar,
+  LoadingDots, Spinner.
+- **Pending: Calendar.** Its open redesign (PR #286) draws round days and a pill-shaped range
+  band; whether they follow the roles is for the maintainer to decide before either merges.
+- **Focus rings follow the shape**: they are box-shadows (`focus-ring`, `focus-ring-soft`,
+  `focus-ring-field`), never an `outline` or a clip.
+
+**The roles are in `@theme`, not `@theme inline`**, so `rounded-control` compiles to
+`border-radius: var(--radius-control)` and every side utility (`rounded-t-overlay`,
+`rounded-s-mark`) is generated too. Each is a fraction of `--radius` (`0.5rem`): mark × 0.5,
+control × 1.25, surface and overlay × 1. An app retunes them after the import:
+
+```css
+:root {
+  --radius: 0.375rem; /* every corner, in proportion: 3, 7.5, 6 and 6px */
+  --radius-control: 6px; /* one role alone; its concentric parts follow */
+}
+.dense-panel {
+  --radius-surface: 4px; /* a role inside one subtree */
+}
+```
+
+**`--radius` retunes the roles on `:root` only.** The roles are declared on `:root` and resolve
+there, so a `--radius` set on a subtree moves Tailwind's `rounded-md` inside it (that utility
+reads `--radius` where it is used) but not a component's `rounded-control`. To retune the
+components inside one subtree, set the role variables there (`--radius-control`,
+`--radius-surface`…); their concentric children follow. `--radius: 0` on `:root` squares every
+corner. `cn` knows the four role utilities
+(`src/lib/utils.ts`, compiled by `pnpm cn:tables` from `scripts/cn-config.ts`), so a caller's
+`rounded-full` on a part replaces its `rounded-control`; an app that merges classes with its own
+tailwind-merge adds the four names to its `theme.radius` the same way.
+
+**Tailwind's `rounded-sm` … `rounded-4xl` are the app's.** They stay in order and derive from
+`--radius` in `@theme inline` at Tailwind's own proportions (× 0.5, 0.75, 1, 1.5, 2, 3 and 4: 4,
+6, 8, 12, 16, 24 and 32px, Tailwind's stock values), for an app's own layouts. No component uses
+them, and their values say nothing about a role: `rounded-md` is not a control. `rounded-full` is
+for the circles above, and `rounded-xs` is Tailwind's own 2px, kept for the Tooltip's arrow.
+
+The other arbitrary values that remain in `src/components/` are geometry, not radius or type: a
 `max-w-[calc(100%-2rem)]`, a `translate-y-[calc(-50%_-_2px)]`, a `p-[3px]` on a tab list. Each is
 a one-off measurement with no scale to belong to.
 
@@ -299,8 +416,8 @@ and says it with the surface and the ink.
 
 Every component with a status state wears the same pair: the Badge's status variants, a
 destructive menu item under focus, a failed `Attachment`'s media, and the Toaster's typed toasts (`toast.success`, `toast.error`…).
-The destructive `Button` is the exception, because it is an action, not a status: it wears the
-same pair swapped (*Action hierarchy*).
+The destructive `Button` wears it too since #298, as an action: the tint and the ink, with a deeper
+tint on hover (*Action hierarchy*).
 
 The `Alert` is the exception, because it is panel-sized: it wears no surface at all. A neutral
 hairline, the title in the foreground, the description muted, and the status ink on the icon only.
@@ -332,14 +449,17 @@ holds every host pair at 4.5:1 from the stylesheet and `tests/browser/badge-pock
 measures them in a browser.
 
 **The geometry is a pocket.** 20px tall, 11px type (the other variants' is 10px), 6px of side
-padding, a 4px radius, and 8px to the label in a Button (the others sit 4px away). As its host's last child it sits at the
-trailing edge with the same inset above, below and after it (4px; 3px in a Button `xs` or `sm`),
-and its radius is the host's minus the inset, so the two curves are concentric (*Radius*). The
-host gives up its end padding with one `has-[>[data-slot=badge][data-variant=count]:last-child]`
+padding, a mark's 4px radius, and 8px to the label in a Button (the others sit 4px away). As its
+host's last child it sits at the trailing edge with the same inset above, below and after it (4px;
+3px in a Button `xs` or `sm`), and its radius is the host's minus the inset, never below 0, so the
+two curves are concentric (*Radius*; at the default radii 6px in a Button or a sidebar row, 7px in
+an `sm` Button, 4px in a tab, 1px in an `xs` Button and square in a menu item).
+The host gives up its end padding with one `has-[>[data-slot=badge][data-variant=count]:last-child]`
 rule (`Button`, `TabsTrigger`, `DropdownMenuItem`, `ContextMenuItem`, `SidebarMenuButton`), and the
 badge steps its height and type to the host's size. Anywhere else, including a table cell, it is a
-rounded chip. A `link` Button holding a Badge does not underline on hover: an underline propagates
-into the badge's text and a child cannot opt out of it, so the label dims to `text-primary/80`.
+chip with a mark's 4px corner. A `link` Button holding a Badge does not underline on hover: an
+underline propagates into the badge's text and a child cannot opt out of it, so the label dims to
+`text-primary/80`.
 
 ## Action hierarchy
 
@@ -359,14 +479,17 @@ catalog's one ring.
 default; `<Button type="submit">` is the explicit opt-in. With `asChild` the child keeps its own
 semantics and no `type` is forced onto it. `tests/components/button.test.tsx` holds all three.
 
-**`destructive` is the status tint inverted (#204).** The ink becomes the surface and the tint
-becomes the ink: `bg-destructive text-destructive-foreground`, red-700 under red-50 in light and
-red-300 under red-950 in dark, with a hover that mixes the role 12% toward `foreground` (darker in
-light, lighter in dark). It is the one solid colour in the hierarchy besides `default`, so the
-action that ends something reads at the weight of the primary one, in a dialog footer or a danger
-zone. In a dense list where the action repeats on every row, that weight is the cost: prefer a
-`ghost` icon button with a destructive menu item, or one destructive action after selection.
-Focus is the catalog's one ring.
+**`destructive` is soft: the status tint, with the role as its ink (#298).** It wears what a
+destructive Badge or menu item wears, `bg-destructive/10 text-destructive` (`/20` in dark), and its
+hover deepens the tint to `/20` (`/30` in dark). It replaced the solid `bg-destructive
+text-destructive-foreground` of #204. It reads closer in weight to `secondary` than to `default`,
+so `default` stays the one solid action in a view, and the red, the word and the place in a dialog
+footer or a danger zone carry the warning. Focus keeps the soft focus's width and swaps its role:
+the edge turns `destructive` at 40% and the 3px ring is `destructive` at 20% (40% in dark), never
+the neutral ring around a red label. In light the hovered label reads 4.38:1, below 4.5:1, by the
+maintainer's choice (*Text contrast*). A caller that needs the old solid action writes a variant of
+its own (MIGRATION-0.7). In a dense list where the action repeats on every row, prefer a `ghost`
+icon button with a destructive menu item, or one destructive action after selection.
 
 **Inside an Alert, the action is `secondary` at `size="sm"`, and the dismiss icon stays `ghost`.** The
 Alert has no fill, so the quiet filled button reads as an action without taking the page's `default`
@@ -424,13 +547,17 @@ Never `ring-*` by hand.
   26% and a 1px one at 40% in dark); the maintainer later chose the focus of the reference image
   (#278, "Contorno") and the quieter cut went. The opt-in `filled` `InputGroup` has no border to
   darken and wears the ring with a 1px inset line of `--focus-edge` (`focus-line-soft`, which keeps
-  the name it had as the soft focus's line). It is the one field that draws an inner line.
+  the name it had as the soft focus's line). It is the one field that draws an inner line; the
+  Slider (#297), which has no border either, draws the same.
 - **A part that darkens its own border on focus and is not a text field** (Select, Field cards,
   Button, Toggle, Badge) wears the **soft focus**: the border takes `--ring-soft` and a 3px ring of
   it at 30% sits outside. It is the `focus-ring-soft` utility (`ring-3 ring-ring-soft/30`) beside
   `focus-visible:border-ring-soft`; the two are always written together, and `tokens.test.ts` fails
   when one appears without the other. `--ring-soft` is `neutral-400` in light and `neutral-500` in
-  dark.
+  dark. The destructive Button keeps the width and swaps the role (#298): its edge is
+  `border-destructive/40` and its ring `ring-destructive/20` (`/40` in dark), so a red label is
+  never framed in grey. On the page the edge reads 2.23:1 and the ring 1.47:1 in light; in dark the
+  edge and the ring composite to one band of 2.49:1.
 - **A selection control** (Checkbox, RadioGroup, Switch) wears the soft focus
   **in the selection blue** (#246, the maintainer's *Halo*): the edge turns `--selection` and a 3px
   glow of it sits outside, at 30% (34% in dark, where 30% fades more). It is the
@@ -439,14 +566,15 @@ Never `ring-*` by hand.
   other. On a checked control the edge is already the fill, so the glow is the only change. Hover
   draws no edge change (the maintainer's note); only a checked control's fill takes 10% of
   `foreground` (darker in light, lighter in dark), its edge with it.
-- **The Slider thumb** (#249, the maintainer's *Burbuja*) shows focus inside itself: on keyboard
-  focus, as during a drag, its 16px disc becomes a 4px ring around a 6px core of the selection blue
-  and a bubble shows the value. The core is `selection` in light and, in dark, the lightened blue
-  mixed 70% toward the page, because the disc there is `foreground`: 4.79:1 and about 4.4:1
-  against the disc, so the Slider clears 3:1 and is not part of the exception below. A hover only
-  darkens the disc's hairline.
+- **The Slider** (#297, the maintainer's *Fija*) wears the field focus of a field with no border
+  to darken, as the `filled` InputGroup does: while a thumb has keyboard focus, the row draws a 1px
+  line of `--focus-edge` inside (`focus-line-soft`, on the root's `::after`, so it lies over the
+  block) and the `focus-ring-field` halo outside; the handle turns firmer and grows 1.43 times. An
+  invalid slider keeps a destructive line, and its halo turns `ring-destructive/30` on focus. A
+  hover is the fields' `field-hover` veil over the trough, absent while focused, disabled or
+  invalid. There is no blue.
 - **A part with no border to darken** (Tabs, Accordion,
-  Breadcrumb, Sidebar, Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast,
+  Breadcrumb, Sidebar, Attachment, ScrollArea, DataTable's card, CodeBlock, Item, FilterParams, Toast,
   ResizeHandle, FilterBar's chip) wears the **opaque focus**: a 2px ring of `--ring`
   (`neutral-500` in both themes), the `focus-ring` utility (`ring-2 ring-ring!`). It is
   `!important`, so nothing recolours it while it is focused.
@@ -454,7 +582,7 @@ Never `ring-*` by hand.
 Where focus lands on one element and the ring is drawn on another, the same utility rides the
 variant that carries it: `group-focus-visible/checkbox:focus-ring-selection` (Checkbox, Switch,
 RadioGroup), `group-focus-visible/resize-handle:focus-ring` (the line inside ResizeHandle), `has-[:focus-visible]:focus-ring` (Attachment, ScrollArea,
-Table, CodeBlock),
+DataTable, CodeBlock),
 `has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field` (InputGroup, in both its
 variants), `has-[>[data-slot=input]:focus-visible]:focus-ring-field` (a ButtonGroup holding an
 Input) and
@@ -496,21 +624,22 @@ well with an inset line, lifted pills and foreground prefixes. The maintainer ch
 from the field-colour prototype: the first language, for all of them. The rule:
 
 - **At rest, every field is a 1px `--input` border on the faint `input` tint**: `bg-input/20` in
-  light (`#fafafa` on white) and `dark:bg-input/30` in dark (`#111111`), `rounded-md`. `Input`,
+  light (`#fafafa` on white) and `dark:bg-input/30` in dark (`#111111`), `rounded-control`. `Input`,
   `Textarea`, `Select`, `InputGroup`, a `ButtonGroup` holding an `Input`, `SearchInput`,
   `NumberStepper`, the `Combobox` field and `Composer` all measure the same fill and the same
   border, in both themes (`tests/browser/field-contorno.spec.ts`).
 - **A compound is flat.** `InputGroup` (its default variant is `outline`) and a `ButtonGroup` that
   holds an `Input` have no `muted` well, no padding and no gap. The control inside paints no
   border, fill or ring of its own; the addons and the pieces are transparent, with no shadow or
-  ring, and square inside the clip. The radius is the field's `rounded-md`, so the corners stay
-  concentric.
+  ring, and square inside the clip. The radius is the field's `rounded-control`, so the corners
+  stay concentric.
 - **Pieces are split by a 1px `--input` line.** In an `InputGroup`, a `segment` addon is closed off
   by `border-inline-end` (the start addon) or `border-inline-start` (the end addon). In a
   `ButtonGroup`, every flat piece but the first (the input, a `ButtonGroupText`, an `outline` or
   `ghost` button) has `border-inline-start`, and a `ButtonGroupSeparator` is not needed beside an
-  input. The pieces at the two ends round their outer corners to `--radius-md` less the border, so
-  they sit inside the border without a clip, which would also cut a focused button's ring.
+  input. The pieces at the two ends round their outer corners to `--radius-control` less the
+  border, so they sit inside the border without a clip, which would also cut a focused button's
+  ring.
 - **Prefixes, suffixes and placeholders are `--muted-foreground`, everywhere**: `InputGroupText`,
   `InputGroupAddon`, `ButtonGroupText` beside an `Input`, and the placeholder of every control. A
   button inside the field is an action and keeps its own ink.
@@ -523,18 +652,19 @@ from the field-colour prototype: the first language, for all of them. The rule:
   the input, as a label would. A button inside is its own Tab stop and shows its own ring.
 - **Numbers are tabular.** An `Input` of `type="number"`, or of `inputmode` `numeric` or `decimal`,
   sets `tabular-nums` through its own attribute (`[&[inputmode=numeric]]:tabular-nums`), so
-  `InputGroupInput` and `NumberStepper` inherit it; `Composer`'s count and a Slider's readout (the
-  demos') are tabular too, so digits do not shift as they change.
+  `InputGroupInput` and `NumberStepper` inherit it; `Composer`'s count and the Slider's value
+  (`slider-value`) are tabular too, so digits do not shift as they change.
 
 A group of buttons alone is not a field and keeps its shared borders: every `ButtonGroup` rule is
 behind `has-[>[data-slot=input]]`.
 
 **`InputGroup` has a `filled` variant, an opt-in (#264, #278).** `variant="filled"` is the Relleno
 compound field the maintainer chose before Contorno: a `muted` fill held by a 1px inset line of
-`--input`, with no border and a 2px inset (`rounded-lg`), where a `segment` addon and a `ghost`
-`InputGroupButton` sit as inset pills (`bg-background`, `shadow-xs` and a 5% `ring-foreground`
-hairline; lighter than the fill in dark). It has no border to darken, so it draws the field ring
-with a 1px inset line of `--focus-edge`. It is the default no longer: it does not match the surface
+`--input`, with no border and a 2px inset (a control's `rounded-control`), where a `segment` addon
+and a `ghost` `InputGroupButton` sit as inset pills (`bg-background`, `shadow-xs` and a 5%
+`ring-foreground` hairline; lighter than the fill in dark), their corner the field's less the
+inset. It has no border to darken, so it draws the field ring with a 1px inset line of
+`--focus-edge`. It is the default no longer: it does not match the surface
 `Input` and `Select` share, so choose it only for a field whose addons are the point and which
 does not sit in a form of text fields. The text on a segment is `--muted-foreground` there too.
 
@@ -603,6 +733,32 @@ checked one the edge is the fill, so the glow is the only signal, and it is 3.14
 edge at 3:1, so neither can fade further, and `focus-ring.spec.ts` holds the 3px glow at 30% or 34%
 of `--selection` beside a `--selection` edge in a real browser.
 
+**The Slider's handle is below 3:1 on purpose too** (#297). The handle, the thin bar 6px inside
+the end of the block, is `ring` at 45% at rest and 65% while the reader interacts (a fine
+pointer's hover, keyboard focus, a drag, a finger down). WCAG 1.4.11 asks 3:1 of a graphic that
+identifies a control's state, and the maintainer chose a lighter handle (the *Neutro* ink, over a
+`muted-foreground` and a `foreground` one) knowing it measures below that. That rests on the value
+being written as text in the row (`slider-value`): a caller who passes `showValue={false}` must
+write the value elsewhere, beside the slider, or the exception no longer holds. Each thumb also
+announces it (`aria-valuenow`, and `aria-valuetext` with the unit when `format` is given), and the
+block's own end shows where it sits. Measured from rendered pixels in the built docs:
+
+| | Light | Dark |
+| --- | --- | --- |
+| Handle at rest (`ring` at 45%), on the block | 1.82:1 | 1.61:1 |
+| Handle interacting (`ring` at 65%), on the block | 2.49:1 | 2.00:1 |
+| Label on the block (`foreground`) | 17.93:1 | 13.01:1 |
+| Value on the trough (`muted-foreground`) | 7.17:1 | 7.31:1 |
+| Value on the block | 7.81:1 | 5.26:1 |
+| Invalid edge on the page | 6.42:1 | 6.11:1 |
+| Block on the trough | 1.09:1 | 1.39:1 |
+
+The block against the trough is a step of surface, not a boundary held to 3:1: its hairline and the
+drop shadow carry the edge, and the value written as text says where it ends.
+`tests/theme/tokens.test.ts` holds the handle at 1.8:1 and 2.4:1 in light and 1.6:1 and 1.95:1 in
+dark, so it cannot fade further, keeps the interacting ink firmer than the resting one, and holds
+the label and the value at 4.5:1.
+
 **The resting field border is below 3:1 on purpose too.** `--input`, the 1px hairline of every
 field at rest (Input, Textarea, Select, InputGroup, a ButtonGroup holding an Input), and the inset
 line of the opt-in filled InputGroup, is `neutral-200` in light and white at 12% in dark. WCAG
@@ -665,7 +821,7 @@ never `data-[orientation=horizontal]:`; `group-data-disabled/field:`, never
 `group-data-[disabled=true]/field:`. One name covers the Radix surface and the Base UI one, so
 Dialog and Combobox read alike and a component that changes libraries changes no class. A bracket
 survives in exactly two places: a state the layer declares no variant for — Tooltip's
-`data-[state=delayed-open]:`, Table's `data-[state=selected]:`, Sidebar's `data-[state=collapsed]:`
+`data-[state=delayed-open]:`, DataTable's `data-[state=selected]:`, Sidebar's `data-[state=collapsed]:`
 — and an attribute that is not a state at all, `data-[slot=…]`, `data-[variant=…]`, `data-[size=…]`,
 `data-[side=…]`, `data-[collapsible=…]`.
 
@@ -729,14 +885,25 @@ field's position on every frame to prove the move is gradual.
 **A control's change of state moves a little, and never ahead of the state.** Checkbox, RadioGroupItem
 and Switch show their new state with a short transition on `clip-path`, `scale` and `opacity`, or
 `transform`, never on layout: a tick revealed from the left (150ms), a radio dot scaling in from 0.6
-with opacity (150ms), a switch thumb sliding (180ms, 150ms back). All use the strong ease-out,
-`cubic-bezier(0.23, 1, 0.32, 1)`, and all stay under 200ms. Unchecking is faster or instant: the tick
-and the dot are cut on the same frame. The motion is a transition, not a keyframe animation, so a
+with opacity (150ms), a switch's key sliding (180ms each way, with the trough's fill). The tick and
+the dot use the strong ease-out, `cubic-bezier(0.23, 1, 0.32, 1)`; the key travels from one end to
+the other, so it takes the strong ease-in-out, `cubic-bezier(0.77, 0, 0.175, 1)`, a physical key
+that starts and lands. All stay under 200ms. Unchecking the tick and the dot is instant:
+both are cut on the same frame. The motion is a transition, not a keyframe animation, so a
 second press retargets it from where it is, and the indicator is always mounted, so a control that
 renders already checked plays nothing. `aria-checked` and `data-state` are set before the first frame,
 so the motion delays neither what a screen reader reads nor what a keyboard toggle does.
 `tests/browser/state-motion.spec.ts` holds the curve, the durations, the instant uncheck and the
 collapse under reduced motion.
+
+**A slider glides on a keyboard step and follows a drag (#297).** A keyboard step, Home, End or a
+controlled change moves the Slider's thumb and its block together, 150ms on the strong ease-in-out,
+`cubic-bezier(0.77, 0, 0.175, 1)`: the thumb by a transform put back where it was and let go
+(FLIP), the block by a transition of its `clip-path`. Both are interruptible: a step that lands
+mid-glide starts from where the thumb is drawn. While a pointer drags nothing moves on its own; the
+value follows the pointer 1:1, and a drag that starts mid-glide takes the thumb to the pointer at
+once. The handle's colour and length change in 150ms. Under reduced motion the thumb does not
+glide at all (the component reads the query) and the block's transition collapses with the rest.
 
 **A press is felt by scaling the whole piece (#261).** A pointer-pressed Button scales to 0.97 from
 its centre: 90ms in, 170ms out, `cubic-bezier(0.23, 1, 0.32, 1)`, on `scale` only (the colour and
@@ -768,7 +935,7 @@ The one motion CSS cannot reach, SortableList's springs, played with the Web Ani
   composite widgets. Radix and Base UI guarantee it; the tests exercise it.
 - **Focus is always visible**, per *Surfaces, borders and focus*.
 - **No colour-only communication.**
-- **A compact control is a 24px target (WCAG 2.5.8).** `Switch` (`sm` is 24×14, `default` 28×16.6),
+- **A compact control is a 24px target (WCAG 2.5.8).** `Switch` (`sm` is 28×16, `default` 36×20),
   `Checkbox` and `RadioGroupItem` (16×16) are drawn under 24px, so each is a button of at least
   24px (24 tall for `Switch`, 24×24 for the others) with the visible track, box or circle
   (`switch-track`, `checkbox-box`, `radio-group-circle`) drawn inside it. A negative margin gives
@@ -782,6 +949,12 @@ The one motion CSS cannot reach, SortableList's springs, played with the Web Ani
   part is for layout. The cost is that the margin the target borrows (4px each side of a
   `Checkbox`) must be free: keep compact controls at least 24px apart centre to centre and
   another target out of that margin. `tests/browser/target-size.spec.ts` measures it.
+- **A Slider's target is its whole row (#297).** A thumb is 12px along the axis, but the root, a
+  32px row (48px wide when vertical), takes the press: anywhere on it sets the nearest thumb and
+  starts a drag. The cursor is `ew-resize` (`ns-resize` vertical) under a fine pointer, and a touch
+  scrolls the page across the axis (`touch-pan-y`, `touch-pan-x`) until it has moved 4px along it.
+  A touch that first moves 4px across the axis stays a pan for the whole gesture: never a drag,
+  and never a tap that sets the value on release, even when the browser does not scroll.
 - **A component announces its own state.** `Progress` forwards `value` and, with `announce`,
   speaks its stage; Dialog and Sheet are
   labelled by their title and described by their description through Radix's own ids.
@@ -841,9 +1014,10 @@ Then the component is adapted, whichever road it came by:
 3. **Put the geometry in the component**, on the radius scale and Tailwind's spacing scale.
 4. **Draw from `lucide-react`**, sized by the component that contains the icon. A component
    imports lucide directly; `@robomous/ui-core/icons` is the consumer's door to the same set.
-5. **Give it `data-slot`**, unique to the part, and a `className` that merges last through `cn`. A
-   part whose primitive renders no element (a Radix or Base UI root, portal or provider: Dialog,
-   Select, DropdownMenuSub) still names its slot and is tagged `@virtual` in its JSDoc; the docs
+5. **Give it `data-slot`**, unique to the part, and a `className` that merges last through `cn`,
+   imported from `@/lib/utils`, the one that knows the role radii (*Radius*). A part whose
+   primitive renders no element (a Radix or Base UI root, portal or provider: Dialog, Select,
+   DropdownMenuSub) still names its slot and is tagged `@virtual` in its JSDoc; the docs
    then list the slot as one that never reaches the page, and `tests/components/virtual-slots.test.tsx`
    renders it to prove that. Never select on it.
 6. **Hold it to the rules above**: a button renders `type="button"` unless asked (*Action
@@ -888,7 +1062,7 @@ Each rule above is held by the cheapest check that can see it. The scripts that 
 | Nothing removed or narrowed since 0.6: every export (`public-api-0.6.json`), and every part's props, variants, defaults and `data-slot`s (`props-0.6.json`), unless the migration guide names it | `tests/docs/public-api.test.ts`, `tests/docs/props-compat.test.ts` |
 | The docs pipeline: every component has a page and an API, the manifest and `docs/generated/` are current, every Markdown link and heading anchor resolves, the component count in prose is right | `tests/docs/*.test.ts`, `pnpm docs:check` |
 | The packed tarball installs, its stylesheet compiles under a real Tailwind with the components' utilities, shadcn's layer and no physical palette, its entry imports and renders, `dist/` carries no `@/` import, `shadcn` is not a runtime dependency, UI SDK is an exact-pinned dependency that only `SortableList` and `ComboboxVirtualList` pull in, a Button-only bundle stays small, `./icons` re-exports lucide, the agent docs ship, the 0.6 exports are all there, and a Vite + React Router app builds and renders from it | `tests/package/consumer.test.ts` (`pnpm test:package`) |
-| In a real browser: focus moves in, is trapped, returns to the trigger; menus, Select, Combobox, Popover, Tooltip and HoverCard open by keyboard and pointer and stay inside the viewport; scroll regions are reachable by keyboard; compact controls are 24px targets; Table and ScrollArea scroll inside themselves at a phone width; the Sidebar becomes a Sheet below 768px; reduced motion collapses animations | `tests/browser/*.spec.ts` (`pnpm test:browser`) |
+| In a real browser: focus moves in, is trapped, returns to the trigger; menus, Select, Combobox, Popover, Tooltip and HoverCard open by keyboard and pointer and stay inside the viewport; scroll regions are reachable by keyboard; compact controls are 24px targets; DataTable and ScrollArea scroll inside themselves at a phone width; the Sidebar becomes a Sheet below 768px; reduced motion collapses animations | `tests/browser/*.spec.ts` (`pnpm test:browser`) |
 | axe-core WCAG 2.2 A/AA over every demo in light and dark, and each overlay open; exceptions only per rule and element, each with its issue or its evidence of a false positive | `tests/browser/a11y.spec.ts` (`pnpm test:browser`) |
 | The look of representative states (variants, sizes, disabled, invalid, checked, open overlays, phone layouts) in light and dark, against reviewed baselines taken in one pinned container | `tests/visual/components.spec.ts` (`pnpm test:visual`) |
 | The harness itself | `tests/harness.test.tsx` |

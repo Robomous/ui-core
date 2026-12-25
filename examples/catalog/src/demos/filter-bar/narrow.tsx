@@ -47,7 +47,7 @@ const filters: FilterBarFilter[] = [
  */
 export default function Narrow() {
   return (
-    <div className="w-full max-w-[22rem] rounded-xl border p-3">
+    <div className="w-full max-w-[22rem] rounded-lg border p-3">
       <FilterBar
         filters={filters}
         defaultValues={{ status: ["paid", "overdue", "pending"] }}

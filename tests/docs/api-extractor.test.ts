@@ -236,22 +236,41 @@ describe("extract-api: determinism", () => {
 });
 
 describe("extract-api: coverage", () => {
-  const indexFile = path.join(REPO, "src", "index.ts");
-  const source = ts.createSourceFile(
-    indexFile,
-    fs.readFileSync(indexFile, "utf8"),
-    ts.ScriptTarget.Latest,
-  );
+  // The main entry and every subpath entry compiled from `src/<name>.ts`: a subpath that exported a
+  // component would need its pages as much as the main entry's do.
+  const exportsMap = JSON.parse(fs.readFileSync(path.join(REPO, "package.json"), "utf8"))
+    .exports as Record<string, unknown>;
+  const entryFiles = Object.values(exportsMap)
+    .map((target) => (target as { import?: string }).import)
+    .flatMap((built) => (built ? [/^\.\/dist\/(.+)\.js$/.exec(built)?.[1]] : []))
+    .filter((name): name is string => Boolean(name))
+    .map((name) => path.join(REPO, "src", `${name}.ts`));
   const componentExports: string[] = [];
-  for (const statement of source.statements) {
-    if (!ts.isExportDeclaration(statement) || !statement.exportClause) continue;
-    if (!ts.isNamedExports(statement.exportClause)) continue;
-    const from = statement.moduleSpecifier;
-    if (!from || !ts.isStringLiteral(from) || !from.text.startsWith("./components/")) continue;
-    for (const element of statement.exportClause.elements) componentExports.push(element.name.text);
+  for (const entryFile of entryFiles) {
+    const source = ts.createSourceFile(
+      entryFile,
+      fs.readFileSync(entryFile, "utf8"),
+      ts.ScriptTarget.Latest,
+    );
+    for (const statement of source.statements) {
+      if (!ts.isExportDeclaration(statement) || !statement.exportClause) continue;
+      if (!ts.isNamedExports(statement.exportClause)) continue;
+      const from = statement.moduleSpecifier;
+      if (!from || !ts.isStringLiteral(from) || !from.text.startsWith("./components/")) continue;
+      for (const element of statement.exportClause.elements) {
+        componentExports.push(element.name.text);
+      }
+    }
   }
 
-  it("covers every component export of src/index.ts exactly once", () => {
+  it("reads the main entry, where DataTable is exported since 0.7", () => {
+    expect(entryFiles.map((file) => path.relative(REPO, file).replaceAll("\\", "/"))).toEqual(
+      expect.arrayContaining(["src/index.ts"]),
+    );
+    expect(componentExports).toEqual(expect.arrayContaining(["Button", "DataTable"]));
+  });
+
+  it("covers every component export of every entry exactly once", () => {
     expect(componentExports.length).toBeGreaterThan(100);
     const owners = new Map<string, string[]>();
     for (const component of apis) {

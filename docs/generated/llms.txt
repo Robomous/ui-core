@@ -29,7 +29,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [RadioGroup](components/radio-group.md): One tab stop for the whole group. The arrow keys move the selection, not just focus, and `aria-invalid` styles the invalid state.
 - [Checkbox](components/checkbox.md): A box the reader ticks, with an indeterminate state for select-all. Its state is `aria-checked`, and inside a form it still posts its value.
 - [Switch](components/switch.md): A setting that applies the moment it is flipped. `role="switch"` with `aria-checked`, not a pressed button, which says something else.
-- [Slider](components/slider.md): A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.
+- [Slider](components/slider.md): A value, or a range of them, set in one row that names it, shows it and says it. Each thumb, the element a screen reader announces, carries its own name.
 - [NumberStepper](components/number-stepper.md): A single-line number field with decrement and increment buttons, a step, bounds, and parsing that follows the locale. Base UI's NumberField drawn as an InputGroup.
 - [Calendar](components/calendar.md): A month of days to read and to choose from, one day or a range, as ISO dates. A grid with the WAI-ARIA date picker keys, words from Intl and no date library.
 - [Select](components/select.md): A listbox behind a button, with two trigger heights and a `multiline` mode for a value too long to clamp to one line.
@@ -52,8 +52,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 - [Error](components/error.md): An operation's error, one sentence in the destructive ink behind an alert icon, with an optional label and follow-up link. Exported as `ErrorMessage`.
 - [Progress](components/progress.md): A progress indicator that fills by `value` over `max` and feeds `aria-valuenow`. A `label` names it and brings the overall percent; `stages` names the steps, each with its own percent; `type` draws it as a bar, segments or a ring. The value moves on a spring that keeps up with bursts.
 - [Spinner](components/spinner.md): A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.
-- [AsciiLoader](components/ascii-loader.md): Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.
-- [LoadingDots](components/loading-dots.md): Deprecated in 0.7 for AsciiLoader. Three breathing dots for work running in the background, set inline after the words that name it.
+- [LoadingDots](components/loading-dots.md): Three breathing dots for work running in the background, set inline after the words that name it.
 - [Skeleton](components/skeleton.md): A loading placeholder, an `animate-pulse` block shaped by the `className` you give it, standing in for content that has not arrived yet.
 - [Toast](components/toast.md): A short message about something the reader just did, shown for a moment. `Toaster` follows the `dark` class on `<html>`, and typed toasts carry their status in the icon alone.
 - [Empty](components/empty.md): The panel that says what is missing and what to do about it, in place of a blank list.
@@ -74,7 +73,7 @@ steps or literal colours. Each reference below lists a component's parts, props,
 
 - [Card](components/card.md): A bounded surface for a header, a body and a footer, all sharing one spacing scale that a single `size` prop tightens at once.
 - [Item](components/item.md): A row with its own media, title, description and actions, for a list where each entry is more than one line of text.
-- [Table](components/table.md): A native table in a rounded card that is also its horizontal scroller, with hairlines between rows only. The header reads quieter than the data, and a TableFrame can seat it on a muted tray under a title.
+- [DataTable](components/data-table.md): The table of the system, on TanStack Table v9, for rows the reader compares across shared columns. It sorts, filters, hides columns, selects rows and pages, each slice controlled or held for you; turned off, it is a plain table with a caption, a summary row and a frame.
 - [Avatar](components/avatar.md): A person or thing reduced to a circle, in three sizes carried as `data-size`. `AvatarFallback` stands in for a missing or still-loading image, so render it every time.
 - [Attachment](components/attachment.md): An uploaded file as a card. `state` drives every part's styling, from a dashed idle drop target through a shimmering upload to a settled `done`.
 - [CodeBlock](components/code-block.md): Multi-line source to scan or paste. A filename header with a copy button, line numbers, highlighted, added and removed lines, linkable lines and a language switcher.

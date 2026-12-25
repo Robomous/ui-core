@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { CopyIconSwap, useCopy } from "@/lib/clipboard";
 import { Button } from "./button.js";
 import { Input } from "./input.js";
@@ -19,11 +19,12 @@ const GROUP_BASE =
  * between them. Hover draws the field veil (`field-hover`) over the fill. Focus draws the field
  * ring and a 1px inset line of `--focus-edge` around the whole piece, the one field that draws an
  * inner line, because it has no border to darken; invalid turns the line, and the focus ring,
- * destructive; a read-only control draws the line alone. `rounded-lg` is the pills' `rounded-md`
- * plus the inset, so the corners stay concentric.
+ * destructive; a read-only control draws the line alone. The field has a control's corner
+ * (`rounded-control`) and the pills inside it that less the 2px inset, so the corners stay
+ * concentric.
  */
 const FILLED_GROUP =
-  "items-stretch gap-0.5 rounded-lg bg-muted p-0.5 inset-ring-1 inset-ring-input hover:not-has-[:focus-visible]:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:not-has-[>textarea:disabled]:field-hover in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control]:focus-visible]:focus-line-soft has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 dark:has-[[data-slot][aria-invalid=true]]:inset-ring-destructive/50 dark:has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive/50 has-[>input:disabled]:bg-muted/50 has-[>input:disabled]:inset-ring-input/50 has-[>textarea:disabled]:bg-muted/50 has-[>textarea:disabled]:inset-ring-input/50 [&>input]:h-auto";
+  "items-stretch gap-0.5 rounded-control bg-muted p-0.5 inset-ring-1 inset-ring-input hover:not-has-[:focus-visible]:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:not-has-[>textarea:disabled]:field-hover in-data-[slot=combobox-content]:focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control]:focus-visible]:focus-line-soft has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 dark:has-[[data-slot][aria-invalid=true]]:inset-ring-destructive/50 dark:has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:inset-ring-destructive/50 has-[>input:disabled]:bg-muted/50 has-[>input:disabled]:inset-ring-input/50 has-[>textarea:disabled]:bg-muted/50 has-[>textarea:disabled]:inset-ring-input/50 [&>input]:h-auto";
 
 /**
  * The `outline` field, the default: the surface of every field (#278, "Contorno"), what `Input`
@@ -33,7 +34,7 @@ const FILLED_GROUP =
  * field and `Composer` are built on it.
  */
 const OUTLINE_GROUP =
-  "items-center rounded-md border border-input bg-input/20 in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 hover:not-has-[:focus-visible]:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:not-has-[>textarea:disabled]:field-hover has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[[data-slot=input-group-control]:focus-visible]:border-focus-edge has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-md dark:bg-input/30 dark:has-[[data-slot][aria-invalid=true]]:border-destructive/50";
+  "items-center rounded-control border border-input bg-input/20 in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 hover:not-has-[:focus-visible]:not-has-[[data-slot][aria-invalid=true]]:not-has-[>input:disabled]:not-has-[>textarea:disabled]:field-hover has-data-[align=block-end]:rounded-control has-data-[align=block-start]:rounded-control has-[[data-slot=input-group-control]:focus-visible]:border-focus-edge has-[[data-slot=input-group-control]:focus-visible]:focus-ring-field has-[[data-slot=input-group-control][readonly]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:has-[[data-slot=input-group-control]:focus-visible]:ring-destructive/30 has-[textarea]:rounded-control dark:bg-input/30 dark:has-[[data-slot][aria-invalid=true]]:border-destructive/50";
 
 const inputGroupVariants = cva(GROUP_BASE, {
   variants: {
@@ -122,10 +123,10 @@ function InputGroup({
  * lifts it above the fill rather than sinking it below.
  */
 const INSET_PILL =
-  "rounded-md bg-background text-foreground shadow-xs ring-1 ring-foreground/5 dark:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_10%)]";
+  "rounded-[max(0px,var(--radius-control)-2px)] bg-background text-foreground shadow-xs ring-1 ring-foreground/5 dark:bg-[color-mix(in_oklab,var(--muted),var(--foreground)_10%)]";
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-1 py-2 text-xs/relaxed font-medium text-muted-foreground select-none group-data-disabled/input-group:[&>svg]:opacity-50 **:data-[slot=kbd]:rounded-[calc(var(--radius-sm)-2px)] **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:text-[0.625rem] [&>svg:not([class*='size-'])]:size-3.5",
+  "flex h-auto cursor-text items-center justify-center gap-1 py-2 text-xs/relaxed font-medium text-muted-foreground select-none group-data-disabled/input-group:[&>svg]:opacity-50 **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:text-[0.625rem] [&>svg:not([class*='size-'])]:size-3.5",
   {
     variants: {
       /**
@@ -170,7 +171,7 @@ const inputGroupAddonVariants = cva(
  * takes the same `align` and `variant` as the filled addon.
  */
 const outlineAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-1 py-2 text-xs/relaxed font-medium text-muted-foreground select-none group-data-disabled/input-group:[&>svg]:opacity-50 **:data-[slot=kbd]:rounded-[calc(var(--radius-sm)-2px)] **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:text-[0.625rem] [&>svg:not([class*='size-'])]:size-3.5",
+  "flex h-auto cursor-text items-center justify-center gap-1 py-2 text-xs/relaxed font-medium text-muted-foreground select-none group-data-disabled/input-group:[&>svg]:opacity-50 **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:text-[0.625rem] [&>svg:not([class*='size-'])]:size-3.5",
   {
     variants: {
       align: {
@@ -239,8 +240,10 @@ function InputGroupAddon({
   );
 }
 
+// Concentric with the field's corner (#290): the filled field insets its pills 2px; the outline
+// field's border and the addon's end padding hold a button about 5px in from its corner.
 const inputGroupButtonVariants = cva(
-  "flex items-center gap-2 rounded-md text-xs/relaxed shadow-none",
+  "flex items-center gap-2 rounded-[max(0px,var(--radius-control)-2px)] text-xs/relaxed shadow-none group-data-[variant=outline]/input-group:rounded-[max(0px,var(--radius-control)-5px)]",
   {
     variants: {
       /**
@@ -249,7 +252,7 @@ const inputGroupButtonVariants = cva(
        * easy to hit in the group.
        */
       size: {
-        xs: "h-5 gap-1 rounded-[calc(var(--radius-sm)-2px)] px-1 [&>svg:not([class*='size-'])]:size-3",
+        xs: "h-5 gap-1 px-1 [&>svg:not([class*='size-'])]:size-3",
         sm: "gap-1",
         "icon-xs": "size-6 p-0 has-[>svg]:p-0",
         "icon-sm": "size-7 p-0 has-[>svg]:p-0",

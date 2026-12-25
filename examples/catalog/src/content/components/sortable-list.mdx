@@ -3,7 +3,7 @@ title: SortableList
 description: Experimental. A list the reader puts in order, by dragging an item or by moving it with the keyboard. Its value is the order, as an array of the items' keys.
 related: [toggle-group, scroll-area, item]
 whenToUse: The reader decides an order that matters, such as pipeline steps, priorities or precedence, and the list is short enough to see or scroll through.
-whenNotToUse: The order is a sort the data already has, such as by date or by score; sort a Table instead. Don't use it to pick items; that is a Checkbox list or a Combobox.
+whenNotToUse: The order is a sort the data already has, such as by date or by score; sort a DataTable instead. Don't use it to pick items; that is a Checkbox list or a Combobox.
 builtOn:
   - name: UI SDK createReorder
     docsUrl: https://ui-sdk.dev/docs
@@ -97,7 +97,7 @@ shape the whole item is what the reader grabs, so it can hold no button or link 
 
 `handle` moves the grab to a `SortableListHandle` inside each item, and touch scrolling over the
 items works as usual. The list becomes a grid: each item is a row, its handle the first cell, and
-an optional `SortableListRemove`, a round ×, the last. Write both as direct children of the item;
+an optional `SortableListRemove`, an ×, the last. Write both as direct children of the item;
 whatever else it holds shares the cell between them. Name each after its item:
 `aria-label="Reorder Item 2"` and `aria-label="Remove Item 2"`.
 
@@ -163,7 +163,7 @@ scrolls `handle`, as here, and keep the default shape for short lists.
   dont={[
     "Don't put a button or link in an item without `handle`, nor any control but SortableListRemove in a row.",
     "Don't use an index or a label that can change as an item's `value`.",
-    "Don't use it to sort data by a column; that is a Table.",
+    "Don't use it to sort data by a column; that is a DataTable.",
     "Don't make reordering the only way to do something a menu could do in one step.",
   ]}
 />

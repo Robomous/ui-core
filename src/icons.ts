@@ -9,10 +9,10 @@
  * import { CheckIcon, type LucideIcon } from "@robomous/ui-core/icons";
  * ```
  *
- * It is a subpath, not part of the main entry, for two reasons. Five lucide names — `Badge`,
- * `Command`, `Sheet`, `Sidebar`, `Table` — are also components here, so the two surfaces cannot
+ * It is a subpath, not part of the main entry, for two reasons. Four lucide names — `Badge`,
+ * `Command`, `Sheet`, `Sidebar` — are also components here, so the two surfaces cannot
  * share a namespace. And the main entry is listed name by name so it can be read in one file,
- * which six thousand icons would end. Prefer the `…Icon` spelling (`TableIcon`, not `Table`); it
+ * which six thousand icons would end. Prefer the `…Icon` spelling (`SheetIcon`, not `Sheet`); it
  * is what the components use and it cannot be mistaken for one of them.
  *
  * lucide-react has no side effects, so an import of one icon bundles one icon.

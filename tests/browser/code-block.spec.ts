@@ -4,7 +4,7 @@
  * holds what needs real focus and layout: one Tab stop for the row, the arrows moving focus and the
  * selection together, Tab leaving the row for the code, and a line-number link big enough to hit.
  */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { openDemo } from "./fixture";
 
@@ -153,5 +153,59 @@ test.describe("CodeBlock copy announcement", () => {
     await page.getByRole("button", { name: "Copy code" }).click();
     await expect(status).toHaveText("Copied");
     await expect(status).toHaveText("", { timeout: 4000 });
+  });
+});
+
+/**
+ * No scrollbar (#290's follow-up, the Snippet treatment): a classic one drew a grey bar under the
+ * last line. The code still scrolls, says when a line overflows (`data-overflowing`, which also
+ * draws the static end fade where scroll timelines are missing), and keyboard focus drops the fade.
+ */
+test.describe("CodeBlock overflow", () => {
+  const code = (page: Page) => page.locator("[data-slot=code-block] pre").first();
+  const style = (page: Page) =>
+    code(page).evaluate((pre: HTMLElement) => {
+      const css = getComputedStyle(pre);
+      return {
+        scrollbarWidth: css.scrollbarWidth,
+        scrollbarBox: pre.offsetHeight - pre.clientHeight,
+        mask: css.maskImage || css.webkitMaskImage,
+        scrolls: pre.scrollWidth > pre.clientWidth,
+      };
+    });
+
+  test("a line that overflows scrolls with no scrollbar, under its fade", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await openDemo(page, "code-block/overview");
+    await expect(code(page)).toHaveAttribute("data-overflowing", "true");
+    const at = await style(page);
+    expect(at.scrolls).toBe(true);
+    expect(at.scrollbarWidth).toBe("none");
+    // No box is given to a scrollbar, where Chromium's classic one took about 15px.
+    expect(at.scrollbarBox).toBe(0);
+    expect(at.mask).toContain("gradient");
+    // The overflowing code is a tab stop: focus shows it whole, and the arrows scroll it.
+    await code(page).focus();
+    await expect(code(page)).toBeFocused();
+    await expect.poll(async () => (await style(page)).mask).toBe("none");
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => code(page).evaluate((pre) => pre.scrollLeft)).toBeGreaterThan(0);
+  });
+
+  test("says it overflows when its line links make it no tab stop of its own", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await openDemo(page, "code-block/referenced-lines");
+    await expect(code(page)).not.toHaveAttribute("role", "region");
+    await expect(code(page)).toHaveAttribute("data-overflowing", "true");
+    expect((await style(page)).scrollbarBox).toBe(0);
+  });
+
+  test("code that fits draws no scrollbar and does not say it overflows", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openDemo(page, "code-block/added-removed");
+    await expect(code(page)).not.toHaveAttribute("data-overflowing");
+    const at = await style(page);
+    expect(at.scrolls).toBe(false);
+    expect(at.scrollbarBox).toBe(0);
   });
 });

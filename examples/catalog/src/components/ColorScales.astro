@@ -260,7 +260,14 @@ const SCALES = [
 const STEPS = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"];
 ---
 
-<div class="my-6 overflow-x-auto">
+<!-- Narrower than its 40rem grid, the scales scroll sideways: a named region a keyboard can focus
+     and scroll. -->
+<div
+  role="region"
+  aria-label="Colour scales"
+  tabindex="0"
+  class="my-6 overflow-x-auto rounded-mark outline-none focus-visible:focus-ring"
+>
   <div class="flex min-w-[40rem] flex-col gap-2 text-sm">
     <div class="grid grid-cols-[6rem_repeat(11,minmax(0,1fr))] items-center gap-2">
       <span></span>
