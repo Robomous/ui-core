@@ -29,7 +29,11 @@ const alignment = {
      the components' own type size, so a demo's plain text sits beside them
      instead of at the docs' reading size. -->
 <figure
-  class:list={["my-6 overflow-hidden rounded-md border bg-background", hero && "mt-0", className]}
+  class:list={[
+    "my-6 overflow-hidden rounded-surface border bg-background",
+    hero && "mt-0",
+    className,
+  ]}
   data-demo={demo}
 >
   <div

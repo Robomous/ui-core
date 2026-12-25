@@ -28,15 +28,16 @@ const { nav, current, crumbs } = Astro.props;
 <!-- The header shares the page's two columns: the wordmark sits over the
      navigation; over the content, where the page sits on the left, then the
      search and the controls on the right. It wears the frame's tone, and its
-     parts are cells divided by full-height hairlines, the same rules that
-     divide the page below. Below `sm` the cells pad less, so the header fits a
+     parts are cells divided by full-height dashed rules, the same rules that
+     divide the page below; its bottom edge is the sheet's first rule
+     (styles/sheet.css). Below `sm` the cells pad less, so the header fits a
      320px screen without widening the page. -->
-<header class="sticky top-0 z-40 flex h-16 border-b bg-(--frame)/90 backdrop-blur-sm md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
+<header class="sheet-header sticky top-0 z-40 flex h-16 border-b bg-(--frame)/90 backdrop-blur-sm md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
   <div class="flex items-center gap-2 pr-1 pl-3 sm:pr-2 sm:pl-4 md:border-r md:px-5">
     <MobileNav client:load nav={nav} current={current} />
     <a href="/" class="flex items-center gap-2.5 text-sm font-medium">
       <!-- Robomous orange is identity only: the wordmark is the one place it paints. -->
-      <span aria-hidden="true" class="size-4 rounded-[5px] bg-(--brand)"></span>
+      <span aria-hidden="true" class="size-4 rounded-mark bg-(--brand)"></span>
       {SITE.short}
     </a>
   </div>

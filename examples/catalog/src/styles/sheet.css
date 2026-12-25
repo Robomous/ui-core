@@ -1,0 +1,523 @@
+/*
+ * The site as a drafting sheet. The page frame (`.sheet`, Docs.astro) is a sheet inset on the
+ * plain frame ground, its edges two dashed rails; every horizontal division that reaches them is a
+ * dashed rule with a ring node where it meets them; nested divisions are bare dashes. Keys,
+ * indices and captions are mono. Imported after global.css (Base.astro), so where both style a
+ * part this file wins.
+ *
+ *   rails    two dashed verticals on the sheet's edges, 1px, dash 4 / gap 4
+ *   rule     a horizontal dashed line, 1px, dash 4 / gap 4, with a 7px ring node (1px stroke,
+ *            filled with the ground) centred on each end, where it meets the rails; it may carry
+ *            a mono label sitting on the line (`---`, `§ 01`)
+ *   node     the same 7px ring, standalone
+ *   elbow    a dashed connector routed in right angles between two nodes (Elbow.astro)
+ *
+ * The hooks are classes on the layout's parts: `.sheet` (the frame), `.sheet-header`,
+ * `.sheet-page-header`, `.sheet-toc`, `.sheet-group` (a group on /components), `.sheet-related`,
+ * `.sheet-prevnext` and `.sheet-page-links`; the sidebar is `[data-sidebar]` and the page column
+ * `.docs-page`. Colour comes from roles only. The one identity mark is `var(--brand)`, the
+ * eyebrow's colon (DESIGN, "Where the brand is"), never a control or body text.
+ */
+
+:root {
+  /* A rule's dashes and a node's ring. On a tinted band, set --sheet-node-bg to the band. */
+  --sheet-line: var(--border);
+  --sheet-line-strong: color-mix(in oklch, var(--border), var(--foreground) 22%);
+  --sheet-dash: 4px;
+  --sheet-dash-x: repeating-linear-gradient(
+    to right,
+    var(--sheet-line) 0 var(--sheet-dash),
+    transparent var(--sheet-dash) calc(var(--sheet-dash) * 2)
+  );
+  --sheet-dash-y: repeating-linear-gradient(
+    to bottom,
+    var(--sheet-line) 0 var(--sheet-dash),
+    transparent var(--sheet-dash) calc(var(--sheet-dash) * 2)
+  );
+  /* How much ground shows beside the sheet when the screen is narrower than the sheet. */
+  --sheet-desk: 8px;
+}
+@media (width >= 48rem) {
+  :root {
+    --sheet-desk: 16px;
+  }
+}
+/* On the narrowest phones (320) the ground beside the sheet and the header's cells tighten, so the
+   header's controls fit without the page scrolling sideways. */
+@media (width < 24rem) {
+  :root {
+    --sheet-desk: 4px;
+  }
+  .sheet-header > div:last-child > div {
+    padding-inline: 0.375rem;
+  }
+}
+
+/* ── The vocabulary ──────────────────────────────────────────────────────────────────────── */
+
+.sheet-rule {
+  position: relative;
+  height: 1px;
+  background: var(--sheet-dash-x);
+}
+.sheet-rule::before,
+.sheet-rule::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--sheet-line-strong);
+  border-radius: 50%;
+  background: var(--sheet-node-bg, var(--background));
+  translate: -50% -50%;
+  z-index: 2;
+}
+.sheet-rule::before {
+  left: 0;
+}
+.sheet-rule::after {
+  left: 100%;
+}
+/* The label that sits on a rule: mono, on the ground, left of centre. */
+.sheet-rule > .sheet-rule-label {
+  position: absolute;
+  left: 28px;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 0 8px;
+  background: var(--sheet-node-bg, var(--background));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+/* A bare dash along one edge of a box. */
+.sheet-dash-b {
+  background: var(--sheet-dash-x) left bottom / 100% 1px no-repeat;
+}
+.sheet-node {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--sheet-line-strong);
+  border-radius: 50%;
+  background: var(--sheet-node-bg, var(--background));
+}
+
+/* A section's key (Eyebrow.astro): an UPPERCASE mono word whose colon is the brand mark
+   (`PACKAGE:`), or numbered (`01.03 ACTIONS`, no colon). */
+.sheet-eyebrow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75em;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+.sheet-eyebrow-n {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.sheet-eyebrow-c {
+  color: var(--brand);
+  margin-left: -0.7em; /* tracking trails the last letter; pull the colon back to it */
+}
+/* A caption, a comment in mono. */
+.sheet-cap {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.sheet-cap::before {
+  content: "# " / "";
+}
+/* `key: value` rows in mono. */
+.sheet-kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 1.25rem;
+  row-gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sheet-kv > dt::after {
+  content: ":";
+  color: var(--muted-foreground);
+}
+
+/* An entrance on load, staggered by --i. */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-rise {
+    animation: sheet-rise 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+}
+@keyframes sheet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ── A ring node, for the pseudo-elements that put one where a rule meets a rail ─────────── */
+
+.sheet-header::before,
+.sheet-header::after,
+.sheet-group::before,
+.sheet-group::after,
+.sheet-related::before,
+.sheet-related::after,
+.sheet-prevnext:has(> nav)::before,
+.sheet-prevnext:has(> nav)::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--sheet-line-strong);
+  border-radius: 50%;
+  background: var(--sheet-node-bg, var(--background));
+  z-index: 46;
+  pointer-events: none;
+}
+
+/* ── The sheet ───────────────────────────────────────────────────────────────────────────── */
+
+.sheet {
+  position: relative;
+  width: calc(100% - 2 * var(--sheet-desk));
+  max-width: 86rem;
+}
+/* The sheet's edges: the two dashed rails, over everything the sheet holds. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  background:
+    var(--sheet-dash-y) left top / 1px 100% no-repeat,
+    var(--sheet-dash-y) right top / 1px 100% no-repeat;
+}
+
+/* ── Header: its bottom edge is the first rule, noded on both rails ──────────────────────── */
+
+.sheet-header {
+  border-bottom-color: transparent;
+  background-image: var(--sheet-dash-x);
+  background-size: 100% 1px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+.sheet-header::before,
+.sheet-header::after {
+  bottom: 0;
+  translate: -50% 50%;
+}
+.sheet-header::before {
+  left: 0.5px;
+}
+.sheet-header::after {
+  left: calc(100% - 0.5px);
+}
+@media (width >= 48rem) {
+  .sheet-header > div:first-child {
+    border-right-color: transparent;
+    background: var(--sheet-dash-y) right top / 1px 100% no-repeat;
+  }
+}
+.sheet-header > div:last-child > div {
+  border-left-color: transparent;
+}
+@media (width >= 40rem) {
+  .sheet-header > div:last-child > div {
+    background: var(--sheet-dash-y) left top / 1px 100% no-repeat;
+  }
+}
+.sheet-header > div:last-child > div:last-child {
+  background: var(--sheet-dash-y) left top / 1px 100% no-repeat;
+}
+/* The crumbs give way to the search on a narrow sheet instead of running under it. */
+.sheet-header [data-slot="breadcrumb"] {
+  overflow: hidden;
+}
+@media (width < 80rem) {
+  .sheet-header [data-slot="breadcrumb"] {
+    padding-inline: 1.5rem;
+  }
+}
+.sheet-header [data-slot="breadcrumb-list"] {
+  min-width: 0;
+}
+
+/* ── Sidebar: a dashed edge, dashed section breaks, numbered keys ────────────────────────── */
+
+/* The edge between the sidebar and the page is drawn on the page's column, which runs the whole
+   height (the sidebar is sticky, one screen tall): every row of the page meets it. */
+.sheet [data-sidebar] {
+  border-right-color: transparent;
+}
+@media (width >= 48rem) {
+  .sheet .docs-page {
+    background: var(--sheet-dash-y) left top / 1px 100% no-repeat;
+  }
+}
+.sheet [data-sidebar] [data-slot="collapsible"] {
+  border-bottom-color: transparent;
+  background: var(--sheet-dash-x) left bottom / 100% 1px no-repeat;
+}
+.sheet [data-sidebar] nav {
+  counter-reset: sheet-key;
+}
+.sheet [data-sidebar] nav p {
+  counter-increment: sheet-key;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.sheet [data-sidebar] nav p::before {
+  content: counter(sheet-key, decimal-leading-zero);
+  margin-right: 0.75em;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.sheet [data-sidebar] ul.border-l {
+  border-left-color: transparent;
+  background: var(--sheet-dash-y) left top / 1px 100% no-repeat;
+}
+/* The current page is a node on its group's guide line. */
+.sheet [data-sidebar] ul.border-l a[aria-current="page"] {
+  position: relative;
+}
+.sheet [data-sidebar] ul.border-l a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -5.5px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  translate: -50% -50%;
+  border: 1px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--background);
+}
+
+/* ── Outline rail: a dashed edge, a caption, a guide with the current section as a node ──── */
+
+.sheet-toc {
+  border-left-color: transparent;
+  background: var(--sheet-dash-y) left top / 1px 100% no-repeat;
+}
+.sheet [data-toc] > p {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: lowercase;
+}
+.sheet [data-toc] > p::before {
+  content: "# " / "";
+}
+.sheet [data-toc] ul {
+  margin-left: 0.75rem;
+  background: var(--sheet-dash-y) left top / 1px 100% no-repeat;
+}
+.sheet [data-toc] a {
+  position: relative;
+}
+.sheet [data-toc] a[aria-current="location"] {
+  background: transparent;
+  font-weight: 500;
+}
+.sheet [data-toc] a[aria-current="location"]::before {
+  content: "";
+  position: absolute;
+  left: 0.5px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  translate: -50% -50%;
+  border: 1px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--background);
+}
+
+/* ── Page header: a numbered key on top, the front matter closed by a `---` rule ─────────── */
+
+.sheet-page-header {
+  position: relative;
+}
+.sheet-ph-key {
+  margin-bottom: 0.25rem;
+}
+.sheet-ph-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+/* On the index the first group's rule is the header's own. */
+.sheet-page-header:has(+ .sheet-group) .sheet-ph-rule {
+  display: none;
+}
+.sheet .docs-page .sheet-rule > .sheet-rule-label {
+  left: calc(var(--gutter) - 8px);
+}
+.sheet-page-header dl.border-t {
+  border-top-color: transparent;
+  background: var(--sheet-dash-x) left top / 100% 1px no-repeat;
+}
+
+/* ── Prose: each h2 opens a numbered row under a bare dashed rule ────────────────────────── */
+
+.sheet .docs-page {
+  counter-reset: sheet-h2;
+}
+.sheet .docs-prose > h2 {
+  counter-increment: sheet-h2;
+  border-top-color: transparent;
+  background: var(--sheet-dash-x) left top / 100% 1px no-repeat;
+}
+.sheet .docs-prose > h2:first-child {
+  background: none;
+}
+.sheet .docs-prose > h2::before,
+.sheet-related h2::before,
+.sheet-group h2::before {
+  content: counter(sheet-h2, decimal-leading-zero);
+  display: inline-block;
+  min-width: 2.25rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  vertical-align: 0.2em;
+}
+.sheet-related h2,
+.sheet-group h2 {
+  counter-increment: sheet-h2;
+}
+.sheet-group h2::before {
+  min-width: 2rem;
+  vertical-align: 0;
+}
+/* The opening showcase sits under a rule, so it gets the room a row gets. */
+.sheet .docs-prose > figure:first-child {
+  margin-top: 2.5rem;
+}
+/* Tables: mono keys over dashed rows. A demo's own table is the package's, left alone. */
+.sheet .docs-prose th:not(:is([data-demo], [data-block]) *) {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom-color: var(--sheet-line-strong);
+}
+.sheet .docs-prose td:not(:is([data-demo], [data-block]) *) {
+  border-bottom-color: transparent;
+}
+.sheet .docs-prose tr:has(> td):not(:is([data-demo], [data-block]) *) {
+  background: var(--sheet-dash-x) left bottom / 100% 1px no-repeat;
+}
+.sheet .docs-page .divide-y > :not(:last-child):not(:is([data-demo], [data-block]) *) {
+  border-bottom-color: transparent;
+  background: var(--sheet-dash-x) left bottom / 100% 1px no-repeat;
+}
+
+/* ── Live previews: the demo on the plain sheet, between registration ticks, captioned ───── */
+
+.sheet figure[data-demo] > div:first-child {
+  position: relative;
+  isolation: isolate;
+}
+.sheet figure[data-demo] > div:first-child::before {
+  --t: var(--sheet-line-strong);
+  content: "";
+  position: absolute;
+  inset: 10px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--t), var(--t)) left top / 10px 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) left top / 1px 10px no-repeat,
+    linear-gradient(var(--t), var(--t)) right top / 10px 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) right top / 1px 10px no-repeat,
+    linear-gradient(var(--t), var(--t)) left bottom / 10px 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) left bottom / 1px 10px no-repeat,
+    linear-gradient(var(--t), var(--t)) right bottom / 10px 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) right bottom / 1px 10px no-repeat;
+}
+.sheet figure[data-demo] > div:first-child::after {
+  content: "# preview · live" / "";
+  position: absolute;
+  top: 5px;
+  left: 28px;
+  z-index: -1;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 11px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.sheet figure[data-demo] summary {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* ── Rows that reach the rails: a dashed top with its two nodes ──────────────────────────── */
+
+.sheet-group,
+.sheet-related {
+  position: relative;
+  border-top-color: transparent;
+  background: var(--sheet-dash-x) left top / 100% 1px no-repeat;
+}
+.sheet-group::before,
+.sheet-group::after,
+.sheet-related::before,
+.sheet-related::after,
+.sheet-prevnext:has(> nav)::before,
+.sheet-prevnext:has(> nav)::after {
+  top: 0;
+  translate: -50% -50%;
+}
+.sheet-group::before,
+.sheet-related::before,
+.sheet-prevnext:has(> nav)::before {
+  left: 0;
+}
+.sheet-group::after,
+.sheet-related::after,
+.sheet-prevnext:has(> nav)::after {
+  left: 100%;
+}
+.sheet-prevnext {
+  position: relative;
+}
+.sheet-prevnext > nav {
+  border-top-color: transparent;
+  background: var(--sheet-dash-x) left top / 100% 1px no-repeat;
+}
+.sheet-prevnext a > span:first-child {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sheet-page-links {
+  border-top-color: transparent;
+  background: var(--sheet-dash-x) left top / 100% 1px no-repeat;
+}

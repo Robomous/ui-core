@@ -50,7 +50,7 @@ export default function ThemeToggle() {
     <div
       role="radiogroup"
       aria-label="Theme"
-      className="inline-flex items-center rounded-full border p-0.5"
+      className="inline-flex items-center rounded-control border p-0.5"
     >
       {OPTIONS.map(({ value, label, Icon }) => (
         <button
@@ -60,7 +60,7 @@ export default function ThemeToggle() {
           aria-checked={theme === value}
           aria-label={label}
           onClick={() => choose(value)}
-          className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:focus-ring aria-checked:bg-muted aria-checked:text-foreground"
+          className="inline-flex size-7 items-center justify-center rounded-[max(0px,var(--radius-control)-3px)] text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:focus-ring aria-checked:bg-muted aria-checked:text-foreground"
         >
           <Icon className="size-3.5" />
         </button>

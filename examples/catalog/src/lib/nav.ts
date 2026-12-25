@@ -75,6 +75,22 @@ export async function buildNav(): Promise<Nav> {
   };
 }
 
+const perRequest = new WeakMap<Request, Promise<Nav>>();
+
+/**
+ * The nav, built once per rendered page: the layout, the page header and the home all read it,
+ * and they share `Astro.request`. Keyed on the request, so the dev server still rebuilds it for
+ * every page it serves and never holds a stale one.
+ */
+export function navFor(request: Request): Promise<Nav> {
+  let nav = perRequest.get(request);
+  if (!nav) {
+    nav = buildNav();
+    perRequest.set(request, nav);
+  }
+  return nav;
+}
+
 export interface Crumb {
   label: string;
   href?: string;
@@ -99,6 +115,28 @@ export function crumbsFor(nav: Nav, href: string): Crumb[] {
   if (section)
     return [...(section.group ? [{ label: section.group }] : []), { label: section.title }];
   return [];
+}
+
+/**
+ * The key a page header carries, naming where the page sits on the sheet: a component as
+ * group.item under the same numbered key the sidebar gives its group (`01.03 ACTIONS`), a prose
+ * page by its place in its section (`03 GETTING STARTED`).
+ */
+export function keyFor(nav: Nav, href: string): { n: string; k: string } | undefined {
+  const pad = (i: number) => String(i + 1).padStart(2, "0");
+  const has = (group: NavGroup) => group.links.some((link) => link.href === href);
+  const g = nav.groups.findIndex(has);
+  if (g !== -1) {
+    const group = nav.groups[g]!;
+    return {
+      n: `${pad(g)}.${pad(group.links.findIndex((link) => link.href === href))}`,
+      k: group.label,
+    };
+  }
+  const section = nav.sectionGroups.find(has);
+  if (section)
+    return { n: pad(section.links.findIndex((link) => link.href === href)), k: section.label };
+  return undefined;
 }
 
 /** The page before and after `href` in reading order: sections, then components. */

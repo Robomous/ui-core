@@ -1,0 +1,187 @@
+---
+// The home: the hero, six cells, then the package's facts. Each cell's picture is the live
+// component and a small sandbox the reader drives (click, type, arrows, Esc), holding more than two
+// true states: a stack of toasts, the whole palette, three material presets, valid / invalid /
+// disabled, four tokens each in its own face, every Button size that draws an icon. It is calm at
+// rest. Every cell keeps a note docked under its picture (CellNote.astro, notes.ts): the part's
+// name over a hairline, then `key  value` rows, always the current state's values.
+//
+// The state is the cell's (drive.ts), the pictures are scenes/*.astro and their motion
+// scenes/scenes.css. A link holds no controls, so a cell is the picture first, then the title row,
+// whose link stretches over the index, title and description. Side by side, two cells share their
+// rows, so titles stay level whatever their notes' heights.
+import { navFor } from "@/lib/nav";
+import { SITE } from "@/lib/site";
+
+import Eyebrow from "@/components/Eyebrow.astro";
+import CellNote from "./CellNote.astro";
+import Hero from "./Hero.astro";
+import type { CellKey } from "./notes";
+import Colours from "./scenes/Colours.astro";
+import Components from "./scenes/Components.astro";
+import Icons from "./scenes/Icons.astro";
+import Materials from "./scenes/Materials.astro";
+import States from "./scenes/States.astro";
+import Typeface from "./scenes/Typeface.astro";
+import "./home.css";
+import "./scenes/scenes.css";
+
+const nav = await navFor(Astro.request);
+const count = nav.components.length;
+
+const cells: {
+  key: CellKey;
+  Scene: typeof Components;
+  title: string;
+  href: string;
+  desc: string;
+}[] = [
+  {
+    key: "components",
+    Scene: Components,
+    title: "Components",
+    href: "/components",
+    desc: `${count} React components over Radix, Base UI, cmdk and vaul, each imported by name from @robomous/ui-core.`,
+  },
+  {
+    key: "colours",
+    Scene: Colours,
+    title: "Colours",
+    href: "/docs/colors",
+    desc: "Roles such as bg-primary over eighteen Tailwind scales, in light and dark; a literal colour fails lint.",
+  },
+  {
+    key: "materials",
+    Scene: Materials,
+    title: "Materials",
+    href: "/docs/materials",
+    desc: "Radius, fill, stroke and shadow presets: card for what sits on the page, popover for what floats.",
+  },
+  {
+    key: "states",
+    Scene: States,
+    title: "States",
+    href: "/docs/states",
+    desc: "Disabled, invalid, checked and open are read from attributes such as aria-invalid, never from a class.",
+  },
+  {
+    key: "typeface",
+    Scene: Typeface,
+    title: "Typeface",
+    href: "/docs/typography",
+    desc: "Inter for prose and components, Geist Mono for code (Snippet, CodeBlock), ids and paths; both bundled.",
+  },
+  {
+    key: "icons",
+    Scene: Icons,
+    title: "Icons",
+    href: "/docs/installation#icons",
+    desc: "All of lucide, imported by name (PlusIcon) from @robomous/ui-core/icons: the same set the components draw.",
+  },
+];
+
+// A package path in a description never breaks at its own hyphen ("ui-" / "core").
+const unbroken = (text: string) =>
+  text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/(@robomous\/ui-core(?:\/icons)?)/g, '<span class="whitespace-nowrap">$1</span>');
+const cell = "home-cell group/cell relative flex flex-col gap-5 px-5 pt-5 pb-7 sm:px-6 md:pb-8";
+const title =
+  "font-medium outline-none after:absolute after:-inset-x-2 after:-inset-y-1.5 after:rounded-[3px] focus-visible:after:focus-ring";
+const desc = "text-sm text-pretty text-muted-foreground";
+---
+
+<Hero />
+
+<div class="sheet-rule home-cells-rule" aria-hidden="true">
+  <span class="sheet-rule-label">§ 01</span>
+  <span class="home-cells-junction sheet-node"></span>
+  <!-- The one shared line for the grid, on the rule above it: every picture is the live part. -->
+  <span class="sheet-rule-label home-live-label">every picture is live</span>
+</div>
+
+<!-- Six cells. The picture drives the state; the title row is the link. -->
+<div class="home-cells grid xl:grid-cols-2">
+  {cells.map(({ key, Scene, title: name, href, desc: text }, i) => (
+    <section class={cell} data-home-cell={key}>
+      <div class="home-stage">
+        <div class="home-pic" role="group" aria-label={`${name}, try it`}>
+          <div class="home-spec">
+            <Scene />
+          </div>
+        </div>
+        <div class="home-row">
+          <CellNote k={key} />
+        </div>
+      </div>
+      <div class="home-title-row relative flex items-baseline gap-3">
+        <span class="home-index">{String(i + 1).padStart(2, "0")}</span>
+        <div class="flex flex-col gap-1">
+          <a href={href} class={title}>
+            {name}
+          </a>
+          <span class={desc}>
+            <Fragment set:html={unbroken(text)} />
+          </span>
+        </div>
+      </div>
+    </section>
+  ))}
+</div>
+
+<!-- The package's facts, in its own section: the title block a drawing sheet carries. -->
+<section class="home-package grid xl:grid-cols-2" aria-labelledby="home-package-title">
+  <!-- The cells' two columns, continued: what the package is on the left, its facts on the right. -->
+  <div class="home-package-text flex items-baseline gap-3 px-5 pt-8 pb-10 sm:px-6 xl:pb-14">
+    <span class="home-index">07</span>
+    <div class="flex max-w-prose flex-col gap-3">
+      <h2 id="home-package-title" class="font-medium">
+        Package
+      </h2>
+      <p class={desc}>What it asks of an app, and what it holds.</p>
+      <p class="text-sm/relaxed text-pretty">
+        One package and one stylesheet. Import the stylesheet once, in the entry, and every
+        component resolves its colours, radii, shadows and type through the same roles, in light and
+        in dark. It asks for React 19 and Tailwind 4; its icons are lucide's, re-exported whole from{" "}
+        <code class="font-mono text-[13px]">@robomous/ui-core/icons</code>.
+      </p>
+    </div>
+  </div>
+  <div class="px-5 pb-12 sm:px-6 xl:pt-8 xl:pb-14">
+    <aside class="w-full max-w-md rounded-[4px] border bg-background" aria-label="Package facts">
+      <div class="sheet-dash-b flex items-center justify-between gap-4 px-4 py-3">
+        <Eyebrow k="Package" as="span" />
+        <span class="font-mono text-xs text-muted-foreground tabular-nums">v{SITE.version}</span>
+      </div>
+      <dl class="sheet-kv px-4 py-4">
+        <dt>name</dt>
+        <dd class="min-w-0 break-words">{SITE.name}</dd>
+        <dt>components</dt>
+        <dd class="tabular-nums">{count}</dd>
+        <dt>peers</dt>
+        <dd>
+          react <span class="text-muted-foreground">&gt;=19</span>
+          <br />
+          react-dom <span class="text-muted-foreground">&gt;=19</span>
+          <br />
+          tailwindcss <span class="text-muted-foreground">&gt;=4</span>
+        </dd>
+        <dt>themes</dt>
+        <dd>light, dark</dd>
+        <dt>icons</dt>
+        <dd>lucide</dd>
+        <dt>literal_colours</dt>
+        <dd>
+          <span class="tabular-nums">0</span>
+          <span class="block text-muted-foreground"># lint forbids them</span>
+        </dd>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<script>
+  import { start } from "./play";
+  start();
+</script>
