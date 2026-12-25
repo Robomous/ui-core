@@ -24,7 +24,7 @@ For the app's navigation, use Sidebar, which has its own rail. For a choice of a
 
 | Part | `data-slot` | Description |
 | --- | --- | --- |
-| `ResizeHandle` | `resize-handle`, `resize-handle-line`, `resize-handle-grip`, `resize-handle-seam`, `resize-handle-collapse` | A window splitter for one edge of one panel: a focusable `role="separator"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages and no nesting. A grip on the line says it moves. Enter and a double click reset to `resetValue`. With `collapsible`, a round button at the head of the line collapses the panel to a rail and brings it back at the size it had, and Enter does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`). A collapsible handle and its button sit in a seam (`data-slot="resize-handle-seam"`) that takes the handle's place in the layout; `className` and the other props still go to the handle, so a class that places or hides it goes on an element around it. While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text. |
+| `ResizeHandle` | `resize-handle`, `resize-handle-line`, `resize-handle-grip`, `resize-handle-seam`, `resize-handle-collapse` | A window splitter for one edge of one panel: a focusable `role="separator"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages and no nesting. A grip on the line says it moves. Enter and a double click reset to `resetValue`. With `collapsible`, a 24px button at the head of the line collapses the panel to a rail and brings it back at the size it had, and Enter does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`). A collapsible handle and its button sit in a seam (`data-slot="resize-handle-seam"`) that takes the handle's place in the layout; `className` and the other props still go to the handle, so a class that places or hides it goes on an element around it. While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text. |
 
 Also exported: `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`.
 
@@ -51,7 +51,7 @@ Accepts everything `Omit<React.ComponentProps<"div">, "defaultValue" | "onChange
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `"vertical"` for an upright handle that resizes a width (Left and Right arrows), `"horizontal"` for a lying one that resizes a height (Up and Down arrows). |
 | `getValueText` | `(value: number, state: { collapsed: boolean }) => string` | — | The text a screen reader reads for a size. Defaults to "N pixels", and to "Collapsed" while the panel is collapsed. |
 | `disabled` | `boolean` | `false` | Stops the handle from responding to pointer and keys and takes it out of the tab order. |
-| `collapsible` | `boolean` | `false` | Adds a round button at the head of the line that collapses the panel to a rail and brings it back at the size it had. Enter toggles it too, instead of resetting. The panel is yours: draw its rail while it is collapsed. |
+| `collapsible` | `boolean` | `false` | Adds a 24px button at the head of the line that collapses the panel to a rail and brings it back at the size it had. Enter toggles it too, instead of resetting. The panel is yours: draw its rail while it is collapsed. |
 | `collapsed` | `boolean` | — | Whether the panel is collapsed, when the parent owns it. Use with `onCollapsedChange`. |
 | `defaultCollapsed` | `boolean` | `false` | Whether the panel starts collapsed, when the handle owns it. |
 | `onCollapsedChange` | `(collapsed: boolean) => void` | — | Called when the button or Enter collapses the panel (`true`) or restores it (`false`). |
@@ -331,7 +331,7 @@ export default function SideEnd() {
 
 #### Collapsing to a rail
 
-`collapsible` puts a round button at the head of the line. It collapses the panel and brings it
+`collapsible` puts a 24px button at the head of the line. It collapses the panel and brings it
 back at the size it had, and Enter on the handle does the same, as in the WAI-ARIA Window Splitter.
 The size is not touched: `value` keeps the width to come back to. What the collapsed panel shows
 is yours: here, a rail of icon buttons that open it again. While collapsed, the handle reports the
@@ -580,4 +580,4 @@ the handle captures the pointer, so the drag follows it anywhere on the page.
 - [Separator](separator.md): A one-pixel rule between two blocks of content or two inline items, decorative by default so a screen reader skips straight over it.
 - [Sidebar](sidebar.md): The application shell's navigable panel. `side`, `variant` and `collapsible` shape it, `⌘/Ctrl+B` toggles it, and it becomes a Sheet below 768px.
 - [ScrollArea](scroll-area.md): A scroll region with its own thin, themeable scrollbar. The viewport inside it is the actual scroll container, not the root element you size.
-- [Slider](slider.md): A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.
+- [Slider](slider.md): A value, or a range of them, set in one row that names it, shows it and says it. Each thumb, the element a screen reader announces, carries its own name.

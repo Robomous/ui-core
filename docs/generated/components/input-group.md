@@ -69,7 +69,7 @@ Accepts everything `Omit<React.ComponentProps<typeof Button>, "size" | "type">` 
 | --- | --- | --- | --- |
 | `size` | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` | `"xs"` | The button's own scale, not `Button`'s. `xs` and `sm` are text sizes; `icon-xs` (24px) and `icon-sm` (28px) are square, one step larger than `Button`'s icon sizes so the target stays easy to hit in the group. |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | `button` unless asked, so a button inside a form does not submit it. |
-| `variant` | `"link" \| "default" \| "destructive" \| "outline" \| "secondary" \| "ghost"` | `"ghost"` | The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something (a solid `destructive` surface, the status tint's pair swapped), and `link` reads as text. |
+| `variant` | `"link" \| "default" \| "destructive" \| "outline" \| "secondary" \| "ghost"` | `"ghost"` | The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something (a soft tint of `destructive` with `destructive` ink, focused with a destructive edge and ring), and `link` reads as text. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### InputGroupCopyButton
@@ -194,12 +194,13 @@ export function FrameSearch() {
 
 > **Note: The focus belongs to the group**
 >
-> The group is the surface `Input` has: a 1px `--input` border on the faint tint, `rounded-md`, with
-> flat addons. Use `InputGroupInput` and `InputGroupTextarea`, not a bare `Input`: they drop their
-> own border, fill and ring, so the group draws one focus ring, around the whole piece, and its
-> border takes the focus edge, when the control inside has focus. Clicking the field, or an addon
-> that isn't a button, a link or a field, focuses the `InputGroupInput` or `InputGroupTextarea`, after running the part's
-> own `onClick`. Call `event.preventDefault()` there to keep focus where it is.
+> The group is the surface `Input` has: a 1px `--input` border on the faint tint, a control's
+> corner, with flat addons. Use `InputGroupInput` and `InputGroupTextarea`, not a bare `Input`:
+> they drop their own border, fill and ring, so the group draws one focus ring, around the whole
+> piece, and its border takes the focus edge, when the control inside has focus. Clicking the
+> field, or an addon that isn't a button, a link or a field, focuses the `InputGroupInput` or
+> `InputGroupTextarea`, after running the part's own `onClick`. Call `event.preventDefault()` there
+> to keep focus where it is.
 
 ### Composition
 

@@ -19,16 +19,16 @@ const CONTROLS = [
     demo: "switch/sizes",
     control: '[data-slot="switch"][data-size="sm"]',
     visual: '[data-slot="switch-track"]',
-    width: 24,
-    height: 14,
+    width: 28,
+    height: 16,
   },
   {
     name: "Switch default",
     demo: "switch/sizes",
     control: '[data-slot="switch"][data-size="default"]',
     visual: '[data-slot="switch-track"]',
-    width: 28,
-    height: 16.6,
+    width: 36,
+    height: 20,
   },
   {
     name: "Checkbox",
@@ -101,7 +101,7 @@ for (const { name, demo, control, visual, width, height } of CONTROLS) {
           height: r.height + parseFloat(s.marginTop) + parseFloat(s.marginBottom),
         };
       });
-      // The width of the 24px Switch and the 28px one is already the track's; the rest give back 8px or 7.4px.
+      // A Switch's width is already the trough's (28px or 36px); the rest give back 8px or 4px.
       expect(footprint.height).toBeCloseTo(height, 1);
       expect(footprint.width).toBeCloseTo(width, 1);
     });

@@ -29,9 +29,10 @@ const { nav, current, crumbs } = Astro.props;
      navigation; over the content, where the page sits on the left, then the
      search and the controls on the right. It wears the frame's tone, and its
      parts are cells divided by full-height hairlines, the same rules that
-     divide the page below. -->
+     divide the page below. Below `sm` the cells pad less, so the header fits a
+     320px screen without widening the page. -->
 <header class="sticky top-0 z-40 flex h-16 border-b bg-(--frame)/90 backdrop-blur-sm md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
-  <div class="flex items-center gap-2 pr-2 pl-4 md:border-r md:px-5">
+  <div class="flex items-center gap-2 pr-1 pl-3 sm:pr-2 sm:pl-4 md:border-r md:px-5">
     <MobileNav client:load nav={nav} current={current} />
     <a href="/" class="flex items-center gap-2.5 text-sm font-medium">
       <!-- Robomous orange is identity only: the wordmark is the one place it paints. -->
@@ -71,10 +72,10 @@ const { nav, current, crumbs } = Astro.props;
         ))}
       </BreadcrumbList>
     </Breadcrumb>
-    <div class="ml-auto flex items-center px-3 sm:border-l sm:px-4">
+    <div class="ml-auto flex items-center px-2 sm:border-l sm:px-4">
       <SearchCommand client:idle />
     </div>
-    <div class="flex items-center gap-1 border-l px-3">
+    <div class="flex items-center gap-1 border-l px-2 sm:px-3">
       <a
         href={SITE.repo}
         class={buttonVariants({ variant: "ghost", size: "icon-sm" })}

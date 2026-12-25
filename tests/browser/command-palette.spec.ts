@@ -29,11 +29,13 @@ test("Ctrl+K opens and closes the palette with no animation on it or its scrim",
   const dialog = page.getByRole("dialog", { name: "Command palette" });
   await expect(dialog).toBeVisible();
   await expect(search(page)).toBeFocused();
-  // Nothing on the palette or its scrim animates: both are there, at rest, on the first frame.
+  // Nothing on the palette or its scrim animates: both are there, at rest, on the first frame. The
+  // list's edge fade is scroll-driven, not a motion in time, and is not counted.
   const running = () =>
     page.evaluate(
       () =>
         document.getAnimations().filter((animation) => {
+          if (!(animation.timeline instanceof DocumentTimeline)) return false;
           const target = (animation.effect as KeyframeEffect | null)?.target;
           return target?.closest("[data-slot=dialog-content], [data-slot=dialog-overlay]");
         }).length,

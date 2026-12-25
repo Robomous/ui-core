@@ -121,10 +121,18 @@ async function readFocusRing(page: Page): Promise<Ring> {
   });
 }
 
-/** Waits for the 0.01ms transitions of reduced motion, so the ring is read at its end state. */
+/**
+ * Waits for the 0.01ms transitions of reduced motion, so the ring is read at its end state. A
+ * scroll-driven edge fade runs on the scroll and never ends: only the document's timeline counts.
+ */
 async function settled(page: Page) {
   await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== "running"),
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          !(animation.timeline instanceof DocumentTimeline) || animation.playState !== "running",
+      ),
   );
 }
 

@@ -27,6 +27,6 @@ describe("Skeleton", () => {
     const skeleton = screen.getByTestId("avatar");
     expect(skeleton.getAttribute("aria-hidden")).toBe("true");
     expect(skeleton.className).toContain("rounded-full");
-    expect(skeleton.className).not.toContain("rounded-md");
+    expect(skeleton.className).not.toContain("rounded-control");
   });
 });

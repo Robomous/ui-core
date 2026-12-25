@@ -31,6 +31,7 @@ The repository is a pnpm workspace: the package at the root, and the documentati
 | `pnpm docs:dev` | Stops any running dev server, drops Vite's dependency cache, builds the package and serves the docs site on <http://localhost:4321>. Named with the colon because plain `docs` is a pnpm built-in. |
 | `pnpm docs:check` | Generates the API tables, checks the committed manifest and agent docs are current, runs `astro check` and builds the docs site, as CI does. |
 | `pnpm docs:agents` | Regenerates `docs/generated/`: the component manifest, `llms.txt` and the per-component Markdown references. Commit the result. See *The docs site*. |
+| `pnpm cn:tables` | Recompiles `src/lib/cn-tables.ts`, the merge tables of the package's `cn`, from `scripts/cn-config.ts` (Tailwind's defaults and the role radii). Run it after adding a role radius or upgrading `cn`; `tests/theme/cn.test.ts` fails while the tables are stale. `cn` is pinned to an exact version in `package.json`, because the tables are in its own format and are read by its `cn/engine`: upgrade it only by bumping the pin and running this. |
 | `pnpm skills:sync` | Links the `ui-sdk` agent skill shipped inside the installed `@ui-sdk/core` into `.agents/skills/` and `.claude/skills/`, and records its version in `skills-lock.json`. See *Agent skills* and *Upgrading UI SDK*. |
 | `pnpm verify` | The fast gate, in CI order: format, lint, test, build, docs site, package test. |
 | `pnpm verify:full` | `verify`, then `test:browser` and `test:visual` (Docker). What CI and the release workflow run, as one local command. |
@@ -106,9 +107,10 @@ maintainer's approval and a migration guide (*Releasing*).
 technology (an accessible name, a tooltip, an `sr-only` title or description, a button's label) is
 a prop named for what it says (`copyLabel`, `moreLabel`, `firstPageLabel`, `mobileTitle`), with
 the English text as its default and a JSDoc, so another language needs no fork. `Snippet`,
-`ShowMore`, `TablePagination`, `SidebarTrigger`, `SidebarRail`, `Sidebar`, `CommandDialog`,
+`ShowMore`, `SidebarTrigger`, `SidebarRail`, `Sidebar`, `CommandDialog`,
 `DialogContent`, `SheetContent`, `Combobox`, the ellipses of `Pagination` and `Breadcrumb`,
-`Spinner`, `SearchInput`, `ErrorMessage`, `CodeBlock`, `FilterParamsBar` and `FilterBar` follow it. A name that
+`Spinner`, `SearchInput`, `ErrorMessage`, `CodeBlock`, `FilterParamsBar`, `FilterBar` and the parts of
+`DataTable` follow it. A name that
 depends on data is a function of it (`lineLabel`, `searchLabel`), and a `sr-only` lead-in carries
 its own punctuation (`removedLabel="Removed:"`). A part that adds a literal word is not done until
 it has the prop.
@@ -291,6 +293,18 @@ git diff src/theme/shadcn.css
 Read that diff as a change to every consumer's CSS, because it is one. Nothing of ours goes in
 that file; a utility we need lives in `styles.css` after the import.
 
+**A caveat we patch: the scroll fades.** shadcn's `scroll-fade*` utilities write `animation` and
+then `animation-timeline: scroll(self …)`. A minifier that targets Chrome 115 or later (lightningcss
+under Vite's and Astro's default targets, so every production build here and in most apps) folds
+the timeline into the `animation` shorthand. Chromium does not accept a timeline there
+(`CSS.supports("animation", "1ms a scroll(self inline)")` is `false`), drops the whole
+declaration, and no edge fade runs. `styles.css` restates each of those utilities' animation as
+longhands, with the timeline behind an unset `var()` that no minifier can fold; the values are
+shadcn's. After taking a new shadcn version, check that the names, durations and timelines in that
+block still match `shadcn.css`. `tests/package/consumer.test.ts` minifies the packed consumer's CSS
+the way an app's bundler does and fails if a fade loses its longhands, and
+`tests/browser/scroll-fade.spec.ts` reads the fades on the built docs site.
+
 ## Adding a token
 
 A token is a role. Declare it in `:root` and `.dark` in `src/theme/styles.css`, expose it in
@@ -298,6 +312,11 @@ A token is a role. Declare it in `:root` and `.dark` in `src/theme/styles.css`, 
 `tests/theme/tokens.test.ts`, and give it a swatch in
 `examples/catalog/src/components/ColorRoles.astro`. If it is not a role — if the name describes a
 pigment rather than a purpose — it does not belong here.
+
+A corner is a role too (DESIGN, *Radius*). A new role radius is declared in the role `@theme` block
+of `styles.css` as a fraction of `--radius`, added to `RADIUS_ROLES` in `scripts/cn-config.ts`
+(then `pnpm cn:tables`, so a caller's `className` still replaces it) and to the role test in
+`tests/theme/tokens.test.ts`, and given a row in `examples/catalog/src/components/RadiusRows.astro`.
 
 ## Tests
 
@@ -334,7 +353,7 @@ has to go. The first browser run needs `pnpm exec playwright install chromium`.
 
 **Visual regression** (`tests/visual/components.spec.ts`, `pnpm test:visual`) screenshots
 representative states (variants, sizes, disabled, invalid, checked, open overlays, SortableList
-mid-drag, the Sidebar and Table at a phone width) in both themes, one image per state and theme in
+mid-drag, the Sidebar and DataTable at a phone width) in both themes, one image per state and theme in
 `tests/visual/__screenshots__/`.
 Rendering depends on platform, fonts and browser build, so shots are only taken and compared in
 `mcr.microsoft.com/playwright:v1.65.2-noble` as `linux/amd64`. `scripts/visual.ts` builds the site

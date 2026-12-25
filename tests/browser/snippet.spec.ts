@@ -108,3 +108,50 @@ test.describe("Snippet overflow=truncate-middle", () => {
     await expect(snippet.locator("pre")).toHaveAttribute("data-wrapped");
   });
 });
+
+/**
+ * `overflow="scroll"` (the default) shows no scrollbar: a classic one drew a grey bar under the
+ * command. The text still scrolls, it says when it overflows (`data-overflowing`, which also draws
+ * the static end fade where scroll timelines are missing), and keyboard focus drops the fade so the
+ * focused command shows whole.
+ */
+test.describe("Snippet overflow=scroll", () => {
+  const text = (page: Page) => page.locator("[data-slot=snippet] pre").first();
+  const style = (page: Page) =>
+    text(page).evaluate((pre: HTMLElement) => {
+      const css = getComputedStyle(pre);
+      return {
+        scrollbarWidth: css.scrollbarWidth,
+        scrollbarBox: pre.offsetHeight - pre.clientHeight,
+        mask: css.maskImage || css.webkitMaskImage,
+        scrolls: pre.scrollWidth > pre.clientWidth,
+      };
+    });
+
+  test("a command that overflows scrolls with no scrollbar, under its fade", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await openDemo(page, "snippet/overview");
+    await expect(text(page)).toHaveAttribute("data-overflowing", "true");
+    const at = await style(page);
+    expect(at.scrolls).toBe(true);
+    expect(at.scrollbarWidth).toBe("none");
+    // No box is given to a scrollbar, where Chromium's classic one took about 15px.
+    expect(at.scrollbarBox).toBe(0);
+    expect(at.mask).toContain("gradient");
+    // It still scrolls, by the keyboard once focused, and focus shows it whole.
+    await page.keyboard.press("Tab");
+    await expect(text(page)).toBeFocused();
+    await expect.poll(async () => (await style(page)).mask).toBe("none");
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => text(page).evaluate((pre) => pre.scrollLeft)).toBeGreaterThan(0);
+  });
+
+  test("a command that fits is no scroll region and draws no scrollbar", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openDemo(page, "snippet/variants");
+    await expect(text(page)).not.toHaveAttribute("data-overflowing");
+    const at = await style(page);
+    expect(at.scrolls).toBe(false);
+    expect(at.scrollbarBox).toBe(0);
+  });
+});

@@ -112,13 +112,10 @@ import {
   Avatar,
   AvatarFallback,
   Badge,
+  DataTable,
+  DataTableContent,
   FilterBar,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  createDataTableColumnHelper,
   resolveFilterBarDateRange,
   type FilterBarDateRange,
   type FilterBarDateRangeFilter,
@@ -134,7 +131,7 @@ import {
   UserRoundIcon,
   WarehouseIcon,
 } from "@robomous/ui-core/icons";
-import { useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 /** The demo's "today", fixed so the date presets give the same rows on every load. */
 const TODAY = "2026-12-11";
@@ -163,7 +160,7 @@ const SITES = ["Monterrey", "Guadalajara", "Querétaro"];
 
 type Status = keyof typeof STATUSES;
 
-const ORDERS: {
+type Order = {
   id: string;
   concept: string;
   client: string;
@@ -172,7 +169,9 @@ const ORDERS: {
   owner: string;
   date: string;
   amount: number;
-}[] = [
+};
+
+const ORDERS: Order[] = [
   ["ORD-1042", "Preventive maintenance", 0, 0, "paid", "lh", 0, 4800],
   ["ORD-1041", "Monthly fleet rental", 1, 1, "overdue", "mr", 1, 52000],
   ["ORD-1040", "Battery replacement", 2, 2, "pending", "ac", 2, 9600],
@@ -222,6 +221,45 @@ const DATE_FILTER: FilterBarDateRangeFilter = {
   ],
 };
 
+const column = createDataTableColumnHelper<Order>();
+const columns = column.columns([
+  column.accessor("id", {
+    header: "Order",
+    cell: (info) => (
+      <div className="flex flex-col">
+        <span className="font-medium tabular-nums">{info.getValue()}</span>
+        <span className="text-muted-foreground">{info.row.original.concept}</span>
+      </div>
+    ),
+  }),
+  column.accessor("client", { header: "Client" }),
+  column.accessor("status", {
+    header: "Status",
+    cell: (info) => (
+      <Badge variant={STATUSES[info.getValue()].badge}>{STATUSES[info.getValue()].label}</Badge>
+    ),
+  }),
+  column.accessor("amount", {
+    header: "Amount",
+    cell: (info) => <span className="font-medium">{money.format(info.getValue())}</span>,
+    meta: { align: "end" },
+  }),
+]);
+
+/** Whether the viewport is at least `sm` (640px): the Client column shows from there. */
+const SM = "(min-width: 640px)";
+function useSmallUp() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(SM);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(SM).matches,
+    () => true,
+  );
+}
+
 /** Whether an order passes every filter but `skip`, which is how each option counts its rows. */
 function matches(
   order: (typeof ORDERS)[number],
@@ -248,7 +286,12 @@ function matches(
 export default function Overview() {
   const [values, setValues] = useState<FilterBarValues>({ status: ["paid", "overdue"] });
   const [query, setQuery] = useState("");
-  const rows = ORDERS.filter((order) => matches(order, values, query));
+  // The FilterBar filters; the table shows what passes. A stable array per filter state.
+  const rows = useMemo(
+    () => ORDERS.filter((order) => matches(order, values, query)),
+    [values, query],
+  );
+  const wide = useSmallUp();
   const count = (key: "status" | "owner" | "client" | "site", value: string) =>
     ORDERS.filter((order) => order[key] === value && matches(order, values, query, key)).length;
 
@@ -333,42 +376,19 @@ export default function Overview() {
         totalCount={ORDERS.length}
         locale="en-US"
       />
-      <Table aria-label="Service orders">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Order</TableHead>
-            <TableHead className="max-sm:hidden">Client</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((order) => (
-            <TableRow key={order.id}>
-              <TableCell>
-                <div className="flex flex-col">
-                  <span className="font-medium tabular-nums">{order.id}</span>
-                  <span className="text-muted-foreground">{order.concept}</span>
-                </div>
-              </TableCell>
-              <TableCell className="max-sm:hidden">{order.client}</TableCell>
-              <TableCell>
-                <Badge variant={STATUSES[order.status].badge}>{STATUSES[order.status].label}</Badge>
-              </TableCell>
-              <TableCell className="text-right font-medium tabular-nums">
-                {money.format(order.amount)}
-              </TableCell>
-            </TableRow>
-          ))}
-          {rows.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={4} className="text-center text-muted-foreground">
-                No order matches. Remove a filter or change the search.
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(order) => order.id}
+        sortable={false}
+        paginated={false}
+        columnVisibility={{ client: wide }}
+      >
+        <DataTableContent
+          aria-label="Service orders"
+          empty="No order matches. Remove a filter or change the search."
+        />
+      </DataTable>
     </div>
   );
 }
@@ -902,7 +922,7 @@ const filters: FilterBarFilter[] = [
  */
 export default function Narrow() {
   return (
-    <div className="w-full max-w-[22rem] rounded-xl border p-3">
+    <div className="w-full max-w-[22rem] rounded-lg border p-3">
       <FilterBar
         filters={filters}
         defaultValues={{ status: ["paid", "overdue", "pending"] }}
@@ -974,5 +994,5 @@ and `selectedCountLabel` (from a count). `locale` writes the dates and numbers.
 - [SearchInput](search-input.md): A search field with the magnifier ahead, a clear button once there is text, Escape to clear, an optional ⌘K shortcut and a loading state.
 - [Command](command.md): A listbox driven from a search field the reader never leaves, inline or inside a dialog. `CommandDialog`'s title and description are `sr-only` inside the dialog, which is what names it without a visible heading.
 - [Popover](popover.md): A small surface anchored to its trigger, for a short task like renaming something in place. It has no exit animation, because the trigger can be pressed again on the next frame.
-- [Table](table.md): A native table in a rounded card that is also its horizontal scroller, with hairlines between rows only. The header reads quieter than the data, and a TableFrame can seat it on a muted tray under a title.
+- [DataTable](data-table.md): The table of the system, on TanStack Table v9, for rows the reader compares across shared columns. It sorts, filters, hides columns, selects rows and pages, each slice controlled or held for you; turned off, it is a plain table with a caption, a summary row and a frame.
 - [FilterParams](filter-params.md): A filter bar of pills over a searchable list of each filter's options, with suggestions, readonly context and URL-backed state through `useFilterParams` or, with a router, `readFilterParams` and `writeFilterParams`.

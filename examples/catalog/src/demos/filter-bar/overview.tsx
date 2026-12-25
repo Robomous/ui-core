@@ -2,13 +2,10 @@ import {
   Avatar,
   AvatarFallback,
   Badge,
+  DataTable,
+  DataTableContent,
   FilterBar,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  createDataTableColumnHelper,
   resolveFilterBarDateRange,
   type FilterBarDateRange,
   type FilterBarDateRangeFilter,
@@ -24,7 +21,7 @@ import {
   UserRoundIcon,
   WarehouseIcon,
 } from "@robomous/ui-core/icons";
-import { useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 /** The demo's "today", fixed so the date presets give the same rows on every load. */
 const TODAY = "2026-12-11";
@@ -53,7 +50,7 @@ const SITES = ["Monterrey", "Guadalajara", "Querétaro"];
 
 type Status = keyof typeof STATUSES;
 
-const ORDERS: {
+type Order = {
   id: string;
   concept: string;
   client: string;
@@ -62,7 +59,9 @@ const ORDERS: {
   owner: string;
   date: string;
   amount: number;
-}[] = [
+};
+
+const ORDERS: Order[] = [
   ["ORD-1042", "Preventive maintenance", 0, 0, "paid", "lh", 0, 4800],
   ["ORD-1041", "Monthly fleet rental", 1, 1, "overdue", "mr", 1, 52000],
   ["ORD-1040", "Battery replacement", 2, 2, "pending", "ac", 2, 9600],
@@ -112,6 +111,45 @@ const DATE_FILTER: FilterBarDateRangeFilter = {
   ],
 };
 
+const column = createDataTableColumnHelper<Order>();
+const columns = column.columns([
+  column.accessor("id", {
+    header: "Order",
+    cell: (info) => (
+      <div className="flex flex-col">
+        <span className="font-medium tabular-nums">{info.getValue()}</span>
+        <span className="text-muted-foreground">{info.row.original.concept}</span>
+      </div>
+    ),
+  }),
+  column.accessor("client", { header: "Client" }),
+  column.accessor("status", {
+    header: "Status",
+    cell: (info) => (
+      <Badge variant={STATUSES[info.getValue()].badge}>{STATUSES[info.getValue()].label}</Badge>
+    ),
+  }),
+  column.accessor("amount", {
+    header: "Amount",
+    cell: (info) => <span className="font-medium">{money.format(info.getValue())}</span>,
+    meta: { align: "end" },
+  }),
+]);
+
+/** Whether the viewport is at least `sm` (640px): the Client column shows from there. */
+const SM = "(min-width: 640px)";
+function useSmallUp() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(SM);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(SM).matches,
+    () => true,
+  );
+}
+
 /** Whether an order passes every filter but `skip`, which is how each option counts its rows. */
 function matches(
   order: (typeof ORDERS)[number],
@@ -138,7 +176,12 @@ function matches(
 export default function Overview() {
   const [values, setValues] = useState<FilterBarValues>({ status: ["paid", "overdue"] });
   const [query, setQuery] = useState("");
-  const rows = ORDERS.filter((order) => matches(order, values, query));
+  // The FilterBar filters; the table shows what passes. A stable array per filter state.
+  const rows = useMemo(
+    () => ORDERS.filter((order) => matches(order, values, query)),
+    [values, query],
+  );
+  const wide = useSmallUp();
   const count = (key: "status" | "owner" | "client" | "site", value: string) =>
     ORDERS.filter((order) => order[key] === value && matches(order, values, query, key)).length;
 
@@ -223,42 +266,19 @@ export default function Overview() {
         totalCount={ORDERS.length}
         locale="en-US"
       />
-      <Table aria-label="Service orders">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Order</TableHead>
-            <TableHead className="max-sm:hidden">Client</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((order) => (
-            <TableRow key={order.id}>
-              <TableCell>
-                <div className="flex flex-col">
-                  <span className="font-medium tabular-nums">{order.id}</span>
-                  <span className="text-muted-foreground">{order.concept}</span>
-                </div>
-              </TableCell>
-              <TableCell className="max-sm:hidden">{order.client}</TableCell>
-              <TableCell>
-                <Badge variant={STATUSES[order.status].badge}>{STATUSES[order.status].label}</Badge>
-              </TableCell>
-              <TableCell className="text-right font-medium tabular-nums">
-                {money.format(order.amount)}
-              </TableCell>
-            </TableRow>
-          ))}
-          {rows.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={4} className="text-center text-muted-foreground">
-                No order matches. Remove a filter or change the search.
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowId={(order) => order.id}
+        sortable={false}
+        paginated={false}
+        columnVisibility={{ client: wide }}
+      >
+        <DataTableContent
+          aria-label="Service orders"
+          empty="No order matches. Remove a filter or change the search."
+        />
+      </DataTable>
     </div>
   );
 }

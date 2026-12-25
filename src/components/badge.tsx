@@ -2,7 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 /*
  * `count`, the badge that belongs to its host: the "pocket".
@@ -22,12 +22,20 @@ import { cn } from "cn";
  * host gives up its end padding to make that inset (a `has-[>[data-slot=badge]…:last-child]`
  * rule on Button, TabsTrigger, DropdownMenuItem, ContextMenuItem and SidebarMenuButton); the
  * badge steps its height, radius and type to the host's size. Anywhere else it is a plain
- * rounded-rectangle chip with a 4px radius.
+ * rectangle with a mark's 4px corner (`rounded-mark`), as every Badge has.
  */
 const countVariant = [
-  "h-5 min-w-5 gap-1.25 rounded-[calc(var(--radius-md)-0.25rem)] px-1.5 text-[0.6875rem] leading-none tabular-nums",
+  "h-5 min-w-5 gap-1.25 rounded-mark px-1.5 text-[0.6875rem] leading-none tabular-nums",
+  // In a host the corner is the host's less the inset (#290), never below 0: at the default
+  // radii 6px in a default or lg Button and a sidebar row, 7px in an sm Button, 4px in a tab, 1px
+  // in an xs Button and square in a menu item, whose own corner is the menu's less 4px.
+  "group-data-[size=default]/button:rounded-[max(0px,var(--radius-control)-0.25rem)] group-data-[size=lg]/button:rounded-[max(0px,var(--radius-control)-0.25rem)]",
+  "in-data-[slot=tabs-trigger]:rounded-[max(0px,var(--radius-control)-6px)] group-data-[slot=sidebar-menu-button]/menu-button:rounded-[max(0px,var(--radius-control)-4px)]",
+  "in-data-[slot=dropdown-menu-item]:rounded-[max(0px,var(--radius-surface)-8px)] in-data-[slot=context-menu-item]:rounded-[max(0px,var(--radius-surface)-8px)]",
   "bg-current/14 [a]:hover:bg-current/20",
-  // A solid host paints the wash over its own ink's opposite, so it takes a little more.
+  // A solid host paints the wash over its own ink's opposite, so it takes a little more. The
+  // destructive Button keeps the same share since it turned soft (#298); its count reads under
+  // 4.5:1 there, the maintainer's exception (tests/theme/contrast-exceptions.ts).
   "group-data-[variant=default]/button:bg-current/18 group-data-[variant=destructive]/button:bg-current/18",
   // A destructive menu item is tinted `destructive/10` under a `destructive` ink: the usual wash
   // on top of that tint reads 4.15:1, so a fainter one keeps the pair above 4.5:1.
@@ -35,8 +43,8 @@ const countVariant = [
   // Button: the gap to the label is 8px (the host's 4px and 4px more), and the badge fills the
   // host's height minus a 4px inset (3px at xs and sm).
   "group-data-[slot=button]/button:ms-1",
-  "group-data-[size=xs]/button:ms-0.75 group-data-[size=xs]/button:h-3.5 group-data-[size=xs]/button:min-w-3.5 group-data-[size=xs]/button:rounded-[calc(var(--radius-sm)-0.1875rem)] group-data-[size=xs]/button:px-1 group-data-[size=xs]/button:text-[0.625rem]",
-  "group-data-[size=sm]/button:h-4.5 group-data-[size=sm]/button:min-w-4.5 group-data-[size=sm]/button:rounded-[calc(var(--radius-md)-0.1875rem)] group-data-[size=sm]/button:px-1.25 group-data-[size=sm]/button:text-[0.625rem]",
+  "group-data-[size=xs]/button:ms-0.75 group-data-[size=xs]/button:h-3.5 group-data-[size=xs]/button:min-w-3.5 group-data-[size=xs]/button:rounded-[max(0px,var(--radius-mark)-0.1875rem)] group-data-[size=xs]/button:px-1 group-data-[size=xs]/button:text-[0.625rem]",
+  "group-data-[size=sm]/button:h-4.5 group-data-[size=sm]/button:min-w-4.5 group-data-[size=sm]/button:rounded-[max(0px,var(--radius-control)-0.1875rem)] group-data-[size=sm]/button:px-1.25 group-data-[size=sm]/button:text-[0.625rem]",
   "group-data-[size=lg]/button:h-6 group-data-[size=lg]/button:min-w-6 group-data-[size=lg]/button:px-1.75 group-data-[size=lg]/button:text-xs",
   // A tab: the trigger is about 25px tall, so the pocket is 18px, and the label inks at 60%.
   "in-data-[slot=tabs-trigger]:ms-0.5 in-data-[slot=tabs-trigger]:h-4.5 in-data-[slot=tabs-trigger]:min-w-4.5 in-data-[slot=tabs-trigger]:text-foreground",
@@ -45,7 +53,7 @@ const countVariant = [
 ].join(" ");
 
 const badgeVariants = cva(
-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-[0.625rem] font-medium whitespace-nowrap transition-all focus-visible:border-ring-soft focus-visible:focus-ring-soft has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 [&>svg]:pointer-events-none [&>svg]:size-2.5!",
+  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-mark border border-transparent px-2 py-0.5 text-[0.625rem] font-medium whitespace-nowrap transition-all focus-visible:border-ring-soft focus-visible:focus-ring-soft has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 [&>svg]:pointer-events-none [&>svg]:size-2.5!",
   {
     variants: {
       /**

@@ -1,16 +1,19 @@
 /**
  * The change of state of Checkbox, RadioGroupItem and Switch, measured in a real browser: what
  * moves, how long, and that the state never waits for it. The motion is a CSS transition on
- * `clip-path` (the tick), `scale` and `opacity` (the radio dot) and `transform` (the switch
- * thumb), 150 to 180ms on `cubic-bezier(0.23, 1, 0.32, 1)`. It runs after the state is set, so
- * `aria-checked` is already final when the first frame draws, and the base layer collapses it
- * under `prefers-reduced-motion`.
+ * `clip-path` (the tick), `scale` and `opacity` (the radio dot) and `translate` (the switch's
+ * key), 150 to 180ms. The tick and the dot take the strong ease-out,
+ * `cubic-bezier(0.23, 1, 0.32, 1)`; the key, which travels end to end, the strong ease-in-out,
+ * `cubic-bezier(0.77, 0, 0.175, 1)` (#294). It runs after the state is set, so `aria-checked` is
+ * already final when the first frame draws, and the base layer collapses it under
+ * `prefers-reduced-motion`.
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { openDemo, settled } from "./fixture";
 
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+const EASE_IN_OUT = "cubic-bezier(0.77, 0, 0.175, 1)";
 
 const motion = (part: Locator) =>
   part.evaluate((el) => {
@@ -149,9 +152,7 @@ test.describe("motion allowed", () => {
     expect(seconds((await motion(left.first())).duration), "the dot leaves at once").toBe(0);
   });
 
-  test("the switch thumb slides under 200ms on the strong ease-out, back a little faster", async ({
-    page,
-  }) => {
+  test("the switch's key slides in 180ms each way on the strong ease-in-out", async ({ page }) => {
     await openDemo(page, "switch/overview");
     const toggle = page.getByRole("switch", { name: "Weekly digest" });
     const thumb = toggle.locator('[data-slot="switch-thumb"]');
@@ -160,8 +161,8 @@ test.describe("motion allowed", () => {
     await expect(toggle).toBeChecked();
     const on = await motion(thumb);
     expect(on.property).toContain("translate");
-    expect(on.easing).toBe(EASE_OUT);
-    expect(distinct(on.duration), "the thumb slides out in 180ms").toEqual(["0.18s"]);
+    expect(on.easing).toBe(EASE_IN_OUT);
+    expect(distinct(on.duration), "the key slides out in 180ms").toEqual(["0.18s"]);
     await expect
       .poll(() => startedOn(page, { slot: "switch-thumb" }), "the thumb is sliding")
       .toContain("translate");
@@ -170,8 +171,8 @@ test.describe("motion allowed", () => {
     await toggle.click();
     await expect(toggle).not.toBeChecked();
     const off = await motion(thumb);
-    expect(off.easing).toBe(EASE_OUT);
-    expect(distinct(off.duration), "and back in 150ms").toEqual(["0.15s"]);
+    expect(off.easing).toBe(EASE_IN_OUT);
+    expect(distinct(off.duration), "and back in 180ms").toEqual(["0.18s"]);
     await settled(page);
     expect(
       (await startedOn(page, { slot: "switch-thumb" })).filter((p) => p === "translate"),

@@ -4,21 +4,26 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  DataTable,
+  DataTableContent,
+  createDataTableColumnHelper,
 } from "@robomous/ui-core";
 
-const rows = [
-  ["Alex Morgan", "Owner"],
-  ["Sam Rivera", "Admin"],
-  ["Jordan Lee", "Member"],
+type Member = { name: string; role: string };
+
+const MEMBERS: Member[] = [
+  { name: "Alex Morgan", role: "Owner" },
+  { name: "Sam Rivera", role: "Admin" },
+  { name: "Jordan Lee", role: "Member" },
 ];
 
-/** `CardContent` is where a `Table` usually lives: the card's padding stays out of the table's cells. */
+const column = createDataTableColumnHelper<Member>();
+const columns = column.columns([
+  column.accessor("name", { header: "Name" }),
+  column.accessor("role", { header: "Role" }),
+]);
+
+/** `CardContent` is where a `DataTable` usually lives: the card's padding stays out of the table's cells. */
 export default function WithTable() {
   return (
     <Card className="w-full max-w-md">
@@ -27,22 +32,9 @@ export default function WithTable() {
         <CardDescription>People with access to this workspace.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Role</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map(([name, role]) => (
-              <TableRow key={name}>
-                <TableCell>{name}</TableCell>
-                <TableCell>{role}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <DataTable columns={columns} data={MEMBERS} sortable={false} paginated={false}>
+          <DataTableContent aria-label="Members" />
+        </DataTable>
       </CardContent>
     </Card>
   );
