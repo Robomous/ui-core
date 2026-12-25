@@ -1,0 +1,17 @@
+---
+/**
+ * A Markdown table in an MDX body, in a box that scrolls sideways when the table is wider than
+ * the column, so a phone scrolls the table and never the page. While it overflows, the box is a
+ * tab stop and a region named by the section's heading, so a keyboard can scroll it too (WCAG
+ * 2.1.1, axe `scrollable-region-focusable`); while the table fits, it is neither. The script that
+ * measures it is in `Docs.astro`, beside the other scripts of the prose: it is the rule
+ * `useKeyboardScrollStop` keeps for a component's scroll region, for markup that is not React.
+ */
+const attributes = Astro.props;
+---
+
+<div class="prose-table" data-prose-table>
+  <table {...attributes}>
+    <slot />
+  </table>
+</div>

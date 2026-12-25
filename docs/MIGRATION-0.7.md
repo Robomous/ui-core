@@ -1,18 +1,109 @@
 # Migrating to @robomous/ui-core 0.7
 
-No export was removed or renamed, no prop type was narrowed, no prop became required and no
-default variant changed: 0.6 code still type-checks; `LoadingDots` is deprecated for `AsciiLoader`
-and still works. Two things can need an edit. The package is
-consumed from client components only, which 0.6 never stated, and `className` on `Switch`,
-`Checkbox` and `RadioGroupItem` now lands on a different element. Several behaviours also moved
+One component was removed: `Table` and its eleven sibling parts, which `DataTable` replaces
+(section 1, *Table is removed*). Apart from those twelve exports, no export was removed or renamed,
+no prop type was narrowed, no prop became required and no default variant changed: 0.6 code that
+does not import a `Table` part still type-checks. Three more things can need an edit. The package is
+consumed from client components only, which 0.6 never stated; `className` on `Switch`,
+`Checkbox` and `RadioGroupItem` now lands on a different element; and the corners changed: every
+component names its corner by role (`rounded-control`), and Tailwind's radius scale, which an
+app's own `rounded-*` utilities share, has new values. Several behaviours also moved
 in a way a test, a script or a screen reader can notice: the keys of a vertical `Tabs`, what a
-`Snippet` or `Table` scroller is called, the focus ring, how `DestructiveActionModal` blocks and
+`Snippet` or a table's scroller is called, the focus ring, how `DestructiveActionModal` blocks and
 where focus goes when a Dialog or Sheet closes. `FilterParamsBar` is deprecated for `FilterBar`
 and goes in 0.8 (section 1 maps it). Section 1 lists what can need an edit; section 2
 is what changes without one; section 3 is what is new; section 4 is how the claim above is
 checked.
 
 ## 1. Check these
+
+### Table is removed: DataTable replaces it
+
+`Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`,
+`TableCaption`, `TableFrame`, `TableFrameHeader`, `TableFrameTitle` and `TablePagination` are no
+longer exported. The maintainer approved the removal (#290, PR #295) so the system has one table:
+`DataTable`, now exported from the main entry (section 3), does everything `Table` did, and a
+table that only shows rows turns its interactive slices off. There is no deprecation period; an
+import of a `Table` part fails to compile, which is where to start.
+
+A static `Table` becomes columns and data. The cells you wrote by hand become a column each, with
+a `header` and, where the value is not printed as it is, a `cell`; the rows become `data`.
+`sortable={false}` draws plain headers, and `paginated={false}` keeps every row on one page (without
+it, a table that has no `DataTablePagination` shows only its first ten rows).
+
+```tsx
+// 0.6
+<Table aria-label="Models">
+  <TableHeader>
+    <TableRow>
+      <TableHead>Model</TableHead>
+      <TableHead className="text-right">mAP@50</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {models.map((model) => (
+      <TableRow key={model.name}>
+        <TableCell className="font-mono">{model.name}</TableCell>
+        <TableCell className="text-right tabular-nums">{model.score}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>
+
+// 0.7: columns at module scope, so they are stable
+const column = createDataTableColumnHelper<Model>();
+const columns = column.columns([
+  column.accessor("name", {
+    header: "Model",
+    cell: (info) => <span className="font-mono">{info.getValue()}</span>,
+  }),
+  column.accessor("score", { header: "mAP@50", meta: { align: "end" } }),
+]);
+
+<DataTable columns={columns} data={models} sortable={false} paginated={false}>
+  <DataTableContent aria-label="Models" />
+</DataTable>
+```
+
+| 0.6 | 0.7 |
+| --- | --- |
+| `TableHead` text | the column's `header`; a function for a leading icon (`<><UserIcon />Name</>`) with `meta.label` naming it in words |
+| `TableCell` content and its classes | the column's `cell`, returning the markup (`<span className="font-mono">`) |
+| `text-right tabular-nums` on a head and its cells | `meta: { align: "end" }` on the column (`text-end`, tabular figures) |
+| `TableCaption` | `caption` on `DataTableContent`; it still names the table and its scroll region |
+| `TableFooter` with a summary row | each column's `footer`, a string or a function of the table (`({ table }) => total`); one row, on the header's band, the first data column's cell its row header (`th scope="row"`) and muted label. A cell no longer spans columns: the label sits in the first column and the others stay empty |
+| a `Table` of more than ten rows with no pager | `paginated={false}`: `paginated` is on by default and a page holds ten rows, so without it the rest are hidden (DataTable warns in development) |
+| `TableFrame`, `TableFrameHeader`, `TableFrameTitle` | `DataTableFrame`, `DataTableFrameHeader`, `DataTableFrameTitle` around `DataTableContent`, inside `DataTable`; the title still names the table |
+| `TablePagination` with `page`, `pageCount`, `total` and `onPageChange` | `DataTablePagination` as the child of `DataTableContent`: the table pages its own `data`, and `pagination` with `onPaginationChange` (from 0) controls the page. Every word prop and `pageSizeOptions`, `unit` and `loading` carry over; `colSpan` is gone. It is a `<div>` below the scroller now, not a `<tfoot>` |
+| `data-state="selected"` set by hand on a `TableRow` | `rowSelection` / `onRowSelectionChange` or `defaultRowSelection`, with `getRowId`; `selectable` adds the checkbox column |
+| a sort button and `aria-sort` written in a `TableHead` | a string `header` sorts by itself (`sorting` / `onSortingChange` to control it) |
+| an empty-state row with `colSpan` | `empty` on `DataTableContent` |
+| skeleton cells while loading | placeholder rows whose columns' `cell` draws a `Skeleton`, and `aria-busy` on `DataTableContent` |
+
+What DataTable does not carry over: a body or footer cell that spans columns, more than one
+footer row (beyond a column group's), classes on a single row, a body cell as a row header
+(`th scope="row"`; only the summary row's label is one), and a width or classes on a column's
+cells other than `meta.align` (write them in the column's `cell`). A screen that needs one of
+those writes a native `<table>`.
+
+The `data-slot`s DataTable renders keep their 0.6 names (`table-card`, `table-container`,
+`table-header`, `table-body`, `table-footer`, `table-row`, `table-head`, `table-cell`,
+`table-caption`), except three: the `<table>` is `data-table-content`, the pager
+`data-table-pagination`, and the frame's parts `data-table-frame`, `data-table-frame-header` and
+`data-table-frame-title`. A stylesheet or a test that selects `[data-slot=table]`,
+`[data-slot=table-pagination]` or `[data-slot=table-frame…]` moves to those.
+
+Consumer sites in this repository, all moved to DataTable in the same change: the Table page and
+its eight demos (removed; the overview, footer, dataset and loading demos became DataTable's
+`frame`, `static`, `wide` and `loading` demos, and its selectable, sortable, pagination and
+empty-state demos were already DataTable's `selection`, `sorting`, `pagination` and `empty`), Card's
+`with-table`, Skeleton's `table`, FilterBar's `overview` and Badge's `in-hosts` demos; the jsdom
+tests of `tests/components/` (`table-frame` and `table-pagination`, folded into
+`data-table.test.tsx`; `scroll-regions`, `structure` and `components`) and the browser specs
+`scroll-regions`, `scroll-fade`, `layout` and `a11y`, which now drive DataTable demos. Toggle
+Group's `single` demo imports `TableIcon`, the icon, which stays. Consumer sites outside this
+repository were not searched: grep for `Table`, `TableFrame` and `TablePagination` imported from
+`@robomous/ui-core`.
 
 ### Client components only
 
@@ -205,9 +296,9 @@ they replace the earlier mix of `ring-2 ring-ring/30`, `ring-[3px] ring-ring/50`
 - **The soft focus in blue**, on Checkbox, Switch and Radio (#246): the edge
   takes `--selection` and a 3px ring of it at 30% (34% in dark) sits outside, the
   `focus-ring-selection` utility beside `border-selection`. Section 2 has the rest of that change.
-  The Slider thumb shows focus as a blue core inside its disc instead (#249, section 2).
+  The Slider has no blue: it wears the field focus of a field with no border (#297, section 2).
 - **The opaque focus**, on every other focusable part (Tabs, Accordion, Breadcrumb, Sidebar,
-  Attachment, ScrollArea, Table, CodeBlock, Item, FilterParams, Toast): a 2px band of `--ring`, the
+  Attachment, ScrollArea, DataTable's card, CodeBlock, Item, FilterParams, Toast): a 2px band of `--ring`, the
   `focus-ring` utility, `ring-2 ring-ring!`. These parts have no border to carry focus, so the ring
   alone does, at 3:1 or more.
 
@@ -219,8 +310,9 @@ What changes for an app:
 - **The opaque ring's colour is `!important`.** A `className` such as
   `focus-visible:ring-primary` on one of those parts can no longer recolour the ring, and a status
   variant cannot dim it. To remove a ring on a part you own, write `focus-visible:ring-0` under
-  the same variant. `Button`'s destructive variant and the `Badge` status variants lost their own
-  faint `ring-destructive/20`-style rings and focus with the soft one.
+  the same variant. The `Badge` status variants lost their own faint `ring-destructive/20`-style
+  rings and focus with the soft one. `Button`'s destructive variant keeps its red edge and ring
+  (#298), drawn at the soft focus's 3px where 0.6 drew 2px.
 - **An invalid field is red and nothing else.** An `aria-invalid` field draws its destructive
   border and no ring at rest; on focus its soft ring turns destructive
   (`aria-invalid:focus-visible:ring-destructive/30`), so a red border is never framed by a grey
@@ -259,37 +351,80 @@ elements keeps working and keeps its fainter ring. To match, write
   that matched the quotes drops them. The input is in mono and 36px tall. The modal is never wider
   than `max-w-md` (28rem) on any screen; under 640px it used to take the viewport less 2rem.
 
-### LoadingDots is deprecated for AsciiLoader
+### Corners: the role radii
 
-`LoadingDots` still exports, renders and type-checks exactly as in 0.6, and is marked
-`@deprecated`, so an editor strikes it through. `AsciiLoader` replaces it (section 3): one line
-per call site, taking the label as `children` as `LoadingDots` did.
+Every component names its corner by role (#290; DESIGN, *Radius*), with four new utilities on four
+new variables: a mark is `rounded-mark` (4px), a control `rounded-control` (10px), a surface
+`rounded-surface` (8px) and an overlay `rounded-overlay` (8px). Controls are rounder than the
+surfaces that hold them on purpose, and an inner corner is its parent's less the inset, never
+below 0. In 0.6, as in the shadcn registry, each component picked a step of one scale; now no
+component uses the scale. What a screen shows, 0.6 against 0.7:
 
-| Before | After |
-| --- | --- |
-| `<LoadingDots>Saving</LoadingDots>` | `<AsciiLoader variant="dots">Saving</AsciiLoader>` for three dots, or `<AsciiLoader>Saving</AsciiLoader>` for the default braille spinner |
-| `<LoadingDots className="text-warning">…</LoadingDots>` | `<AsciiLoader tone="inherit" className="text-warning">…</AsciiLoader>`: the glyphs take the text colour, as the dots did |
-| `<LoadingDots size={6}>…</LoadingDots>` | drop `size`: the glyphs are text and follow the font size |
+| Part | 0.6 | 0.7 |
+| --- | --- | --- |
+| Button, Input, Textarea, Select's trigger, Toggle, Tooltip | 8px | 10px (a control) |
+| A Button of size `xs` or `icon-xs` | 6px | 4px (a mark) |
+| Badge, the toast's X, a FilterBar or FilterParams chip or pill | round | 4px (a mark) |
+| Kbd, Checkbox | 2px, 4px | 4px (a mark) |
+| A Tabs list, its trigger | 10px, 8px | 10px, 7px (the list's less 3px) |
+| Card, Alert, Popover, a menu, Select's and Combobox's lists, Toast | 10px | 8px (a surface) |
+| Command, a table's card | 14px | 8px (a surface) |
+| A menu row | 8px | 4px (the menu's less 4px) |
+| Dialog | 18px | 8px (an overlay) |
+| Sheet | square | 8px on the corners that face the page |
+| Switch (#294, "Tecla") | a 28×16.6 capsule (`sm` 24×14), a round thumb | a 36×20 trough (`sm` 28×16), a capsule at a control's 10px, holding a round key 2px inside |
+| Slider (#297, "Fija") | a round track and thumb | a control's trough holding a block 3px inside (7px), a 2px handle |
+| Progress, ScrollArea's thumb, ResizeHandle's line and grip, Drawer's handle | round | 2px (half a mark) |
+| A table's tray (`DataTableFrame`; 0.6's `TableFrame`) | 22px | 16px (the card's 8px plus its padding) |
 
-What a test or a screen reader notices: the root is `role="status"`, named by its label, where
-`LoadingDots` was an unnamed `aria-live="polite"` span, so query it with
-`getByRole("status", { name: "Saving" })` rather than `[data-slot="loading-dots"]`. The label is
-drawn in Geist Mono. The glyphs step only while the loader is on screen, and hold still under
-`prefers-reduced-motion`.
+The Switch also grows with its redesign (#294): a row that set its height or width around the old
+track gains a few pixels; the 24px target is unchanged.
 
-Sites in this repository:
+Tailwind's own scale is the app's too, since the stylesheet is its Tailwind theme. `--radius` is
+`0.5rem` (it was `0.625rem`) and the steps keep Tailwind's own proportions, so they land on
+Tailwind's stock values:
 
-- `examples/catalog/src/demos/states/loading.tsx`: `<LoadingDots className="text-muted-foreground">`
-  became `<AsciiLoader className="text-muted-foreground">`. Done in this release.
-- `examples/catalog/src/content/sections/states.mdx`, the `progress`, `spinner` and `skeleton`
-  pages, and the JSDoc of `src/components/progress.tsx` named `LoadingDots` as the loader for
-  background work; they name `AsciiLoader`. Done in this release.
-- Kept on purpose until the export is removed: `src/components/loading-dots.tsx` and its export in
-  `src/index.ts`, its keyframes `loading-dot` in `src/theme/styles.css`, its page
-  (`loading-dots.mdx`, now opening with the deprecation) and its six demos, its test in
-  `tests/components/kit.test.tsx`, and its rows in `docs/components/README.md` and
-  `docs/CONTRIBUTING.md` (*the `size` prop*). Removing them is the edit for the release that drops
-  the export. Consumer sites were not searched; grep for `LoadingDots`.
+| Step | 0.6 | 0.7 |
+| --- | --- | --- |
+| `rounded-sm` | 6px (× 0.6) | 4px (× 0.5) |
+| `rounded-md` | 8px (× 0.8) | 6px (× 0.75) |
+| `rounded-lg` | 10px (× 1) | 8px (× 1) |
+| `rounded-xl` | 14px (× 1.4) | 12px (× 1.5) |
+| `rounded-2xl` | 18px (× 1.8) | 16px (× 2) |
+| `rounded-3xl` | 22px (× 2.2) | 24px (× 3) |
+| `rounded-4xl` | 26px (× 2.6) | 32px (× 4) |
+
+Four kinds of site can notice:
+
+- **An app's own markup on the scale** (`rounded-lg` on a card of its own) changes with no edit:
+  2px smaller up to `2xl`, larger at `3xl` and `4xl`. To keep 0.6's steps, restate them after the
+  import, which leaves the components alone:
+  `@theme inline { --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-xl: 14px; }`
+  (and `2xl` to `4xl` at 18, 22 and 26px). A card of the app's own that sits beside a Card reads
+  the same with `rounded-surface`.
+- **An app that sets `--radius`** after the import now scales the role radii too (mark × 0.5,
+  control × 1.25, surface and overlay × 1), and `0` still squares every corner. That holds on
+  `:root` only: the roles resolve there, so a `--radius` set on a subtree no longer reaches the
+  components inside it (it still moves Tailwind's `rounded-*` there). Set the role variables on the
+  subtree instead (`--radius-control: 6px`). A `--radius-control` below half the Switch's trough
+  (10px) turns its capsule into a rounded square. To put a role back near its 0.6 size, set the
+  role: `--radius-control: 8px` gives Button, Input and the other controls their 0.6 corner,
+  `--radius-surface: 10px` Card, Popover and the menus theirs, and `--radius-overlay: 18px` the
+  Dialog its. The 0.6 shapes no role holds (a round Badge, a square Sheet) are not restored this
+  way; a `className` does that, below.
+- **A `className` that rounded a part** (`rounded-full` on a Badge, `rounded-xl` on a Card) still
+  wins over the component's own corner: `cn` knows the role utilities, so it replaces them. It now
+  breaks the rule; drop it, or keep it as a deliberate exception.
+- **An app that merges classes with its own tailwind-merge** and writes a role utility of its own
+  (`rounded-control`) adds `mark`, `control`, `surface` and `overlay` to its `theme.radius`, or a
+  later `rounded-full` will not replace it. The package's `cn` export already knows them.
+
+Sites in this repository: the docs site's demo frames are on Tailwind's scale and follow it (four
+moved from `rounded-xl` to `rounded-lg`); the table hero (now DataTable's `frame` demo) dropped
+`rounded-full` from its checkboxes; the Skeleton table demo's badge placeholder and the Materials page's samples use the
+role utilities. Calendar (PR #286) is pending a decision on whether its round days and range band
+follow the roles. Consumer sites were not searched; grep for `--radius` and for `rounded-` on a
+component from this package.
 
 ### Smaller edges
 
@@ -299,7 +434,8 @@ Sites in this repository:
   role-less `div` and was ignored. While the container overflows and holds nothing Tab already
   reaches, it is a tab stop, so a page that counted its tab stops gains one per such container.
   `AttachmentGroup` gains a focus ring and no longer shows its edge fade while focused.
-- **`Snippet` and `Table` scrollers are keyboard-scrollable and named.** While the command, or a
+- **`Snippet` and table scrollers are keyboard-scrollable and named** (0.6's `Table`; in 0.7 the
+  table is DataTable's, which keeps the behaviour). While the command, or a
   table wider than its card, overflows and holds nothing Tab already reaches, the scroller is a tab
   stop, so the arrow keys scroll it; a page that counted its tab stops gains one per such container.
   `Snippet` puts `role="region"` and a name on its scrolling `<pre>` while it overflows: "Command",
@@ -360,6 +496,23 @@ Sites in this repository:
   suggestion button hands focus to Add filter instead of dropping it to `body`. In
   `useFilterParams`, `?site=` (empty) now reads as `undefined` where it used to read as `""`. Both
   are falsy, so no pill changes.
+- **`Slider` writes its value at rest, and owns its pointer and keys** (#297). `showValue`, on by
+  default, now writes the value inside the row at all times (`slider-value`, `aria-hidden`), where
+  0.6 wrote nothing; an app that writes its own readout beside the slider shows it twice: drop
+  yours, or pass `showValue={false}`. `slider-value` also moved: 0.6 had no such part, and the
+  bubble earlier in 0.7 (#249) put one inside each `slider-thumb`; it is now one per slider, a child
+  of the root beside the thumbs, and a range writes one value ("2–5"). A selector such as
+  `[data-slot=slider-thumb] [data-slot=slider-value]` matches nothing now: use `[data-slot=slider] >
+  [data-slot=slider-value]`, and read a thumb's own value from its `aria-valuenow` or
+  `aria-valuetext`. The new `label` prop writes the name inside the row and names the thumbs
+  (`aria-labelledby`); an app that labels a slider with its own `Label` and `aria-labelledby` keeps
+  working and can move the name into `label`. `aria-invalid` and `aria-describedby` now land on each
+  thumb (`role="slider"`), not the root. The pointer and the keys are the component's, not Radix's:
+  a press anywhere on the row sets the nearest thumb, a touch waits 4px before it drags so a
+  vertical swipe scrolls the page, and the thumbs of a range stop at each other instead of passing
+  (Radix swapped them, and moved focus to the other thumb). Home and End move the focused thumb to
+  its own bounds, where Radix moved the first thumb to `min` and the last to `max` whichever was
+  focused. A test that presses Home on the upper thumb of a range will notice.
 - **`ShowMore` animates and keeps the reader in place** (#229). The height and the edge fade
   animate (280ms open, 200ms close) instead of snapping. New `anchor` prop on `ShowMore`, on by
   default: while the rest is shown, the trigger sticks to the bottom of the viewport, and closing
@@ -408,14 +561,14 @@ Sites in this repository:
   `#1e6af1` (`oklch(0.563 0.216 261.1)`) under white in light, 4.79:1, and the same blue mixed 62%
   with white (`oklch(0.716 0.133 261.3)`) under neutral-950 in dark, 7.80:1, with `bg-selection`,
   `text-selection-foreground` and the `focus-ring-selection` utility. A checked Checkbox, a chosen
-  Radio, an on Switch and the Slider range fill with it instead of `primary`; a hovered checked
-  control takes 10% of `foreground` into its fill, an unchecked one does not change on hover, and
-  a press scales the control to 92% (not under reduced motion). Their focus is the soft focus in
-  blue: a `--selection` edge and a 3px glow of it at 30% (34% in dark), which measures 1.53:1 and
-  1.84:1 against the page, below 3:1 by the maintainer's choice (DESIGN records it). `primary`
-  keeps everything else, the Progress bar and the Field card's checked tint included. A screenshot
-  test of these controls will notice. An app that wants the charcoal back declares `--selection`
-  and `--selection-foreground` itself after the import.
+  Radio and an on Switch fill with it instead of `primary` (the Slider is drawn in neutrals, #297);
+  a hovered checked control takes 10% of `foreground` into its fill, an unchecked one does not
+  change on hover, and a press scales the control to 92% (not under reduced motion). Their focus is
+  the soft focus in blue: a `--selection` edge and a 3px glow of it at 30% (34% in dark), which
+  measures 1.53:1 and 1.84:1 against the page, below 3:1 by the maintainer's choice (DESIGN records
+  it). `primary` keeps everything else, the Progress bar and the Field card's checked tint included.
+  A screenshot test of these controls will notice. An app that wants the charcoal back declares
+  `--selection` and `--selection-foreground` itself after the import.
 
 - **`--primary` is a charcoal** (#206): `oklch(0.25 0.009 286)` in light, in place of neutral-900,
   and `oklch(0.92 0.004 286)` in dark, in place of neutral-200. `--primary-foreground` is
@@ -439,22 +592,50 @@ Sites in this repository:
   it was `/20` and `/30`), so the hovered Badge link reads at least 4.5:1. An app that
   wants the old values declares `--destructive` itself after the import. `muted-foreground` is
   unchanged in dark.
-- **The Slider is redrawn** (#249): a 6px track, a 16px disc thumb with a hairline edge in place
-  of the 12px square one, and no hover or press ring. While a thumb is dragged or has keyboard
-  focus, the disc becomes a ring around a blue core and a bubble shows the value above it (beside
-  it, when vertical), written by `Intl.NumberFormat` from the new `format` and `locale` props;
-  `showValue={false}` turns the bubble off. A thumb's focus is that core, no longer a ring. The
-  root is at least 20px tall (wide, when vertical), where it was as tall as the 12px thumb, so a
-  row holding a Slider can grow by 8px. A screenshot test will notice.
-- **The destructive `Button` is solid** (#204). In 0.6 it wore the status tint, red ink on
-  `/10` of itself (`/20` in dark), like the destructive `Badge`. It now wears that pair swapped:
-  `bg-destructive text-destructive-foreground`, red-700 under red-50 in light and red-300 under
-  red-950 in dark, with a hover that mixes the role 12% toward `foreground`. The text reads
-  5.88:1 in light and 8.40:1 in dark. `--destructive-foreground` changed to make that hold: it was
-  a literal in both themes, and the dark one read 2.49:1 on `--destructive`. The Badge, the
-  destructive menu item, the modal band and the toasts keep the tint. No edit is needed; a
-  screenshot test of a destructive button will notice. There is no tinted button variant: a
-  product that needs one opens an issue rather than overriding the class.
+- **The Slider is redrawn** (#297, the maintainer's *Fija*): one 32px row, where 0.6 drew a thin
+  track and a 12px square thumb. A `muted` trough (a control's corners) holds a raised block, the
+  filled range, in `background` (`foreground` at 15% over it in dark) with a hairline and the small
+  drop shadow; a thin handle in `ring` at 45% sits 6px inside the block's end, firmer (65%) while
+  the reader hovers, focuses, drags or touches, and longer on keyboard focus or a drag. The new
+  `label` is written on the block and the value at the end of the row (section 1). A track of 12
+  steps or fewer draws a dot per step. The range no longer fills with `primary`, nor with
+  `selection`: neutral roles only. Focus is the field focus (a 1px `--focus-edge` line inside, the
+  field halo outside), hover the fields' veil, `aria-invalid` a destructive edge. The handle is
+  below the 3:1 of WCAG 1.4.11 by the maintainer's choice (1.82:1 and 1.61:1 at rest, 2.49:1 and
+  2.00:1 while interacting); the value is always written as text. A keyboard step glides 150ms,
+  nothing glides under reduced motion. Vertical, the label is on top, the value at the foot and the
+  block rises from the bottom, 48px wide. A row holding a Slider grows to 32px (12px in 0.6), and a
+  screenshot test will notice.
+- **The destructive `Button` stays soft** (#298). It wears the classes it wore in 0.6,
+  `bg-destructive/10 text-destructive hover:bg-destructive/20` (`/20` and `/30` in dark), with a
+  destructive focus edge (`/40`) and ring (`/20`, `/40` in dark). What a 0.6 screen shows changes
+  only through the roles and the focus: `--destructive` is red-700 in light and red-300 in dark
+  (above), and the ring is the soft focus's 3px, where 0.6 drew 2px. The label reads 5.30:1 at
+  rest and 4.38:1 on hover in light, 7.20:1 and 5.50:1 in dark. The light hover, and a count
+  `Badge` inside the button (3.25:1 to 3.88:1), are under 4.5:1 by the maintainer's choice, the
+  exceptions DESIGN lists under *Text contrast*. No edit is needed; a screenshot test of a
+  focused destructive button will notice the wider ring. During 0.7 development the variant was
+  briefly solid (#204), `bg-destructive text-destructive-foreground`; that look never shipped. An
+  app that wants a solid destructive action writes it as a variant of its own, from the roles,
+  which `Button` merges over its own classes:
+
+  ```tsx
+  import { Button } from "@robomous/ui-core";
+  import type { ComponentProps } from "react";
+
+  const SOLID =
+    "bg-destructive text-destructive-foreground dark:bg-destructive " +
+    "hover:bg-[color-mix(in_oklab,var(--destructive),var(--foreground)_12%)] " +
+    "dark:hover:bg-[color-mix(in_oklab,var(--destructive),var(--foreground)_12%)]";
+
+  export function SolidDestructiveButton({ className, ...props }: ComponentProps<typeof Button>) {
+    return <Button {...props} variant="destructive" className={`${SOLID} ${className ?? ""}`} />;
+  }
+  ```
+
+  `--destructive-foreground` stays, so the solid pair still reads 5.88:1 in light and 8.40:1 in
+  dark. The Badge, the destructive menu item, the modal band and the toasts wear the same tint as
+  the Button.
 - **A count in a control is a `Badge variant="count"`** (#243). The new variant takes its colour
   from the control that holds it (its ink, over a 14% wash of that ink) and, as the control's last
   child, sits in a pocket at its trailing edge: a 20px box with 11px type, the same inset above,
@@ -483,7 +664,7 @@ Sites in this repository:
   `className="dark"` to the content part.
 - **`InputGroup` has a new `variant`, and a segment is flat** (#264, #278). `variant` is
   `"outline"` (the default, the bordered box of 0.6) or `"filled"`, a new opt-in: a `muted` fill
-  held by a 1px inset line of `--input`, with no border, a 2px inset and `rounded-lg`, where a
+  held by a 1px inset line of `--input`, with no border, a 2px inset and a control's corner, where a
   `variant="segment"` addon and a `ghost` `InputGroupButton` are inset pills. **The default does not
   change look**, with one exception: a `segment` addon in an `outline` group no longer has a tinted
   `muted` fill, so it reads as a flat piece closed off by the same 1px `--input` divider. The group
@@ -493,11 +674,11 @@ Sites in this repository:
   `Composer` are outlined, as before.
 - **A `ButtonGroup` that holds an `Input` is one outlined field** (#264, #278): the input drops its
   border, fill and ring, and the group takes the border of an `Input` (1px `--input`, the faint
-  tint, `rounded-md`, no padding or gap). Its pieces are flat and split by a 1px `--input` line,
-  `ButtonGroupText` is `muted-foreground`, an `outline` or `ghost` button loses its fill, and the
-  field focus wraps the group. A click on a plain `ButtonGroupText` or on the field focuses the
-  input. A group of buttons alone is unchanged. The ButtonGroup page no longer shows a separator
-  welding a button to a menu chevron; that is `SplitButton`.
+  tint, a control's corner, no padding or gap). Its pieces are flat and split by a 1px `--input`
+  line, `ButtonGroupText` is `muted-foreground`, an `outline` or `ghost` button loses its fill, and
+  the field focus wraps the group. A click on a plain `ButtonGroupText` or on the field focuses
+  the input. A group of buttons alone is unchanged. The ButtonGroup page no longer shows a
+  separator welding a button to a menu chevron; that is `SplitButton`.
 - **`Snippet` `inverted` is a soft surface** (#222). In 0.6 it was the foreground colour as a fill,
   near-black on a light page. It is now `bg-muted/60` with a `border-border/85` border and
   `text-foreground`, a step toward `muted` in both themes, so no snippet is a dark block. The value
@@ -516,8 +697,9 @@ Sites in this repository:
   unchanged; two groups side by side lose the 8px between them, which a `SelectSeparator` gives
   back). A screenshot test of an open select will notice; ours (`select--overview-open`) changed. A
   select that should keep the old placement passes `position="item-aligned"`; one in a status bar
-  passes `side="top"`, one at the end of a toolbar `align="end"`. The page-size select of `Table`'s
-  pagination now opens below its trigger, aligned to its end, instead of over it.
+  passes `side="top"`, one at the end of a toolbar `align="end"`. The page-size select of a table's
+  pagination (`DataTablePagination`, 0.6's `TablePagination`) now opens below its trigger, aligned
+  to its end, instead of over it.
 - **`CardFooter` is a muted band** (#221). In 0.6 it was a bare flex row inside the card's padding,
   and a call site added the gap, the rule and the alignment. It now paints `bg-muted/60` with a top
   hairline, bled to the card's edges, wraps, and puts its children at the end of the row; a
@@ -539,13 +721,6 @@ Sites in this repository:
   on a desktop (in the page's header for `collapsible="offcanvas"`). **`SidebarEdgeTrigger`**, on a
   phone only, is a tab on the screen's edge that opens the Sheet, or inside `Sidebar` a knob on the
   Sheet's edge that closes it. `SidebarTrigger` is unchanged and still supported.
-- **`AsciiLoader`** and **`asciiLoaderVariants`**: compact character loaders in Geist Mono,
-  replacing `LoadingDots` (section 1). `variant` picks the glyphs: the frame spinners `braille`
-  (the default), `line`, `arc`, `blocks` and `dots`; `wave`, for an assistant that is thinking;
-  and `bar`, a `role="progressbar"` with a `value` from 0 to 100 whose leading cell rolls through
-  partial glyphs, or an indeterminate sweep without one. `tone` is `accent` (the moving edge in
-  `info`) or `inherit`. Every loader steps on one shared 80 ms clock, only while on screen, and
-  holds still under reduced motion.
 - **`FilterBar`** (#267), with **`useFilterBarParams`**, **`readFilterBarParams`**,
   **`writeFilterBarParams`**, **`resolveFilterBarDateRange`** and the types `FilterBarFilter`,
   `FilterBarOptionsFilter`, `FilterBarDateRangeFilter`, `FilterBarNumberRangeFilter`,
@@ -555,8 +730,11 @@ Sites in this repository:
   result count, kept in the URL by the hook or, under a router, by the two helpers. It replaces
   `FilterParamsBar` (section 1). The custom date range is chosen on a `Calendar` (#268).
 - **`Calendar`** (#268), with the types `CalendarProps`, `CalendarSingleProps`,
-  `CalendarRangeProps` and `CalendarRange`: a month grid that chooses one day or a range, as ISO
-  dates, with the WAI-ARIA date picker keys and words from `Intl`. It adds no dependency.
+  `CalendarRangeProps`, `CalendarRange` and `CalendarMarker`: a month grid that chooses one day or
+  a range, as ISO dates, with the WAI-ARIA date picker keys and words from `Intl`. Its days are
+  circles, today wears a ring, `markers` puts a dot under a day and adds its label to the day's
+  name, and `weekdayFormat` writes the weekdays in one letter (`narrow`, the default) or
+  abbreviated (`short`). It adds no dependency.
   FilterBar's custom date range uses it in place of two native date fields; its `values` and its
   URL format do not change, and `fromLabel` and `toLabel` now name the two ends of the range for a
   screen reader.
@@ -659,8 +837,9 @@ Sites in this repository:
   `copyFailedLabel`; `CodeBlock` `copiedLabel` and `copyFailedLabel`; `fallbackFocus` on
   `DialogContent`, `SheetContent` and `DestructiveActionModal`; `resource` on
   `DestructiveActionModal`, which draws the resource as an object before the gate; and the words a part draws, each
-  defaulting to the English it had: `TablePagination` `rowsPerPageLabel`, `pageLabel`, `ofLabel`,
-  `paginationLabel`, `firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`;
+  defaulting to the English it had: `rowsPerPageLabel`, `pageLabel`, `ofLabel`,
+  `paginationLabel`, `firstPageLabel`, `previousPageLabel`, `nextPageLabel` and `lastPageLabel`,
+  which 0.6's `TablePagination` lacked and `DataTablePagination` has;
   `Sidebar` `mobileTitle` and `mobileDescription`; and `label` on `SidebarTrigger` and
   `SidebarRail`. The same for the strings that remained: `closeLabel` on `DialogContent`,
   `DialogFooter` and `SheetContent` ("Close"); `triggerLabel` and `clearLabel` on `ComboboxInput`,
@@ -671,6 +850,13 @@ Sites in this repository:
   `addedLabel` and `removedLabel` on `CodeBlock`; and on `FilterParamsBar` `filterByLabel`,
   `searchPlaceholder`, `searchLabel`, `optionsLabel`, `noMatchesLabel`, `matchCountLabel`,
   `applyLabel`, `removeLabel`, `fixedLabel`, `filterSetLabel` and `filterRemovedLabel`.
+- **`Slider` `label`, `format`, `locale`, `stepLabels`, `valueText` and `showValue`** (#249,
+  #297): `label` is the name written inside the slider, which is also each thumb's accessible name
+  (a passed `aria-labelledby` is read after it); `format` and `locale` write the value with
+  `Intl.NumberFormat`, and each thumb's `aria-valuetext`; `stepLabels` names each step ("S–L" for a
+  range) and `valueText` writes a value by hand (`` (v) => `${v} px` ``), both shown and announced,
+  `valueText` first; `showValue` writes the value inside the row. `step` is now documented on the
+  part (it was Radix's, same default).
 - **`ScrollArea` `viewportRef` and `onViewportScroll`; `AccordionTrigger` `headingLevel`.**
   `ref` and `onScroll` on `ScrollArea` still go to the root, which does not scroll, and scroll
   events do not bubble from the viewport, so use `viewportRef` (a ref to the viewport, the
@@ -706,8 +892,33 @@ Sites in this repository:
   exact version (`0.1.0-beta.24`; a beta, so a bump is a deliberate change here). Both are ESM-only,
   like this package. Only `SortableList` imports them, and `ComboboxVirtualList` imports
   `@ui-sdk/core`'s `createVirtualizer`: a bundle that imports `Button` carries no UI SDK and no
-  `SortableList`, and one that imports the rest of `Combobox` carries no UI SDK (section 4). No
-  router, data-fetching or state library was added, and none will be.
+  `SortableList`, and one that imports the rest of `Combobox` carries no UI SDK (section 4).
+  `@tanstack/react-table` (`^9.3.5`, TanStack Table v9) is a runtime dependency too, for DataTable
+  (next); it brings `@tanstack/table-core` and its internal store, `@tanstack/react-store` (with
+  `@tanstack/store`), as transitive dependencies. Only `DataTable`'s module imports it, and
+  `sideEffects` lists only CSS, so a bundle that imports no DataTable part carries none of it
+  (section 4). A consumer installs nothing for it. No router, data-fetching or state library was
+  added, and none will be.
+- **`DataTable`**, from the main entry, with **`DataTableToolbar`**, **`DataTableFilter`**,
+  **`DataTableViewOptions`**, **`DataTableColumnHeader`**, **`DataTableFrame`**,
+  **`DataTableFrameHeader`**, **`DataTableFrameTitle`**, **`DataTableContent`**,
+  **`DataTablePagination`**, **`DataTableSelectionCount`**, **`createDataTableColumnHelper`**,
+  **`useDataTable`** and the types `DataTableColumnDef`, `DataTableColumn`, `DataTableColumnMeta`,
+  `DataTableFeatures`, `DataTableInstance`, `DataTableRow`, `DataTableSortingState`,
+  `DataTableColumnFiltersState`, `DataTableVisibilityState`, `DataTableRowSelectionState` and
+  `DataTablePaginationState`: the system's table, on TanStack Table v9, which replaces `Table`
+  (section 1). It sorts, filters, hides columns, selects rows and pages, and `sortable={false}` with
+  `paginated={false}` makes it a table the reader only reads; a column's `footer` writes a summary
+  row, `caption` names the table, and `DataTableFrame` seats it under a title. The checkbox column
+  and the first data column stay pinned while the table scrolls sideways, and its footer sits
+  outside the scroller and compacts by the table's width (container queries). DataTable's own
+  state is React state, a controlled pair or a `default…` value per slice, and every callback
+  receives a value; `useDataTable` hands back TanStack's table instance (`DataTableInstance`), store
+  included, which with `DataTableColumnDef` is the one exception to "no dependency type in an
+  exported prop" (DESIGN, *DataTable is the maintainer's exception*). A DataTable bundle (DataTable,
+  DataTableContent, DataTablePagination and the column helper; esbuild 0.28.2, React external) is
+  276,252 B minified, 86,585 B gzip, of which TanStack Table is 62,718 B minified and 19,382 B
+  gzip.
 
 - **`CommandHighlight`**, **`CommandFooter`** and **`commandLoadingVariants`** (#227): the parts of
   a launcher palette. `CommandHighlight`, first inside `CommandList`, is one element behind the
@@ -720,29 +931,42 @@ Sites in this repository:
   its tick only when it carries `data-checked`, so a row that is never checked no longer ends in
   14px of empty space.
 
-## 4. How "nothing removed" is checked
+## 4. How "nothing removed" is checked, and the one removal
 
 - **Exports.** `tests/docs/public-api.test.ts` compares `src/index.ts` with
   `docs/architecture/public-api-0.6.json`, and `pnpm test:package` compares the *packed* package
   with it: every 0.6 name still exported at runtime, and every name, as the same kind (value or
-  type), in the shipped `dist/index.d.ts`. Result at the end of the milestone work: 277 exports in
-  0.6, all present as the same kind; 68 added, 345 in all (`node scripts/public-api.ts` prints
-  them). `./icons` still re-exports all of lucide-react.
+  type), in the shipped `dist/index.d.ts`. The one approved removal, Table's twelve parts (section
+  1), is listed by name in `APPROVED_REMOVALS` (`scripts/public-api.ts`); both checks skip those
+  names and nothing else, and a test fails if one is still exported or this guide does not name it.
+  Result: 277 exports in 0.6, 265 present and the 12 approved removals gone; 91 added, 356 in all
+  (`node scripts/public-api.ts` prints them). Among the added: DataTable's 24; `SortableList`,
+  `SortableListHandle`, `SortableListItem`, `SortableListRemove`, `SortableListAnnouncement`,
+  `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`, `NumberStepperInput`,
+  `NumberStepperDecrement`, `NumberStepperIncrement`, `ResizeHandle`, `ResizeHandleChangeDetails`,
+  `ResizeHandleChangeReason`, `readFilterParams`, `writeFilterParams`, `ComboboxVirtualList`;
+  FilterBar's seventeen: `FilterBar`, `useFilterBarParams`, `readFilterBarParams`,
+  `writeFilterBarParams`, `resolveFilterBarDateRange` and the twelve types section 3 lists; and
+  Calendar's six: `Calendar`, `CalendarProps`, `CalendarSingleProps`, `CalendarRangeProps`,
+  `CalendarRange` and `CalendarMarker`. `./icons` still re-exports all of lucide-react.
 - **Props.** `tests/docs/props-compat.test.ts` compares the props every part declares (name, type,
   required, default), each `cva` variant, what each part extends and the `data-slot`s it renders
   with `docs/architecture/props-0.6.json`, written from the `v0.6.0` tag. Any removed prop, narrowed
   type, newly required prop or removed variant value fails unless this file names it; a changed
-  default or a dropped `data-slot` must be named too. Result: no part, prop, variant value or base
-  type removed; no type narrowed (one widened: `Snippet` `onCopy`, section 1); none became
+  default or a dropped `data-slot` must be named too. Result: the twelve parts of `Table` removed
+  (the approved removal, section 1; the test lets those twelve and nothing else break); no other
+  part, prop, variant value or base type removed; no type narrowed (one widened: `Snippet` `onCopy`, section 1); none became
   required; no default changed. Added: the `Drawer`, `ScrollArea`, `AttachmentGroup` and `Snippet`
   props above, the three `data-slot`s of section 1, the four `SortableList` parts, the four
-  `NumberStepper` parts, `ResizeHandle`, `ComboboxVirtualList`, `AsciiLoader` and the optional
+  `NumberStepper` parts, `ResizeHandle`, `ComboboxVirtualList` and the optional
   props section 3 lists.
   `node scripts/props-compat.ts --against v0.6.0` reproduces it, and also compares every prop a
   part inherits (260 components), with the same result.
 - **Package.** The packed consumer compiles `./styles.css` with Tailwind 4, finds no `@/` import in
   `dist/`, keeps `sideEffects` at `["**/*.css"]`, resolves UI SDK at its pin as ESM, and builds and
   renders a Vite + React Router Data Mode app that keeps a `FilterParamsBar` in `useSearchParams`.
-  The Button-only bundle is 52,589 B minified (17,638 B gzip) with esbuild 0.28.2, against 53,831 B
-  (17,609 B) in 0.6. A Combobox bundle carries no UI SDK; adding `ComboboxVirtualList` to it adds
+  The Button-only bundle is 54,762 B minified (18,158 B gzip) with esbuild 0.28.2, against 53,831 B
+  (17,609 B) in 0.6, and carries no TanStack Table (nor does a Vite build of it); only
+  `components/data-table.js` reaches `@tanstack/react-table` in the built graph, and a DataTable
+  bundle reports TanStack Table's share (section 3). A Combobox bundle carries no UI SDK; adding `ComboboxVirtualList` to it adds
   12,239 B minified (4,968 B gzip), the virtualizer and the part.

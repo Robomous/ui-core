@@ -3,7 +3,7 @@
 import * as React from "react";
 import { SearchIcon, XIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group.js";
 import { Kbd, KbdGroup } from "./kbd.js";
 import { Spinner } from "./spinner.js";

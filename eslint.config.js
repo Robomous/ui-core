@@ -71,6 +71,29 @@ export default tseslint.config(
     },
   },
   {
+    // A part merges its classes with `cn` from `@/lib/utils`, the one that knows the role radii
+    // (#290). The upstream `cn` would keep a part's `rounded-control` beside a caller's
+    // `rounded-full` and let the stylesheet's order pick, so it is reached only through there.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/lib/utils.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "cn",
+              allowTypeImports: true,
+              message:
+                "Import `cn` from `@/lib/utils`: it knows the role radii (rounded-control…), so a " +
+                "caller's className replaces the part's corner.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // The one file whose job is to hold literal colours in class strings: it feeds them to the
     // rule above and asserts that each is refused. It is linted as `src/components/…` there.
     files: ["tests/lint/colour-literal.test.ts"],

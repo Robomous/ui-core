@@ -1,21 +1,39 @@
 import {
   Badge,
+  DataTable,
+  DataTableContent,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
+  createDataTableColumnHelper,
 } from "@robomous/ui-core";
 import { BotIcon, FolderKanbanIcon, WorkflowIcon } from "@robomous/ui-core/icons";
+
+type Robot = { id: string; zone: string; alerts: number };
+
+const ROBOTS: Robot[] = [
+  { id: "AMR-07", zone: "B · Picking", alerts: 0 },
+  { id: "FLT-03", zone: "A · Inbound", alerts: 14 },
+];
+
+const column = createDataTableColumnHelper<Robot>();
+const columns = column.columns([
+  column.accessor("id", {
+    header: "Robot",
+    cell: (info) => <span className="font-mono">{info.getValue()}</span>,
+  }),
+  column.accessor("zone", { header: "Zone" }),
+  column.accessor("alerts", {
+    header: "Alerts",
+    cell: (info) => <Badge variant="count">{info.getValue()}</Badge>,
+    meta: { align: "end" },
+  }),
+]);
 
 /** A `count` badge in the other hosts it knows: tabs, sidebar rows and table cells. */
 export default function InHosts() {
@@ -67,33 +85,17 @@ export default function InHosts() {
         </nav>
       </SidebarProvider>
 
-      <div className="overflow-x-auto rounded-lg border">
-        <Table aria-label="Robots and their alerts">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Robot</TableHead>
-              <TableHead>Zone</TableHead>
-              <TableHead className="text-right">Alerts</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow>
-              <TableCell className="font-mono">AMR-07</TableCell>
-              <TableCell>B · Picking</TableCell>
-              <TableCell className="text-right">
-                <Badge variant="count">0</Badge>
-              </TableCell>
-            </TableRow>
-            <TableRow data-state="selected">
-              <TableCell className="font-mono">FLT-03</TableCell>
-              <TableCell>A · Inbound</TableCell>
-              <TableCell className="text-right">
-                <Badge variant="count">14</Badge>
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </div>
+      {/* FLT-03 is selected without a checkbox column: a selected row's surface, for the badge on it. */}
+      <DataTable
+        columns={columns}
+        data={ROBOTS}
+        getRowId={(robot) => robot.id}
+        sortable={false}
+        paginated={false}
+        defaultRowSelection={{ "FLT-03": true }}
+      >
+        <DataTableContent aria-label="Robots and their alerts" />
+      </DataTable>
     </div>
   );
 }

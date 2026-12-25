@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Collapsible as CollapsiblePrimitive } from "radix-ui";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 const CollapsibleContext = React.createContext<{ open: boolean } | null>(null);
 

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ChevronDownIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Button } from "./button.js";
 
 /** Ease-out, shared with the other disclosures. */
@@ -429,7 +429,7 @@ function ShowMoreTrigger({
         size="sm"
         aria-expanded={open}
         aria-controls={contentId}
-        className={cn("rounded-full pr-2 pl-3 aria-expanded:bg-transparent", className)}
+        className={cn("pr-2 pl-3 aria-expanded:bg-transparent", className)}
         onClick={(event) => {
           onClick?.(event);
           if (event.defaultPrevented) return;

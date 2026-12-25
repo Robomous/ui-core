@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import {
   addDays,
   addMonths,
@@ -35,6 +35,14 @@ interface CalendarRange {
   to?: string;
 }
 
+/** A day that carries something, for `markers`. */
+interface CalendarMarker {
+  /** The day, as `yyyy-mm-dd`. */
+  date: string;
+  /** What it carries, added to the day's name: "Black Friday", "Invoice due". */
+  label: string;
+}
+
 type CalendarBaseProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> & {
   /**
    * The month on show, as `yyyy-mm`. Controlled: pair it with `onMonthChange`. Without it the
@@ -62,6 +70,17 @@ type CalendarBaseProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onC
    * Monday in most of Europe, Sunday in the United States.
    */
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /**
+   * How the weekdays over the grid are written: `narrow`, one letter ("M"), or `short`, an
+   * abbreviation ("Mon"). A screen reader hears the full name either way.
+   */
+  weekdayFormat?: "narrow" | "short";
+  /**
+   * Days that carry something, an event or a deadline, drawn as a dot under the number. Each
+   * `label` is added to its day's name, which a screen reader hears; a legend saying what the dots
+   * are is the page's to write.
+   */
+  markers?: CalendarMarker[];
   /**
    * The day taken as today, as `yyyy-mm-dd`. The reader's own date by default; set it for a
    * demo, a test or a screenshot that must not change from one day to the next.
@@ -152,6 +171,9 @@ const WEEKDAY_ANCHOR = "2023-01-01"; // a Sunday
  *
  * Months, weekdays and day names come from `Intl` for the `locale`, so the component has no date
  * library. The words of its two buttons and of a range's ends are props.
+ *
+ * The month sits at the start of the header with both buttons at the end. Days are circles, today
+ * wears a ring, a range is a band rounded into its two ends, and a day in `markers` carries a dot.
  */
 function Calendar({
   mode = "single",
@@ -166,6 +188,8 @@ function Calendar({
   isDateDisabled,
   locale,
   weekStartsOn: weekStartsOnProp,
+  weekdayFormat = "narrow",
+  markers,
   today: todayProp,
   previousMonthLabel = "Previous month",
   nextMonthLabel = "Next month",
@@ -325,11 +349,21 @@ function Calendar({
       dayName: new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" }),
       number: new Intl.NumberFormat(locale),
       caption: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }),
-      weekdayShort: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
+      weekdayShort: new Intl.DateTimeFormat(locale, { weekday: weekdayFormat, timeZone: "UTC" }),
       weekdayLong: new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }),
     }),
-    [locale],
+    [locale, weekdayFormat],
   );
+  // What each marked day carries, read with its name.
+  const marked = React.useMemo(() => {
+    const labels = new Map<string, string[]>();
+    for (const marker of markers ?? []) {
+      if (isIsoDate(marker.date)) {
+        labels.set(marker.date, [...(labels.get(marker.date) ?? []), marker.label]);
+      }
+    }
+    return labels;
+  }, [markers]);
   const captionText = formats.caption.format(parseMonth(month));
   const weekdays = Array.from({ length: 7 }, (_, index) => {
     const date = parseDay(addDays(WEEKDAY_ANCHOR, (weekStartsOn + index) % 7))!;
@@ -349,7 +383,15 @@ function Calendar({
 
   return (
     <div data-slot="calendar" data-mode={mode} className={cn("w-fit", className)} {...rest}>
-      <div data-slot="calendar-header" className="mb-2 flex h-8 items-center justify-between">
+      <div data-slot="calendar-header" className="flex h-8 items-center gap-0.5 ps-2">
+        <div
+          id={captionId}
+          data-slot="calendar-caption"
+          aria-live="polite"
+          className="me-auto text-[0.8125rem] font-semibold"
+        >
+          {captionText}
+        </div>
         <Button
           type="button"
           variant="ghost"
@@ -361,14 +403,6 @@ function Calendar({
         >
           <ChevronLeftIcon className="cn-rtl-flip" />
         </Button>
-        <div
-          id={captionId}
-          data-slot="calendar-caption"
-          aria-live="polite"
-          className="text-xs font-medium"
-        >
-          {captionText}
-        </div>
         <Button
           type="button"
           variant="ghost"
@@ -386,7 +420,8 @@ function Calendar({
         role="grid"
         data-slot="calendar-grid"
         aria-labelledby={captionId}
-        className="w-56 table-fixed border-collapse"
+        // A 4px gap between weeks, so a band reads as a pill rather than a stripe.
+        className="w-66.5 table-fixed border-separate border-spacing-x-0 border-spacing-y-1"
         onKeyDown={onGridKeyDown}
         onPointerLeave={() => setPreview(undefined)}
         onBlur={(event) => {
@@ -403,7 +438,7 @@ function Calendar({
                 scope="col"
                 abbr={weekday.long}
                 data-slot="calendar-weekday"
-                className="h-8 text-[0.6875rem] font-normal text-muted-foreground"
+                className="h-7 text-[0.6875rem] font-medium text-muted-foreground"
               >
                 {weekday.short}
               </th>
@@ -415,25 +450,30 @@ function Calendar({
             <tr key={weekIndex} data-slot="calendar-week">
               {week.map((day, index) => {
                 if (!day) {
-                  return <td key={index} aria-hidden="true" className="size-8 p-0" />;
+                  return <td key={index} aria-hidden="true" className="h-8 w-9.5 p-0" />;
                 }
                 const isStart = range?.start === day;
                 const isEnd = range?.end === day;
                 const inRange = Boolean(range && day > range.start && day < range.end);
                 const isSelected = isStart || isEnd || inRange;
+                // The preview takes in the chosen end it grows from, so its band reaches under it.
                 const inPreview = Boolean(
-                  previewRange &&
-                  day >= previewRange.start &&
-                  day <= previewRange.end &&
-                  !isSelected,
+                  previewRange && day >= previewRange.start && day <= previewRange.end,
                 );
                 const edge = week[index - 1] ? undefined : true;
                 const edgeEnd = week[index + 1] ? undefined : true;
+                // The band, a chosen range's or a preview's, rounds into its ends and at each row's.
+                const band = spans ? range : previewRange;
+                const banded = (spans && isSelected) || inPreview;
+                const bandStart = banded && (day === band?.start || edge) ? true : undefined;
+                const bandEnd = banded && (day === band?.end || edgeEnd) ? true : undefined;
                 const isToday = day === today;
+                const markerLabels = marked.get(day);
                 const label = [
                   formats.dayName.format(parseDay(day)),
                   spans && isStart ? rangeStartLabel : undefined,
                   spans && isEnd ? rangeEndLabel : undefined,
+                  ...(markerLabels ?? []),
                 ]
                   .filter(Boolean)
                   .join(", ");
@@ -449,13 +489,14 @@ function Calendar({
                     data-range-preview={inPreview || undefined}
                     data-row-start={edge}
                     data-row-end={edgeEnd}
+                    data-band-start={bandStart}
+                    data-band-end={bandEnd}
                     className={cn(
-                      "relative size-8 p-0",
-                      "data-range-start:rounded-s-md data-range-start:bg-selection/10 data-range-end:rounded-e-md data-range-end:bg-selection/10",
-                      // An end that closes its row has no band beyond it.
-                      "data-range-start:data-row-end:bg-transparent data-range-end:data-row-start:bg-transparent",
-                      "data-range-middle:bg-selection/10 data-range-middle:data-row-start:rounded-s-md data-range-middle:data-row-end:rounded-e-md",
-                      "data-range-preview:bg-muted/60 data-range-preview:data-row-start:rounded-s-md data-range-preview:data-row-end:rounded-e-md",
+                      "relative h-8 w-9.5 p-0",
+                      "before:pointer-events-none before:absolute before:inset-0",
+                      "data-range-start:before:bg-selection/10 data-range-middle:before:bg-selection/10 data-range-end:before:bg-selection/10 data-range-preview:before:bg-muted/60",
+                      // Inset by the gap beside the circle, so the band's round end is the day's.
+                      "data-band-start:before:start-0.75 data-band-start:before:rounded-s-full data-band-end:before:end-0.75 data-band-end:before:rounded-e-full",
                     )}
                   >
                     <button
@@ -464,6 +505,7 @@ function Calendar({
                       data-day={day}
                       data-selected={isStart || isEnd ? true : undefined}
                       data-today={isToday || undefined}
+                      data-marked={markerLabels ? true : undefined}
                       tabIndex={day === tabStop ? 0 : -1}
                       aria-label={label}
                       aria-current={isToday ? "date" : undefined}
@@ -476,12 +518,14 @@ function Calendar({
                       }}
                       className={cn(
                         buttonVariants({ variant: "ghost", size: "icon-lg" }),
-                        "relative size-8 font-normal tabular-nums",
-                        "data-today:font-semibold data-today:after:absolute data-today:after:bottom-1 data-today:after:size-[3px] data-today:after:rounded-full data-today:after:bg-current",
+                        "relative mx-auto flex size-8 rounded-full text-[0.8125rem] font-normal tabular-nums",
+                        // Today is a ring; a dot is a marker's.
+                        "data-today:not-data-selected:inset-ring-1 data-today:not-data-selected:inset-ring-border",
+                        "data-marked:after:absolute data-marked:after:bottom-1 data-marked:after:size-[3px] data-marked:after:rounded-full data-marked:after:bg-current",
                         "data-selected:bg-selection data-selected:text-selection-foreground hover:data-selected:bg-[color-mix(in_oklab,var(--selection),var(--foreground)_10%)] hover:data-selected:text-selection-foreground data-selected:focus-visible:border-selection data-selected:focus-visible:focus-ring-selection",
                         inRange &&
-                          "rounded-none bg-transparent text-selection-ink hover:bg-selection/15 hover:text-selection-ink dark:hover:bg-selection/15",
-                        inPreview && "bg-transparent hover:bg-muted",
+                          "bg-transparent text-selection-ink hover:bg-selection/15 hover:text-selection-ink dark:hover:bg-selection/15",
+                        inPreview && !isStart && !isEnd && "bg-transparent hover:bg-muted",
                       )}
                     >
                       {formats.number.format(Number(day.slice(8)))}
@@ -504,4 +548,10 @@ function Calendar({
 }
 
 export { Calendar };
-export type { CalendarProps, CalendarRange, CalendarRangeProps, CalendarSingleProps };
+export type {
+  CalendarMarker,
+  CalendarProps,
+  CalendarRange,
+  CalendarRangeProps,
+  CalendarSingleProps,
+};

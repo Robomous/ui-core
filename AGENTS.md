@@ -80,7 +80,8 @@ Node 24 (`.nvmrc`), pnpm from `package.json#packageManager`. What each one does:
   library emits (`data-[state=open]:`). See
   [DESIGN, *State attributes*](docs/DESIGN.md#state-attributes).
 - Never edit `src/theme/shadcn.css`; anything of ours goes in `styles.css` after the import.
-- Every part gets a `data-slot`, and a `className` merged last through `cn`.
+- Every part gets a `data-slot`, and a `className` merged last through `cn`, imported from
+  `@/lib/utils` (it knows the role radii; the bare `cn` package fails lint).
 - A `<button>` renders `type="button"` unless asked. A menu surface has no exit animation. Status
   is never a stroke on a container. See [DESIGN](docs/DESIGN.md): *Action hierarchy*, *Motion* and
   *Status vocabulary*.

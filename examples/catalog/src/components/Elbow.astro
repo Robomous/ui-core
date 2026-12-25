@@ -1,0 +1,60 @@
+---
+// A dashed connector routed in right angles, with a 7px ring node at each end. Points are in the
+// parent's pixel space; the SVG is absolutely positioned over the parent, never scales its
+// stroke, and draws above what it connects.
+interface Props {
+  /** Polyline points, [[x, y], …], in px from the parent's top-left. First and last get a node. */
+  points: [number, number][];
+  /** Draw a node only at the start, the end, both (default) or neither. */
+  nodes?: "both" | "start" | "end" | "none";
+  class?: string;
+}
+const { points, nodes = "both", class: className } = Astro.props;
+const d = points.map(([x, y], i) => `${i ? "L" : "M"}${x + 0.5} ${y + 0.5}`).join("");
+const first = points[0]!;
+const last = points[points.length - 1]!;
+---
+
+<svg
+  class:list={["sheet-elbow", className]}
+  aria-hidden="true"
+  overflow="visible"
+  width="1"
+  height="1"
+>
+  <path
+    d={d}
+    fill="none"
+    stroke="var(--sheet-line-strong)"
+    stroke-dasharray="4 4"
+    stroke-width="1"
+  ></path>
+  {(nodes === "both" || nodes === "start") && (
+    <circle
+      cx={first[0] + 0.5}
+      cy={first[1] + 0.5}
+      r="3.5"
+      fill="var(--sheet-node-bg, var(--background))"
+      stroke="var(--sheet-line-strong)"
+    />
+  )}
+  {(nodes === "both" || nodes === "end") && (
+    <circle
+      cx={last[0] + 0.5}
+      cy={last[1] + 0.5}
+      r="3.5"
+      fill="var(--sheet-node-bg, var(--background))"
+      stroke="var(--sheet-line-strong)"
+    />
+  )}
+</svg>
+
+<style>
+  .sheet-elbow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 3;
+  }
+</style>

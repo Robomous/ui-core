@@ -23,8 +23,15 @@ async function show(page: Page, demo: string, theme: Theme) {
 
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
+  // A scroll-driven edge fade (`scroll-fade*`) runs on the scroll, not on time, and never ends:
+  // only animations on the document's timeline are waited for.
   await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== "running"),
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          !(animation.timeline instanceof DocumentTimeline) || animation.playState !== "running",
+      ),
   );
 }
 
@@ -62,7 +69,13 @@ const AT_REST = [
   "radio-group/disabled",
   "radio-group/invalid",
   "slider/overview",
+  "slider/settings",
+  "slider/steps",
+  "slider/units",
+  "slider/range",
   "slider/vertical",
+  "slider/invalid",
+  "slider/disabled",
   "tabs/variants",
   "alert/variants",
   "snippet/variants",
@@ -70,8 +83,13 @@ const AT_REST = [
   "alert/action",
   "card/footer",
   "card/form",
-  "table/footer",
-  "table/pagination",
+  "data-table/overview",
+  "data-table/static",
+  "data-table/frame",
+  "data-table/sorting",
+  "data-table/selection",
+  "data-table/pagination",
+  "data-table/empty",
   "code-block/language-tabs",
   "code-block/added-removed",
   "sortable-list/basic",
@@ -87,9 +105,6 @@ const AT_REST = [
   "resize-handle/overview",
   "resize-handle/horizontal",
   "resize-handle/disabled",
-  "ascii-loader/overview",
-  "ascii-loader/spinners",
-  "ascii-loader/tones",
   "filter-bar/overview",
   "filter-bar/narrow",
   "filter-bar/number-range",
@@ -135,6 +150,22 @@ const OPENED: { demo: string; open: (page: Page) => Promise<void> }[] = [
     demo: "dropdown-menu/basic",
     open: async (page) => {
       await page.getByRole("button", { name: "Alex Morgan" }).click();
+      await expect(page.getByRole("menu")).toBeVisible();
+    },
+  },
+  {
+    // The Columns menu, its checkbox items.
+    demo: "data-table/overview",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Columns" }).click();
+      await expect(page.getByRole("menu")).toBeVisible();
+    },
+  },
+  {
+    // A sortable header's menu: the current direction checked, Hide column after a separator.
+    demo: "data-table/sorting",
+    open: async (page) => {
+      await page.getByRole("button", { name: "mAP@50" }).click();
       await expect(page.getByRole("menu")).toBeVisible();
     },
   },
@@ -353,7 +384,7 @@ for (const { demo, suffix, act } of MOVING) {
 const RESPONSIVE: { demo: string; width: number; suffix: string }[] = [
   { demo: "sidebar/overview", width: 1280, suffix: "-desktop" },
   { demo: "sidebar/overview", width: 375, suffix: "-phone" },
-  { demo: "table/overview", width: 375, suffix: "-phone" },
+  { demo: "data-table/overview", width: 375, suffix: "-phone" },
   { demo: "filter-bar/overview", width: 390, suffix: "-phone" },
 ];
 

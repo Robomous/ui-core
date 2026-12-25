@@ -2,17 +2,18 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap [transition:all_150ms_cubic-bezier(0.4,0,0.2,1),scale_170ms_cubic-bezier(0.23,1,0.32,1)] outline-none select-none focus-visible:border-ring-soft focus-visible:focus-ring-soft motion-safe:active:not-focus-visible:not-aria-[haspopup]:scale-[0.97] motion-safe:active:not-focus-visible:not-aria-[haspopup]:[transition:all_150ms_cubic-bezier(0.4,0,0.2,1),scale_90ms_cubic-bezier(0.23,1,0.32,1)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 dark:aria-invalid:border-destructive/50 has-[>[data-slot=badge][data-variant=count]:last-child]:pr-[3px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap [transition:all_150ms_cubic-bezier(0.4,0,0.2,1),scale_170ms_cubic-bezier(0.23,1,0.32,1)] outline-none select-none focus-visible:border-ring-soft focus-visible:focus-ring-soft motion-safe:active:not-focus-visible:not-aria-[haspopup]:scale-[0.97] motion-safe:active:not-focus-visible:not-aria-[haspopup]:[transition:all_150ms_cubic-bezier(0.4,0,0.2,1),scale_90ms_cubic-bezier(0.23,1,0.32,1)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 dark:aria-invalid:border-destructive/50 has-[>[data-slot=badge][data-variant=count]:last-child]:pr-[3px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       /**
        * The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top
        * light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down
-       * from it, `destructive` is for an action that removes something (a solid `destructive`
-       * surface, the status tint's pair swapped), and `link` reads as text.
+       * from it, `destructive` is for an action that removes something (a soft tint of
+       * `destructive` with `destructive` ink, focused with a destructive edge and ring), and `link`
+       * reads as text.
        */
       variant: {
         default:
@@ -24,7 +25,7 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-[color-mix(in_oklab,var(--destructive),var(--foreground)_12%)]",
+          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline has-[>[data-slot=badge]]:hover:text-primary/80 has-[>[data-slot=badge]]:hover:no-underline",
       },
       /**
@@ -34,11 +35,11 @@ const buttonVariants = cva(
       size: {
         default:
           "h-7 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        xs: "h-5 gap-1 rounded-sm px-2 text-[0.625rem] has-[>[data-slot=badge][data-variant=count]:last-child]:pr-0.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-2.5",
+        xs: "h-5 gap-1 rounded-mark px-2 text-[0.625rem] has-[>[data-slot=badge][data-variant=count]:last-child]:pr-0.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-2.5",
         sm: "h-6 gap-1 px-2 text-xs/relaxed has-[>[data-slot=badge][data-variant=count]:last-child]:pr-0.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
         lg: "h-8 gap-1 px-2.5 text-xs/relaxed has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4",
         icon: "size-7 [&_svg:not([class*='size-'])]:size-3.5",
-        "icon-xs": "size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5",
+        "icon-xs": "size-5 rounded-mark [&_svg:not([class*='size-'])]:size-2.5",
         "icon-sm": "size-6 [&_svg:not([class*='size-'])]:size-3",
         "icon-lg": "size-8 [&_svg:not([class*='size-'])]:size-4",
       },

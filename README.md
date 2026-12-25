@@ -4,10 +4,11 @@
 
 # @robomous/ui-core
 
-The Robomous design system, built on top of [shadcn/ui](https://ui.shadcn.com): sixty-one React
+The Robomous design system, built on top of [shadcn/ui](https://ui.shadcn.com): sixty React
 components this package owns outright, over Radix UI and Base UI behaviour — plus cmdk under
-`Command`, vaul under `Drawer`, sonner under `Toaster` and UI SDK under `SortableList` and
-`ComboboxVirtualList` — and the one stylesheet they resolve through. Extracted from
+`Command`, vaul under `Drawer`, sonner under `Toaster`, UI SDK under `SortableList` and
+`ComboboxVirtualList` and TanStack Table under `DataTable` — and the one stylesheet they resolve
+through. Extracted from
 [Robomous/VisionSet](https://github.com/Robomous/VisionSet), where it grew up.
 
 ## Install
@@ -20,7 +21,9 @@ Peer dependencies: `react` ≥ 19, `react-dom` ≥ 19, `tailwindcss` ≥ 4. The 
 ordinary dependencies, so there is nothing else to install. `@ui-sdk/core` and `@ui-sdk/react` are
 pinned to one exact beta version. Only `SortableList` imports them, and `ComboboxVirtualList`
 imports `@ui-sdk/core`'s `createVirtualizer`: a bundle without those two carries no UI SDK, the rest
-of `Combobox` included. The package depends on no router, data-fetching or state library.
+of `Combobox` included. `@tanstack/react-table` (TanStack Table v9) is imported by `DataTable` alone,
+and a bundle that imports no DataTable part carries none of it. The package depends on no router,
+data-fetching or state library.
 
 The package is consumed from client components only. React Server Components are not supported
 in 0.7.0: import it from a module marked `"use client"`, not from a server component. Components
@@ -38,8 +41,16 @@ import { CheckIcon } from "@robomous/ui-core/icons"; // lucide-react, the set th
 
 `@robomous/ui-core/icons` re-exports all of lucide-react at the version the components are built
 against, so an app draws its own icons from the same set without declaring a second copy. It is a
-subpath because five lucide names (`Badge`, `Command`, `Sheet`, `Sidebar`, `Table`) are also
+subpath because four lucide names (`Badge`, `Command`, `Sheet`, `Sidebar`) are also
 components; prefer the `…Icon` spelling. One imported icon bundles as one icon.
+
+`DataTable` is the package's table: rows from `columns` and `data`, which it sorts, filters, pages
+and selects, or shows as they are with `sortable={false}` and `paginated={false}`. It is imported
+from the main entry like every other component.
+
+```ts
+import { DataTable, DataTableContent, createDataTableColumnHelper } from "@robomous/ui-core";
+```
 
 The stylesheet is the contract. Tailwind v4 reads its `@theme` block, so `bg-primary` in a
 component here and `bg-primary` in a consuming app are the same colour by construction. Components

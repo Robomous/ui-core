@@ -5,14 +5,20 @@
  * These tests hold what the reader finds against names known to be exported,
  * and hold the baseline to the current surface: a 0.6 export that disappears
  * from `src/index.ts` fails here, so removing one is a decision, not an
- * accident.
+ * accident: the maintainer approves it, `APPROVED_REMOVALS` names it and the
+ * migration guide says how to move off it.
  */
 import fs from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { missingExports, readPublicApi, type PublicApi } from "../../scripts/public-api";
+import {
+  APPROVED_REMOVALS,
+  missingExports,
+  readPublicApi,
+  type PublicApi,
+} from "../../scripts/public-api";
 
 const REPO = path.resolve(import.meta.dirname, "..", "..");
 const api = readPublicApi(REPO);
@@ -42,12 +48,29 @@ describe("public-api: reading the entry points", () => {
   });
 
   it("names the package a re-export comes from", () => {
-    expect(entry("cn")?.from).toBe("cn");
+    expect(entry("toast")?.from).toBe("sonner");
+  });
+
+  // 0.7 (#290): `cn` is ours, the upstream merger taught the role radii; still a value.
+  it("finds cn as a value declared in src/lib/utils.ts", () => {
+    expect(entry("cn")).toEqual({ name: "cn", kind: "value", from: "src/lib/utils.ts" });
   });
 
   it("lists names in a stable order", () => {
     const names = api.entries["."].map((candidate) => candidate.name);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en")));
+  });
+
+  it("exports DataTable from the main entry, its column helper and its types with it", () => {
+    expect(entry("DataTable")).toEqual({
+      name: "DataTable",
+      kind: "value",
+      from: "src/components/data-table.tsx",
+    });
+    expect(entry("createDataTableColumnHelper")?.kind).toBe("value");
+    expect(entry("DataTableColumnDef")?.kind).toBe("type");
+    // No subpath of its own any more (0.7, #290): one entry, read name by name.
+    expect(Object.keys(api.entries)).toEqual([".", "./icons", "./styles.css"]);
   });
 
   it("records ./icons as the lucide re-export, not name by name", () => {
@@ -57,12 +80,24 @@ describe("public-api: reading the entry points", () => {
 });
 
 describe("public-api: the 0.6 baseline", () => {
-  it("still exports every name 0.6 exported, as the same kind", () => {
-    const missing = baseline.entries["."].filter((old) => {
-      const now = entry(old.name);
-      return !now || now.kind !== old.kind;
-    });
+  it("still exports every name 0.6 exported, as the same kind, but the approved removals", () => {
+    const missing = baseline.entries["."]
+      .filter((old) => !APPROVED_REMOVALS.includes(old.name))
+      .filter((old) => {
+        const now = entry(old.name);
+        return !now || now.kind !== old.kind;
+      });
     expect(missing).toEqual([]);
+  });
+
+  it("removes only names 0.6 exported, removes each of them, and names each in the migration guide", () => {
+    const migration = fs.readFileSync(path.join(REPO, "docs", "MIGRATION-0.7.md"), "utf8");
+    const old = new Set(baseline.entries["."].map((candidate) => candidate.name));
+    for (const name of APPROVED_REMOVALS) {
+      expect(old.has(name), `${name} was a 0.6 export`).toBe(true);
+      expect(entry(name), `${name} is still exported`).toBeUndefined();
+      expect(migration, `docs/MIGRATION-0.7.md names ${name}`).toContain(`\`${name}\``);
+    }
   });
 
   it("reports a removed export, and an export that changed kind, by name", () => {

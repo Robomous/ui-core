@@ -43,6 +43,24 @@ macOS with Node 24.21 and pnpm 12.3.4, in the worktree of branch `feat/268-calen
 [#284](https://github.com/Robomous/ui-core/issues/284)), changes one test file. When both merge,
 this section describes `main`.
 
+**Merged after this rerun**, on 2026-12-24, and recorded here without rerunning it: the numbers in
+this section are still those of `8d43820`.
+
+- [#293](https://github.com/Robomous/ui-core/pull/293) (closes #291): browser-test fixes and the
+  FilterBar page's overflow at 390px.
+- [#295](https://github.com/Robomous/ui-core/pull/295) (#290): the role radii, Switch and Slider
+  redrawn (the Slider in neutrals, #297), a soft destructive Button, and **DataTable**, on TanStack
+  Table, which replaces `Table`. Table's twelve parts are the release's one removal, approved by the
+  maintainer and listed in `APPROVED_REMOVALS`. **AsciiLoader** (#224), added during the milestone,
+  is removed before it ships.
+- [#300](https://github.com/Robomous/ui-core/pull/300) and
+  [#301](https://github.com/Robomous/ui-core/pull/301) (#288): the docs site's home and chrome.
+- [#292](https://github.com/Robomous/ui-core/pull/292) (#289): an illustrated card for every
+  component on the Components index.
+
+With them `main` has 60 components and 356 exports: 277 in 0.6, 265 present, the 12 approved
+removals gone and 91 added (`node scripts/public-api.ts`).
+
 **The milestone.** 136 issues: 134 closed, 2 open, [#43](https://github.com/Robomous/ui-core/issues/43)
 and the epic [#44](https://github.com/Robomous/ui-core/issues/44), which close with the release
 (`gh api repos/Robomous/ui-core/milestones/1`). 135 pull requests merged since the `v0.6.0` tag

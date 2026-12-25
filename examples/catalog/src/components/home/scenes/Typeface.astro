@@ -1,0 +1,58 @@
+---
+// 05 Typeface: what each face is FOR. Inter (`--font-sans`, applied to <html>) sets prose and most
+// components; Geist Mono (`font-mono`) marks machine-shaped content, versions, hashes, paths, and
+// is the caller's choice, or a component's own (Snippet, CodeBlock). Both ship through
+// `@fontsource-variable`.
+//
+// A token is drawn twice in one grid cell, in Inter and in Geist Mono, and a clip shows one or the
+// other: when it is pressed the split wipes across it left to right (250ms, an on-screen move) and
+// it turns mono; pressed again, back right to left. The cell is as wide as the wider face, so
+// nothing around it moves. A token is a toggle (aria-pressed, named "0.6.0, in Geist Mono"), with
+// a cursor and a dashed hairline on hover.
+//
+// The release's four facts at 16px, a prose key (Inter, muted) before each token: the version, the
+// hash, the path and the size, each pressed on its own and each ending its line, so the room its
+// wider face keeps never shows as a gap (dist/index.js is the package's real entry).
+import { SITE } from "@/lib/site";
+
+const run =
+  "home-run home-hit home-pressable relative isolate inline-grid cursor-pointer text-left align-baseline outline-none before:absolute before:-inset-x-1 before:-inset-y-0.5 before:-z-10 before:rounded-[3px] focus-visible:before:focus-ring";
+const tokens = {
+  version: SITE.version,
+  hash: "a1f9c02",
+  path: "dist/index.js",
+  size: "8.5 kB",
+};
+---
+
+<div class="absolute inset-0 grid place-items-center">
+  <dl class="grid grid-cols-[auto_auto] items-baseline gap-x-4 gap-y-0.5 text-base/[22px] whitespace-nowrap">
+    {(
+      [
+        ["Published", "version"],
+        ["Commit", "hash"],
+        ["Entry", "path"],
+        ["Size", "size"],
+      ] as const
+    ).map(([prose, t]) => (
+      <>
+        <dt class="text-muted-foreground">{prose}</dt>
+        <dd>
+          <button
+            type="button"
+            class={run}
+            aria-pressed="false"
+            data-home-act="face"
+            data-home-token={t}
+          >
+            <span class="home-run-sans [grid-area:1/1]">{tokens[t]}</span>
+            <span class="home-run-mono [grid-area:1/1] font-mono" aria-hidden="true">
+              {tokens[t]}
+            </span>
+            <span class="sr-only">, in Geist Mono</span>
+          </button>
+        </dd>
+      </>
+    ))}
+  </dl>
+</div>

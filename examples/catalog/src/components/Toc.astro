@@ -1,74 +1,130 @@
 ---
 import type { MarkdownHeading } from "astro";
+import { CodeXmlIcon, PencilLineIcon } from "@robomous/ui-core/icons";
+
+import { SITE } from "@/lib/site";
 
 interface Props {
   headings: MarkdownHeading[];
+  /** The page's source file and the component's, relative to the repository root. */
+  file?: string;
+  source?: string;
 }
 
-const { headings } = Astro.props;
+const { headings, file, source } = Astro.props;
 const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
 
-<!-- The right lane mirrors the left one: the same label, the same item recipe
-     and the same current-item surface, so the two rails read as one system.
-     The left says where the page sits in the docs, this one where the reader
-     sits in the page. -->
-<nav aria-label="On this page" class="px-4 py-6 text-sm" data-toc>
+<!-- The page's outline, marked like the sidebar's current page: a 1px line along the list, and the
+     current item's stretch of it a 2px rule in `--docs-current`, the item's text in the same
+     colour. One mark for the whole list, moved between items (global.css). -->
+<nav aria-label="On this page" class="toc" data-toc>
   {items.length > 0 && (
     <>
-      <p class="px-3 pb-2 text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
-        On this page
-      </p>
-      <ul class="flex flex-col">
-        {items.map((heading) => (
-          <li>
-            <a
-              href={`#${heading.slug}`}
-              class:list={[
-                "block rounded-md py-1.5 pr-3 text-pretty text-muted-foreground transition-colors hover:text-foreground aria-[current=location]:bg-muted aria-[current=location]:text-foreground",
-                heading.depth === 3 ? "pl-6" : "pl-3",
-              ]}
-            >
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <p class="toc-cap">On this page</p>
+      <div class="toc-track">
+        <span class="toc-mark" aria-hidden="true"></span>
+        <ul>
+          {items.map((heading) => (
+            <li>
+              <a href={`#${heading.slug}`} class="toc-link" data-depth={heading.depth}>
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </>
+  )}
+  {(file || source) && (
+    <div class="toc-links">
+      {file && (
+        <a href={`${SITE.repo}/blob/main/${file}`} target="_blank" rel="noreferrer">
+          <PencilLineIcon aria-hidden="true" />
+          Edit this page
+        </a>
+      )}
+      {source && (
+        <a href={`${SITE.repo}/blob/main/${source}`} target="_blank" rel="noreferrer">
+          <CodeXmlIcon aria-hidden="true" />
+          View source
+        </a>
+      )}
+    </div>
   )}
 </nav>
 
 <script>
-  // The current section: the last heading that has scrolled past the header;
-  // at the very bottom, the last one however short.
+  // The current section: the last heading that has scrolled past the header; at the very bottom,
+  // the last one however short. Exactly one link carries `aria-current="location"`, and the mark
+  // sits on it: placed without a transition at first paint and when the outline's own layout
+  // changes, and with one when the section changes (sheet.css; none under reduced motion).
+  const root = document.documentElement;
   for (const toc of document.querySelectorAll<HTMLElement>("[data-toc]")) {
-    const links = [...toc.querySelectorAll<HTMLAnchorElement>("a[href^='#']")];
+    const mark = toc.querySelector<HTMLElement>(".toc-mark");
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>(".toc-link")];
     const targets = links
       .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
       .filter((element): element is HTMLElement => element !== null);
-    if (targets.length === 0) continue;
+    if (!mark || targets.length === 0) continue;
+
     let frame = 0;
-    const update = () => {
+    let ready = 0;
+    let index = -1;
+    const place = (instant: boolean) => {
+      const current = links[index];
+      if (!current) return;
+      if (instant) {
+        cancelAnimationFrame(ready);
+        mark.removeAttribute("data-ready");
+      }
+      // The row less 3px at each end, as the sidebar's.
+      mark.style.transform = `translateY(${current.offsetTop + 3}px)`;
+      mark.style.height = `${Math.max(0, current.offsetHeight - 6)}px`;
+      if (instant) {
+        // The new place is computed without a transition, painted once, and only then may the next
+        // move slide.
+        void getComputedStyle(mark).transform;
+        ready = requestAnimationFrame(() => {
+          ready = requestAnimationFrame(() => mark.setAttribute("data-ready", ""));
+        });
+      }
+    };
+    const update = (instant = false) => {
       frame = 0;
-      const root = document.documentElement;
       const offset = 96;
       const atBottom = innerHeight + scrollY >= root.scrollHeight - 2;
-      let index = atBottom ? targets.length - 1 : -1;
+      let found = atBottom ? targets.length - 1 : 0;
       if (!atBottom) {
         for (const [i, target] of targets.entries()) {
-          if (target.getBoundingClientRect().top - offset <= 0) index = i;
+          if (target.getBoundingClientRect().top - offset <= 0) found = i;
           else break;
         }
       }
-      const id = targets[Math.max(index, 0)]!.id;
-      for (const link of links) {
-        if (decodeURIComponent(link.hash.slice(1)) === id)
-          link.setAttribute("aria-current", "location");
+      if (found === index && !instant) return;
+      index = found;
+      for (const [i, link] of links.entries()) {
+        if (i === index) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       }
+      place(instant);
     };
-    addEventListener("scroll", () => (frame ||= requestAnimationFrame(update)), { passive: true });
-    addEventListener("resize", () => (frame ||= requestAnimationFrame(update)));
-    update();
+    // Until the page has loaded, the browser may still scroll to the URL's #fragment: whatever the
+    // section becomes by then is placed, not slid to.
+    let loading = document.readyState !== "complete";
+    if (loading) {
+      addEventListener("load", () => requestAnimationFrame(() => (loading = false)), {
+        once: true,
+      });
+    }
+    const schedule = () => (frame ||= requestAnimationFrame(() => update(loading)));
+    addEventListener("scroll", schedule, { passive: true });
+    // The page's height changes as demos hydrate and folds open: the section may change with it.
+    new ResizeObserver(schedule).observe(document.body);
+    // The outline's own layout changes (a resize, the font arriving, the rail showing at xl): the
+    // mark follows its item without a slide.
+    const track = toc.querySelector<HTMLElement>(".toc-track");
+    if (track) new ResizeObserver(() => place(true)).observe(track);
+    update(true);
   }
 </script>

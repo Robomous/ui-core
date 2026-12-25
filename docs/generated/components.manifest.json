@@ -312,126 +312,6 @@
       }
     },
     {
-      "slug": "ascii-loader",
-      "import": "@robomous/ui-core",
-      "source": "src/components/ascii-loader.tsx",
-      "docsPage": "examples/catalog/src/content/components/ascii-loader.mdx",
-      "extracted": {
-        "exports": [
-          "AsciiLoader",
-          "asciiLoaderVariants"
-        ],
-        "parts": [
-          {
-            "name": "AsciiLoader",
-            "description": "A compact character loader for work in flight, set inline with the words that name it: a frame spinner, a glyph wave for an assistant that is thinking, or a bar, `[#######-··] 74%`, whose leading cell fills through a ramp of partial glyphs so progress rolls rather than jumps. The glyphs are decoration and hidden from assistive technology; `children` is the label. A spinner, the wave and the indeterminate bar are a polite `role=\"status\"` region named by the label. A bar with a `value` is a `role=\"progressbar\"` with `aria-valuenow`. Every loader on the page steps on one shared 80 ms clock, and only while it is on screen: off screen, or under `prefers-reduced-motion`, a spinner holds a still frame and a bar shows its value without rolling to it.",
-            "extends": [
-              "Omit<React.ComponentProps<\"span\">, \"role\">"
-            ],
-            "props": [
-              {
-                "name": "variant",
-                "type": "\"braille\" | \"line\" | \"arc\" | \"blocks\" | \"dots\" | \"wave\" | \"bar\"",
-                "default": "\"braille\"",
-                "required": false,
-                "description": "What the glyphs draw. `braille`, `line`, `arc`, `blocks` and `dots` are frame spinners for work of unknown length; `wave` is a glyph wave for an assistant that is thinking; `bar` is a progress bar, determinate with a `value` and an indeterminate sweep without one."
-              },
-              {
-                "name": "tone",
-                "type": "\"accent\" | \"inherit\"",
-                "default": "\"accent\"",
-                "required": false,
-                "description": "Who colours the glyphs. `accent` paints the moving edge `info`, the track `muted-foreground` and the filled part `foreground`, whatever the text colour. `inherit` draws every glyph in the current text colour, for a status-coloured line or a solid surface the accent would sink into."
-              },
-              {
-                "name": "value",
-                "type": "number | null",
-                "default": "",
-                "required": false,
-                "description": "The bar's progress, from 0 to 100, clamped. A number makes `variant=\"bar\"` determinate; `null`, or no value, draws the indeterminate sweep. Other variants ignore it."
-              },
-              {
-                "name": "showLabel",
-                "type": "boolean",
-                "default": "true",
-                "required": false,
-                "description": "Whether the label is drawn. `false` keeps it for assistive technology only, for a loader whose surroundings already say what is loading."
-              },
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [
-              {
-                "name": "variant",
-                "values": [
-                  "braille",
-                  "line",
-                  "arc",
-                  "blocks",
-                  "dots",
-                  "wave",
-                  "bar"
-                ],
-                "default": "braille"
-              },
-              {
-                "name": "tone",
-                "values": [
-                  "accent",
-                  "inherit"
-                ],
-                "default": "accent"
-              }
-            ],
-            "dataSlots": [
-              "ascii-loader-label",
-              "ascii-loader"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          }
-        ],
-        "helpers": [
-          "asciiLoaderVariants"
-        ],
-        "types": [],
-        "foundation": [],
-        "composes": [],
-        "demos": [
-          "examples/catalog/src/demos/ascii-loader/in-list.tsx",
-          "examples/catalog/src/demos/ascii-loader/indeterminate.tsx",
-          "examples/catalog/src/demos/ascii-loader/overview.tsx",
-          "examples/catalog/src/demos/ascii-loader/progress.tsx",
-          "examples/catalog/src/demos/ascii-loader/spinners.tsx",
-          "examples/catalog/src/demos/ascii-loader/steps.tsx",
-          "examples/catalog/src/demos/ascii-loader/thinking.tsx",
-          "examples/catalog/src/demos/ascii-loader/tones.tsx"
-        ]
-      },
-      "authored": {
-        "title": "AsciiLoader",
-        "category": "Feedback",
-        "summary": "Compact character loaders for work in flight, set inline with the words that name it. Frame spinners, a glyph wave for an assistant that is thinking, and a bar whose leading cell rolls through partial glyphs.",
-        "related": [
-          "spinner",
-          "progress",
-          "skeleton",
-          "loading-dots"
-        ],
-        "builtOn": [
-          "native HTML"
-        ],
-        "whenToUse": "Work is running in the background or an assistant is thinking, and the words that name it, such as \"Deploying\" or \"Thinking\", sit in a line of text or a transcript. With a `value`, a bar that reads like a terminal's.",
-        "whenNotToUse": "For a spinner inside a button or beside a control, use Spinner. For a progress bar that fills a container, use Progress. For content whose shape is known, use Skeleton."
-      }
-    },
-    {
       "slug": "attachment",
       "import": "@robomous/ui-core",
       "source": "src/components/attachment.tsx",
@@ -1466,7 +1346,7 @@
                 "type": "\"default\" | \"outline\" | \"secondary\" | \"ghost\" | \"destructive\" | \"link\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": "The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something (a solid `destructive` surface, the status tint's pair swapped), and `link` reads as text."
+                "description": "The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something (a soft tint of `destructive` with `destructive` ink, focused with a destructive edge and ring), and `link` reads as text."
               },
               {
                 "name": "size",
@@ -1570,6 +1450,7 @@
       "extracted": {
         "exports": [
           "Calendar",
+          "CalendarMarker",
           "CalendarProps",
           "CalendarRange",
           "CalendarRangeProps",
@@ -1578,7 +1459,7 @@
         "parts": [
           {
             "name": "Calendar",
-            "description": "A month of days to read and to choose from: a header with the month and the two buttons that move it, then a grid of its days. It chooses one day (`mode=\"single\"`) or a first and a last (`mode=\"range\"`), as ISO dates (`yyyy-mm-dd`), the shape `<input type=\"date\">` and `FilterBar` keep, so a value moves between them untouched. It follows the WAI-ARIA date picker pattern. The days are a grid with one tab stop. The arrows move a day or a week, Home and End go to the start and the end of the week, and Page Up and Page Down move a month (a year with Shift); Enter and Space choose. The month is announced when it changes. A day outside `min`/`max`, or that `isDateDisabled` rules out, stays in the grid, named and focusable, and cannot be chosen. Months, weekdays and day names come from `Intl` for the `locale`, so the component has no date library. The words of its two buttons and of a range's ends are props.",
+            "description": "A month of days to read and to choose from: a header with the month and the two buttons that move it, then a grid of its days. It chooses one day (`mode=\"single\"`) or a first and a last (`mode=\"range\"`), as ISO dates (`yyyy-mm-dd`), the shape `<input type=\"date\">` and `FilterBar` keep, so a value moves between them untouched. It follows the WAI-ARIA date picker pattern. The days are a grid with one tab stop. The arrows move a day or a week, Home and End go to the start and the end of the week, and Page Up and Page Down move a month (a year with Shift); Enter and Space choose. The month is announced when it changes. A day outside `min`/`max`, or that `isDateDisabled` rules out, stays in the grid, named and focusable, and cannot be chosen. Months, weekdays and day names come from `Intl` for the `locale`, so the component has no date library. The words of its two buttons and of a range's ends are props. The month sits at the start of the header with both buttons at the end. Days are circles, today wears a ring, a range is a band rounded into its two ends, and a day in `markers` carries a dot.",
             "extends": [
               "CalendarProps",
               "CalendarBaseProps"
@@ -1641,6 +1522,20 @@
                 "description": "The weekday a week starts on, `0` for Sunday to `6` for Saturday. The locale's own by default: Monday in most of Europe, Sunday in the United States."
               },
               {
+                "name": "weekdayFormat",
+                "type": "\"narrow\" | \"short\"",
+                "default": "\"narrow\"",
+                "required": false,
+                "description": "How the weekdays over the grid are written: `narrow`, one letter (\"M\"), or `short`, an abbreviation (\"Mon\"). A screen reader hears the full name either way."
+              },
+              {
+                "name": "markers",
+                "type": "CalendarMarker[]",
+                "default": "",
+                "required": false,
+                "description": "Days that carry something, an event or a deadline, drawn as a dot under the number. Each `label` is added to its day's name, which a screen reader hears; a legend saying what the dots are is the page's to write."
+              },
+              {
                 "name": "today",
                 "type": "string",
                 "default": "",
@@ -1694,8 +1589,8 @@
             "dataSlots": [
               "calendar",
               "calendar-header",
-              "calendar-previous",
               "calendar-caption",
+              "calendar-previous",
               "calendar-next",
               "calendar-grid",
               "calendar-weekday",
@@ -1721,12 +1616,14 @@
           }
         ],
         "helpers": [
+          "CalendarMarker",
           "CalendarProps",
           "CalendarRange",
           "CalendarRangeProps",
           "CalendarSingleProps"
         ],
         "types": [
+          "CalendarMarker",
           "CalendarProps",
           "CalendarRange",
           "CalendarRangeProps",
@@ -1741,6 +1638,7 @@
           "examples/catalog/src/demos/calendar/date-picker.tsx",
           "examples/catalog/src/demos/calendar/limits.tsx",
           "examples/catalog/src/demos/calendar/locale.tsx",
+          "examples/catalog/src/demos/calendar/markers.tsx",
           "examples/catalog/src/demos/calendar/overview.tsx",
           "examples/catalog/src/demos/calendar/range.tsx"
         ]
@@ -1970,13 +1868,13 @@
         "related": [
           "item",
           "empty",
-          "table"
+          "data-table"
         ],
         "builtOn": [
           "native HTML"
         ],
         "whenToUse": "Related content needs a bounded surface with a header, a body and a footer, such as a metric panel or a repeated summary.",
-        "whenNotToUse": "For a list whose entries are rows with media, a title and actions, use Item. For rows and columns of data, use Table."
+        "whenNotToUse": "For a list whose entries are rows with media, a title and actions, use Item. For rows and columns of data, use DataTable."
       }
     },
     {
@@ -4157,6 +4055,756 @@
       }
     },
     {
+      "slug": "data-table",
+      "import": "@robomous/ui-core",
+      "source": "src/components/data-table.tsx",
+      "docsPage": "examples/catalog/src/content/components/data-table.mdx",
+      "extracted": {
+        "exports": [
+          "DataTable",
+          "DataTableFrame",
+          "DataTableFrameHeader",
+          "DataTableFrameTitle",
+          "DataTableToolbar",
+          "DataTableFilter",
+          "DataTableViewOptions",
+          "DataTableColumnHeader",
+          "DataTableContent",
+          "DataTablePagination",
+          "DataTableSelectionCount",
+          "createDataTableColumnHelper",
+          "useDataTable",
+          "DataTableColumnDef",
+          "DataTableColumn",
+          "DataTableColumnMeta",
+          "DataTableFeatures",
+          "DataTableInstance",
+          "DataTableRow",
+          "DataTableSortingState",
+          "DataTableColumnFiltersState",
+          "DataTableVisibilityState",
+          "DataTableRowSelectionState",
+          "DataTablePaginationState"
+        ],
+        "parts": [
+          {
+            "name": "DataTable",
+            "description": "The root of a data table: it holds the rows, the columns and the state of a TanStack Table, and renders its parts in a column: a `DataTableToolbar` above, the `DataTableContent` table, and whatever else reads the same table. Sorting, filters, column visibility, row selection and pagination are each a controlled pair (`sorting` with `onSortingChange`) or held here from a `default…` value; every change reaches its `on…Change` either way, as a value. Keep `data` and `columns` stable (module scope, state or `useMemo`): a new array each render re-derives every row and sends the table back to its first page. A table the reader only reads sets `sortable={false}` and `paginated={false}`: plain headers, and every row on one page.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "columns",
+                "type": "DataTableColumnDef<TData, any>[]",
+                "default": "",
+                "required": true,
+                "description": "The columns, from `createDataTableColumnHelper<TData>()`. A column whose `header` is a string gets a `DataTableColumnHeader` of that title when it can sort."
+              },
+              {
+                "name": "data",
+                "type": "TData[]",
+                "default": "",
+                "required": true,
+                "description": "The rows. Keep the array stable between renders that do not change it."
+              },
+              {
+                "name": "getRowId",
+                "type": "(row: TData, index: number) => string",
+                "default": "",
+                "required": false,
+                "description": "A stable id for each row, for selection to follow a row through sorting and paging. Without it a row's id is its index in `data`."
+              },
+              {
+                "name": "selectable",
+                "type": "boolean | ((row: TData) => boolean)",
+                "default": "false",
+                "required": false,
+                "description": "Adds a checkbox column ahead of the others, with a select-all for the rows on the page. A function decides row by row which rows can be selected."
+              },
+              {
+                "name": "sortable",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Whether the reader can sort the rows. With `false` every header is its title alone, no button and no menu, and the rows keep their order in `data`; `enableSorting: false` does the same for one column."
+              },
+              {
+                "name": "paginated",
+                "type": "boolean",
+                "default": "true",
+                "required": false,
+                "description": "Whether the rows are split into pages, `pagination` deciding which one shows. With `false` every row that matches is on one page: for a table without a `DataTablePagination`, which would otherwise show only its first ten rows."
+              },
+              {
+                "name": "selectAllLabel",
+                "type": "string",
+                "default": "\"Select all rows on this page\"",
+                "required": false,
+                "description": "The name of the select-all checkbox in the header."
+              },
+              {
+                "name": "selectRowLabel",
+                "type": "(row: TData) => string",
+                "default": "",
+                "required": false,
+                "description": "The name of a row's checkbox. By default it is \"Select\" and the row's first text or number value (`Select Alex Morgan`), or \"Select row\" and its position in `data`."
+              },
+              {
+                "name": "sorting",
+                "type": "DataTableSortingState",
+                "default": "",
+                "required": false,
+                "description": "The sort, to control it. Pair it with `onSortingChange`."
+              },
+              {
+                "name": "defaultSorting",
+                "type": "DataTableSortingState",
+                "default": "[]",
+                "required": false,
+                "description": "The sort a table that is not controlled starts with."
+              },
+              {
+                "name": "onSortingChange",
+                "type": "(sorting: DataTableSortingState) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new sort when the reader picks one."
+              },
+              {
+                "name": "columnFilters",
+                "type": "DataTableColumnFiltersState",
+                "default": "",
+                "required": false,
+                "description": "Each column's filter value, to control them. Pair it with `onColumnFiltersChange`."
+              },
+              {
+                "name": "defaultColumnFilters",
+                "type": "DataTableColumnFiltersState",
+                "default": "[]",
+                "required": false,
+                "description": "The column filters a table that is not controlled starts with."
+              },
+              {
+                "name": "onColumnFiltersChange",
+                "type": "(columnFilters: DataTableColumnFiltersState) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new column filters when one changes."
+              },
+              {
+                "name": "globalFilter",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The text every column is searched for, to control it. Pair it with `onGlobalFilterChange`."
+              },
+              {
+                "name": "defaultGlobalFilter",
+                "type": "string",
+                "default": "\"\"",
+                "required": false,
+                "description": "The search a table that is not controlled starts with."
+              },
+              {
+                "name": "onGlobalFilterChange",
+                "type": "(globalFilter: string) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new search text when it changes."
+              },
+              {
+                "name": "columnVisibility",
+                "type": "DataTableVisibilityState",
+                "default": "",
+                "required": false,
+                "description": "Which columns are shown, to control it. Pair it with `onColumnVisibilityChange`."
+              },
+              {
+                "name": "defaultColumnVisibility",
+                "type": "DataTableVisibilityState",
+                "default": "{}",
+                "required": false,
+                "description": "The columns a table that is not controlled starts with hidden (`{ email: false }`)."
+              },
+              {
+                "name": "onColumnVisibilityChange",
+                "type": "(columnVisibility: DataTableVisibilityState) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new visibility when a column is shown or hidden."
+              },
+              {
+                "name": "rowSelection",
+                "type": "DataTableRowSelectionState",
+                "default": "",
+                "required": false,
+                "description": "The selected rows by id, to control them. Pair it with `onRowSelectionChange`."
+              },
+              {
+                "name": "defaultRowSelection",
+                "type": "DataTableRowSelectionState",
+                "default": "{}",
+                "required": false,
+                "description": "The rows a table that is not controlled starts with selected."
+              },
+              {
+                "name": "onRowSelectionChange",
+                "type": "(rowSelection: DataTableRowSelectionState) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new selection when a row, or the page, is selected or cleared."
+              },
+              {
+                "name": "pagination",
+                "type": "DataTablePaginationState",
+                "default": "",
+                "required": false,
+                "description": "The page and its size, to control them. Pair it with `onPaginationChange`."
+              },
+              {
+                "name": "defaultPagination",
+                "type": "DataTablePaginationState",
+                "default": "{ pageIndex: 0, pageSize: 10 }",
+                "required": false,
+                "description": "The page and page size a table that is not controlled starts with."
+              },
+              {
+                "name": "onPaginationChange",
+                "type": "(pagination: DataTablePaginationState) => void",
+                "default": "",
+                "required": false,
+                "description": "Runs with the new page and page size. The table returns to its first page when the rows, the sort or a filter change."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table"
+            ],
+            "virtualSlots": [],
+            "state": [
+              {
+                "prop": "columnFilters",
+                "defaultProp": "defaultColumnFilters",
+                "onChange": "onColumnFiltersChange"
+              },
+              {
+                "prop": "columnVisibility",
+                "defaultProp": "defaultColumnVisibility",
+                "onChange": "onColumnVisibilityChange"
+              },
+              {
+                "prop": "globalFilter",
+                "defaultProp": "defaultGlobalFilter",
+                "onChange": "onGlobalFilterChange"
+              },
+              {
+                "prop": "pagination",
+                "defaultProp": "defaultPagination",
+                "onChange": "onPaginationChange"
+              },
+              {
+                "prop": "rowSelection",
+                "defaultProp": "defaultRowSelection",
+                "onChange": "onRowSelectionChange"
+              },
+              {
+                "prop": "sorting",
+                "defaultProp": "defaultSorting",
+                "onChange": "onSortingChange"
+              }
+            ],
+            "asChild": false
+          },
+          {
+            "name": "DataTableFrame",
+            "description": "The tray a `DataTableContent` can sit in: a muted, rounded surface with an optional `DataTableFrameHeader` above the table, for its name on the left and a status line on the right. The table's card keeps a surface's corner and the tray's is that plus the tray's 8px padding (16px at the default radii), so the two curves share a centre: the one corner derived from what it holds. A `DataTableFrameTitle` names the table inside it for assistive technology, unless the table carries its own label.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-frame"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTableFrameHeader",
+            "description": "The row above the table in a `DataTableFrame`: its title on the left, a status line on the right.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-frame-header"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTableFrameTitle",
+            "description": "The table's name in a `DataTableFrameHeader`. It names the table and its scroll region for assistive technology, unless `DataTableContent` carries an `aria-label` of its own.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-frame-title"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTableToolbar",
+            "description": "The row above the table: a `DataTableFilter` at the start, which grows to take the line, and at the end whatever acts on the table, a `DataTableViewOptions` or a bulk action. The filter shrinks before anything wraps and the Columns button drops its word below 16rem, so the two share one line on a phone; a second filter wraps under the first when there is no room for both.",
+            "extends": [
+              "React.ComponentProps<\"div\">"
+            ],
+            "props": [
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-toolbar"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTableFilter",
+            "description": "A search field that filters the rows as the reader types: across every text and number column by default (the table's global filter), or in one column when `column` names it. Its `label` is the field's accessible name; Escape and the clear button empty it.",
+            "extends": [
+              "Omit< React.ComponentProps<typeof SearchInput>, \"value\" | \"defaultValue\" | \"onValueChange\" | \"aria-label\" >"
+            ],
+            "props": [
+              {
+                "name": "column",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "The id of the one column to filter. Without it the text is searched for in every column."
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Filter rows\"",
+                "required": false,
+                "description": "The field's accessible name, for a field that shows no label of its own."
+              },
+              {
+                "name": "placeholder",
+                "type": "string",
+                "default": "\"Filter…\"",
+                "required": false,
+                "description": "The hint shown while the field is empty."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-filter"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTableViewOptions",
+            "description": "The menu of the table's columns, each a checkbox that shows or hides it, behind a `Columns` button that sits at the toolbar's far end; in a toolbar narrower than 16rem it shows its icon alone and keeps its name. It lists every column that can hide (all but the select column and one with `enableHiding: false`), by its `meta.label`, its string `header` or its id. The menu stays open while the reader toggles, and Escape closes it. The last column left showing cannot be hidden: its item is disabled, so the table never loses every column.",
+            "extends": [
+              "React.ComponentProps<typeof Button>"
+            ],
+            "props": [
+              {
+                "name": "label",
+                "type": "string",
+                "default": "\"Columns\"",
+                "required": false,
+                "description": "The trigger's text, and its accessible name."
+              },
+              {
+                "name": "menuLabel",
+                "type": "string",
+                "default": "\"Toggle columns\"",
+                "required": false,
+                "description": "The heading at the top of the menu."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-view-options"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": true
+          },
+          {
+            "name": "DataTableColumnHeader",
+            "description": "A column's header that sorts and hides it: a button with the title and the sort's direction that opens a menu of Ascending, Descending and, when the column can hide, Hide column (disabled on the last column showing). The `th` around it carries `aria-sort` while the column orders the rows. A column that cannot sort shows its title alone. A column whose `header` is a string gets one by itself; write it in a header function to give the title other words than the menu's.",
+            "extends": [
+              "Omit<React.ComponentProps<\"div\">, \"title\">"
+            ],
+            "props": [
+              {
+                "name": "column",
+                "type": "DataTableColumn<TData, TValue>",
+                "default": "",
+                "required": true,
+                "description": "The column the header is for: the `column` of the header function's context."
+              },
+              {
+                "name": "title",
+                "type": "string",
+                "default": "",
+                "required": true,
+                "description": "The column's name, shown in the header and naming its button."
+              },
+              {
+                "name": "ascendingLabel",
+                "type": "string",
+                "default": "\"Ascending\"",
+                "required": false,
+                "description": "The menu item that sorts the column from the smallest value up."
+              },
+              {
+                "name": "descendingLabel",
+                "type": "string",
+                "default": "\"Descending\"",
+                "required": false,
+                "description": "The menu item that sorts the column from the largest value down."
+              },
+              {
+                "name": "hideLabel",
+                "type": "string",
+                "default": "\"Hide column\"",
+                "required": false,
+                "description": "The menu item that hides the column."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-column-header"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTableContent",
+            "description": "The table itself, a native `<table>` in a bordered card that scrolls it sideways: a header row of the visible columns, a body of the rows on the page, and a summary row when a column has a `footer`. `children` close the card below the horizontal scroller, so a `DataTablePagination` stays in view however far the table scrolls. A sorted column's `th` carries `aria-sort`, a selected row `data-state=\"selected\"`, and a page with no rows one row across every column that says so (`empty`). The checkbox column and the first data column stay pinned to the start edge while the rest scrolls under them, so the column that names a row never leaves. While the table is wider than its card and holds no control Tab reaches, its scroller is a tab stop, a `region` named like the table: by `aria-label`, `aria-labelledby`, its `caption` or the title of a `DataTableFrame` around it. Name a table that can overflow.",
+            "extends": [
+              "Omit<React.ComponentProps<\"table\">, \"children\">"
+            ],
+            "props": [
+              {
+                "name": "caption",
+                "type": "React.ReactNode",
+                "default": "",
+                "required": false,
+                "description": "One muted line of context under the rows, in the table's `<caption>`: it names the table and its scroll region, for when a heading above would overstate it."
+              },
+              {
+                "name": "empty",
+                "type": "React.ReactNode",
+                "default": "\"No results.\"",
+                "required": false,
+                "description": "What the body says when no row matches: a sentence, or an `Empty` with an action."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-content",
+              "table-cell"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTablePagination",
+            "description": "The footer of the table, wired to it, below the horizontal scroller so it never scrolls out of view. On the left, how many rows are selected when the table is `selectable` (`2 of 45 selected`), or else the range of the rows that match (`11–20 of 45`), a polite live region that announces a filter or a page change; with one page it is a count (`8 runs`). On the right the pager, which follows the table's width, not the screen's: a narrow table shows the position (`2/5`) with previous and next; from 28rem the position reads `Page 2 of 5` and first and last join; from 42rem Rows per page joins too. Picking a page size returns to the first page. Every word it draws is a prop.",
+            "extends": [
+              "Omit<React.ComponentProps<\"div\">, \"children\">"
+            ],
+            "props": [
+              {
+                "name": "unit",
+                "type": "string",
+                "default": "\"rows\"",
+                "required": false,
+                "description": "The noun after the count when there is one page: `8 runs`."
+              },
+              {
+                "name": "pageSizeOptions",
+                "type": "number[]",
+                "default": "[10, 20, 50, 100]",
+                "required": false,
+                "description": "The choices in the rows-per-page select; the table's page size should be one of them."
+              },
+              {
+                "name": "loading",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "The count is still loading: the range and the page number become skeletons and the pager is disabled, so the reader cannot page toward a total that is not known yet."
+              },
+              {
+                "name": "selectionLabel",
+                "type": "(selected: number, total: number) => string",
+                "default": "(selected, total) => `${selected} of ${total} selected`",
+                "required": false,
+                "description": "The words for the selection, from the count of selected rows and of the rows that match, shown on the left of a `selectable` table in place of the range."
+              },
+              {
+                "name": "rowsPerPageLabel",
+                "type": "string",
+                "default": "\"Rows per page\"",
+                "required": false,
+                "description": "The words beside the rows-per-page select, and its accessible name."
+              },
+              {
+                "name": "pageLabel",
+                "type": "string",
+                "default": "\"Page\"",
+                "required": false,
+                "description": "The word before the page position (`Page 2 of 13`)."
+              },
+              {
+                "name": "ofLabel",
+                "type": "string",
+                "default": "\"of\"",
+                "required": false,
+                "description": "The word between a position and its total, in the range and in the page position."
+              },
+              {
+                "name": "paginationLabel",
+                "type": "string",
+                "default": "\"Pagination\"",
+                "required": false,
+                "description": "The accessible name of the group of pager buttons."
+              },
+              {
+                "name": "firstPageLabel",
+                "type": "string",
+                "default": "\"First page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the first page."
+              },
+              {
+                "name": "previousPageLabel",
+                "type": "string",
+                "default": "\"Previous page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the previous page."
+              },
+              {
+                "name": "nextPageLabel",
+                "type": "string",
+                "default": "\"Next page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the next page."
+              },
+              {
+                "name": "lastPageLabel",
+                "type": "string",
+                "default": "\"Last page\"",
+                "required": false,
+                "description": "The name, and tooltip, of the button that goes to the last page."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-pagination"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          },
+          {
+            "name": "DataTableSelectionCount",
+            "description": "How many of the rows that match are selected: `2 of 45 selected`. For the toolbar or a `DataTableFrameHeader`; a bulk action beside it reads the same selection from `useDataTable`.",
+            "extends": [
+              "Omit<React.ComponentProps<\"p\">, \"children\">"
+            ],
+            "props": [
+              {
+                "name": "label",
+                "type": "(selected: number, total: number) => string",
+                "default": "(selected, total) => `${selected} of ${total} selected`",
+                "required": false,
+                "description": "The words, from the count of selected rows and of the rows that match the filters."
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "default": "",
+                "required": false,
+                "description": "Classes added to the part, merged after its own through `cn`."
+              }
+            ],
+            "variants": [],
+            "dataSlots": [
+              "data-table-selection-count"
+            ],
+            "virtualSlots": [],
+            "state": [],
+            "asChild": false
+          }
+        ],
+        "helpers": [
+          "createDataTableColumnHelper",
+          "useDataTable",
+          "DataTableColumnDef",
+          "DataTableColumn",
+          "DataTableColumnMeta",
+          "DataTableFeatures",
+          "DataTableInstance",
+          "DataTableRow",
+          "DataTableSortingState",
+          "DataTableColumnFiltersState",
+          "DataTableVisibilityState",
+          "DataTableRowSelectionState",
+          "DataTablePaginationState"
+        ],
+        "types": [
+          "DataTableColumnDef",
+          "DataTableColumn",
+          "DataTableColumnMeta",
+          "DataTableFeatures",
+          "DataTableInstance",
+          "DataTableRow",
+          "DataTableSortingState",
+          "DataTableColumnFiltersState",
+          "DataTableVisibilityState",
+          "DataTableRowSelectionState",
+          "DataTablePaginationState"
+        ],
+        "foundation": [
+          "@tanstack/react-table"
+        ],
+        "composes": [
+          "Button",
+          "ButtonGroup",
+          "Checkbox",
+          "DropdownMenu",
+          "SearchInput",
+          "Select",
+          "Skeleton",
+          "Tooltip"
+        ],
+        "demos": [
+          "examples/catalog/src/demos/data-table/controlled.tsx",
+          "examples/catalog/src/demos/data-table/empty.tsx",
+          "examples/catalog/src/demos/data-table/filtering.tsx",
+          "examples/catalog/src/demos/data-table/frame.tsx",
+          "examples/catalog/src/demos/data-table/loading.tsx",
+          "examples/catalog/src/demos/data-table/overview.tsx",
+          "examples/catalog/src/demos/data-table/pagination.tsx",
+          "examples/catalog/src/demos/data-table/selection.tsx",
+          "examples/catalog/src/demos/data-table/sorting.tsx",
+          "examples/catalog/src/demos/data-table/static.tsx",
+          "examples/catalog/src/demos/data-table/visibility.tsx",
+          "examples/catalog/src/demos/data-table/wide.tsx"
+        ]
+      },
+      "authored": {
+        "title": "DataTable",
+        "category": "Data display",
+        "summary": "The table of the system, on TanStack Table v9, for rows the reader compares across shared columns. It sorts, filters, hides columns, selects rows and pages, each slice controlled or held for you; turned off, it is a plain table with a caption, a summary row and a frame.",
+        "related": [
+          "item",
+          "checkbox",
+          "dropdown-menu",
+          "search-input"
+        ],
+        "builtOn": [
+          "TanStack Table",
+          "native HTML"
+        ],
+        "whenToUse": "Rows of data share columns and the reader compares them, such as runs, models or members; from a few rows they only read to more than fit on a screen that they sort, search, select and page through.",
+        "whenNotToUse": "For entries with no shared columns, use Item. For one record shown as a surface, use Card."
+      }
+    },
+    {
       "slug": "destructive-action-modal",
       "import": "@robomous/ui-core",
       "source": "src/components/destructive-action-modal.tsx",
@@ -5936,7 +6584,7 @@
         "related": [
           "item",
           "card",
-          "table",
+          "data-table",
           "alert"
         ],
         "builtOn": [
@@ -6785,7 +7433,7 @@
           "search-input",
           "command",
           "popover",
-          "table",
+          "data-table",
           "filter-params"
         ],
         "builtOn": [
@@ -6993,7 +7641,7 @@
           "search-input",
           "select",
           "combobox",
-          "table"
+          "data-table"
         ],
         "builtOn": [
           "Radix Popover",
@@ -7280,7 +7928,7 @@
                 "type": "\"link\" | \"default\" | \"destructive\" | \"outline\" | \"secondary\" | \"ghost\"",
                 "default": "\"ghost\"",
                 "required": false,
-                "description": "The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something (a solid `destructive` surface, the status tint's pair swapped), and `link` reads as text."
+                "description": "The button's emphasis. `default` is the one high-emphasis action, lit from inside (a top light and a bottom shade, no outer shadow); `secondary`, `outline` and `ghost` step down from it, `destructive` is for an action that removes something (a soft tint of `destructive` with `destructive` ink, focused with a destructive edge and ring), and `link` reads as text."
               },
               {
                 "name": "className",
@@ -7885,7 +8533,7 @@
         "summary": "A row with its own media, title, description and actions, for a list where each entry is more than one line of text.",
         "related": [
           "card",
-          "table",
+          "data-table",
           "avatar",
           "attachment"
         ],
@@ -7893,7 +8541,7 @@
           "Radix Slot"
         ],
         "whenToUse": "Each entry in a list is more than one line, with media, a title, a description and its own actions, such as a file, a member or an integration.",
-        "whenNotToUse": "For a bounded surface with a header and a footer, use Card. For data the reader compares across shared columns, use Table."
+        "whenNotToUse": "For a bounded surface with a header and a footer, use Card. For data the reader compares across shared columns, use DataTable."
       }
     },
     {
@@ -8107,18 +8755,18 @@
       "authored": {
         "title": "LoadingDots",
         "category": "Feedback",
-        "summary": "Deprecated in 0.7 for AsciiLoader. Three breathing dots for work running in the background, set inline after the words that name it.",
+        "summary": "Three breathing dots for work running in the background, set inline after the words that name it.",
         "related": [
-          "ascii-loader",
           "spinner",
           "progress",
-          "skeleton"
+          "skeleton",
+          "badge"
         ],
         "builtOn": [
           "native HTML"
         ],
-        "whenToUse": "Only in code that already uses it. It is deprecated in 0.7; new code uses AsciiLoader.",
-        "whenNotToUse": "For new code, use AsciiLoader (`variant=\"dots\"` keeps three dots). For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress."
+        "whenToUse": "Work of unknown length is running in the background, and the words that name it, such as \"Saving\", sit in a line of text.",
+        "whenNotToUse": "For a spinner in a button or beside a control, use Spinner. For work you can measure, use Progress."
       }
     },
     {
@@ -8548,7 +9196,7 @@
         "category": "Navigation",
         "summary": "A page-by-page control built from real anchors, not buttons, so every step works without JavaScript. `isActive` marks the current page for the eye and for assistive tech together.",
         "related": [
-          "table",
+          "data-table",
           "show-more",
           "breadcrumb",
           "tabs"
@@ -8904,7 +9552,7 @@
         "summary": "A progress indicator that fills by `value` over `max` and feeds `aria-valuenow`. A `label` names it and brings the overall percent; `stages` names the steps, each with its own percent; `type` draws it as a bar, segments or a ring. The value moves on a spring that keeps up with bursts.",
         "related": [
           "spinner",
-          "ascii-loader",
+          "loading-dots",
           "skeleton",
           "slider"
         ],
@@ -8912,7 +9560,7 @@
           "Radix Progress"
         ],
         "whenToUse": "Work has a known amount, such as an upload, an export or a batch with named steps, and the reader can watch how far it has come.",
-        "whenNotToUse": "For a wait too short to measure or with no place for a caption, use Spinner or AsciiLoader. For a value the reader sets, use Slider."
+        "whenNotToUse": "For a wait too short to measure or with no place for a caption, use Spinner or LoadingDots. For a value the reader sets, use Slider."
       }
     },
     {
@@ -9027,7 +9675,7 @@
         "parts": [
           {
             "name": "ResizeHandle",
-            "description": "A window splitter for one edge of one panel: a focusable `role=\"separator\"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages and no nesting. A grip on the line says it moves. Enter and a double click reset to `resetValue`. With `collapsible`, a round button at the head of the line collapses the panel to a rail and brings it back at the size it had, and Enter does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`). A collapsible handle and its button sit in a seam (`data-slot=\"resize-handle-seam\"`) that takes the handle's place in the layout; `className` and the other props still go to the handle, so a class that places or hides it goes on an element around it. While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text.",
+            "description": "A window splitter for one edge of one panel: a focusable `role=\"separator\"` that the reader drags, or moves with the arrow keys, to set the panel's size in pixels. The caller owns the panel, its size style, where the size is stored and any animation; the handle owns the interaction and announces the size through `aria-valuenow` and `aria-valuetext`. It is not a panel group: there are no percentages and no nesting. A grip on the line says it moves. Enter and a double click reset to `resetValue`. With `collapsible`, a 24px button at the head of the line collapses the panel to a rail and brings it back at the size it had, and Enter does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`). A collapsible handle and its button sit in a seam (`data-slot=\"resize-handle-seam\"`) that takes the handle's place in the layout; `className` and the other props still go to the handle, so a class that places or hides it goes on an element around it. While a drag is in progress the handle carries `data-dragging`, and the page keeps the resize cursor and selects no text.",
             "extends": [
               "Omit<React.ComponentProps<\"div\">, \"defaultValue\" | \"onChange\" | \"aria-label\" | \"children\">"
             ],
@@ -9142,7 +9790,7 @@
                 "type": "boolean",
                 "default": "false",
                 "required": false,
-                "description": "Adds a round button at the head of the line that collapses the panel to a rail and brings it back at the size it had. Enter toggles it too, instead of resetting. The panel is yours: draw its rail while it is collapsed."
+                "description": "Adds a 24px button at the head of the line that collapses the panel to a rail and brings it back at the size it had. Enter toggles it too, instead of resetting. The panel is yours: draw its rail while it is collapsed."
               },
               {
                 "name": "collapsed",
@@ -9372,7 +10020,7 @@
         "category": "Layout & shell",
         "summary": "A scroll region with its own thin, themeable scrollbar. The viewport inside it is the actual scroll container, not the root element you size.",
         "related": [
-          "table",
+          "data-table",
           "command",
           "show-more",
           "drawer"
@@ -10570,7 +11218,7 @@
           },
           {
             "name": "SidebarEdgeTrigger",
-            "description": "On a phone, where the sidebar is a Sheet and has no edge on screen, the control on an edge. In the page (inside `SidebarInset`, which it is placed against) it is a tab on the screen's edge that opens the Sheet; inside `Sidebar` it is a round knob on the Sheet's edge that closes it. On a desktop it renders nothing. Toggles after your `onClick`, unless that calls `preventDefault`.",
+            "description": "On a phone, where the sidebar is a Sheet and has no edge on screen, the control on an edge. In the page (inside `SidebarInset`, which it is placed against) it is a tab on the screen's edge that opens the Sheet; inside `Sidebar` it is a 24px knob on the Sheet's edge that closes it. On a desktop it renders nothing. Toggles after your `onClick`, unless that calls `preventDefault`.",
             "extends": [
               "React.ComponentProps<\"button\">"
             ],
@@ -11351,7 +11999,7 @@
         "related": [
           "spinner",
           "progress",
-          "ascii-loader",
+          "loading-dots",
           "empty"
         ],
         "builtOn": [
@@ -11373,11 +12021,18 @@
         "parts": [
           {
             "name": "Slider",
-            "description": "A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land; on the root it names nothing a screen reader announces. `aria-label` and `aria-labelledby` are therefore forwarded to the thumbs instead of the root. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values. The track is 6px and the range fills with `selection`. Each thumb is a 16px disc with a hairline edge; a hover darkens the hairline and nothing else. While a thumb is dragged, or has keyboard focus, the disc becomes a ring around a blue core and a bubble (`slider-value`) shows its value, written by `Intl.NumberFormat` from `format` and `locale`, above the thumb (beside it when vertical). The bubble is `aria-hidden`: the thumb already says the value, through `aria-valuenow`, and through `aria-valuetext` when `format` is given.",
+            "description": "One 32px row that is the whole control, as the scrub field of a design tool: a `muted` trough, and in it a raised block, the filled range, carrying the `label` at its start; the value is written at the end (`slider-value`), on the block once the block reaches it. A thin handle (`slider-handle`) sits 6px inside the block's end, in `ring` at 45%, firmer (65%) while the reader interacts and 1.43 times longer on keyboard focus or a drag; it fades where it would cross the label or the value. A track of 12 steps or fewer draws a dot per step. Neutral roles only, in both themes: focus is the fields' (`focus-line-soft` inside, `focus-ring-field` outside), hover the fields' `field-hover` veil, and `aria-invalid` a destructive edge. The pointer is this component's, not Radix's: a press anywhere on the row puts the value there (the nearest thumb of a range), a drag follows 1:1, and a touch waits 4px to tell a drag along the slider from the page's scroll. The keys are its own too, so the thumbs of a range stop at each other (`minStepsBetweenThumbs` apart) instead of passing: arrows step, Page Up and Page Down (or Shift with an arrow) step by ten, Home and End go to the focused thumb's bounds. A keyboard step, or a controlled change, glides 150ms; a drag moves nothing on its own; under reduced motion nothing glides. Radix keeps the roles, the thumbs' positions and focus, and the form inputs; the interaction lives in `src/behaviors/slider.ts`. A Radix thumb is the element with `role=\"slider\"`, so that is where the accessible name has to land: `label`, `aria-label` and `aria-labelledby` name the thumbs, and `aria-invalid` and `aria-describedby` land there too. A range names each thumb apart: \"Price minimum\" and \"Price maximum\", or \"Price 1 of 3\" for more than two values. The value is written, and announced as each thumb's `aria-valuetext`, by `valueText`, else `stepLabels`, else `format` and `locale`.",
             "extends": [
               "React.ComponentProps<typeof SliderPrimitive.Root>"
             ],
             "props": [
+              {
+                "name": "label",
+                "type": "React.ReactNode",
+                "default": "",
+                "required": false,
+                "description": "The name written inside the slider, at the start of the block (on top when vertical). It is the thumbs' accessible name, through `aria-labelledby`, so the slider needs no other. A passed `aria-labelledby` is added after it (\"Opacity\" then a unit written elsewhere, say), each id once; a passed `aria-label` is ignored."
+              },
               {
                 "name": "thumbLabels",
                 "type": "string[]",
@@ -11400,11 +12055,39 @@
                 "description": "The highest value the slider can take."
               },
               {
+                "name": "step",
+                "type": "number",
+                "default": "1",
+                "required": false,
+                "description": "The distance between two values the slider can take."
+              },
+              {
+                "name": "minStepsBetweenThumbs",
+                "type": "number",
+                "default": "0",
+                "required": false,
+                "description": "The fewest steps kept between two thumbs of a range: a thumb that reaches the other stops there, by the pointer or the keys, and never passes it."
+              },
+              {
+                "name": "orientation",
+                "type": "\"horizontal\" | \"vertical\"",
+                "default": "\"horizontal\"",
+                "required": false,
+                "description": "`horizontal`, a 32px row; `vertical`, a 48px column that fills the height its parent gives it (at least `10rem`), the label on top, the value at the foot, and Up raising the value."
+              },
+              {
+                "name": "inverted",
+                "type": "boolean",
+                "default": "false",
+                "required": false,
+                "description": "Grows the value from the other end: the right (the left, right to left), or the top."
+              },
+              {
                 "name": "format",
                 "type": "Intl.NumberFormatOptions",
                 "default": "",
                 "required": false,
-                "description": "How the value is written, as `Intl.NumberFormat` options: `{ style: \"unit\", unit: \"percent\" }` reads \"60%\", `{ style: \"unit\", unit: \"meter-per-second\", maximumFractionDigits: 1 }` reads \"1.6 m/s\". It writes the bubble and, when given, each thumb's `aria-valuetext`, so a screen reader hears the unit too."
+                "description": "How the value is written, as `Intl.NumberFormat` options: `{ style: \"unit\", unit: \"percent\" }` reads \"60%\", `{ style: \"unit\", unit: \"meter-per-second\", maximumFractionDigits: 1 }` reads \"1.6 m/s\". It writes the value and, when given, each thumb's `aria-valuetext`, so a screen reader hears the unit too. `valueText` and `stepLabels` win over it."
               },
               {
                 "name": "locale",
@@ -11418,7 +12101,21 @@
                 "type": "boolean",
                 "default": "true",
                 "required": false,
-                "description": "Shows the value bubble while a thumb is dragged or has keyboard focus."
+                "description": "Writes the value inside the slider, at its end (at the foot when vertical): \"60%\", or \"2–5\" for a range. The handle reads below 3:1 by design because this text carries the value (DESIGN, *Surfaces, borders and focus*): a caller who sets `showValue={false}` must show the value elsewhere, next to the slider."
+              },
+              {
+                "name": "stepLabels",
+                "type": "string[]",
+                "default": "",
+                "required": false,
+                "description": "A name for each step, from `min` in order: `[\"XS\", \"S\", \"M\", \"L\", \"XL\"]` with `min={0}`, `max={4}`. The step's name is written as the value (\"M\", or \"S–L\" for a range) and announced as each thumb's `aria-valuetext`. A value with no name in the list (the list is shorter than the steps) is written by `format` instead. `valueText` wins over it."
+              },
+              {
+                "name": "valueText",
+                "type": "(value: number) => string",
+                "default": "",
+                "required": false,
+                "description": "Writes a value by hand, for a unit `Intl.NumberFormat` has no name for: `` (v) => `${v} px` ``. Its text is written as the value (\"a–b\" for a range, from each thumb's text) and announced as each thumb's `aria-valuetext`. Wins over `stepLabels` and `format`."
               },
               {
                 "name": "className",
@@ -11432,9 +12129,12 @@
             "dataSlots": [
               "slider",
               "slider-track",
+              "slider-step",
               "slider-range",
+              "slider-label",
+              "slider-value",
               "slider-thumb",
-              "slider-value"
+              "slider-handle"
             ],
             "virtualSlots": [],
             "state": [
@@ -11450,6 +12150,7 @@
         "helpers": [],
         "types": [],
         "foundation": [
+          "radix-ui/Direction",
           "radix-ui/Slider"
         ],
         "composes": [],
@@ -11457,16 +12158,20 @@
           "examples/catalog/src/demos/slider/commit.tsx",
           "examples/catalog/src/demos/slider/disabled.tsx",
           "examples/catalog/src/demos/slider/format.tsx",
+          "examples/catalog/src/demos/slider/invalid.tsx",
           "examples/catalog/src/demos/slider/min-max.tsx",
           "examples/catalog/src/demos/slider/overview.tsx",
           "examples/catalog/src/demos/slider/range.tsx",
+          "examples/catalog/src/demos/slider/settings.tsx",
+          "examples/catalog/src/demos/slider/steps.tsx",
+          "examples/catalog/src/demos/slider/units.tsx",
           "examples/catalog/src/demos/slider/vertical.tsx"
         ]
       },
       "authored": {
         "title": "Slider",
         "category": "Forms",
-        "summary": "A value, or a range of them, on a track. One thumb per value, and each thumb, the element a screen reader announces, carries its own name.",
+        "summary": "A value, or a range of them, set in one row that names it, shows it and says it. Each thumb, the element a screen reader announces, carries its own name.",
         "related": [
           "input",
           "progress",
@@ -11847,7 +12552,7 @@
           },
           {
             "name": "SortableListRemove",
-            "description": "The round × that removes its row, in a SortableList with `handle`: the last cell of the row. The list does not own its items, so `onClick` takes the item out of the order you render. The list gives the button its place in the grid: the arrows reach it, Delete on any cell of its row presses it, and when its row goes, focus moves to the row now in its place while the row fades out above the others closing the gap. It needs a name that says which item it removes: `aria-label=\"Remove Mosaic\"`.",
+            "description": "The × that removes its row, in a SortableList with `handle`: the last cell of the row. The list does not own its items, so `onClick` takes the item out of the order you render. The list gives the button its place in the grid: the arrows reach it, Delete on any cell of its row presses it, and when its row goes, focus moves to the row now in its place while the row fades out above the others closing the gap. It needs a name that says which item it removes: `aria-label=\"Remove Mosaic\"`.",
             "extends": [
               "Omit<React.ComponentProps<\"button\">, \"type\" | \"value\">"
             ],
@@ -11917,7 +12622,7 @@
           "UI SDK createReorder"
         ],
         "whenToUse": "The reader decides an order that matters, such as pipeline steps, priorities or precedence, and the list is short enough to see or scroll through.",
-        "whenNotToUse": "The order is a sort the data already has, such as by date or by score; sort a Table instead. Don't use it to pick items; that is a Checkbox list or a Combobox."
+        "whenNotToUse": "The order is a sort the data already has, such as by date or by score; sort a DataTable instead. Don't use it to pick items; that is a Checkbox list or a Combobox."
       }
     },
     {
@@ -11978,7 +12683,7 @@
         "category": "Feedback",
         "summary": "A spinning loading glyph that announces itself as Loading. There is no `isPending` prop on Button, so a Spinner is composed into it directly.",
         "related": [
-          "ascii-loader",
+          "loading-dots",
           "progress",
           "skeleton",
           "button"
@@ -12132,7 +12837,7 @@
         "parts": [
           {
             "name": "Switch",
-            "description": "The control is a 24px-tall button with the track drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 14px `sm` track and the 16.6px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the track sits where it always did. `className` lands on the button, so it takes layout (margin, alignment); the track is drawn from the button's state. On, the track fills with `selection`, and a hover over it (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark); an off track does not change on hover. An invalid switch keeps a destructive edge, on or off. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside it. A press gives the track a little (none under reduced motion).",
+            "description": "\"Tecla\" (#294): a raised key in a trough. The trough is a control (`rounded-control`, 10px, a capsule at this height, #290) inset with a hairline edge, 36×20 (`sm` 28×16); the key fills its height, 2px in from the trough's edge, so its corner is the trough's less 2px and the two stay concentric: at the default radii the key is round. Below about half the trough's height a retuned `--radius-control` makes both rounded squares. Off, the trough is `foreground` at 10% over `background` (14% in dark) and the key is the page colour (a light grey in dark): in light its edge, `foreground` at 55%, carries the key's boundary against the trough; in dark its fill does, and the edge is `background`. On, the trough fills with `selection` and the key turns `selection-foreground`, sliding across in 180ms on the strong ease-in-out while the fill and edge fade with it. A hover over a checked trough (or over its `Field`) mixes 10% of `foreground` into the fill (darker in light, lighter in dark), and an off trough does not change on hover. An invalid switch keeps a destructive edge and ring, on or off, hovered or not. Focus is the soft focus in the selection blue: the edge turns `selection` and `focus-ring-selection` glows outside the trough's corners. A press gives the trough 0.97 (none under reduced motion, where the key also moves without a transition). The control is a 24px-tall button with the trough drawn inside it. WCAG 2.5.8 measures the element that takes the press, and the 16px `sm` trough and the 20px `default` one are under 24px, so the button carries the size and a negative block margin gives the height back to the layout: the row is as tall as the trough. `className` lands on the button, so it takes layout (margin, alignment); the trough and the key are drawn from the button's state.",
             "extends": [
               "React.ComponentProps<typeof SwitchPrimitive.Root>"
             ],
@@ -12142,7 +12847,7 @@
                 "type": "\"sm\" | \"default\"",
                 "default": "\"default\"",
                 "required": false,
-                "description": "The switch's size: `sm` draws a smaller track and thumb."
+                "description": "The switch's size: `sm` draws a smaller trough and key."
               },
               {
                 "name": "className",
@@ -12198,480 +12903,6 @@
         ],
         "whenToUse": "A setting takes effect the moment the reader flips it, such as live telemetry or a notification.",
         "whenNotToUse": "For a choice that is saved later with a Save button, use Checkbox. For a tool in a toolbar, use Toggle."
-      }
-    },
-    {
-      "slug": "table",
-      "import": "@robomous/ui-core",
-      "source": "src/components/table.tsx",
-      "docsPage": "examples/catalog/src/content/components/table.mdx",
-      "extracted": {
-        "exports": [
-          "TableFrame",
-          "TableFrameHeader",
-          "TableFrameTitle",
-          "Table",
-          "TableHeader",
-          "TableBody",
-          "TableFooter",
-          "TableHead",
-          "TableRow",
-          "TableCell",
-          "TableCaption",
-          "TablePagination"
-        ],
-        "parts": [
-          {
-            "name": "TableFrame",
-            "description": "The tray a table can sit in: a muted, rounded surface with an optional `TableFrameHeader` above the table, for its name on the left and a status line on the right. The tray's corner is the table's plus the tray's padding, so the two curves share a centre. A `TableFrameTitle` names the table inside it for assistive technology, unless the table carries its own label.",
-            "extends": [
-              "React.ComponentProps<\"div\">"
-            ],
-            "props": [
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-frame"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          },
-          {
-            "name": "TableFrameHeader",
-            "description": "",
-            "extends": [
-              "React.ComponentProps<\"div\">"
-            ],
-            "props": [
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-frame-header"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          },
-          {
-            "name": "TableFrameTitle",
-            "description": "",
-            "extends": [
-              "React.ComponentProps<\"div\">"
-            ],
-            "props": [
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-frame-title"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          },
-          {
-            "name": "Table",
-            "description": "A bordered, rounded card around a native table. The card is the scroll container too, so a wide table scrolls inside its own corners instead of taking the page with it. Rows are divided by hairlines only, the header sits on a faintly muted band and reads quieter than the data (muted ink at normal weight, an optional leading icon per column), and a badge in a cell reads at the cell's own size. While the table is wider than its card and no cell holds a control Tab reaches, the card's scroller takes a tab stop of its own, so the arrow keys can scroll it. It is a `region` named like the table: by `aria-label`, `aria-labelledby`, the title of a `TableFrame` or its `TableCaption`. Name a table that can overflow; an unnamed one is focusable but announces nothing about what it holds.",
-            "extends": [
-              "React.ComponentProps<\"table\">"
-            ],
-            "props": [
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-card",
-              "table-container",
-              "table"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          },
-          {
-            "name": "TableHeader",
-            "description": "",
-            "extends": [
-              "React.ComponentProps<\"thead\">"
-            ],
-            "props": [
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-header"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          },
-          {
-            "name": "TableBody",
-            "description": "",
-            "extends": [
-              "React.ComponentProps<\"tbody\">"
-            ],
-            "props": [
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-body"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          },
-          {
-            "name": "TableFooter",
-            "description": "The closing band for a summary, a mirror of the header: the same faint surface, and the first cell read as the row's label in muted ink, so the figures after it carry the weight.",
-            "extends": [
-              "React.ComponentProps<\"tfoot\">"
-            ],
-            "props": [
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-footer"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          },
-          {
-            "name": "TableHead",
-            "description": "",
-            "extends": [
-              "React.ComponentProps<\"th\">"
-            ],
-            "props": [
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-head"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          },
-          {
-            "name": "TableRow",
-            "description": "",
-            "extends": [
-              "React.ComponentProps<\"tr\">"
-            ],
-            "props": [
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-row"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          },
-          {
-            "name": "TableCell",
-            "description": "",
-            "extends": [
-              "React.ComponentProps<\"td\">"
-            ],
-            "props": [
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-cell"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          },
-          {
-            "name": "TableCaption",
-            "description": "",
-            "extends": [
-              "React.ComponentProps<\"caption\">"
-            ],
-            "props": [
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-caption"
-            ],
-            "virtualSlots": [],
-            "state": [],
-            "asChild": false
-          },
-          {
-            "name": "TablePagination",
-            "description": "The table's footer when it pages: the range on the left; on the right Rows per page, the page position in a fixed lane, and first / previous / next / last. It is a `<tfoot>`, so it sits inside the table's own frame; `colSpan` should cover every column. With one page or none (`pageCount <= 1`) it is a count only (`total` and `unit`), and `loading` swaps the range and page number for skeletons and disables the pager. The range is a polite live region, so a page change announces itself.",
-            "extends": [
-              "Omit<React.ComponentProps<\"tfoot\">, \"children\">"
-            ],
-            "props": [
-              {
-                "name": "colSpan",
-                "type": "number",
-                "default": "100",
-                "required": false,
-                "description": "How many columns the footer cell spans; it should cover every column of the table."
-              },
-              {
-                "name": "page",
-                "type": "number",
-                "default": "",
-                "required": true,
-                "description": "The current page, from 1."
-              },
-              {
-                "name": "pageCount",
-                "type": "number",
-                "default": "",
-                "required": true,
-                "description": "How many pages there are. With one or none the footer is a count only, with no pager."
-              },
-              {
-                "name": "pageSize",
-                "type": "number",
-                "default": "",
-                "required": true,
-                "description": "How many rows a page holds; it is the selected value of the rows-per-page select."
-              },
-              {
-                "name": "total",
-                "type": "number",
-                "default": "",
-                "required": true,
-                "description": "How many rows there are across every page, for the range (`11–20 of 125`) and the count."
-              },
-              {
-                "name": "unit",
-                "type": "string",
-                "default": "\"rows\"",
-                "required": false,
-                "description": "The noun after the count when there is no pager: `3 runs`."
-              },
-              {
-                "name": "pageSizeOptions",
-                "type": "number[]",
-                "default": "[10, 20, 50, 100]",
-                "required": false,
-                "description": "The choices in the rows-per-page select; `pageSize` should be one of them."
-              },
-              {
-                "name": "onPageChange",
-                "type": "(page: number) => void",
-                "default": "",
-                "required": false,
-                "description": "Runs with the page the reader asked for (from 1) when a pager button is pressed."
-              },
-              {
-                "name": "onPageSizeChange",
-                "type": "(pageSize: number) => void",
-                "default": "",
-                "required": false,
-                "description": "Runs with the new page size when the reader picks one. The page it lands on is yours to set."
-              },
-              {
-                "name": "loading",
-                "type": "boolean",
-                "default": "false",
-                "required": false,
-                "description": "The count is still loading: the range and the page number become skeletons and the pager is disabled, so the reader cannot page toward a total that is not known yet."
-              },
-              {
-                "name": "rowsPerPageLabel",
-                "type": "string",
-                "default": "\"Rows per page\"",
-                "required": false,
-                "description": "The words beside the rows-per-page select, and its accessible name."
-              },
-              {
-                "name": "pageLabel",
-                "type": "string",
-                "default": "\"Page\"",
-                "required": false,
-                "description": "The word before the page position (`Page 2 of 13`)."
-              },
-              {
-                "name": "ofLabel",
-                "type": "string",
-                "default": "\"of\"",
-                "required": false,
-                "description": "The word between a position and its total, in the range and in the page position."
-              },
-              {
-                "name": "paginationLabel",
-                "type": "string",
-                "default": "\"Pagination\"",
-                "required": false,
-                "description": "The accessible name of the group of four pager buttons."
-              },
-              {
-                "name": "firstPageLabel",
-                "type": "string",
-                "default": "\"First page\"",
-                "required": false,
-                "description": "The name, and tooltip, of the button that goes to the first page."
-              },
-              {
-                "name": "previousPageLabel",
-                "type": "string",
-                "default": "\"Previous page\"",
-                "required": false,
-                "description": "The name, and tooltip, of the button that goes to the previous page."
-              },
-              {
-                "name": "nextPageLabel",
-                "type": "string",
-                "default": "\"Next page\"",
-                "required": false,
-                "description": "The name, and tooltip, of the button that goes to the next page."
-              },
-              {
-                "name": "lastPageLabel",
-                "type": "string",
-                "default": "\"Last page\"",
-                "required": false,
-                "description": "The name, and tooltip, of the button that goes to the last page."
-              },
-              {
-                "name": "className",
-                "type": "string",
-                "default": "",
-                "required": false,
-                "description": "Classes added to the part, merged after its own through `cn`."
-              }
-            ],
-            "variants": [],
-            "dataSlots": [
-              "table-pagination"
-            ],
-            "virtualSlots": [],
-            "state": [
-              {
-                "prop": "page",
-                "defaultProp": "",
-                "onChange": "onPageChange"
-              },
-              {
-                "prop": "pageSize",
-                "defaultProp": "",
-                "onChange": "onPageSizeChange"
-              }
-            ],
-            "asChild": false
-          }
-        ],
-        "helpers": [],
-        "types": [],
-        "foundation": [],
-        "composes": [
-          "Button",
-          "ButtonGroup",
-          "Select",
-          "Skeleton",
-          "Tooltip"
-        ],
-        "demos": [
-          "examples/catalog/src/demos/table/dataset.tsx",
-          "examples/catalog/src/demos/table/empty-state.tsx",
-          "examples/catalog/src/demos/table/footer.tsx",
-          "examples/catalog/src/demos/table/loading.tsx",
-          "examples/catalog/src/demos/table/overview.tsx",
-          "examples/catalog/src/demos/table/pagination.tsx",
-          "examples/catalog/src/demos/table/selectable.tsx",
-          "examples/catalog/src/demos/table/sortable.tsx"
-        ]
-      },
-      "authored": {
-        "title": "Table",
-        "category": "Data display",
-        "summary": "A native table in a rounded card that is also its horizontal scroller, with hairlines between rows only. The header reads quieter than the data, and a TableFrame can seat it on a muted tray under a title.",
-        "related": [
-          "item",
-          "card",
-          "pagination"
-        ],
-        "builtOn": [
-          "native HTML"
-        ],
-        "whenToUse": "Rows of data share columns and the reader compares them, such as runs, models or members.",
-        "whenNotToUse": "For a list whose entries have no shared columns, use Item. For one record shown as a surface, use Card."
       }
     },
     {

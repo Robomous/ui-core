@@ -1,0 +1,34 @@
+---
+// A cell's one architectural note (notes.ts) in the hero notes' card (`home-note`), docked under
+// the picture at the cell's left edge with no connector: the name over a hairline, then
+// `key  value` rows in two columns (keys muted, one key column per card).
+//
+// The server renders the rest state; drive.ts rewrites each `data-home-val` whenever the state
+// changes it, so the note always shows the current state.
+import { NOTES, REST, type CellKey } from "./notes";
+
+interface Props {
+  /** The cell. */
+  k: CellKey;
+}
+const { k } = Astro.props;
+const note = NOTES[k];
+---
+
+<div class="home-dock">
+  <div class="home-note home-facts">
+    <p class="home-facts-name text-foreground">
+      <span class="home-val" data-home-val="name" set:text={note.name(REST)} />
+    </p>
+    <dl class="home-facts-rows">
+      {note.rows.map(({ key, value }, i) => (
+        <>
+          <dt class="text-muted-foreground">{key}</dt>
+          <dd class="text-foreground">
+            <span class="home-val" data-home-val={i} set:text={value(REST)} />
+          </dd>
+        </>
+      ))}
+    </dl>
+  </div>
+</div>

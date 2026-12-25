@@ -10,7 +10,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { GripVerticalIcon } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 import {
   arrive,
@@ -49,7 +49,7 @@ function Empty({
     <div
       data-slot="empty"
       className={cn(
-        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed px-6 py-16 text-center text-balance",
+        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-surface border-dashed px-6 py-16 text-center text-balance",
         className,
       )}
       onKeyDown={(event) => {
@@ -83,7 +83,7 @@ const emptyMediaVariants = cva(
        */
       variant: {
         default: "bg-transparent",
-        icon: "flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-foreground [&_svg:not([class*='size-'])]:size-4",
+        icon: "flex size-8 shrink-0 items-center justify-center rounded-control bg-muted text-foreground [&_svg:not([class*='size-'])]:size-4",
       },
     },
     defaultVariants: {
@@ -159,7 +159,7 @@ const emptyGhostVariants = cva("min-w-0 text-left", {
       cards: "grid grid-cols-2 gap-2",
       rows: "flex flex-col",
       tiles: "grid grid-cols-3 gap-2",
-      table: "flex flex-col rounded-lg border border-dashed",
+      table: "flex flex-col rounded-surface border border-dashed",
     },
   },
   defaultVariants: {
@@ -172,9 +172,9 @@ const emptyGhostSlotVariants = cva(
   {
     variants: {
       shape: {
-        cards: "flex h-19 flex-col justify-between rounded-lg border p-3",
-        rows: "flex h-10 items-center gap-4 rounded-md border-b px-3",
-        tiles: "flex h-20 flex-col justify-between rounded-lg border p-2",
+        cards: "flex h-19 flex-col justify-between rounded-surface border p-3",
+        rows: "flex h-10 items-center gap-4 rounded-control border-b px-3",
+        tiles: "flex h-20 flex-col justify-between rounded-surface border p-2",
         table: "flex h-10 items-center gap-4 border-b px-3 last:border-b-0",
       },
     },
@@ -192,7 +192,8 @@ const EmptyGhostContext = React.createContext<{ shape: EmptyGhostShape; list: bo
   list: false,
 });
 
-const bar = "h-1.5 rounded-full bg-muted transition-opacity duration-150 ease-out";
+const bar =
+  "h-1.5 rounded-[calc(var(--radius-mark)/2)] bg-muted transition-opacity duration-150 ease-out";
 
 /** A no-break space: read as nothing, but it changes a live region's text. */
 const NBSP = String.fromCharCode(0xa0);

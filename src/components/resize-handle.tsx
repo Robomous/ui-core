@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon } from "lucide-react";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip.js";
 
 /** What moved the value: a pointer drag, a key, a reset (Enter or double click), or Escape mid-drag. */
@@ -73,7 +73,7 @@ function releaseSession(current: DragSession) {
  * interaction and announces the size through `aria-valuenow` and `aria-valuetext`.
  *
  * It is not a panel group: there are no percentages and no nesting. A grip on the line says it
- * moves. Enter and a double click reset to `resetValue`. With `collapsible`, a round button at the
+ * moves. Enter and a double click reset to `resetValue`. With `collapsible`, a 24px button at the
  * head of the line collapses the panel to a rail and brings it back at the size it had, and Enter
  * does the same, as in the WAI-ARIA Window Splitter; the caller draws the rail. Size and collapse
  * work controlled (`value`, `collapsed`) or uncontrolled (`defaultValue`, `defaultCollapsed`).
@@ -175,7 +175,7 @@ function ResizeHandle({
   /** Stops the handle from responding to pointer and keys and takes it out of the tab order. */
   disabled?: boolean;
   /**
-   * Adds a round button at the head of the line that collapses the panel to a rail and brings it
+   * Adds a 24px button at the head of the line that collapses the panel to a rail and brings it
    * back at the size it had. Enter toggles it too, instead of resetting. The panel is yours: draw
    * its rail while it is collapsed.
    */
@@ -488,7 +488,7 @@ function ResizeHandle({
         data-slot="resize-handle-line"
         aria-hidden
         className={cn(
-          "pointer-events-none absolute rounded-full bg-border transition-[background-color,box-shadow]",
+          "pointer-events-none absolute rounded-[calc(var(--radius-mark)/2)] bg-border transition-[background-color,box-shadow]",
           "group-data-vertical/resize-handle:inset-y-0 group-data-vertical/resize-handle:start-0.75 group-data-vertical/resize-handle:w-0.5",
           "group-data-horizontal/resize-handle:inset-x-0 group-data-horizontal/resize-handle:top-0.75 group-data-horizontal/resize-handle:h-0.5",
           // The line darkens a little after a short hover, so passing over it does not flash it,
@@ -506,7 +506,7 @@ function ResizeHandle({
         className={cn(
           // A short bar on the line, there at rest, so the reader sees the edge moves without
           // hovering it. It darkens with the hover and the drag; a collapsed panel has none.
-          "pointer-events-none absolute rounded-full bg-[color-mix(in_oklch,var(--border),var(--foreground)_22%)] transition-[background-color]",
+          "pointer-events-none absolute rounded-[calc(var(--radius-mark)/2)] bg-[color-mix(in_oklch,var(--border),var(--foreground)_22%)] transition-[background-color]",
           "group-data-vertical/resize-handle:start-0.5 group-data-vertical/resize-handle:top-1/2 group-data-vertical/resize-handle:h-7 group-data-vertical/resize-handle:w-1 group-data-vertical/resize-handle:-translate-y-1/2",
           "group-data-horizontal/resize-handle:top-0.5 group-data-horizontal/resize-handle:left-1/2 group-data-horizontal/resize-handle:h-1 group-data-horizontal/resize-handle:w-7 group-data-horizontal/resize-handle:-translate-x-1/2",
           "group-hover/resize-handle:bg-[color-mix(in_oklch,var(--border),var(--foreground)_40%)] group-hover/resize-handle:delay-150",
@@ -554,7 +554,7 @@ function ResizeHandle({
               onClick={() => setCollapsed(!collapsed)}
               className={cn(
                 // A 24px knob centred on the line, at the head of the seam.
-                "absolute z-20 grid size-6 place-items-center rounded-full bg-background text-muted-foreground shadow-xs ring-1 ring-border outline-none",
+                "absolute z-20 grid size-6 place-items-center rounded-control bg-background text-muted-foreground shadow-xs ring-1 ring-border outline-none",
                 "transition-[background-color,color,scale] duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-[0.92]",
                 "focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50",
                 orientation === "vertical" ? "top-2 -left-3" : "-top-3 start-3",

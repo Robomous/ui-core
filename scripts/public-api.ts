@@ -2,14 +2,15 @@
  * The package's public surface, read from its entry points by the TypeScript
  * checker rather than typed by hand.
  *
- * `.` is listed name by name, each export with whether it is a value or only a
- * type and the module it comes from. `./icons` is all of lucide-react
+ * `.` is listed name by name, each export with whether it is
+ * a value or only a type and the module it comes from. `./icons` is all of lucide-react
  * (`src/icons.ts`), so it is recorded as the lucide version and the number of
  * names it re-exports, not as six thousand rows.
  *
  * The output is a snapshot to diff against: `docs/architecture/public-api-0.6.json`
  * is the 0.6 baseline, and a later release compares its own snapshot with it to
- * prove no export was removed.
+ * prove no export was removed. A removal the maintainer approved is the one exception:
+ * `APPROVED_REMOVALS` names it, and the release's migration guide says how to migrate.
  *
  *     node scripts/public-api.ts                 # print the snapshot
  *     node scripts/public-api.ts --out <file>    # write it
@@ -41,6 +42,27 @@ export interface PublicApi {
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+/**
+ * The 0.6 exports 0.7 removes with the maintainer's approval (#290, PR #295: DataTable replaces
+ * Table), each named in `docs/MIGRATION-0.7.md` with the edit a consumer makes. The baseline
+ * checks (`tests/docs/public-api.test.ts`, `tests/docs/props-compat.test.ts` and the packed
+ * package in `tests/package/consumer.test.ts`) skip these names and nothing else.
+ */
+export const APPROVED_REMOVALS: readonly string[] = [
+  "Table",
+  "TableBody",
+  "TableCaption",
+  "TableCell",
+  "TableFooter",
+  "TableFrame",
+  "TableFrameHeader",
+  "TableFrameTitle",
+  "TableHead",
+  "TableHeader",
+  "TablePagination",
+  "TableRow",
+];
+
 export function readPublicApi(repo: string = REPO): PublicApi {
   const manifest = JSON.parse(fs.readFileSync(path.join(repo, "package.json"), "utf8")) as {
     name: string;
@@ -64,7 +86,10 @@ export function readPublicApi(repo: string = REPO): PublicApi {
     },
   );
   if (!parsed) throw new Error("Could not read tsconfig.json");
-  const program = ts.createProgram([index, icons], { ...parsed.options, noEmit: true });
+  const program = ts.createProgram([index, icons], {
+    ...parsed.options,
+    noEmit: true,
+  });
   const checker = program.getTypeChecker();
 
   const exportsOf = (file: string): ts.Symbol[] => {
@@ -74,17 +99,21 @@ export function readPublicApi(repo: string = REPO): PublicApi {
     return checker.getExportsOfModule(moduleSymbol);
   };
 
-  const main: PublicExport[] = exportsOf(index).map((symbol) => {
-    const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
-    const declaration = target.declarations?.[0];
-    const file = declaration?.getSourceFile().fileName ?? "";
-    return {
-      name: symbol.name,
-      kind: target.flags & ts.SymbolFlags.Value ? "value" : "type",
-      from: moduleLabel(file, repo),
-    };
-  });
-  main.sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const listed = (file: string): PublicExport[] =>
+    exportsOf(file)
+      .map((symbol): PublicExport => {
+        const target =
+          symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+        const declaration = target.declarations?.[0];
+        const from = declaration?.getSourceFile().fileName ?? "";
+        return {
+          name: symbol.name,
+          kind: target.flags & ts.SymbolFlags.Value ? "value" : "type",
+          from: moduleLabel(from, repo),
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const main = listed(index);
 
   return {
     package: manifest.name,

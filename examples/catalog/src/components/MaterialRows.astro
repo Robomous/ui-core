@@ -29,43 +29,43 @@ const SETS: Record<Props["set"], Row[]> = {
   surface: [
     { classes: "bg-background", usage: "The page. Everything else sits on it.", on: "muted" },
     {
-      classes: "bg-card rounded-lg ring-1 ring-foreground/10",
+      classes: "bg-card rounded-surface ring-1 ring-foreground/10",
       usage: "Card, Attachment: content that sits in place, raised by a ring, never a border.",
       on: "muted",
     },
     {
-      classes: "bg-muted rounded-md",
+      classes: "bg-muted rounded-control",
       usage:
         "A recess: Kbd, a Card's footer band, the current page in a sidebar, a Toggle that is on.",
     },
     {
-      classes: "bg-input/20 border border-input rounded-md dark:bg-input/30",
+      classes: "bg-input/20 border border-input rounded-control dark:bg-input/30",
       usage: "A control at rest: Input, Textarea, Select, Combobox chips.",
       shape: "control",
     },
     {
-      classes: "border border-border rounded-md dark:bg-input/30",
+      classes: "border border-border rounded-control dark:bg-input/30",
       usage: "An outline: the outline Button, ButtonGroupText, an Alert.",
       shape: "control",
     },
     {
-      classes: "border border-dashed rounded-lg",
+      classes: "border border-dashed rounded-surface",
       usage: "A place something could go: an idle Attachment, an Empty state.",
     },
   ],
   floating: [
     {
-      classes: "bg-popover rounded-lg shadow-md ring-1 ring-foreground/10",
+      classes: "bg-popover rounded-surface shadow-md ring-1 ring-foreground/10",
       usage: "Popover, HoverCard, Select, Combobox. Menus add the dark class, so they invert.",
       on: "muted",
     },
     {
-      classes: "bg-foreground text-background rounded-md",
+      classes: "bg-foreground text-background rounded-control",
       usage: "Tooltip: the ink inverted, no shadow, the lightest thing that floats.",
     },
     {
       classes:
-        "bg-popover rounded-2xl shadow-[0_0_0_1px_oklch(0_0_0/0.06),0_1px_2px_oklch(0_0_0/0.04),0_16px_40px_-12px_oklch(0_0_0/0.25)] dark:shadow-[0_0_0_1px_oklch(1_0_0/0.1),0_16px_40px_-12px_oklch(0_0_0/0.7)]",
+        "bg-popover rounded-overlay shadow-[0_0_0_1px_oklch(0_0_0/0.06),0_1px_2px_oklch(0_0_0/0.04),0_16px_40px_-12px_oklch(0_0_0/0.25)] dark:shadow-[0_0_0_1px_oklch(1_0_0/0.1),0_16px_40px_-12px_oklch(0_0_0/0.7)]",
       usage:
         "Dialog: the most lift of anything, a hairline of shadow, a contact shadow and a long soft one, over a light scrim.",
       on: "scrim",
@@ -116,7 +116,7 @@ const wells = {
     <div class="spec-row">
       <span
         class:list={[
-          "relative flex h-22 max-w-64 items-center overflow-hidden rounded-xl p-3",
+          "relative flex h-22 max-w-64 items-center overflow-hidden rounded-lg p-3",
           wells[row.on ?? "page"],
           row.shape === "edge" ? "justify-end p-0" : "justify-center",
         ]}
@@ -132,7 +132,10 @@ const wells = {
           </>
         ) : row.shape === "control" ? (
           <span
-            class:list={["h-8 w-full rounded-md border bg-input/20 dark:bg-input/30", row.classes]}
+            class:list={[
+              "h-8 w-full rounded-control border bg-input/20 dark:bg-input/30",
+              row.classes,
+            ]}
           />
         ) : row.shape === "edge" ? (
           <span class:list={["h-full w-1/2", row.classes]} />

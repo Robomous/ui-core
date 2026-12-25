@@ -1,0 +1,54 @@
+---
+// 01 Components: an outline Button (size sm) over the toast it raises, one group on the focal line
+// (y 104): the button 48–72, the toast 112–158. The toast is drawn as ui-core's Toaster styles
+// sonner's (src/components/toast.tsx): the card lifted half a step toward `muted` (`--normal-bg`),
+// a `border` hairline, the surface radius, p-3, 13/20 text with a semibold title, the two-layer
+// contact shadow (darker in dark; scenes.css), and the X every toast carries: a 20px mark of
+// foreground/8 that presses 0.96. `toast("…")` with no type draws no icon. Width 240, not the
+// Toaster's 400: the drawing is 320 wide.
+//
+// Save adds a toast to a stack, newest in front, three at most (sonner's visibleToasts); the ones
+// behind peek 14px above it (sonner's gap) at 0.975 and 0.95, their content hidden, as sonner draws
+// a collapsed stack. The front one's X dismisses it and the next comes forward.
+//
+// It announces through a visually hidden status line, as Sonner's live region would.
+import { Button } from "@robomous/ui-core";
+import { XIcon } from "@robomous/ui-core/icons";
+
+const skin =
+  "home-toast-shadow absolute top-[112px] left-[40px] flex w-[240px] items-start gap-2.5 rounded-surface border border-border bg-(--normal-bg) p-3 text-[13px]/5 text-popover-foreground [--normal-bg:color-mix(in_oklch,var(--muted)_50%,var(--popover))]";
+const title = "min-w-0 flex-1 truncate font-semibold";
+const close =
+  "home-close relative size-5 shrink-0 cursor-pointer rounded-mark bg-foreground/8 text-[color-mix(in_oklch,var(--foreground)_75%,var(--normal-bg))] outline-none after:absolute after:-inset-2 hover:bg-foreground/12 hover:text-foreground focus-visible:focus-ring";
+---
+
+<div class="absolute inset-0" data-home-toasts>
+  <div class="absolute inset-x-0 top-[48px] flex justify-center">
+    <Button size="sm" variant="outline" className="cursor-pointer" data-home-act="save">
+      Save changes
+    </Button>
+  </div>
+  <ol
+    class="pointer-events-none absolute inset-0 [&>li]:pointer-events-auto"
+    aria-label="Notifications"
+    data-home-stack
+  >
+    <li class={`home-jt ${skin}`} data-id="0" data-pos="0">
+      <span class={title} data-home-title>
+        Draft saved
+      </span>
+      <button type="button" class={close} aria-label="Close toast" data-home-close>
+        <XIcon className="mx-auto size-4" aria-hidden="true" />
+      </button>
+    </li>
+  </ol>
+  <template data-home-toast-tpl>
+    <li class={`home-jt ${skin}`} data-t="enter">
+      <span class={title} data-home-title />
+      <button type="button" class={close} aria-label="Close toast" data-home-close>
+        <XIcon className="mx-auto size-4" aria-hidden="true" />
+      </button>
+    </li>
+  </template>
+  <span class="sr-only" role="status" data-home-status></span>
+</div>

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { Slot } from "radix-ui";
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 
@@ -53,7 +53,7 @@ function BreadcrumbLink({
     <Comp
       data-slot="breadcrumb-link"
       className={cn(
-        "rounded-sm underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:focus-ring",
+        "rounded-mark underline-offset-4 transition-colors outline-none hover:text-foreground hover:underline focus-visible:focus-ring",
         className,
       )}
       {...props}

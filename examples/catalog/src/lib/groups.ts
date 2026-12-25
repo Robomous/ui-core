@@ -38,7 +38,6 @@ export const GROUPS: Record<string, string[]> = {
     "error",
     "progress",
     "spinner",
-    "ascii-loader",
     "loading-dots",
     "skeleton",
     "toast",
@@ -55,7 +54,7 @@ export const GROUPS: Record<string, string[]> = {
     "dropdown-menu",
     "context-menu",
   ],
-  "Data display": ["card", "item", "table", "avatar", "attachment", "code-block", "snippet"],
+  "Data display": ["card", "item", "data-table", "avatar", "attachment", "code-block", "snippet"],
   "Layout & shell": [
     "sidebar",
     "separator",

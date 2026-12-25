@@ -15,6 +15,7 @@ import Controlled from "@/demos/calendar/controlled";
 import DatePicker from "@/demos/calendar/date-picker";
 import Limits from "@/demos/calendar/limits";
 import Locale from "@/demos/calendar/locale";
+import Markers from "@/demos/calendar/markers";
 import Overview from "@/demos/calendar/overview";
 import Range from "@/demos/calendar/range";
 
@@ -38,28 +39,33 @@ A day is an ISO date, `yyyy-mm-dd`, and a month is `yyyy-mm`. They are the shape
 router or a loader can read it from a URL.
 
 <Callout title="The calendar fills no box and draws no border">
-  It is `w-fit`, seven columns of 2rem. Put it in a Popover, a Card or a `border p-3` of your own;
-  `FilterBar` does the first. In a page that is rendered on a server and hydrated in a browser, give
-  it a `locale` and either a `defaultMonth` or a `value`: with neither, the month and the words come
-  from the runtime, which may not be the same on both sides.
+  It is `w-fit`, seven columns of 2.375rem. Put it in a Popover, a Card or a `border p-3` of your
+  own; `FilterBar` does the first. In a page that is rendered on a server and hydrated in a browser,
+  give it a `locale` and either a `defaultMonth` or a `value`: with neither, the month and the words
+  come from the runtime, which may not be the same on both sides.
 </Callout>
 
 ## Composition
 
-`Calendar` is one part. It renders a header (the two month buttons and the month, which is a polite
-live region), then a `table` with `role="grid"`: weekday column headers and a `gridcell` for every
-day, each holding a button named by its full date. Its slots are `calendar`, `calendar-header`,
-`calendar-previous`, `calendar-next`, `calendar-caption`, `calendar-grid`, `calendar-weekday`,
-`calendar-week`, `calendar-cell` and `calendar-day`.
+`Calendar` is one part. It renders a header (the month, which is a polite live region, at its start
+and the two month buttons together at its end), then a `table` with `role="grid"`: weekday column
+headers and a `gridcell` for every day, each holding a button named by its full date. Its slots are
+`calendar`, `calendar-header`, `calendar-previous`, `calendar-next`, `calendar-caption`,
+`calendar-grid`, `calendar-weekday`, `calendar-week`, `calendar-cell` and `calendar-day`.
 
 - **Value:** `mode="single"` (the default) takes `value`, `defaultValue` and `onValueChange` of one
   ISO date. `mode="range"` takes a `{ from, to }` of them; `to` is missing until the second click.
 - **Month:** `month`, `defaultMonth` and `onMonthChange`, as `yyyy-mm`. Without them it opens on the
   chosen day's month, else on today's.
 - **Limits:** `min`, `max` and `isDateDisabled`.
-- **Words:** `locale`, `weekStartsOn`, `previousMonthLabel`, `nextMonthLabel`, `rangeStartLabel` and
-  `rangeEndLabel`.
+- **Words:** `locale`, `weekStartsOn`, `weekdayFormat` (`narrow`, one letter, by default, or
+  `short`), `previousMonthLabel`, `nextMonthLabel`, `rangeStartLabel` and `rangeEndLabel`.
+- **Markers:** `markers`, a list of `{ date, label }`, puts a dot under each day and adds its label
+  to the day's name.
 - **`today`** fixes the day taken as today, for a demo, a test or a screenshot.
+
+Days are circles and today wears a ring. A range is a band rounded into its two ends and at the
+edge of each week, in the `selection` tint; its ends are filled with `selection`.
 
 Days outside the month are left empty rather than shown from the next one, so a day belongs to one
 month and one click means one thing. Every month is six rows tall, so a Popover around it does not
@@ -71,8 +77,9 @@ jump when the reader moves.
 
 The first click starts the range and the second ends it; a second day before the first swaps the
 two, and a third click starts again. While one end is chosen, the days up to the one under the
-pointer or the focus are drawn as a quiet preview. A screen reader hears "Start of range" and "End
-of range" on the two ends, and every day in between is `aria-selected`.
+pointer or the focus are drawn as a quiet preview, which reaches under the end it grows from. A
+screen reader hears "Start of range" and "End of range" on the two ends, and every day in between is
+`aria-selected`.
 
 <Preview demo="calendar/range">
   <Range client:load />
@@ -108,6 +115,17 @@ The month, the weekday names and the full dates a screen reader hears are writte
   <Locale client:load />
 </Preview>
 
+### Markers
+
+A day that carries something, an event or a deadline, wears a dot under its number, in the day's
+own ink, so it turns white on a chosen end. The dot is never alone: the marker's `label` is added to
+the day's name ("Friday, November 27, 2026, Black Friday"), and the page writes a legend for the
+eye. Here the calendar sits under a range field, with the legend and how long the range runs.
+
+<Preview demo="calendar/markers">
+  <Markers client:load />
+</Preview>
+
 ### In a Popover
 
 A date field is a button and a Popover around a Calendar. Close it from `onValueChange`; Radix
@@ -137,9 +155,10 @@ returns focus to the button.
 ## Accessibility
 
 It follows the WAI-ARIA date picker pattern's grid. The days are a `grid` named by the month shown
-above it, with column headers that carry the full weekday name as `abbr`, and each day is a button
-named by its full date ("Wednesday, December 16, 2026"). The month is announced when it changes.
-Today is `aria-current="date"`, and a chosen day, or every day of a range, is `aria-selected`.
+above it, with column headers that show one letter and carry the full weekday name as `abbr`, and
+each day is a button named by its full date ("Wednesday, December 16, 2026"). The month is announced
+when it changes. Today is `aria-current="date"`, and a chosen day, or every day of a range, is
+`aria-selected`.
 
 Only one day is a tab stop, the chosen one, else today, else the first, and the arrow keys move
 focus between days, so the grid costs one Tab. Moving past the end of a month shows the next one
@@ -147,9 +166,9 @@ and keeps focus on its day. A day that cannot be chosen is `aria-disabled`, not 
 stays focusable. The two month buttons are named and, at a limit, `aria-disabled` while keeping
 focus. In a right-to-left page the arrows mirror: the left arrow goes to the next day.
 
-Selection is never colour alone: the chosen days are filled, today has a dot and a heavier weight,
-and a range's ends are named. There is no month or year dropdown; Page Up and Page Down move a
-month and Shift with them a year.
+Selection is never colour alone: the chosen days are filled, today has a ring and
+`aria-current="date"`, a range's ends are named, and a marked day's label is in its name. There is
+no month or year dropdown; Page Up and Page Down move a month and Shift with them a year.
 
 <Keyboard
   keys={[

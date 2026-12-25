@@ -30,7 +30,7 @@ describe("Calendar: roles and names", () => {
       within(grid)
         .getAllByRole("columnheader")
         .map((cell) => cell.textContent),
-    ).toEqual(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
+    ).toEqual(["S", "M", "T", "W", "T", "F", "S"]);
     expect(within(grid).getAllByRole("button")).toHaveLength(31);
     expect(dayButton("Wednesday, December 16, 2026")).toBeTruthy();
     expect(dayButton("Tuesday, December 1, 2026")).toBeTruthy();
@@ -89,9 +89,58 @@ describe("Calendar: roles and names", () => {
 
   it("starts its week on the first weekday asked for", () => {
     render(<Calendar today={TODAY} weekStartsOn={1} />);
-    const headers = screen.getAllByRole("columnheader").map((cell) => cell.textContent);
-    expect(headers[0]).toBe("Mon");
-    expect(headers[6]).toBe("Sun");
+    const headers = screen.getAllByRole("columnheader").map((cell) => cell.getAttribute("abbr"));
+    expect(headers[0]).toBe("Monday");
+    expect(headers[6]).toBe("Sunday");
+  });
+
+  it("writes the weekdays abbreviated when asked, and keeps their full name", () => {
+    render(<Calendar today={TODAY} weekStartsOn={0} weekdayFormat="short" />);
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers.map((cell) => cell.textContent)).toEqual([
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+    ]);
+    expect(headers[0]!.getAttribute("abbr")).toBe("Sunday");
+  });
+
+  it("adds what a marked day carries to its name, every label of it", () => {
+    render(
+      <Calendar
+        today={TODAY}
+        markers={[
+          { date: "2026-12-24", label: "Christmas Eve" },
+          { date: "2026-12-31", label: "Invoice due" },
+          { date: "2026-12-31", label: "New Year's Eve" },
+          { date: "not a date", label: "Ignored" },
+        ]}
+      />,
+    );
+    expect(dayButton("Thursday, December 24, 2026, Christmas Eve")).toBeTruthy();
+    expect(dayButton("Thursday, December 31, 2026, Invoice due, New Year's Eve")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Friday, December 25, 2026" })).toBeTruthy();
+    // The dot is drawn for a marked day only.
+    expect(dayButton("Thursday, December 24, 2026").hasAttribute("data-marked")).toBe(true);
+    expect(
+      screen.getByRole("button", { name: "Friday, December 25, 2026" }).hasAttribute("data-marked"),
+    ).toBe(false);
+  });
+
+  it("names a marked end of a range as an end first, then by what it carries", () => {
+    render(
+      <Calendar
+        mode="range"
+        today={TODAY}
+        defaultValue={{ from: "2026-12-21", to: "2026-12-24" }}
+        markers={[{ date: "2026-12-24", label: "Christmas Eve" }]}
+      />,
+    );
+    expect(dayButton("Thursday, December 24, 2026, End of range, Christmas Eve")).toBeTruthy();
   });
 
   it("gives every part a data-slot, and merges className last", () => {
@@ -502,6 +551,42 @@ describe("Calendar: choosing a range", () => {
     expect(screen.getByRole("status").textContent).toBe("2026-12-08..");
     await user.click(dayButton("Friday, December 11, 2026"));
     expect(screen.getByRole("status").textContent).toBe("2026-12-08..2026-12-11");
+  });
+
+  it("rounds its band at the two ends and at the edge of every week it crosses", () => {
+    // 9 to 16 December 2026, weeks from Sunday: Wed 9..Sat 12, then Sun 13..Wed 16.
+    render(
+      range({ defaultValue: { from: "2026-12-09", to: "2026-12-16" }, weekStartsOn: 0 } as never),
+    );
+    const cell = (name: string) => dayButton(name).parentElement!;
+    const ends = (name: string) => [
+      cell(name).hasAttribute("data-band-start"),
+      cell(name).hasAttribute("data-band-end"),
+    ];
+    expect(ends("Wednesday, December 9, 2026")).toEqual([true, false]);
+    expect(ends("Thursday, December 10, 2026")).toEqual([false, false]);
+    expect(ends("Saturday, December 12, 2026")).toEqual([false, true]);
+    expect(ends("Sunday, December 13, 2026")).toEqual([true, false]);
+    expect(ends("Wednesday, December 16, 2026")).toEqual([false, true]);
+    expect(cell("Thursday, December 17, 2026").hasAttribute("data-band-start")).toBe(false);
+  });
+
+  it("previews back from the chosen end, the end included, while the pointer is before it", async () => {
+    const user = userEvent.setup();
+    render(range({ defaultValue: { from: "2026-12-11" } } as never));
+    await user.hover(dayButton("Tuesday, December 8, 2026"));
+    const previewed = screen
+      .getAllByRole("gridcell")
+      .filter((gridcell) => gridcell.hasAttribute("data-range-preview"))
+      .map((gridcell) => gridcell.textContent);
+    expect(previewed).toEqual(["8", "9", "10", "11"]);
+    expect(
+      dayButton("Tuesday, December 8, 2026").parentElement!.hasAttribute("data-band-start"),
+    ).toBe(true);
+    expect(
+      dayButton("Friday, December 11, 2026").parentElement!.hasAttribute("data-band-end"),
+    ).toBe(true);
+    await user.unhover(dayButton("Tuesday, December 8, 2026"));
   });
 
   it("completes a range that has only its last end", async () => {

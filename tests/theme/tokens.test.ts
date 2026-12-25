@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { contrast, over, resolve, type Rgb } from "./contrast";
+import { exceptionNote, minimumFor, type ContrastExceptionId } from "./contrast-exceptions";
 
 /** A component's source: the destructive recipes below are read from it, not restated. */
 function component(name: string): string {
@@ -43,15 +44,6 @@ function primaryMixesOf(source: string): { share: number; toward: string }[] {
   if (mixes.length === 0)
     throw new Error("button.tsx: the default variant mixes no role into --primary");
   return mixes.map((m) => ({ share: Number(m[1]) / 100, toward: m[2] }));
-}
-
-/** The share of `--foreground` the destructive Button's hover mixes into the role: 0.12 for `_12%`. */
-function mixShareOf(source: string): number {
-  const match = source.match(
-    /hover:bg-\[color-mix\(in_oklab,var\(--destructive\),var\(--foreground\)_(\d+)%\)\]/,
-  );
-  if (!match) throw new Error("button.tsx has no destructive hover mix toward --foreground");
-  return Number(match[1]) / 100;
 }
 
 const STYLESHEET = readFileSync(
@@ -238,7 +230,7 @@ describe(":root", () => {
     for (const [name, value] of root) {
       expect(value, `--${name} is declared empty`).not.toBe("");
     }
-    expect(root.get("radius")).toBe("0.625rem");
+    expect(root.get("radius")).toBe("0.5rem");
   });
 });
 
@@ -324,14 +316,47 @@ describe("@theme", () => {
     expect(inline.get("--font-mono")).toBe("'Geist Mono Variable', monospace");
   });
 
-  it("derives every radius step from --radius", () => {
-    expect(inline.get("--radius-sm")).toBe("calc(var(--radius) * 0.6)");
-    expect(inline.get("--radius-md")).toBe("calc(var(--radius) * 0.8)");
+  // Tailwind's own scale, for an app's layouts (#290): at the default --radius it is Tailwind's
+  // stock 4, 6, 8, 12, 16, 24 and 32px, in order. No component uses it.
+  it("derives every radius step from --radius, in order", () => {
+    expect(inline.get("--radius-sm")).toBe("calc(var(--radius) * 0.5)");
+    expect(inline.get("--radius-md")).toBe("calc(var(--radius) * 0.75)");
     expect(inline.get("--radius-lg")).toBe("var(--radius)");
-    expect(inline.get("--radius-xl")).toBe("calc(var(--radius) * 1.4)");
-    expect(inline.get("--radius-2xl")).toBe("calc(var(--radius) * 1.8)");
-    expect(inline.get("--radius-3xl")).toBe("calc(var(--radius) * 2.2)");
-    expect(inline.get("--radius-4xl")).toBe("calc(var(--radius) * 2.6)");
+    expect(inline.get("--radius-xl")).toBe("calc(var(--radius) * 1.5)");
+    expect(inline.get("--radius-2xl")).toBe("calc(var(--radius) * 2)");
+    expect(inline.get("--radius-3xl")).toBe("calc(var(--radius) * 3)");
+    expect(inline.get("--radius-4xl")).toBe("calc(var(--radius) * 4)");
+  });
+
+  /** Every `@theme { … }` block (not `@theme inline`), in source order. */
+  function themeBlocks(): string[] {
+    const blocks: string[] = [];
+    let from = 0;
+    for (;;) {
+      const at = STYLESHEET.indexOf("@theme {", from);
+      if (at === -1) return blocks;
+      blocks.push(blockBody(STYLESHEET.slice(at), "@theme {"));
+      from = at + 1;
+    }
+  }
+
+  // The role radii (#290), the corner contract: a mark 4px, a control 10px, a surface 8px, an
+  // overlay 8px at the default --radius. In `@theme`, not `@theme inline`, so `rounded-control`
+  // reads `var(--radius-control)` and an app retunes a role by setting the variable.
+  it("declares the four role radii as fractions of --radius, outside @theme inline", () => {
+    const roles = themeBlocks()
+      .map(rawDeclarations)
+      .find((block) => block.has("--radius-control"));
+    expect(roles, "no @theme block declares the role radii").toBeDefined();
+    expect(Object.fromEntries(roles ?? [])).toEqual({
+      "--radius-mark": "calc(var(--radius) * 0.5)",
+      "--radius-control": "calc(var(--radius) * 1.25)",
+      "--radius-surface": "var(--radius)",
+      "--radius-overlay": "var(--radius)",
+    });
+    for (const role of ["mark", "control", "surface", "overlay"]) {
+      expect(inline.has(`--radius-${role}`), `--radius-${role} is inlined`).toBe(false);
+    }
   });
 });
 
@@ -364,13 +389,12 @@ describe("base layer", () => {
  * paint, written as the classes they wear: `text-muted-foreground` on
  * `bg-muted`, `bg-muted/40` over the page, a checked option's `bg-primary/5`,
  * `text-destructive` on `bg-destructive/10`, and the destructive Button's
- * `text-destructive-foreground` on `bg-destructive`. Values are resolved from the
+ * `text-destructive` on its tint at rest and on hover. Values are resolved from the
  * stylesheet, so darkening a role back under the line fails here before the
- * browser audit sees it.
+ * browser audit sees it. The pairs the maintainer holds below 4.5:1 are named in
+ * `contrast-exceptions.ts` and held at their floor there; no other pair is.
  */
 describe("contrast", () => {
-  const MINIMUM = 4.5;
-
   for (const [theme, header] of [
     ["light", ":root {"],
     ["dark", ".dark {"],
@@ -379,8 +403,9 @@ describe("contrast", () => {
       const role = declarations(blockBody(STYLESHEET, header));
       const colour = (name: string): Rgb => resolve(role.get(name) ?? "");
 
-      const pairs: [label: string, ink: Rgb, surface: Rgb][] = [];
-      const add = (label: string, ink: Rgb, surface: Rgb) => pairs.push([label, ink, surface]);
+      const pairs: [label: string, ink: Rgb, surface: Rgb, exception?: ContrastExceptionId][] = [];
+      const add = (label: string, ink: Rgb, surface: Rgb, exception?: ContrastExceptionId) =>
+        pairs.push([label, ink, surface, exception]);
 
       // A surface and the ink written for it.
       for (const [surface, ink] of [
@@ -459,18 +484,32 @@ describe("contrast", () => {
           );
         }
       }
-      // The destructive Button wears the pair swapped (#204): the role is its opaque surface and
-      // `destructive-foreground` its ink. Its hover mixes the role toward `foreground` by the share
-      // read from button.tsx, so a mix that lands on the ink's side of the line fails here. `over`
-      // blends in sRGB where the CSS mixes in oklab; the two differ by under 0.05:1 here.
-      const destructiveInk = colour("destructive-foreground");
-      add("destructive-foreground on destructive", destructiveInk, destructive);
-      const towardForeground = mixShareOf(component("button"));
-      add(
-        `destructive-foreground on the Button's hover, destructive with foreground ${towardForeground * 100}%`,
-        destructiveInk,
-        over(colour("foreground"), towardForeground, destructive),
-      );
+      // The destructive Button (#298): `text-destructive` on a tint of the role, at rest and on
+      // hover, the steps read from button.tsx, over the page-level surfaces a Button sits on. A
+      // heavier tint fails here. The light hover is the maintainer's exception (#298), held at
+      // its floor in `contrast-exceptions.ts`; everything else keeps 4.5:1.
+      for (const prefix of theme === "light"
+        ? ["bg-destructive", "hover:bg-destructive"]
+        : ["dark:bg-destructive", "dark:hover:bg-destructive"]) {
+        const step = alphaOf(component("button"), prefix);
+        for (const surface of ["background", "card", "popover", "sidebar"]) {
+          const exception: ContrastExceptionId | undefined =
+            prefix === "hover:bg-destructive"
+              ? surface === "sidebar"
+                ? "destructive-button-hover-light-sidebar"
+                : "destructive-button-hover-light"
+              : undefined;
+          add(
+            `destructive on the Button's ${prefix}/${step * 100} over ${surface}`,
+            destructive,
+            over(destructive, step, colour(surface)),
+            exception,
+          );
+        }
+      }
+      // `destructive-foreground` is no longer worn by the Button, but the role pair stays: the ink
+      // written for the solid role.
+      add("destructive-foreground on destructive", colour("destructive-foreground"), destructive);
 
       // The primary Button's hover (#206): the role mixed toward the page, read from button.tsx,
       // under its ink. At rest the fill is the role itself, held by the pair above.
@@ -509,9 +548,13 @@ describe("contrast", () => {
       // `selection`, and hovering one lays the hover step over that band. Both steps are read from
       // calendar.tsx.
       const calendar = component("calendar");
-      const band = Number(calendar.match(/data-range-middle:bg-selection\/(\d+)/)?.[1]) / 100;
+      // The band is drawn on the cell's ::before.
+      const band =
+        Number(calendar.match(/data-range-middle:before:bg-selection\/(\d+)/)?.[1]) / 100;
       const bandHover = alphaOf(calendar, "hover:bg-selection");
-      expect(band, "no data-range-middle:bg-selection/<n> in calendar.tsx").toBeGreaterThan(0);
+      expect(band, "no data-range-middle:before:bg-selection/<n> in calendar.tsx").toBeGreaterThan(
+        0,
+      );
       for (const surface of ["background", "card", "popover", "muted"]) {
         const under = over(colour("selection"), band, colour(surface));
         add(
@@ -531,9 +574,12 @@ describe("contrast", () => {
         over(destructive, share, page),
       );
 
-      it.each(pairs)("%s is at least 4.5:1", (label, ink, surface) => {
-        expect(contrast(ink, surface), label).toBeGreaterThanOrEqual(MINIMUM);
-      });
+      for (const [label, ink, surface, exception] of pairs) {
+        const minimum = minimumFor(exception);
+        it(`${label} is at least ${minimum}:1${exceptionNote(exception)}`, () => {
+          expect(contrast(ink, surface), label).toBeGreaterThanOrEqual(minimum);
+        });
+      }
     });
   }
 
@@ -651,14 +697,18 @@ describe("soft focus ring", () => {
     expect(apart).toEqual([]);
   });
 
-  // Since #278 every field has a real border, so the field focus draws no inner line. The one
-  // exception is the opt-in `filled` InputGroup, which has none to darken: its 1px inset line.
-  it("draws no inner line on a bordered field, and the filled InputGroup alone keeps its 1px line", () => {
+  // Since #278 every field has a real border, so the field focus draws no inner line. The
+  // exceptions have none to darken: the opt-in `filled` InputGroup, and the Slider (#297), which
+  // draws the line over its block from the root's `::after`.
+  it("draws no inner line on a bordered field; the filled InputGroup and the Slider keep a 1px line", () => {
     const dir = fileURLToPath(new URL("../../src/components/", import.meta.url));
     const worn = readdirSync(dir)
       .filter((name) => name.endsWith(".tsx"))
       .filter((name) => /focus-line-soft/.test(readFileSync(dir + name, "utf8")));
-    expect(worn).toEqual(["input-group.tsx"]);
+    expect(worn).toEqual(["input-group.tsx", "slider.tsx"]);
+    expect(component("slider"), "the slider wears the line with the ring").toMatch(
+      /focus-visible\]:focus-ring-field has-\[\[data-slot=slider-thumb\]:focus-visible\]:after:focus-line-soft/,
+    );
     const group = readFileSync(dir + "input-group.tsx", "utf8");
     const filled = group.slice(
       group.indexOf("const FILLED_GROUP"),
@@ -744,8 +794,9 @@ describe("field focus", () => {
   });
 
   // The fields wear it; nothing else does, and they wear no soft focus. `Select` keeps writing the
-  // soft focus, which has the same values.
+  // soft focus, which has the same values. The Slider (#297) wears it as a field with no border.
   const FIELDS = [
+    "slider",
     "input",
     "textarea",
     "input-group",
@@ -761,7 +812,7 @@ describe("field focus", () => {
     .map((name) => name.replace(/\.tsx$/, ""))
     .sort();
 
-  it("is worn by the text fields and by nothing else", () => {
+  it("is worn by the fields and by nothing else", () => {
     expect(worn).toEqual([...FIELDS].sort());
   });
 
@@ -828,9 +879,10 @@ describe("field hover", () => {
     .map((name) => name.replace(/\.tsx$/, ""))
     .sort();
 
-  it("is worn by the text fields and by nothing else", () => {
+  // The Slider's trough (#297) takes the fields' veil too.
+  it("is worn by the text fields and the Slider, and by nothing else", () => {
     expect(worn).toEqual(
-      ["input", "textarea", "select", "input-group", "button-group", "combobox"].sort(),
+      ["input", "textarea", "select", "input-group", "button-group", "combobox", "slider"].sort(),
     );
   });
 
@@ -958,28 +1010,37 @@ describe("selection focus ring", () => {
 });
 
 /**
- * The Slider (Burbuja, #249). The range is the selection fill on a track of `foreground` mixed into
- * the page; while a thumb is dragged or focused its disc (`background` in light, `foreground` in
- * dark) becomes a ring around a core of the blue, which is how the thumb shows focus, so the core
- * is held to the 3:1 of WCAG 1.4.11 against the disc. In dark the blue is the lightened one, too
- * light on a light disc, so the core mixes it toward the page by the share read from slider.tsx.
- * The bubble is `text-background` on `bg-foreground`, as the tooltip is.
+ * The Slider (Fija, #297). A raised block in a trough, in neutral roles: the block is `background`
+ * in light and `foreground` at 15% over `background` in dark; the trough is `muted` in light and
+ * the fields' `input/30` over the page in dark. The label (`foreground`) is written on the block
+ * and the value (`muted-foreground`) on either, so both are held to 4.5:1. The handle is `ring` at
+ * a low alpha on the block, firmer while the reader interacts: below the 3:1 of WCAG 1.4.11 by the
+ * maintainer's choice (DESIGN.md, *Surfaces, borders and focus*), with the value always written as
+ * text. What this holds is that it does not fade below what the decision measured, and that the
+ * interacting ink stays firmer than the resting one. The alphas are read from slider.tsx.
  */
 describe("slider", () => {
   const source = component("slider");
-  const share = (pattern: RegExp, what: string) => {
+  const alpha = (pattern: RegExp, what: string) => {
     const match = source.match(pattern);
     if (!match) throw new Error(`slider.tsx has no ${what}`);
     return Number(match[1]) / 100;
   };
-  const trackShare = share(
-    /bg-\[color-mix\(in_oklab,var\(--foreground\)_(\d+)%,var\(--background\)\)\]/,
-    "track mix",
-  );
-  const coreShare = share(
-    /dark:focus-visible:bg-\[color-mix\(in_oklab,var\(--selection\)_(\d+)%,var\(--background\)\)\]/,
-    "dark core mix",
-  );
+  const rest = alpha(/"block rounded-\S+ bg-ring\/(\d+)/, "resting handle");
+  const active = alpha(/group-data-dragging\/slider:bg-ring\/(\d+)/, "interacting handle");
+  // Measured when the maintainer chose the Neutro ink: 1.82 and 2.49 in light, 1.61 and 2.00 in
+  // dark, on the block.
+  const FLOOR = {
+    light: { rest: 1.8, active: 2.4 },
+    dark: { rest: 1.6, active: 1.95 },
+  };
+
+  it("draws the block and the handle from roles, with no selection blue", () => {
+    expect(source).toMatch(/bg-background dark:bg-linear-to-r dark:from-foreground\/15/);
+    expect(source).toMatch(/bg-muted .*dark:bg-input\/30/);
+    expect(source).not.toMatch(/selection/);
+    expect(active).toBeGreaterThan(rest);
+  });
 
   for (const [theme, header] of [
     ["light", ":root {"],
@@ -989,21 +1050,26 @@ describe("slider", () => {
       const role = declarations(blockBody(STYLESHEET, header));
       const colour = (name: string) => resolve(role.get(name) ?? "");
       const page = colour("background");
-      const selection = colour("selection");
-      const disc = theme === "light" ? page : colour("foreground");
-      const core = theme === "light" ? selection : over(selection, coreShare, page);
+      const block = theme === "light" ? page : over(colour("foreground"), 0.15, page);
+      const input = (role.get("input") ?? "").match(/^oklch\((.+?)\s*\/\s*([\d.]+)%\)$/);
+      const trough =
+        theme === "light"
+          ? colour("muted")
+          : over(resolve(`oklch(${input?.[1]})`), (Number(input?.[2]) / 100) * 0.3, page);
 
-      it("draws the range at 3:1 or more against the empty track", () => {
-        const track = over(colour("foreground"), trackShare, page);
-        expect(contrast(selection, track)).toBeGreaterThanOrEqual(3);
+      it("writes the label on the block at 4.5:1 or more", () => {
+        expect(contrast(colour("foreground"), block)).toBeGreaterThanOrEqual(4.5);
       });
 
-      it("draws the focus core at 3:1 or more against the disc", () => {
-        expect(contrast(core, disc)).toBeGreaterThanOrEqual(3);
+      it("writes the value at 4.5:1 or more on the trough and on the block", () => {
+        expect(contrast(colour("muted-foreground"), trough)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(colour("muted-foreground"), block)).toBeGreaterThanOrEqual(4.5);
       });
 
-      it("writes the bubble at 4.5:1 or more", () => {
-        expect(contrast(page, colour("foreground"))).toBeGreaterThanOrEqual(4.5);
+      it(`keeps the handle at ${FLOOR[theme].rest}:1 at rest and ${FLOOR[theme].active}:1 interacting`, () => {
+        const handle = (share: number) => over(colour("ring"), share, block);
+        expect(contrast(handle(rest), block)).toBeGreaterThanOrEqual(FLOOR[theme].rest);
+        expect(contrast(handle(active), block)).toBeGreaterThanOrEqual(FLOOR[theme].active);
       });
     });
   }

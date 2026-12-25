@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Label as LabelPrimitive } from "radix-ui";
 
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 /**
  * A native `<label>` that names the control it pairs with through `htmlFor`/`id`, or wraps it.
