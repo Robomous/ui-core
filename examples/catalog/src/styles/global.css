@@ -210,7 +210,7 @@ html.dark {
 }
 /* A table wider than the column scrolls in its own box (ProseTable), never the page. */
 .docs-prose .prose-table {
-  @apply my-4 overflow-x-auto rounded-sm outline-none focus-visible:focus-ring;
+  @apply my-4 overflow-x-auto rounded-mark outline-none focus-visible:focus-ring;
 }
 .docs-prose .prose-table > table:not(:is([data-demo], [data-block]) *) {
   @apply my-0;
@@ -220,15 +220,6 @@ html.dark {
 }
 .docs-prose td:not(:is([data-demo], [data-block]) *) {
   @apply border-b py-2 pr-4 align-top;
-}
-
-/* On a phone a prose table's long identifiers (a prop's type, a slot) break
-   inside themselves, so the table fits the column instead of widening the
-   page; wider screens keep each one whole. */
-@media (width < 48rem) {
-  .docs-prose td:not(:is([data-demo], [data-block]) *) {
-    overflow-wrap: anywhere;
-  }
 }
 
 /* ── The page's front matter (PageHeader.astro) ──────────────────────────────────────────── */
