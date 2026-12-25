@@ -527,6 +527,24 @@ component from this package.
 
 ## 2. Visual and token changes, no edit needed
 
+- **A pressed Button scales instead of sinking** (#261): a pointer press scales the whole piece to
+  0.97 from its centre (90ms in, 170ms out, `scale` only) where it used to move down 1px. A
+  `SplitButton` scales as one object whichever half is pressed, and carries `data-pressed` on its
+  root while it does. A key press and `prefers-reduced-motion` never scale, and a lone menu trigger
+  (`aria-haspopup`) still does not. A test that read the old `translate-y-px` press, or a screenshot
+  taken mid-press, notices.
+- **`FieldError` opens and folds its row** (#263): it no longer pops in. Its row opens from nothing
+  to its height in 200ms and the fields below slide down with it; when the message clears it folds
+  in 140ms. The `role="alert"` element with the `data-slot="field-error"` is now a grid wrapper and
+  the text sits in a new `data-slot="field-error-content"`; `id`, `className` and `textContent` are
+  where they were, and `onTransitionEnd` is forwarded. A `FieldError` that is rendered only while
+  there is a message still opens but leaves at once; render it always (`errors` empty) to animate
+  the exit too. Under reduced motion the row changes in one step.
+- **Every field has one hover** (#272): a faint veil (`--field-hover`, `--foreground` at 2.5% in
+  light and 3.5% in dark) over the field's own fill, instant, on `Input`, `Textarea`, the `Select`
+  trigger, `InputGroup`, a `ButtonGroup` that holds an `Input`, and the Combobox field. It is absent
+  while the field is focused, disabled or invalid. It replaces the filled compounds' animated 4%
+  darkening and the Select's dark-only `hover:bg-input/50`.
 - **The Sidebar's motion** (#232): off canvas, the panel slides on `translate` instead of `left`
   and `right`, and the panel and its gap ease over 200ms with `cubic-bezier(0.23, 1, 0.32, 1)`
   instead of a linear 200ms. On a desktop, `⌘/Ctrl+B` toggles with no animation at all: the
@@ -921,15 +939,16 @@ component from this package.
   type), in the shipped `dist/index.d.ts`. The one approved removal, Table's twelve parts (section
   1), is listed by name in `APPROVED_REMOVALS` (`scripts/public-api.ts`); both checks skip those
   names and nothing else, and a test fails if one is still exported or this guide does not name it.
-  Result: 277 exports in 0.6, 265 present and the 12 approved removals gone; 85 added, 350 in all
-  (DataTable's 24 among them; `SortableList`, `SortableListHandle`, `SortableListItem`, `SortableListRemove`, `SortableListAnnouncement`,
-  `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`,
-  `NumberStepperInput`, `NumberStepperDecrement`, `NumberStepperIncrement`, `ResizeHandle`,
-  `ResizeHandleChangeDetails`, `ResizeHandleChangeReason`, `readFilterParams`,
-  `writeFilterParams`, `ComboboxVirtualList`, and FilterBar's seventeen: `FilterBar`,
-  `useFilterBarParams`, `readFilterBarParams`, `writeFilterBarParams`,
-  `resolveFilterBarDateRange` and the twelve types section 3 lists). `./icons` still re-exports
-  all of lucide-react.
+  Result: 277 exports in 0.6, 265 present and the 12 approved removals gone; 91 added, 356 in all
+  (`node scripts/public-api.ts` prints them). Among the added: DataTable's 24; `SortableList`,
+  `SortableListHandle`, `SortableListItem`, `SortableListRemove`, `SortableListAnnouncement`,
+  `SortableListChangeDetails`, `SortableListChangeReason`, `NumberStepper`, `NumberStepperInput`,
+  `NumberStepperDecrement`, `NumberStepperIncrement`, `ResizeHandle`, `ResizeHandleChangeDetails`,
+  `ResizeHandleChangeReason`, `readFilterParams`, `writeFilterParams`, `ComboboxVirtualList`;
+  FilterBar's seventeen: `FilterBar`, `useFilterBarParams`, `readFilterBarParams`,
+  `writeFilterBarParams`, `resolveFilterBarDateRange` and the twelve types section 3 lists; and
+  Calendar's six: `Calendar`, `CalendarProps`, `CalendarSingleProps`, `CalendarRangeProps`,
+  `CalendarRange` and `CalendarMarker`. `./icons` still re-exports all of lucide-react.
 - **Props.** `tests/docs/props-compat.test.ts` compares the props every part declares (name, type,
   required, default), each `cva` variant, what each part extends and the `data-slot`s it renders
   with `docs/architecture/props-0.6.json`, written from the `v0.6.0` tag. Any removed prop, narrowed
