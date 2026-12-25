@@ -7,6 +7,8 @@ import {
   Building2Icon,
   CheckIcon,
   ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   GripVerticalIcon,
   MinusIcon,
   PauseIcon,
@@ -98,6 +100,69 @@ const SETTLE =
 
 /** The real thumb has no transition: it follows the pointer 1:1, which is linear here. */
 const FOLLOW = "[[data-phase]_&]:[transition-timing-function:linear]!";
+
+/** What a Calendar day changes at its step: on the frame, as the real day button has no
+ *  transition. `className` is the state it takes. */
+const AT_ONCE = "[[data-phase]_&]:[transition:all_0s_linear_var(--t)]";
+
+/**
+ * A Calendar day: its number, and what the range does to it at `step`. `end` fills it with
+ * `selection` (its number turns `selection-foreground`); `band` lays the range's `selection/10`
+ * behind it, from its centre for the first end (`start`) or to it for the last (`finish`), the
+ * whole width for a day between, whose number turns `selection-ink`. `today` wears the 1px
+ * `border` ring.
+ */
+function Day({
+  n,
+  step,
+  end,
+  band,
+  today,
+}: {
+  n: number;
+  step?: number;
+  end?: boolean;
+  band?: "start" | "middle" | "finish";
+  today?: boolean;
+}) {
+  const style = step ? ({ "--step": step } as CSSProperties) : undefined;
+  return (
+    <span className="relative grid h-5 w-full place-items-center" style={style}>
+      {band && (
+        <span
+          className={cx(
+            "absolute inset-y-0 opacity-0 [[data-phase^='do']_&]:opacity-100",
+            AT_ONCE,
+            "bg-selection/10",
+            band === "start" && "right-0 left-1/2",
+            band === "middle" && "inset-x-0",
+            band === "finish" && "right-1/2 left-0",
+          )}
+          style={{ "--step": 1 } as CSSProperties}
+        />
+      )}
+      {end && (
+        <span
+          className={cx(
+            "absolute size-5 bg-selection opacity-0 [[data-phase^='do']_&]:opacity-100",
+            AT_ONCE,
+          )}
+        />
+      )}
+      {today && <span className="absolute size-5 border border-border" />}
+      <Glyph
+        className={cx(
+          "relative text-[10px] tabular-nums",
+          AT_ONCE,
+          end && "[[data-phase^='do']_&]:text-selection-foreground",
+          band === "middle" && "[[data-phase^='do']_&]:text-selection-ink",
+        )}
+      >
+        {n}
+      </Glyph>
+    </span>
+  );
+}
 
 export const scenes: Record<string, Scene> = {
   // Two settings; the cursor flips the second on (thumb 180ms, press 0.92).
@@ -197,6 +262,47 @@ export const scenes: Record<string, Scene> = {
           </Fill>
         </div>
         <Bar w={26} tone="faint" text="Adjusts in steps of 5" />
+      </Sheet>
+    ),
+  },
+
+  // A month's header (its caption, the previous and next buttons), the weekdays and three weeks,
+  // in `mode="range"`. Step 0: the pointer clicks the 8th and it fills with `selection`. Step 1: it
+  // clicks the 11th, which fills too, and the band (`selection/10`) joins them, the days between in
+  // `selection-ink`. Every change is on the frame, as the real day buttons have no transition; the
+  // 16th is today, in its `border` ring. The days are square: the kit's rule, the real ones are
+  // circles.
+  calendar: {
+    draw: () => (
+      <Sheet className="flex w-56 flex-col gap-1.5 px-3 pt-3 pb-2.5">
+        <Row className="justify-between px-1">
+          <Bar w={16} tone="strong" text="December 2026" />
+          <Row className="gap-2.5">
+            <Icon as={ChevronLeftIcon} className="size-3 text-foreground/50" />
+            <Icon as={ChevronRightIcon} className="size-3 text-foreground/50" />
+          </Row>
+        </Row>
+        <div className="grid grid-cols-7 gap-y-0.5">
+          {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
+            <span key={index} className="grid h-4 place-items-center">
+              <Glyph className="text-[9px] text-foreground/40">{day}</Glyph>
+            </span>
+          ))}
+          <Day n={6} />
+          <Day n={7} />
+          <Press className="w-full">
+            <Day n={8} end band="start" />
+          </Press>
+          <Day n={9} band="middle" />
+          <Day n={10} band="middle" />
+          <Press step={1} className="w-full">
+            <Day n={11} step={1} end band="finish" />
+          </Press>
+          <Day n={12} />
+          {[13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26].map((n) => (
+            <Day key={n} n={n} today={n === 16} />
+          ))}
+        </div>
       </Sheet>
     ),
   },
