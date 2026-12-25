@@ -142,7 +142,7 @@ export const scenes: Record<string, Scene> = {
   // A Table in its frame: a muted tray with a title and a count, then the table: a header row
   // (icon + label per column) over three rows (selection circle, name, badge, email). The pointer
   // hovers the middle row and its tint comes on at once, as the real row's (no transition).
-  table: {
+  "data-table": {
     draw: () => (
       <div className="flex w-56 flex-col bg-muted/70 p-1.5 ring-1 ring-foreground/5">
         <Row className="h-5 justify-between px-1.5">

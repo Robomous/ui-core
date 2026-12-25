@@ -8,7 +8,6 @@ import {
   CircleCheckIcon,
   InboxIcon,
   Loader2Icon,
-  PlayIcon,
   PlusIcon,
   UploadIcon,
 } from "lucide-react";
@@ -120,31 +119,6 @@ function SaveButton() {
         <Bar w={5} tone="on-primary" text="Save" />
       </Enter>
     </Btn>
-  );
-}
-
-/** Frames that take each other's place in one cell, one per beat from step 0 (150ms fades). */
-function Frames({ frames, className }: { frames: ReactNode[]; className?: string }) {
-  const cell = "col-start-1 row-start-1";
-  const last = frames.length - 1;
-  return (
-    <div className={cx("grid", className)}>
-      {frames.map((frame, index) =>
-        index === 0 ? (
-          <Leave key={index} step={1} className={cell}>
-            {frame}
-          </Leave>
-        ) : index === last ? (
-          <Enter key={index} kind="fade" step={index} className={cell}>
-            {frame}
-          </Enter>
-        ) : (
-          <Enter key={index} kind="fade" step={index} className={cell}>
-            <Leave step={index + 1}>{frame}</Leave>
-          </Enter>
-        ),
-      )}
-    </div>
   );
 }
 
@@ -401,57 +375,6 @@ export const scenes: Record<string, Scene> = {
           </Press>
         </Row>
       </Sheet>
-    ),
-  },
-
-  // A terminal line where Run was clicked. The pointer clicks Run (0.97): the output prints
-  // (150ms fade), a finished line and two running ones. Then, a beat at a time (steps 1 and 2),
-  // the glyph turns to its next frame and the bar fills a notch; in the real one the glyph
-  // changes every 80ms, here a beat, as a 150ms cross-fade.
-  "ascii-loader": {
-    draw: () => (
-      <Stack className="w-56 gap-2.5">
-        <Row className="justify-between">
-          <Bar w={18} tone="strong" text="Build project" />
-          <Press scale="button">
-            <Btn kind="primary">
-              <Icon as={PlayIcon} />
-              <Bar w={4} tone="on-primary" text="Run" />
-            </Btn>
-          </Press>
-        </Row>
-        <div className="flex flex-col border border-foreground/10 bg-foreground/[0.06] p-2.5 font-mono text-[10px] leading-4 text-foreground/70">
-          <Row className="h-4 gap-2">
-            <span>$</span>
-            <Bar w={16} tone="quiet" text="npm run build" />
-          </Row>
-          <Enter kind="fade">
-            <Row className="h-4 gap-2">
-              <span className="text-foreground/45">ok</span>
-              <Bar w={23} tone="quiet" text="Dependencies ready" />
-              <Bar w={5} tone="faint" className="ml-auto" text="0.8s" />
-            </Row>
-            <Row className="h-4 gap-2">
-              <Frames
-                className="text-foreground"
-                frames={[<span key="a">⠋</span>, <span key="b">⠹</span>, <span key="c">⠼</span>]}
-              />
-              <Bar w={23} tone="strong" text="Compiling sources" />
-            </Row>
-            <Row className="h-4 gap-2">
-              <Frames
-                className="whitespace-pre text-foreground"
-                frames={[
-                  <span key="a">{"[==>       ]"}</span>,
-                  <span key="b">{"[=====>    ]"}</span>,
-                  <span key="c">{"[========> ]"}</span>,
-                ]}
-              />
-              <Bar w={11} tone="strong" text="12 of 48" />
-            </Row>
-          </Enter>
-        </div>
-      </Stack>
     ),
   },
 
