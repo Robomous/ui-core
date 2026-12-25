@@ -110,6 +110,9 @@ click the pattern defines. Cover both controlled and uncontrolled use. Never pin
   and state, and a composition.
 - Add the slug to a group in `examples/catalog/src/lib/groups.ts`, and a row in
   `docs/components/README.md` (the component table; the root README has none).
+- Draw its card for the Components index: a scene of one basic example in
+  `examples/catalog/src/components/cards/scenes/`, with the card kit, playing the component's
+  real interaction ([CONTRIBUTING, *The docs site*](../../../docs/CONTRIBUTING.md#the-docs-site)).
 - A new component changes the component count written in prose (README, DESIGN, the components
   index, the `src/index.ts` header, the docs site's introduction). `tests/docs/counts.test.ts`
   names each file that is wrong. Leave dated records (ADRs, baselines) as they are.

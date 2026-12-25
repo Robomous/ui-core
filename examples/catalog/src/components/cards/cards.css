@@ -1,0 +1,780 @@
+/*
+ * The component cards of the docs site's Components index: the timeline every card plays and
+ * the motion of each kit primitive, taken from the real components (docs/DESIGN.md, Motion, and
+ * each component's classes).
+ *
+ * Phases, set by the page on the stage:
+ * - "done": the end state of the whole scene, still, with no pointer: what a card shows at rest.
+ * - none: the state before the action. Nothing transitions, so a reset is instant.
+ * - "do": the pointer (pointer.ts) walks the scene's targets and, at each step's moment, the
+ *   primitives of that step change the way their component does.
+ * `data-reset` kills every transition for the one frame a reset takes.
+ */
+
+/* Steps: a scene may play in beats (press, then a loader, then the result). An element's
+   `--step` (0 by default) places its change one beat later per step, and everything inside it
+   belongs to that step unless it declares its own (the thumb of a switch, the icons of a swap);
+   `--t` is the moment it changes. The cursor (page script) presses each step's target at that same moment. */
+@property --step {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.f-stage {
+  container: stage / inline-size;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* the system's strong ease-out */
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1); /* on-screen movement */
+  --at: 620ms; /* the first press: the cursor has travelled in and lands */
+  --beat: 1000ms; /* from one step's press to the next */
+}
+.f-stage * {
+  --t: calc(var(--at) + var(--step) * var(--beat));
+}
+.f-stage[data-reset],
+.f-stage[data-reset] * {
+  transition: none !important;
+  animation: none !important;
+}
+/* "done": the end state of every step, still: what a card shows at rest. */
+.f-stage[data-phase="done"] *,
+.f-stage[data-phase="done"] *::before,
+.f-stage[data-phase="done"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+/* A replay starts from the state before the action; the drawing comes back in 200ms rather than
+   jumping. */
+.f-stage[data-restart] .f-draw {
+  animation: k-restart 200ms ease-out both;
+}
+@keyframes k-restart {
+  from {
+    opacity: 0.35;
+  }
+}
+
+/* No rounded corners: every sheet, button, field and fill is square. Text bars, a switch, a radio
+   and an avatar keep the shape that is their identity (`.k-round`). */
+.f-draw *:not(.k-bar, .k-toggle, .k-toggle-thumb, .k-radio, .k-radio-dot, .k-round) {
+  border-radius: 0 !important;
+}
+
+/* Fit: cards run from 207px to 340px wide; drawings are about 220px. */
+.f-draw {
+  scale: var(--draw, 1);
+}
+@container stage (max-width: 279px) {
+  .f-draw {
+    --draw: 0.9;
+  }
+}
+@container stage (max-width: 239px) {
+  .f-draw {
+    --draw: 0.82;
+  }
+}
+@container stage (max-width: 219px) {
+  .f-draw {
+    --draw: 0.76;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * The pointer: one per stage, moved by the page script along a curve; these are its looks. */
+
+.k-pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.k-pointer-glyph {
+  position: absolute;
+  top: -1px;
+  left: -2px;
+  width: 17px;
+  height: 22px;
+  transform-origin: 2px 1px; /* the tip: a click dips from where it points */
+  filter: drop-shadow(0 1px 1.5px oklch(0 0 0 / 0.28));
+}
+.k-pointer[data-shape="text"] .k-pointer-glyph {
+  top: -10px;
+  left: -5px;
+  width: 10px;
+  height: 20px;
+  transform-origin: 5px 10px;
+}
+.k-ripple {
+  position: absolute;
+  z-index: 49;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 55%, transparent);
+  border-radius: 999px;
+  /* A halo in the page's colour keeps the ring visible on a filled button and in dark. */
+  box-shadow:
+    0 0 0 1.5px color-mix(in oklab, var(--background) 70%, transparent),
+    inset 0 0 0 1.5px color-mix(in oklab, var(--background) 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A primary Button's hover, as the cursor arrives: the fill mixes 88% with the page, 150ms. */
+[data-phase^="do"] .k-press[data-hover] > :first-child {
+  background-color: color-mix(in oklab, var(--primary) 88%, var(--background));
+}
+[data-phase] .k-press[data-hover] > :first-child {
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--t) - 200ms);
+}
+
+/* Press scales. A Button: 0.97 from its centre, 90ms in, 170ms out. A checkbox, radio or switch
+   visual: 0.92, 120ms each way. A toast's button or a sidebar item: 0.96, 150ms. All on the strong
+   ease-out. */
+[data-phase] .k-press[data-scale="button"] {
+  animation: k-press-button 260ms calc(var(--t) - 80ms) both;
+}
+[data-phase] .k-press[data-scale="control"] {
+  animation: k-press-control 240ms calc(var(--t) - 80ms) both;
+}
+[data-phase] .k-press[data-scale="icon"] {
+  animation: k-press-icon 200ms calc(var(--t) - 80ms) both;
+}
+@keyframes k-press-icon {
+  0% {
+    scale: 1;
+    animation-timing-function: var(--ease-out);
+  }
+  50% {
+    scale: 0.85;
+    animation-timing-function: var(--ease-out);
+  }
+  100% {
+    scale: 1;
+  }
+}
+[data-phase] .k-press[data-scale="soft"] {
+  animation: k-press-soft 300ms calc(var(--t) - 80ms) both;
+}
+@keyframes k-press-button {
+  0% {
+    scale: 1;
+    animation-timing-function: var(--ease-out);
+  }
+  35% {
+    scale: 0.97;
+    animation-timing-function: var(--ease-out);
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes k-press-control {
+  0% {
+    scale: 1;
+    animation-timing-function: var(--ease-out);
+  }
+  50% {
+    scale: 0.92;
+    animation-timing-function: var(--ease-out);
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes k-press-soft {
+  0% {
+    scale: 1;
+    animation-timing-function: var(--ease-out);
+  }
+  50% {
+    scale: 0.96;
+    animation-timing-function: var(--ease-out);
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Switch: the thumb slides 180ms on, 150ms back; the track's colour 150ms. */
+
+.k-toggle {
+  display: flex;
+  width: 28px;
+  height: 16px;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 16%, transparent);
+}
+.k-toggle-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.2);
+}
+.k-toggle[data-on],
+[data-phase^="do"] .k-toggle[data-flip]:not([data-on]) {
+  background: var(--selection);
+}
+.k-toggle[data-on] .k-toggle-thumb,
+[data-phase^="do"] .k-toggle[data-flip]:not([data-on]) .k-toggle-thumb {
+  translate: 12px 0;
+}
+[data-phase^="do"] .k-toggle[data-flip][data-on] {
+  background: color-mix(in oklab, var(--foreground) 16%, transparent);
+}
+[data-phase^="do"] .k-toggle[data-flip][data-on] .k-toggle-thumb {
+  translate: 0 0;
+}
+[data-phase] .k-toggle[data-flip] {
+  transition: background-color 150ms ease var(--t);
+}
+/* Moving to on: 180ms; moving to off: 150ms. */
+[data-phase^="do"] .k-toggle[data-flip]:not([data-on]) .k-toggle-thumb {
+  transition: translate 180ms var(--ease-out) var(--t);
+}
+[data-phase^="do"] .k-toggle[data-flip][data-on] .k-toggle-thumb {
+  transition: translate 150ms var(--ease-out) var(--t);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Checkbox: the tick is revealed from the start (150ms); unchecking cuts it on the frame. */
+
+.k-check {
+  display: grid;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--foreground) 25%, transparent);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--selection-foreground);
+}
+.k-check-tick {
+  width: 10px;
+  height: 10px;
+  clip-path: inset(0 100% 0 0);
+}
+.k-check[data-on],
+[data-phase^="do"] .k-check[data-flip]:not([data-on]) {
+  border-color: var(--selection);
+  background: var(--selection);
+}
+.k-check[data-on] .k-check-tick,
+[data-phase^="do"] .k-check[data-flip]:not([data-on]) .k-check-tick {
+  clip-path: inset(0);
+}
+[data-phase^="do"] .k-check[data-flip][data-on] {
+  border-color: color-mix(in oklab, var(--foreground) 25%, transparent);
+  background: var(--card);
+}
+[data-phase^="do"] .k-check[data-flip][data-on] .k-check-tick {
+  clip-path: inset(0 100% 0 0);
+}
+/* Checking: the fill on the press, the tick over 150ms. Unchecking: everything on the frame. */
+[data-phase^="do"] .k-check[data-flip]:not([data-on]) {
+  transition:
+    background-color 0s linear var(--t),
+    border-color 0s linear var(--t);
+}
+[data-phase^="do"] .k-check[data-flip]:not([data-on]) .k-check-tick {
+  transition: clip-path 150ms var(--ease-out) var(--t);
+}
+[data-phase^="do"] .k-check[data-flip][data-on],
+[data-phase^="do"] .k-check[data-flip][data-on] .k-check-tick {
+  transition: all 0s linear var(--t);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Radio: the dot scales in from 0.6 with its opacity (150ms); it is cut on the way out. */
+
+.k-radio {
+  display: grid;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--foreground) 25%, transparent);
+  border-radius: 999px;
+  background: var(--card);
+}
+.k-radio-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--selection);
+  opacity: 0;
+  scale: 0.6;
+}
+.k-radio[data-on],
+[data-phase^="do"] .k-radio[data-flip]:not([data-on]) {
+  border-color: var(--selection);
+}
+.k-radio[data-on] .k-radio-dot,
+[data-phase^="do"] .k-radio[data-flip]:not([data-on]) .k-radio-dot {
+  opacity: 1;
+  scale: 1;
+}
+[data-phase^="do"] .k-radio[data-flip][data-on] {
+  border-color: color-mix(in oklab, var(--foreground) 25%, transparent);
+}
+[data-phase^="do"] .k-radio[data-flip][data-on] .k-radio-dot {
+  opacity: 0;
+  scale: 0.6;
+}
+[data-phase^="do"] .k-radio[data-flip]:not([data-on]) .k-radio-dot {
+  transition:
+    opacity 150ms var(--ease-out) var(--t),
+    scale 150ms var(--ease-out) var(--t);
+}
+[data-phase] .k-radio[data-flip],
+[data-phase^="do"] .k-radio[data-flip][data-on] .k-radio-dot {
+  transition: all 0s linear var(--t);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Fill: a highlight or a pressed state, the component's 150ms colour transition. */
+
+.k-fill {
+  display: flex;
+  align-items: center;
+}
+.k-fill[data-on][data-tone="muted"],
+[data-phase^="do"] .k-fill[data-flip][data-tone="muted"]:not([data-on]) {
+  background-color: var(--muted);
+}
+.k-fill[data-on][data-tone="selection"],
+[data-phase^="do"] .k-fill[data-flip][data-tone="selection"]:not([data-on]) {
+  background-color: color-mix(in oklab, var(--selection) 12%, transparent);
+}
+.k-fill[data-on][data-tone="card"],
+[data-phase^="do"] .k-fill[data-flip][data-tone="card"]:not([data-on]) {
+  background-color: var(--card);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.08);
+}
+[data-phase^="do"] .k-fill[data-flip][data-on] {
+  background-color: transparent;
+  box-shadow: none;
+}
+/* With `ink`, text inside a fill follows it, as a tab's or a toggle's label does: strong when on. */
+.k-fill[data-ink] .k-bar {
+  background-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.k-fill[data-ink][data-on] .k-bar,
+[data-phase^="do"] .k-fill[data-ink][data-flip]:not([data-on]) .k-bar {
+  background-color: color-mix(in oklab, var(--foreground) 65%, transparent);
+}
+[data-phase^="do"] .k-fill[data-ink][data-flip][data-on] .k-bar {
+  background-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+[data-phase] .k-fill[data-ink][data-flip] .k-bar {
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) var(--t);
+}
+[data-phase] .k-fill[data-flip] {
+  transition:
+    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) var(--t),
+    box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1) var(--t);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Surfaces that enter on the press, each after its component.
+ *   menu    DropdownMenu, ContextMenu, Popover, Select: fade + zoom 0.95 + 8px from the trigger,
+ *           100ms; no exit (it leaves on the frame it is dismissed).
+ *   dialog  Dialog content: fade + zoom 0.97 + 8px up, 200ms ease-out; exit fade + zoom 0.98, 150ms.
+ *   sheet, drawer, tooltip, toast, fade: see the values below. */
+
+.k-enter {
+  --in: 150ms;
+  --in-ease: ease-out;
+  --out: 150ms;
+  --out-ease: ease-in;
+  --from: scale(0.95);
+  --to-out: var(--from);
+  opacity: 0;
+  visibility: hidden;
+  transform: var(--from);
+}
+.k-enter[data-kind="menu"] {
+  /* DropdownMenu, ContextMenu, Popover: 100ms, tw-animate's default ease; no exit. */
+  --in: 100ms;
+  --in-ease: ease;
+  --out: 0ms;
+  --from: translateY(-8px) scale(0.95);
+}
+.k-enter[data-kind="select"] {
+  /* Select: 150ms strong ease-out; no exit. */
+  --in: 150ms;
+  --in-ease: var(--ease-out);
+  --out: 0ms;
+  --from: translateY(-8px) scale(0.95);
+}
+.k-enter[data-kind="combobox"],
+.k-enter[data-kind="hovercard"] {
+  /* Combobox and HoverCard: 100ms ease in, and an exit of 100ms. */
+  --in: 100ms;
+  --in-ease: ease;
+  --out: 100ms;
+  --out-ease: ease;
+  --from: translateY(-8px) scale(0.95);
+  --to-out: scale(0.95);
+}
+.k-enter[data-kind="tooltip"] {
+  /* Tooltip: 150ms ease each way, 8px toward its trigger. */
+  --in: 150ms;
+  --in-ease: ease;
+  --out: 150ms;
+  --out-ease: ease;
+  --from: translateY(8px) scale(0.95);
+  --to-out: scale(0.95);
+}
+.k-enter[data-kind="dialog"] {
+  /* Dialog: fade + zoom 0.97 + 8px up, 200ms ease-out; exit fade + zoom 0.98, 150ms. */
+  --in: 200ms;
+  --out: 150ms;
+  --out-ease: ease-out;
+  --from: translateY(8px) scale(0.97);
+  --to-out: scale(0.98);
+}
+.k-enter[data-kind="sheet"] {
+  /* Sheet: fade + 2.5rem from its edge, 200ms ease-in-out each way. */
+  --in: 200ms;
+  --in-ease: ease-in-out;
+  --out: 200ms;
+  --out-ease: ease-in-out;
+  --from: translateX(40px);
+}
+.k-enter[data-kind="drawer"] {
+  /* Drawer (vaul): from the bottom edge, 500ms on vaul's curve each way. */
+  --in: 500ms;
+  --in-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --out: 500ms;
+  --out-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --from: translateY(100%);
+}
+.k-enter[data-kind="toast"] {
+  /* Toast (Sonner): rises from translateY(100%) with its opacity, 400ms; leaves in 400ms. */
+  --in: 400ms;
+  --in-ease: ease;
+  --out: 400ms;
+  --out-ease: ease;
+  --from: translateY(100%);
+}
+.k-enter[data-kind="chip"] {
+  /* FilterBar chip: opacity + scale 0.94, 160ms strong ease-out; leaves 140ms to 0.94. */
+  --in: 160ms;
+  --in-ease: var(--ease-out);
+  --out: 140ms;
+  --out-ease: var(--ease-out);
+  --from: scale(0.94);
+}
+.k-enter[data-kind="bubble"] {
+  /* Slider value bubble: opacity + scale 0.96 + 4px, 120ms strong ease-out each way. */
+  --in: 120ms;
+  --in-ease: var(--ease-out);
+  --out: 120ms;
+  --out-ease: var(--ease-out);
+  --from: translateY(4px) scale(0.96);
+}
+.k-enter[data-kind="screen"] {
+  /* A new screen after a navigation: fade + 6px up, 240ms strong ease-out, once the old one has
+     left (no two screens show through each other). */
+  --after: 120ms;
+  --in: 240ms;
+  --in-ease: var(--ease-out);
+  --out: 150ms;
+  --from: translateY(6px);
+}
+.k-enter[data-kind="fade"] {
+  /* What takes another's place (a spinner for a label) arrives once the other has left. */
+  --after: 120ms;
+  --in: 150ms;
+  --out: 150ms;
+  --from: none;
+}
+/* Scrims: a dialog's fades 200ms in, 150ms out; a sheet's 100ms; a drawer's 500ms on vaul's curve. */
+.k-enter[data-kind="scrim-dialog"] {
+  --in: 200ms;
+  --out: 150ms;
+  --from: none;
+}
+.k-enter[data-kind="scrim-sheet"] {
+  --in: 100ms;
+  --in-ease: ease;
+  --out: 100ms;
+  --from: none;
+}
+.k-enter[data-kind="scrim-drawer"] {
+  --in: 500ms;
+  --in-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --out: 500ms;
+  --out-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --from: none;
+}
+[data-phase^="do"] .k-enter {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--in) var(--in-ease) calc(var(--t) + var(--after, 0ms)),
+    transform var(--in) var(--in-ease) calc(var(--t) + var(--after, 0ms)),
+    visibility 0s linear calc(var(--t) + var(--after, 0ms));
+}
+
+/* Turn: a chevron, 200ms. Shift: a slide, 200ms. Both with the strong ease-out. */
+[data-phase^="do"] .k-turn {
+  rotate: var(--turn);
+}
+[data-phase] .k-turn {
+  transition: rotate 200ms cubic-bezier(0.2, 0, 0, 1) var(--t);
+}
+[data-phase] .k-turn[data-instant] {
+  transition: rotate 0s linear var(--t);
+}
+.k-shift {
+  translate: 0 0;
+}
+[data-phase^="do"] .k-shift {
+  translate: var(--shift-x) var(--shift-y);
+}
+[data-phase] .k-shift {
+  transition: translate var(--shift-ms, 200ms) var(--ease-out) var(--t);
+}
+/* A dragged row lifts: scale 1.02 and a shadow, 200ms, with its slide. */
+[data-phase^="do"] .k-shift[data-lift] {
+  scale: 1.02;
+  box-shadow: 0 8px 20px -6px oklch(0 0 0 / 0.2);
+  border-radius: 0.5rem;
+}
+[data-phase] .k-shift[data-lift] {
+  transition:
+    translate var(--shift-ms, 200ms) var(--ease-out) var(--t),
+    scale 200ms var(--ease-out) var(--t),
+    box-shadow 200ms var(--ease-out) var(--t);
+}
+
+/* Grow: typing reveals in steps; a measure grows smoothly. */
+.k-grow {
+  width: var(--grow-from);
+}
+[data-phase^="do"] .k-grow {
+  width: var(--grow-to);
+  transition: width 360ms var(--ease-out) var(--t);
+}
+[data-phase^="do"] .k-grow[data-typing] {
+  transition: width 420ms steps(6, end) var(--t);
+}
+
+/* Fold: a region opens to its own height. Default = FieldError (rows 200ms, text 200ms after 50ms;
+   back 140ms / 100ms). Collapsible: rows 260ms, body 220ms after 40ms; back 170ms / 120ms.
+   Accordion: height 200ms ease-out each way. */
+.k-fold {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+[data-phase^="do"] .k-fold {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 200ms var(--ease-out) var(--t),
+    opacity 150ms var(--ease-out) calc(var(--t) + 50ms);
+}
+
+[data-phase^="do"] .k-fold[data-kind="collapsible"] {
+  transition:
+    grid-template-rows 260ms var(--ease-out) var(--t),
+    opacity 220ms var(--ease-out) calc(var(--t) + 40ms);
+}
+
+[data-phase^="do"] .k-fold[data-kind="accordion"] {
+  transition:
+    grid-template-rows 200ms ease-out var(--t),
+    opacity 200ms ease-out var(--t);
+}
+
+/* Swap: an icon that becomes another (Copy → Check): the new one from scale 0.25, opacity 0 and a
+   4px blur, 200ms on (0.2, 0, 0, 1); the old one the reverse. */
+.k-swap {
+  display: inline-grid;
+}
+.k-swap > * {
+  grid-area: 1 / 1;
+}
+.k-swap > :last-child {
+  opacity: 0;
+  scale: 0.25;
+  filter: blur(4px);
+}
+[data-phase^="do"] .k-swap > :first-child {
+  opacity: 0;
+  scale: 0.25;
+  filter: blur(4px);
+}
+[data-phase^="do"] .k-swap > :last-child {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+}
+[data-phase] .k-swap > * {
+  transition:
+    opacity 200ms cubic-bezier(0.2, 0, 0, 1) var(--t),
+    scale 200ms cubic-bezier(0.2, 0, 0, 1) var(--t),
+    filter 200ms cubic-bezier(0.2, 0, 0, 1) var(--t);
+}
+
+/* Leave: the state the action replaces, out in 120ms (what takes its place waits for it). */
+[data-phase^="do"] .k-leave {
+  opacity: 0;
+}
+[data-phase] .k-leave {
+  transition: opacity 120ms ease-out var(--t);
+}
+
+/* Under reduced motion the cursor does not travel and nothing scales: the end state, at once. */
+@media (prefers-reduced-motion: reduce) {
+  .f-stage *,
+  .f-stage *::before,
+  .f-stage *::after {
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * The loops a loading state runs while the scene plays, with the components' own keyframes:
+ * Spinner (1s linear), Skeleton (2s pulse), LoadingDots (1.2s, 160ms apart). Still at rest. */
+
+[data-phase="do"] .k-spin {
+  animation: k-spin 1s linear infinite;
+}
+@keyframes k-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+[data-phase="do"] .k-pulse {
+  animation: k-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes k-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+[data-phase="do"] .k-dots > * {
+  animation: k-dot 1.2s ease-in-out infinite;
+}
+[data-phase="do"] .k-dots > :nth-child(2) {
+  animation-delay: 160ms;
+}
+[data-phase="do"] .k-dots > :nth-child(3) {
+  animation-delay: 320ms;
+}
+@keyframes k-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Text. A `.k-bar` is a word drawn as a bar. The words a person acts on show as words: inside a
+ * target, a button, a field or a fill, or marked `act` (a menu option, a control's label); titles,
+ * descriptions and body copy stay bars, as the reference draws them. A word keeps its bar's tone:
+ * strong reads first, quiet and faint recede. */
+
+:is(.f-stage :is(.k-press, .k-btn, .k-field, .k-fill) .k-bar, .f-stage .k-bar[data-act]) {
+  width: auto !important;
+  min-width: 0;
+  height: auto;
+  flex-shrink: 1 !important;
+  overflow: hidden;
+  border-radius: 0 !important;
+  background: none !important;
+  font-size: 10.5px;
+  /* As tall as the type, so a word takes about the room of its bar (6px) plus its glyphs. */
+  line-height: 1;
+  padding-block: 1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.f-stage :is(.k-press, .k-btn, .k-field, .k-fill) .k-bar, .f-stage .k-bar[data-act])::after {
+  content: attr(data-word);
+}
+.f-stage .k-bar[data-tone="strong"] {
+  color: color-mix(in oklab, var(--foreground) 88%, transparent);
+  font-weight: 500;
+}
+.f-stage .k-bar[data-tone="quiet"] {
+  color: var(--muted-foreground);
+}
+.f-stage .k-bar[data-tone="faint"] {
+  color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+}
+.f-stage .k-bar[data-tone="on-primary"] {
+  color: var(--primary-foreground);
+  font-weight: 500;
+}
+.f-stage .k-bar[data-tone="selection"] {
+  color: var(--selection-ink);
+  font-weight: 500;
+}
+.f-stage .k-bar[data-tone="destructive"] {
+  color: var(--destructive);
+}
+/* A label that follows its fill (a tab, a toggle) follows it as text too: strong when on. */
+.f-stage .k-fill[data-ink] .k-bar {
+  color: var(--muted-foreground);
+}
+.f-stage .k-fill[data-ink][data-on] .k-bar,
+.f-stage [data-phase^="do"] .k-fill[data-ink][data-flip]:not([data-on]) .k-bar {
+  color: var(--foreground);
+}
+.f-stage [data-phase^="do"] .k-fill[data-ink][data-flip][data-on] .k-bar {
+  color: var(--muted-foreground);
+}
+.f-stage [data-phase] .k-fill[data-ink][data-flip] .k-bar {
+  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1) var(--t);
+}
+/* Typing, as words: the text is revealed from its start instead of a bar growing. */
+
+/* Tint: a pressed toggle's icon turns `selection` and fills, 150ms. */
+.k-tint {
+  color: color-mix(in oklab, var(--foreground) 70%, transparent);
+}
+.k-tint svg {
+  color: inherit;
+  fill: transparent;
+}
+.k-tint[data-on],
+[data-phase^="do"] .k-tint[data-flip]:not([data-on]) {
+  color: var(--selection);
+}
+.k-tint[data-on] svg,
+[data-phase^="do"] .k-tint[data-flip]:not([data-on]) svg {
+  fill: color-mix(in oklab, var(--selection) 18%, transparent);
+}
+[data-phase^="do"] .k-tint[data-flip][data-on] {
+  color: color-mix(in oklab, var(--foreground) 70%, transparent);
+}
+[data-phase^="do"] .k-tint[data-flip][data-on] svg {
+  fill: transparent;
+}
+[data-phase] .k-tint[data-flip],
+[data-phase] .k-tint[data-flip] svg {
+  transition:
+    color 150ms cubic-bezier(0.4, 0, 0.2, 1) var(--t),
+    fill 150ms cubic-bezier(0.4, 0, 0.2, 1) var(--t);
+}

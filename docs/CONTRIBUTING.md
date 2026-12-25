@@ -195,6 +195,18 @@ each cell's state, `scenes/` draws it), each with one note in `notes.ts` that fo
 note says how a part is built, so it has to stay true to `src/`: change it with the part it
 describes.
 
+The Components index (`src/pages/components/index.astro`) draws every component as a card: a
+vector scene of ONE basic example of it, in `src/components/cards/scenes/<group>.tsx`, drawn with
+the card kit (`src/components/cards/kit.tsx`). At rest the card shows the state its interaction
+ends in; hovering or focusing it plays that interaction the way the component does: one pointer
+walks the scene's targets (`<Press>`, in `step` order) and each change keeps the component's own
+property, duration and curve, read from its source and *Motion* in DESIGN.md (`cards.css` holds the
+values; under reduced motion nothing plays). Corners are square, colour is the palette's roles, and
+text is a bar with its real words (`text`), shown as words only where a person acts on it. Feedback
+appears where it does in a product: after a button's promise or a navigation. A new component
+needs its scene; `tests/docs/component-cards.test.ts` fails until every slug in `groups.ts` has
+one.
+
 `docs/generated/components.manifest.json` is the same information for every component in one file,
 for agents. Each entry has an `extracted` half, from the extractor and the demo files, and an
 `authored` half: the page's frontmatter (`title`, `description` as the summary, `related`,
