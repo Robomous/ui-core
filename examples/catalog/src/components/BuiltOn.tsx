@@ -11,7 +11,7 @@ export default function BuiltOn({ builtOn }: { builtOn: BuiltOnEntry[] }) {
   const primary = builtOn[0];
   if (!primary) return null;
   return (
-    <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+    <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
       Built on
       {builtOn.map((entry, index) => (
         <span key={entry.name}>
@@ -20,7 +20,7 @@ export default function BuiltOn({ builtOn }: { builtOn: BuiltOnEntry[] }) {
             href={entry.docsUrl}
             target="_blank"
             rel="noreferrer"
-            className="font-medium text-foreground underline-offset-4 hover:underline"
+            className="rounded-mark font-medium text-foreground outline-none focus-visible:focus-ring-soft"
           >
             {entry.name}
           </a>
@@ -33,7 +33,7 @@ export default function BuiltOn({ builtOn }: { builtOn: BuiltOnEntry[] }) {
         href={primary.apiUrl ?? primary.docsUrl}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-1 underline-offset-4 hover:text-foreground hover:underline"
+        className="inline-flex items-center gap-1.5 rounded-mark transition-colors duration-150 outline-none hover:text-foreground focus-visible:focus-ring-soft"
       >
         API reference
         <ExternalLinkIcon className="size-3.5" />

@@ -147,6 +147,12 @@ async function sweep(page: Page, locator: Locator, fractions: number[]) {
     const seek = (fraction: number) => {
       for (const animation of held) animation.currentTime = fraction * duration;
     };
+    // Firefox restyles a held transition only when its time changes, and a transition held as it
+    // starts is already at 0: a seek to 0 is no change, and on a slow runner the row's layout kept
+    // the margin-top at its end, 8px in, while the rows were at their start (the first sample
+    // only; every later seek is a change). Seeking to the end and back makes it one.
+    seek(1);
+    el.getBoundingClientRect();
     seek(0);
     let previous = Number.NaN;
     for (let attempt = 0; attempt < 8; attempt++) {
