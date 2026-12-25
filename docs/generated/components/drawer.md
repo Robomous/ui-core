@@ -466,9 +466,10 @@ export default function Directions() {
 
 `variant="sheet"` on `DrawerContent` and `snapPoints` on `Drawer` make the size a state. The sheet
 rises to the first snap point; a drag on the grip, or anywhere on a body that is not scrolling,
-moves it, and a flick picks the next size. `snapToSequentialPoint` keeps it to one size per flick,
-so a hard flick down from Full lands on Half and only a pull from Peek closes it. `fadeFromIndex`
-leaves the page behind clear at Peek and dims it from Half.
+moves it, a flick picks the next size, and a slower drag settles on the nearest one.
+`snapToSequentialPoint` keeps it to one size per flick, so a hard flick down from Full lands on
+Half and only a flick down from Peek closes it. `fadeFromIndex` leaves the page behind clear at
+Peek and dims it from Half.
 
 The body shows more as the sheet grows. Each `DrawerSheetSection` names the smallest size that
 shows it (`from`, an index in `snapPoints`); below it the section is dimmed and `inert`, so Tab
@@ -530,7 +531,7 @@ const events = [
 /**
  * A bottom sheet over a map: it rises to Peek, and grows to Half and Full by a drag on the grip,
  * a flick, or the size control. Each size shows more; what it cannot show is inert, and the body
- * scrolls only at Full. A pull down from Peek closes it.
+ * scrolls only at Full. A flick down from Peek closes it.
  */
 export default function BottomSheet() {
   const [open, setOpen] = useState(false);

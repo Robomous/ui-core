@@ -20,6 +20,29 @@ async function tabTo(page: Page, region: Locator) {
   throw new Error("Tab never reached the region");
 }
 
+/**
+ * Resolves once the region has stopped scrolling: its position is the same for three frames. A
+ * smooth-scrolled arrow step is still moving when its first pixel shows, and a key pressed before
+ * it comes to rest can be lost to it (Chromium under load keeps the arrow's target and drops an
+ * End) or start from wherever it is (WebKit), so each key waits for the one before to land.
+ */
+const atRest = (region: Locator) =>
+  region.evaluate(
+    (el) =>
+      new Promise<void>((resolve) => {
+        let last = [-1, -1];
+        let still = 0;
+        const frame = () => {
+          const now = [el.scrollTop, el.scrollLeft];
+          still = now[0] === last[0] && now[1] === last[1] ? still + 1 : 0;
+          last = now;
+          if (still >= 3) resolve();
+          else requestAnimationFrame(frame);
+        };
+        frame();
+      }),
+  );
+
 const ring = (element: Locator) => element.evaluate((el) => getComputedStyle(el).boxShadow);
 
 const SCROLL_AREAS = [
@@ -45,6 +68,7 @@ test.describe("ScrollArea from the keyboard", () => {
       expect(await position()).toBe(0);
       await page.keyboard.press(axis === "y" ? "ArrowDown" : "ArrowRight");
       await expect.poll(position).toBeGreaterThan(0);
+      await atRest(region);
 
       // Assert where each key lands, not that it moved: one smooth-scrolled arrow step can already
       // reach the end of a short region (scroll-area/both travels 29px), after which End is a no-op.
@@ -55,23 +79,7 @@ test.describe("ScrollArea from the keyboard", () => {
         await page.keyboard.press("Home");
         await expect.poll(position).toBe(0);
       } else {
-        // A sideways strip answers to ArrowLeft; one step back covers the one step forward. The
-        // forward step is smooth-scrolled and a key pressed mid-scroll starts from wherever it is
-        // (WebKit shows it), so let the strip come to rest first.
-        await region.evaluate(
-          (el) =>
-            new Promise<void>((resolve) => {
-              let last = -1;
-              let still = 0;
-              const frame = () => {
-                still = el.scrollLeft === last ? still + 1 : 0;
-                last = el.scrollLeft;
-                if (still >= 3) resolve();
-                else requestAnimationFrame(frame);
-              };
-              frame();
-            }),
-        );
+        // A sideways strip answers to ArrowLeft; one step back covers the one step forward.
         await page.keyboard.press("ArrowLeft");
         await expect.poll(position).toBe(0);
       }
