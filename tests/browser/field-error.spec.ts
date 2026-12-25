@@ -6,12 +6,24 @@
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { openDemo } from "./fixture";
+import { openDemo, settled } from "./fixture";
 
 type Tracked = Window & { __tops?: number[]; __stop?: boolean; __held?: Animation[] };
 
 const top = (locator: Locator) => locator.evaluate((el) => el.getBoundingClientRect().top);
 const distinct = (samples: number[]) => [...new Set(samples)];
+
+/**
+ * Opens the validation demo and waits for the page to have drawn a frame. WebKit starts a
+ * transition (and applies an `@starting-style`) only from a style the page has already rendered:
+ * a change that lands before the first frame after hydration gets none, and a machine busy enough
+ * to starve the page of frames (many WebKit pages in parallel) makes that the common case, not the
+ * rare one (#284). The component was right: its row only appeared without its motion.
+ */
+async function openValidation(page: Page) {
+  await openDemo(page, "field/validation");
+  await settled(page);
+}
 
 /**
  * Holds every CSS transition at its first frame the moment it is created (`transitionrun`), so a
@@ -53,18 +65,30 @@ async function release(page: Page) {
 }
 
 /**
- * Once an action has started the row's transition, seeks every held transition to each fraction
+ * Once an action has started the row's transitions, seeks every held transition to each fraction
  * of the row's duration and returns that duration with the `locator`'s top at each of them. The
  * transitions stay held: `release` lets them finish.
+ *
+ * It starts only when every transition the page is running has been held, not just the row's
+ * `grid-template-rows`. A row moves on two (`grid-template-rows` and an 8px `margin-top`), and the
+ * engine announces them as separate events: Firefox on a slow runner delivered the first while the
+ * second was still running free, and the first sample read 8px in, the whole of the margin (CI,
+ * #285).
  */
 async function sweep(page: Page, locator: Locator, fractions: number[]) {
   await expect
     .poll(() =>
-      page.evaluate(() =>
-        ((window as Tracked).__held ?? []).some(
+      page.evaluate(() => {
+        const held = (window as Tracked).__held ?? [];
+        const rows = held.some(
           (animation) => (animation as CSSTransition).transitionProperty === "grid-template-rows",
-        ),
-      ),
+        );
+        const free = document
+          .getAnimations()
+          .filter((animation) => animation instanceof CSSTransition)
+          .filter((animation) => !held.includes(animation) && animation.playState === "running");
+        return rows && free.length === 0;
+      }),
     )
     .toBe(true);
   return locator.evaluate(async (el, points) => {
@@ -73,9 +97,11 @@ async function sweep(page: Page, locator: Locator, fractions: number[]) {
     // on (Firefox reads a few pixels in at the first sample).
     await Promise.all(held.map((animation) => animation.ready));
     // Ready says the pause was decided, not that a frame has been drawn with it: Firefox can still
-    // answer the first layout read with the transition's running state, a few pixels in. A frame
-    // rendered with the seek applied says the engine has taken the hold. Few frames, and none per
-    // sample: the exit's fallback timer unmounts the row 280ms after the change.
+    // answer the first layout reads with the transition's running state, a few pixels in, and on a
+    // loaded runner one frame was not always enough (CI, #285). A held transition at a fixed time
+    // lays out the same on every frame, so the engine has taken the hold once two frames in a row
+    // read the same top. Few frames, and none per sample: the exit's fallback timer unmounts the
+    // row 280ms after the change.
     const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     const row = held.find(
       (animation) => (animation as CSSTransition).transitionProperty === "grid-template-rows",
@@ -85,7 +111,13 @@ async function sweep(page: Page, locator: Locator, fractions: number[]) {
       for (const animation of held) animation.currentTime = fraction * duration;
     };
     seek(0);
-    await frame();
+    let previous = Number.NaN;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      await frame();
+      const top = el.getBoundingClientRect().top;
+      if (top === previous) break;
+      previous = top;
+    }
     const tops = points.map((fraction) => {
       seek(fraction);
       return el.getBoundingClientRect().top;
@@ -121,7 +153,7 @@ test.describe("motion allowed", () => {
   test("the field below slides down as the message opens, and back as it folds", async ({
     page,
   }) => {
-    await openDemo(page, "field/validation");
+    await openValidation(page);
     await holdTransitions(page);
     const email = page.getByLabel("Email");
     const username = page.getByRole("group").filter({ hasText: "Username" });
@@ -150,7 +182,7 @@ test.describe("motion allowed", () => {
   test("the last message stays while it folds, and is no alert a reader can reach", async ({
     page,
   }) => {
-    await openDemo(page, "field/validation");
+    await openValidation(page);
     await holdTransitions(page);
     const email = page.getByLabel("Email");
     await email.fill("alex");
@@ -169,7 +201,7 @@ test.describe("motion allowed", () => {
   });
 
   test("a conditionally rendered error still opens, and leaves at once", async ({ page }) => {
-    await openDemo(page, "field/validation");
+    await openValidation(page);
     await holdTransitions(page);
     const username = page.getByLabel("Username");
     const nickname = page.getByRole("group").filter({ hasText: "Nickname" });
@@ -227,7 +259,7 @@ test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("the row does not animate, and the exit still completes", async ({ page }) => {
-    await openDemo(page, "field/validation");
+    await openValidation(page);
     const email = page.getByLabel("Email");
     const username = page.getByRole("group").filter({ hasText: "Username" });
     const rest = await top(username);
