@@ -9,7 +9,7 @@ import { Checkbox } from "@robomous/ui-core";
 - **Category:** Forms
 - **Built on:** Radix Checkbox
 - **Source:** `src/components/checkbox.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

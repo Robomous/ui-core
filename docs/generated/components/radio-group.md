@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@robomous/ui-core";
 - **Category:** Forms
 - **Built on:** Radix RadioGroup
 - **Source:** `src/components/radio-group.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

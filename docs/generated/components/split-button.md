@@ -9,7 +9,7 @@ import { SplitButton } from "@robomous/ui-core";
 - **Category:** Actions
 - **Built on:** Radix Dropdown Menu
 - **Source:** `src/components/split-button.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

@@ -10,7 +10,7 @@ import type { FilterDefinition, FilterOption, FilterValues } from "@robomous/ui-
 - **Category:** Forms
 - **Built on:** Radix Popover, cmdk
 - **Source:** `src/components/filter-params.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

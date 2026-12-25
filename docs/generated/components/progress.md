@@ -10,7 +10,7 @@ import type { ProgressAnnouncement, ProgressType } from "@robomous/ui-core";
 - **Category:** Feedback
 - **Built on:** Radix Progress
 - **Source:** `src/components/progress.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

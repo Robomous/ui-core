@@ -9,7 +9,7 @@ import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@robomous/u
 - **Category:** Layout & shell
 - **Built on:** Radix Collapsible
 - **Source:** `src/components/collapsible.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

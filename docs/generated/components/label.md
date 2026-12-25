@@ -9,7 +9,7 @@ import { Label } from "@robomous/ui-core";
 - **Category:** Forms
 - **Built on:** Radix Label
 - **Source:** `src/components/label.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

@@ -16,7 +16,7 @@ import {
 - **Category:** Data display
 - **Built on:** Radix Avatar
 - **Source:** `src/components/avatar.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

@@ -16,7 +16,7 @@ import type {
 - **Category:** Forms
 - **Built on:** Native HTML and Intl, WAI-ARIA date picker dialog pattern
 - **Source:** `src/components/calendar.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

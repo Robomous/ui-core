@@ -9,7 +9,7 @@ import { Switch } from "@robomous/ui-core";
 - **Category:** Forms
 - **Built on:** Radix Switch
 - **Source:** `src/components/switch.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

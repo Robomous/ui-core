@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "package": "@robomous/ui-core",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "components": [
     {
       "slug": "accordion",

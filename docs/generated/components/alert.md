@@ -9,7 +9,7 @@ import { Alert, AlertTitle, AlertDescription, AlertAction } from "@robomous/ui-c
 - **Category:** Feedback
 - **Built on:** native HTML
 - **Source:** `src/components/alert.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

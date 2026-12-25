@@ -19,7 +19,7 @@ import type {
 - **Category:** Forms
 - **Built on:** UI SDK createReorder
 - **Source:** `src/components/sortable-list.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

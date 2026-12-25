@@ -9,7 +9,7 @@ import { SearchInput } from "@robomous/ui-core";
 - **Category:** Forms
 - **Built on:** native HTML
 - **Source:** `src/components/search-input.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

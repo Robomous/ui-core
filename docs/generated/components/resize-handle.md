@@ -10,7 +10,7 @@ import type { ResizeHandleChangeDetails, ResizeHandleChangeReason } from "@robom
 - **Category:** Layout & shell
 - **Built on:** WAI-ARIA Window Splitter pattern (custom)
 - **Source:** `src/components/resize-handle.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

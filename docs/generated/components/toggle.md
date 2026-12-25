@@ -9,7 +9,7 @@ import { Toggle, toggleVariants } from "@robomous/ui-core";
 - **Category:** Actions
 - **Built on:** Radix Toggle
 - **Source:** `src/components/toggle.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

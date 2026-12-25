@@ -25,7 +25,7 @@ import {
 - **Category:** Overlays
 - **Built on:** Radix DropdownMenu
 - **Source:** `src/components/dropdown-menu.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

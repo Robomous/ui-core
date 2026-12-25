@@ -2,7 +2,7 @@
 
 > Robomous design system, built on top of shadcn/ui: owned React components over Radix, Base UI, cmdk and vaul, and the one stylesheet they resolve through.
 
-Version 0.6.0. Install with `pnpm add @robomous/ui-core`; peers: `react` >=19, `react-dom` >=19, `tailwindcss` >=4.
+Version 0.7.0. Install with `pnpm add @robomous/ui-core`; peers: `react` >=19, `react-dom` >=19, `tailwindcss` >=4.
 Import the stylesheet once (`import "@robomous/ui-core/styles.css"`), components by name
 from `@robomous/ui-core`, and icons from `@robomous/ui-core/icons` (lucide-react).
 Components paint only with semantic colour roles (`bg-primary`, `text-warning`), never palette
@@ -92,10 +92,10 @@ steps or literal colours. Each reference below lists a component's parts, props,
 
 ## Design and architecture
 
-- [Design rules](https://github.com/Robomous/ui-core/blob/v0.6.0/docs/DESIGN.md): tokens, palette, status, action hierarchy, focus, motion, accessibility, state attributes.
-- [Agent instructions](https://github.com/Robomous/ui-core/blob/v0.6.0/AGENTS.md): how to build or change a component in this repository.
-- [ADR 0001](https://github.com/Robomous/ui-core/blob/v0.6.0/docs/adr/0001-ui-sdk-adoption.md): the order in which a component chooses its foundation, and when UI SDK is used.
-- [Contributing](https://github.com/Robomous/ui-core/blob/v0.6.0/docs/CONTRIBUTING.md): scripts, the docs site, tests, releasing.
+- [Design rules](https://github.com/Robomous/ui-core/blob/v0.7.0/docs/DESIGN.md): tokens, palette, status, action hierarchy, focus, motion, accessibility, state attributes.
+- [Agent instructions](https://github.com/Robomous/ui-core/blob/v0.7.0/AGENTS.md): how to build or change a component in this repository.
+- [ADR 0001](https://github.com/Robomous/ui-core/blob/v0.7.0/docs/adr/0001-ui-sdk-adoption.md): the order in which a component chooses its foundation, and when UI SDK is used.
+- [Contributing](https://github.com/Robomous/ui-core/blob/v0.7.0/docs/CONTRIBUTING.md): scripts, the docs site, tests, releasing.
 
 ## Optional
 

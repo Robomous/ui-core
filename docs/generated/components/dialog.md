@@ -20,7 +20,7 @@ import {
 - **Category:** Overlays
 - **Built on:** Radix Dialog
 - **Source:** `src/components/dialog.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

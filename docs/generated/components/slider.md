@@ -9,7 +9,7 @@ import { Slider } from "@robomous/ui-core";
 - **Category:** Forms
 - **Built on:** Radix Slider
 - **Source:** `src/components/slider.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

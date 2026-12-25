@@ -9,7 +9,7 @@ import { Badge, badgeVariants } from "@robomous/ui-core";
 - **Category:** Feedback
 - **Built on:** Radix Slot
 - **Source:** `src/components/badge.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

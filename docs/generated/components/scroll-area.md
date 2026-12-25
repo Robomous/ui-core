@@ -9,7 +9,7 @@ import { ScrollArea, ScrollBar } from "@robomous/ui-core";
 - **Category:** Layout & shell
 - **Built on:** Radix ScrollArea
 - **Source:** `src/components/scroll-area.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

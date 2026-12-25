@@ -37,7 +37,7 @@ import {
 - **Category:** Layout & shell
 - **Built on:** Radix Slot, Radix Dialog
 - **Source:** `src/components/sidebar.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

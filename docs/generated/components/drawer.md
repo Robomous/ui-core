@@ -24,7 +24,7 @@ import {
 - **Category:** Overlays
 - **Built on:** vaul
 - **Source:** `src/components/drawer.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

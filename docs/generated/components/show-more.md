@@ -9,7 +9,7 @@ import { ShowMore, ShowMoreContent, ShowMoreTrigger } from "@robomous/ui-core";
 - **Category:** Layout & shell
 - **Built on:** native HTML
 - **Source:** `src/components/show-more.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 

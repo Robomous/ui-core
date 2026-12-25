@@ -10,7 +10,7 @@ import type { CodeBlockVariant } from "@robomous/ui-core";
 - **Category:** Data display
 - **Built on:** native HTML, Radix Select
 - **Source:** `src/components/code-block.tsx`
-- **Package:** `@robomous/ui-core@0.6.0`
+- **Package:** `@robomous/ui-core@0.7.0`
 
 ## When to use
 
