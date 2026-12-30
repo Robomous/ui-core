@@ -51,7 +51,7 @@ Accepts everything `React.ComponentProps<typeof Separator>` does, plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `"horizontal" \| "vertical"` | `"vertical"` | Either `vertical` or `horizontal`. Defaults to `horizontal`. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Either `vertical` or `horizontal`. Defaults to `horizontal`. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ### ButtonGroupText

@@ -1235,7 +1235,7 @@
             "props": [
               {
                 "name": "orientation",
-                "type": "\"horizontal\" | \"vertical\"",
+                "type": "\"vertical\" | \"horizontal\"",
                 "default": "\"vertical\"",
                 "required": false,
                 "description": "Either `vertical` or `horizontal`. Defaults to `horizontal`."
@@ -10529,7 +10529,7 @@
             "props": [
               {
                 "name": "orientation",
-                "type": "\"horizontal\" | \"vertical\"",
+                "type": "\"vertical\" | \"horizontal\"",
                 "default": "\"horizontal\"",
                 "required": false,
                 "description": "Either `vertical` or `horizontal`. Defaults to `horizontal`."
@@ -10539,7 +10539,7 @@
                 "type": "boolean",
                 "default": "true",
                 "required": false,
-                "description": "Whether or not the component is purely decorative. When true, accessibility-related attributes are updated so that that the rendered element is removed from the accessibility tree."
+                "description": "Whether or not the component is purely decorative. When true, accessibility-related attributes are updated so that the rendered element is removed from the accessibility tree."
               },
               {
                 "name": "className",

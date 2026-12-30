@@ -25,6 +25,12 @@ of `Combobox` included. `@tanstack/react-table` (TanStack Table v9) is imported 
 and a bundle that imports no DataTable part carries none of it. The package depends on no router,
 data-fetching or state library.
 
+Keep one copy of each `@radix-ui/*` package. `Drawer` reaches Radix through `vaul`, and the other
+overlays through `radix-ui`; with two versions of `@radix-ui/react-dismissable-layer` they cannot see
+each other, and Escape can close the layer under a Drawer instead of the Drawer. A pnpm lockfile can
+keep the old copy when this package is upgraded: `pnpm why @radix-ui/react-dismissable-layer`
+shows it and `pnpm dedupe` removes it.
+
 The package is consumed from client components only. React Server Components are not supported
 in 0.7.0: import it from a module marked `"use client"`, not from a server component. Components
 render with `renderToString`, and `readFilterBarParams`, `writeFilterBarParams`,

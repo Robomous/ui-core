@@ -305,6 +305,13 @@ The policy (exact pins, core and react together, an upgrade as a change of its o
    now reaches an exported type, which must be none.
 5. Keep it one change. Do not upgrade `@ui-sdk/*` in a PR that does something else.
 
+## Upgrading Radix
+
+`vaul` and `cmdk` bring `@radix-ui/react-dialog` themselves, so upgrading `radix-ui` alone leaves two
+copies in the lockfile, and Escape can close the lower of two layers from different copies. Run
+`pnpm update radix-ui`, then `pnpm update --depth 20 "@radix-ui/*"`.
+`tests/components/escape-layers.test.tsx` fails while the copies differ.
+
 ## Updating the shadcn layer
 
 `src/theme/shadcn.css` is a byte-for-byte copy of `shadcn/dist/tailwind.css`, and

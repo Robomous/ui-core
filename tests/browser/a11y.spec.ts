@@ -86,7 +86,7 @@ const EXCEPTIONS: Exception[] = [
         // «+ Filter», a modal DropdownMenu.
         "filter-bar/controlled",
       ].includes(f.demo) &&
-      f.target.startsWith("astro-island"),
+      f.target === "main",
     because:
       "false positive: while a modal menu or listbox is open, Radix hides the rest of the page " +
       "and keeps Tab inside the surface, so nothing aria-hidden can take focus " +

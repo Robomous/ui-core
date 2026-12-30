@@ -406,13 +406,7 @@ describe("RadioGroup", () => {
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Draft" }));
 
-    // Press and release as two steps, because that is what a key press is.
-    // Radix defers the focus move to a macrotask and decides whether to *check*
-    // the newly focused radio by asking whether an arrow is still down; a
-    // keydown and keyup collapsed into one tick answer no, and the selection
-    // would silently stay behind while the focus ring moved on.
-    await user.keyboard("{ArrowDown>}");
-    await user.keyboard("{/ArrowDown}");
+    await user.keyboard("{ArrowDown}");
     const internal = screen.getByRole("radio", { name: "Internal" });
     expect(document.activeElement).toBe(internal);
     expect(internal.getAttribute("aria-checked")).toBe("true");

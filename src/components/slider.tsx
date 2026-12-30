@@ -353,6 +353,9 @@ function Slider({
         className,
       )}
       {...props}
+      // Radix sets `touch-action: none` inline, which would stop a swipe across the axis from
+      // scrolling the page; undefined drops it, and the `touch-pan-*` classes apply.
+      style={{ touchAction: undefined, ...props.style }}
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
