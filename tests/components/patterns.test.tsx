@@ -29,8 +29,8 @@
  * | Combobox | combobox | passes |
  * | Tabs | tabs | Radix roving-focus container takes Tab; covered by a behaviour test |
  * | Tabs (vertical) | tabs | as Tabs, with Up/Down in place of Left/Right |
- * | RadioGroup | radio-group | Radix roving focus and held-arrow check; covered by a behaviour test |
- * | ToggleGroup (single) | radio-group | as RadioGroup, and Up/Down ignored when horizontal |
+ * | RadioGroup | radio-group | Radix roving focus; covered by a behaviour test |
+ * | ToggleGroup (single) | radio-group | as RadioGroup; arrows move focus without selecting, and Up/Down are ignored when horizontal |
  * | Select | combobox | Radix moves DOM focus into the listbox (deviation of the primitive) |
  * | Command (inline) | combobox | no popup to close with Escape (always-open list) |
  * | CodeBlock (tabs switcher) | tabs | passes |
@@ -134,15 +134,6 @@ const RADIX_ROVING = {
     "Radix's roving-focus container is the tab stop and forwards focus to the active item on " +
     "focus; a real Tab lands on that item (behaviour tests: Tabs and RadioGroup in " +
     "tests/components/components.test.tsx)",
-};
-
-/** Radix checks a radio on focus only while the arrow is still held; checkPattern sends keydown and keyup in one tick. */
-const RADIX_HELD_ARROW = {
-  problem: /Arrow(Up|Down|Left|Right) should check the radio it moves to/,
-  because:
-    "Radix checks the newly focused radio only while the arrow is still down; checkPattern " +
-    "presses and releases in one tick. A real key press checks it (RadioGroup behaviour test " +
-    "presses and releases as two steps)",
 };
 
 const CASES: Case[] = [
@@ -273,7 +264,7 @@ const CASES: Case[] = [
       </RadioGroup>
     ),
     root: () => screen.getByRole("radiogroup"),
-    known: [RADIX_ROVING, RADIX_HELD_ARROW],
+    known: [RADIX_ROVING],
   },
   {
     name: "Slider",
@@ -295,7 +286,11 @@ const CASES: Case[] = [
     root: () => screen.getByRole("radiogroup", { name: "Alignment" }),
     known: [
       RADIX_ROVING,
-      RADIX_HELD_ARROW,
+      {
+        problem: /Arrow(Up|Down|Left|Right) should check the radio it moves to/,
+        because:
+          "arrows in a Radix ToggleGroup move focus only; Space or Enter selects the focused item",
+      },
       {
         problem: /Arrow(Up|Down) should move focus to the (next|previous) radio/,
         because:

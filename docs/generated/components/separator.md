@@ -33,8 +33,8 @@ Accepts everything `React.ComponentProps<typeof SeparatorPrimitive.Root>` does, 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Either `vertical` or `horizontal`. Defaults to `horizontal`. |
-| `decorative` | `boolean` | `true` | Whether or not the component is purely decorative. When true, accessibility-related attributes are updated so that that the rendered element is removed from the accessibility tree. |
+| `orientation` | `"vertical" \| "horizontal"` | `"horizontal"` | Either `vertical` or `horizontal`. Defaults to `horizontal`. |
+| `decorative` | `boolean` | `true` | Whether or not the component is purely decorative. When true, accessibility-related attributes are updated so that the rendered element is removed from the accessibility tree. |
 | `className` | `string` | — | Classes added to the part, merged after its own through `cn`. |
 
 ## Variants

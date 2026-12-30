@@ -232,7 +232,8 @@ describe("Sidebar", () => {
     const user = userEvent.setup();
     render(<WithTooltips />);
     await user.click(trigger());
-    screen.getByRole("button", { name: "Datasets" }).focus();
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Datasets" }));
     expect(await screen.findByRole("tooltip")).toBeTruthy();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("tooltip")).toBeNull();

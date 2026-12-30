@@ -5,8 +5,8 @@
  * styling. `src/components/slider.tsx` renders it over Radix Slider, which keeps the roles, the
  * thumbs' positions and focus, and the form inputs.
  *
- * It is our own code (ADR 0001, section 1, step 6) because Radix's own handling cannot do three
- * things the design asks for:
+ * It is our own code (ADR 0001, section 1, step 6) because Radix's own handling (1.6, when it
+ * was written) could not do three things the design asks for:
  *
  * - **Thumbs that stop at each other.** Radix sorts the values, so a thumb pushed past its
  *   neighbour swaps with it and focus jumps to the other thumb. Here a thumb stops at its
@@ -15,8 +15,8 @@
  *   Here a mouse or a pen moves it on the press, but a touch waits 4px: a move along the axis
  *   is a drag, one across it is left to the page (`touch-action` lets the browser scroll, and
  *   cancel the pointer), and a tap sets the value on release.
- * - **Home and End for the focused thumb.** Radix moves the first thumb to `min` on Home and
- *   the last to `max` on End, whichever thumb has focus; here the focused thumb goes to its own
+ * - **Home and End for the focused thumb.** Before 1.9, Radix moved the first thumb to `min` on
+ *   Home and the last to `max` on End, whichever thumb had focus; here the focused thumb goes to its own
  *   bounds, as the WAI-ARIA APG slider pattern describes
  *   (https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/).
  *
